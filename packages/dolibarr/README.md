@@ -28,7 +28,9 @@ const result = await corsair.dolibarr.api.invoices.list({"filter": [{"field": "s
 
 Made for Dolibarr 24.0.2 and later; the files of interventions can be listed from 24.0.4 on. Older versions lack a part of it. Corsair sees and changes what the user of the key may, so a user of its own with fitting permissions is best. Only the parts of Dolibarr whose modules are switched on answer.
 
-Proposals, orders and invoices start as drafts. A draft can be changed and has a number such as (PROV12); validating it gives the final number. Prices are without tax unless the field says otherwise, and in the main currency of your Dolibarr.
+Proposals, orders and invoices start as drafts. A draft can be changed and has a number such as (PROV12); validating it gives the final number. Each change of state reads the record first: when it is in that state already nothing is sent and changed is false, and from any other state than the text names it is refused. Prices are without tax unless the field says otherwise, and in the main currency of your Dolibarr. A document in another currency has its totals in that currency too, in the fields that start with multicurrency.
+
+Dolibarr does not hold back a second call: two at the same moment can both be booked, and changes of one line at the same time overwrite each other. Your Dolibarr can also be set up so that one step starts another, such as an order from a signed proposal; the operations say where.
 
 Records name each other by id. Replies show the fields that hold something. Dolibarr removes HTML and double quotes from most texts, but keeps simple HTML in notes and descriptions.
 

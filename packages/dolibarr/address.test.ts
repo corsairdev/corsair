@@ -21,6 +21,10 @@ test.each([
 		'https://example.org/custom/erp/api/index.php/explorer/',
 		'https://example.org/custom/erp',
 	],
+	[
+		'https://example.org/custom/erp/index.php',
+		'https://example.org/custom/erp',
+	],
 	['https://example.org/erp/api', 'https://example.org/erp'],
 	['http://localhost:18481', 'http://localhost:18481'],
 ])('reads the server address %s', (raw, expected) => {

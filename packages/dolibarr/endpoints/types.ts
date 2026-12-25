@@ -3,6 +3,11 @@ import { z } from 'zod';
 import type { Listed } from '../fields';
 import { COLUMNS, FIELDS } from '../fields';
 
+/** The server counts its records from 1. A number is taken as text too, so an id from a reply works as it is. */
+const whole = z.union([
+	z.number().int().min(1),
+	z.string().regex(/^[1-9]\d{0,14}$/),
+]);
 /** Ids are accepted as text or as a number, so one read from a reply works as it is. */
 const id = z.union([z.string().min(1), z.number()]);
 // Replies: a number or text is accepted where the API documents either, so a loose field never hides a result.
@@ -387,6 +392,9 @@ const proposalReply = z.looseObject({
 	total_tva: count.nullish(),
 	total_ttc: count.nullish(),
 	multicurrency_code: text.nullish(),
+	multicurrency_total_ht: count.nullish(),
+	multicurrency_total_tva: count.nullish(),
+	multicurrency_total_ttc: count.nullish(),
 	cond_reglement_id: id.nullish(),
 	mode_reglement_id: id.nullish(),
 	demand_reason_id: id.nullish(),
@@ -438,6 +446,9 @@ const orderReply = z.looseObject({
 	total_tva: count.nullish(),
 	total_ttc: count.nullish(),
 	multicurrency_code: text.nullish(),
+	multicurrency_total_ht: count.nullish(),
+	multicurrency_total_tva: count.nullish(),
+	multicurrency_total_ttc: count.nullish(),
 	cond_reglement_id: id.nullish(),
 	mode_reglement_id: id.nullish(),
 	demand_reason_id: id.nullish(),
@@ -492,6 +503,9 @@ const invoiceReply = z.looseObject({
 	total_tva: count.nullish(),
 	total_ttc: count.nullish(),
 	multicurrency_code: text.nullish(),
+	multicurrency_total_ht: count.nullish(),
+	multicurrency_total_tva: count.nullish(),
+	multicurrency_total_ttc: count.nullish(),
 	totalpaid: count.nullish(),
 	remaintopay: count.nullish(),
 	cond_reglement_id: id.nullish(),
@@ -554,6 +568,9 @@ const supplierInvoiceReply = z.looseObject({
 	total_tva: count.nullish(),
 	total_ttc: count.nullish(),
 	multicurrency_code: text.nullish(),
+	multicurrency_total_ht: count.nullish(),
+	multicurrency_total_tva: count.nullish(),
+	multicurrency_total_ttc: count.nullish(),
 	cond_reglement_id: id.nullish(),
 	mode_reglement_id: id.nullish(),
 	close_code: text.nullish(),
@@ -600,6 +617,9 @@ const supplierOrderReply = z.looseObject({
 	total_tva: count.nullish(),
 	total_ttc: count.nullish(),
 	multicurrency_code: text.nullish(),
+	multicurrency_total_ht: count.nullish(),
+	multicurrency_total_tva: count.nullish(),
+	multicurrency_total_ttc: count.nullish(),
 	cond_reglement_id: id.nullish(),
 	mode_reglement_id: id.nullish(),
 	fk_account: id.nullish(),
@@ -905,6 +925,9 @@ const expenseReportReply = z.looseObject({
 	total_tva: count.nullish(),
 	total_ttc: count.nullish(),
 	multicurrency_code: text.nullish(),
+	multicurrency_total_ht: count.nullish(),
+	multicurrency_total_tva: count.nullish(),
+	multicurrency_total_ttc: count.nullish(),
 	paid: flag.nullish(),
 	detail_refuse: text.nullish(),
 	detail_cancel: text.nullish(),
@@ -1042,7 +1065,7 @@ export const dolibarrEndpointInputSchemas = {
 			.optional()
 			.describe('Only records in this category, by id from categories.list'),
 	}),
-	'users.get': z.strictObject({ id: id.describe('Id from users.list') }),
+	'users.get': z.strictObject({ id: whole.describe('Id from users.list') }),
 	'groups.list': z.strictObject({
 		filter: filters('group')
 			.optional()
@@ -1068,7 +1091,7 @@ export const dolibarrEndpointInputSchemas = {
 			.optional()
 			.describe('Page. The first one is 0'),
 	}),
-	'groups.get': z.strictObject({ id: id.describe('Id from groups.list') }),
+	'groups.get': z.strictObject({ id: whole.describe('Id from groups.list') }),
 	'setup.getVersion': z.strictObject({}),
 	'setup.getCompany': z.strictObject({}),
 	'setup.listModules': z.strictObject({}),
@@ -1259,30 +1282,32 @@ export const dolibarrEndpointInputSchemas = {
 			.number()
 			.min(0)
 			.optional()
-			.describe('Most it may owe you'),
+			.describe('Most it may owe you, in the main currency of your Dolibarr'),
 		order_min_amount: z
 			.number()
 			.min(0)
 			.optional()
-			.describe('Smallest order it may place'),
+			.describe(
+				'Smallest order it may place, in the main currency of your Dolibarr',
+			),
 		note_public: z
 			.string()
 			.optional()
 			.describe('Note that can stand on the document'),
 		note_private: z.string().optional().describe('Note for colleagues only'),
 		ref_ext: z.string().optional().describe('Reference in another system'),
-		array_options: map
+		array_options: custom
 			.optional()
 			.describe(
 				'Custom fields by name, from setup.listCustomFields. Fields not named stay. A date goes in as 2027-01-15 and comes out in seconds since 1970',
 			),
 	}),
 	'thirdparties.get': z.strictObject({
-		id: id.describe('Id from thirdparties.list'),
+		id: whole.describe('Id from thirdparties.list'),
 	}),
 	'thirdparties.update': z
 		.strictObject({
-			id: id.describe('Id from thirdparties.list'),
+			id: whole.describe('Id from thirdparties.list'),
 			name: z.string().min(1).optional().describe('Name'),
 			name_alias: z
 				.string()
@@ -1420,13 +1445,17 @@ export const dolibarrEndpointInputSchemas = {
 				.min(0)
 				.nullable()
 				.optional()
-				.describe('Most it may owe you. null empties it'),
+				.describe(
+					'Most it may owe you, in the main currency of your Dolibarr. null empties it',
+				),
 			order_min_amount: z
 				.number()
 				.min(0)
 				.nullable()
 				.optional()
-				.describe('Smallest order it may place. null empties it'),
+				.describe(
+					'Smallest order it may place, in the main currency of your Dolibarr. null empties it',
+				),
 			note_public: z
 				.string()
 				.nullable()
@@ -1442,7 +1471,7 @@ export const dolibarrEndpointInputSchemas = {
 				.nullable()
 				.optional()
 				.describe('Reference in another system. null empties it'),
-			array_options: map
+			array_options: custom
 				.optional()
 				.describe(
 					'Custom fields by name, from setup.listCustomFields. Fields not named stay. A date goes in as 2027-01-15 and comes out in seconds since 1970',
@@ -1455,14 +1484,14 @@ export const dolibarrEndpointInputSchemas = {
 			'Give at least one value to change',
 		),
 	'thirdparties.delete': z.strictObject({
-		id: id.describe('Id from thirdparties.list'),
+		id: whole.describe('Id from thirdparties.list'),
 	}),
 	'thirdparties.merge': z
 		.strictObject({
-			id: id.describe(
+			id: whole.describe(
 				'Id of the third party that stays, from thirdparties.list',
 			),
-			idtodelete: id.describe(
+			idtodelete: whole.describe(
 				'Id of the third party that goes, from thirdparties.list',
 			),
 		})
@@ -1471,18 +1500,18 @@ export const dolibarrEndpointInputSchemas = {
 			'Give two different third parties',
 		),
 	'thirdparties.listRepresentatives': z.strictObject({
-		id: id.describe('Id from thirdparties.list'),
+		id: whole.describe('Id from thirdparties.list'),
 	}),
 	'thirdparties.addRepresentative': z.strictObject({
-		id: id.describe('Id from thirdparties.list'),
-		representative_id: id.describe('Id of the user, from users.list'),
+		id: whole.describe('Id from thirdparties.list'),
+		representative_id: whole.describe('Id of the user, from users.list'),
 	}),
 	'thirdparties.removeRepresentative': z.strictObject({
-		id: id.describe('Id from thirdparties.list'),
-		representative_id: id.describe('Id of the user, from users.list'),
+		id: whole.describe('Id from thirdparties.list'),
+		representative_id: whole.describe('Id of the user, from users.list'),
 	}),
 	'thirdparties.getOutstanding': z.strictObject({
-		id: id.describe('Id from thirdparties.list'),
+		id: whole.describe('Id from thirdparties.list'),
 		kind: z
 			.enum(['proposals', 'orders', 'invoices'])
 			.describe('What to add up'),
@@ -1549,7 +1578,7 @@ export const dolibarrEndpointInputSchemas = {
 		priv: z
 			.boolean()
 			.optional()
-			.describe('true shows the contact only to the user of the key'),
+			.describe('true shows the contact only to the user who created it'),
 		default_lang: z
 			.string()
 			.regex(/^[a-z]{2}_[A-Z]{2}$/)
@@ -1561,16 +1590,18 @@ export const dolibarrEndpointInputSchemas = {
 			.describe('Note that can stand on the document'),
 		note_private: z.string().optional().describe('Note for colleagues only'),
 		ref_ext: z.string().optional().describe('Reference in another system'),
-		array_options: map
+		array_options: custom
 			.optional()
 			.describe(
 				'Custom fields by name, from setup.listCustomFields. Fields not named stay. A date goes in as 2027-01-15 and comes out in seconds since 1970',
 			),
 	}),
-	'contacts.get': z.strictObject({ id: id.describe('Id from contacts.list') }),
+	'contacts.get': z.strictObject({
+		id: whole.describe('Id from contacts.list'),
+	}),
 	'contacts.update': z
 		.strictObject({
-			id: id.describe('Id from contacts.list'),
+			id: whole.describe('Id from contacts.list'),
 			lastname: z.string().min(1).optional().describe('Last name'),
 			firstname: z
 				.string()
@@ -1611,11 +1642,6 @@ export const dolibarrEndpointInputSchemas = {
 				.describe(
 					'Id of the country, from setup.listDictionary with countries. null empties it',
 				),
-			email: z
-				.email()
-				.nullable()
-				.optional()
-				.describe('Email address. null empties it'),
 			phone_pro: z
 				.string()
 				.nullable()
@@ -1644,7 +1670,7 @@ export const dolibarrEndpointInputSchemas = {
 			priv: z
 				.boolean()
 				.optional()
-				.describe('true shows the contact only to the user of the key'),
+				.describe('true shows the contact only to the user who created it'),
 			default_lang: z
 				.string()
 				.regex(/^[a-z]{2}_[A-Z]{2}$/)
@@ -1666,7 +1692,7 @@ export const dolibarrEndpointInputSchemas = {
 				.nullable()
 				.optional()
 				.describe('Reference in another system. null empties it'),
-			array_options: map
+			array_options: custom
 				.optional()
 				.describe(
 					'Custom fields by name, from setup.listCustomFields. Fields not named stay. A date goes in as 2027-01-15 and comes out in seconds since 1970',
@@ -1677,8 +1703,12 @@ export const dolibarrEndpointInputSchemas = {
 				Object.values(rest).some((value) => value !== undefined),
 			'Give at least one value to change',
 		),
+	'contacts.updateEmail': z.strictObject({
+		id: whole.describe('Id from contacts.list'),
+		email: z.email().nullable().describe('Email address. null empties it'),
+	}),
 	'contacts.delete': z.strictObject({
-		id: id.describe('Id from contacts.list'),
+		id: whole.describe('Id from contacts.list'),
 	}),
 	'products.list': z.strictObject({
 		filter: filters('product')
@@ -1713,20 +1743,27 @@ export const dolibarrEndpointInputSchemas = {
 			ref: z.string().min(1).describe('Reference, which has to be unique'),
 			label: z.string().min(1).describe('Name'),
 			description: z.string().optional().describe('Description'),
-			price: z.number().min(0).describe('Price without tax'),
+			price: z
+				.number()
+				.min(0)
+				.describe('Price without tax, in the main currency of your Dolibarr'),
 			tva_tx: z.number().min(0).max(100).describe('VAT rate in percent'),
 			price_min: z
 				.number()
 				.min(0)
 				.optional()
-				.describe('Lowest price without tax it may be sold at'),
+				.describe(
+					'Lowest price without tax it may be sold at, in the main currency of your Dolibarr',
+				),
 			status: z.boolean().optional().describe('true if it is for sale'),
 			status_buy: z.boolean().optional().describe('true if you buy it'),
 			cost_price: z
 				.number()
 				.min(0)
 				.optional()
-				.describe('Cost price without tax'),
+				.describe(
+					'Cost price without tax, in the main currency of your Dolibarr',
+				),
 			seuil_stock_alerte: z
 				.number()
 				.min(0)
@@ -1783,7 +1820,7 @@ export const dolibarrEndpointInputSchemas = {
 				.describe('Note that can stand on the document'),
 			note_private: z.string().optional().describe('Note for colleagues only'),
 			ref_ext: z.string().optional().describe('Reference in another system'),
-			array_options: map
+			array_options: custom
 				.optional()
 				.describe(
 					'Custom fields by name, from setup.listCustomFields. Fields not named stay. A date goes in as 2027-01-15 and comes out in seconds since 1970',
@@ -1796,10 +1833,12 @@ export const dolibarrEndpointInputSchemas = {
 				(value.duration_unit === undefined),
 			'Give duration_value and duration_unit together',
 		),
-	'products.get': z.strictObject({ id: id.describe('Id from products.list') }),
+	'products.get': z.strictObject({
+		id: whole.describe('Id from products.list'),
+	}),
 	'products.update': z
 		.strictObject({
-			id: id.describe('Id from products.list'),
+			id: whole.describe('Id from products.list'),
 			ref: z
 				.string()
 				.min(1)
@@ -1811,7 +1850,11 @@ export const dolibarrEndpointInputSchemas = {
 				.nullable()
 				.optional()
 				.describe('Description. null empties it'),
-			price: z.number().min(0).optional().describe('Price without tax'),
+			price: z
+				.number()
+				.min(0)
+				.optional()
+				.describe('Price without tax, in the main currency of your Dolibarr'),
 			tva_tx: z
 				.number()
 				.min(0)
@@ -1824,7 +1867,7 @@ export const dolibarrEndpointInputSchemas = {
 				.nullable()
 				.optional()
 				.describe(
-					'Lowest price without tax it may be sold at. null empties it',
+					'Lowest price without tax it may be sold at, in the main currency of your Dolibarr. null empties it',
 				),
 			status: z.boolean().optional().describe('true if it is for sale'),
 			status_buy: z.boolean().optional().describe('true if you buy it'),
@@ -1833,7 +1876,9 @@ export const dolibarrEndpointInputSchemas = {
 				.min(0)
 				.nullable()
 				.optional()
-				.describe('Cost price without tax. null empties it'),
+				.describe(
+					'Cost price without tax, in the main currency of your Dolibarr. null empties it',
+				),
 			seuil_stock_alerte: z
 				.number()
 				.min(0)
@@ -1919,7 +1964,7 @@ export const dolibarrEndpointInputSchemas = {
 				.nullable()
 				.optional()
 				.describe('Reference in another system. null empties it'),
-			array_options: map
+			array_options: custom
 				.optional()
 				.describe(
 					'Custom fields by name, from setup.listCustomFields. Fields not named stay. A date goes in as 2027-01-15 and comes out in seconds since 1970',
@@ -1938,16 +1983,16 @@ export const dolibarrEndpointInputSchemas = {
 			'Give duration_value and duration_unit together',
 		),
 	'products.delete': z.strictObject({
-		id: id.describe('Id from products.list'),
+		id: whole.describe('Id from products.list'),
 	}),
 	'products.getStock': z.strictObject({
-		id: id.describe('Id from products.list'),
+		id: whole.describe('Id from products.list'),
 	}),
 	'products.listComponents': z.strictObject({
-		id: id.describe('Id from products.list'),
+		id: whole.describe('Id from products.list'),
 	}),
 	'products.addComponent': z.strictObject({
-		id: id.describe('Id from products.list'),
+		id: whole.describe('Id from products.list'),
 		subproduct_id: ref.describe(
 			'Id of the product that is part of it, from products.list',
 		),
@@ -1960,22 +2005,24 @@ export const dolibarrEndpointInputSchemas = {
 			),
 	}),
 	'products.removeComponent': z.strictObject({
-		id: id.describe('Id from products.list'),
-		subproduct_id: id.describe(
+		id: whole.describe('Id from products.list'),
+		subproduct_id: whole.describe(
 			'Id of the product to take out, from products.listComponents',
 		),
 	}),
 	'products.listPurchasePrices': z.strictObject({
-		id: id.describe('Id from products.list'),
+		id: whole.describe('Id from products.list'),
 	}),
 	'products.setPurchasePrice': z.strictObject({
-		id: id.describe('Id from products.list'),
+		id: whole.describe('Id from products.list'),
 		supplier_id: ref.describe('Id of the supplier, from thirdparties.list'),
 		qty: z.number().min(0).describe('Smallest quantity this price is for'),
 		price: z
 			.number()
 			.min(0)
-			.describe('Price without tax for that whole quantity, not for one'),
+			.describe(
+				'Price without tax for that whole quantity, not for one, in the main currency of your Dolibarr',
+			),
 		tva_tx: z.number().min(0).max(100).describe('VAT rate in percent'),
 		ref_fourn: z
 			.string()
@@ -1996,8 +2043,10 @@ export const dolibarrEndpointInputSchemas = {
 			.describe('Days until it comes'),
 	}),
 	'products.deletePurchasePrice': z.strictObject({
-		id: id.describe('Id from products.list'),
-		priceid: id.describe('Id of the price, from products.listPurchasePrices'),
+		id: whole.describe('Id from products.list'),
+		priceid: whole.describe(
+			'Id of the price, from products.listPurchasePrices',
+		),
 	}),
 	'warehouses.list': z.strictObject({
 		filter: filters('warehouse')
@@ -2049,18 +2098,18 @@ export const dolibarrEndpointInputSchemas = {
 		fk_project: ref
 			.optional()
 			.describe('Id of the project, from projects.list'),
-		array_options: map
+		array_options: custom
 			.optional()
 			.describe(
 				'Custom fields by name, from setup.listCustomFields. Fields not named stay. A date goes in as 2027-01-15 and comes out in seconds since 1970',
 			),
 	}),
 	'warehouses.get': z.strictObject({
-		id: id.describe('Id from warehouses.list'),
+		id: whole.describe('Id from warehouses.list'),
 	}),
 	'warehouses.update': z
 		.strictObject({
-			id: id.describe('Id from warehouses.list'),
+			id: whole.describe('Id from warehouses.list'),
 			label: z
 				.string()
 				.min(1)
@@ -2117,7 +2166,7 @@ export const dolibarrEndpointInputSchemas = {
 				.nullable()
 				.optional()
 				.describe('Id of the project, from projects.list. null empties it'),
-			array_options: map
+			array_options: custom
 				.optional()
 				.describe(
 					'Custom fields by name, from setup.listCustomFields. Fields not named stay. A date goes in as 2027-01-15 and comes out in seconds since 1970',
@@ -2129,10 +2178,10 @@ export const dolibarrEndpointInputSchemas = {
 			'Give at least one value to change',
 		),
 	'warehouses.delete': z.strictObject({
-		id: id.describe('Id from warehouses.list'),
+		id: whole.describe('Id from warehouses.list'),
 	}),
 	'warehouses.listProducts': z.strictObject({
-		id: id.describe('Id from warehouses.list'),
+		id: whole.describe('Id from warehouses.list'),
 		limit: z
 			.number()
 			.int()
@@ -2183,7 +2232,9 @@ export const dolibarrEndpointInputSchemas = {
 				.number()
 				.min(0)
 				.optional()
-				.describe('What one costs you, for the average cost'),
+				.describe(
+					'What one costs you, for the average cost, in the main currency of your Dolibarr',
+				),
 			label: z.string().optional().describe('Reason'),
 			inventorycode: z
 				.string()
@@ -2192,7 +2243,7 @@ export const dolibarrEndpointInputSchemas = {
 		})
 		.refine((value) => value.qty !== 0, 'qty cannot be 0'),
 	'stockMovements.get': z.strictObject({
-		id: id.describe('Id from stockMovements.list'),
+		id: whole.describe('Id from stockMovements.list'),
 	}),
 	'proposals.list': z.strictObject({
 		filter: filters('proposal')
@@ -2271,7 +2322,7 @@ export const dolibarrEndpointInputSchemas = {
 			.describe('Note that can stand on the document'),
 		note_private: z.string().optional().describe('Note for colleagues only'),
 		ref_ext: z.string().optional().describe('Reference in another system'),
-		array_options: map
+		array_options: custom
 			.optional()
 			.describe(
 				'Custom fields by name, from setup.listCustomFields. Fields not named stay. A date goes in as 2027-01-15 and comes out in seconds since 1970',
@@ -2289,7 +2340,11 @@ export const dolibarrEndpointInputSchemas = {
 						.optional()
 						.describe('Text of the line. HTML, or plain text'),
 					qty: z.number().describe('Quantity'),
-					subprice: z.number().describe('Price of one without tax'),
+					subprice: z
+						.number()
+						.describe(
+							'Price of one without tax, in the main currency of your Dolibarr',
+						),
 					tva_tx: z.number().min(0).max(100).describe('VAT rate in percent'),
 					remise_percent: z
 						.number()
@@ -2318,8 +2373,10 @@ export const dolibarrEndpointInputSchemas = {
 						.number()
 						.min(0)
 						.optional()
-						.describe('What one costs you, for the margin'),
-					array_options: map
+						.describe(
+							'What one costs you, for the margin, in the main currency of your Dolibarr',
+						),
+					array_options: custom
 						.optional()
 						.describe(
 							'Custom fields by name, from setup.listCustomFields. A date goes in as 2027-01-15',
@@ -2332,11 +2389,11 @@ export const dolibarrEndpointInputSchemas = {
 			.describe('Lines. More can be added later'),
 	}),
 	'proposals.get': z.strictObject({
-		id: id.describe('Id from proposals.list'),
+		id: whole.describe('Id from proposals.list'),
 	}),
 	'proposals.update': z
 		.strictObject({
-			id: id.describe('Id from proposals.list'),
+			id: whole.describe('Id from proposals.list'),
 			date: z.iso.date().optional().describe('Day on the proposal'),
 			ref_client: z
 				.string()
@@ -2399,7 +2456,7 @@ export const dolibarrEndpointInputSchemas = {
 				.nullable()
 				.optional()
 				.describe('Reference in another system. null empties it'),
-			array_options: map
+			array_options: custom
 				.optional()
 				.describe(
 					'Custom fields by name, from setup.listCustomFields. Fields not named stay. A date goes in as 2027-01-15 and comes out in seconds since 1970',
@@ -2415,11 +2472,11 @@ export const dolibarrEndpointInputSchemas = {
 			'Give at least one value to change',
 		),
 	'proposals.delete': z.strictObject({
-		id: id.describe('Id from proposals.list'),
+		id: whole.describe('Id from proposals.list'),
 	}),
 	'proposals.addLine': z
 		.strictObject({
-			id: id.describe('Id from proposals.list'),
+			id: whole.describe('Id from proposals.list'),
 			fk_product: ref
 				.optional()
 				.describe(
@@ -2430,7 +2487,11 @@ export const dolibarrEndpointInputSchemas = {
 				.optional()
 				.describe('Text of the line. HTML, or plain text'),
 			qty: z.number().describe('Quantity'),
-			subprice: z.number().describe('Price of one without tax'),
+			subprice: z
+				.number()
+				.describe(
+					'Price of one without tax, in the main currency of your Dolibarr, in the main currency of your Dolibarr, in the main currency of your Dolibarr',
+				),
 			tva_tx: z.number().min(0).max(100).describe('VAT rate in percent'),
 			remise_percent: z
 				.number()
@@ -2459,8 +2520,10 @@ export const dolibarrEndpointInputSchemas = {
 				.number()
 				.min(0)
 				.optional()
-				.describe('What one costs you, for the margin'),
-			array_options: map
+				.describe(
+					'What one costs you, for the margin, in the main currency of your Dolibarr, in the main currency of your Dolibarr, in the main currency of your Dolibarr',
+				),
+			array_options: custom
 				.optional()
 				.describe(
 					'Custom fields by name, from setup.listCustomFields. A date goes in as 2027-01-15',
@@ -2472,14 +2535,19 @@ export const dolibarrEndpointInputSchemas = {
 		),
 	'proposals.updateLine': z
 		.strictObject({
-			id: id.describe('Id from proposals.list'),
-			lineid: id.describe('Id of the line, from proposals.get'),
+			id: whole.describe('Id from proposals.list'),
+			lineid: whole.describe('Id of the line, from proposals.get'),
 			desc: z
 				.string()
 				.optional()
 				.describe('Text of the line. HTML, or plain text'),
 			qty: z.number().optional().describe('Quantity'),
-			subprice: z.number().optional().describe('Price of one without tax'),
+			subprice: z
+				.number()
+				.optional()
+				.describe(
+					'Price of one without tax, in the main currency of your Dolibarr',
+				),
 			tva_tx: z
 				.number()
 				.min(0)
@@ -2512,8 +2580,10 @@ export const dolibarrEndpointInputSchemas = {
 				.number()
 				.min(0)
 				.optional()
-				.describe('What one costs you, for the margin'),
-			array_options: map
+				.describe(
+					'What one costs you, for the margin, in the main currency of your Dolibarr',
+				),
+			array_options: custom
 				.optional()
 				.describe(
 					'Custom fields by name, from setup.listCustomFields. A date goes in as 2027-01-15',
@@ -2525,17 +2595,17 @@ export const dolibarrEndpointInputSchemas = {
 			'Give at least one value to change',
 		),
 	'proposals.deleteLine': z.strictObject({
-		id: id.describe('Id from proposals.list'),
-		lineid: id.describe('Id of the line, from proposals.get'),
+		id: whole.describe('Id from proposals.list'),
+		lineid: whole.describe('Id of the line, from proposals.get'),
 	}),
 	'proposals.validate': z.strictObject({
-		id: id.describe('Id from proposals.list'),
+		id: whole.describe('Id from proposals.list'),
 	}),
 	'proposals.setToDraft': z.strictObject({
-		id: id.describe('Id from proposals.list'),
+		id: whole.describe('Id from proposals.list'),
 	}),
 	'proposals.close': z.strictObject({
-		id: id.describe('Id from proposals.list'),
+		id: whole.describe('Id from proposals.list'),
 		outcome: z
 			.enum(['signed', 'refused'])
 			.describe('What the customer decided'),
@@ -2543,7 +2613,7 @@ export const dolibarrEndpointInputSchemas = {
 		note_public: z.string().optional().describe('Added to the public note'),
 	}),
 	'proposals.setInvoiced': z.strictObject({
-		id: id.describe('Id from proposals.list'),
+		id: whole.describe('Id from proposals.list'),
 	}),
 	'orders.list': z.strictObject({
 		filter: filters('order')
@@ -2628,7 +2698,7 @@ export const dolibarrEndpointInputSchemas = {
 			.describe('Note that can stand on the document'),
 		note_private: z.string().optional().describe('Note for colleagues only'),
 		ref_ext: z.string().optional().describe('Reference in another system'),
-		array_options: map
+		array_options: custom
 			.optional()
 			.describe(
 				'Custom fields by name, from setup.listCustomFields. Fields not named stay. A date goes in as 2027-01-15 and comes out in seconds since 1970',
@@ -2646,7 +2716,11 @@ export const dolibarrEndpointInputSchemas = {
 						.optional()
 						.describe('Text of the line. HTML, or plain text'),
 					qty: z.number().describe('Quantity'),
-					subprice: z.number().describe('Price of one without tax'),
+					subprice: z
+						.number()
+						.describe(
+							'Price of one without tax, in the main currency of your Dolibarr',
+						),
 					tva_tx: z.number().min(0).max(100).describe('VAT rate in percent'),
 					remise_percent: z
 						.number()
@@ -2675,8 +2749,10 @@ export const dolibarrEndpointInputSchemas = {
 						.number()
 						.min(0)
 						.optional()
-						.describe('What one costs you, for the margin'),
-					array_options: map
+						.describe(
+							'What one costs you, for the margin, in the main currency of your Dolibarr',
+						),
+					array_options: custom
 						.optional()
 						.describe(
 							'Custom fields by name, from setup.listCustomFields. A date goes in as 2027-01-15',
@@ -2688,10 +2764,10 @@ export const dolibarrEndpointInputSchemas = {
 			.optional()
 			.describe('Lines. More can be added later'),
 	}),
-	'orders.get': z.strictObject({ id: id.describe('Id from orders.list') }),
+	'orders.get': z.strictObject({ id: whole.describe('Id from orders.list') }),
 	'orders.update': z
 		.strictObject({
-			id: id.describe('Id from orders.list'),
+			id: whole.describe('Id from orders.list'),
 			date: z.iso.date().optional().describe('Day of the order'),
 			ref_client: z
 				.string()
@@ -2769,7 +2845,7 @@ export const dolibarrEndpointInputSchemas = {
 				.nullable()
 				.optional()
 				.describe('Reference in another system. null empties it'),
-			array_options: map
+			array_options: custom
 				.optional()
 				.describe(
 					'Custom fields by name, from setup.listCustomFields. Fields not named stay. A date goes in as 2027-01-15 and comes out in seconds since 1970',
@@ -2780,10 +2856,12 @@ export const dolibarrEndpointInputSchemas = {
 				Object.values(rest).some((value) => value !== undefined),
 			'Give at least one value to change',
 		),
-	'orders.delete': z.strictObject({ id: id.describe('Id from orders.list') }),
+	'orders.delete': z.strictObject({
+		id: whole.describe('Id from orders.list'),
+	}),
 	'orders.addLine': z
 		.strictObject({
-			id: id.describe('Id from orders.list'),
+			id: whole.describe('Id from orders.list'),
 			fk_product: ref
 				.optional()
 				.describe(
@@ -2794,7 +2872,11 @@ export const dolibarrEndpointInputSchemas = {
 				.optional()
 				.describe('Text of the line. HTML, or plain text'),
 			qty: z.number().describe('Quantity'),
-			subprice: z.number().describe('Price of one without tax'),
+			subprice: z
+				.number()
+				.describe(
+					'Price of one without tax, in the main currency of your Dolibarr, in the main currency of your Dolibarr, in the main currency of your Dolibarr',
+				),
 			tva_tx: z.number().min(0).max(100).describe('VAT rate in percent'),
 			remise_percent: z
 				.number()
@@ -2823,8 +2905,10 @@ export const dolibarrEndpointInputSchemas = {
 				.number()
 				.min(0)
 				.optional()
-				.describe('What one costs you, for the margin'),
-			array_options: map
+				.describe(
+					'What one costs you, for the margin, in the main currency of your Dolibarr, in the main currency of your Dolibarr, in the main currency of your Dolibarr',
+				),
+			array_options: custom
 				.optional()
 				.describe(
 					'Custom fields by name, from setup.listCustomFields. A date goes in as 2027-01-15',
@@ -2836,14 +2920,19 @@ export const dolibarrEndpointInputSchemas = {
 		),
 	'orders.updateLine': z
 		.strictObject({
-			id: id.describe('Id from orders.list'),
-			lineid: id.describe('Id of the line, from orders.get'),
+			id: whole.describe('Id from orders.list'),
+			lineid: whole.describe('Id of the line, from orders.get'),
 			desc: z
 				.string()
 				.optional()
 				.describe('Text of the line. HTML, or plain text'),
 			qty: z.number().optional().describe('Quantity'),
-			subprice: z.number().optional().describe('Price of one without tax'),
+			subprice: z
+				.number()
+				.optional()
+				.describe(
+					'Price of one without tax, in the main currency of your Dolibarr',
+				),
 			tva_tx: z
 				.number()
 				.min(0)
@@ -2876,8 +2965,10 @@ export const dolibarrEndpointInputSchemas = {
 				.number()
 				.min(0)
 				.optional()
-				.describe('What one costs you, for the margin'),
-			array_options: map
+				.describe(
+					'What one costs you, for the margin, in the main currency of your Dolibarr',
+				),
+			array_options: custom
 				.optional()
 				.describe(
 					'Custom fields by name, from setup.listCustomFields. A date goes in as 2027-01-15',
@@ -2889,32 +2980,34 @@ export const dolibarrEndpointInputSchemas = {
 			'Give at least one value to change',
 		),
 	'orders.deleteLine': z.strictObject({
-		id: id.describe('Id from orders.list'),
-		lineid: id.describe('Id of the line, from orders.get'),
+		id: whole.describe('Id from orders.list'),
+		lineid: whole.describe('Id of the line, from orders.get'),
 	}),
 	'orders.createFromProposal': z.strictObject({
-		proposalid: id.describe('Id of the proposal, from proposals.list'),
+		proposalid: whole.describe('Id of the proposal, from proposals.list'),
 	}),
 	'orders.validate': z.strictObject({
-		id: id.describe('Id from orders.list'),
+		id: whole.describe('Id from orders.list'),
 		idwarehouse: ref
-			.optional()
+			.nullable()
 			.describe(
-				'Id of the warehouse to book stock in, from warehouses.list. Needed when your Dolibarr changes stock at this step',
+				'Id of the warehouse stock moves in at this step, from warehouses.list. null moves no stock: right when your Dolibarr moves none here, but when it should, the stock stays wrong and Dolibarr does not say so',
 			),
 	}),
 	'orders.setToDraft': z.strictObject({
-		id: id.describe('Id from orders.list'),
+		id: whole.describe('Id from orders.list'),
 		idwarehouse: ref
-			.optional()
+			.nullable()
 			.describe(
-				'Id of the warehouse to book stock in, from warehouses.list. Needed when your Dolibarr changes stock at this step',
+				'Id of the warehouse stock moves in at this step, from warehouses.list. null moves no stock: right when your Dolibarr moves none here, but when it should, the stock stays wrong and Dolibarr does not say so',
 			),
 	}),
-	'orders.close': z.strictObject({ id: id.describe('Id from orders.list') }),
-	'orders.reopen': z.strictObject({ id: id.describe('Id from orders.list') }),
+	'orders.close': z.strictObject({ id: whole.describe('Id from orders.list') }),
+	'orders.reopen': z.strictObject({
+		id: whole.describe('Id from orders.list'),
+	}),
 	'orders.setInvoiced': z.strictObject({
-		id: id.describe('Id from orders.list'),
+		id: whole.describe('Id from orders.list'),
 	}),
 	'invoices.list': z.strictObject({
 		filter: filters('invoice')
@@ -2987,7 +3080,7 @@ export const dolibarrEndpointInputSchemas = {
 			.describe('Note that can stand on the document'),
 		note_private: z.string().optional().describe('Note for colleagues only'),
 		ref_ext: z.string().optional().describe('Reference in another system'),
-		array_options: map
+		array_options: custom
 			.optional()
 			.describe(
 				'Custom fields by name, from setup.listCustomFields. Fields not named stay. A date goes in as 2027-01-15 and comes out in seconds since 1970',
@@ -3005,7 +3098,11 @@ export const dolibarrEndpointInputSchemas = {
 						.optional()
 						.describe('Text of the line. HTML, or plain text'),
 					qty: z.number().describe('Quantity'),
-					subprice: z.number().describe('Price of one without tax'),
+					subprice: z
+						.number()
+						.describe(
+							'Price of one without tax, in the main currency of your Dolibarr',
+						),
 					tva_tx: z.number().min(0).max(100).describe('VAT rate in percent'),
 					remise_percent: z
 						.number()
@@ -3034,8 +3131,10 @@ export const dolibarrEndpointInputSchemas = {
 						.number()
 						.min(0)
 						.optional()
-						.describe('What one costs you, for the margin'),
-					array_options: map
+						.describe(
+							'What one costs you, for the margin, in the main currency of your Dolibarr',
+						),
+					array_options: custom
 						.optional()
 						.describe(
 							'Custom fields by name, from setup.listCustomFields. A date goes in as 2027-01-15',
@@ -3047,10 +3146,12 @@ export const dolibarrEndpointInputSchemas = {
 			.optional()
 			.describe('Lines. More can be added later'),
 	}),
-	'invoices.get': z.strictObject({ id: id.describe('Id from invoices.list') }),
+	'invoices.get': z.strictObject({
+		id: whole.describe('Id from invoices.list'),
+	}),
 	'invoices.update': z
 		.strictObject({
-			id: id.describe('Id from invoices.list'),
+			id: whole.describe('Id from invoices.list'),
 			date: z.iso.date().optional().describe('Day of the invoice'),
 			date_lim_reglement: z.iso
 				.date()
@@ -3100,7 +3201,7 @@ export const dolibarrEndpointInputSchemas = {
 				.nullable()
 				.optional()
 				.describe('Reference in another system. null empties it'),
-			array_options: map
+			array_options: custom
 				.optional()
 				.describe(
 					'Custom fields by name, from setup.listCustomFields. Fields not named stay. A date goes in as 2027-01-15 and comes out in seconds since 1970',
@@ -3112,11 +3213,11 @@ export const dolibarrEndpointInputSchemas = {
 			'Give at least one value to change',
 		),
 	'invoices.delete': z.strictObject({
-		id: id.describe('Id from invoices.list'),
+		id: whole.describe('Id from invoices.list'),
 	}),
 	'invoices.addLine': z
 		.strictObject({
-			id: id.describe('Id from invoices.list'),
+			id: whole.describe('Id from invoices.list'),
 			fk_product: ref
 				.optional()
 				.describe(
@@ -3127,7 +3228,11 @@ export const dolibarrEndpointInputSchemas = {
 				.optional()
 				.describe('Text of the line. HTML, or plain text'),
 			qty: z.number().describe('Quantity'),
-			subprice: z.number().describe('Price of one without tax'),
+			subprice: z
+				.number()
+				.describe(
+					'Price of one without tax, in the main currency of your Dolibarr, in the main currency of your Dolibarr, in the main currency of your Dolibarr',
+				),
 			tva_tx: z.number().min(0).max(100).describe('VAT rate in percent'),
 			remise_percent: z
 				.number()
@@ -3156,8 +3261,10 @@ export const dolibarrEndpointInputSchemas = {
 				.number()
 				.min(0)
 				.optional()
-				.describe('What one costs you, for the margin'),
-			array_options: map
+				.describe(
+					'What one costs you, for the margin, in the main currency of your Dolibarr, in the main currency of your Dolibarr, in the main currency of your Dolibarr',
+				),
+			array_options: custom
 				.optional()
 				.describe(
 					'Custom fields by name, from setup.listCustomFields. A date goes in as 2027-01-15',
@@ -3169,14 +3276,19 @@ export const dolibarrEndpointInputSchemas = {
 		),
 	'invoices.updateLine': z
 		.strictObject({
-			id: id.describe('Id from invoices.list'),
-			lineid: id.describe('Id of the line, from invoices.get'),
+			id: whole.describe('Id from invoices.list'),
+			lineid: whole.describe('Id of the line, from invoices.get'),
 			desc: z
 				.string()
 				.optional()
 				.describe('Text of the line. HTML, or plain text'),
 			qty: z.number().optional().describe('Quantity'),
-			subprice: z.number().optional().describe('Price of one without tax'),
+			subprice: z
+				.number()
+				.optional()
+				.describe(
+					'Price of one without tax, in the main currency of your Dolibarr',
+				),
 			tva_tx: z
 				.number()
 				.min(0)
@@ -3209,8 +3321,10 @@ export const dolibarrEndpointInputSchemas = {
 				.number()
 				.min(0)
 				.optional()
-				.describe('What one costs you, for the margin'),
-			array_options: map
+				.describe(
+					'What one costs you, for the margin, in the main currency of your Dolibarr',
+				),
+			array_options: custom
 				.optional()
 				.describe(
 					'Custom fields by name, from setup.listCustomFields. A date goes in as 2027-01-15',
@@ -3222,30 +3336,30 @@ export const dolibarrEndpointInputSchemas = {
 			'Give at least one value to change',
 		),
 	'invoices.deleteLine': z.strictObject({
-		id: id.describe('Id from invoices.list'),
-		lineid: id.describe('Id of the line, from invoices.get'),
+		id: whole.describe('Id from invoices.list'),
+		lineid: whole.describe('Id of the line, from invoices.get'),
 	}),
 	'invoices.createFromOrder': z.strictObject({
-		orderid: id.describe('Id of the order, from orders.list'),
+		orderid: whole.describe('Id of the order, from orders.list'),
 	}),
 	'invoices.validate': z.strictObject({
-		id: id.describe('Id from invoices.list'),
+		id: whole.describe('Id from invoices.list'),
 		idwarehouse: ref
-			.optional()
+			.nullable()
 			.describe(
-				'Id of the warehouse to book stock in, from warehouses.list. Needed when your Dolibarr changes stock at this step',
+				'Id of the warehouse stock moves in at this step, from warehouses.list. null moves no stock: right when your Dolibarr moves none here, but when it should, the stock stays wrong and Dolibarr does not say so',
 			),
 	}),
 	'invoices.setToDraft': z.strictObject({
-		id: id.describe('Id from invoices.list'),
+		id: whole.describe('Id from invoices.list'),
 		idwarehouse: ref
-			.optional()
+			.nullable()
 			.describe(
-				'Id of the warehouse to book stock in, from warehouses.list. Needed when your Dolibarr changes stock at this step',
+				'Id of the warehouse stock moves in at this step, from warehouses.list. null moves no stock: right when your Dolibarr moves none here, but when it should, the stock stays wrong and Dolibarr does not say so',
 			),
 	}),
 	'invoices.markPaid': z.strictObject({
-		id: id.describe('Id from invoices.list'),
+		id: whole.describe('Id from invoices.list'),
 		close_code: z
 			.enum(['discount_vat', 'badcustomer', 'abandon'])
 			.optional()
@@ -3255,10 +3369,10 @@ export const dolibarrEndpointInputSchemas = {
 		close_note: z.string().optional().describe('Remark on that'),
 	}),
 	'invoices.markUnpaid': z.strictObject({
-		id: id.describe('Id from invoices.list'),
+		id: whole.describe('Id from invoices.list'),
 	}),
 	'invoices.listPayments': z.strictObject({
-		id: id.describe('Id from invoices.list'),
+		id: whole.describe('Id from invoices.list'),
 	}),
 	'invoices.addPayment': z.strictObject({
 		id: ref.describe('Id of the invoice, from invoices.list'),
@@ -3270,7 +3384,9 @@ export const dolibarrEndpointInputSchemas = {
 			.number()
 			.min(0.01)
 			.optional()
-			.describe('Amount with tax. Left out, all that is left to pay'),
+			.describe(
+				'Amount with tax, in the main currency of your Dolibarr. Left out, all that is left to pay',
+			),
 		close: z
 			.boolean()
 			.optional()
@@ -3343,7 +3459,7 @@ export const dolibarrEndpointInputSchemas = {
 			.describe('Note that can stand on the document'),
 		note_private: z.string().optional().describe('Note for colleagues only'),
 		ref_ext: z.string().optional().describe('Reference in another system'),
-		array_options: map
+		array_options: custom
 			.optional()
 			.describe(
 				'Custom fields by name, from setup.listCustomFields. Fields not named stay. A date goes in as 2027-01-15 and comes out in seconds since 1970',
@@ -3361,7 +3477,11 @@ export const dolibarrEndpointInputSchemas = {
 						.optional()
 						.describe('Text of the line. HTML, or plain text'),
 					qty: z.number().describe('Quantity'),
-					subprice: z.number().describe('Price of one without tax'),
+					subprice: z
+						.number()
+						.describe(
+							'Price of one without tax, in the main currency of your Dolibarr',
+						),
 					tva_tx: z.number().min(0).max(100).describe('VAT rate in percent'),
 					remise_percent: z
 						.number()
@@ -3386,7 +3506,7 @@ export const dolibarrEndpointInputSchemas = {
 					fk_unit: ref
 						.optional()
 						.describe('Id of the unit, from setup.listDictionary with units'),
-					array_options: map
+					array_options: custom
 						.optional()
 						.describe(
 							'Custom fields by name, from setup.listCustomFields. A date goes in as 2027-01-15',
@@ -3399,11 +3519,11 @@ export const dolibarrEndpointInputSchemas = {
 			.describe('Lines. More can be added later'),
 	}),
 	'supplierInvoices.get': z.strictObject({
-		id: id.describe('Id from supplierInvoices.list'),
+		id: whole.describe('Id from supplierInvoices.list'),
 	}),
 	'supplierInvoices.update': z
 		.strictObject({
-			id: id.describe('Id from supplierInvoices.list'),
+			id: whole.describe('Id from supplierInvoices.list'),
 			ref_supplier: z
 				.string()
 				.min(1)
@@ -3451,7 +3571,7 @@ export const dolibarrEndpointInputSchemas = {
 				.nullable()
 				.optional()
 				.describe('Reference in another system. null empties it'),
-			array_options: map
+			array_options: custom
 				.optional()
 				.describe(
 					'Custom fields by name, from setup.listCustomFields. Fields not named stay. A date goes in as 2027-01-15 and comes out in seconds since 1970',
@@ -3463,11 +3583,11 @@ export const dolibarrEndpointInputSchemas = {
 			'Give at least one value to change',
 		),
 	'supplierInvoices.delete': z.strictObject({
-		id: id.describe('Id from supplierInvoices.list'),
+		id: whole.describe('Id from supplierInvoices.list'),
 	}),
 	'supplierInvoices.addLine': z
 		.strictObject({
-			id: id.describe('Id from supplierInvoices.list'),
+			id: whole.describe('Id from supplierInvoices.list'),
 			fk_product: ref
 				.optional()
 				.describe(
@@ -3478,7 +3598,11 @@ export const dolibarrEndpointInputSchemas = {
 				.optional()
 				.describe('Text of the line. HTML, or plain text'),
 			qty: z.number().describe('Quantity'),
-			subprice: z.number().describe('Price of one without tax'),
+			subprice: z
+				.number()
+				.describe(
+					'Price of one without tax, in the main currency of your Dolibarr, in the main currency of your Dolibarr',
+				),
 			tva_tx: z.number().min(0).max(100).describe('VAT rate in percent'),
 			remise_percent: z
 				.number()
@@ -3503,7 +3627,7 @@ export const dolibarrEndpointInputSchemas = {
 			fk_unit: ref
 				.optional()
 				.describe('Id of the unit, from setup.listDictionary with units'),
-			array_options: map
+			array_options: custom
 				.optional()
 				.describe(
 					'Custom fields by name, from setup.listCustomFields. A date goes in as 2027-01-15',
@@ -3515,14 +3639,19 @@ export const dolibarrEndpointInputSchemas = {
 		),
 	'supplierInvoices.updateLine': z
 		.strictObject({
-			id: id.describe('Id from supplierInvoices.list'),
-			lineid: id.describe('Id of the line, from supplierInvoices.get'),
+			id: whole.describe('Id from supplierInvoices.list'),
+			lineid: whole.describe('Id of the line, from supplierInvoices.get'),
 			desc: z
 				.string()
 				.optional()
 				.describe('Text of the line. HTML, or plain text'),
 			qty: z.number().optional().describe('Quantity'),
-			subprice: z.number().optional().describe('Price of one without tax'),
+			subprice: z
+				.number()
+				.optional()
+				.describe(
+					'Price of one without tax, in the main currency of your Dolibarr',
+				),
 			tva_tx: z
 				.number()
 				.min(0)
@@ -3551,7 +3680,7 @@ export const dolibarrEndpointInputSchemas = {
 				.describe(
 					'Id of the unit, from setup.listDictionary with units. null empties it',
 				),
-			array_options: map
+			array_options: custom
 				.optional()
 				.describe(
 					'Custom fields by name, from setup.listCustomFields. A date goes in as 2027-01-15',
@@ -3563,27 +3692,27 @@ export const dolibarrEndpointInputSchemas = {
 			'Give at least one value to change',
 		),
 	'supplierInvoices.deleteLine': z.strictObject({
-		id: id.describe('Id from supplierInvoices.list'),
-		lineid: id.describe('Id of the line, from supplierInvoices.get'),
+		id: whole.describe('Id from supplierInvoices.list'),
+		lineid: whole.describe('Id of the line, from supplierInvoices.get'),
 	}),
 	'supplierInvoices.validate': z.strictObject({
-		id: id.describe('Id from supplierInvoices.list'),
+		id: whole.describe('Id from supplierInvoices.list'),
 		idwarehouse: ref
-			.optional()
+			.nullable()
 			.describe(
-				'Id of the warehouse to book stock in, from warehouses.list. Needed when your Dolibarr changes stock at this step',
+				'Id of the warehouse stock moves in at this step, from warehouses.list. null moves no stock: right when your Dolibarr moves none here, but when it should, the stock stays wrong and Dolibarr does not say so',
 			),
 	}),
 	'supplierInvoices.setToDraft': z.strictObject({
-		id: id.describe('Id from supplierInvoices.list'),
+		id: whole.describe('Id from supplierInvoices.list'),
 		idwarehouse: ref
-			.optional()
+			.nullable()
 			.describe(
-				'Id of the warehouse to book stock in, from warehouses.list. Needed when your Dolibarr changes stock at this step',
+				'Id of the warehouse stock moves in at this step, from warehouses.list. null moves no stock: right when your Dolibarr moves none here, but when it should, the stock stays wrong and Dolibarr does not say so',
 			),
 	}),
 	'supplierInvoices.markPaid': z.strictObject({
-		id: id.describe('Id from supplierInvoices.list'),
+		id: whole.describe('Id from supplierInvoices.list'),
 		close_code: z
 			.enum(['discount_vat', 'abandon'])
 			.optional()
@@ -3593,13 +3722,13 @@ export const dolibarrEndpointInputSchemas = {
 		close_note: z.string().optional().describe('Remark on that'),
 	}),
 	'supplierInvoices.markUnpaid': z.strictObject({
-		id: id.describe('Id from supplierInvoices.list'),
+		id: whole.describe('Id from supplierInvoices.list'),
 	}),
 	'supplierInvoices.listPayments': z.strictObject({
-		id: id.describe('Id from supplierInvoices.list'),
+		id: whole.describe('Id from supplierInvoices.list'),
 	}),
 	'supplierInvoices.addPayment': z.strictObject({
-		id: id.describe('Id from supplierInvoices.list'),
+		id: whole.describe('Id from supplierInvoices.list'),
 		date: z.iso.date().describe('Day of the payment'),
 		paymentid: ref.describe(
 			'Id of the payment method, from setup.listDictionary with payment_types',
@@ -3607,7 +3736,9 @@ export const dolibarrEndpointInputSchemas = {
 		amount: z
 			.number()
 			.min(0.01)
-			.describe('Amount with tax, up to what is left to pay'),
+			.describe(
+				'Amount with tax, up to what is left to pay, in the main currency of your Dolibarr',
+			),
 		close: z
 			.boolean()
 			.optional()
@@ -3683,7 +3814,7 @@ export const dolibarrEndpointInputSchemas = {
 			.optional()
 			.describe('Note that can stand on the document'),
 		note_private: z.string().optional().describe('Note for colleagues only'),
-		array_options: map
+		array_options: custom
 			.optional()
 			.describe(
 				'Custom fields by name, from setup.listCustomFields. Fields not named stay. A date goes in as 2027-01-15 and comes out in seconds since 1970',
@@ -3701,7 +3832,11 @@ export const dolibarrEndpointInputSchemas = {
 						.optional()
 						.describe('Text of the line. HTML, or plain text'),
 					qty: z.number().describe('Quantity'),
-					subprice: z.number().describe('Price of one without tax'),
+					subprice: z
+						.number()
+						.describe(
+							'Price of one without tax, in the main currency of your Dolibarr',
+						),
 					tva_tx: z.number().min(0).max(100).describe('VAT rate in percent'),
 					remise_percent: z
 						.number()
@@ -3726,7 +3861,7 @@ export const dolibarrEndpointInputSchemas = {
 					fk_unit: ref
 						.optional()
 						.describe('Id of the unit, from setup.listDictionary with units'),
-					array_options: map
+					array_options: custom
 						.optional()
 						.describe(
 							'Custom fields by name, from setup.listCustomFields. A date goes in as 2027-01-15',
@@ -3739,11 +3874,11 @@ export const dolibarrEndpointInputSchemas = {
 			.describe('Lines. More can be added later'),
 	}),
 	'supplierOrders.get': z.strictObject({
-		id: id.describe('Id from supplierOrders.list'),
+		id: whole.describe('Id from supplierOrders.list'),
 	}),
 	'supplierOrders.update': z
 		.strictObject({
-			id: id.describe('Id from supplierOrders.list'),
+			id: whole.describe('Id from supplierOrders.list'),
 			ref_supplier: z
 				.string()
 				.nullable()
@@ -3786,7 +3921,7 @@ export const dolibarrEndpointInputSchemas = {
 				.nullable()
 				.optional()
 				.describe('Note for colleagues only. null empties it'),
-			array_options: map
+			array_options: custom
 				.optional()
 				.describe(
 					'Custom fields by name, from setup.listCustomFields. Fields not named stay. A date goes in as 2027-01-15 and comes out in seconds since 1970',
@@ -3803,11 +3938,11 @@ export const dolibarrEndpointInputSchemas = {
 			'Give at least one value to change',
 		),
 	'supplierOrders.delete': z.strictObject({
-		id: id.describe('Id from supplierOrders.list'),
+		id: whole.describe('Id from supplierOrders.list'),
 	}),
 	'supplierOrders.addLine': z
 		.strictObject({
-			id: id.describe('Id from supplierOrders.list'),
+			id: whole.describe('Id from supplierOrders.list'),
 			fk_product: ref
 				.optional()
 				.describe(
@@ -3818,7 +3953,11 @@ export const dolibarrEndpointInputSchemas = {
 				.optional()
 				.describe('Text of the line. HTML, or plain text'),
 			qty: z.number().describe('Quantity'),
-			subprice: z.number().describe('Price of one without tax'),
+			subprice: z
+				.number()
+				.describe(
+					'Price of one without tax, in the main currency of your Dolibarr, in the main currency of your Dolibarr',
+				),
 			tva_tx: z.number().min(0).max(100).describe('VAT rate in percent'),
 			remise_percent: z
 				.number()
@@ -3843,7 +3982,7 @@ export const dolibarrEndpointInputSchemas = {
 			fk_unit: ref
 				.optional()
 				.describe('Id of the unit, from setup.listDictionary with units'),
-			array_options: map
+			array_options: custom
 				.optional()
 				.describe(
 					'Custom fields by name, from setup.listCustomFields. A date goes in as 2027-01-15',
@@ -3854,19 +3993,19 @@ export const dolibarrEndpointInputSchemas = {
 			'Give fk_product or desc',
 		),
 	'supplierOrders.validate': z.strictObject({
-		id: id.describe('Id from supplierOrders.list'),
+		id: whole.describe('Id from supplierOrders.list'),
 		idwarehouse: ref
-			.optional()
+			.nullable()
 			.describe(
-				'Id of the warehouse to book stock in, from warehouses.list. Needed when your Dolibarr changes stock at this step',
+				'Id of the warehouse stock moves in at this step, from warehouses.list. null moves no stock: right when your Dolibarr moves none here, but when it should, the stock stays wrong and Dolibarr does not say so',
 			),
 	}),
 	'supplierOrders.approve': z.strictObject({
-		id: id.describe('Id from supplierOrders.list'),
+		id: whole.describe('Id from supplierOrders.list'),
 		idwarehouse: ref
-			.optional()
+			.nullable()
 			.describe(
-				'Id of the warehouse to book stock in, from warehouses.list. Needed when your Dolibarr changes stock at this step',
+				'Id of the warehouse stock moves in at this step, from warehouses.list. null moves no stock: right when your Dolibarr moves none here, but when it should, the stock stays wrong and Dolibarr does not say so',
 			),
 		secondlevel: z
 			.boolean()
@@ -3876,7 +4015,7 @@ export const dolibarrEndpointInputSchemas = {
 			),
 	}),
 	'supplierOrders.markOrdered': z.strictObject({
-		id: id.describe('Id from supplierOrders.list'),
+		id: whole.describe('Id from supplierOrders.list'),
 		date: z.iso.date().describe('Day it was ordered'),
 		method: ref.describe(
 			'Id of how it was ordered, from setup.listDictionary with ordering_methods',
@@ -3884,43 +4023,38 @@ export const dolibarrEndpointInputSchemas = {
 		comment: z.string().optional().describe('Remark'),
 	}),
 	'supplierOrders.receive': z.strictObject({
-		id: id.describe('Id from supplierOrders.list'),
-		lines: z
-			.array(
-				z.strictObject({
-					line_id: ref.describe(
-						'Id of the line of the order, from supplierOrders.get',
-					),
-					qty: z.number().min(0.0001).describe('How many came'),
-					warehouse_id: ref.describe(
-						'Id of the warehouse they go to, from warehouses.list',
-					),
-					price: z
-						.number()
-						.min(0)
-						.optional()
-						.describe(
-							'What one cost without tax. Left out, the price on the order',
-						),
-					comment: z.string().optional().describe('Remark'),
-					batch: z
-						.string()
-						.optional()
-						.describe('Batch or serial number, for products with one'),
-					eatby: z.iso.date().optional().describe('Use-by date of the batch'),
-					sellby: z.iso.date().optional().describe('Sell-by date of the batch'),
-				}),
-			)
-			.min(1)
-			.max(200)
-			.describe('What came'),
+		id: whole.describe('Id from supplierOrders.list'),
+		line_id: ref.describe(
+			'Id of the line of the order, from supplierOrders.get',
+		),
+		qty: z.number().min(0.0001).describe('How many came'),
+		warehouse_id: ref.describe(
+			'Id of the warehouse they go to, from warehouses.list',
+		),
+		price: z
+			.number()
+			.min(0)
+			.optional()
+			.describe(
+				'What one cost without tax, in the main currency of your Dolibarr. Left out, the price on the order',
+			),
+		comment: z.string().optional().describe('Remark on these goods'),
+		batch: z
+			.string()
+			.optional()
+			.describe('Batch or serial number, for products with one'),
+		eatby: z.iso.date().optional().describe('Use-by date of the batch'),
+		sellby: z.iso.date().optional().describe('Sell-by date of the batch'),
 		close: z
 			.boolean()
 			.optional()
 			.describe(
-				'true closes the order when everything has come. Left out, false',
+				'true closes the order when everything has come, and with more than was ordered only if your Dolibarr is set up so. Left out, false',
 			),
-		comment: z.string().optional().describe('Remark on the delivery'),
+		delivery_comment: z
+			.string()
+			.optional()
+			.describe('Remark on the delivery, in the history of the order'),
 	}),
 	'shipments.list': z.strictObject({
 		filter: filters('shipment')
@@ -4006,18 +4140,18 @@ export const dolibarrEndpointInputSchemas = {
 		fk_project: ref
 			.optional()
 			.describe('Id of the project, from projects.list'),
-		array_options: map
+		array_options: custom
 			.optional()
 			.describe(
 				'Custom fields by name, from setup.listCustomFields. Fields not named stay. A date goes in as 2027-01-15 and comes out in seconds since 1970',
 			),
 	}),
 	'shipments.get': z.strictObject({
-		id: id.describe('Id from shipments.list'),
+		id: whole.describe('Id from shipments.list'),
 	}),
 	'shipments.update': z
 		.strictObject({
-			id: id.describe('Id from shipments.list'),
+			id: whole.describe('Id from shipments.list'),
 			ref_customer: z
 				.string()
 				.nullable()
@@ -4089,7 +4223,7 @@ export const dolibarrEndpointInputSchemas = {
 				.nullable()
 				.optional()
 				.describe('Id of the project, from projects.list. null empties it'),
-			array_options: map
+			array_options: custom
 				.optional()
 				.describe(
 					'Custom fields by name, from setup.listCustomFields. Fields not named stay. A date goes in as 2027-01-15 and comes out in seconds since 1970',
@@ -4101,13 +4235,13 @@ export const dolibarrEndpointInputSchemas = {
 			'Give at least one value to change',
 		),
 	'shipments.delete': z.strictObject({
-		id: id.describe('Id from shipments.list'),
+		id: whole.describe('Id from shipments.list'),
 	}),
 	'shipments.validate': z.strictObject({
-		id: id.describe('Id from shipments.list'),
+		id: whole.describe('Id from shipments.list'),
 	}),
 	'shipments.close': z.strictObject({
-		id: id.describe('Id from shipments.list'),
+		id: whole.describe('Id from shipments.list'),
 	}),
 	'contracts.list': z.strictObject({
 		filter: filters('contract')
@@ -4158,18 +4292,18 @@ export const dolibarrEndpointInputSchemas = {
 			.describe('Note that can stand on the document'),
 		note_private: z.string().optional().describe('Note for colleagues only'),
 		ref_ext: z.string().optional().describe('Reference in another system'),
-		array_options: map
+		array_options: custom
 			.optional()
 			.describe(
 				'Custom fields by name, from setup.listCustomFields. Fields not named stay. A date goes in as 2027-01-15 and comes out in seconds since 1970',
 			),
 	}),
 	'contracts.get': z.strictObject({
-		id: id.describe('Id from contracts.list'),
+		id: whole.describe('Id from contracts.list'),
 	}),
 	'contracts.update': z
 		.strictObject({
-			id: id.describe('Id from contracts.list'),
+			id: whole.describe('Id from contracts.list'),
 			date_contrat: z.iso
 				.datetime({ offset: true })
 				.optional()
@@ -4203,7 +4337,7 @@ export const dolibarrEndpointInputSchemas = {
 				.nullable()
 				.optional()
 				.describe('Reference in another system. null empties it'),
-			array_options: map
+			array_options: custom
 				.optional()
 				.describe(
 					'Custom fields by name, from setup.listCustomFields. Fields not named stay. A date goes in as 2027-01-15 and comes out in seconds since 1970',
@@ -4215,11 +4349,11 @@ export const dolibarrEndpointInputSchemas = {
 			'Give at least one value to change',
 		),
 	'contracts.delete': z.strictObject({
-		id: id.describe('Id from contracts.list'),
+		id: whole.describe('Id from contracts.list'),
 	}),
 	'contracts.addLine': z
 		.strictObject({
-			id: id.describe('Id from contracts.list'),
+			id: whole.describe('Id from contracts.list'),
 			fk_product: ref
 				.optional()
 				.describe(
@@ -4230,7 +4364,11 @@ export const dolibarrEndpointInputSchemas = {
 				.optional()
 				.describe('Text of the line. HTML, or plain text'),
 			qty: z.number().describe('Quantity'),
-			subprice: z.number().describe('Price of one without tax'),
+			subprice: z
+				.number()
+				.describe(
+					'Price of one without tax, in the main currency of your Dolibarr',
+				),
 			tva_tx: z.number().min(0).max(100).describe('VAT rate in percent'),
 			remise_percent: z
 				.number()
@@ -4253,8 +4391,10 @@ export const dolibarrEndpointInputSchemas = {
 				.number()
 				.min(0)
 				.optional()
-				.describe('What one costs you, for the margin'),
-			array_options: map
+				.describe(
+					'What one costs you, for the margin, in the main currency of your Dolibarr',
+				),
+			array_options: custom
 				.optional()
 				.describe(
 					'Custom fields by name, from setup.listCustomFields. A date goes in as 2027-01-15',
@@ -4266,14 +4406,19 @@ export const dolibarrEndpointInputSchemas = {
 		),
 	'contracts.updateLine': z
 		.strictObject({
-			id: id.describe('Id from contracts.list'),
-			lineid: id.describe('Id of the line, from contracts.get'),
+			id: whole.describe('Id from contracts.list'),
+			lineid: whole.describe('Id of the line, from contracts.get'),
 			desc: z
 				.string()
 				.optional()
 				.describe('Text of the line. HTML, or plain text'),
 			qty: z.number().optional().describe('Quantity'),
-			subprice: z.number().optional().describe('Price of one without tax'),
+			subprice: z
+				.number()
+				.optional()
+				.describe(
+					'Price of one without tax, in the main currency of your Dolibarr',
+				),
 			tva_tx: z
 				.number()
 				.min(0)
@@ -4306,8 +4451,10 @@ export const dolibarrEndpointInputSchemas = {
 				.number()
 				.min(0)
 				.optional()
-				.describe('What one costs you, for the margin'),
-			array_options: map
+				.describe(
+					'What one costs you, for the margin, in the main currency of your Dolibarr',
+				),
+			array_options: custom
 				.optional()
 				.describe(
 					'Custom fields by name, from setup.listCustomFields. A date goes in as 2027-01-15',
@@ -4319,21 +4466,28 @@ export const dolibarrEndpointInputSchemas = {
 			'Give at least one value to change',
 		),
 	'contracts.deleteLine': z.strictObject({
-		id: id.describe('Id from contracts.list'),
-		lineid: id.describe('Id of the line, from contracts.get'),
+		id: whole.describe('Id from contracts.list'),
+		lineid: whole.describe('Id of the line, from contracts.get'),
 	}),
 	'contracts.activateLine': z
 		.strictObject({
-			id: id.describe('Id from contracts.list'),
-			lineid: id.describe('Id of the line, from contracts.get'),
+			id: whole.describe('Id from contracts.list'),
+			lineid: whole.describe('Id of the line, from contracts.get'),
 			datestart: z.iso
 				.datetime({ offset: true })
 				.describe('When the service starts'),
 			dateend: z.iso
 				.datetime({ offset: true })
 				.optional()
-				.describe('When it ends'),
-			comment: z.string().optional().describe('Remark'),
+				.describe(
+					'When it is planned to end. Left out, the planned end of the service stays',
+				),
+			comment: z
+				.string()
+				.optional()
+				.describe(
+					'Remark on the service. Replaces the one it has, and empties it when left out',
+				),
 		})
 		.refine(
 			(value) =>
@@ -4343,18 +4497,23 @@ export const dolibarrEndpointInputSchemas = {
 			'datestart is after dateend',
 		),
 	'contracts.deactivateLine': z.strictObject({
-		id: id.describe('Id from contracts.list'),
-		lineid: id.describe('Id of the line, from contracts.get'),
+		id: whole.describe('Id from contracts.list'),
+		lineid: whole.describe('Id of the line, from contracts.get'),
 		datestart: z.iso
 			.datetime({ offset: true })
 			.describe('When the service stops'),
-		comment: z.string().optional().describe('Remark'),
+		comment: z
+			.string()
+			.optional()
+			.describe(
+				'Remark on the service. Replaces the one it has, and empties it when left out',
+			),
 	}),
 	'contracts.validate': z.strictObject({
-		id: id.describe('Id from contracts.list'),
+		id: whole.describe('Id from contracts.list'),
 	}),
 	'contracts.close': z.strictObject({
-		id: id.describe('Id from contracts.list'),
+		id: whole.describe('Id from contracts.list'),
 	}),
 	'interventions.list': z.strictObject({
 		filter: filters('intervention')
@@ -4395,18 +4554,18 @@ export const dolibarrEndpointInputSchemas = {
 			.optional()
 			.describe('Note that can stand on the document'),
 		note_private: z.string().optional().describe('Note for colleagues only'),
-		array_options: map
+		array_options: custom
 			.optional()
 			.describe(
 				'Custom fields by name, from setup.listCustomFields. Fields not named stay. A date goes in as 2027-01-15 and comes out in seconds since 1970',
 			),
 	}),
 	'interventions.get': z.strictObject({
-		id: id.describe('Id from interventions.list'),
+		id: whole.describe('Id from interventions.list'),
 	}),
 	'interventions.update': z
 		.strictObject({
-			id: id.describe('Id from interventions.list'),
+			id: whole.describe('Id from interventions.list'),
 			description: z.string().min(1).optional().describe('What it is about'),
 			fk_project: ref
 				.optional()
@@ -4426,7 +4585,7 @@ export const dolibarrEndpointInputSchemas = {
 				.nullable()
 				.optional()
 				.describe('Note for colleagues only. null empties it'),
-			array_options: map
+			array_options: custom
 				.optional()
 				.describe(
 					'Custom fields by name, from setup.listCustomFields. Fields not named stay. A date goes in as 2027-01-15 and comes out in seconds since 1970',
@@ -4438,18 +4597,18 @@ export const dolibarrEndpointInputSchemas = {
 			'Give at least one value to change',
 		),
 	'interventions.delete': z.strictObject({
-		id: id.describe('Id from interventions.list'),
+		id: whole.describe('Id from interventions.list'),
 	}),
 	'interventions.addLine': z.strictObject({
-		id: id.describe('Id from interventions.list'),
+		id: whole.describe('Id from interventions.list'),
 		description: z.string().min(1).describe('What was done'),
 		date: z.iso.datetime({ offset: true }).describe('When'),
 		duration: z.number().int().min(0).describe('Time in seconds'),
 	}),
 	'interventions.updateLine': z
 		.strictObject({
-			id: id.describe('Id from interventions.list'),
-			lineid: id.describe('Id of the line, from interventions.get'),
+			id: whole.describe('Id from interventions.list'),
+			lineid: whole.describe('Id of the line, from interventions.get'),
 			description: z.string().min(1).optional().describe('What was done'),
 			date: z.iso.datetime({ offset: true }).optional().describe('When'),
 			duration: z.number().int().min(0).optional().describe('Time in seconds'),
@@ -4460,17 +4619,17 @@ export const dolibarrEndpointInputSchemas = {
 			'Give at least one value to change',
 		),
 	'interventions.deleteLine': z.strictObject({
-		id: id.describe('Id from interventions.list'),
-		lineid: id.describe('Id of the line, from interventions.get'),
+		id: whole.describe('Id from interventions.list'),
+		lineid: whole.describe('Id of the line, from interventions.get'),
 	}),
 	'interventions.validate': z.strictObject({
-		id: id.describe('Id from interventions.list'),
+		id: whole.describe('Id from interventions.list'),
 	}),
 	'interventions.setToDraft': z.strictObject({
-		id: id.describe('Id from interventions.list'),
+		id: whole.describe('Id from interventions.list'),
 	}),
 	'interventions.close': z.strictObject({
-		id: id.describe('Id from interventions.list'),
+		id: whole.describe('Id from interventions.list'),
 	}),
 	'projects.list': z.strictObject({
 		filter: filters('project')
@@ -4538,8 +4697,16 @@ export const dolibarrEndpointInputSchemas = {
 				.max(100)
 				.optional()
 				.describe('Chance to win in percent'),
-			opp_amount: z.number().min(0).optional().describe('Amount to win'),
-			budget_amount: z.number().min(0).optional().describe('Budget'),
+			opp_amount: z
+				.number()
+				.min(0)
+				.optional()
+				.describe('Amount to win, in the main currency of your Dolibarr'),
+			budget_amount: z
+				.number()
+				.min(0)
+				.optional()
+				.describe('Budget, in the main currency of your Dolibarr'),
 			location: z.string().optional().describe('Place'),
 			fk_project: ref.optional().describe('Id of the project it is part of'),
 			note_public: z
@@ -4547,7 +4714,7 @@ export const dolibarrEndpointInputSchemas = {
 				.optional()
 				.describe('Note that can stand on the document'),
 			note_private: z.string().optional().describe('Note for colleagues only'),
-			array_options: map
+			array_options: custom
 				.optional()
 				.describe(
 					'Custom fields by name, from setup.listCustomFields. Fields not named stay. A date goes in as 2027-01-15 and comes out in seconds since 1970',
@@ -4560,10 +4727,12 @@ export const dolibarrEndpointInputSchemas = {
 				Date.parse(value.date_start) <= Date.parse(value.date_end),
 			'date_start is after date_end',
 		),
-	'projects.get': z.strictObject({ id: id.describe('Id from projects.list') }),
+	'projects.get': z.strictObject({
+		id: whole.describe('Id from projects.list'),
+	}),
 	'projects.update': z
 		.strictObject({
-			id: id.describe('Id from projects.list'),
+			id: whole.describe('Id from projects.list'),
 			title: z.string().min(1).optional().describe('Title'),
 			description: z
 				.string()
@@ -4619,13 +4788,17 @@ export const dolibarrEndpointInputSchemas = {
 				.min(0)
 				.nullable()
 				.optional()
-				.describe('Amount to win. null empties it'),
+				.describe(
+					'Amount to win, in the main currency of your Dolibarr. null empties it',
+				),
 			budget_amount: z
 				.number()
 				.min(0)
 				.nullable()
 				.optional()
-				.describe('Budget. null empties it'),
+				.describe(
+					'Budget, in the main currency of your Dolibarr. null empties it',
+				),
 			location: z
 				.string()
 				.nullable()
@@ -4645,7 +4818,7 @@ export const dolibarrEndpointInputSchemas = {
 				.nullable()
 				.optional()
 				.describe('Note for colleagues only. null empties it'),
-			array_options: map
+			array_options: custom
 				.optional()
 				.describe(
 					'Custom fields by name, from setup.listCustomFields. Fields not named stay. A date goes in as 2027-01-15 and comes out in seconds since 1970',
@@ -4668,10 +4841,10 @@ export const dolibarrEndpointInputSchemas = {
 			'date_start is after date_end',
 		),
 	'projects.delete': z.strictObject({
-		id: id.describe('Id from projects.list'),
+		id: whole.describe('Id from projects.list'),
 	}),
 	'projects.validate': z.strictObject({
-		id: id.describe('Id from projects.list'),
+		id: whole.describe('Id from projects.list'),
 	}),
 	'projects.listTime': z.strictObject({
 		filter: filters('timeEntry')
@@ -4757,13 +4930,15 @@ export const dolibarrEndpointInputSchemas = {
 				.int()
 				.min(0)
 				.optional()
-				.describe('Budget in whole numbers'),
+				.describe(
+					'Budget in whole numbers, in the main currency of your Dolibarr',
+				),
 			note_public: z
 				.string()
 				.optional()
 				.describe('Note that can stand on the document'),
 			note_private: z.string().optional().describe('Note for colleagues only'),
-			array_options: map
+			array_options: custom
 				.optional()
 				.describe(
 					'Custom fields by name, from setup.listCustomFields. Fields not named stay. A date goes in as 2027-01-15 and comes out in seconds since 1970',
@@ -4776,10 +4951,10 @@ export const dolibarrEndpointInputSchemas = {
 				Date.parse(value.date_start) <= Date.parse(value.date_end),
 			'date_start is after date_end',
 		),
-	'tasks.get': z.strictObject({ id: id.describe('Id from tasks.list') }),
+	'tasks.get': z.strictObject({ id: whole.describe('Id from tasks.list') }),
 	'tasks.update': z
 		.strictObject({
-			id: id.describe('Id from tasks.list'),
+			id: whole.describe('Id from tasks.list'),
 			label: z.string().min(1).optional().describe('Title'),
 			fk_task_parent: ref.optional().describe('Id of the task it is part of'),
 			description: z
@@ -4826,7 +5001,9 @@ export const dolibarrEndpointInputSchemas = {
 				.min(0)
 				.nullable()
 				.optional()
-				.describe('Budget in whole numbers. null empties it'),
+				.describe(
+					'Budget in whole numbers, in the main currency of your Dolibarr. null empties it',
+				),
 			note_public: z
 				.string()
 				.nullable()
@@ -4837,7 +5014,7 @@ export const dolibarrEndpointInputSchemas = {
 				.nullable()
 				.optional()
 				.describe('Note for colleagues only. null empties it'),
-			array_options: map
+			array_options: custom
 				.optional()
 				.describe(
 					'Custom fields by name, from setup.listCustomFields. Fields not named stay. A date goes in as 2027-01-15 and comes out in seconds since 1970',
@@ -4855,10 +5032,12 @@ export const dolibarrEndpointInputSchemas = {
 				Date.parse(value.date_start) <= Date.parse(value.date_end),
 			'date_start is after date_end',
 		),
-	'tasks.delete': z.strictObject({ id: id.describe('Id from tasks.list') }),
-	'tasks.listTime': z.strictObject({ id: id.describe('Id from tasks.list') }),
+	'tasks.delete': z.strictObject({ id: whole.describe('Id from tasks.list') }),
+	'tasks.listTime': z.strictObject({
+		id: whole.describe('Id from tasks.list'),
+	}),
 	'tasks.addTime': z.strictObject({
-		id: id.describe('Id from tasks.list'),
+		id: whole.describe('Id from tasks.list'),
 		time: z.iso.datetime({ offset: true }).describe('When the work started'),
 		duration: z.number().int().min(1).describe('Time spent in seconds'),
 		user_id: ref
@@ -4877,8 +5056,8 @@ export const dolibarrEndpointInputSchemas = {
 	}),
 	'tasks.updateTime': z
 		.strictObject({
-			id: id.describe('Id from tasks.list'),
-			timespent_id: id.describe('Id of the entry, from tasks.listTime'),
+			id: whole.describe('Id from tasks.list'),
+			timespent_id: whole.describe('Id of the entry, from tasks.listTime'),
 			time: z.iso
 				.datetime({ offset: true })
 				.optional()
@@ -4900,8 +5079,8 @@ export const dolibarrEndpointInputSchemas = {
 			'Give at least one value to change',
 		),
 	'tasks.deleteTime': z.strictObject({
-		id: id.describe('Id from tasks.list'),
-		timespent_id: id.describe('Id of the entry, from tasks.listTime'),
+		id: whole.describe('Id from tasks.list'),
+		timespent_id: whole.describe('Id of the entry, from tasks.listTime'),
 	}),
 	'recordContacts.list': z.strictObject({
 		record: z
@@ -4915,7 +5094,7 @@ export const dolibarrEndpointInputSchemas = {
 				'task',
 			])
 			.describe('What kind of record it is'),
-		id: id.describe('Id of the record'),
+		id: whole.describe('Id of the record'),
 	}),
 	'recordContacts.add': z.strictObject({
 		record: z
@@ -4929,7 +5108,7 @@ export const dolibarrEndpointInputSchemas = {
 				'task',
 			])
 			.describe('What kind of record it is'),
-		id: id.describe('Id of the record'),
+		id: whole.describe('Id of the record'),
 		contact_id: ref.describe(
 			'Id of the contact, from contacts.list, or of the user, from users.list',
 		),
@@ -4955,7 +5134,7 @@ export const dolibarrEndpointInputSchemas = {
 				'task',
 			])
 			.describe('What kind of record it is'),
-		id: id.describe('Id of the record'),
+		id: whole.describe('Id of the record'),
 		contact_id: ref.describe(
 			'Id of the contact or user, from recordContacts.list',
 		),
@@ -5034,16 +5213,16 @@ export const dolibarrEndpointInputSchemas = {
 			.email()
 			.optional()
 			.describe('Email address of the person who asked'),
-		array_options: map
+		array_options: custom
 			.optional()
 			.describe(
 				'Custom fields by name, from setup.listCustomFields. Fields not named stay. A date goes in as 2027-01-15 and comes out in seconds since 1970',
 			),
 	}),
-	'tickets.get': z.strictObject({ id: id.describe('Id from tickets.list') }),
+	'tickets.get': z.strictObject({ id: whole.describe('Id from tickets.list') }),
 	'tickets.update': z
 		.strictObject({
-			id: id.describe('Id from tickets.list'),
+			id: whole.describe('Id from tickets.list'),
 			subject: z.string().min(1).optional().describe('Subject'),
 			message: z
 				.string()
@@ -5119,7 +5298,7 @@ export const dolibarrEndpointInputSchemas = {
 				.nullable()
 				.optional()
 				.describe('Note for colleagues only. null empties it'),
-			array_options: map
+			array_options: custom
 				.optional()
 				.describe(
 					'Custom fields by name, from setup.listCustomFields. Fields not named stay. A date goes in as 2027-01-15 and comes out in seconds since 1970',
@@ -5130,7 +5309,9 @@ export const dolibarrEndpointInputSchemas = {
 				Object.values(rest).some((value) => value !== undefined),
 			'Give at least one value to change',
 		),
-	'tickets.delete': z.strictObject({ id: id.describe('Id from tickets.list') }),
+	'tickets.delete': z.strictObject({
+		id: whole.describe('Id from tickets.list'),
+	}),
 	'tickets.addMessage': z.strictObject({
 		id: ref.describe('Id of the ticket, from tickets.list'),
 		message: z.string().min(1).describe('Text. HTML, or plain text'),
@@ -5214,7 +5395,7 @@ export const dolibarrEndpointInputSchemas = {
 				.string()
 				.optional()
 				.describe('Notes. HTML, or plain text'),
-			array_options: map
+			array_options: custom
 				.optional()
 				.describe(
 					'Custom fields by name, from setup.listCustomFields. Fields not named stay. A date goes in as 2027-01-15 and comes out in seconds since 1970',
@@ -5227,10 +5408,10 @@ export const dolibarrEndpointInputSchemas = {
 				Date.parse(value.datep) <= Date.parse(value.datef),
 			'datep is after datef',
 		),
-	'events.get': z.strictObject({ id: id.describe('Id from events.list') }),
+	'events.get': z.strictObject({ id: whole.describe('Id from events.list') }),
 	'events.update': z
 		.strictObject({
-			id: id.describe('Id from events.list'),
+			id: whole.describe('Id from events.list'),
 			type_code: z
 				.string()
 				.optional()
@@ -5294,7 +5475,7 @@ export const dolibarrEndpointInputSchemas = {
 				.nullable()
 				.optional()
 				.describe('Notes. HTML, or plain text. null empties it'),
-			array_options: map
+			array_options: custom
 				.optional()
 				.describe(
 					'Custom fields by name, from setup.listCustomFields. Fields not named stay. A date goes in as 2027-01-15 and comes out in seconds since 1970',
@@ -5312,7 +5493,9 @@ export const dolibarrEndpointInputSchemas = {
 				Date.parse(value.datep) <= Date.parse(value.datef),
 			'datep is after datef',
 		),
-	'events.delete': z.strictObject({ id: id.describe('Id from events.list') }),
+	'events.delete': z.strictObject({
+		id: whole.describe('Id from events.list'),
+	}),
 	'bankAccounts.list': z.strictObject({
 		filter: filters('bankAccount')
 			.optional()
@@ -5342,13 +5525,13 @@ export const dolibarrEndpointInputSchemas = {
 			.describe('Only records in this category, by id from categories.list'),
 	}),
 	'bankAccounts.get': z.strictObject({
-		id: id.describe('Id from bankAccounts.list'),
+		id: whole.describe('Id from bankAccounts.list'),
 	}),
 	'bankAccounts.getBalance': z.strictObject({
-		id: id.describe('Id from bankAccounts.list'),
+		id: whole.describe('Id from bankAccounts.list'),
 	}),
 	'bankAccounts.listLines': z.strictObject({
-		id: id.describe('Id from bankAccounts.list'),
+		id: whole.describe('Id from bankAccounts.list'),
 		filter: filters('bankLine')
 			.optional()
 			.describe(
@@ -5356,7 +5539,7 @@ export const dolibarrEndpointInputSchemas = {
 			),
 	}),
 	'bankAccounts.addLine': z.strictObject({
-		id: id.describe('Id from bankAccounts.list'),
+		id: whole.describe('Id from bankAccounts.list'),
 		date: z.iso.date().describe('Day of the entry'),
 		value_date: z.iso
 			.date()
@@ -5369,7 +5552,11 @@ export const dolibarrEndpointInputSchemas = {
 				'Code of the payment method, from setup.listDictionary with payment_types',
 			),
 		label: z.string().min(1).describe('Text'),
-		amount: z.number().describe('Amount. A negative number is money going out'),
+		amount: z
+			.number()
+			.describe(
+				'Amount in the currency of the account. A negative number is money going out',
+			),
 		cheque_number: z
 			.string()
 			.optional()
@@ -5386,13 +5573,16 @@ export const dolibarrEndpointInputSchemas = {
 			),
 			date: z.iso.date().describe('Day of the transfer'),
 			description: z.string().min(1).describe('Text on both entries'),
-			amount: z.number().min(0.01).describe('Amount'),
+			amount: z
+				.number()
+				.min(0.01)
+				.describe('Amount in the currency of the account it leaves'),
 			amount_to: z
 				.number()
 				.min(0.01)
 				.optional()
 				.describe(
-					'Amount that arrives, when the accounts are in two currencies',
+					'Amount that arrives, in the currency of the account it goes to. Only for accounts in two currencies',
 				),
 			cheque_number: z.string().optional().describe('Number of the transfer'),
 		})
@@ -5449,11 +5639,11 @@ export const dolibarrEndpointInputSchemas = {
 			'date_debut is after date_fin',
 		),
 	'expenseReports.get': z.strictObject({
-		id: id.describe('Id from expenseReports.list'),
+		id: whole.describe('Id from expenseReports.list'),
 	}),
 	'expenseReports.update': z
 		.strictObject({
-			id: id.describe('Id from expenseReports.list'),
+			id: whole.describe('Id from expenseReports.list'),
 			date_debut: z.iso.date().optional().describe('First day'),
 			date_fin: z.iso.date().optional().describe('Last day'),
 			fk_user_validator: ref
@@ -5486,16 +5676,19 @@ export const dolibarrEndpointInputSchemas = {
 			'date_debut is after date_fin',
 		),
 	'expenseReports.delete': z.strictObject({
-		id: id.describe('Id from expenseReports.list'),
+		id: whole.describe('Id from expenseReports.list'),
 	}),
 	'expenseReports.addLine': z.strictObject({
-		id: id.describe('Id from expenseReports.list'),
+		id: whole.describe('Id from expenseReports.list'),
 		fk_c_type_fees: ref.describe(
 			'Id of the kind of expense, from setup.listDictionary with expensereport_types',
 		),
 		date: z.iso.date().describe('Day of the expense'),
 		qty: z.number().min(0).describe('Quantity'),
-		value_unit: z.number().min(0).describe('Price of one with tax'),
+		value_unit: z
+			.number()
+			.min(0)
+			.describe('Price of one with tax, in the main currency of your Dolibarr'),
 		vatrate: z.number().min(0).max(100).describe('VAT rate in percent'),
 		comments: z.string().optional().describe('What it was for'),
 		fk_project: ref
@@ -5504,8 +5697,8 @@ export const dolibarrEndpointInputSchemas = {
 	}),
 	'expenseReports.updateLine': z
 		.strictObject({
-			id: id.describe('Id from expenseReports.list'),
-			lineid: id.describe('Id of the line, from expenseReports.get'),
+			id: whole.describe('Id from expenseReports.list'),
+			lineid: whole.describe('Id of the line, from expenseReports.get'),
 			fk_c_type_fees: ref
 				.optional()
 				.describe(
@@ -5517,7 +5710,9 @@ export const dolibarrEndpointInputSchemas = {
 				.number()
 				.min(0)
 				.optional()
-				.describe('Price of one with tax'),
+				.describe(
+					'Price of one with tax, in the main currency of your Dolibarr',
+				),
 			vatrate: z
 				.number()
 				.min(0)
@@ -5536,28 +5731,28 @@ export const dolibarrEndpointInputSchemas = {
 			'Give at least one value to change',
 		),
 	'expenseReports.deleteLine': z.strictObject({
-		id: id.describe('Id from expenseReports.list'),
-		lineid: id.describe('Id of the line, from expenseReports.get'),
+		id: whole.describe('Id from expenseReports.list'),
+		lineid: whole.describe('Id of the line, from expenseReports.get'),
 	}),
 	'expenseReports.validate': z.strictObject({
-		id: id.describe('Id from expenseReports.list'),
+		id: whole.describe('Id from expenseReports.list'),
 	}),
 	'expenseReports.approve': z.strictObject({
-		id: id.describe('Id from expenseReports.list'),
+		id: whole.describe('Id from expenseReports.list'),
 	}),
 	'expenseReports.refuse': z.strictObject({
-		id: id.describe('Id from expenseReports.list'),
+		id: whole.describe('Id from expenseReports.list'),
 		details: z.string().min(1).describe('Why'),
 	}),
 	'expenseReports.setToDraft': z.strictObject({
-		id: id.describe('Id from expenseReports.list'),
+		id: whole.describe('Id from expenseReports.list'),
 	}),
 	'expenseReports.cancel': z.strictObject({
-		id: id.describe('Id from expenseReports.list'),
+		id: whole.describe('Id from expenseReports.list'),
 		detail: z.string().min(1).describe('Why'),
 	}),
 	'expenseReports.markPaid': z.strictObject({
-		id: id.describe('Id from expenseReports.list'),
+		id: whole.describe('Id from expenseReports.list'),
 	}),
 	'leave.list': z.strictObject({
 		filter: filters('leave')
@@ -5602,7 +5797,7 @@ export const dolibarrEndpointInputSchemas = {
 				'Id of the user who approves it, from users.list',
 			),
 			description: z.string().optional().describe('Reason or remark'),
-			array_options: map
+			array_options: custom
 				.optional()
 				.describe(
 					'Custom fields by name, from setup.listCustomFields. Fields not named stay. A date goes in as 2027-01-15 and comes out in seconds since 1970',
@@ -5615,10 +5810,10 @@ export const dolibarrEndpointInputSchemas = {
 				Date.parse(value.date_debut) <= Date.parse(value.date_fin),
 			'date_debut is after date_fin',
 		),
-	'leave.get': z.strictObject({ id: id.describe('Id from leave.list') }),
+	'leave.get': z.strictObject({ id: whole.describe('Id from leave.list') }),
 	'leave.update': z
 		.strictObject({
-			id: id.describe('Id from leave.list'),
+			id: whole.describe('Id from leave.list'),
 			date_debut: z.iso.date().optional().describe('First day'),
 			date_fin: z.iso.date().optional().describe('Last day'),
 			halfday: z
@@ -5632,7 +5827,7 @@ export const dolibarrEndpointInputSchemas = {
 				.nullable()
 				.optional()
 				.describe('Reason or remark. null empties it'),
-			array_options: map
+			array_options: custom
 				.optional()
 				.describe(
 					'Custom fields by name, from setup.listCustomFields. Fields not named stay. A date goes in as 2027-01-15 and comes out in seconds since 1970',
@@ -5650,15 +5845,17 @@ export const dolibarrEndpointInputSchemas = {
 				Date.parse(value.date_debut) <= Date.parse(value.date_fin),
 			'date_debut is after date_fin',
 		),
-	'leave.delete': z.strictObject({ id: id.describe('Id from leave.list') }),
-	'leave.validate': z.strictObject({ id: id.describe('Id from leave.list') }),
-	'leave.approve': z.strictObject({ id: id.describe('Id from leave.list') }),
+	'leave.delete': z.strictObject({ id: whole.describe('Id from leave.list') }),
+	'leave.validate': z.strictObject({
+		id: whole.describe('Id from leave.list'),
+	}),
+	'leave.approve': z.strictObject({ id: whole.describe('Id from leave.list') }),
 	'leave.refuse': z.strictObject({
-		id: id.describe('Id from leave.list'),
+		id: whole.describe('Id from leave.list'),
 		detail_refuse: z.string().min(1).describe('Why'),
 	}),
-	'leave.cancel': z.strictObject({ id: id.describe('Id from leave.list') }),
-	'leave.reopen': z.strictObject({ id: id.describe('Id from leave.list') }),
+	'leave.cancel': z.strictObject({ id: whole.describe('Id from leave.list') }),
+	'leave.reopen': z.strictObject({ id: whole.describe('Id from leave.list') }),
 	'members.list': z.strictObject({
 		filter: filters('member')
 			.optional()
@@ -5745,7 +5942,7 @@ export const dolibarrEndpointInputSchemas = {
 				.optional()
 				.describe('Note that can stand on the document'),
 			note_private: z.string().optional().describe('Note for colleagues only'),
-			array_options: map
+			array_options: custom
 				.optional()
 				.describe(
 					'Custom fields by name, from setup.listCustomFields. Fields not named stay. A date goes in as 2027-01-15 and comes out in seconds since 1970',
@@ -5756,10 +5953,10 @@ export const dolibarrEndpointInputSchemas = {
 				Boolean(value.morphy === 'mor' ? value.company : value.lastname),
 			'Give lastname for a person, or company for an organisation',
 		),
-	'members.get': z.strictObject({ id: id.describe('Id from members.list') }),
+	'members.get': z.strictObject({ id: whole.describe('Id from members.list') }),
 	'members.update': z
 		.strictObject({
-			id: id.describe('Id from members.list'),
+			id: whole.describe('Id from members.list'),
 			typeid: ref
 				.optional()
 				.describe('Id of the member type, from members.listTypes'),
@@ -5787,18 +5984,6 @@ export const dolibarrEndpointInputSchemas = {
 				.nullable()
 				.optional()
 				.describe('Gender. null empties it'),
-			email: z
-				.email()
-				.nullable()
-				.optional()
-				.describe('Email address. null empties it'),
-			login: z
-				.string()
-				.nullable()
-				.optional()
-				.describe(
-					'Name for the sign-in, which has to be unique. null empties it',
-				),
 			address: z
 				.string()
 				.nullable()
@@ -5862,7 +6047,7 @@ export const dolibarrEndpointInputSchemas = {
 				.nullable()
 				.optional()
 				.describe('Note for colleagues only. null empties it'),
-			array_options: map
+			array_options: custom
 				.optional()
 				.describe(
 					'Custom fields by name, from setup.listCustomFields. Fields not named stay. A date goes in as 2027-01-15 and comes out in seconds since 1970',
@@ -5873,24 +6058,52 @@ export const dolibarrEndpointInputSchemas = {
 				Object.values(rest).some((value) => value !== undefined),
 			'Give at least one value to change',
 		),
+	'members.updateLogin': z
+		.strictObject({
+			id: whole.describe('Id from members.list'),
+			email: z
+				.email()
+				.nullable()
+				.optional()
+				.describe('Email address. null empties it'),
+			login: z
+				.string()
+				.nullable()
+				.optional()
+				.describe(
+					'Name for the sign-in, which has to be unique. null empties it',
+				),
+		})
+		.refine(
+			({ id: _0, ...rest }) =>
+				Object.values(rest).some((value) => value !== undefined),
+			'Give at least one value to change',
+		),
 	'members.setStatus': z.strictObject({
-		id: id.describe('Id from members.list'),
+		id: whole.describe('Id from members.list'),
 		state: z
 			.enum(['active', 'ended', 'excluded'])
 			.describe(
 				'active confirms the member, ended is for one who left, excluded for one you threw out',
 			),
 	}),
-	'members.delete': z.strictObject({ id: id.describe('Id from members.list') }),
+	'members.delete': z.strictObject({
+		id: whole.describe('Id from members.list'),
+	}),
 	'members.listSubscriptions': z.strictObject({
-		id: id.describe('Id from members.list'),
+		id: whole.describe('Id from members.list'),
 	}),
 	'members.addSubscription': z
 		.strictObject({
-			id: id.describe('Id from members.list'),
+			id: whole.describe('Id from members.list'),
 			start_date: z.iso.date().describe('First day it covers'),
 			end_date: z.iso.date().describe('Last day it covers'),
-			amount: z.number().min(0).describe('What the member pays. 0 for nothing'),
+			amount: z
+				.number()
+				.min(0)
+				.describe(
+					'What the member pays, in the main currency of your Dolibarr. 0 for nothing',
+				),
 			label: z.string().optional().describe('Text'),
 		})
 		.refine(
@@ -5968,18 +6181,18 @@ export const dolibarrEndpointInputSchemas = {
 		fk_parent: ref.optional().describe('Id of the category it is under'),
 		position: z.number().int().min(0).optional().describe('Place in the list'),
 		ref_ext: z.string().optional().describe('Reference in another system'),
-		array_options: map
+		array_options: custom
 			.optional()
 			.describe(
 				'Custom fields by name, from setup.listCustomFields. Fields not named stay. A date goes in as 2027-01-15 and comes out in seconds since 1970',
 			),
 	}),
 	'categories.get': z.strictObject({
-		id: id.describe('Id from categories.list'),
+		id: whole.describe('Id from categories.list'),
 	}),
 	'categories.update': z
 		.strictObject({
-			id: id.describe('Id from categories.list'),
+			id: whole.describe('Id from categories.list'),
 			label: z.string().min(1).optional().describe('Name'),
 			description: z
 				.string()
@@ -6008,7 +6221,7 @@ export const dolibarrEndpointInputSchemas = {
 				.nullable()
 				.optional()
 				.describe('Reference in another system. null empties it'),
-			array_options: map
+			array_options: custom
 				.optional()
 				.describe(
 					'Custom fields by name, from setup.listCustomFields. Fields not named stay. A date goes in as 2027-01-15 and comes out in seconds since 1970',
@@ -6020,10 +6233,10 @@ export const dolibarrEndpointInputSchemas = {
 			'Give at least one value to change',
 		),
 	'categories.delete': z.strictObject({
-		id: id.describe('Id from categories.list'),
+		id: whole.describe('Id from categories.list'),
 	}),
 	'categories.listRecords': z.strictObject({
-		id: id.describe('Id from categories.list'),
+		id: whole.describe('Id from categories.list'),
 		type: z
 			.enum(['customer', 'supplier', 'product', 'contact', 'member', 'project'])
 			.describe('What the category sorts'),
@@ -6032,21 +6245,21 @@ export const dolibarrEndpointInputSchemas = {
 		type: z
 			.enum(['customer', 'supplier', 'product', 'member', 'project'])
 			.describe('What the category sorts'),
-		id: id.describe('Id of the record'),
+		id: whole.describe('Id of the record'),
 	}),
 	'categories.addRecord': z.strictObject({
-		id: id.describe('Id from categories.list'),
+		id: whole.describe('Id from categories.list'),
 		type: z
 			.enum(['customer', 'supplier', 'product', 'contact', 'member'])
 			.describe('What the category sorts'),
-		object_id: id.describe('Id of the record'),
+		object_id: whole.describe('Id of the record'),
 	}),
 	'categories.removeRecord': z.strictObject({
-		id: id.describe('Id from categories.list'),
+		id: whole.describe('Id from categories.list'),
 		type: z
 			.enum(['customer', 'supplier', 'product', 'contact', 'member'])
 			.describe('What the category sorts'),
-		object_id: id.describe('Id of the record'),
+		object_id: whole.describe('Id of the record'),
 	}),
 	'documents.list': z.strictObject({
 		record: z
@@ -6069,7 +6282,7 @@ export const dolibarrEndpointInputSchemas = {
 				'member',
 			])
 			.describe('What kind of record it is'),
-		id: id.describe('Id of the record'),
+		id: whole.describe('Id of the record'),
 	}),
 	'documents.delete': z.strictObject({
 		record: z
@@ -6092,7 +6305,7 @@ export const dolibarrEndpointInputSchemas = {
 				'member',
 			])
 			.describe('What kind of record it is'),
-		id: id.describe('Id of the record'),
+		id: whole.describe('Id of the record'),
 		name: z
 			.string()
 			.min(1)
@@ -6121,7 +6334,7 @@ export const dolibarrEndpointInputSchemas = {
 				'member',
 			])
 			.describe('What kind of record it is'),
-		id: id.describe('Id of the record'),
+		id: whole.describe('Id of the record'),
 		name: z
 			.string()
 			.min(1)
@@ -6224,16 +6437,18 @@ export const dolibarrEndpointInputSchemas = {
 			.describe(
 				'Id of the ticket group it is about, from setup.listDictionary with ticket_categories',
 			),
-		array_options: map
+		array_options: custom
 			.optional()
 			.describe(
 				'Custom fields by name, from setup.listCustomFields. Fields not named stay. A date goes in as 2027-01-15 and comes out in seconds since 1970',
 			),
 	}),
-	'articles.get': z.strictObject({ id: id.describe('Id from articles.list') }),
+	'articles.get': z.strictObject({
+		id: whole.describe('Id from articles.list'),
+	}),
 	'articles.update': z
 		.strictObject({
-			id: id.describe('Id from articles.list'),
+			id: whole.describe('Id from articles.list'),
 			question: z.string().min(1).optional().describe('Question'),
 			answer: z
 				.string()
@@ -6252,7 +6467,7 @@ export const dolibarrEndpointInputSchemas = {
 				.describe(
 					'Id of the ticket group it is about, from setup.listDictionary with ticket_categories. null empties it',
 				),
-			array_options: map
+			array_options: custom
 				.optional()
 				.describe(
 					'Custom fields by name, from setup.listCustomFields. Fields not named stay. A date goes in as 2027-01-15 and comes out in seconds since 1970',
@@ -6264,13 +6479,13 @@ export const dolibarrEndpointInputSchemas = {
 			'Give at least one value to change',
 		),
 	'articles.delete': z.strictObject({
-		id: id.describe('Id from articles.list'),
+		id: whole.describe('Id from articles.list'),
 	}),
 	'articles.validate': z.strictObject({
-		id: id.describe('Id from articles.list'),
+		id: whole.describe('Id from articles.list'),
 	}),
 	'articles.cancel': z.strictObject({
-		id: id.describe('Id from articles.list'),
+		id: whole.describe('Id from articles.list'),
 	}),
 };
 
@@ -6499,6 +6714,35 @@ export const dolibarrEndpointOutputSchemas = {
 		date_modification: text.nullish(),
 		array_options: map.nullish(),
 	}),
+	'contacts.updateEmail': z.looseObject({
+		id: id,
+		lastname: text.nullish(),
+		firstname: text.nullish(),
+		civility_code: text.nullish(),
+		socid: id.nullish(),
+		socname: text.nullish(),
+		poste: text.nullish(),
+		address: text.nullish(),
+		zip: text.nullish(),
+		town: text.nullish(),
+		country_id: id.nullish(),
+		country_code: text.nullish(),
+		email: text.nullish(),
+		phone_pro: text.nullish(),
+		phone_perso: text.nullish(),
+		phone_mobile: text.nullish(),
+		fax: text.nullish(),
+		birthday: text.nullish(),
+		status: flag.nullish(),
+		priv: flag.nullish(),
+		ref_ext: text.nullish(),
+		default_lang: text.nullish(),
+		note_public: text.nullish(),
+		note_private: text.nullish(),
+		date_creation: text.nullish(),
+		date_modification: text.nullish(),
+		array_options: map.nullish(),
+	}),
 	'contacts.delete': changeReply,
 	'products.list': z.looseObject({
 		items: z.array(productReply),
@@ -6674,6 +6918,9 @@ export const dolibarrEndpointOutputSchemas = {
 		total_tva: count.nullish(),
 		total_ttc: count.nullish(),
 		multicurrency_code: text.nullish(),
+		multicurrency_total_ht: count.nullish(),
+		multicurrency_total_tva: count.nullish(),
+		multicurrency_total_ttc: count.nullish(),
 		cond_reglement_id: id.nullish(),
 		mode_reglement_id: id.nullish(),
 		demand_reason_id: id.nullish(),
@@ -6703,6 +6950,9 @@ export const dolibarrEndpointOutputSchemas = {
 		total_tva: count.nullish(),
 		total_ttc: count.nullish(),
 		multicurrency_code: text.nullish(),
+		multicurrency_total_ht: count.nullish(),
+		multicurrency_total_tva: count.nullish(),
+		multicurrency_total_ttc: count.nullish(),
 		cond_reglement_id: id.nullish(),
 		mode_reglement_id: id.nullish(),
 		demand_reason_id: id.nullish(),
@@ -6746,6 +6996,9 @@ export const dolibarrEndpointOutputSchemas = {
 		total_tva: count.nullish(),
 		total_ttc: count.nullish(),
 		multicurrency_code: text.nullish(),
+		multicurrency_total_ht: count.nullish(),
+		multicurrency_total_tva: count.nullish(),
+		multicurrency_total_ttc: count.nullish(),
 		cond_reglement_id: id.nullish(),
 		mode_reglement_id: id.nullish(),
 		demand_reason_id: id.nullish(),
@@ -6777,6 +7030,9 @@ export const dolibarrEndpointOutputSchemas = {
 		total_tva: count.nullish(),
 		total_ttc: count.nullish(),
 		multicurrency_code: text.nullish(),
+		multicurrency_total_ht: count.nullish(),
+		multicurrency_total_tva: count.nullish(),
+		multicurrency_total_ttc: count.nullish(),
 		cond_reglement_id: id.nullish(),
 		mode_reglement_id: id.nullish(),
 		demand_reason_id: id.nullish(),
@@ -6825,6 +7081,9 @@ export const dolibarrEndpointOutputSchemas = {
 		total_tva: count.nullish(),
 		total_ttc: count.nullish(),
 		multicurrency_code: text.nullish(),
+		multicurrency_total_ht: count.nullish(),
+		multicurrency_total_tva: count.nullish(),
+		multicurrency_total_ttc: count.nullish(),
 		totalpaid: count.nullish(),
 		remaintopay: count.nullish(),
 		cond_reglement_id: id.nullish(),
@@ -6856,6 +7115,9 @@ export const dolibarrEndpointOutputSchemas = {
 		total_tva: count.nullish(),
 		total_ttc: count.nullish(),
 		multicurrency_code: text.nullish(),
+		multicurrency_total_ht: count.nullish(),
+		multicurrency_total_tva: count.nullish(),
+		multicurrency_total_ttc: count.nullish(),
 		totalpaid: count.nullish(),
 		remaintopay: count.nullish(),
 		cond_reglement_id: id.nullish(),
@@ -6905,6 +7167,9 @@ export const dolibarrEndpointOutputSchemas = {
 		total_tva: count.nullish(),
 		total_ttc: count.nullish(),
 		multicurrency_code: text.nullish(),
+		multicurrency_total_ht: count.nullish(),
+		multicurrency_total_tva: count.nullish(),
+		multicurrency_total_ttc: count.nullish(),
 		cond_reglement_id: id.nullish(),
 		mode_reglement_id: id.nullish(),
 		close_code: text.nullish(),
@@ -6932,6 +7197,9 @@ export const dolibarrEndpointOutputSchemas = {
 		total_tva: count.nullish(),
 		total_ttc: count.nullish(),
 		multicurrency_code: text.nullish(),
+		multicurrency_total_ht: count.nullish(),
+		multicurrency_total_tva: count.nullish(),
+		multicurrency_total_ttc: count.nullish(),
 		cond_reglement_id: id.nullish(),
 		mode_reglement_id: id.nullish(),
 		close_code: text.nullish(),
@@ -6974,6 +7242,9 @@ export const dolibarrEndpointOutputSchemas = {
 		total_tva: count.nullish(),
 		total_ttc: count.nullish(),
 		multicurrency_code: text.nullish(),
+		multicurrency_total_ht: count.nullish(),
+		multicurrency_total_tva: count.nullish(),
+		multicurrency_total_ttc: count.nullish(),
 		cond_reglement_id: id.nullish(),
 		mode_reglement_id: id.nullish(),
 		fk_account: id.nullish(),
@@ -6998,6 +7269,9 @@ export const dolibarrEndpointOutputSchemas = {
 		total_tva: count.nullish(),
 		total_ttc: count.nullish(),
 		multicurrency_code: text.nullish(),
+		multicurrency_total_ht: count.nullish(),
+		multicurrency_total_tva: count.nullish(),
+		multicurrency_total_ttc: count.nullish(),
 		cond_reglement_id: id.nullish(),
 		mode_reglement_id: id.nullish(),
 		fk_account: id.nullish(),
@@ -7460,6 +7734,9 @@ export const dolibarrEndpointOutputSchemas = {
 		total_tva: count.nullish(),
 		total_ttc: count.nullish(),
 		multicurrency_code: text.nullish(),
+		multicurrency_total_ht: count.nullish(),
+		multicurrency_total_tva: count.nullish(),
+		multicurrency_total_ttc: count.nullish(),
 		paid: flag.nullish(),
 		detail_refuse: text.nullish(),
 		detail_cancel: text.nullish(),
@@ -7480,6 +7757,9 @@ export const dolibarrEndpointOutputSchemas = {
 		total_tva: count.nullish(),
 		total_ttc: count.nullish(),
 		multicurrency_code: text.nullish(),
+		multicurrency_total_ht: count.nullish(),
+		multicurrency_total_tva: count.nullish(),
+		multicurrency_total_ttc: count.nullish(),
 		paid: flag.nullish(),
 		detail_refuse: text.nullish(),
 		detail_cancel: text.nullish(),
@@ -7580,6 +7860,39 @@ export const dolibarrEndpointOutputSchemas = {
 		array_options: map.nullish(),
 	}),
 	'members.update': z.looseObject({
+		id: id,
+		ref: text.nullish(),
+		ref_ext: text.nullish(),
+		lastname: text.nullish(),
+		firstname: text.nullish(),
+		company: text.nullish(),
+		civility_code: text.nullish(),
+		gender: text.nullish(),
+		morphy: text.nullish(),
+		typeid: id.nullish(),
+		type: text.nullish(),
+		status: count.nullish(),
+		login: text.nullish(),
+		email: text.nullish(),
+		phone: text.nullish(),
+		phone_perso: text.nullish(),
+		phone_mobile: text.nullish(),
+		address: text.nullish(),
+		zip: text.nullish(),
+		town: text.nullish(),
+		country_id: id.nullish(),
+		birth: text.nullish(),
+		socid: id.nullish(),
+		public: flag.nullish(),
+		url: text.nullish(),
+		default_lang: text.nullish(),
+		datefin: text.nullish(),
+		note_public: text.nullish(),
+		note_private: text.nullish(),
+		datec: text.nullish(),
+		array_options: map.nullish(),
+	}),
+	'members.updateLogin': z.looseObject({
 		id: id,
 		ref: text.nullish(),
 		ref_ext: text.nullish(),

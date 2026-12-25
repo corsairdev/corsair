@@ -13,19 +13,19 @@ Part of the [Dolibarr API reference](/plugins/dolibarr/api), which lists every o
 
 `leave.approve`
 
-Approves a leave request. The days are taken from the person's balance. Your Dolibarr can email people about it.
+Approves a leave request that was handed in. The days are taken from the person's balance. Your Dolibarr can email people about it.
 
 **Risk:** `destructive`
 
 ```ts
-await corsair.dolibarr.api.leave.approve({ id: 7 });
+await corsair.dolibarr.api.leave.approve({ id: 999000007 });
 ```
 
 **Input**
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string \| number` | Yes | Id from leave.list |
+| `id` | `number \| string` | Yes | Id from leave.list |
 
 
 
@@ -45,19 +45,19 @@ await corsair.dolibarr.api.leave.approve({ id: 7 });
 
 `leave.cancel`
 
-Cancels a leave request. Days that were taken come back.
+Cancels a leave request that was handed in or approved. Days that were taken come back.
 
 **Risk:** `destructive`
 
 ```ts
-await corsair.dolibarr.api.leave.cancel({ id: 7 });
+await corsair.dolibarr.api.leave.cancel({ id: 999000007 });
 ```
 
 **Input**
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string \| number` | Yes | Id from leave.list |
+| `id` | `number \| string` | Yes | Id from leave.list |
 
 
 
@@ -83,11 +83,11 @@ Adds a leave request. It starts as a draft.
 
 ```ts
 await corsair.dolibarr.api.leave.create({
-	fk_user: 2,
-	fk_type: 3,
+	fk_user: 999000002,
+	fk_type: 999000003,
 	date_debut: '2027-02-01',
 	date_fin: '2027-02-03',
-	fk_validator: 1,
+	fk_validator: 999000001,
 });
 ```
 
@@ -102,7 +102,7 @@ await corsair.dolibarr.api.leave.create({
 | `halfday` | `0 \| -1 \| 1 \| 2` | No | 0 whole days, -1 starts in the afternoon, 1 ends at noon, 2 both. Left out, 0 |
 | `fk_validator` | `number` | Yes | Id of the user who approves it, from users.list |
 | `description` | `string` | No | Reason or remark |
-| `array_options` | `Record<string, JsonValue>` | No | Custom fields by name, from setup.listCustomFields. Fields not named stay. A date goes in as 2027-01-15 and comes out in seconds since 1970 |
+| `array_options` | `Record<string, string \| number \| boolean \| null>` | No | Custom fields by name, from setup.listCustomFields. Fields not named stay. A date goes in as 2027-01-15 and comes out in seconds since 1970 |
 
 
 
@@ -125,14 +125,14 @@ Deletes a leave request for good.
 **Risk:** `destructive` · **Irreversible**
 
 ```ts
-await corsair.dolibarr.api.leave.delete({ id: 7 });
+await corsair.dolibarr.api.leave.delete({ id: 999000007 });
 ```
 
 **Input**
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string \| number` | Yes | Id from leave.list |
+| `id` | `number \| string` | Yes | Id from leave.list |
 
 
 
@@ -164,7 +164,7 @@ await corsair.dolibarr.api.leave.get({ id: 7 });
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string \| number` | Yes | Id from leave.list |
+| `id` | `number \| string` | Yes | Id from leave.list |
 
 
 
@@ -194,7 +194,7 @@ await corsair.dolibarr.api.leave.get({ id: 7 });
 
 `leave.list`
 
-Lists the leave requests.
+Lists the leave requests. Gives 100 at a time unless limit says otherwise.
 
 **Risk:** `read`
 
@@ -266,19 +266,19 @@ await corsair.dolibarr.api.leave.list({});
 
 `leave.refuse`
 
-Refuses a leave request.
+Refuses a leave request that was handed in.
 
 **Risk:** `destructive`
 
 ```ts
-await corsair.dolibarr.api.leave.refuse({ id: 7, detail_refuse: 'Too many people are away.' });
+await corsair.dolibarr.api.leave.refuse({ id: 999000007, detail_refuse: 'Too many people are away.' });
 ```
 
 **Input**
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string \| number` | Yes | Id from leave.list |
+| `id` | `number \| string` | Yes | Id from leave.list |
 | `detail_refuse` | `string` | Yes | Why |
 
 
@@ -304,14 +304,14 @@ Makes a cancelled leave request valid again.
 **Risk:** `destructive`
 
 ```ts
-await corsair.dolibarr.api.leave.reopen({ id: 7 });
+await corsair.dolibarr.api.leave.reopen({ id: 999000007 });
 ```
 
 **Input**
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string \| number` | Yes | Id from leave.list |
+| `id` | `number \| string` | Yes | Id from leave.list |
 
 
 
@@ -336,19 +336,19 @@ Changes a leave request. Fields left out stay. Only a draft can be changed.
 **Risk:** `write`
 
 ```ts
-await corsair.dolibarr.api.leave.update({ id: 7, date_debut: '2027-02-01' });
+await corsair.dolibarr.api.leave.update({ id: 999000007, date_debut: '2027-02-01' });
 ```
 
 **Input**
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string \| number` | Yes | Id from leave.list |
+| `id` | `number \| string` | Yes | Id from leave.list |
 | `date_debut` | `string` | No | First day |
 | `date_fin` | `string` | No | Last day |
 | `halfday` | `0 \| -1 \| 1 \| 2` | No | 0 whole days, -1 starts in the afternoon, 1 ends at noon, 2 both |
 | `description` | `string \| null` | No | Reason or remark. null empties it |
-| `array_options` | `Record<string, JsonValue>` | No | Custom fields by name, from setup.listCustomFields. Fields not named stay. A date goes in as 2027-01-15 and comes out in seconds since 1970 |
+| `array_options` | `Record<string, string \| number \| boolean \| null>` | No | Custom fields by name, from setup.listCustomFields. Fields not named stay. A date goes in as 2027-01-15 and comes out in seconds since 1970 |
 
 
 
@@ -383,14 +383,14 @@ Hands in a draft leave request for approval. Your Dolibarr can email people abou
 **Risk:** `destructive`
 
 ```ts
-await corsair.dolibarr.api.leave.validate({ id: 7 });
+await corsair.dolibarr.api.leave.validate({ id: 999000007 });
 ```
 
 **Input**
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string \| number` | Yes | Id from leave.list |
+| `id` | `number \| string` | Yes | Id from leave.list |
 
 
 

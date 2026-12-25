@@ -1,7 +1,7 @@
 ---
 title: "Dolibarr API: Members"
 sidebarTitle: "Members"
-description: "Dolibarr API reference for Members: 9 `dolibarr.api.*` operations with input and output types."
+description: "Dolibarr API reference for Members: 10 `dolibarr.api.*` operations with input and output types."
 robots: "noindex"
 ---
 
@@ -19,7 +19,7 @@ Notes that a member paid for a period. The membership runs until its last day.
 
 ```ts
 await corsair.dolibarr.api.members.addSubscription({
-	id: 7,
+	id: 999000007,
 	start_date: '2027-01-01',
 	end_date: '2027-12-31',
 	amount: 30,
@@ -30,10 +30,10 @@ await corsair.dolibarr.api.members.addSubscription({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string \| number` | Yes | Id from members.list |
+| `id` | `number \| string` | Yes | Id from members.list |
 | `start_date` | `string` | Yes | First day it covers |
 | `end_date` | `string` | Yes | Last day it covers |
-| `amount` | `number` | Yes | What the member pays. 0 for nothing |
+| `amount` | `number` | Yes | What the member pays, in the main currency of your Dolibarr. 0 for nothing |
 | `label` | `string` | No | Text |
 
 
@@ -57,7 +57,7 @@ Adds a member. It starts as a draft, which members.setStatus confirms.
 **Risk:** `write`
 
 ```ts
-await corsair.dolibarr.api.members.create({ typeid: 1, morphy: 'phy', lastname: 'Lee' });
+await corsair.dolibarr.api.members.create({ typeid: 999000001, morphy: 'phy', lastname: 'Lee' });
 ```
 
 **Input**
@@ -86,7 +86,7 @@ await corsair.dolibarr.api.members.create({ typeid: 1, morphy: 'phy', lastname: 
 | `url` | `string` | No | Website |
 | `note_public` | `string` | No | Note that can stand on the document |
 | `note_private` | `string` | No | Note for colleagues only |
-| `array_options` | `Record<string, JsonValue>` | No | Custom fields by name, from setup.listCustomFields. Fields not named stay. A date goes in as 2027-01-15 and comes out in seconds since 1970 |
+| `array_options` | `Record<string, string \| number \| boolean \| null>` | No | Custom fields by name, from setup.listCustomFields. Fields not named stay. A date goes in as 2027-01-15 and comes out in seconds since 1970 |
 
 
 
@@ -109,14 +109,14 @@ Deletes a member for good. Payments and subscriptions of it go too.
 **Risk:** `destructive` · **Irreversible**
 
 ```ts
-await corsair.dolibarr.api.members.delete({ id: 7 });
+await corsair.dolibarr.api.members.delete({ id: 999000007 });
 ```
 
 **Input**
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string \| number` | Yes | Id from members.list |
+| `id` | `number \| string` | Yes | Id from members.list |
 
 
 
@@ -148,7 +148,7 @@ await corsair.dolibarr.api.members.get({ id: 7 });
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string \| number` | Yes | Id from members.list |
+| `id` | `number \| string` | Yes | Id from members.list |
 
 
 
@@ -196,7 +196,7 @@ await corsair.dolibarr.api.members.get({ id: 7 });
 
 `members.list`
 
-Lists the members of the association.
+Lists the members of the association. Gives 100 at a time unless limit says otherwise.
 
 **Risk:** `read`
 
@@ -299,7 +299,7 @@ await corsair.dolibarr.api.members.listSubscriptions({ id: 7 });
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string \| number` | Yes | Id from members.list |
+| `id` | `number \| string` | Yes | Id from members.list |
 
 
 
@@ -334,7 +334,7 @@ await corsair.dolibarr.api.members.listSubscriptions({ id: 7 });
 
 `members.listTypes`
 
-Lists the types of membership.
+Lists the types of membership. Gives 100 at a time unless limit says otherwise.
 
 **Risk:** `read`
 
@@ -403,19 +403,19 @@ await corsair.dolibarr.api.members.listTypes({});
 
 `members.setStatus`
 
-Confirms a member, ends a membership or excludes someone.
+Confirms a member, or ends the membership of an active one or excludes them.
 
 **Risk:** `destructive`
 
 ```ts
-await corsair.dolibarr.api.members.setStatus({ id: 7, state: 'active' });
+await corsair.dolibarr.api.members.setStatus({ id: 999000007, state: 'active' });
 ```
 
 **Input**
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string \| number` | Yes | Id from members.list |
+| `id` | `number \| string` | Yes | Id from members.list |
 | `state` | `active \| ended \| excluded` | Yes | active confirms the member, ended is for one who left, excluded for one you threw out |
 
 
@@ -464,19 +464,19 @@ await corsair.dolibarr.api.members.setStatus({ id: 7, state: 'active' });
 
 `members.update`
 
-Changes a member. Fields left out stay.
+Changes a member. Fields left out stay. members.updateLogin changes the email address and the login. The user of your Dolibarr and the third party that are linked to the member get its address, phone number and email address, and the user its name too.
 
 **Risk:** `write`
 
 ```ts
-await corsair.dolibarr.api.members.update({ id: 7, typeid: 1 });
+await corsair.dolibarr.api.members.update({ id: 999000007, typeid: 999000001 });
 ```
 
 **Input**
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string \| number` | Yes | Id from members.list |
+| `id` | `number \| string` | Yes | Id from members.list |
 | `typeid` | `number` | No | Id of the member type, from members.listTypes |
 | `morphy` | `phy \| mor` | No | phy for a person, mor for an organisation |
 | `lastname` | `string` | No | Last name. Needed for a person |
@@ -484,8 +484,6 @@ await corsair.dolibarr.api.members.update({ id: 7, typeid: 1 });
 | `company` | `string` | No | Name of the organisation. Needed for one |
 | `civility_code` | `string` | No | Code of the title, from setup.listDictionary with civilities |
 | `gender` | `man \| woman \| other \| null` | No | Gender. null empties it |
-| `email` | `string \| null` | No | Email address. null empties it |
-| `login` | `string \| null` | No | Name for the sign-in, which has to be unique. null empties it |
 | `address` | `string \| null` | No | Street and number. null empties it |
 | `zip` | `string \| null` | No | Postcode. null empties it |
 | `town` | `string \| null` | No | Town. null empties it |
@@ -499,7 +497,69 @@ await corsair.dolibarr.api.members.update({ id: 7, typeid: 1 });
 | `url` | `string \| null` | No | Website. null empties it |
 | `note_public` | `string \| null` | No | Note that can stand on the document. null empties it |
 | `note_private` | `string \| null` | No | Note for colleagues only. null empties it |
-| `array_options` | `Record<string, JsonValue>` | No | Custom fields by name, from setup.listCustomFields. Fields not named stay. A date goes in as 2027-01-15 and comes out in seconds since 1970 |
+| `array_options` | `Record<string, string \| number \| boolean \| null>` | No | Custom fields by name, from setup.listCustomFields. Fields not named stay. A date goes in as 2027-01-15 and comes out in seconds since 1970 |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `ref` | `string \| number \| null` | No | — |
+| `ref_ext` | `string \| number \| null` | No | — |
+| `lastname` | `string \| number \| null` | No | — |
+| `firstname` | `string \| number \| null` | No | — |
+| `company` | `string \| number \| null` | No | — |
+| `civility_code` | `string \| number \| null` | No | — |
+| `gender` | `string \| number \| null` | No | — |
+| `morphy` | `string \| number \| null` | No | — |
+| `typeid` | `string \| number \| null` | No | — |
+| `type` | `string \| number \| null` | No | — |
+| `status` | `number \| string \| null` | No | — |
+| `login` | `string \| number \| null` | No | — |
+| `email` | `string \| number \| null` | No | — |
+| `phone` | `string \| number \| null` | No | — |
+| `phone_perso` | `string \| number \| null` | No | — |
+| `phone_mobile` | `string \| number \| null` | No | — |
+| `address` | `string \| number \| null` | No | — |
+| `zip` | `string \| number \| null` | No | — |
+| `town` | `string \| number \| null` | No | — |
+| `country_id` | `string \| number \| null` | No | — |
+| `birth` | `string \| number \| null` | No | — |
+| `socid` | `string \| number \| null` | No | — |
+| `public` | `boolean \| number \| string \| null` | No | — |
+| `url` | `string \| number \| null` | No | — |
+| `default_lang` | `string \| number \| null` | No | — |
+| `datefin` | `string \| number \| null` | No | — |
+| `note_public` | `string \| number \| null` | No | — |
+| `note_private` | `string \| number \| null` | No | — |
+| `datec` | `string \| number \| null` | No | — |
+| `array_options` | `Record<string, JsonValue> \| null` | No | — |
+
+
+
+---
+
+## updateLogin
+
+`members.updateLogin`
+
+Changes the email address or the login of a member. The user of your Dolibarr linked to the member gets the address too, and a link for a new password then goes there. The login follows if your Dolibarr asks for one per member.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.dolibarr.api.members.updateLogin({ id: 999000007, email: 'kim@example.org' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | Id from members.list |
+| `email` | `string \| null` | No | Email address. null empties it |
+| `login` | `string \| null` | No | Name for the sign-in, which has to be unique. null empties it |
 
 
 

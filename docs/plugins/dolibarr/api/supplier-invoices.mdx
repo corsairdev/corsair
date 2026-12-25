@@ -19,7 +19,7 @@ Adds a line to a supplier invoice. Only a draft can get one. It can come before 
 
 ```ts
 await corsair.dolibarr.api.supplierInvoices.addLine({
-	id: 7,
+	id: 999000007,
 	qty: 2,
 	subprice: 120,
 	tva_tx: 19,
@@ -31,18 +31,18 @@ await corsair.dolibarr.api.supplierInvoices.addLine({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string \| number` | Yes | Id from supplierInvoices.list |
+| `id` | `number \| string` | Yes | Id from supplierInvoices.list |
 | `fk_product` | `number` | No | Id of the product, from products.list. Its price and VAT are not taken over, so give them too |
 | `desc` | `string` | No | Text of the line. HTML, or plain text |
 | `qty` | `number` | Yes | Quantity |
-| `subprice` | `number` | Yes | Price of one without tax |
+| `subprice` | `number` | Yes | Price of one without tax, in the main currency of your Dolibarr, in the main currency of your Dolibarr |
 | `tva_tx` | `number` | Yes | VAT rate in percent |
 | `remise_percent` | `number` | No | Discount in percent |
 | `product_type` | `0 \| 1` | No | For a line without a product: 0 goods, 1 service. Left out, 0 |
 | `date_start` | `string` | No | First day or time of a service |
 | `date_end` | `string` | No | Last day or time of a service |
 | `fk_unit` | `number` | No | Id of the unit, from setup.listDictionary with units |
-| `array_options` | `Record<string, JsonValue>` | No | Custom fields by name, from setup.listCustomFields. A date goes in as 2027-01-15 |
+| `array_options` | `Record<string, string \| number \| boolean \| null>` | No | Custom fields by name, from setup.listCustomFields. A date goes in as 2027-01-15 |
 
 
 
@@ -60,13 +60,13 @@ await corsair.dolibarr.api.supplierInvoices.addLine({
 
 `supplierInvoices.addPayment`
 
-Books a payment you made for an invoice, also on the bank account. No money moves.
+Books a payment you made for a validated invoice, also on the bank account. No money moves. If an answer got lost, look at supplierInvoices.listPayments first, because a second part is booked again.
 
 **Risk:** `destructive` · **Irreversible**
 
 ```ts
 await corsair.dolibarr.api.supplierInvoices.addPayment({
-	id: 7,
+	id: 999000007,
 	date: '2027-01-20',
 	paymentid: 2,
 	amount: 142.8,
@@ -78,10 +78,10 @@ await corsair.dolibarr.api.supplierInvoices.addPayment({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string \| number` | Yes | Id from supplierInvoices.list |
+| `id` | `number \| string` | Yes | Id from supplierInvoices.list |
 | `date` | `string` | Yes | Day of the payment |
 | `paymentid` | `number` | Yes | Id of the payment method, from setup.listDictionary with payment_types |
-| `amount` | `number` | Yes | Amount with tax, up to what is left to pay |
+| `amount` | `number` | Yes | Amount with tax, up to what is left to pay, in the main currency of your Dolibarr |
 | `close` | `boolean` | No | true marks the invoice as paid when nothing is left to pay. Left out, true |
 | `accountid` | `number` | Yes | Id of the bank account the money went out from, from bankAccounts.list |
 | `num_payment` | `string` | No | Number of the transfer or cheque |
@@ -110,7 +110,7 @@ Adds a supplier invoice. It starts as a draft.
 **Risk:** `write`
 
 ```ts
-await corsair.dolibarr.api.supplierInvoices.create({ socid: 12, ref_supplier: 'R-778', date: '2027-01-08' });
+await corsair.dolibarr.api.supplierInvoices.create({ socid: 999000012, ref_supplier: 'R-778', date: '2027-01-08' });
 ```
 
 **Input**
@@ -128,7 +128,7 @@ await corsair.dolibarr.api.supplierInvoices.create({ socid: 12, ref_supplier: 'R
 | `note_public` | `string` | No | Note that can stand on the document |
 | `note_private` | `string` | No | Note for colleagues only |
 | `ref_ext` | `string` | No | Reference in another system |
-| `array_options` | `Record<string, JsonValue>` | No | Custom fields by name, from setup.listCustomFields. Fields not named stay. A date goes in as 2027-01-15 and comes out in seconds since 1970 |
+| `array_options` | `Record<string, string \| number \| boolean \| null>` | No | Custom fields by name, from setup.listCustomFields. Fields not named stay. A date goes in as 2027-01-15 and comes out in seconds since 1970 |
 | `lines` | `object[]` | No | Lines. More can be added later |
 
 <AccordionGroup>
@@ -146,7 +146,7 @@ await corsair.dolibarr.api.supplierInvoices.create({ socid: 12, ref_supplier: 'R
   date_start?: string,
   date_end?: string,
   fk_unit?: number,
-  array_options?: Record<string, JsonValue>
+  array_options?: Record<string, string | number | boolean | null>
 }[]
 ```
 </Accordion>
@@ -173,14 +173,14 @@ Deletes a supplier invoice for good.
 **Risk:** `destructive` · **Irreversible**
 
 ```ts
-await corsair.dolibarr.api.supplierInvoices.delete({ id: 7 });
+await corsair.dolibarr.api.supplierInvoices.delete({ id: 999000007 });
 ```
 
 **Input**
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string \| number` | Yes | Id from supplierInvoices.list |
+| `id` | `number \| string` | Yes | Id from supplierInvoices.list |
 
 
 
@@ -205,15 +205,15 @@ Deletes a line of a supplier invoice for good. Only a draft can be changed.
 **Risk:** `destructive` · **Irreversible**
 
 ```ts
-await corsair.dolibarr.api.supplierInvoices.deleteLine({ id: 7, lineid: 5 });
+await corsair.dolibarr.api.supplierInvoices.deleteLine({ id: 999000007, lineid: 999000005 });
 ```
 
 **Input**
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string \| number` | Yes | Id from supplierInvoices.list |
-| `lineid` | `string \| number` | Yes | Id of the line, from supplierInvoices.get |
+| `id` | `number \| string` | Yes | Id from supplierInvoices.list |
+| `lineid` | `number \| string` | Yes | Id of the line, from supplierInvoices.get |
 
 
 
@@ -245,7 +245,7 @@ await corsair.dolibarr.api.supplierInvoices.get({ id: 7 });
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string \| number` | Yes | Id from supplierInvoices.list |
+| `id` | `number \| string` | Yes | Id from supplierInvoices.list |
 
 
 
@@ -269,6 +269,9 @@ await corsair.dolibarr.api.supplierInvoices.get({ id: 7 });
 | `total_tva` | `number \| string \| null` | No | — |
 | `total_ttc` | `number \| string \| null` | No | — |
 | `multicurrency_code` | `string \| number \| null` | No | — |
+| `multicurrency_total_ht` | `number \| string \| null` | No | — |
+| `multicurrency_total_tva` | `number \| string \| null` | No | — |
+| `multicurrency_total_ttc` | `number \| string \| null` | No | — |
 | `cond_reglement_id` | `string \| number \| null` | No | — |
 | `mode_reglement_id` | `string \| number \| null` | No | — |
 | `close_code` | `string \| number \| null` | No | — |
@@ -317,7 +320,7 @@ await corsair.dolibarr.api.supplierInvoices.get({ id: 7 });
 
 `supplierInvoices.list`
 
-Lists the invoices from suppliers. supplierInvoices.get also gives the lines.
+Lists the invoices from suppliers. supplierInvoices.get also gives the lines. Gives 100 at a time unless limit says otherwise.
 
 **Risk:** `read`
 
@@ -330,7 +333,7 @@ await corsair.dolibarr.api.supplierInvoices.list({});
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `filter` | `object[]` | No | Conditions that all have to hold. op: eq, ne, lt, lte, gt, gte, contains (part of a text, where Dolibarr lets _ ( ) ' and : stand for any one character), in (a list), isEmpty and isNotEmpty (no value). Upper and lower case count as the same. A time is in the time zone of the server, and a day means its first moment. status: 0 draft, 1 validated, 2 closed, 3 abandoned. paye: paid |
-| `sort` | `id \| ref \| ref_ext \| socid \| ref_supplier \| label \| type \| fk_project \| status \| paye \| date \| date_echeance \| total_ht \| total_tva \| total_ttc \| multicurrency_code \| cond_reglement_id \| mode_reglement_id \| close_code \| note_public \| note_private \| date_creation \| date_modification` | No | Field to sort by |
+| `sort` | `id \| ref \| ref_ext \| socid \| ref_supplier \| label \| type \| fk_project \| status \| paye \| date \| date_echeance \| total_ht \| total_tva \| total_ttc \| multicurrency_code \| multicurrency_total_ht \| multicurrency_total_tva \| multicurrency_total_ttc \| cond_reglement_id \| mode_reglement_id \| close_code \| note_public \| note_private \| date_creation \| date_modification` | No | Field to sort by |
 | `order` | `asc \| desc` | No | asc, or desc for the newest or highest first. Left out, asc |
 | `limit` | `number` | No | Records on one page. Left out, 100 |
 | `page` | `number` | No | Page. The first one is 0 |
@@ -340,7 +343,7 @@ await corsair.dolibarr.api.supplierInvoices.list({});
 
 ```text
 {
-  field: id | ref | ref_ext | socid | ref_supplier | label | type | fk_project | status | paye | date | date_echeance | total_ht | total_tva | total_ttc | multicurrency_code | cond_reglement_id | mode_reglement_id | close_code | note_public | note_private | date_creation | date_modification,
+  field: id | ref | ref_ext | socid | ref_supplier | label | type | fk_project | status | paye | date | date_echeance | total_ht | total_tva | total_ttc | multicurrency_code | multicurrency_total_ht | multicurrency_total_tva | multicurrency_total_ttc | cond_reglement_id | mode_reglement_id | close_code | note_public | note_private | date_creation | date_modification,
   op: eq | ne | lt | lte | gt | gte | contains | in | isEmpty | isNotEmpty,
   value?: string | number | boolean | (string | number)[]
 }[]
@@ -379,6 +382,9 @@ await corsair.dolibarr.api.supplierInvoices.list({});
   total_tva?: number | string | null,
   total_ttc?: number | string | null,
   multicurrency_code?: string | number | null,
+  multicurrency_total_ht?: number | string | null,
+  multicurrency_total_tva?: number | string | null,
+  multicurrency_total_ttc?: number | string | null,
   cond_reglement_id?: string | number | null,
   mode_reglement_id?: string | number | null,
   close_code?: string | number | null,
@@ -434,7 +440,7 @@ await corsair.dolibarr.api.supplierInvoices.listPayments({ id: 7 });
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string \| number` | Yes | Id from supplierInvoices.list |
+| `id` | `number \| string` | Yes | Id from supplierInvoices.list |
 
 
 
@@ -468,19 +474,19 @@ await corsair.dolibarr.api.supplierInvoices.listPayments({ id: 7 });
 
 `supplierInvoices.markPaid`
 
-Marks an invoice of a supplier as paid without booking a payment.
+Marks a validated invoice of a supplier as paid. No payment is recorded. With money still open it is refused, unless close_code says why it is closed all the same.
 
 **Risk:** `destructive`
 
 ```ts
-await corsair.dolibarr.api.supplierInvoices.markPaid({ id: 7 });
+await corsair.dolibarr.api.supplierInvoices.markPaid({ id: 999000007 });
 ```
 
 **Input**
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string \| number` | Yes | Id from supplierInvoices.list |
+| `id` | `number \| string` | Yes | Id from supplierInvoices.list |
 | `close_code` | `discount_vat \| abandon` | No | Why it is closed without the full amount: discount_vat an early payment discount, abandon for another reason |
 | `close_note` | `string` | No | Remark on that |
 
@@ -502,19 +508,19 @@ await corsair.dolibarr.api.supplierInvoices.markPaid({ id: 7 });
 
 `supplierInvoices.markUnpaid`
 
-Marks a paid invoice of a supplier as unpaid again.
+Marks a paid or abandoned invoice of a supplier as unpaid again.
 
 **Risk:** `destructive`
 
 ```ts
-await corsair.dolibarr.api.supplierInvoices.markUnpaid({ id: 7 });
+await corsair.dolibarr.api.supplierInvoices.markUnpaid({ id: 999000007 });
 ```
 
 **Input**
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string \| number` | Yes | Id from supplierInvoices.list |
+| `id` | `number \| string` | Yes | Id from supplierInvoices.list |
 
 
 
@@ -534,20 +540,20 @@ await corsair.dolibarr.api.supplierInvoices.markUnpaid({ id: 7 });
 
 `supplierInvoices.setToDraft`
 
-Makes an invoice of a supplier a draft again. If your Dolibarr is set up so, stock moves at this step.
+Makes a validated invoice of a supplier a draft again. If your Dolibarr is set up so, stock moves at this step.
 
 **Risk:** `destructive`
 
 ```ts
-await corsair.dolibarr.api.supplierInvoices.setToDraft({ id: 7 });
+await corsair.dolibarr.api.supplierInvoices.setToDraft({ id: 999000007, idwarehouse: 999000001 });
 ```
 
 **Input**
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string \| number` | Yes | Id from supplierInvoices.list |
-| `idwarehouse` | `number` | No | Id of the warehouse to book stock in, from warehouses.list. Needed when your Dolibarr changes stock at this step |
+| `id` | `number \| string` | Yes | Id from supplierInvoices.list |
+| `idwarehouse` | `number \| null` | Yes | Id of the warehouse stock moves in at this step, from warehouses.list. null moves no stock: right when your Dolibarr moves none here, but when it should, the stock stays wrong and Dolibarr does not say so |
 
 
 
@@ -567,19 +573,19 @@ await corsair.dolibarr.api.supplierInvoices.setToDraft({ id: 7 });
 
 `supplierInvoices.update`
 
-Changes a supplier invoice. Fields left out stay.
+Changes a supplier invoice. Fields left out stay. After it is validated only the notes, ref_ext and custom fields can change.
 
 **Risk:** `write`
 
 ```ts
-await corsair.dolibarr.api.supplierInvoices.update({ id: 7, ref_supplier: 'R-778' });
+await corsair.dolibarr.api.supplierInvoices.update({ id: 999000007, ref_supplier: 'R-778' });
 ```
 
 **Input**
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string \| number` | Yes | Id from supplierInvoices.list |
+| `id` | `number \| string` | Yes | Id from supplierInvoices.list |
 | `ref_supplier` | `string` | No | The supplier's invoice number |
 | `date` | `string` | No | Day of the invoice |
 | `label` | `string \| null` | No | Short name. null empties it |
@@ -590,7 +596,7 @@ await corsair.dolibarr.api.supplierInvoices.update({ id: 7, ref_supplier: 'R-778
 | `note_public` | `string \| null` | No | Note that can stand on the document. null empties it |
 | `note_private` | `string \| null` | No | Note for colleagues only. null empties it |
 | `ref_ext` | `string \| null` | No | Reference in another system. null empties it |
-| `array_options` | `Record<string, JsonValue>` | No | Custom fields by name, from setup.listCustomFields. Fields not named stay. A date goes in as 2027-01-15 and comes out in seconds since 1970 |
+| `array_options` | `Record<string, string \| number \| boolean \| null>` | No | Custom fields by name, from setup.listCustomFields. Fields not named stay. A date goes in as 2027-01-15 and comes out in seconds since 1970 |
 
 
 
@@ -614,6 +620,9 @@ await corsair.dolibarr.api.supplierInvoices.update({ id: 7, ref_supplier: 'R-778
 | `total_tva` | `number \| string \| null` | No | — |
 | `total_ttc` | `number \| string \| null` | No | — |
 | `multicurrency_code` | `string \| number \| null` | No | — |
+| `multicurrency_total_ht` | `number \| string \| null` | No | — |
+| `multicurrency_total_tva` | `number \| string \| null` | No | — |
+| `multicurrency_total_ttc` | `number \| string \| null` | No | — |
 | `cond_reglement_id` | `string \| number \| null` | No | — |
 | `mode_reglement_id` | `string \| number \| null` | No | — |
 | `close_code` | `string \| number \| null` | No | — |
@@ -667,24 +676,24 @@ Changes a line of a supplier invoice. Fields left out stay. Only a draft can be 
 **Risk:** `write`
 
 ```ts
-await corsair.dolibarr.api.supplierInvoices.updateLine({ id: 7, lineid: 5, desc: 'Office chair, black' });
+await corsair.dolibarr.api.supplierInvoices.updateLine({ id: 999000007, lineid: 999000005, desc: 'Office chair, black' });
 ```
 
 **Input**
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string \| number` | Yes | Id from supplierInvoices.list |
-| `lineid` | `string \| number` | Yes | Id of the line, from supplierInvoices.get |
+| `id` | `number \| string` | Yes | Id from supplierInvoices.list |
+| `lineid` | `number \| string` | Yes | Id of the line, from supplierInvoices.get |
 | `desc` | `string` | No | Text of the line. HTML, or plain text |
 | `qty` | `number` | No | Quantity |
-| `subprice` | `number` | No | Price of one without tax |
+| `subprice` | `number` | No | Price of one without tax, in the main currency of your Dolibarr |
 | `tva_tx` | `number` | No | VAT rate in percent |
 | `remise_percent` | `number` | No | Discount in percent |
 | `date_start` | `string \| null` | No | First day or time of a service. null empties it |
 | `date_end` | `string \| null` | No | Last day or time of a service. null empties it |
 | `fk_unit` | `number \| null` | No | Id of the unit, from setup.listDictionary with units. null empties it |
-| `array_options` | `Record<string, JsonValue>` | No | Custom fields by name, from setup.listCustomFields. A date goes in as 2027-01-15 |
+| `array_options` | `Record<string, string \| number \| boolean \| null>` | No | Custom fields by name, from setup.listCustomFields. A date goes in as 2027-01-15 |
 
 
 
@@ -704,20 +713,20 @@ await corsair.dolibarr.api.supplierInvoices.updateLine({ id: 7, lineid: 5, desc:
 
 `supplierInvoices.validate`
 
-Makes a draft invoice of a supplier final and gives it its number. If your Dolibarr is set up so, stock moves at this step.
+Makes a draft invoice of a supplier final and gives it its number. If your Dolibarr is set up so, its purchase order is marked as invoiced. If your Dolibarr is set up so, stock moves at this step.
 
 **Risk:** `destructive`
 
 ```ts
-await corsair.dolibarr.api.supplierInvoices.validate({ id: 7 });
+await corsair.dolibarr.api.supplierInvoices.validate({ id: 999000007, idwarehouse: 999000001 });
 ```
 
 **Input**
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string \| number` | Yes | Id from supplierInvoices.list |
-| `idwarehouse` | `number` | No | Id of the warehouse to book stock in, from warehouses.list. Needed when your Dolibarr changes stock at this step |
+| `id` | `number \| string` | Yes | Id from supplierInvoices.list |
+| `idwarehouse` | `number \| null` | Yes | Id of the warehouse stock moves in at this step, from warehouses.list. null moves no stock: right when your Dolibarr moves none here, but when it should, the stock stays wrong and Dolibarr does not say so |
 
 
 

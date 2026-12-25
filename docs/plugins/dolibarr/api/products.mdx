@@ -18,14 +18,14 @@ Makes a product part of another one. For one that is in already, the quantity is
 **Risk:** `write`
 
 ```ts
-await corsair.dolibarr.api.products.addComponent({ id: 7, subproduct_id: 4, qty: 2 });
+await corsair.dolibarr.api.products.addComponent({ id: 999000007, subproduct_id: 999000004, qty: 2 });
 ```
 
 **Input**
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string \| number` | Yes | Id from products.list |
+| `id` | `number \| string` | Yes | Id from products.list |
 | `subproduct_id` | `number` | Yes | Id of the product that is part of it, from products.list |
 | `qty` | `number` | Yes | How many of it are in one |
 | `incdec` | `boolean` | No | true if its stock moves with the stock of the whole. Left out, false |
@@ -69,12 +69,12 @@ await corsair.dolibarr.api.products.create({
 | `ref` | `string` | Yes | Reference, which has to be unique |
 | `label` | `string` | Yes | Name |
 | `description` | `string` | No | Description |
-| `price` | `number` | Yes | Price without tax |
+| `price` | `number` | Yes | Price without tax, in the main currency of your Dolibarr |
 | `tva_tx` | `number` | Yes | VAT rate in percent |
-| `price_min` | `number` | No | Lowest price without tax it may be sold at |
+| `price_min` | `number` | No | Lowest price without tax it may be sold at, in the main currency of your Dolibarr |
 | `status` | `boolean` | No | true if it is for sale |
 | `status_buy` | `boolean` | No | true if you buy it |
-| `cost_price` | `number` | No | Cost price without tax |
+| `cost_price` | `number` | No | Cost price without tax, in the main currency of your Dolibarr |
 | `seuil_stock_alerte` | `number` | No | Stock at which Dolibarr warns |
 | `desiredstock` | `number` | No | Stock you want to have |
 | `fk_default_warehouse` | `number` | No | Id of the usual warehouse, from warehouses.list |
@@ -90,7 +90,7 @@ await corsair.dolibarr.api.products.create({
 | `note_public` | `string` | No | Note that can stand on the document |
 | `note_private` | `string` | No | Note for colleagues only |
 | `ref_ext` | `string` | No | Reference in another system |
-| `array_options` | `Record<string, JsonValue>` | No | Custom fields by name, from setup.listCustomFields. Fields not named stay. A date goes in as 2027-01-15 and comes out in seconds since 1970 |
+| `array_options` | `Record<string, string \| number \| boolean \| null>` | No | Custom fields by name, from setup.listCustomFields. Fields not named stay. A date goes in as 2027-01-15 and comes out in seconds since 1970 |
 | `type` | `0 \| 1` | Yes | 0 product, 1 service |
 
 
@@ -114,14 +114,14 @@ Deletes a product or service for good. One that was used cannot be deleted.
 **Risk:** `destructive` · **Irreversible**
 
 ```ts
-await corsair.dolibarr.api.products.delete({ id: 7 });
+await corsair.dolibarr.api.products.delete({ id: 999000007 });
 ```
 
 **Input**
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string \| number` | Yes | Id from products.list |
+| `id` | `number \| string` | Yes | Id from products.list |
 
 
 
@@ -146,15 +146,15 @@ Deletes a purchase price of a product for good.
 **Risk:** `destructive` · **Irreversible**
 
 ```ts
-await corsair.dolibarr.api.products.deletePurchasePrice({ id: 7, priceid: 5 });
+await corsair.dolibarr.api.products.deletePurchasePrice({ id: 999000007, priceid: 999000005 });
 ```
 
 **Input**
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string \| number` | Yes | Id from products.list |
-| `priceid` | `string \| number` | Yes | Id of the price, from products.listPurchasePrices |
+| `id` | `number \| string` | Yes | Id from products.list |
+| `priceid` | `number \| string` | Yes | Id of the price, from products.listPurchasePrices |
 
 
 
@@ -186,7 +186,7 @@ await corsair.dolibarr.api.products.get({ id: 7 });
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string \| number` | Yes | Id from products.list |
+| `id` | `number \| string` | Yes | Id from products.list |
 
 
 
@@ -248,7 +248,7 @@ await corsair.dolibarr.api.products.getStock({ id: 7 });
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string \| number` | Yes | Id from products.list |
+| `id` | `number \| string` | Yes | Id from products.list |
 
 
 
@@ -280,7 +280,7 @@ await corsair.dolibarr.api.products.getStock({ id: 7 });
 
 `products.list`
 
-Lists the products and services.
+Lists the products and services. Gives 100 at a time unless limit says otherwise.
 
 **Risk:** `read`
 
@@ -385,7 +385,7 @@ await corsair.dolibarr.api.products.listComponents({ id: 7 });
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string \| number` | Yes | Id from products.list |
+| `id` | `number \| string` | Yes | Id from products.list |
 
 
 
@@ -430,7 +430,7 @@ await corsair.dolibarr.api.products.listPurchasePrices({ id: 7 });
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string \| number` | Yes | Id from products.list |
+| `id` | `number \| string` | Yes | Id from products.list |
 
 
 
@@ -474,15 +474,15 @@ Takes a product out of another one. Both stay.
 **Risk:** `destructive`
 
 ```ts
-await corsair.dolibarr.api.products.removeComponent({ id: 7, subproduct_id: 5 });
+await corsair.dolibarr.api.products.removeComponent({ id: 999000007, subproduct_id: 999000005 });
 ```
 
 **Input**
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string \| number` | Yes | Id from products.list |
-| `subproduct_id` | `string \| number` | Yes | Id of the product to take out, from products.listComponents |
+| `id` | `number \| string` | Yes | Id from products.list |
+| `subproduct_id` | `number \| string` | Yes | Id of the product to take out, from products.listComponents |
 
 
 
@@ -508,8 +508,8 @@ Adds a purchase price from a supplier.
 
 ```ts
 await corsair.dolibarr.api.products.setPurchasePrice({
-	id: 7,
-	supplier_id: 2,
+	id: 999000007,
+	supplier_id: 999000002,
 	qty: 10,
 	price: 800,
 	tva_tx: 19,
@@ -520,10 +520,10 @@ await corsair.dolibarr.api.products.setPurchasePrice({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string \| number` | Yes | Id from products.list |
+| `id` | `number \| string` | Yes | Id from products.list |
 | `supplier_id` | `number` | Yes | Id of the supplier, from thirdparties.list |
 | `qty` | `number` | Yes | Smallest quantity this price is for |
-| `price` | `number` | Yes | Price without tax for that whole quantity, not for one |
+| `price` | `number` | Yes | Price without tax for that whole quantity, not for one, in the main currency of your Dolibarr |
 | `tva_tx` | `number` | Yes | VAT rate in percent |
 | `ref_fourn` | `string` | No | The supplier's reference for the product |
 | `remise_percent` | `number` | No | Discount in percent |
@@ -552,23 +552,23 @@ Changes a product or service. Fields left out stay.
 **Risk:** `write`
 
 ```ts
-await corsair.dolibarr.api.products.update({ id: 7, ref: 'CHAIR-1' });
+await corsair.dolibarr.api.products.update({ id: 999000007, ref: 'CHAIR-1' });
 ```
 
 **Input**
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string \| number` | Yes | Id from products.list |
+| `id` | `number \| string` | Yes | Id from products.list |
 | `ref` | `string` | No | Reference, which has to be unique |
 | `label` | `string` | No | Name |
 | `description` | `string \| null` | No | Description. null empties it |
-| `price` | `number` | No | Price without tax |
+| `price` | `number` | No | Price without tax, in the main currency of your Dolibarr |
 | `tva_tx` | `number` | No | VAT rate in percent |
-| `price_min` | `number \| null` | No | Lowest price without tax it may be sold at. null empties it |
+| `price_min` | `number \| null` | No | Lowest price without tax it may be sold at, in the main currency of your Dolibarr. null empties it |
 | `status` | `boolean` | No | true if it is for sale |
 | `status_buy` | `boolean` | No | true if you buy it |
-| `cost_price` | `number \| null` | No | Cost price without tax. null empties it |
+| `cost_price` | `number \| null` | No | Cost price without tax, in the main currency of your Dolibarr. null empties it |
 | `seuil_stock_alerte` | `number \| null` | No | Stock at which Dolibarr warns. null empties it |
 | `desiredstock` | `number \| null` | No | Stock you want to have. null empties it |
 | `fk_default_warehouse` | `number \| null` | No | Id of the usual warehouse, from warehouses.list. null empties it |
@@ -584,7 +584,7 @@ await corsair.dolibarr.api.products.update({ id: 7, ref: 'CHAIR-1' });
 | `note_public` | `string \| null` | No | Note that can stand on the document. null empties it |
 | `note_private` | `string \| null` | No | Note for colleagues only. null empties it |
 | `ref_ext` | `string \| null` | No | Reference in another system. null empties it |
-| `array_options` | `Record<string, JsonValue>` | No | Custom fields by name, from setup.listCustomFields. Fields not named stay. A date goes in as 2027-01-15 and comes out in seconds since 1970 |
+| `array_options` | `Record<string, string \| number \| boolean \| null>` | No | Custom fields by name, from setup.listCustomFields. Fields not named stay. A date goes in as 2027-01-15 and comes out in seconds since 1970 |
 | `type` | `0 \| 1` | No | 0 product, 1 service |
 
 

@@ -19,7 +19,7 @@ Adds a line to a proposal. Only a draft can get one.
 
 ```ts
 await corsair.dolibarr.api.proposals.addLine({
-	id: 7,
+	id: 999000007,
 	qty: 2,
 	subprice: 120,
 	tva_tx: 19,
@@ -31,19 +31,19 @@ await corsair.dolibarr.api.proposals.addLine({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string \| number` | Yes | Id from proposals.list |
+| `id` | `number \| string` | Yes | Id from proposals.list |
 | `fk_product` | `number` | No | Id of the product, from products.list. Its price and VAT are not taken over, so give them too |
 | `desc` | `string` | No | Text of the line. HTML, or plain text |
 | `qty` | `number` | Yes | Quantity |
-| `subprice` | `number` | Yes | Price of one without tax |
+| `subprice` | `number` | Yes | Price of one without tax, in the main currency of your Dolibarr, in the main currency of your Dolibarr, in the main currency of your Dolibarr |
 | `tva_tx` | `number` | Yes | VAT rate in percent |
 | `remise_percent` | `number` | No | Discount in percent |
 | `product_type` | `0 \| 1` | No | For a line without a product: 0 goods, 1 service. Left out, 0 |
 | `date_start` | `string` | No | First day or time of a service |
 | `date_end` | `string` | No | Last day or time of a service |
 | `fk_unit` | `number` | No | Id of the unit, from setup.listDictionary with units |
-| `pa_ht` | `number` | No | What one costs you, for the margin |
-| `array_options` | `Record<string, JsonValue>` | No | Custom fields by name, from setup.listCustomFields. A date goes in as 2027-01-15 |
+| `pa_ht` | `number` | No | What one costs you, for the margin, in the main currency of your Dolibarr, in the main currency of your Dolibarr, in the main currency of your Dolibarr |
+| `array_options` | `Record<string, string \| number \| boolean \| null>` | No | Custom fields by name, from setup.listCustomFields. A date goes in as 2027-01-15 |
 
 
 
@@ -61,19 +61,19 @@ await corsair.dolibarr.api.proposals.addLine({
 
 `proposals.close`
 
-Marks a validated proposal as signed or refused. Your Dolibarr can email people about it.
+Marks a validated proposal as signed or refused. If your Dolibarr is set up so, a signed one gets an order at once, so look for it before orders.createFromProposal. Your Dolibarr can email people about it.
 
 **Risk:** `destructive`
 
 ```ts
-await corsair.dolibarr.api.proposals.close({ id: 7, outcome: 'signed' });
+await corsair.dolibarr.api.proposals.close({ id: 999000007, outcome: 'signed' });
 ```
 
 **Input**
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string \| number` | Yes | Id from proposals.list |
+| `id` | `number \| string` | Yes | Id from proposals.list |
 | `outcome` | `signed \| refused` | Yes | What the customer decided |
 | `note_private` | `string` | No | Added to the private note |
 | `note_public` | `string` | No | Added to the public note |
@@ -101,7 +101,7 @@ Adds a proposal. It starts as a draft.
 **Risk:** `write`
 
 ```ts
-await corsair.dolibarr.api.proposals.create({ socid: 12, date: '2027-01-10', duree_validite: 30 });
+await corsair.dolibarr.api.proposals.create({ socid: 999000012, date: '2027-01-10', duree_validite: 30 });
 ```
 
 **Input**
@@ -122,7 +122,7 @@ await corsair.dolibarr.api.proposals.create({ socid: 12, date: '2027-01-10', dur
 | `note_public` | `string` | No | Note that can stand on the document |
 | `note_private` | `string` | No | Note for colleagues only |
 | `ref_ext` | `string` | No | Reference in another system |
-| `array_options` | `Record<string, JsonValue>` | No | Custom fields by name, from setup.listCustomFields. Fields not named stay. A date goes in as 2027-01-15 and comes out in seconds since 1970 |
+| `array_options` | `Record<string, string \| number \| boolean \| null>` | No | Custom fields by name, from setup.listCustomFields. Fields not named stay. A date goes in as 2027-01-15 and comes out in seconds since 1970 |
 | `lines` | `object[]` | No | Lines. More can be added later |
 
 <AccordionGroup>
@@ -141,7 +141,7 @@ await corsair.dolibarr.api.proposals.create({ socid: 12, date: '2027-01-10', dur
   date_end?: string,
   fk_unit?: number,
   pa_ht?: number,
-  array_options?: Record<string, JsonValue>
+  array_options?: Record<string, string | number | boolean | null>
 }[]
 ```
 </Accordion>
@@ -168,14 +168,14 @@ Deletes a proposal for good.
 **Risk:** `destructive` · **Irreversible**
 
 ```ts
-await corsair.dolibarr.api.proposals.delete({ id: 7 });
+await corsair.dolibarr.api.proposals.delete({ id: 999000007 });
 ```
 
 **Input**
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string \| number` | Yes | Id from proposals.list |
+| `id` | `number \| string` | Yes | Id from proposals.list |
 
 
 
@@ -200,15 +200,15 @@ Deletes a line of a proposal for good. Only a draft can be changed.
 **Risk:** `destructive` · **Irreversible**
 
 ```ts
-await corsair.dolibarr.api.proposals.deleteLine({ id: 7, lineid: 5 });
+await corsair.dolibarr.api.proposals.deleteLine({ id: 999000007, lineid: 999000005 });
 ```
 
 **Input**
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string \| number` | Yes | Id from proposals.list |
-| `lineid` | `string \| number` | Yes | Id of the line, from proposals.get |
+| `id` | `number \| string` | Yes | Id from proposals.list |
+| `lineid` | `number \| string` | Yes | Id of the line, from proposals.get |
 
 
 
@@ -240,7 +240,7 @@ await corsair.dolibarr.api.proposals.get({ id: 7 });
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string \| number` | Yes | Id from proposals.list |
+| `id` | `number \| string` | Yes | Id from proposals.list |
 
 
 
@@ -262,6 +262,9 @@ await corsair.dolibarr.api.proposals.get({ id: 7 });
 | `total_tva` | `number \| string \| null` | No | — |
 | `total_ttc` | `number \| string \| null` | No | — |
 | `multicurrency_code` | `string \| number \| null` | No | — |
+| `multicurrency_total_ht` | `number \| string \| null` | No | — |
+| `multicurrency_total_tva` | `number \| string \| null` | No | — |
+| `multicurrency_total_ttc` | `number \| string \| null` | No | — |
 | `cond_reglement_id` | `string \| number \| null` | No | — |
 | `mode_reglement_id` | `string \| number \| null` | No | — |
 | `demand_reason_id` | `string \| number \| null` | No | — |
@@ -314,7 +317,7 @@ await corsair.dolibarr.api.proposals.get({ id: 7 });
 
 `proposals.list`
 
-Lists the proposals. proposals.get also gives the lines.
+Lists the proposals. proposals.get also gives the lines. Gives 100 at a time unless limit says otherwise.
 
 **Risk:** `read`
 
@@ -327,7 +330,7 @@ await corsair.dolibarr.api.proposals.list({});
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `filter` | `object[]` | No | Conditions that all have to hold. op: eq, ne, lt, lte, gt, gte, contains (part of a text, where Dolibarr lets _ ( ) ' and : stand for any one character), in (a list), isEmpty and isNotEmpty (no value). Upper and lower case count as the same. A time is in the time zone of the server, and a day means its first moment. status: 0 draft, 1 validated, 2 signed, 3 refused, 4 invoiced |
-| `sort` | `id \| ref \| ref_ext \| socid \| ref_client \| fk_project \| status \| date \| fin_validite \| delivery_date \| total_ht \| total_tva \| total_ttc \| multicurrency_code \| cond_reglement_id \| mode_reglement_id \| demand_reason_id \| availability_id \| shipping_method_id \| note_public \| note_private \| date_creation \| date_validation \| user_author_id` | No | Field to sort by |
+| `sort` | `id \| ref \| ref_ext \| socid \| ref_client \| fk_project \| status \| date \| fin_validite \| delivery_date \| total_ht \| total_tva \| total_ttc \| multicurrency_code \| multicurrency_total_ht \| multicurrency_total_tva \| multicurrency_total_ttc \| cond_reglement_id \| mode_reglement_id \| demand_reason_id \| availability_id \| shipping_method_id \| note_public \| note_private \| date_creation \| date_validation \| user_author_id` | No | Field to sort by |
 | `order` | `asc \| desc` | No | asc, or desc for the newest or highest first. Left out, asc |
 | `limit` | `number` | No | Records on one page. Left out, 100 |
 | `page` | `number` | No | Page. The first one is 0 |
@@ -337,7 +340,7 @@ await corsair.dolibarr.api.proposals.list({});
 
 ```text
 {
-  field: id | ref | ref_ext | socid | ref_client | fk_project | status | date | fin_validite | delivery_date | total_ht | total_tva | total_ttc | multicurrency_code | cond_reglement_id | mode_reglement_id | demand_reason_id | availability_id | shipping_method_id | note_public | note_private | date_creation | date_validation | user_author_id,
+  field: id | ref | ref_ext | socid | ref_client | fk_project | status | date | fin_validite | delivery_date | total_ht | total_tva | total_ttc | multicurrency_code | multicurrency_total_ht | multicurrency_total_tva | multicurrency_total_ttc | cond_reglement_id | mode_reglement_id | demand_reason_id | availability_id | shipping_method_id | note_public | note_private | date_creation | date_validation | user_author_id,
   op: eq | ne | lt | lte | gt | gte | contains | in | isEmpty | isNotEmpty,
   value?: string | number | boolean | (string | number)[]
 }[]
@@ -374,6 +377,9 @@ await corsair.dolibarr.api.proposals.list({});
   total_tva?: number | string | null,
   total_ttc?: number | string | null,
   multicurrency_code?: string | number | null,
+  multicurrency_total_ht?: number | string | null,
+  multicurrency_total_tva?: number | string | null,
+  multicurrency_total_ttc?: number | string | null,
   cond_reglement_id?: string | number | null,
   mode_reglement_id?: string | number | null,
   demand_reason_id?: string | number | null,
@@ -426,14 +432,14 @@ Marks a signed proposal as invoiced.
 **Risk:** `destructive`
 
 ```ts
-await corsair.dolibarr.api.proposals.setInvoiced({ id: 7 });
+await corsair.dolibarr.api.proposals.setInvoiced({ id: 999000007 });
 ```
 
 **Input**
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string \| number` | Yes | Id from proposals.list |
+| `id` | `number \| string` | Yes | Id from proposals.list |
 
 
 
@@ -453,19 +459,19 @@ await corsair.dolibarr.api.proposals.setInvoiced({ id: 7 });
 
 `proposals.setToDraft`
 
-Makes a proposal a draft again.
+Makes a validated, signed or refused proposal a draft again.
 
 **Risk:** `destructive`
 
 ```ts
-await corsair.dolibarr.api.proposals.setToDraft({ id: 7 });
+await corsair.dolibarr.api.proposals.setToDraft({ id: 999000007 });
 ```
 
 **Input**
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string \| number` | Yes | Id from proposals.list |
+| `id` | `number \| string` | Yes | Id from proposals.list |
 
 
 
@@ -490,14 +496,14 @@ Changes a proposal. Fields left out stay. duree_validite cannot be changed; fin_
 **Risk:** `write`
 
 ```ts
-await corsair.dolibarr.api.proposals.update({ id: 7, date: '2027-01-10' });
+await corsair.dolibarr.api.proposals.update({ id: 999000007, date: '2027-01-10' });
 ```
 
 **Input**
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string \| number` | Yes | Id from proposals.list |
+| `id` | `number \| string` | Yes | Id from proposals.list |
 | `date` | `string` | No | Day on the proposal |
 | `ref_client` | `string \| null` | No | The customer's reference. null empties it |
 | `fk_project` | `number \| null` | No | Id of the project, from projects.list. null empties it |
@@ -510,7 +516,7 @@ await corsair.dolibarr.api.proposals.update({ id: 7, date: '2027-01-10' });
 | `note_public` | `string \| null` | No | Note that can stand on the document. null empties it |
 | `note_private` | `string \| null` | No | Note for colleagues only. null empties it |
 | `ref_ext` | `string \| null` | No | Reference in another system. null empties it |
-| `array_options` | `Record<string, JsonValue>` | No | Custom fields by name, from setup.listCustomFields. Fields not named stay. A date goes in as 2027-01-15 and comes out in seconds since 1970 |
+| `array_options` | `Record<string, string \| number \| boolean \| null>` | No | Custom fields by name, from setup.listCustomFields. Fields not named stay. A date goes in as 2027-01-15 and comes out in seconds since 1970 |
 | `fin_validite` | `string` | No | When it stops being valid |
 
 
@@ -533,6 +539,9 @@ await corsair.dolibarr.api.proposals.update({ id: 7, date: '2027-01-10' });
 | `total_tva` | `number \| string \| null` | No | — |
 | `total_ttc` | `number \| string \| null` | No | — |
 | `multicurrency_code` | `string \| number \| null` | No | — |
+| `multicurrency_total_ht` | `number \| string \| null` | No | — |
+| `multicurrency_total_tva` | `number \| string \| null` | No | — |
+| `multicurrency_total_ttc` | `number \| string \| null` | No | — |
 | `cond_reglement_id` | `string \| number \| null` | No | — |
 | `mode_reglement_id` | `string \| number \| null` | No | — |
 | `demand_reason_id` | `string \| number \| null` | No | — |
@@ -590,25 +599,25 @@ Changes a line of a proposal. Fields left out stay. Only a draft can be changed.
 **Risk:** `write`
 
 ```ts
-await corsair.dolibarr.api.proposals.updateLine({ id: 7, lineid: 5, desc: 'Office chair, black' });
+await corsair.dolibarr.api.proposals.updateLine({ id: 999000007, lineid: 999000005, desc: 'Office chair, black' });
 ```
 
 **Input**
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string \| number` | Yes | Id from proposals.list |
-| `lineid` | `string \| number` | Yes | Id of the line, from proposals.get |
+| `id` | `number \| string` | Yes | Id from proposals.list |
+| `lineid` | `number \| string` | Yes | Id of the line, from proposals.get |
 | `desc` | `string` | No | Text of the line. HTML, or plain text |
 | `qty` | `number` | No | Quantity |
-| `subprice` | `number` | No | Price of one without tax |
+| `subprice` | `number` | No | Price of one without tax, in the main currency of your Dolibarr |
 | `tva_tx` | `number` | No | VAT rate in percent |
 | `remise_percent` | `number` | No | Discount in percent |
 | `date_start` | `string \| null` | No | First day or time of a service. null empties it |
 | `date_end` | `string \| null` | No | Last day or time of a service. null empties it |
 | `fk_unit` | `number \| null` | No | Id of the unit, from setup.listDictionary with units. null empties it |
-| `pa_ht` | `number` | No | What one costs you, for the margin |
-| `array_options` | `Record<string, JsonValue>` | No | Custom fields by name, from setup.listCustomFields. A date goes in as 2027-01-15 |
+| `pa_ht` | `number` | No | What one costs you, for the margin, in the main currency of your Dolibarr |
+| `array_options` | `Record<string, string \| number \| boolean \| null>` | No | Custom fields by name, from setup.listCustomFields. A date goes in as 2027-01-15 |
 
 
 
@@ -633,14 +642,14 @@ Makes a draft final and gives it its number. It can then go to the customer. You
 **Risk:** `destructive`
 
 ```ts
-await corsair.dolibarr.api.proposals.validate({ id: 7 });
+await corsair.dolibarr.api.proposals.validate({ id: 999000007 });
 ```
 
 **Input**
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string \| number` | Yes | Id from proposals.list |
+| `id` | `number \| string` | Yes | Id from proposals.list |
 
 
 

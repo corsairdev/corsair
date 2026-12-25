@@ -18,14 +18,14 @@ Notes time spent on a task.
 **Risk:** `write`
 
 ```ts
-await corsair.dolibarr.api.tasks.addTime({ id: 7, time: '2026-12-20T09:00:00Z', duration: 3600 });
+await corsair.dolibarr.api.tasks.addTime({ id: 999000007, time: '2026-12-20T09:00:00Z', duration: 3600 });
 ```
 
 **Input**
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string \| number` | Yes | Id from tasks.list |
+| `id` | `number \| string` | Yes | Id from tasks.list |
 | `time` | `string` | Yes | When the work started |
 | `duration` | `number` | Yes | Time spent in seconds |
 | `user_id` | `number` | No | Id of the user who worked, from users.list. Left out, the user of the key |
@@ -55,7 +55,7 @@ Adds a task.
 **Risk:** `write`
 
 ```ts
-await corsair.dolibarr.api.tasks.create({ ref: 'auto', label: 'Order desks', fk_project: 7 });
+await corsair.dolibarr.api.tasks.create({ ref: 'auto', label: 'Order desks', fk_project: 999000007 });
 ```
 
 **Input**
@@ -72,10 +72,10 @@ await corsair.dolibarr.api.tasks.create({ ref: 'auto', label: 'Order desks', fk_
 | `planned_workload` | `number` | No | Planned work in seconds |
 | `progress` | `number` | No | How much is done in percent |
 | `priority` | `number` | No | Priority. A higher number is more urgent |
-| `budget_amount` | `number` | No | Budget in whole numbers |
+| `budget_amount` | `number` | No | Budget in whole numbers, in the main currency of your Dolibarr |
 | `note_public` | `string` | No | Note that can stand on the document |
 | `note_private` | `string` | No | Note for colleagues only |
-| `array_options` | `Record<string, JsonValue>` | No | Custom fields by name, from setup.listCustomFields. Fields not named stay. A date goes in as 2027-01-15 and comes out in seconds since 1970 |
+| `array_options` | `Record<string, string \| number \| boolean \| null>` | No | Custom fields by name, from setup.listCustomFields. Fields not named stay. A date goes in as 2027-01-15 and comes out in seconds since 1970 |
 
 
 
@@ -93,19 +93,19 @@ await corsair.dolibarr.api.tasks.create({ ref: 'auto', label: 'Order desks', fk_
 
 `tasks.delete`
 
-Deletes a task for good. The time spent on it goes too.
+Deletes a task for good. Time spent on it has to be deleted first, with tasks.deleteTime, and so do tasks under it.
 
 **Risk:** `destructive` · **Irreversible**
 
 ```ts
-await corsair.dolibarr.api.tasks.delete({ id: 7 });
+await corsair.dolibarr.api.tasks.delete({ id: 999000007 });
 ```
 
 **Input**
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string \| number` | Yes | Id from tasks.list |
+| `id` | `number \| string` | Yes | Id from tasks.list |
 
 
 
@@ -130,15 +130,15 @@ Deletes an entry of time spent for good.
 **Risk:** `destructive` · **Irreversible**
 
 ```ts
-await corsair.dolibarr.api.tasks.deleteTime({ id: 7, timespent_id: 5 });
+await corsair.dolibarr.api.tasks.deleteTime({ id: 999000007, timespent_id: 999000005 });
 ```
 
 **Input**
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string \| number` | Yes | Id from tasks.list |
-| `timespent_id` | `string \| number` | Yes | Id of the entry, from tasks.listTime |
+| `id` | `number \| string` | Yes | Id from tasks.list |
+| `timespent_id` | `number \| string` | Yes | Id of the entry, from tasks.listTime |
 
 
 
@@ -170,7 +170,7 @@ await corsair.dolibarr.api.tasks.get({ id: 7 });
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string \| number` | Yes | Id from tasks.list |
+| `id` | `number \| string` | Yes | Id from tasks.list |
 
 
 
@@ -206,7 +206,7 @@ await corsair.dolibarr.api.tasks.get({ id: 7 });
 
 `tasks.list`
 
-Lists the tasks.
+Lists the tasks. Gives 100 at a time unless limit says otherwise.
 
 **Risk:** `read`
 
@@ -296,7 +296,7 @@ await corsair.dolibarr.api.tasks.listTime({ id: 7 });
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string \| number` | Yes | Id from tasks.list |
+| `id` | `number \| string` | Yes | Id from tasks.list |
 
 
 
@@ -343,14 +343,14 @@ Changes a task. Fields left out stay.
 **Risk:** `write`
 
 ```ts
-await corsair.dolibarr.api.tasks.update({ id: 7, label: 'Order desks' });
+await corsair.dolibarr.api.tasks.update({ id: 999000007, label: 'Order desks' });
 ```
 
 **Input**
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string \| number` | Yes | Id from tasks.list |
+| `id` | `number \| string` | Yes | Id from tasks.list |
 | `label` | `string` | No | Title |
 | `fk_task_parent` | `number` | No | Id of the task it is part of |
 | `description` | `string \| null` | No | Description. null empties it |
@@ -359,10 +359,10 @@ await corsair.dolibarr.api.tasks.update({ id: 7, label: 'Order desks' });
 | `planned_workload` | `number \| null` | No | Planned work in seconds. null empties it |
 | `progress` | `number \| null` | No | How much is done in percent. null empties it |
 | `priority` | `number \| null` | No | Priority. A higher number is more urgent. null empties it |
-| `budget_amount` | `number \| null` | No | Budget in whole numbers. null empties it |
+| `budget_amount` | `number \| null` | No | Budget in whole numbers, in the main currency of your Dolibarr. null empties it |
 | `note_public` | `string \| null` | No | Note that can stand on the document. null empties it |
 | `note_private` | `string \| null` | No | Note for colleagues only. null empties it |
-| `array_options` | `Record<string, JsonValue>` | No | Custom fields by name, from setup.listCustomFields. Fields not named stay. A date goes in as 2027-01-15 and comes out in seconds since 1970 |
+| `array_options` | `Record<string, string \| number \| boolean \| null>` | No | Custom fields by name, from setup.listCustomFields. Fields not named stay. A date goes in as 2027-01-15 and comes out in seconds since 1970 |
 
 
 
@@ -403,15 +403,15 @@ Changes an entry of time spent. Fields left out stay.
 **Risk:** `write`
 
 ```ts
-await corsair.dolibarr.api.tasks.updateTime({ id: 7, timespent_id: 5, time: '2026-12-20T09:00:00Z' });
+await corsair.dolibarr.api.tasks.updateTime({ id: 999000007, timespent_id: 999000005, time: '2026-12-20T09:00:00Z' });
 ```
 
 **Input**
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string \| number` | Yes | Id from tasks.list |
-| `timespent_id` | `string \| number` | Yes | Id of the entry, from tasks.listTime |
+| `id` | `number \| string` | Yes | Id from tasks.list |
+| `timespent_id` | `number \| string` | Yes | Id of the entry, from tasks.listTime |
 | `time` | `string` | No | When the work started |
 | `duration` | `number` | No | Time spent in seconds |
 | `user_id` | `number` | No | Id of the user who worked, from users.list |

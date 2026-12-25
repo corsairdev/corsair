@@ -19,7 +19,7 @@ Adds a line to an intervention. Only a draft can get one.
 
 ```ts
 await corsair.dolibarr.api.interventions.addLine({
-	id: 7,
+	id: 999000007,
 	description: 'Changed the fuser',
 	date: '2026-12-18T09:00:00Z',
 	duration: 3600,
@@ -30,7 +30,7 @@ await corsair.dolibarr.api.interventions.addLine({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string \| number` | Yes | Id from interventions.list |
+| `id` | `number \| string` | Yes | Id from interventions.list |
 | `description` | `string` | Yes | What was done |
 | `date` | `string` | Yes | When |
 | `duration` | `number` | Yes | Time in seconds |
@@ -51,19 +51,19 @@ await corsair.dolibarr.api.interventions.addLine({
 
 `interventions.close`
 
-Marks an intervention as done. Your Dolibarr can email people about it.
+Marks a validated intervention as done. Your Dolibarr can email people about it.
 
 **Risk:** `destructive`
 
 ```ts
-await corsair.dolibarr.api.interventions.close({ id: 7 });
+await corsair.dolibarr.api.interventions.close({ id: 999000007 });
 ```
 
 **Input**
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string \| number` | Yes | Id from interventions.list |
+| `id` | `number \| string` | Yes | Id from interventions.list |
 
 
 
@@ -88,7 +88,7 @@ Adds an intervention. It starts as a draft. Add the work with interventions.addL
 **Risk:** `write`
 
 ```ts
-await corsair.dolibarr.api.interventions.create({ socid: 12, description: 'Repair the printer' });
+await corsair.dolibarr.api.interventions.create({ socid: 999000012, description: 'Repair the printer' });
 ```
 
 **Input**
@@ -101,7 +101,7 @@ await corsair.dolibarr.api.interventions.create({ socid: 12, description: 'Repai
 | `ref_client` | `string` | No | The customer's reference |
 | `note_public` | `string` | No | Note that can stand on the document |
 | `note_private` | `string` | No | Note for colleagues only |
-| `array_options` | `Record<string, JsonValue>` | No | Custom fields by name, from setup.listCustomFields. Fields not named stay. A date goes in as 2027-01-15 and comes out in seconds since 1970 |
+| `array_options` | `Record<string, string \| number \| boolean \| null>` | No | Custom fields by name, from setup.listCustomFields. Fields not named stay. A date goes in as 2027-01-15 and comes out in seconds since 1970 |
 
 
 
@@ -124,14 +124,14 @@ Deletes an intervention for good.
 **Risk:** `destructive` · **Irreversible**
 
 ```ts
-await corsair.dolibarr.api.interventions.delete({ id: 7 });
+await corsair.dolibarr.api.interventions.delete({ id: 999000007 });
 ```
 
 **Input**
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string \| number` | Yes | Id from interventions.list |
+| `id` | `number \| string` | Yes | Id from interventions.list |
 
 
 
@@ -156,15 +156,15 @@ Deletes a line of an intervention for good. Only a draft can be changed.
 **Risk:** `destructive` · **Irreversible**
 
 ```ts
-await corsair.dolibarr.api.interventions.deleteLine({ id: 7, lineid: 5 });
+await corsair.dolibarr.api.interventions.deleteLine({ id: 999000007, lineid: 999000005 });
 ```
 
 **Input**
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string \| number` | Yes | Id from interventions.list |
-| `lineid` | `string \| number` | Yes | Id of the line, from interventions.get |
+| `id` | `number \| string` | Yes | Id from interventions.list |
+| `lineid` | `number \| string` | Yes | Id of the line, from interventions.get |
 
 
 
@@ -196,7 +196,7 @@ await corsair.dolibarr.api.interventions.get({ id: 7 });
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string \| number` | Yes | Id from interventions.list |
+| `id` | `number \| string` | Yes | Id from interventions.list |
 
 
 
@@ -245,7 +245,7 @@ await corsair.dolibarr.api.interventions.get({ id: 7 });
 
 `interventions.list`
 
-Lists the interventions, which are jobs at a customer.
+Lists the interventions, which are jobs at a customer. Gives 100 at a time unless limit says otherwise.
 
 **Risk:** `read`
 
@@ -327,19 +327,19 @@ await corsair.dolibarr.api.interventions.list({});
 
 `interventions.setToDraft`
 
-Makes an intervention a draft again.
+Makes a validated or finished intervention a draft again.
 
 **Risk:** `destructive`
 
 ```ts
-await corsair.dolibarr.api.interventions.setToDraft({ id: 7 });
+await corsair.dolibarr.api.interventions.setToDraft({ id: 999000007 });
 ```
 
 **Input**
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string \| number` | Yes | Id from interventions.list |
+| `id` | `number \| string` | Yes | Id from interventions.list |
 
 
 
@@ -364,20 +364,20 @@ Changes an intervention. Fields left out stay. Your Dolibarr can email people ab
 **Risk:** `destructive`
 
 ```ts
-await corsair.dolibarr.api.interventions.update({ id: 7, description: 'Repair the printer' });
+await corsair.dolibarr.api.interventions.update({ id: 999000007, description: 'Repair the printer' });
 ```
 
 **Input**
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string \| number` | Yes | Id from interventions.list |
+| `id` | `number \| string` | Yes | Id from interventions.list |
 | `description` | `string` | No | What it is about |
 | `fk_project` | `number` | No | Id of the project, from projects.list |
 | `ref_client` | `string \| null` | No | The customer's reference. null empties it |
 | `note_public` | `string \| null` | No | Note that can stand on the document. null empties it |
 | `note_private` | `string \| null` | No | Note for colleagues only. null empties it |
-| `array_options` | `Record<string, JsonValue>` | No | Custom fields by name, from setup.listCustomFields. Fields not named stay. A date goes in as 2027-01-15 and comes out in seconds since 1970 |
+| `array_options` | `Record<string, string \| number \| boolean \| null>` | No | Custom fields by name, from setup.listCustomFields. Fields not named stay. A date goes in as 2027-01-15 and comes out in seconds since 1970 |
 
 
 
@@ -431,15 +431,15 @@ Changes a line of an intervention. Fields left out stay. Only a draft can be cha
 **Risk:** `write`
 
 ```ts
-await corsair.dolibarr.api.interventions.updateLine({ id: 7, lineid: 5, description: 'Changed the fuser' });
+await corsair.dolibarr.api.interventions.updateLine({ id: 999000007, lineid: 999000005, description: 'Changed the fuser' });
 ```
 
 **Input**
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string \| number` | Yes | Id from interventions.list |
-| `lineid` | `string \| number` | Yes | Id of the line, from interventions.get |
+| `id` | `number \| string` | Yes | Id from interventions.list |
+| `lineid` | `number \| string` | Yes | Id of the line, from interventions.get |
 | `description` | `string` | No | What was done |
 | `date` | `string` | No | When |
 | `duration` | `number` | No | Time in seconds |
@@ -467,14 +467,14 @@ Makes a draft intervention final and gives it its number. Your Dolibarr can emai
 **Risk:** `destructive`
 
 ```ts
-await corsair.dolibarr.api.interventions.validate({ id: 7 });
+await corsair.dolibarr.api.interventions.validate({ id: 999000007 });
 ```
 
 **Input**
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string \| number` | Yes | Id from interventions.list |
+| `id` | `number \| string` | Yes | Id from interventions.list |
 
 
 

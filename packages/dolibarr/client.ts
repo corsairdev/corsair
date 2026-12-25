@@ -51,7 +51,7 @@ const REASONS: readonly [RegExp, string][] = [
 	],
 	[/when validating parameter sqlfilters/i, 'the filter was not accepted'],
 	[
-		/foreign key constraint/i,
+		/foreign key constraint|ErrorRecordHas(?:Children|SubTasks)/i,
 		'an id points to nothing, or another record still uses this one',
 	],
 ];
@@ -73,7 +73,9 @@ function problem(status: number, body: unknown): Problem {
 				: status === 403
 					? 'the user of this key may not do this, or this part of Dolibarr is switched off'
 					: status === 500
-						? 'Dolibarr did not do it. A value may be wrong, or the state of the record does not allow it'
+						? said
+							? 'Dolibarr reported an error. A value may be wrong, or the state of the record does not allow it'
+							: 'the server broke off, and does not say if it was done'
 						: undefined),
 		// Such as ErrorRefAlreadyExists.
 		code: /\bError[A-Z][A-Za-z]{3,60}\b/.exec(said)?.[0],
@@ -100,7 +102,18 @@ const unchanged = (id: Id) =>
 	refusal(
 		id,
 		409,
-		'Dolibarr changed nothing. The state of the record may not allow it, such as when it is no draft any more, or it may end before it starts',
+		'Dolibarr changed nothing. The state of the record may not allow it, such as when it is no draft any more, or it may end before it starts. Check the outcome before retrying',
+	);
+/** For a reply without what Dolibarr needs to say, before anything was sent. */
+const unsaid = (id: Id, what: string) =>
+	new Error(
+		`Dolibarr ${id}: the server did not say ${what}. Nothing was changed.`,
+	);
+
+/** For a reply that is read before anything was sent. */
+const misshapen = (id: Id) =>
+	new Error(
+		`Dolibarr ${id} got an answer in a shape it does not know.${routes[id].riskLevel === 'read' ? '' : ' Nothing was changed.'}`,
 	);
 
 const EMPTY = Symbol('empty list');
@@ -133,20 +146,33 @@ function connect(resolved: string): Ask {
 	};
 }
 
-/** Reads something on the way to another operation. */
-function look(
+/** Reads something on the way to another operation, before anything is sent. */
+async function look(
 	ask: Ask,
 	id: Id,
 	path: string,
 	args: Loose,
 	query: string[] = [],
 ) {
-	return ask(
-		id,
-		{ method: 'GET', path, query, riskLevel: 'read', description: '' },
-		args,
-	);
+	try {
+		return await ask(
+			id,
+			{ method: 'GET', path, query, riskLevel: 'read', description: '' },
+			args,
+		);
+	} catch (error) {
+		if (routes[id].riskLevel !== 'read' && error instanceof Error)
+			error.message += ' Nothing was changed.';
+		throw error;
+	}
 }
+/** Reads the record an operation is about. */
+const recordOf = async (ask: Ask, id: Id, args: Loose): Promise<Loose> =>
+	Object(
+		await look(ask, id, routes[`${id.split('.')[0]}.get` as Id].path, {
+			id: args.id,
+		}),
+	);
 const rowsOf = (reply: unknown): Loose[] => (Array.isArray(reply) ? reply : []);
 const same = (a: unknown, b: unknown) => String(a) === String(b);
 const given = (values: Loose) =>
@@ -154,58 +180,139 @@ const given = (values: Loose) =>
 		Object.entries(values).filter(([, value]) => value !== undefined),
 	);
 
-/** The states a record is in once each change is made, by the numbers Dolibarr has for them. */
-const DONE: Partial<Record<Id, readonly number[]>> = {
-	'proposals.validate': [1],
-	'proposals.setToDraft': [0],
-	'proposals.setInvoiced': [4],
-	'orders.validate': [1],
-	'orders.setToDraft': [0],
-	'orders.reopen': [1],
-	'orders.close': [3],
-	'orders.setInvoiced': [1],
-	'invoices.validate': [1],
-	'invoices.setToDraft': [0],
-	'invoices.markPaid': [2],
-	'invoices.markUnpaid': [1],
-	'supplierInvoices.validate': [1],
-	'supplierInvoices.setToDraft': [0],
-	'supplierInvoices.markPaid': [2],
-	'supplierInvoices.markUnpaid': [1],
+// ---- Changes of state -------------------------------------------------------
+
+/** The states in which Dolibarr's own pages offer a change, and those it ends in. */
+type Move = readonly [from: readonly number[], to?: readonly number[]];
+/**
+ * By the numbers Dolibarr has for the states. Over the API it makes some of these changes from other
+ * states too, such as approving a draft, which then never gets its number.
+ */
+const MOVES: Partial<Record<Id, Move>> = {
+	'proposals.validate': [[0], [1]],
+	'proposals.setToDraft': [[1, 2, 3], [0]],
+	'proposals.setInvoiced': [[2], [4]],
+	'orders.validate': [[0], [1]],
+	'orders.setToDraft': [[1], [0]],
+	'orders.reopen': [[3, -1], [1]],
+	'orders.close': [[1, 2], [3]],
+	// Seen by the field billed, the state stays.
+	'orders.setInvoiced': [
+		[1, 2, 3],
+		[1, 2, 3],
+	],
+	'invoices.validate': [[0], [1]],
+	'invoices.setToDraft': [[1], [0]],
+	'invoices.markPaid': [[1], [2]],
+	'invoices.markUnpaid': [[2, 3], [1]],
+	'invoices.addPayment': [[1]],
+	'supplierInvoices.validate': [[0], [1]],
+	'supplierInvoices.setToDraft': [[1], [0]],
+	'supplierInvoices.markPaid': [[1], [2]],
+	'supplierInvoices.markUnpaid': [[2, 3], [1]],
+	'supplierInvoices.addPayment': [[1]],
 	// Some servers approve an order along with it.
-	'supplierOrders.validate': [1, 2],
+	'supplierOrders.validate': [[0], [1, 2]],
 	// One that needs two approvals stays validated after the first.
-	'supplierOrders.approve': [1, 2],
-	'supplierOrders.markOrdered': [3],
-	'shipments.validate': [1],
-	'shipments.close': [2],
-	'contracts.validate': [1],
-	'interventions.validate': [1],
-	'interventions.setToDraft': [0],
-	'interventions.close': [3],
-	'projects.validate': [1],
-	'expenseReports.validate': [2],
-	'expenseReports.approve': [5],
-	'expenseReports.refuse': [99],
-	'expenseReports.setToDraft': [0],
-	'expenseReports.cancel': [4],
-	'expenseReports.markPaid': [6],
-	'leave.validate': [2],
-	'leave.approve': [3],
-	'leave.refuse': [5],
-	'leave.cancel': [4],
-	'leave.reopen': [2],
-	'articles.validate': [1],
-	'articles.cancel': [9],
+	'supplierOrders.approve': [[1], [1, 2]],
+	'supplierOrders.markOrdered': [[2], [3]],
+	'supplierOrders.receive': [[3, 4, 5]],
+	'shipments.validate': [[0], [1]],
+	'shipments.close': [[1, 3], [2]],
+	'contracts.validate': [[0], [1]],
+	// Seen by its services, the state stays.
+	'contracts.close': [[1], [1]],
+	'interventions.validate': [[0], [1]],
+	'interventions.setToDraft': [[1, 3], [0]],
+	'interventions.close': [[1], [3]],
+	'projects.validate': [[0], [1]],
+	'expenseReports.validate': [[0, 99], [2]],
+	'expenseReports.approve': [[2], [5]],
+	'expenseReports.refuse': [[2, 5], [99]],
+	'expenseReports.setToDraft': [[2, 5], [0]],
+	'expenseReports.cancel': [[2, 5], [4]],
+	'expenseReports.markPaid': [[5], [6]],
+	'leave.validate': [[1], [2]],
+	'leave.approve': [[2], [3]],
+	'leave.refuse': [[2], [5]],
+	'leave.cancel': [[2, 3], [4]],
+	'leave.reopen': [[4], [2]],
+	'articles.validate': [[0, 9], [1]],
+	'articles.cancel': [[1], [9]],
 };
+const STATES: Record<string, { value: number; move: Move }> = {
+	active: { value: 1, move: [[-2, -1, 0], [1]] },
+	ended: { value: 0, move: [[1], [0]] },
+	excluded: { value: -2, move: [[1], [-2]] },
+};
+const moveOf = (id: Id, args: Loose): Move | undefined =>
+	id === 'proposals.close'
+		? [[1], [args.outcome === 'signed' ? 2 : 3]]
+		: id === 'members.setStatus'
+			? STATES[String(args.state)]?.move
+			: MOVES[id];
 
-const goalOf = (id: Id, args: Loose) =>
-	id === 'proposals.close' ? [args.outcome === 'signed' ? 2 : 3] : DONE[id];
+/** The state of a record or a line, if the reply gives it. */
+function stateOf(record: unknown) {
+	const { status, statut } = Object(record);
+	const state = String(status ?? statut);
+	return /^-?\d+$/.test(state) ? Number(state) : undefined;
+}
 
-/** The state of a record as far as a change is about it. */
-function stateOf(id: Id, record: unknown) {
-	const { status, statut, billed } = Object(record);
-	return id === 'orders.setInvoiced' ? billed : (status ?? statut);
+/** Whether a record is as the change would make it. */
+function reached(id: Id, [, to]: Move, record: Loose) {
+	const state = stateOf(record);
+	if (state === undefined || !to?.includes(state)) return false;
+	if (id === 'orders.setInvoiced')
+		return record.billed === true || Number(record.billed) > 0;
+	return (
+		id !== 'contracts.close' ||
+		rowsOf(record.lines).every((line) => stateOf(line) === 5)
+	);
+}
+
+/** Reads the record before a change of state, which is sent only when it can start from there. */
+async function begin(ask: Ask, id: Id, args: Loose) {
+	const move = moveOf(id, args);
+	if (!move) return { done: false, record: {} };
+	const record = await recordOf(ask, id, args);
+	const state = stateOf(record);
+	if (state === undefined) throw unsaid(id, 'in which state the record is');
+	const starts = move[0].includes(state);
+	// Such as the second of two approvals, which starts where the first one ended.
+	const again = id === 'supplierOrders.approve' && starts;
+	if (!again && reached(id, move, record)) return { done: true, record };
+	if (!starts)
+		throw refusal(
+			id,
+			409,
+			`the status of the record is ${state}, and this can only be done from ${move[0].join(' or ')}. Nothing was changed`,
+		);
+	return { done: false, record };
+}
+
+/** Their reply gives the record as it was before. */
+const LATER: readonly Id[] = [
+	'orders.setInvoiced',
+	'interventions.close',
+	'contracts.close',
+	'leave.validate',
+];
+
+/** Dolibarr confirms a change with the record, an id, a number of rows or a message with the code 200. */
+function confirmed(id: Id, reply: unknown) {
+	const { id: record, rowid, success } = Object(reply);
+	if (
+		reply !== true &&
+		!(typeof reply === 'number' && reply > 0) &&
+		!(typeof reply === 'string' && /^[1-9]\d*$/.test(reply)) &&
+		!(Number(record ?? rowid) > 0) &&
+		Number(Object(success).code) !== 200
+	)
+		throw new Error(
+			`Dolibarr ${id}: the server did not say that it was done. Check the outcome before retrying.`,
+		);
+	return reply;
 }
 
 /**
@@ -213,32 +320,46 @@ function stateOf(id: Id, record: unknown) {
  * allow the change, and it sometimes says that all went well when nothing changed.
  */
 function checked(ask: Ask, id: Id, args: Loose): Ask {
-	const goal = goalOf(id, args);
+	const move = moveOf(id, args);
 	return async (name, route, values) => {
 		const reply = await ask(name, route, values);
-		if (route.gives !== 'change' || !goal) {
+		if (route.gives !== 'change' || !move?.[1]) {
 			if (reply === SAME) throw unchanged(id);
 			return reply;
 		}
 		if (reply === false) throw unchanged(id);
-		const seen = stateOf(id, reply);
-		const read = () =>
-			look(ask, id, routes[`${id.split('.')[0]}.get` as Id].path, args);
-		const state =
-			seen ??
-			stateOf(
-				id,
-				// The change was made, so a user who may not read the record gets no error for it.
-				await (reply === SAME ? read() : read().catch(() => undefined)),
-			);
-		const reached = goal.some((one) => same(one, state));
-		if (reply === SAME ? !reached : !reached && state !== undefined)
+		if (reply !== SAME) confirmed(id, reply);
+		const whole = stateOf(reply) !== undefined && !LATER.includes(id);
+		const record = whole
+			? Object(reply)
+			: // A user who may not read the record gets no error for a change that was made.
+				await recordOf(ask, id, args).catch(() => ({}));
+		const state = stateOf(record);
+		if (!reached(id, move, record) && (reply === SAME || state !== undefined))
 			throw unchanged(id);
-		return seen === undefined && reply !== SAME && id !== 'orders.setInvoiced'
-			? { ...Object(reply), status: state }
-			: reply;
+		return whole || reply === SAME
+			? reply
+			: {
+					success: { code: 200 },
+					...Object(reply),
+					...given({ ref: record.ref }),
+					status: state,
+				};
 	};
 }
+
+/** Dolibarr says of these that they are deleted when another record kept them from it. */
+const GONE: readonly Id[] = [
+	'warehouses.delete',
+	'proposals.delete',
+	'shipments.delete',
+	'contracts.delete',
+	'interventions.delete',
+	'projects.delete',
+	'tickets.delete',
+	'leave.delete',
+	'articles.delete',
+];
 
 // ---- What a reply becomes --------------------------------------------------
 
@@ -252,21 +373,21 @@ function created(id: Id, reply: unknown) {
 	return { id: number };
 }
 
-function changed(id: Id, route: Route, reply: unknown) {
+function changed(id: Id, route: Route, reply: unknown): Loose {
 	// Only gets here when the record is as asked for already.
 	if (reply === SAME) return { changed: false };
 	if (reply === false) throw unchanged(id);
+	confirmed(id, reply);
 	if (route.gives !== 'change') return { changed: true };
-	const { ref, status, statut, success } = Object(reply);
+	const { ref, success } = Object(reply);
 	// Such as "Order validated (Ref=CO2612-0001)".
 	const named = /\(Ref=(\(PROV\d+\)|[^)]+)\)/.exec(
 		String(Object(success).message),
 	)?.[1];
-	const state = Number(status ?? statut ?? Number.NaN);
 	return given({
 		changed: true,
 		ref: named ?? (typeof ref === 'string' ? ref : undefined),
-		status: Number.isNaN(state) ? undefined : state,
+		status: stateOf(reply),
 	});
 }
 
@@ -302,11 +423,15 @@ function finish(id: Id, route: Route, reply: unknown): unknown {
 }
 
 function prepare(route: Route, args: Loose): Loose {
-	if (route.gives !== 'list' || !route.query?.includes('filter'))
+	if (route.gives !== 'list' || !route.query?.includes('filter')) {
+		// Without a warehouse Dolibarr moves no stock.
+		const sent =
+			args.idwarehouse === null ? { ...args, idwarehouse: undefined } : args;
 		return {
 			...route.send,
-			...given(route.kind ? wire(route.kind, args) : args),
+			...given(route.kind ? wire(route.kind, sent) : sent),
 		};
+	}
 	const { filter, sort, order, ...rest } = args;
 	// Only lists of these kinds take a filter.
 	const kind = route.kind as Listed;
@@ -461,18 +586,14 @@ async function changeLine(ask: Ask, id: Id, args: Loose) {
 
 async function onLine(ask: Ask, id: Id, args: Loose) {
 	const route: Route = routes[id];
-	await lineOf(
-		ask,
-		id,
-		{ ...route, path: route.path.replace(/activate$|unactivate$/, '') },
-		args,
-	);
+	await lineOf(ask, id, route, args);
 	return changed(id, route, await ask(id, route, prepare(route, args)));
 }
 
 // ---- Operations with steps of their own --------------------------------------
 
-type Step = (ask: Ask, args: Loose, id: Id) => Promise<unknown>;
+/** Gets the record as it was read, when the operation starts from certain states only. */
+type Step = (ask: Ask, args: Loose, id: Id, record: Loose) => Promise<unknown>;
 
 /** Where the people on a record are added and removed. */
 const PEOPLE: Record<
@@ -568,15 +689,30 @@ const filesOf = (record: unknown) => {
 	return found;
 };
 
+const PAGE = 1000;
 async function fileList(ask: Ask, id: Id, { record, id: owner }: Loose) {
-	const reply = await look(
-		ask,
-		id,
-		'/documents',
-		{ modulepart: filesOf(record).part, id: owner, limit: 1000 },
-		['modulepart', 'id', 'limit'],
-	);
-	return rowsOf(reply);
+	const files: Loose[] = [];
+	for (let page = 0; ; page += 1) {
+		const reply = await look(
+			ask,
+			id,
+			'/documents',
+			{
+				modulepart: filesOf(record).part,
+				id: owner,
+				limit: PAGE,
+				page: page || undefined,
+			},
+			['modulepart', 'id', 'limit', 'page'],
+		);
+		if (reply === EMPTY) return files;
+		if (!Array.isArray(reply)) throw misshapen(id);
+		const rows = rowsOf(reply);
+		// A server that does not know pages gives the first one again.
+		if (page && same(rows[0]?.fullname, files[0]?.fullname)) return files;
+		files.push(...rows);
+		if (rows.length < PAGE) return files;
+	}
 }
 
 /** The place of one file of a record, as Dolibarr wants it for a download. */
@@ -604,12 +740,16 @@ function fileFrom(id: Id, reply: unknown) {
 		typeof content === 'string' ? content : '',
 		'base64',
 	);
-	if (!bytes.length) throw new Error(`Dolibarr ${id}: the file is empty.`);
+	if (!bytes.length)
+		throw new Error(
+			`Dolibarr ${id}: the server gave no file.${routes[id].riskLevel === 'read' ? '' : ' Check the outcome before retrying.'}`,
+		);
 	return toFileOutput(bytes, type || 'application/octet-stream', {
 		filename: typeof filename === 'string' ? filename : undefined,
 		maxBytes: MAX_FILE,
 	});
 }
+const endOf = (name: string) => /\.\w+$/.exec(name)?.[0].toLowerCase();
 const MB = 1024 * 1024;
 const MAX_FILE = 20 * MB;
 
@@ -633,14 +773,63 @@ const inOrder = (args: Loose): Loose => ({
 			}))
 		: undefined,
 });
-const STATES: Record<string, number> = { active: 1, ended: 0, excluded: -2 };
 /** Dolibarr skips null for the record above, and takes 0 for none. */
 const withNone = (args: Loose, name: string): Loose =>
 	args[name] === null ? { ...args, [name]: 0 } : args;
 
-const plain: Step = async (ask, args, id) => {
+const plain = async (ask: Ask, args: Loose, id: Id) => {
 	const route: Route = routes[id];
 	return finish(id, route, await ask(id, route, prepare(route, args)));
+};
+
+/** Fields that can change on an invoice that is no draft any more. The rest is what the customer has or what is booked. */
+const LATE = ['id', 'note_public', 'note_private', 'ref_ext', 'array_options'];
+async function draftFor(ask: Ask, id: Id, args: Loose) {
+	const state = stateOf(await recordOf(ask, id, args));
+	if (state === undefined) throw unsaid(id, 'in which state the record is');
+	const fixed = Object.keys(given(args)).filter((name) => !LATE.includes(name));
+	if (state !== 0 && fixed.length)
+		throw refusal(
+			id,
+			409,
+			`the invoice is no draft any more, so ${fixed.join(', ')} cannot change, only its notes, ref_ext and custom fields. Nothing was changed`,
+		);
+}
+
+/** Less than this is rounding. */
+const CENT = 0.005;
+/** What is left to pay of an invoice, in the main currency. */
+async function leftOf(ask: Ask, id: Id, args: Loose, invoice: Loose) {
+	let left = Number(invoice.remaintopay ?? Number.NaN);
+	if (id.startsWith('supplierInvoices.')) {
+		// Dolibarr does not work it out for these.
+		const booked = await look(ask, id, '/supplierinvoices/{id}/payments', {
+			id: args.id,
+		});
+		left = Array.isArray(booked)
+			? booked.reduce(
+					(rest, one) => rest - Number(Object(one).amount ?? Number.NaN),
+					Number(invoice.total_ttc ?? Number.NaN),
+				)
+			: Number.NaN;
+	}
+	if (!Number.isFinite(left)) throw unsaid(id, 'what is left to pay');
+	return Number(left.toFixed(8));
+}
+
+/** Dolibarr marks an invoice as paid without a look at what is left to pay. */
+const markPaid: Step = async (ask, args, id, invoice) => {
+	if (args.close_code === undefined) {
+		const left = await leftOf(ask, id, args, invoice);
+		// What is left of a credit note is money that goes back.
+		if ((Number(invoice.type) === 2 ? -left : left) > CENT)
+			throw refusal(
+				id,
+				409,
+				`${Math.abs(left)} is still open on it, in the main currency of this Dolibarr. Book the payment with ${id.split('.')[0]}.addPayment, or give close_code to close it all the same. Nothing was changed`,
+			);
+	}
+	return plain(ask, args, id);
 };
 
 /** The lists for one country, which vat asks for by another name. */
@@ -659,6 +848,18 @@ const listDictionary: Step = async (ask, { country, ...rest }, id) =>
 			},
 		),
 	);
+
+const BOOKED =
+	'The goods may be booked all the same, so look at the order and stockMovements.list first.';
+
+/** One service of a contract. */
+function serviceOf(id: Id, contract: Loose, { lineid }: Loose) {
+	const line = rowsOf(contract.lines).find((one) =>
+		same(one.id ?? one.rowid, lineid),
+	);
+	if (!line) throw missing(id);
+	return line;
+}
 
 const SPECIAL: Partial<Record<Id, Step>> = {
 	'thirdparties.create': (ask, args, id) =>
@@ -690,6 +891,9 @@ const SPECIAL: Partial<Record<Id, Step>> = {
 	},
 	'products.create': (ask, args, id) =>
 		plain(ask, { ...args, price_base_type: 'HT' }, id),
+	// The code has another name here than in the lists.
+	'stockMovements.create': (ask, { inventorycode, ...args }, id) =>
+		plain(ask, { ...args, movementcode: inventorycode }, id),
 	'warehouses.create': (ask, { status = 1, ...args }, id) =>
 		plain(ask, { ...args, statut: status }, id),
 	'warehouses.update': (ask, { status, ...args }, id) =>
@@ -702,7 +906,7 @@ const SPECIAL: Partial<Record<Id, Step>> = {
 	'categories.update': (ask, args, id) =>
 		plain(ask, withNone(args, 'fk_parent'), id),
 	'members.setStatus': (ask, { id: member, state }, id) =>
-		plain(ask, { id: member, statut: STATES[String(state)] }, id),
+		plain(ask, { id: member, statut: STATES[String(state)]?.value }, id),
 	'expenseReports.get': async (ask, args, id) => {
 		const route: Route = routes[id];
 		const report = Object(await ask(id, route, args));
@@ -716,6 +920,10 @@ const SPECIAL: Partial<Record<Id, Step>> = {
 	'interventions.create': (ask, args, id) =>
 		plain(ask, { ...args, fk_project: args.fk_project ?? 0 }, id),
 	'supplierOrders.create': (ask, args, id) => plain(ask, inOrder(args), id),
+	'supplierInvoices.update': async (ask, args, id) => {
+		await draftFor(ask, id, args);
+		return plain(ask, args, id);
+	},
 	'supplierOrders.update': async (ask, args, id) => {
 		// Dolibarr does not read this field, and empties it when it is not sent.
 		if (args.ref_ext === undefined) {
@@ -724,15 +932,12 @@ const SPECIAL: Partial<Record<Id, Step>> = {
 				id,
 				'/supplierorders',
 				{
-					sqlfilters: `(t.rowid:=:${args.id}) and (t.ref_ext:!=:'')`,
+					sqlfilters: `(t.rowid:=:${Number(args.id)}) and (t.ref_ext:!=:'')`,
 					limit: 1,
 				},
 				['sqlfilters', 'limit'],
 			);
-			if (!Array.isArray(held))
-				throw new Error(
-					`Dolibarr ${id}: the server did not say if ref_ext is in use. Nothing was changed.`,
-				);
+			if (!Array.isArray(held)) throw unsaid(id, 'if ref_ext is in use');
 			if (held.length)
 				throw refusal(
 					id,
@@ -751,8 +956,13 @@ const SPECIAL: Partial<Record<Id, Step>> = {
 		plain(ask, { ...args, duree_validite: 0 }, id),
 	'orders.update': (ask, { date, ...rest }, id) =>
 		plain(ask, { ...rest, date_commande: date && dayOf(date) }, id),
-	'invoices.update': (ask, { ref_client, ...rest }, id) =>
-		plain(ask, { ...rest, ref_customer: ref_client }, id),
+	'invoices.update': async (ask, args, id) => {
+		await draftFor(ask, id, args);
+		const { ref_client, ...rest } = args;
+		return plain(ask, { ...rest, ref_customer: ref_client }, id);
+	},
+	'invoices.markPaid': markPaid,
+	'supplierInvoices.markPaid': markPaid,
 	'shipments.create': (ask, { order_id, lines, ...rest }, id) =>
 		plain(
 			ask,
@@ -781,6 +991,9 @@ const SPECIAL: Partial<Record<Id, Step>> = {
 	}),
 	'setup.listCustomFields': async (ask, args, id) => {
 		const reply = await ask(id, routes[id], args);
+		// By kind of record, or an empty list when there are none.
+		if (!Array.isArray(reply) && !Object.keys(Object(reply)).length)
+			throw misshapen(id);
 		const fields = Object.values(Object(reply)).flatMap((group) =>
 			Object.entries(Object(group)),
 		);
@@ -814,6 +1027,16 @@ const SPECIAL: Partial<Record<Id, Step>> = {
 				}),
 			),
 		};
+	},
+	'thirdparties.removeRepresentative': async (ask, args, id) => {
+		const rows = rowsOf(
+			await look(ask, id, '/thirdparties/{id}/representatives', {
+				id: args.id,
+			}),
+		);
+		if (!rows.some((one) => same(one.id, args.representative_id)))
+			throw missing(id);
+		return changed(id, routes[id], await ask(id, routes[id], args));
 	},
 	'products.removeComponent': async (ask, args, id) => {
 		const rows = rowsOf(
@@ -867,22 +1090,11 @@ const SPECIAL: Partial<Record<Id, Step>> = {
 			}),
 		);
 	},
-	'supplierInvoices.addPayment': async (ask, args, id) => {
+	'supplierInvoices.addPayment': async (ask, args, id, invoice) => {
 		const { paymentid, date, close, ...rest } = args;
 		// Dolibarr books more than is left to pay without a word, so that is checked here.
-		const invoice = Object(await look(ask, id, '/supplierinvoices/{id}', args));
-		const booked = await look(ask, id, '/supplierinvoices/{id}/payments', args);
-		const left = Array.isArray(booked)
-			? booked.reduce(
-					(rest, one) => rest - Number(Object(one).amount ?? Number.NaN),
-					Number(invoice.total_ttc ?? Number.NaN),
-				)
-			: Number.NaN;
-		if (!Number.isFinite(left))
-			throw new Error(
-				`Dolibarr ${id}: the server did not say what is left to pay. Nothing was changed.`,
-			);
-		if (Number(args.amount) > left + 0.005)
+		const left = await leftOf(ask, id, args, invoice);
+		if (Number(args.amount) > left + CENT)
 			throw refusal(
 				id,
 				409,
@@ -892,7 +1104,7 @@ const SPECIAL: Partial<Record<Id, Step>> = {
 		const status = Object(await look(ask, id, '/status', {}));
 		const version = String(Object(status.success).dolibarr_version);
 		if (
-			Number(args.amount) < Number(invoice.total_ttc) - 0.005 &&
+			Number(args.amount) < Number(invoice.total_ttc) - CENT &&
 			(!(Number.parseInt(version, 10) >= 24) || version === '24.0.0')
 		)
 			throw refusal(
@@ -926,44 +1138,97 @@ const SPECIAL: Partial<Record<Id, Step>> = {
 			routes[id],
 			await ask(id, routes[id], { ...rest, date: dayOf(date) }),
 		),
-	'supplierOrders.receive': async (ask, args, id) => {
-		const order = await look(ask, id, '/supplierorders/{id}', args);
-		const known = rowsOf(Object(order).lines);
-		// The input schema has these as a list of objects.
-		const lines = (args.lines as Loose[]).map(
-			({ line_id, warehouse_id, price, eatby, sellby, ...rest }) => {
-				const line = known.find((one) => same(one.id, line_id));
-				if (!line) throw missing(id);
-				if (!line.fk_product)
-					throw refusal(
-						id,
-						409,
-						`line ${line_id} has no product, so nothing can be received for it. Nothing was changed`,
-					);
-				return {
-					...rest,
-					id: line_id,
+	'supplierOrders.receive': async (ask, args, id, order) => {
+		const {
+			line_id,
+			qty,
+			warehouse_id,
+			price,
+			comment,
+			batch,
+			eatby,
+			sellby,
+			close,
+			delivery_comment,
+		} = args;
+		const line = rowsOf(order.lines).find((one) => same(one.id, line_id));
+		if (!line) throw missing(id);
+		if (!line.fk_product)
+			throw refusal(
+				id,
+				409,
+				'this line has no product, so nothing can be received for it. Nothing was changed',
+			);
+		const sent = ask(id, routes[id], {
+			id: args.id,
+			closeopenorder: Number(close ?? false),
+			comment: delivery_comment ?? '',
+			// Dolibarr books each line by itself, so there is only one to a call.
+			lines: [
+				{
+					id: Number(line_id),
 					fk_product: line.fk_product,
+					qty,
 					warehouse: warehouse_id,
 					price: price ?? line.subprice,
+					comment: comment ?? '',
 					eatby: eatby === undefined ? '' : dayOf(eatby),
 					sellby: sellby === undefined ? '' : dayOf(sellby),
-					batch: rest.batch ?? '',
-					comment: rest.comment ?? '',
+					batch: batch ?? '',
 					notrigger: 0,
-				};
-			},
-		);
+				},
+			],
+		});
+		const done = await sent
+			.then((reply) => changed(id, routes[id], reply))
+			.catch((error) => {
+				const status = error instanceof ApiError ? error.status : 0;
+				if (status >= 400 && status < 500 && status !== 409) throw error;
+				// The goods are booked before the state of the order, which can fail by itself.
+				if (error instanceof Error) error.message += ` ${BOOKED}`;
+				throw error;
+			});
+		// The goods are booked, whether or not the order can be read again.
+		const after = await recordOf(ask, id, args).catch(() => ({}));
+		return given({ ...done, status: stateOf(after) });
+	},
+	'contracts.activateLine': async (ask, args, id) => {
+		const route: Route = routes[id];
+		const contract = await recordOf(ask, id, args);
+		const line = serviceOf(id, contract, args);
+		const state = stateOf(line);
+		if (state === 4) return { changed: false };
+		if (state === undefined || !stateOf(contract))
+			throw refusal(
+				id,
+				409,
+				'the contract is a draft, so its services cannot start yet. Validate it first. Nothing was changed',
+			);
+		// Dolibarr takes the end off a service when none is sent.
 		return changed(
 			id,
-			routes[id],
-			await ask(id, routes[id], {
-				id: args.id,
-				closeopenorder: Number(args.close ?? false),
-				comment: args.comment ?? '',
-				lines,
-			}),
+			route,
+			await ask(
+				id,
+				route,
+				given({
+					dateend: Number(line.date_end) || undefined,
+					...prepare(route, args),
+				}),
+			),
 		);
+	},
+	'contracts.deactivateLine': async (ask, args, id) => {
+		const route: Route = routes[id];
+		const state = stateOf(serviceOf(id, await recordOf(ask, id, args), args));
+		if (state === 5) return { changed: false };
+		if (state !== 4)
+			throw refusal(
+				id,
+				409,
+				'this service is not running, so it cannot stop. Nothing was changed',
+			);
+		return changed(id, route, await ask(id, route, prepare(route, args)));
 	},
 	'tasks.addTime': async (ask, { time, ...rest }, id) =>
 		changed(
@@ -1084,6 +1349,23 @@ const SPECIAL: Partial<Record<Id, Step>> = {
 			}),
 		),
 	'bankAccounts.transfer': async (ask, { date, ...rest }, id) => {
+		if (rest.amount_to !== undefined && !same(rest.amount_to, rest.amount)) {
+			const currencies: unknown[] = [];
+			for (const account of [rest.bankaccount_from_id, rest.bankaccount_to_id])
+				currencies.push(
+					Object(await look(ask, id, '/bankaccounts/{id}', { id: account }))
+						.currency_code,
+				);
+			if (!currencies.every(Boolean))
+				throw unsaid(id, 'the currencies of the accounts');
+			// Dolibarr would book amount on both sides without a word.
+			if (same(currencies[0], currencies[1]))
+				throw refusal(
+					id,
+					409,
+					'both accounts are in the same currency, so amount_to has to be left out. Nothing was changed',
+				);
+		}
 		const reply = await ask(id, routes[id], { ...rest, date: dayOf(date) });
 		const { bank_id_from, bank_id_to } = Object(Object(reply).success);
 		return {
@@ -1151,11 +1433,12 @@ const SPECIAL: Partial<Record<Id, Step>> = {
 			await look(ask, id, `${path}/{id}`, { id: args.id }),
 		);
 		if (!ref) throw missing(id);
+		const wished = String(args.name ?? file.filename);
 		const name = await ask(
 			id,
 			{ ...routes[id], body: 'json' },
 			{
-				filename: args.name ?? file.filename,
+				filename: wished,
 				modulepart: part,
 				ref: String(byId ? args.id : ref),
 				filecontent: Buffer.from(file.bytes).toString('base64'),
@@ -1164,7 +1447,12 @@ const SPECIAL: Partial<Record<Id, Step>> = {
 				overwriteifexists: 0,
 			},
 		);
-		if (typeof name !== 'string' || !name)
+		// Dolibarr may take some characters out of the name, never its ending.
+		if (
+			typeof name !== 'string' ||
+			!name ||
+			(endOf(wished) ? endOf(name) !== endOf(wished) : name !== wished)
+		)
 			throw new Error(
 				`Dolibarr ${id}: the server did not say that the file was saved. Check the outcome before retrying.`,
 			);
@@ -1201,10 +1489,31 @@ const MAX_UPLOAD = 10 * MB;
 export async function send(resolved: string, id: Id, args: Loose) {
 	const ask = checked(connect(resolved), id, args);
 	const route: Route = routes[id];
+	const { done, record } = await begin(ask, id, args);
+	if (done)
+		return route.gives === 'record'
+			? tidy(route.kind ?? 'dictionary', record)
+			: given({ changed: false, ref: record.ref, status: stateOf(record) });
 	const own = SPECIAL[id];
-	if (own) return own(ask, args, id);
+	if (own) return own(ask, args, id, record);
 	if (id.endsWith('.updateLine') && id !== 'interventions.updateLine')
 		return changeLine(ask, id, args);
 	if (route.path.includes(PARENT)) return onLine(ask, id, args);
-	return finish(id, route, await ask(id, asked(route), prepare(route, args)));
+	const result = finish(
+		id,
+		route,
+		await ask(id, asked(route), prepare(route, args)),
+	);
+	if (GONE.includes(id)) {
+		const still = await recordOf(ask, id, args).catch(() => ({
+			id: undefined,
+		}));
+		if (still.id)
+			throw refusal(
+				id,
+				409,
+				'Dolibarr did not delete it, although it says so. Another record may still use it',
+			);
+	}
+	return result;
 }

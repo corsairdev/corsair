@@ -14,7 +14,7 @@ type Case = {
 	// Arguments differ per operation.
 	args: Record<string, unknown>;
 	method: string;
-	path: string;
+	url: string;
 	query: string[][];
 	// Request and reply bodies differ per operation.
 	body: unknown;
@@ -26,6 +26,12 @@ type Case = {
 	// Set when the plugin leaves something out of the reply on purpose.
 	expected?: unknown;
 	risk: string;
+	/** Answers to what the plugin reads before it sends this. */
+	// Reply bodies differ per operation.
+	first?: { status: number; body: unknown }[];
+	/** Answers to what it reads afterwards. */
+	// Reply bodies differ per operation.
+	after?: { status: number; body: unknown }[];
 };
 // wire.json is made from the API reference, not from the plugin's routes.
 const wire: Case[] = JSON.parse(
@@ -55,6 +61,18 @@ beforeEach(() => {
 afterAll(() => {
 	mock.mockRestore();
 });
+
+/** Queues the answers to what an operation reads first. */
+const before = (c: Case) => {
+	for (const { status, body } of c.first ?? [])
+		mock.mockResolvedValueOnce(Response.json(body, { status }));
+};
+
+/** Queues the answers to what an operation reads afterwards. */
+const after = (c: Case) => {
+	for (const { status, body } of c.after ?? [])
+		mock.mockResolvedValueOnce(Response.json(body, { status }));
+};
 
 async function sent(init: RequestInit | undefined) {
 	const body = init?.body;
@@ -97,9 +115,10 @@ function form(name: string, value: unknown): unknown[] {
 	return Object.entries(value).flatMap(([k, v]) => form(`${name}[${k}]`, v));
 }
 
-it.each(wire)('$id sends $method $path', async (c) => {
+it.each(wire)('$id sends $method $url', async (c) => {
 	const plain =
 		typeof c.response === 'string' && c.accept !== 'application/json';
+	before(c);
 	mock.mockResolvedValueOnce(
 		new Response(
 			c.response === null
@@ -110,13 +129,13 @@ it.each(wire)('$id sends $method $path', async (c) => {
 			{ status: c.status, headers: { 'Content-Type': c.accept } },
 		),
 	);
+	after(c);
 	const reply = await call(c.id, c.args);
-	expect(mock).toHaveBeenCalledTimes(1);
-	const [address, init] = mock.mock.calls[0]!;
+	const main = c.first?.length ?? 0;
+	expect(mock).toHaveBeenCalledTimes(main + 1 + (c.after?.length ?? 0));
+	const [address, init] = mock.mock.calls[main]!;
 	const url = new URL(String(address));
-	expect(url.origin + url.pathname).toBe(
-		`https://erp.example.org/api/index.php${c.path}`,
-	);
+	expect(url.origin + url.pathname).toBe(c.url);
 	expect([...url.searchParams].sort()).toEqual([...[], ...c.query].sort());
 	expect(init?.method).toBe(c.method);
 	expect(init?.redirect).toBe('error');
@@ -140,9 +159,7 @@ it.each(wire)('$id sends $method $path', async (c) => {
 
 it('covers every operation', () => {
 	expect(wire.map((c) => c.id).sort()).toEqual(
-		Object.keys(dolibarrEndpointSchemas)
-			.filter((id) => !UNSENT.includes(id))
-			.sort(),
+		Object.keys(dolibarrEndpointSchemas).sort(),
 	);
 });
 
@@ -167,7 +184,20 @@ it('refuses an unknown argument and a path that leaves its place', async () => {
 		for (const name of Object.keys(c.args).filter((n) =>
 			PATHS[c.id]?.includes(n),
 		))
-			for (const bad of ['..', '.', 'a/b', 'a\\b', '', 'a\nb'])
+			for (const bad of [
+				'..',
+				'.',
+				'a/b',
+				'a\\b',
+				'',
+				'a\nb',
+				'%2e%2e',
+				'a%2Fb',
+				'a%252Fb',
+				'a?b',
+				'a#b',
+				'a b',
+			])
 				await expect(call(c.id, { ...c.args, [name]: bad })).rejects.toThrow(
 					name,
 				);
@@ -178,14 +208,49 @@ it('refuses an unknown argument and a path that leaves its place', async () => {
 it('refuses a list reply without its list', async () => {
 	const lists = wire.filter((c) => (LISTS as readonly string[]).includes(c.id));
 	for (const c of lists) {
+		before(c);
 		mock.mockResolvedValueOnce(Response.json({}));
 		await expect(call(c.id, c.args)).rejects.toThrow('shape');
 	}
-	expect(mock).toHaveBeenCalledTimes(lists.length);
+});
+
+it('takes no other answer to a change for done', async () => {
+	const changes = wire.filter(
+		(c) => c.risk !== 'read' && !LOOSE.includes(c.id),
+	);
+	expect(changes.length).toBeGreaterThan(0);
+	const wrong: string[] = [];
+	for (const c of changes)
+		for (const body of [
+			false,
+			0,
+			'Failed',
+			[],
+			['error'],
+			{ success: 'false' },
+			{ status: 'rejected' },
+			{ message: 'Not saved' },
+			{ detail: 'nope' },
+			{ result: 'failed' },
+		]) {
+			before(c);
+			mock.mockResolvedValueOnce(Response.json(body));
+			const error: Error = await call(c.id, c.args).then(
+				() => new Error('taken for done'),
+				(e) => e,
+			);
+			if (
+				!error.message.includes('Check the outcome before retrying.') ||
+				/Not saved|nope/.test(error.message)
+			)
+				wrong.push(`${c.id} ${JSON.stringify(body)}: ${error.message}`);
+			mock.mockReset().mockRejectedValue(new Error('offline'));
+		}
+	expect(wrong).toEqual([]);
 });
 
 it('says what went wrong without repeating the reply', async () => {
-	const c = wire.find((v) => v.risk !== 'read') ?? wire[0]!;
+	const c = wire.find((v) => v.risk !== 'read' && !v.first) ?? wire[0]!;
 	for (const [status, words] of [
 		[404, 'no such record'],
 		[503, 'server had a fault'],
@@ -212,6 +277,7 @@ it('takes no refusal inside a good status for a result', async () => {
 			{ ok: false },
 			...(route.mixed ? [] : [{ error: 'private' }, { errors: ['private'] }]),
 		]) {
+			before(c);
 			mock.mockResolvedValueOnce(Response.json(body));
 			const error: Error = await call(c.id, c.args).then(
 				() => new Error('no failure'),
@@ -225,6 +291,7 @@ it('takes no refusal inside a good status for a result', async () => {
 
 it('warns about an unclear write and hides the cause', async () => {
 	for (const c of wire.filter((v) => v.risk !== 'read')) {
+		before(c);
 		mock.mockRejectedValueOnce(new Error('private address'));
 		const error: Error = await call(c.id, c.args).then(
 			() => new Error('no failure'),
@@ -275,6 +342,7 @@ const PATHS: Partial<Record<Id, readonly string[]>> = {
 	'thirdparties.getOutstanding': ['id', 'kind'],
 	'contacts.get': ['id'],
 	'contacts.update': ['id'],
+	'contacts.updateEmail': ['id'],
 	'contacts.delete': ['id'],
 	'products.get': ['id'],
 	'products.update': ['id'],
@@ -415,6 +483,7 @@ const PATHS: Partial<Record<Id, readonly string[]>> = {
 	'leave.reopen': ['id'],
 	'members.get': ['id'],
 	'members.update': ['id'],
+	'members.updateLogin': ['id'],
 	'members.setStatus': ['id'],
 	'members.delete': ['id'],
 	'members.listSubscriptions': ['id'],
@@ -476,72 +545,5 @@ const LISTS: readonly Id[] = [
 	'documents.list',
 	'articles.list',
 ];
-// Their calls are checked in client.test.ts.
-const UNSENT: readonly string[] = [
-	'setup.getVersion',
-	'setup.listModules',
-	'setup.listDictionary',
-	'setup.listCustomFields',
-	'thirdparties.create',
-	'thirdparties.update',
-	'thirdparties.getOutstanding',
-	'products.create',
-	'products.getStock',
-	'products.removeComponent',
-	'products.setPurchasePrice',
-	'products.deletePurchasePrice',
-	'warehouses.create',
-	'warehouses.update',
-	'proposals.update',
-	'proposals.updateLine',
-	'proposals.deleteLine',
-	'proposals.close',
-	'orders.update',
-	'orders.updateLine',
-	'orders.deleteLine',
-	'invoices.update',
-	'invoices.updateLine',
-	'invoices.deleteLine',
-	'invoices.addPayment',
-	'supplierInvoices.updateLine',
-	'supplierInvoices.deleteLine',
-	'supplierInvoices.addPayment',
-	'supplierOrders.create',
-	'supplierOrders.update',
-	'supplierOrders.markOrdered',
-	'supplierOrders.receive',
-	'shipments.create',
-	'contracts.updateLine',
-	'contracts.deleteLine',
-	'contracts.activateLine',
-	'contracts.deactivateLine',
-	'interventions.create',
-	'interventions.updateLine',
-	'interventions.deleteLine',
-	'tasks.addTime',
-	'tasks.updateTime',
-	'tasks.deleteTime',
-	'recordContacts.list',
-	'recordContacts.add',
-	'recordContacts.remove',
-	'tickets.addMessage',
-	'events.update',
-	'bankAccounts.getBalance',
-	'bankAccounts.listLines',
-	'bankAccounts.addLine',
-	'bankAccounts.transfer',
-	'expenseReports.get',
-	'expenseReports.updateLine',
-	'expenseReports.deleteLine',
-	'members.addSubscription',
-	'categories.create',
-	'categories.update',
-	'categories.listRecords',
-	'documents.list',
-	'documents.download',
-	'documents.upload',
-	'documents.delete',
-	'documents.buildPdf',
-	'articles.create',
-	'members.setStatus',
-];
+// Their documented answer is text of any kind.
+const LOOSE: readonly string[] = [];

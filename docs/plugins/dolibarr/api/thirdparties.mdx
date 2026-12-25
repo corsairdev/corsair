@@ -18,15 +18,15 @@ Makes a user a sales representative of a third party. A user who may only see ow
 **Risk:** `destructive`
 
 ```ts
-await corsair.dolibarr.api.thirdparties.addRepresentative({ id: 7, representative_id: 5 });
+await corsair.dolibarr.api.thirdparties.addRepresentative({ id: 999000007, representative_id: 999000005 });
 ```
 
 **Input**
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string \| number` | Yes | Id from thirdparties.list |
-| `representative_id` | `string \| number` | Yes | Id of the user, from users.list |
+| `id` | `number \| string` | Yes | Id from thirdparties.list |
+| `representative_id` | `number \| string` | Yes | Id of the user, from users.list |
 
 
 
@@ -84,12 +84,12 @@ await corsair.dolibarr.api.thirdparties.create({ name: 'Nordlicht Design' });
 | `mode_reglement_id` | `number` | No | Id of the payment method, from setup.listDictionary with payment_types |
 | `cond_reglement_supplier_id` | `number` | No | Id of the payment terms when you buy from it, from setup.listDictionary with payment_terms |
 | `mode_reglement_supplier_id` | `number` | No | Id of the payment method when you buy from it, from setup.listDictionary with payment_types |
-| `outstanding_limit` | `number` | No | Most it may owe you |
-| `order_min_amount` | `number` | No | Smallest order it may place |
+| `outstanding_limit` | `number` | No | Most it may owe you, in the main currency of your Dolibarr |
+| `order_min_amount` | `number` | No | Smallest order it may place, in the main currency of your Dolibarr |
 | `note_public` | `string` | No | Note that can stand on the document |
 | `note_private` | `string` | No | Note for colleagues only |
 | `ref_ext` | `string` | No | Reference in another system |
-| `array_options` | `Record<string, JsonValue>` | No | Custom fields by name, from setup.listCustomFields. Fields not named stay. A date goes in as 2027-01-15 and comes out in seconds since 1970 |
+| `array_options` | `Record<string, string \| number \| boolean \| null>` | No | Custom fields by name, from setup.listCustomFields. Fields not named stay. A date goes in as 2027-01-15 and comes out in seconds since 1970 |
 
 
 
@@ -107,19 +107,19 @@ await corsair.dolibarr.api.thirdparties.create({ name: 'Nordlicht Design' });
 
 `thirdparties.delete`
 
-Deletes a third party for good. Contacts, notes and files of it go too. One with invoices or orders cannot be deleted.
+Deletes a third party for good. Its contacts, agenda events, files, bank details, special prices, purchase prices and open credits go too. One with proposals, orders, invoices, contracts, projects or a member cannot be deleted.
 
 **Risk:** `destructive` · **Irreversible**
 
 ```ts
-await corsair.dolibarr.api.thirdparties.delete({ id: 7 });
+await corsair.dolibarr.api.thirdparties.delete({ id: 999000007 });
 ```
 
 **Input**
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string \| number` | Yes | Id from thirdparties.list |
+| `id` | `number \| string` | Yes | Id from thirdparties.list |
 
 
 
@@ -151,7 +151,7 @@ await corsair.dolibarr.api.thirdparties.get({ id: 7 });
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string \| number` | Yes | Id from thirdparties.list |
+| `id` | `number \| string` | Yes | Id from thirdparties.list |
 
 
 
@@ -222,7 +222,7 @@ await corsair.dolibarr.api.thirdparties.getOutstanding({ id: 7, kind: 'invoices'
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string \| number` | Yes | Id from thirdparties.list |
+| `id` | `number \| string` | Yes | Id from thirdparties.list |
 | `kind` | `proposals \| orders \| invoices` | Yes | What to add up |
 | `mode` | `customer \| supplier` | No | customer for what it owes you, supplier for what you owe it. Left out, customer |
 
@@ -255,7 +255,7 @@ await corsair.dolibarr.api.thirdparties.getOutstanding({ id: 7, kind: 'invoices'
 
 `thirdparties.list`
 
-Lists the third parties, which are customers, prospects and suppliers.
+Lists the third parties, which are customers, prospects and suppliers. Gives 100 at a time unless limit says otherwise.
 
 **Risk:** `read`
 
@@ -369,7 +369,7 @@ await corsair.dolibarr.api.thirdparties.listRepresentatives({ id: 7 });
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string \| number` | Yes | Id from thirdparties.list |
+| `id` | `number \| string` | Yes | Id from thirdparties.list |
 
 
 
@@ -417,15 +417,15 @@ Merges one third party into another and deletes the first for good. Its contacts
 **Risk:** `destructive` · **Irreversible**
 
 ```ts
-await corsair.dolibarr.api.thirdparties.merge({ id: 7, idtodelete: 5 });
+await corsair.dolibarr.api.thirdparties.merge({ id: 999000007, idtodelete: 999000005 });
 ```
 
 **Input**
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string \| number` | Yes | Id of the third party that stays, from thirdparties.list |
-| `idtodelete` | `string \| number` | Yes | Id of the third party that goes, from thirdparties.list |
+| `id` | `number \| string` | Yes | Id of the third party that stays, from thirdparties.list |
+| `idtodelete` | `number \| string` | Yes | Id of the third party that goes, from thirdparties.list |
 
 
 
@@ -450,15 +450,15 @@ Takes a user off as sales representative of a third party. A user who may only s
 **Risk:** `destructive`
 
 ```ts
-await corsair.dolibarr.api.thirdparties.removeRepresentative({ id: 7, representative_id: 5 });
+await corsair.dolibarr.api.thirdparties.removeRepresentative({ id: 999000007, representative_id: 999000005 });
 ```
 
 **Input**
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string \| number` | Yes | Id from thirdparties.list |
-| `representative_id` | `string \| number` | Yes | Id of the user, from users.list |
+| `id` | `number \| string` | Yes | Id from thirdparties.list |
+| `representative_id` | `number \| string` | Yes | Id of the user, from users.list |
 
 
 
@@ -483,14 +483,14 @@ Changes a third party. Fields left out stay.
 **Risk:** `write`
 
 ```ts
-await corsair.dolibarr.api.thirdparties.update({ id: 7, name: 'Nordlicht Design' });
+await corsair.dolibarr.api.thirdparties.update({ id: 999000007, name: 'Nordlicht Design' });
 ```
 
 **Input**
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string \| number` | Yes | Id from thirdparties.list |
+| `id` | `number \| string` | Yes | Id from thirdparties.list |
 | `name` | `string` | No | Name |
 | `name_alias` | `string \| null` | No | Other name, such as a brand. null empties it |
 | `client` | `0 \| 1 \| 2 \| 3` | No | 0 no customer, 1 customer, 2 prospect, 3 customer and prospect |
@@ -517,12 +517,12 @@ await corsair.dolibarr.api.thirdparties.update({ id: 7, name: 'Nordlicht Design'
 | `mode_reglement_id` | `number \| null` | No | Id of the payment method, from setup.listDictionary with payment_types. null empties it |
 | `cond_reglement_supplier_id` | `number \| null` | No | Id of the payment terms when you buy from it, from setup.listDictionary with payment_terms. null empties it |
 | `mode_reglement_supplier_id` | `number \| null` | No | Id of the payment method when you buy from it, from setup.listDictionary with payment_types. null empties it |
-| `outstanding_limit` | `number \| null` | No | Most it may owe you. null empties it |
-| `order_min_amount` | `number \| null` | No | Smallest order it may place. null empties it |
+| `outstanding_limit` | `number \| null` | No | Most it may owe you, in the main currency of your Dolibarr. null empties it |
+| `order_min_amount` | `number \| null` | No | Smallest order it may place, in the main currency of your Dolibarr. null empties it |
 | `note_public` | `string \| null` | No | Note that can stand on the document. null empties it |
 | `note_private` | `string \| null` | No | Note for colleagues only. null empties it |
 | `ref_ext` | `string \| null` | No | Reference in another system. null empties it |
-| `array_options` | `Record<string, JsonValue>` | No | Custom fields by name, from setup.listCustomFields. Fields not named stay. A date goes in as 2027-01-15 and comes out in seconds since 1970 |
+| `array_options` | `Record<string, string \| number \| boolean \| null>` | No | Custom fields by name, from setup.listCustomFields. Fields not named stay. A date goes in as 2027-01-15 and comes out in seconds since 1970 |
 | `status` | `boolean` | No | false closes it |
 
 

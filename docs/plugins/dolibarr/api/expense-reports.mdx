@@ -19,8 +19,8 @@ Adds a line to an expense report. Only a draft can get one.
 
 ```ts
 await corsair.dolibarr.api.expenseReports.addLine({
-	id: 7,
-	fk_c_type_fees: 2,
+	id: 999000007,
+	fk_c_type_fees: 999000002,
 	date: '2026-12-05',
 	qty: 1,
 	value_unit: 23.8,
@@ -32,11 +32,11 @@ await corsair.dolibarr.api.expenseReports.addLine({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string \| number` | Yes | Id from expenseReports.list |
+| `id` | `number \| string` | Yes | Id from expenseReports.list |
 | `fk_c_type_fees` | `number` | Yes | Id of the kind of expense, from setup.listDictionary with expensereport_types |
 | `date` | `string` | Yes | Day of the expense |
 | `qty` | `number` | Yes | Quantity |
-| `value_unit` | `number` | Yes | Price of one with tax |
+| `value_unit` | `number` | Yes | Price of one with tax, in the main currency of your Dolibarr |
 | `vatrate` | `number` | Yes | VAT rate in percent |
 | `comments` | `string` | No | What it was for |
 | `fk_project` | `number` | No | Id of the project, from projects.list |
@@ -57,19 +57,19 @@ await corsair.dolibarr.api.expenseReports.addLine({
 
 `expenseReports.approve`
 
-Approves an expense report. Your Dolibarr can email people about it.
+Approves an expense report that was handed in. Your Dolibarr can email people about it.
 
 **Risk:** `destructive`
 
 ```ts
-await corsair.dolibarr.api.expenseReports.approve({ id: 7 });
+await corsair.dolibarr.api.expenseReports.approve({ id: 999000007 });
 ```
 
 **Input**
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string \| number` | Yes | Id from expenseReports.list |
+| `id` | `number \| string` | Yes | Id from expenseReports.list |
 
 
 
@@ -89,19 +89,19 @@ await corsair.dolibarr.api.expenseReports.approve({ id: 7 });
 
 `expenseReports.cancel`
 
-Cancels an expense report.
+Cancels an expense report that was handed in or approved.
 
 **Risk:** `destructive`
 
 ```ts
-await corsair.dolibarr.api.expenseReports.cancel({ id: 7, detail: 'Sent in twice.' });
+await corsair.dolibarr.api.expenseReports.cancel({ id: 999000007, detail: 'Sent in twice.' });
 ```
 
 **Input**
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string \| number` | Yes | Id from expenseReports.list |
+| `id` | `number \| string` | Yes | Id from expenseReports.list |
 | `detail` | `string` | Yes | Why |
 
 
@@ -127,7 +127,7 @@ Adds an expense report. It starts as a draft. Add the expenses with expenseRepor
 **Risk:** `write`
 
 ```ts
-await corsair.dolibarr.api.expenseReports.create({ fk_user_author: 2, date_debut: '2026-12-01', date_fin: '2026-12-20' });
+await corsair.dolibarr.api.expenseReports.create({ fk_user_author: 999000002, date_debut: '2026-12-01', date_fin: '2026-12-20' });
 ```
 
 **Input**
@@ -162,14 +162,14 @@ Deletes an expense report for good.
 **Risk:** `destructive` · **Irreversible**
 
 ```ts
-await corsair.dolibarr.api.expenseReports.delete({ id: 7 });
+await corsair.dolibarr.api.expenseReports.delete({ id: 999000007 });
 ```
 
 **Input**
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string \| number` | Yes | Id from expenseReports.list |
+| `id` | `number \| string` | Yes | Id from expenseReports.list |
 
 
 
@@ -194,15 +194,15 @@ Deletes a line of an expense report for good. Only a draft can be changed.
 **Risk:** `destructive` · **Irreversible**
 
 ```ts
-await corsair.dolibarr.api.expenseReports.deleteLine({ id: 7, lineid: 5 });
+await corsair.dolibarr.api.expenseReports.deleteLine({ id: 999000007, lineid: 999000005 });
 ```
 
 **Input**
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string \| number` | Yes | Id from expenseReports.list |
-| `lineid` | `string \| number` | Yes | Id of the line, from expenseReports.get |
+| `id` | `number \| string` | Yes | Id from expenseReports.list |
+| `lineid` | `number \| string` | Yes | Id of the line, from expenseReports.get |
 
 
 
@@ -234,7 +234,7 @@ await corsair.dolibarr.api.expenseReports.get({ id: 7 });
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string \| number` | Yes | Id from expenseReports.list |
+| `id` | `number \| string` | Yes | Id from expenseReports.list |
 
 
 
@@ -253,6 +253,9 @@ await corsair.dolibarr.api.expenseReports.get({ id: 7 });
 | `total_tva` | `number \| string \| null` | No | — |
 | `total_ttc` | `number \| string \| null` | No | — |
 | `multicurrency_code` | `string \| number \| null` | No | — |
+| `multicurrency_total_ht` | `number \| string \| null` | No | — |
+| `multicurrency_total_tva` | `number \| string \| null` | No | — |
+| `multicurrency_total_ttc` | `number \| string \| null` | No | — |
 | `paid` | `boolean \| number \| string \| null` | No | — |
 | `detail_refuse` | `string \| number \| null` | No | — |
 | `detail_cancel` | `string \| number \| null` | No | — |
@@ -291,7 +294,7 @@ await corsair.dolibarr.api.expenseReports.get({ id: 7 });
 
 `expenseReports.list`
 
-Lists the expense reports.
+Lists the expense reports. Gives 100 at a time unless limit says otherwise.
 
 **Risk:** `read`
 
@@ -304,7 +307,7 @@ await corsair.dolibarr.api.expenseReports.list({});
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `filter` | `object[]` | No | Conditions that all have to hold. op: eq, ne, lt, lte, gt, gte, contains (part of a text, where Dolibarr lets _ ( ) ' and : stand for any one character), in (a list), isEmpty and isNotEmpty (no value). Upper and lower case count as the same. A time is in the time zone of the server, and a day means its first moment. status: 0 draft, 2 handed in, 4 cancelled, 5 approved, 6 paid, 99 refused |
-| `sort` | `id \| ref \| status \| fk_user_author \| fk_user_validator \| date_debut \| date_fin \| total_ht \| total_tva \| total_ttc \| multicurrency_code \| paid \| detail_refuse \| detail_cancel \| note_public \| note_private \| date_create` | No | Field to sort by |
+| `sort` | `id \| ref \| status \| fk_user_author \| fk_user_validator \| date_debut \| date_fin \| total_ht \| total_tva \| total_ttc \| multicurrency_code \| multicurrency_total_ht \| multicurrency_total_tva \| multicurrency_total_ttc \| paid \| detail_refuse \| detail_cancel \| note_public \| note_private \| date_create` | No | Field to sort by |
 | `order` | `asc \| desc` | No | asc, or desc for the newest or highest first. Left out, asc |
 | `limit` | `number` | No | Records on one page. Left out, 100 |
 | `page` | `number` | No | Page. The first one is 0 |
@@ -314,7 +317,7 @@ await corsair.dolibarr.api.expenseReports.list({});
 
 ```text
 {
-  field: id | ref | status | fk_user_author | fk_user_validator | date_debut | date_fin | total_ht | total_tva | total_ttc | multicurrency_code | paid | detail_refuse | detail_cancel | note_public | note_private | date_create,
+  field: id | ref | status | fk_user_author | fk_user_validator | date_debut | date_fin | total_ht | total_tva | total_ttc | multicurrency_code | multicurrency_total_ht | multicurrency_total_tva | multicurrency_total_ttc | paid | detail_refuse | detail_cancel | note_public | note_private | date_create,
   op: eq | ne | lt | lte | gt | gte | contains | in | isEmpty | isNotEmpty,
   value?: string | number | boolean | (string | number)[]
 }[]
@@ -348,6 +351,9 @@ await corsair.dolibarr.api.expenseReports.list({});
   total_tva?: number | string | null,
   total_ttc?: number | string | null,
   multicurrency_code?: string | number | null,
+  multicurrency_total_ht?: number | string | null,
+  multicurrency_total_tva?: number | string | null,
+  multicurrency_total_ttc?: number | string | null,
   paid?: boolean | number | string | null,
   detail_refuse?: string | number | null,
   detail_cancel?: string | number | null,
@@ -386,14 +392,14 @@ Marks an approved expense report as paid. Needs Dolibarr 24.
 **Risk:** `destructive`
 
 ```ts
-await corsair.dolibarr.api.expenseReports.markPaid({ id: 7 });
+await corsair.dolibarr.api.expenseReports.markPaid({ id: 999000007 });
 ```
 
 **Input**
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string \| number` | Yes | Id from expenseReports.list |
+| `id` | `number \| string` | Yes | Id from expenseReports.list |
 
 
 
@@ -413,19 +419,19 @@ await corsair.dolibarr.api.expenseReports.markPaid({ id: 7 });
 
 `expenseReports.refuse`
 
-Refuses an expense report.
+Refuses an expense report that was handed in or approved.
 
 **Risk:** `destructive`
 
 ```ts
-await corsair.dolibarr.api.expenseReports.refuse({ id: 7, details: 'The receipt is missing.' });
+await corsair.dolibarr.api.expenseReports.refuse({ id: 999000007, details: 'The receipt is missing.' });
 ```
 
 **Input**
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string \| number` | Yes | Id from expenseReports.list |
+| `id` | `number \| string` | Yes | Id from expenseReports.list |
 | `details` | `string` | Yes | Why |
 
 
@@ -446,19 +452,19 @@ await corsair.dolibarr.api.expenseReports.refuse({ id: 7, details: 'The receipt 
 
 `expenseReports.setToDraft`
 
-Makes an expense report a draft again.
+Makes an expense report that was handed in or approved a draft again.
 
 **Risk:** `destructive`
 
 ```ts
-await corsair.dolibarr.api.expenseReports.setToDraft({ id: 7 });
+await corsair.dolibarr.api.expenseReports.setToDraft({ id: 999000007 });
 ```
 
 **Input**
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string \| number` | Yes | Id from expenseReports.list |
+| `id` | `number \| string` | Yes | Id from expenseReports.list |
 
 
 
@@ -483,14 +489,14 @@ Changes an expense report. Fields left out stay.
 **Risk:** `write`
 
 ```ts
-await corsair.dolibarr.api.expenseReports.update({ id: 7, date_debut: '2026-12-01' });
+await corsair.dolibarr.api.expenseReports.update({ id: 999000007, date_debut: '2026-12-01' });
 ```
 
 **Input**
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string \| number` | Yes | Id from expenseReports.list |
+| `id` | `number \| string` | Yes | Id from expenseReports.list |
 | `date_debut` | `string` | No | First day |
 | `date_fin` | `string` | No | Last day |
 | `fk_user_validator` | `number \| null` | No | Id of the user who approves it, from users.list. null empties it |
@@ -514,6 +520,9 @@ await corsair.dolibarr.api.expenseReports.update({ id: 7, date_debut: '2026-12-0
 | `total_tva` | `number \| string \| null` | No | — |
 | `total_ttc` | `number \| string \| null` | No | — |
 | `multicurrency_code` | `string \| number \| null` | No | — |
+| `multicurrency_total_ht` | `number \| string \| null` | No | — |
+| `multicurrency_total_tva` | `number \| string \| null` | No | — |
+| `multicurrency_total_ttc` | `number \| string \| null` | No | — |
 | `paid` | `boolean \| number \| string \| null` | No | — |
 | `detail_refuse` | `string \| number \| null` | No | — |
 | `detail_cancel` | `string \| number \| null` | No | — |
@@ -557,19 +566,19 @@ Changes a line of an expense report. Fields left out stay. Only a draft can be c
 **Risk:** `write`
 
 ```ts
-await corsair.dolibarr.api.expenseReports.updateLine({ id: 7, lineid: 5, fk_c_type_fees: 2 });
+await corsair.dolibarr.api.expenseReports.updateLine({ id: 999000007, lineid: 999000005, fk_c_type_fees: 999000002 });
 ```
 
 **Input**
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string \| number` | Yes | Id from expenseReports.list |
-| `lineid` | `string \| number` | Yes | Id of the line, from expenseReports.get |
+| `id` | `number \| string` | Yes | Id from expenseReports.list |
+| `lineid` | `number \| string` | Yes | Id of the line, from expenseReports.get |
 | `fk_c_type_fees` | `number` | No | Id of the kind of expense, from setup.listDictionary with expensereport_types |
 | `date` | `string` | No | Day of the expense |
 | `qty` | `number` | No | Quantity |
-| `value_unit` | `number` | No | Price of one with tax |
+| `value_unit` | `number` | No | Price of one with tax, in the main currency of your Dolibarr |
 | `vatrate` | `number` | No | VAT rate in percent |
 | `comments` | `string` | No | What it was for |
 | `fk_project` | `number \| null` | No | Id of the project, from projects.list. null empties it |
@@ -592,19 +601,19 @@ await corsair.dolibarr.api.expenseReports.updateLine({ id: 7, lineid: 5, fk_c_ty
 
 `expenseReports.validate`
 
-Hands in a draft expense report for approval. Your Dolibarr can email people about it.
+Hands in a draft or refused expense report for approval. Your Dolibarr can email people about it.
 
 **Risk:** `destructive`
 
 ```ts
-await corsair.dolibarr.api.expenseReports.validate({ id: 7 });
+await corsair.dolibarr.api.expenseReports.validate({ id: 999000007 });
 ```
 
 **Input**
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string \| number` | Yes | Id from expenseReports.list |
+| `id` | `number \| string` | Yes | Id from expenseReports.list |
 
 
 

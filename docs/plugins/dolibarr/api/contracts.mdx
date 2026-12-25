@@ -13,23 +13,23 @@ Part of the [Dolibarr API reference](/plugins/dolibarr/api), which lists every o
 
 `contracts.activateLine`
 
-Starts a service of a contract.
+Starts a service of a validated contract. One that runs already is left as it is.
 
 **Risk:** `destructive`
 
 ```ts
-await corsair.dolibarr.api.contracts.activateLine({ id: 7, lineid: 5, datestart: '2027-01-01T08:00:00Z' });
+await corsair.dolibarr.api.contracts.activateLine({ id: 999000007, lineid: 999000005, datestart: '2027-01-01T08:00:00Z' });
 ```
 
 **Input**
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string \| number` | Yes | Id from contracts.list |
-| `lineid` | `string \| number` | Yes | Id of the line, from contracts.get |
+| `id` | `number \| string` | Yes | Id from contracts.list |
+| `lineid` | `number \| string` | Yes | Id of the line, from contracts.get |
 | `datestart` | `string` | Yes | When the service starts |
-| `dateend` | `string` | No | When it ends |
-| `comment` | `string` | No | Remark |
+| `dateend` | `string` | No | When it is planned to end. Left out, the planned end of the service stays |
+| `comment` | `string` | No | Remark on the service. Replaces the one it has, and empties it when left out |
 
 
 
@@ -55,7 +55,7 @@ Adds a service to a contract. Your Dolibarr can email people about it.
 
 ```ts
 await corsair.dolibarr.api.contracts.addLine({
-	id: 7,
+	id: 999000007,
 	qty: 2,
 	subprice: 120,
 	tva_tx: 19,
@@ -67,18 +67,18 @@ await corsair.dolibarr.api.contracts.addLine({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string \| number` | Yes | Id from contracts.list |
+| `id` | `number \| string` | Yes | Id from contracts.list |
 | `fk_product` | `number` | No | Id of the product, from products.list. Its price and VAT are not taken over, so give them too |
 | `desc` | `string` | No | Text of the line. HTML, or plain text |
 | `qty` | `number` | Yes | Quantity |
-| `subprice` | `number` | Yes | Price of one without tax |
+| `subprice` | `number` | Yes | Price of one without tax, in the main currency of your Dolibarr |
 | `tva_tx` | `number` | Yes | VAT rate in percent |
 | `remise_percent` | `number` | No | Discount in percent |
 | `date_start` | `string` | No | First day or time of a service |
 | `date_end` | `string` | No | Last day or time of a service |
 | `fk_unit` | `number` | No | Id of the unit, from setup.listDictionary with units |
-| `pa_ht` | `number` | No | What one costs you, for the margin |
-| `array_options` | `Record<string, JsonValue>` | No | Custom fields by name, from setup.listCustomFields. A date goes in as 2027-01-15 |
+| `pa_ht` | `number` | No | What one costs you, for the margin, in the main currency of your Dolibarr |
+| `array_options` | `Record<string, string \| number \| boolean \| null>` | No | Custom fields by name, from setup.listCustomFields. A date goes in as 2027-01-15 |
 
 
 
@@ -96,19 +96,19 @@ await corsair.dolibarr.api.contracts.addLine({
 
 `contracts.close`
 
-Closes a contract and ends all its services.
+Ends all services of a validated contract, also those that have not started. The contract itself stays validated.
 
 **Risk:** `destructive`
 
 ```ts
-await corsair.dolibarr.api.contracts.close({ id: 7 });
+await corsair.dolibarr.api.contracts.close({ id: 999000007 });
 ```
 
 **Input**
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string \| number` | Yes | Id from contracts.list |
+| `id` | `number \| string` | Yes | Id from contracts.list |
 
 
 
@@ -134,10 +134,10 @@ Adds a contract. It starts as a draft. Add the services with contracts.addLine.
 
 ```ts
 await corsair.dolibarr.api.contracts.create({
-	socid: 12,
+	socid: 999000012,
 	date_contrat: '2027-01-01T08:00:00Z',
-	commercial_signature_id: 1,
-	commercial_suivi_id: 1,
+	commercial_signature_id: 999000001,
+	commercial_suivi_id: 999000001,
 });
 ```
 
@@ -155,7 +155,7 @@ await corsair.dolibarr.api.contracts.create({
 | `note_public` | `string` | No | Note that can stand on the document |
 | `note_private` | `string` | No | Note for colleagues only |
 | `ref_ext` | `string` | No | Reference in another system |
-| `array_options` | `Record<string, JsonValue>` | No | Custom fields by name, from setup.listCustomFields. Fields not named stay. A date goes in as 2027-01-15 and comes out in seconds since 1970 |
+| `array_options` | `Record<string, string \| number \| boolean \| null>` | No | Custom fields by name, from setup.listCustomFields. Fields not named stay. A date goes in as 2027-01-15 and comes out in seconds since 1970 |
 
 
 
@@ -173,22 +173,22 @@ await corsair.dolibarr.api.contracts.create({
 
 `contracts.deactivateLine`
 
-Ends a service of a contract.
+Stops a running service of a contract.
 
 **Risk:** `destructive`
 
 ```ts
-await corsair.dolibarr.api.contracts.deactivateLine({ id: 7, lineid: 5, datestart: '2027-06-30T16:00:00Z' });
+await corsair.dolibarr.api.contracts.deactivateLine({ id: 999000007, lineid: 999000005, datestart: '2027-06-30T16:00:00Z' });
 ```
 
 **Input**
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string \| number` | Yes | Id from contracts.list |
-| `lineid` | `string \| number` | Yes | Id of the line, from contracts.get |
+| `id` | `number \| string` | Yes | Id from contracts.list |
+| `lineid` | `number \| string` | Yes | Id of the line, from contracts.get |
 | `datestart` | `string` | Yes | When the service stops |
-| `comment` | `string` | No | Remark |
+| `comment` | `string` | No | Remark on the service. Replaces the one it has, and empties it when left out |
 
 
 
@@ -213,14 +213,14 @@ Deletes a contract for good. Its services go too.
 **Risk:** `destructive` · **Irreversible**
 
 ```ts
-await corsair.dolibarr.api.contracts.delete({ id: 7 });
+await corsair.dolibarr.api.contracts.delete({ id: 999000007 });
 ```
 
 **Input**
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string \| number` | Yes | Id from contracts.list |
+| `id` | `number \| string` | Yes | Id from contracts.list |
 
 
 
@@ -245,15 +245,15 @@ Deletes a service of a contract for good.
 **Risk:** `destructive` · **Irreversible**
 
 ```ts
-await corsair.dolibarr.api.contracts.deleteLine({ id: 7, lineid: 5 });
+await corsair.dolibarr.api.contracts.deleteLine({ id: 999000007, lineid: 999000005 });
 ```
 
 **Input**
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string \| number` | Yes | Id from contracts.list |
-| `lineid` | `string \| number` | Yes | Id of the line, from contracts.get |
+| `id` | `number \| string` | Yes | Id from contracts.list |
+| `lineid` | `number \| string` | Yes | Id of the line, from contracts.get |
 
 
 
@@ -285,7 +285,7 @@ await corsair.dolibarr.api.contracts.get({ id: 7 });
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string \| number` | Yes | Id from contracts.list |
+| `id` | `number \| string` | Yes | Id from contracts.list |
 
 
 
@@ -352,7 +352,7 @@ await corsair.dolibarr.api.contracts.get({ id: 7 });
 
 `contracts.list`
 
-Lists the contracts.
+Lists the contracts. Gives 100 at a time unless limit says otherwise.
 
 **Risk:** `read`
 
@@ -457,14 +457,14 @@ Changes a contract. Fields left out stay. Your Dolibarr can email people about i
 **Risk:** `destructive`
 
 ```ts
-await corsair.dolibarr.api.contracts.update({ id: 7, date_contrat: '2027-01-01T08:00:00Z' });
+await corsair.dolibarr.api.contracts.update({ id: 999000007, date_contrat: '2027-01-01T08:00:00Z' });
 ```
 
 **Input**
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string \| number` | Yes | Id from contracts.list |
+| `id` | `number \| string` | Yes | Id from contracts.list |
 | `date_contrat` | `string` | No | Day of the contract |
 | `ref_customer` | `string \| null` | No | The customer's reference. null empties it |
 | `ref_supplier` | `string \| null` | No | The supplier's reference. null empties it |
@@ -472,7 +472,7 @@ await corsair.dolibarr.api.contracts.update({ id: 7, date_contrat: '2027-01-01T0
 | `note_public` | `string \| null` | No | Note that can stand on the document. null empties it |
 | `note_private` | `string \| null` | No | Note for colleagues only. null empties it |
 | `ref_ext` | `string \| null` | No | Reference in another system. null empties it |
-| `array_options` | `Record<string, JsonValue>` | No | Custom fields by name, from setup.listCustomFields. Fields not named stay. A date goes in as 2027-01-15 and comes out in seconds since 1970 |
+| `array_options` | `Record<string, string \| number \| boolean \| null>` | No | Custom fields by name, from setup.listCustomFields. Fields not named stay. A date goes in as 2027-01-15 and comes out in seconds since 1970 |
 
 
 
@@ -544,25 +544,25 @@ Changes a service of a contract. Fields left out stay. Your Dolibarr can email p
 **Risk:** `destructive`
 
 ```ts
-await corsair.dolibarr.api.contracts.updateLine({ id: 7, lineid: 5, desc: 'Office chair, black' });
+await corsair.dolibarr.api.contracts.updateLine({ id: 999000007, lineid: 999000005, desc: 'Office chair, black' });
 ```
 
 **Input**
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string \| number` | Yes | Id from contracts.list |
-| `lineid` | `string \| number` | Yes | Id of the line, from contracts.get |
+| `id` | `number \| string` | Yes | Id from contracts.list |
+| `lineid` | `number \| string` | Yes | Id of the line, from contracts.get |
 | `desc` | `string` | No | Text of the line. HTML, or plain text |
 | `qty` | `number` | No | Quantity |
-| `subprice` | `number` | No | Price of one without tax |
+| `subprice` | `number` | No | Price of one without tax, in the main currency of your Dolibarr |
 | `tva_tx` | `number` | No | VAT rate in percent |
 | `remise_percent` | `number` | No | Discount in percent |
 | `date_start` | `string \| null` | No | First day or time of a service. null empties it |
 | `date_end` | `string \| null` | No | Last day or time of a service. null empties it |
 | `fk_unit` | `number \| null` | No | Id of the unit, from setup.listDictionary with units. null empties it |
-| `pa_ht` | `number` | No | What one costs you, for the margin |
-| `array_options` | `Record<string, JsonValue>` | No | Custom fields by name, from setup.listCustomFields. A date goes in as 2027-01-15 |
+| `pa_ht` | `number` | No | What one costs you, for the margin, in the main currency of your Dolibarr |
+| `array_options` | `Record<string, string \| number \| boolean \| null>` | No | Custom fields by name, from setup.listCustomFields. A date goes in as 2027-01-15 |
 
 
 
@@ -587,14 +587,14 @@ Makes a draft contract final and gives it its number.
 **Risk:** `destructive`
 
 ```ts
-await corsair.dolibarr.api.contracts.validate({ id: 7 });
+await corsair.dolibarr.api.contracts.validate({ id: 999000007 });
 ```
 
 **Input**
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string \| number` | Yes | Id from contracts.list |
+| `id` | `number \| string` | Yes | Id from contracts.list |
 
 
 

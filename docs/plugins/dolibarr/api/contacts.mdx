@@ -1,7 +1,7 @@
 ---
 title: "Dolibarr API: Contacts"
 sidebarTitle: "Contacts"
-description: "Dolibarr API reference for Contacts: 5 `dolibarr.api.*` operations with input and output types."
+description: "Dolibarr API reference for Contacts: 6 `dolibarr.api.*` operations with input and output types."
 robots: "noindex"
 ---
 
@@ -40,12 +40,12 @@ await corsair.dolibarr.api.contacts.create({ lastname: 'Lee' });
 | `phone_mobile` | `string` | No | Mobile number |
 | `fax` | `string` | No | Fax number |
 | `birthday` | `string` | No | Birthday |
-| `priv` | `boolean` | No | true shows the contact only to the user of the key |
+| `priv` | `boolean` | No | true shows the contact only to the user who created it |
 | `default_lang` | `string` | No | Language, such as en_US or de_DE |
 | `note_public` | `string` | No | Note that can stand on the document |
 | `note_private` | `string` | No | Note for colleagues only |
 | `ref_ext` | `string` | No | Reference in another system |
-| `array_options` | `Record<string, JsonValue>` | No | Custom fields by name, from setup.listCustomFields. Fields not named stay. A date goes in as 2027-01-15 and comes out in seconds since 1970 |
+| `array_options` | `Record<string, string \| number \| boolean \| null>` | No | Custom fields by name, from setup.listCustomFields. Fields not named stay. A date goes in as 2027-01-15 and comes out in seconds since 1970 |
 
 
 
@@ -63,19 +63,19 @@ await corsair.dolibarr.api.contacts.create({ lastname: 'Lee' });
 
 `contacts.delete`
 
-Deletes a contact for good.
+Deletes a contact for good. It also goes off every proposal, order, invoice and project it is on.
 
 **Risk:** `destructive` · **Irreversible**
 
 ```ts
-await corsair.dolibarr.api.contacts.delete({ id: 7 });
+await corsair.dolibarr.api.contacts.delete({ id: 999000007 });
 ```
 
 **Input**
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string \| number` | Yes | Id from contacts.list |
+| `id` | `number \| string` | Yes | Id from contacts.list |
 
 
 
@@ -107,7 +107,7 @@ await corsair.dolibarr.api.contacts.get({ id: 7 });
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string \| number` | Yes | Id from contacts.list |
+| `id` | `number \| string` | Yes | Id from contacts.list |
 
 
 
@@ -151,7 +151,7 @@ await corsair.dolibarr.api.contacts.get({ id: 7 });
 
 `contacts.list`
 
-Lists the contacts.
+Lists the contacts. Gives 100 at a time unless limit says otherwise.
 
 **Risk:** `read`
 
@@ -238,19 +238,19 @@ await corsair.dolibarr.api.contacts.list({});
 
 `contacts.update`
 
-Changes a contact. Fields left out stay.
+Changes a contact. Fields left out stay. contacts.updateEmail changes the email address. If the contact is also a user of your Dolibarr, that user gets the name, address, phone numbers and email address the contact has.
 
 **Risk:** `write`
 
 ```ts
-await corsair.dolibarr.api.contacts.update({ id: 7, lastname: 'Lee' });
+await corsair.dolibarr.api.contacts.update({ id: 999000007, lastname: 'Lee' });
 ```
 
 **Input**
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string \| number` | Yes | Id from contacts.list |
+| `id` | `number \| string` | Yes | Id from contacts.list |
 | `lastname` | `string` | No | Last name |
 | `firstname` | `string \| null` | No | First name. null empties it |
 | `socid` | `number` | No | Id of the third party, which is a customer or supplier, from thirdparties.list |
@@ -260,18 +260,74 @@ await corsair.dolibarr.api.contacts.update({ id: 7, lastname: 'Lee' });
 | `zip` | `string \| null` | No | Postcode. null empties it |
 | `town` | `string \| null` | No | Town. null empties it |
 | `country_id` | `number \| null` | No | Id of the country, from setup.listDictionary with countries. null empties it |
-| `email` | `string \| null` | No | Email address. null empties it |
 | `phone_pro` | `string \| null` | No | Phone number at work. null empties it |
 | `phone_perso` | `string \| null` | No | Phone number at home. null empties it |
 | `phone_mobile` | `string \| null` | No | Mobile number. null empties it |
 | `fax` | `string \| null` | No | Fax number. null empties it |
 | `birthday` | `string \| null` | No | Birthday. null empties it |
-| `priv` | `boolean` | No | true shows the contact only to the user of the key |
+| `priv` | `boolean` | No | true shows the contact only to the user who created it |
 | `default_lang` | `string \| null` | No | Language, such as en_US or de_DE. null empties it |
 | `note_public` | `string \| null` | No | Note that can stand on the document. null empties it |
 | `note_private` | `string \| null` | No | Note for colleagues only. null empties it |
 | `ref_ext` | `string \| null` | No | Reference in another system. null empties it |
-| `array_options` | `Record<string, JsonValue>` | No | Custom fields by name, from setup.listCustomFields. Fields not named stay. A date goes in as 2027-01-15 and comes out in seconds since 1970 |
+| `array_options` | `Record<string, string \| number \| boolean \| null>` | No | Custom fields by name, from setup.listCustomFields. Fields not named stay. A date goes in as 2027-01-15 and comes out in seconds since 1970 |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `lastname` | `string \| number \| null` | No | — |
+| `firstname` | `string \| number \| null` | No | — |
+| `civility_code` | `string \| number \| null` | No | — |
+| `socid` | `string \| number \| null` | No | — |
+| `socname` | `string \| number \| null` | No | — |
+| `poste` | `string \| number \| null` | No | — |
+| `address` | `string \| number \| null` | No | — |
+| `zip` | `string \| number \| null` | No | — |
+| `town` | `string \| number \| null` | No | — |
+| `country_id` | `string \| number \| null` | No | — |
+| `country_code` | `string \| number \| null` | No | — |
+| `email` | `string \| number \| null` | No | — |
+| `phone_pro` | `string \| number \| null` | No | — |
+| `phone_perso` | `string \| number \| null` | No | — |
+| `phone_mobile` | `string \| number \| null` | No | — |
+| `fax` | `string \| number \| null` | No | — |
+| `birthday` | `string \| number \| null` | No | — |
+| `status` | `boolean \| number \| string \| null` | No | — |
+| `priv` | `boolean \| number \| string \| null` | No | — |
+| `ref_ext` | `string \| number \| null` | No | — |
+| `default_lang` | `string \| number \| null` | No | — |
+| `note_public` | `string \| number \| null` | No | — |
+| `note_private` | `string \| number \| null` | No | — |
+| `date_creation` | `string \| number \| null` | No | — |
+| `date_modification` | `string \| number \| null` | No | — |
+| `array_options` | `Record<string, JsonValue> \| null` | No | — |
+
+
+
+---
+
+## updateEmail
+
+`contacts.updateEmail`
+
+Changes the email address of a contact. If the contact is also a user of your Dolibarr, the user gets the address too, and a link for a new password then goes there.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.dolibarr.api.contacts.updateEmail({ id: 999000007, email: 'kim@example.org' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | Id from contacts.list |
+| `email` | `string \| null` | Yes | Email address. null empties it |
 
 
 

@@ -13,19 +13,19 @@ Part of the [Dolibarr API reference](/plugins/dolibarr/api), which lists every o
 
 `shipments.close`
 
-Marks a shipment as delivered. If your Dolibarr is set up so, stock moves at this step.
+Marks a validated shipment as delivered. If your Dolibarr is set up so, its order is marked as delivered, which can start an invoice. If your Dolibarr is set up so, stock moves at this step.
 
 **Risk:** `destructive`
 
 ```ts
-await corsair.dolibarr.api.shipments.close({ id: 7 });
+await corsair.dolibarr.api.shipments.close({ id: 999000007 });
 ```
 
 **Input**
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string \| number` | Yes | Id from shipments.list |
+| `id` | `number \| string` | Yes | Id from shipments.list |
 
 
 
@@ -51,9 +51,9 @@ Adds a shipment. It starts as a draft and moves no stock yet.
 
 ```ts
 await corsair.dolibarr.api.shipments.create({
-	socid: 12,
-	order_id: 3,
-	lines: [{ origin_line_id: 5, entrepot_id: 1, qty: 1 }],
+	socid: 999000012,
+	order_id: 999000003,
+	lines: [{ origin_line_id: 999000005, entrepot_id: 999000001, qty: 1 }],
 });
 ```
 
@@ -77,7 +77,7 @@ await corsair.dolibarr.api.shipments.create({
 | `note_public` | `string` | No | Note that can stand on the document |
 | `note_private` | `string` | No | Note for colleagues only |
 | `fk_project` | `number` | No | Id of the project, from projects.list |
-| `array_options` | `Record<string, JsonValue>` | No | Custom fields by name, from setup.listCustomFields. Fields not named stay. A date goes in as 2027-01-15 and comes out in seconds since 1970 |
+| `array_options` | `Record<string, string \| number \| boolean \| null>` | No | Custom fields by name, from setup.listCustomFields. Fields not named stay. A date goes in as 2027-01-15 and comes out in seconds since 1970 |
 
 <AccordionGroup>
 <Accordion title="lines full type">
@@ -108,19 +108,19 @@ await corsair.dolibarr.api.shipments.create({
 
 `shipments.delete`
 
-Deletes a shipment for good. Stock it moved comes back.
+Deletes a shipment for good. Stock that moved when it was validated comes back. Stock that moved when it was closed does not.
 
 **Risk:** `destructive` · **Irreversible**
 
 ```ts
-await corsair.dolibarr.api.shipments.delete({ id: 7 });
+await corsair.dolibarr.api.shipments.delete({ id: 999000007 });
 ```
 
 **Input**
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string \| number` | Yes | Id from shipments.list |
+| `id` | `number \| string` | Yes | Id from shipments.list |
 
 
 
@@ -152,7 +152,7 @@ await corsair.dolibarr.api.shipments.get({ id: 7 });
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string \| number` | Yes | Id from shipments.list |
+| `id` | `number \| string` | Yes | Id from shipments.list |
 
 
 
@@ -213,7 +213,7 @@ await corsair.dolibarr.api.shipments.get({ id: 7 });
 
 `shipments.list`
 
-Lists the shipments.
+Lists the shipments. Gives 100 at a time unless limit says otherwise.
 
 **Risk:** `read`
 
@@ -312,14 +312,14 @@ Changes a shipment. Fields left out stay. Your Dolibarr can email people about i
 **Risk:** `destructive`
 
 ```ts
-await corsair.dolibarr.api.shipments.update({ id: 7, ref_customer: 'PO-118' });
+await corsair.dolibarr.api.shipments.update({ id: 999000007, ref_customer: 'PO-118' });
 ```
 
 **Input**
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string \| number` | Yes | Id from shipments.list |
+| `id` | `number \| string` | Yes | Id from shipments.list |
 | `ref_customer` | `string \| null` | No | The customer's reference. null empties it |
 | `date_delivery` | `string \| null` | No | When it should arrive. null empties it |
 | `shipping_method_id` | `number \| null` | No | Id of the shipping method, from setup.listDictionary with shipping_methods. null empties it |
@@ -333,7 +333,7 @@ await corsair.dolibarr.api.shipments.update({ id: 7, ref_customer: 'PO-118' });
 | `note_public` | `string \| null` | No | Note that can stand on the document. null empties it |
 | `note_private` | `string \| null` | No | Note for colleagues only. null empties it |
 | `fk_project` | `number \| null` | No | Id of the project, from projects.list. null empties it |
-| `array_options` | `Record<string, JsonValue>` | No | Custom fields by name, from setup.listCustomFields. Fields not named stay. A date goes in as 2027-01-15 and comes out in seconds since 1970 |
+| `array_options` | `Record<string, string \| number \| boolean \| null>` | No | Custom fields by name, from setup.listCustomFields. Fields not named stay. A date goes in as 2027-01-15 and comes out in seconds since 1970 |
 
 
 
@@ -394,19 +394,19 @@ await corsair.dolibarr.api.shipments.update({ id: 7, ref_customer: 'PO-118' });
 
 `shipments.validate`
 
-Makes a draft shipment final and gives it its number. If your Dolibarr is set up so, stock moves at this step. Your Dolibarr can email people about it.
+Makes a draft shipment final and gives it its number. If your Dolibarr is set up so, its order is marked as delivered, which can start an invoice. If your Dolibarr is set up so, stock moves at this step. Your Dolibarr can email people about it.
 
 **Risk:** `destructive`
 
 ```ts
-await corsair.dolibarr.api.shipments.validate({ id: 7 });
+await corsair.dolibarr.api.shipments.validate({ id: 999000007 });
 ```
 
 **Input**
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string \| number` | Yes | Id from shipments.list |
+| `id` | `number \| string` | Yes | Id from shipments.list |
 
 
 

@@ -18,7 +18,7 @@ Adds a message to a ticket. With private false the customer can read it. Your Do
 **Risk:** `destructive` · **Irreversible**
 
 ```ts
-await corsair.dolibarr.api.tickets.addMessage({ id: 12, message: 'The spare part is ordered.', private: true });
+await corsair.dolibarr.api.tickets.addMessage({ id: 999000012, message: 'The spare part is ordered.', private: true });
 ```
 
 **Input**
@@ -47,7 +47,7 @@ await corsair.dolibarr.api.tickets.addMessage({ id: 12, message: 'The spare part
 
 `tickets.create`
 
-Adds a ticket. Your Dolibarr can email people about it.
+Adds a ticket. If your Dolibarr is set up so, it gets an intervention at once. Your Dolibarr can email people about it.
 
 **Risk:** `destructive`
 
@@ -69,7 +69,7 @@ await corsair.dolibarr.api.tickets.create({ subject: 'Printer is offline', messa
 | `category_code` | `string` | No | Code of the group, from setup.listDictionary with ticket_categories |
 | `severity_code` | `string` | No | Code of the severity, from setup.listDictionary with ticket_severities |
 | `origin_email` | `string` | No | Email address of the person who asked |
-| `array_options` | `Record<string, JsonValue>` | No | Custom fields by name, from setup.listCustomFields. Fields not named stay. A date goes in as 2027-01-15 and comes out in seconds since 1970 |
+| `array_options` | `Record<string, string \| number \| boolean \| null>` | No | Custom fields by name, from setup.listCustomFields. Fields not named stay. A date goes in as 2027-01-15 and comes out in seconds since 1970 |
 
 
 
@@ -87,19 +87,19 @@ await corsair.dolibarr.api.tickets.create({ subject: 'Printer is offline', messa
 
 `tickets.delete`
 
-Deletes a ticket for good. Its messages go too.
+Deletes a ticket for good. Its messages stay in the agenda, as events.
 
 **Risk:** `destructive` · **Irreversible**
 
 ```ts
-await corsair.dolibarr.api.tickets.delete({ id: 7 });
+await corsair.dolibarr.api.tickets.delete({ id: 999000007 });
 ```
 
 **Input**
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string \| number` | Yes | Id from tickets.list |
+| `id` | `number \| string` | Yes | Id from tickets.list |
 
 
 
@@ -131,7 +131,7 @@ await corsair.dolibarr.api.tickets.get({ id: 7 });
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string \| number` | Yes | Id from tickets.list |
+| `id` | `number \| string` | Yes | Id from tickets.list |
 
 
 
@@ -188,7 +188,7 @@ await corsair.dolibarr.api.tickets.get({ id: 7 });
 
 `tickets.list`
 
-Lists the tickets.
+Lists the tickets. Gives 100 at a time unless limit says otherwise.
 
 **Risk:** `read`
 
@@ -283,14 +283,14 @@ Changes a ticket. Fields left out stay. Your Dolibarr can email people about it.
 **Risk:** `destructive`
 
 ```ts
-await corsair.dolibarr.api.tickets.update({ id: 7, subject: 'Printer is offline' });
+await corsair.dolibarr.api.tickets.update({ id: 999000007, subject: 'Printer is offline' });
 ```
 
 **Input**
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string \| number` | Yes | Id from tickets.list |
+| `id` | `number \| string` | Yes | Id from tickets.list |
 | `subject` | `string` | No | Subject |
 | `message` | `string` | No | What it is about. HTML, or plain text |
 | `fk_soc` | `number` | No | Id of the third party, which is a customer or supplier, from thirdparties.list |
@@ -305,7 +305,7 @@ await corsair.dolibarr.api.tickets.update({ id: 7, subject: 'Printer is offline'
 | `progress` | `number \| null` | No | How much is done in percent. null empties it |
 | `note_public` | `string \| null` | No | Note that can stand on the document. null empties it |
 | `note_private` | `string \| null` | No | Note for colleagues only. null empties it |
-| `array_options` | `Record<string, JsonValue>` | No | Custom fields by name, from setup.listCustomFields. Fields not named stay. A date goes in as 2027-01-15 and comes out in seconds since 1970 |
+| `array_options` | `Record<string, string \| number \| boolean \| null>` | No | Custom fields by name, from setup.listCustomFields. Fields not named stay. A date goes in as 2027-01-15 and comes out in seconds since 1970 |
 
 
 

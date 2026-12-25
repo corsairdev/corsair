@@ -55,10 +55,12 @@ test.each([
 		'Not Found: Module for modulepart = x is not enabled (or not yet supported by API',
 		'no such record, or this part',
 	],
+	[500, 'ErrorRecordHasChildren', 'another record still uses this one'],
 	[500, 'private words', 'A value may be wrong'],
+	[500, '', 'does not say if it was done'],
 ])('explains a %i: %s', async (status, message, words) => {
 	replies = [refused(status, message)];
-	const error = await failure(act('orders.validate', { id: 7 }));
+	const error = await failure(act('products.create', { ref: 'P1' }));
 	expect(error).toMatchObject({ status });
 	expect(error.message).toContain(words);
 	expect(error.message).not.toContain('private');
@@ -71,7 +73,7 @@ test('a change that did nothing is no success', async () => {
 		(await failure(act('proposals.update', { id: 7, note_public: 'x' })))
 			.message,
 	).toContain('changed nothing');
-	replies = [json(false)];
+	replies = [json({ status: '0' }), json(false)];
 	expect((await failure(act('orders.validate', { id: 7 }))).message).toContain(
 		'changed nothing',
 	);
@@ -81,65 +83,277 @@ test('a change that did nothing is no success', async () => {
 	).toContain('did not say that it was saved');
 });
 
-// Dolibarr answers 304 to both, so the state of the record tells them apart.
-test.each<
+/** A record in a state, the way Dolibarr sends it. */
+const inState = (status: number, more = {}) =>
+	json({ id: '7', ref: 'AB1', status: String(status), ...more });
+const wrote = () => calls.filter((one) => !one.call.startsWith('GET'));
+
+// The states Dolibarr's own pages offer each change in, and the one it ends in.
+test.each<[Id, readonly number[], readonly number[], Record<string, unknown>?]>(
 	[
-		Id,
-		Record<string, unknown>,
-		Record<string, unknown>,
-		Record<string, unknown>,
-	]
->([
-	['orders.validate', {}, { status: '1' }, { status: '-1' }],
-	[
-		'orders.setInvoiced',
-		{},
-		{ status: 1, billed: '1' },
-		{ status: 1, billed: '0' },
+		['proposals.validate', [0], [1]],
+		['proposals.setToDraft', [1, 2, 3], [0]],
+		['proposals.close', [1], [2], { outcome: 'signed' }],
+		['proposals.close', [1], [3], { outcome: 'refused' }],
+		['proposals.setInvoiced', [2], [4]],
+		['orders.validate', [0], [1]],
+		['orders.setToDraft', [1], [0]],
+		['orders.reopen', [3, -1], [1]],
+		['orders.close', [1, 2], [3]],
+		['invoices.validate', [0], [1]],
+		['invoices.setToDraft', [1], [0]],
+		['invoices.markPaid', [1], [2], { close_code: 'abandon' }],
+		['invoices.markUnpaid', [2, 3], [1]],
+		['supplierInvoices.validate', [0], [1]],
+		['supplierInvoices.setToDraft', [1], [0]],
+		['supplierInvoices.markPaid', [1], [2], { close_code: 'abandon' }],
+		['supplierInvoices.markUnpaid', [2, 3], [1]],
+		['supplierOrders.validate', [0], [1, 2]],
+		['supplierOrders.approve', [1], [2]],
+		['supplierOrders.markOrdered', [2], [3], { date: '2026-12-24', method: 2 }],
+		['shipments.validate', [0], [1]],
+		['shipments.close', [1, 3], [2]],
+		['contracts.validate', [0], [1]],
+		['interventions.validate', [0], [1]],
+		['interventions.setToDraft', [1, 3], [0]],
+		['interventions.close', [1], [3]],
+		['projects.validate', [0], [1]],
+		['expenseReports.validate', [0, 99], [2]],
+		['expenseReports.approve', [2], [5]],
+		['expenseReports.refuse', [2, 5], [99]],
+		['expenseReports.setToDraft', [2, 5], [0]],
+		['expenseReports.cancel', [2, 5], [4]],
+		['expenseReports.markPaid', [5], [6]],
+		['leave.validate', [1], [2]],
+		['leave.approve', [2], [3]],
+		['leave.refuse', [2], [5]],
+		['leave.cancel', [2, 3], [4]],
+		['leave.reopen', [4], [2]],
+		['articles.validate', [0, 9], [1]],
+		['articles.cancel', [1], [9]],
 	],
-	['interventions.setToDraft', {}, { statut: 0 }, { statut: 3 }],
-	['proposals.close', { outcome: 'signed' }, { status: '2' }, { status: '3' }],
-])('%s: nothing to do, or not possible', async (id, args, done, other) => {
+)('%s starts from %j and ends in %j', async (id, starts, ends, args = {}) => {
+	const end = ends[0] ?? 0;
+	for (const state of [-1, 0, 1, 2, 3, 4, 5, 6, 9, 99]) {
+		calls = [];
+		// The change, and for some a second look at the record.
+		replies = [inState(state), inState(end), inState(end)];
+		const call = act(id, { id: 7, ...args });
+		if (starts.includes(state)) {
+			expect(await call).toEqual({ changed: true, ref: 'AB1', status: end });
+			expect(wrote()).toHaveLength(1);
+			continue;
+		}
+		if (ends.includes(state))
+			expect(await call).toEqual({ changed: false, ref: 'AB1', status: state });
+		else {
+			const { message } = await failure(call);
+			expect(message).toContain(
+				`status of the record is ${state}, and this can only be done from ${starts.join(' or ')}`,
+			);
+			expect(message).toContain('Nothing was changed');
+		}
+		expect(calls).toHaveLength(1);
+	}
+});
+
+test.each<[Id, Record<string, unknown>, readonly number[]]>([
+	[
+		'invoices.addPayment',
+		{ date: '2026-12-24', paymentid: 2, accountid: 1 },
+		[1],
+	],
+	[
+		'supplierInvoices.addPayment',
+		{ amount: 5, date: '2026-12-24', paymentid: 2, accountid: 1 },
+		[1],
+	],
+	[
+		'supplierOrders.receive',
+		{ line_id: 9, qty: 1, warehouse_id: 6 },
+		[3, 4, 5],
+	],
+	['contracts.close', {}, [1]],
+	['orders.setInvoiced', {}, [1, 2, 3]],
+])(
+	'%s books nothing on a record in another state',
+	async (id, args, starts) => {
+		for (const state of [-1, 0, 1, 2, 3, 4, 5, 6].filter(
+			(one) => !starts.includes(one),
+		)) {
+			calls = [];
+			replies = [inState(state)];
+			expect((await failure(act(id, { id: 7, ...args }))).message).toContain(
+				'Nothing was changed',
+			);
+			expect(calls).toHaveLength(1);
+		}
+	},
+);
+
+test('sends no change when the state of the record is not known', async () => {
+	for (const reply of [
+		refused(403, 'no'),
+		json({ id: 7 }),
+		json({ id: 7, status: '' }),
+		json([]),
+	]) {
+		calls = [];
+		replies = [reply];
+		expect(
+			(await failure(act('invoices.validate', { id: 7 }))).message,
+		).toContain('Nothing was changed');
+		expect(calls).toHaveLength(1);
+	}
+});
+
+test('a second approval of a purchase order goes out only while the first is all there is', async () => {
+	replies = [inState(1), inState(1)];
+	expect(
+		await act('supplierOrders.approve', { id: 7, idwarehouse: 1 }),
+	).toMatchObject({ changed: true, status: 1 });
+	calls = [];
+	replies = [inState(2)];
+	expect(
+		await act('supplierOrders.approve', { id: 7, idwarehouse: 1 }),
+	).toMatchObject({ changed: false });
+	expect(calls).toHaveLength(1);
+});
+
+test('looks again where the reply only repeats what was asked for', async () => {
+	const services = (...states: number[]) => ({
+		lines: states.map((statut) => ({ id: 9, statut })),
+	});
+	for (const [id, before, after] of [
+		[
+			'orders.setInvoiced',
+			inState(1, { billed: '0' }),
+			inState(1, { billed: '0' }),
+		],
+		['interventions.close', inState(1), inState(1)],
+		['contracts.close', inState(1, services(4, 5)), inState(1, services(4, 5))],
+	] as const) {
+		replies = [before, inState(3, { billed: '1' }), after];
+		expect((await failure(act(id, { id: 7 }))).message).toContain(
+			'changed nothing',
+		);
+	}
+	replies = [
+		inState(1, services(4, 0)),
+		json({ success: { code: 200 } }),
+		inState(1, services(5, 5)),
+	];
+	expect(await act('contracts.close', { id: 7 })).toEqual({
+		changed: true,
+		ref: 'AB1',
+		status: 1,
+	});
+	// The number is new, the reply still has the one of the draft.
+	replies = [
+		inState(1),
+		inState(2, { ref: '(PROV1)' }),
+		inState(2, { ref: 'HL1' }),
+	];
+	expect(await act('leave.validate', { id: 7 })).toEqual({
+		changed: true,
+		ref: 'HL1',
+		status: 2,
+	});
+	calls = [];
+	replies = [inState(1, services(5, 5)), inState(3, { billed: '1' })];
+	expect(await act('contracts.close', { id: 7 })).toMatchObject({
+		changed: false,
+	});
+	expect(await act('orders.setInvoiced', { id: 7 })).toMatchObject({
+		changed: false,
+	});
+	expect(wrote()).toEqual([]);
+});
+
+// Another call can come in between the look and the change.
+test('takes "nothing to do" as an answer only when the record is as asked for', async () => {
 	const nothing = () => new Response(null, { status: 304 });
-	replies = [nothing(), json(done)];
-	expect(await act(id, { id: 7, ...args })).toEqual({ changed: false });
-	expect(calls[1]?.call).toBe(`GET /${id.split('.')[0]}/7`);
-	replies = [nothing(), json(other)];
-	expect((await failure(act(id, { id: 7, ...args }))).message).toContain(
-		'changed nothing',
-	);
-	// Some also give the record as it was, as if all went well.
-	replies = [json(other)];
-	expect((await failure(act(id, { id: 7, ...args }))).message).toContain(
-		'changed nothing',
-	);
-	replies = [json(done)];
-	expect(await act(id, { id: 7, ...args })).toMatchObject({ changed: true });
+	replies = [inState(0), nothing(), inState(1)];
+	expect(await act('orders.validate', { id: 7 })).toEqual({ changed: false });
+	for (const after of [inState(0), refused(403, 'no')]) {
+		replies = [inState(0), nothing(), after];
+		expect(
+			(await failure(act('orders.validate', { id: 7 }))).message,
+		).toContain('changed nothing');
+	}
 });
 
 test('a reply without a state is checked against the record', async () => {
 	const done = () =>
 		json({ success: { code: 200, message: 'Order validated (Ref=PO1)' } });
-	replies = [done(), json({ status: '1' })];
+	replies = [inState(0), done(), inState(1)];
 	expect(await act('supplierOrders.validate', { id: 7 })).toEqual({
 		changed: true,
 		ref: 'PO1',
 		status: 1,
 	});
-	expect(calls[1]?.call).toBe('GET /supplierorders/7');
-	replies = [done(), json({ status: '3' })];
+	expect(calls[2]?.call).toBe('GET /supplierorders/7');
+	replies = [inState(0), done(), inState(3)];
 	expect(
 		(await failure(act('supplierOrders.validate', { id: 7 }))).message,
 	).toContain('changed nothing');
 	// The change was made, whether or not the user may read the record.
-	replies = [done(), refused(403, 'no')];
+	replies = [inState(0), done(), refused(403, 'no')];
 	expect(await act('supplierOrders.validate', { id: 7 })).toEqual({
 		changed: true,
 		ref: 'PO1',
 	});
-	replies = [new Response(null, { status: 304 }), refused(403, 'no')];
-	await failure(act('orders.validate', { id: 7 }));
 });
+
+test('says when a deleted record is still there', async () => {
+	replies = [json({ success: { code: 200 } }), json({ id: '7' })];
+	const { message } = await failure(act('warehouses.delete', { id: 7 }));
+	expect(message).toContain('did not delete it');
+	expect(calls.map((one) => one.call)).toEqual([
+		'DELETE /warehouses/7',
+		'GET /warehouses/7',
+	]);
+	for (const after of [
+		refused(404, 'Not Found'),
+		refused(403, 'no'),
+		json(null),
+	]) {
+		replies = [json({ success: { code: 200 } }), after];
+		expect(await act('warehouses.delete', { id: 7 })).toEqual({
+			changed: true,
+		});
+	}
+});
+
+test('null for the warehouse moves no stock', async () => {
+	replies = [inState(0), inState(1), inState(1), inState(0)];
+	await act('orders.validate', { id: 7, idwarehouse: null });
+	await act('orders.setToDraft', { id: 7, idwarehouse: null });
+	expect(wrote().map((one) => one.body)).toEqual([
+		{ notrigger: 0 },
+		{ idwarehouse: -1 },
+	]);
+});
+
+test.each<Id>(['invoices.update', 'supplierInvoices.update'])(
+	'%s leaves a final invoice as it is',
+	async (id) => {
+		replies = [inState(1), inState(1), inState(1), inState(0), inState(0)];
+		const { message } = await failure(
+			act(id, { id: 7, date: '2026-12-24', note_public: 'x' }),
+		);
+		expect(message).toContain('so date cannot change');
+		expect(wrote()).toEqual([]);
+		await act(id, {
+			id: 7,
+			note_private: 'x',
+			ref_ext: null,
+			array_options: { region: 'north' },
+		});
+		await act(id, { id: 7, date: '2026-12-24' });
+		expect(wrote()).toHaveLength(2);
+	},
+);
 
 test('a purchase order does not lose its reference of another system', async () => {
 	replies = [json([]), json({ id: 7 })];
@@ -257,7 +471,7 @@ describe('lines', () => {
 		'invoices.deleteLine',
 		'contracts.activateLine',
 	])('%s leaves a line of another record alone', async (id) => {
-		replies = [json({ id: 7, lines: [line] })];
+		replies = [json({ id: 7, status: '1', lines: [line] })];
 		const error = await failure(act(id, { id: 7, lineid: 10 }));
 		expect(error.message).toContain('Nothing was changed');
 		expect(calls).toHaveLength(1);
@@ -275,7 +489,7 @@ describe('payments', () => {
 		});
 	const before = (version: string) => {
 		replies = [
-			json({ id: 7, total_ttc: '100.00' }),
+			inState(1, { total_ttc: '100.00' }),
 			json([{ amount: '30.00' }]),
 			json({ success: { code: 200, dolibarr_version: version } }),
 			json(12),
@@ -303,7 +517,7 @@ describe('payments', () => {
 		['a payment without an amount', { total_ttc: '100.00' }, [{}]],
 		['no total', {}, []],
 	])('pays nothing when the server gives %s', async (_, invoice, payments) => {
-		replies = [json(invoice), json(payments)];
+		replies = [inState(1, invoice), json(payments)];
 		expect((await failure(pay(70))).message).toContain('what is left to pay');
 		expect(calls).toHaveLength(2);
 	});
@@ -318,19 +532,74 @@ describe('payments', () => {
 		});
 	});
 	test('pays the rest of an invoice unless told how much', async () => {
-		replies = [json(13), json(14)];
+		replies = [inState(1), json(13), inState(1), json(14)];
 		const args = { id: 7, date: '2026-12-24', paymentid: 2, accountid: 1 };
 		await act('invoices.addPayment', args);
 		await act('invoices.addPayment', { ...args, amount: 5, close: false });
-		expect(calls[0]?.body).toMatchObject({
+		expect(calls[1]?.body).toMatchObject({
 			arrayofamounts: { 7: { amount: 'remain' } },
 			closepaidinvoices: 'yes',
 		});
-		expect(calls[1]?.body).toMatchObject({
+		expect(calls[3]?.body).toMatchObject({
 			arrayofamounts: { 7: { amount: 5 } },
 			closepaidinvoices: 'no',
 		});
 	});
+	test.each<[string, Id, Record<string, unknown>, unknown[], string?]>([
+		[
+			'money open',
+			'invoices.markPaid',
+			{ remaintopay: '119.00' },
+			[],
+			'119 is still open',
+		],
+		[
+			'a credit note open',
+			'invoices.markPaid',
+			{ type: '2', remaintopay: '-11.9' },
+			[],
+			'11.9 is still open',
+		],
+		[
+			'nothing said about it',
+			'invoices.markPaid',
+			{},
+			[],
+			'what is left to pay',
+		],
+		[
+			'a part paid',
+			'supplierInvoices.markPaid',
+			{ total_ttc: '142.8' },
+			[[{ amount: '100' }]],
+			'42.8 is still open',
+		],
+		['nothing open', 'invoices.markPaid', { remaintopay: 0 }, []],
+		['a rounding', 'invoices.markPaid', { remaintopay: '0.004' }, []],
+		['more paid than asked', 'invoices.markPaid', { remaintopay: '-3' }, []],
+		[
+			'all paid',
+			'supplierInvoices.markPaid',
+			{ total_ttc: '100' },
+			[[{ amount: '60' }, { amount: '40' }]],
+		],
+	])(
+		'marks an invoice as paid only with nothing left: %s',
+		async (_, id, invoice, payments, words = '') => {
+			replies = [
+				inState(1, invoice),
+				...payments.map((one) => json(one)),
+				inState(2),
+			];
+			const call = act(id, { id: 7 });
+			if (!words)
+				return expect(await call).toMatchObject({ changed: true, status: 2 });
+			const { message } = await failure(call);
+			expect(message).toContain(words);
+			expect(message).toContain('Nothing was changed');
+			expect(wrote()).toEqual([]);
+		},
+	);
 });
 
 describe('people on a record', () => {
@@ -373,6 +642,29 @@ describe('people on a record', () => {
 });
 
 describe('files', () => {
+	test('finds a file on a later page', async () => {
+		const page = (from: number, count: number) =>
+			json(
+				Array.from({ length: count }, (_, at) => ({
+					name: `${from + at}.pdf`,
+					fullname: `/x/${from + at}.pdf`,
+				})),
+			);
+		replies = [page(0, 1000), page(1000, 3)];
+		expect(
+			await act('documents.list', { record: 'order', id: 7 }),
+		).toMatchObject({ items: { length: 1003 } });
+		expect(calls[1]?.call).toBe(
+			'GET /documents?modulepart=commande&id=7&limit=1000&page=1',
+		);
+		// One that does not know pages gives the first one each time.
+		calls = [];
+		replies = [page(0, 1000), page(0, 1000)];
+		expect(
+			await act('documents.list', { record: 'order', id: 7 }),
+		).toMatchObject({ items: { length: 1000 } });
+		expect(calls).toHaveLength(2);
+	});
 	const file = {
 		name: 'CO1.pdf',
 		level1name: 'CO1',
@@ -420,15 +712,17 @@ describe('files', () => {
 		});
 	});
 	test('an upload without a name in the reply is no success', async () => {
-		replies = [json({ id: 7, ref: 'CO1' }), json(false)];
-		const error = await failure(
-			act('documents.upload', {
-				record: 'order',
-				id: 7,
-				file: { filename: 'note.txt', base64: 'aGk=' },
-			}),
-		);
-		expect(error.message).toContain('did not say that the file was saved');
+		for (const reply of [false, 'Failed', 'note.pdf']) {
+			replies = [json({ id: 7, ref: 'CO1' }), json(reply)];
+			const error = await failure(
+				act('documents.upload', {
+					record: 'order',
+					id: 7,
+					file: { filename: 'note.txt', base64: 'aGk=' },
+				}),
+			);
+			expect(error.message).toContain('did not say that the file was saved');
+		}
 	});
 	test('makes the PDF of an expense report with a template that exists', async () => {
 		replies = [json({ id: 7, ref: 'ER1' }), json({ content: 'JVBERg==' })];
@@ -440,331 +734,30 @@ describe('files', () => {
 	});
 });
 
-// The operations that ask twice, or change what they send or get, with every call they make.
-const line = {
-	id: '9',
-	desc: 'Chairs',
-	description: 'Chairs',
-	qty: '2',
-	tva_tx: '19.000',
-	subprice: '40',
-	pu_ht: '40',
-	fk_product: '3',
-};
-const day = at('2026-12-24T10:30:00Z');
-test.each<
-	[Id, Record<string, unknown>, unknown[], [string, unknown?][], unknown]
->([
-	[
-		'setup.listModules',
-		{},
-		[['api', 'facture']],
-		[['GET /setup/modules']],
-		{ items: ['api', 'facture'] },
-	],
-	[
-		'setup.listCustomFields',
-		{ elementtype: 'societe' },
-		[{ societe: { region: { label: 'Region', type: 'varchar', param: '' } } }],
-		[['GET /setup/extrafields?elementtype=societe']],
-		{ items: [{ name: 'region', label: 'Region', type: 'varchar' }] },
-	],
-	[
-		'thirdparties.getOutstanding',
-		{ id: 7, kind: 'invoices', mode: 'customer' },
-		[{ opened: '12.50', refsopened: { 4: 'FA1' } }],
-		[['GET /thirdparties/7/outstandinginvoices?mode=customer']],
-		{ amount: 12.5, open: [{ id: 4, ref: 'FA1' }] },
-	],
-	[
-		'products.create',
-		{ ref: 'P1', price: 5 },
-		[3],
-		[['POST /products', { ref: 'P1', price: 5, price_base_type: 'HT' }]],
-		{ id: 3 },
-	],
-	[
-		'products.getStock',
-		{ id: 7 },
-		[
-			{
-				stock_reel: '5',
-				stock_theorique: 4,
-				stock_warehouses: { 2: { real: '5' } },
-			},
-		],
-		[['GET /products/7/stock']],
-		{
-			stock_reel: 5,
-			stock_theorique: 4,
-			warehouses: [{ warehouse_id: 2, stock: 5 }],
-		},
-	],
-	[
-		'products.setPurchasePrice',
-		{ id: 7, supplier_id: 2, qty: 1, price: 30, tva_tx: 19 },
-		[6],
-		[
-			[
-				'POST /products/7/purchase_prices',
-				{
-					fourn_id: 2,
-					buyprice: 30,
-					qty: 1,
-					tva_tx: 19,
-					price_base_type: 'HT',
-					multicurrency_buyprice: 30,
-				},
-			],
-		],
-		{ changed: true },
-	],
-	[
-		'warehouses.create',
-		{ label: 'Main' },
-		[3],
-		[['POST /warehouses', { label: 'Main', statut: 1 }]],
-		{ id: 3 },
-	],
-	[
-		'warehouses.update',
-		{ id: 7, status: 0, fk_parent: null },
-		[{ id: 7 }],
-		[['PUT /warehouses/7', { statut: 0, fk_parent: 0 }]],
-		{ id: 7 },
-	],
-	[
-		'proposals.updateLine',
-		{ id: 7, lineid: 9, qty: 3 },
-		[{ lines: [line] }, true],
-		[
-			['GET /proposals/7'],
-			['PUT /proposals/7/lines/9', { qty: 3, desc: 'Chairs', subprice: '40' }],
-		],
-		{ changed: true },
-	],
-	[
-		'proposals.deleteLine',
-		{ id: 7, lineid: 9 },
-		[{ lines: [line] }, {}],
-		[['GET /proposals/7'], ['DELETE /proposals/7/lines/9']],
-		{ changed: true },
-	],
-	[
-		'orders.update',
-		{ id: 7, date: '2026-12-24' },
-		[{ id: 7 }],
-		[['PUT /orders/7', { date_commande: day }]],
-		{ id: 7 },
-	],
-	[
-		'orders.deleteLine',
-		{ id: 7, lineid: 9 },
-		[{ lines: [line] }, {}],
-		[['GET /orders/7'], ['DELETE /orders/7/lines/9']],
-		{ changed: true },
-	],
-	[
-		'invoices.update',
-		{ id: 7, ref_client: 'PO-1' },
-		[{ id: 7 }],
-		[['PUT /invoices/7', { ref_customer: 'PO-1' }]],
-		{ id: 7 },
-	],
-	[
-		'invoices.updateLine',
-		{ id: 7, lineid: 9, qty: 3 },
-		[{ lines: [line] }, {}],
-		[
-			['GET /invoices/7'],
-			['PUT /invoices/7/lines/9', { qty: 3, desc: 'Chairs' }],
-		],
-		{ changed: true },
-	],
-	[
-		'supplierInvoices.updateLine',
-		{ id: 7, lineid: 9, qty: 3 },
-		[{ lines: [line] }, {}],
-		[
-			['GET /supplierinvoices/7'],
-			[
-				'PUT /supplierinvoices/7/lines/9',
-				{ qty: 3, description: 'Chairs', pu_ht: '40', fk_product: '3' },
-			],
-		],
-		{ changed: true },
-	],
-	[
-		'supplierInvoices.deleteLine',
-		{ id: 7, lineid: 9 },
-		[{ lines: [line] }, {}],
-		[['GET /supplierinvoices/7'], ['DELETE /supplierinvoices/7/lines/9']],
-		{ changed: true },
-	],
-	[
-		'supplierOrders.markOrdered',
-		{ id: 7, date: '2026-12-24', method: 2 },
-		[{ status: '3' }],
-		[['POST /supplierorders/7/makeorder', { date: day, method: 2 }]],
-		{ changed: true },
-	],
-	[
-		'shipments.create',
-		{
-			socid: 1,
-			order_id: 7,
-			trueWeight: 2,
-			lines: [{ origin_line_id: 9, entrepot_id: 1, qty: 2 }],
-		},
-		[3],
-		[
-			[
-				'POST /shipments',
-				{
-					origin_id: 7,
-					origin_type: 'commande',
-					weight: 2,
-					lines: [
-						{
-							origin_line_id: 9,
-							entrepot_id: 1,
-							qty: 2,
-							origin_type: 'commande',
-						},
-					],
-				},
-			],
-		],
-		{ id: 3 },
-	],
-	[
-		'contracts.deleteLine',
-		{ id: 7, lineid: 9 },
-		[{ lines: [line] }, {}],
-		[['GET /contracts/7'], ['DELETE /contracts/7/lines/9']],
-		{ changed: true },
-	],
-	[
-		'contracts.deactivateLine',
-		{ id: 7, lineid: 9, datestart: '2026-12-24T10:30:00Z' },
-		[{ lines: [line] }, {}],
-		[
-			['GET /contracts/7'],
-			['PUT /contracts/7/lines/9/unactivate', { datestart: day }],
-		],
-		{ changed: true },
-	],
-	[
-		'interventions.create',
-		{ socid: 1, description: 'Repair' },
-		[3],
-		[
-			[
-				'POST /interventions',
-				{ socid: 1, description: 'Repair', fk_project: 0 },
-			],
-		],
-		{ id: 3 },
-	],
-	[
-		'interventions.updateLine',
-		{ id: 7, lineid: 9, description: 'Fixed' },
-		[{ lines: [line] }, {}],
-		[
-			['GET /interventions/7'],
-			['PUT /interventions/7/lines/9', { description: 'Fixed' }],
-		],
-		{ changed: true },
-	],
-	[
-		'interventions.deleteLine',
-		{ id: 7, lineid: 9 },
-		[{ lines: [line] }, {}],
-		[['GET /interventions/7'], ['DELETE /interventions/7/lines/9']],
-		{ changed: true },
-	],
-	[
-		'tasks.addTime',
-		{ id: 7, time: '2026-12-24T09:00:00Z', duration: 60 },
-		[{ success: { code: 200 } }],
-		[
-			[
-				'POST /tasks/7/addtimespent',
-				{ date: '2026-12-24 09:00:00', duration: 60 },
-			],
-		],
-		{ changed: true },
-	],
-	[
-		'tasks.deleteTime',
-		{ id: 7, timespent_id: 2 },
-		[{ success: { code: 200 } }],
-		[['DELETE /tasks/7/timespent/2']],
-		{ changed: true },
-	],
-	[
-		'recordContacts.list',
-		{ record: 'supplierOrder', id: 7 },
-		[[people('external')]],
-		[['GET /supplierorders/7/contacts?source=all']],
-		{ items: [{ contact_id: 5, role: 'BILLING', source: 'external' }] },
-	],
-	[
-		'events.update',
-		{ id: 7, type_code: 'AC_TEL' },
-		[{ id: 7, type_code: 'AC_RDV' }],
-		[['PUT /agendaevents/7', { type_code: 'AC_TEL' }]],
-		{ id: 7, type_code: 'AC_TEL' },
-	],
-	[
-		'bankAccounts.listLines',
-		{ id: 7 },
-		[[{ id: '4' }]],
-		[['GET /bankaccounts/7/lines']],
-		{ items: [{ id: 4 }] },
-	],
-	[
-		'expenseReports.get',
-		{ id: 7 },
-		[{ id: 7, lines: [{ rowid: 9 }] }, [{ rowid: 9, fk_project: '3' }]],
-		[['GET /expensereports/7'], ['GET /expensereports/7/lines']],
-		{ id: 7, lines: [{ fk_project: 3 }] },
-	],
-	[
-		'expenseReports.deleteLine',
-		{ id: 7, lineid: 9 },
-		[[{ rowid: 9 }], {}],
-		[['GET /expensereports/7/lines'], ['DELETE /expensereports/7/lines/9']],
-		{ changed: true },
-	],
-	[
-		'categories.update',
-		{ id: 7, fk_parent: null },
-		[{ id: 7 }],
-		[['PUT /categories/7', { fk_parent: 0 }]],
-		{ id: 7 },
-	],
-	[
-		'categories.listRecords',
-		{ id: 7, type: 'customer' },
-		[[{ id: '4', name: 'Nord' }]],
-		[['GET /categories/7/objects?type=customer']],
-		{ items: [{ id: 4, name: 'Nord' }] },
-	],
-	[
-		'documents.list',
-		{ record: 'order', id: 7 },
-		[[{ name: 'CO1.pdf', type: 'file' }]],
-		[['GET /documents?modulepart=commande&id=7&limit=1000']],
-		{ items: [{ name: 'CO1.pdf' }] },
-	],
-])('%s', async (id, args, given, expected, result) => {
-	replies = given.map((one) => json(one));
-	expect(await act(id, args)).toMatchObject(Object(result));
-	expect(calls).toMatchObject(
-		expected.map(([call, body]) => (body ? { call, body } : { call })),
-	);
-	expect(calls).toHaveLength(expected.length);
+test('clears with 0 what Dolibarr would skip with null', async () => {
+	replies = [json({ id: 7 }), json({ id: 7 })];
+	await act('warehouses.update', { id: 7, status: 0, fk_parent: null });
+	await act('categories.update', { id: 7, fk_parent: null });
+	expect(calls.map((one) => one.body)).toEqual([
+		{ statut: 0, fk_parent: 0 },
+		{ fk_parent: 0 },
+	]);
+});
+
+test('an intervention needs no project, and a purchase order says whom it asks for', async () => {
+	replies = [json(3), json([people('external')])];
+	await act('interventions.create', { socid: 1, description: 'Repair' });
+	expect(calls[0]?.body).toEqual({
+		socid: 1,
+		description: 'Repair',
+		fk_project: 0,
+	});
+	expect(
+		await act('recordContacts.list', { record: 'supplierOrder', id: 7 }),
+	).toEqual({
+		items: [{ contact_id: 5, role: 'BILLING', source: 'external' }],
+	});
+	expect(calls[1]?.call).toBe('GET /supplierorders/7/contacts?source=all');
 });
 
 test('gives a new customer a code, and leaves the code of a known one', async () => {
@@ -799,27 +792,87 @@ test('the lines of a purchase order stay in order', async () => {
 	});
 });
 
-test('receives only lines of the order that have a product', async () => {
+describe('receiving goods', () => {
 	const order = () =>
-		json({
-			id: 7,
-			lines: [{ id: 1, fk_product: 4, subprice: '3' }, { id: 2 }],
+		inState(3, { lines: [{ id: 1, fk_product: 4, subprice: '3' }, { id: 2 }] });
+	const receive = (line_id: number | string) =>
+		act('supplierOrders.receive', { id: 7, line_id, qty: 2, warehouse_id: 6 });
+	test('only for lines of the order that have a product', async () => {
+		replies = [order(), order()];
+		expect((await failure(receive(2))).message).toContain('has no product');
+		await failure(receive(3));
+		expect(wrote()).toEqual([]);
+		replies = [
+			order(),
+			json({ success: { code: 200, message: 'Order received (Ref=PO1)' } }),
+			inState(5),
+		];
+		expect(await receive('1')).toEqual({
+			changed: true,
+			ref: 'PO1',
+			status: 5,
 		});
-	const receive = (line_id: number) =>
-		act('supplierOrders.receive', {
-			id: 7,
-			lines: [{ line_id, qty: 2, warehouse_id: 6 }],
+		expect(wrote()[0]?.body).toMatchObject({
+			closeopenorder: 0,
+			lines: [{ id: 1, fk_product: 4, qty: 2, warehouse: 6, price: '3' }],
 		});
-	replies = [order()];
-	expect((await failure(receive(2))).message).toContain('has no product');
-	replies = [order()];
-	await failure(receive(3));
-	expect(calls).toHaveLength(2);
-	replies = [order()];
-	await receive(1);
-	expect(calls.at(-1)?.body).toMatchObject({
-		closeopenorder: 0,
-		lines: [{ id: 1, fk_product: 4, qty: 2, warehouse: 6, price: '3' }],
+	});
+	test('says that goods may be booked although it failed', async () => {
+		for (const reply of [
+			refused(500, 'Error when receivce order'),
+			new Response(null, { status: 304 }),
+			json(false),
+			new Response('<html></html>', { status: 502 }),
+		]) {
+			replies = [order(), reply];
+			const { message } = await failure(receive(1));
+			expect(message).toContain('may be booked');
+			expect(message).toContain('Check the outcome before retrying.');
+		}
+		replies = [order(), refused(403, 'no')];
+		expect((await failure(receive(1))).message).not.toContain('may be booked');
+	});
+});
+
+describe('services of a contract', () => {
+	const contract = (statut: number, status = 1) =>
+		inState(status, {
+			lines: [{ id: '9', statut: String(statut), date_end: 1798675200 }],
+		});
+	const start = (args = {}) =>
+		act('contracts.activateLine', {
+			id: 7,
+			lineid: 9,
+			datestart: '2026-12-24T09:00:00Z',
+			...args,
+		});
+	const stop = () =>
+		act('contracts.deactivateLine', {
+			id: 7,
+			lineid: 9,
+			datestart: '2026-12-24T09:00:00Z',
+		});
+	test('keep their planned end when they start', async () => {
+		replies = [contract(0), json({ id: 7 }), contract(5), json({ id: 7 })];
+		await start();
+		await start({ dateend: '2027-01-31T09:00:00Z' });
+		expect(wrote().map((one) => one.body)).toEqual([
+			{ datestart: at('2026-12-24T09:00:00Z'), dateend: 1798675200 },
+			{
+				datestart: at('2026-12-24T09:00:00Z'),
+				dateend: at('2027-01-31T09:00:00Z'),
+			},
+		]);
+	});
+	test('start and stop once, and not in a draft', async () => {
+		replies = [contract(4), contract(5), contract(0, 0), contract(0)];
+		expect(await start()).toEqual({ changed: false });
+		expect(await stop()).toEqual({ changed: false });
+		expect((await failure(start())).message).toContain(
+			'the contract is a draft',
+		);
+		expect((await failure(stop())).message).toContain('is not running');
+		expect(wrote()).toEqual([]);
 	});
 });
 
@@ -832,7 +885,7 @@ test('a changed time entry keeps the rest, and must be of the task', async () =>
 			fk_user: '1',
 			note: 'Plan',
 		});
-	replies = [entry(), entry()];
+	replies = [entry(), json({ success: { code: 200 } })];
 	await act('tasks.updateTime', { id: 7, timespent_id: 2, duration: 60 });
 	expect(calls[1]?.body).toEqual({
 		date: '2026-12-24 09:00:00',
@@ -848,10 +901,17 @@ test('a changed time entry keeps the rest, and must be of the task', async () =>
 	expect(calls.at(-1)?.call).toMatch(/^GET/);
 });
 
-test('removes a component or a purchase price only from its own product', async () => {
-	replies = [json([{ rowid: 5 }]), json([{ product_fourn_price_id: '6' }])];
+test('takes off only what is there', async () => {
+	replies = [
+		json([{ rowid: 5 }]),
+		json([{ product_fourn_price_id: '6' }]),
+		json([{ id: '5' }]),
+	];
 	await failure(act('products.removeComponent', { id: 1, subproduct_id: 9 }));
 	await failure(act('products.deletePurchasePrice', { id: 1, priceid: 9 }));
+	await failure(
+		act('thirdparties.removeRepresentative', { id: 1, representative_id: 9 }),
+	);
 	expect(calls.every((one) => one.call.startsWith('GET'))).toBe(true);
 });
 
@@ -879,11 +939,51 @@ test('writes days at a time that is the same day everywhere', async () => {
 	});
 });
 
-test('members and proposals go by the names of their states', async () => {
-	await act('members.setStatus', { id: 1, state: 'ended' });
-	await act('proposals.close', { id: 1, outcome: 'refused' });
-	expect(calls[0]?.body).toMatchObject({ statut: 0 });
-	expect(calls[1]?.body).toMatchObject({ status: 3 });
+test('the end of a transfer in another currency counts only between two currencies', async () => {
+	const account = (currency_code?: string) => json({ id: 1, currency_code });
+	const args = {
+		bankaccount_from_id: 1,
+		bankaccount_to_id: 2,
+		date: '2026-12-24',
+		amount: 5,
+	};
+	replies = [account('EUR'), account('EUR'), account('EUR'), account()];
+	expect(
+		(await failure(act('bankAccounts.transfer', { ...args, amount_to: 6 })))
+			.message,
+	).toContain('same currency');
+	expect(
+		(await failure(act('bankAccounts.transfer', { ...args, amount_to: 6 })))
+			.message,
+	).toContain('did not say');
+	expect(wrote()).toEqual([]);
+});
+
+test('members go by the names of their states', async () => {
+	for (const [state, from, to] of [
+		['active', -1, 1],
+		['active', 0, 1],
+		['active', -2, 1],
+		['ended', 1, 0],
+		['excluded', 1, -2],
+	] as const) {
+		calls = [];
+		replies = [inState(from), inState(to)];
+		expect(await act('members.setStatus', { id: 7, state })).toMatchObject({
+			status: to,
+		});
+		expect(wrote()).toEqual([{ call: 'PUT /members/7', body: { statut: to } }]);
+		calls = [];
+		replies = [inState(to)];
+		expect(await act('members.setStatus', { id: 7, state })).toEqual({
+			id: 7,
+			ref: 'AB1',
+			status: to,
+		});
+		expect(calls).toHaveLength(1);
+	}
+	replies = [inState(-1)];
+	await failure(act('members.setStatus', { id: 7, state: 'ended' }));
 });
 
 test('writes to the customer of a ticket only when it is not private', async () => {

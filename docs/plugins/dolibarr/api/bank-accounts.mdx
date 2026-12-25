@@ -19,7 +19,7 @@ Adds an entry to a bank account in Dolibarr. No money moves. An entry cannot be 
 
 ```ts
 await corsair.dolibarr.api.bankAccounts.addLine({
-	id: 7,
+	id: 999000007,
 	date: '2026-12-20',
 	type: 'VIR',
 	label: 'Bank fee',
@@ -31,12 +31,12 @@ await corsair.dolibarr.api.bankAccounts.addLine({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string \| number` | Yes | Id from bankAccounts.list |
+| `id` | `number \| string` | Yes | Id from bankAccounts.list |
 | `date` | `string` | Yes | Day of the entry |
 | `value_date` | `string` | No | Value date. Left out, the same day |
 | `type` | `string` | Yes | Code of the payment method, from setup.listDictionary with payment_types |
 | `label` | `string` | Yes | Text |
-| `amount` | `number` | Yes | Amount. A negative number is money going out |
+| `amount` | `number` | Yes | Amount in the currency of the account. A negative number is money going out |
 | `cheque_number` | `string` | No | Number of the cheque or transfer |
 | `num_releve` | `string` | No | Number of the bank statement |
 
@@ -68,7 +68,7 @@ await corsair.dolibarr.api.bankAccounts.get({ id: 7 });
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string \| number` | Yes | Id from bankAccounts.list |
+| `id` | `number \| string` | Yes | Id from bankAccounts.list |
 
 
 
@@ -110,7 +110,7 @@ await corsair.dolibarr.api.bankAccounts.getBalance({ id: 7 });
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string \| number` | Yes | Id from bankAccounts.list |
+| `id` | `number \| string` | Yes | Id from bankAccounts.list |
 
 
 
@@ -128,7 +128,7 @@ await corsair.dolibarr.api.bankAccounts.getBalance({ id: 7 });
 
 `bankAccounts.list`
 
-Lists the bank accounts. bankAccounts.getBalance gives the balance.
+Lists the bank accounts. bankAccounts.getBalance gives the balance. Gives 100 at a time unless limit says otherwise.
 
 **Risk:** `read`
 
@@ -213,7 +213,7 @@ await corsair.dolibarr.api.bankAccounts.listLines({ id: 7 });
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string \| number` | Yes | Id from bankAccounts.list |
+| `id` | `number \| string` | Yes | Id from bankAccounts.list |
 | `filter` | `object[]` | No | Conditions that all have to hold. op: eq, ne, lt, lte, gt, gte, contains (part of a text, where Dolibarr lets _ ( ) ' and : stand for any one character), in (a list), isEmpty and isNotEmpty (no value). Upper and lower case count as the same. A time is in the time zone of the server, and a day means its first moment |
 
 <AccordionGroup>
@@ -271,8 +271,8 @@ Books a transfer between two of your bank accounts in Dolibarr. No money moves. 
 
 ```ts
 await corsair.dolibarr.api.bankAccounts.transfer({
-	bankaccount_from_id: 1,
-	bankaccount_to_id: 2,
+	bankaccount_from_id: 999000001,
+	bankaccount_to_id: 999000002,
 	date: '2026-12-20',
 	description: 'Cash for the till',
 	amount: 200,
@@ -287,8 +287,8 @@ await corsair.dolibarr.api.bankAccounts.transfer({
 | `bankaccount_to_id` | `number` | Yes | Id of the account it goes to, from bankAccounts.list |
 | `date` | `string` | Yes | Day of the transfer |
 | `description` | `string` | Yes | Text on both entries |
-| `amount` | `number` | Yes | Amount |
-| `amount_to` | `number` | No | Amount that arrives, when the accounts are in two currencies |
+| `amount` | `number` | Yes | Amount in the currency of the account it leaves |
+| `amount_to` | `number` | No | Amount that arrives, in the currency of the account it goes to. Only for accounts in two currencies |
 | `cheque_number` | `string` | No | Number of the transfer |
 
 

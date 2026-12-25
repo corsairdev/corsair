@@ -37,13 +37,13 @@ await corsair.dolibarr.api.projects.create({ ref: 'auto', title: 'Office move' }
 | `usage_bill_time` | `boolean` | No | true if time spent is billed |
 | `opp_status` | `number` | No | Id of the state of the opportunity, as other projects show it |
 | `opp_percent` | `number` | No | Chance to win in percent |
-| `opp_amount` | `number` | No | Amount to win |
-| `budget_amount` | `number` | No | Budget |
+| `opp_amount` | `number` | No | Amount to win, in the main currency of your Dolibarr |
+| `budget_amount` | `number` | No | Budget, in the main currency of your Dolibarr |
 | `location` | `string` | No | Place |
 | `fk_project` | `number` | No | Id of the project it is part of |
 | `note_public` | `string` | No | Note that can stand on the document |
 | `note_private` | `string` | No | Note for colleagues only |
-| `array_options` | `Record<string, JsonValue>` | No | Custom fields by name, from setup.listCustomFields. Fields not named stay. A date goes in as 2027-01-15 and comes out in seconds since 1970 |
+| `array_options` | `Record<string, string \| number \| boolean \| null>` | No | Custom fields by name, from setup.listCustomFields. Fields not named stay. A date goes in as 2027-01-15 and comes out in seconds since 1970 |
 
 
 
@@ -61,19 +61,19 @@ await corsair.dolibarr.api.projects.create({ ref: 'auto', title: 'Office move' }
 
 `projects.delete`
 
-Deletes a project for good. Its tasks and the time spent on them go too.
+Deletes a project for good. Its tasks go too. Time spent on them has to be deleted first, with tasks.deleteTime.
 
 **Risk:** `destructive` · **Irreversible**
 
 ```ts
-await corsair.dolibarr.api.projects.delete({ id: 7 });
+await corsair.dolibarr.api.projects.delete({ id: 999000007 });
 ```
 
 **Input**
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string \| number` | Yes | Id from projects.list |
+| `id` | `number \| string` | Yes | Id from projects.list |
 
 
 
@@ -105,7 +105,7 @@ await corsair.dolibarr.api.projects.get({ id: 7 });
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string \| number` | Yes | Id from projects.list |
+| `id` | `number \| string` | Yes | Id from projects.list |
 
 
 
@@ -145,7 +145,7 @@ await corsair.dolibarr.api.projects.get({ id: 7 });
 
 `projects.list`
 
-Lists the projects.
+Lists the projects. Gives 100 at a time unless limit says otherwise.
 
 **Risk:** `read`
 
@@ -228,7 +228,7 @@ await corsair.dolibarr.api.projects.list({});
 
 `projects.listTime`
 
-Lists the time spent on all tasks of all projects.
+Lists the time spent on all tasks of all projects. Gives 100 at a time unless limit says otherwise.
 
 **Risk:** `read`
 
@@ -306,14 +306,14 @@ Changes a project. Fields left out stay. status 2 closes it.
 **Risk:** `write`
 
 ```ts
-await corsair.dolibarr.api.projects.update({ id: 7, title: 'Office move' });
+await corsair.dolibarr.api.projects.update({ id: 999000007, title: 'Office move' });
 ```
 
 **Input**
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string \| number` | Yes | Id from projects.list |
+| `id` | `number \| string` | Yes | Id from projects.list |
 | `title` | `string` | No | Title |
 | `description` | `string \| null` | No | Description. null empties it |
 | `socid` | `number \| null` | No | Id of the third party, which is a customer or supplier, from thirdparties.list. null empties it |
@@ -325,13 +325,13 @@ await corsair.dolibarr.api.projects.update({ id: 7, title: 'Office move' });
 | `usage_bill_time` | `boolean` | No | true if time spent is billed |
 | `opp_status` | `number \| null` | No | Id of the state of the opportunity, as other projects show it. null empties it |
 | `opp_percent` | `number \| null` | No | Chance to win in percent. null empties it |
-| `opp_amount` | `number \| null` | No | Amount to win. null empties it |
-| `budget_amount` | `number \| null` | No | Budget. null empties it |
+| `opp_amount` | `number \| null` | No | Amount to win, in the main currency of your Dolibarr. null empties it |
+| `budget_amount` | `number \| null` | No | Budget, in the main currency of your Dolibarr. null empties it |
 | `location` | `string \| null` | No | Place. null empties it |
 | `fk_project` | `number \| null` | No | Id of the project it is part of. null empties it |
 | `note_public` | `string \| null` | No | Note that can stand on the document. null empties it |
 | `note_private` | `string \| null` | No | Note for colleagues only. null empties it |
-| `array_options` | `Record<string, JsonValue>` | No | Custom fields by name, from setup.listCustomFields. Fields not named stay. A date goes in as 2027-01-15 and comes out in seconds since 1970 |
+| `array_options` | `Record<string, string \| number \| boolean \| null>` | No | Custom fields by name, from setup.listCustomFields. Fields not named stay. A date goes in as 2027-01-15 and comes out in seconds since 1970 |
 | `status` | `1 \| 2` | No | 1 open, 2 closed. projects.validate opens a draft |
 
 
@@ -377,14 +377,14 @@ Opens a draft project, so that the people on it can work with it.
 **Risk:** `destructive`
 
 ```ts
-await corsair.dolibarr.api.projects.validate({ id: 7 });
+await corsair.dolibarr.api.projects.validate({ id: 999000007 });
 ```
 
 **Input**
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string \| number` | Yes | Id from projects.list |
+| `id` | `number \| string` | Yes | Id from projects.list |
 
 
 

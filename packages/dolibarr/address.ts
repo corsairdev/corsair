@@ -1,6 +1,7 @@
-// The folders Dolibarr itself has, so what is before them is where it is installed.
+// The folders Dolibarr itself has, so what is before them is where it is installed. Pages of add-ons
+// are in the folder custom, which can also be a folder that Dolibarr is in, so that one is kept.
 const PAGES =
-	/\/(?:(?:accountancy|adherents|admin|api|asset|bookcal|bookmarks|categories|comm|commande|compta|contact|contrat|core|cron|custom|delivery|don|ecm|eventorganization|expedition|expensereport|exports|fichinter|fourn|holiday|hrm|imports|install|intracommreport|knowledgemanagement|loan|margin|modulebuilder|mrp|opensurvey|partnership|product|projet|public|reception|recruitment|resource|salaries|societe|stripe|supplier_proposal|takepos|ticket|user|variants|webhook|website|workstation)\/.*)?[\w-]+\.php(?:\/.*)?$/;
+	/\/(?:(?:accountancy|adherents|admin|api|asset|bookcal|bookmarks|categories|comm|commande|compta|contact|contrat|core|cron|delivery|don|ecm|eventorganization|expedition|expensereport|exports|fichinter|fourn|holiday|hrm|imports|install|intracommreport|knowledgemanagement|loan|margin|modulebuilder|mrp|opensurvey|partnership|product|projet|public|reception|recruitment|resource|salaries|societe|stripe|supplier_proposal|takepos|ticket|user|variants|webhook|website|workstation)\/.*)?[\w-]+\.php(?:\/.*)?$/;
 
 /** Accepts the address as people copy it, and returns it without the page they were on. */
 export function server(raw: string) {

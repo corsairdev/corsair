@@ -37,7 +37,7 @@ await corsair.dolibarr.api.warehouses.create({ label: 'Main store' });
 | `status` | `0 \| 1 \| 2` | No | 0 closed, 1 open for everything, 2 open for moves inside the company only. A new one is open unless you say so |
 | `fk_parent` | `number` | No | Id of the warehouse it is part of |
 | `fk_project` | `number` | No | Id of the project, from projects.list |
-| `array_options` | `Record<string, JsonValue>` | No | Custom fields by name, from setup.listCustomFields. Fields not named stay. A date goes in as 2027-01-15 and comes out in seconds since 1970 |
+| `array_options` | `Record<string, string \| number \| boolean \| null>` | No | Custom fields by name, from setup.listCustomFields. Fields not named stay. A date goes in as 2027-01-15 and comes out in seconds since 1970 |
 
 
 
@@ -55,19 +55,19 @@ await corsair.dolibarr.api.warehouses.create({ label: 'Main store' });
 
 `warehouses.delete`
 
-Deletes a warehouse for good. Its stock movements go too.
+Deletes a warehouse for good. The stock in it and its stock movements go too, so the products in it have less stock in total.
 
 **Risk:** `destructive` · **Irreversible**
 
 ```ts
-await corsair.dolibarr.api.warehouses.delete({ id: 7 });
+await corsair.dolibarr.api.warehouses.delete({ id: 999000007 });
 ```
 
 **Input**
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string \| number` | Yes | Id from warehouses.list |
+| `id` | `number \| string` | Yes | Id from warehouses.list |
 
 
 
@@ -99,7 +99,7 @@ await corsair.dolibarr.api.warehouses.get({ id: 7 });
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string \| number` | Yes | Id from warehouses.list |
+| `id` | `number \| string` | Yes | Id from warehouses.list |
 
 
 
@@ -131,7 +131,7 @@ await corsair.dolibarr.api.warehouses.get({ id: 7 });
 
 `warehouses.list`
 
-Lists the warehouses.
+Lists the warehouses. Gives 100 at a time unless limit says otherwise.
 
 **Risk:** `read`
 
@@ -206,7 +206,7 @@ await corsair.dolibarr.api.warehouses.list({});
 
 `warehouses.listProducts`
 
-Lists the products in a warehouse.
+Lists the products in a warehouse. Gives 100 at a time unless limit says otherwise.
 
 **Risk:** `read`
 
@@ -218,7 +218,7 @@ await corsair.dolibarr.api.warehouses.listProducts({ id: 7 });
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string \| number` | Yes | Id from warehouses.list |
+| `id` | `number \| string` | Yes | Id from warehouses.list |
 | `limit` | `number` | No | Records on one page. Left out, 100 |
 | `page` | `number` | No | Page. The first one is 0 |
 
@@ -288,14 +288,14 @@ Changes a warehouse. Fields left out stay.
 **Risk:** `write`
 
 ```ts
-await corsair.dolibarr.api.warehouses.update({ id: 7, label: 'Main store' });
+await corsair.dolibarr.api.warehouses.update({ id: 999000007, label: 'Main store' });
 ```
 
 **Input**
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string \| number` | Yes | Id from warehouses.list |
+| `id` | `number \| string` | Yes | Id from warehouses.list |
 | `label` | `string` | No | Short name, which has to be unique |
 | `lieu` | `string \| null` | No | Place, such as a hall. null empties it |
 | `description` | `string \| null` | No | Description. null empties it |
@@ -308,7 +308,7 @@ await corsair.dolibarr.api.warehouses.update({ id: 7, label: 'Main store' });
 | `status` | `0 \| 1 \| 2` | No | 0 closed, 1 open for everything, 2 open for moves inside the company only. A new one is open unless you say so |
 | `fk_parent` | `number \| null` | No | Id of the warehouse it is part of. null empties it |
 | `fk_project` | `number \| null` | No | Id of the project, from projects.list. null empties it |
-| `array_options` | `Record<string, JsonValue>` | No | Custom fields by name, from setup.listCustomFields. Fields not named stay. A date goes in as 2027-01-15 and comes out in seconds since 1970 |
+| `array_options` | `Record<string, string \| number \| boolean \| null>` | No | Custom fields by name, from setup.listCustomFields. Fields not named stay. A date goes in as 2027-01-15 and comes out in seconds since 1970 |
 
 
 

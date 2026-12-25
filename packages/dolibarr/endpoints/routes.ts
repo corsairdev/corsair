@@ -18,7 +18,8 @@ export const routes = {
 		gives: 'list',
 		kind: 'user',
 		riskLevel: 'read',
-		description: 'Lists the users.',
+		description:
+			'Lists the users. Gives 100 at a time unless limit says otherwise.',
 	},
 	'users.get': {
 		method: 'GET',
@@ -35,7 +36,8 @@ export const routes = {
 		gives: 'list',
 		kind: 'group',
 		riskLevel: 'read',
-		description: 'Lists the user groups.',
+		description:
+			'Lists the user groups. Gives 100 at a time unless limit says otherwise.',
 	},
 	'groups.get': {
 		method: 'GET',
@@ -78,7 +80,7 @@ export const routes = {
 		kind: 'dictionary',
 		riskLevel: 'read',
 		description:
-			'Lists the values of one of the lists that records pick from, such as countries, VAT rates or payment terms, with their ids and codes.',
+			'Lists the values of one of the lists that records pick from, such as countries, VAT rates or payment terms, with their ids and codes. Gives 100 at a time unless limit says otherwise.',
 	},
 	'setup.listCustomFields': {
 		method: 'GET',
@@ -98,7 +100,7 @@ export const routes = {
 		kind: 'thirdparty',
 		riskLevel: 'read',
 		description:
-			'Lists the third parties, which are customers, prospects and suppliers.',
+			'Lists the third parties, which are customers, prospects and suppliers. Gives 100 at a time unless limit says otherwise.',
 	},
 	'thirdparties.create': {
 		method: 'POST',
@@ -135,7 +137,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			'Deletes a third party for good. Contacts, notes and files of it go too. One with invoices or orders cannot be deleted.',
+			'Deletes a third party for good. Its contacts, agenda events, files, bank details, special prices, purchase prices and open credits go too. One with proposals, orders, invoices, contracts, projects or a member cannot be deleted.',
 	},
 	'thirdparties.merge': {
 		method: 'PUT',
@@ -187,7 +189,8 @@ export const routes = {
 		gives: 'list',
 		kind: 'contact',
 		riskLevel: 'read',
-		description: 'Lists the contacts.',
+		description:
+			'Lists the contacts. Gives 100 at a time unless limit says otherwise.',
 	},
 	'contacts.create': {
 		method: 'POST',
@@ -213,7 +216,18 @@ export const routes = {
 		gives: 'record',
 		kind: 'contact',
 		riskLevel: 'write',
-		description: 'Changes a contact. Fields left out stay.',
+		description:
+			'Changes a contact. Fields left out stay. contacts.updateEmail changes the email address. If the contact is also a user of your Dolibarr, that user gets the name, address, phone numbers and email address the contact has.',
+	},
+	'contacts.updateEmail': {
+		method: 'PUT',
+		path: '/contacts/{id}',
+		body: 'json',
+		gives: 'record',
+		kind: 'contact',
+		riskLevel: 'destructive',
+		description:
+			'Changes the email address of a contact. If the contact is also a user of your Dolibarr, the user gets the address too, and a link for a new password then goes there.',
 	},
 	'contacts.delete': {
 		method: 'DELETE',
@@ -222,7 +236,8 @@ export const routes = {
 		kind: 'contact',
 		riskLevel: 'destructive',
 		irreversible: true,
-		description: 'Deletes a contact for good.',
+		description:
+			'Deletes a contact for good. It also goes off every proposal, order, invoice and project it is on.',
 	},
 	'products.list': {
 		method: 'GET',
@@ -231,7 +246,8 @@ export const routes = {
 		gives: 'list',
 		kind: 'product',
 		riskLevel: 'read',
-		description: 'Lists the products and services.',
+		description:
+			'Lists the products and services. Gives 100 at a time unless limit says otherwise.',
 	},
 	'products.create': {
 		method: 'POST',
@@ -334,7 +350,8 @@ export const routes = {
 		gives: 'list',
 		kind: 'warehouse',
 		riskLevel: 'read',
-		description: 'Lists the warehouses.',
+		description:
+			'Lists the warehouses. Gives 100 at a time unless limit says otherwise.',
 	},
 	'warehouses.create': {
 		method: 'POST',
@@ -369,7 +386,8 @@ export const routes = {
 		kind: 'warehouse',
 		riskLevel: 'destructive',
 		irreversible: true,
-		description: 'Deletes a warehouse for good. Its stock movements go too.',
+		description:
+			'Deletes a warehouse for good. The stock in it and its stock movements go too, so the products in it have less stock in total.',
 	},
 	'warehouses.listProducts': {
 		method: 'GET',
@@ -378,7 +396,8 @@ export const routes = {
 		gives: 'list',
 		kind: 'product',
 		riskLevel: 'read',
-		description: 'Lists the products in a warehouse.',
+		description:
+			'Lists the products in a warehouse. Gives 100 at a time unless limit says otherwise.',
 	},
 	'stockMovements.list': {
 		method: 'GET',
@@ -387,7 +406,8 @@ export const routes = {
 		gives: 'list',
 		kind: 'stockMovement',
 		riskLevel: 'read',
-		description: 'Lists the stock movements, which are goods going in and out.',
+		description:
+			'Lists the stock movements, which are goods going in and out. Gives 100 at a time unless limit says otherwise.',
 	},
 	'stockMovements.create': {
 		method: 'POST',
@@ -414,7 +434,8 @@ export const routes = {
 		gives: 'list',
 		kind: 'proposal',
 		riskLevel: 'read',
-		description: 'Lists the proposals. proposals.get also gives the lines.',
+		description:
+			'Lists the proposals. proposals.get also gives the lines. Gives 100 at a time unless limit says otherwise.',
 	},
 	'proposals.create': {
 		method: 'POST',
@@ -500,7 +521,7 @@ export const routes = {
 		send: { notrigger: 0 },
 		body: 'json',
 		riskLevel: 'destructive',
-		description: 'Makes a proposal a draft again.',
+		description: 'Makes a validated, signed or refused proposal a draft again.',
 	},
 	'proposals.close': {
 		method: 'POST',
@@ -510,7 +531,7 @@ export const routes = {
 		kind: 'proposal',
 		riskLevel: 'destructive',
 		description:
-			'Marks a validated proposal as signed or refused. Your Dolibarr can email people about it.',
+			'Marks a validated proposal as signed or refused. If your Dolibarr is set up so, a signed one gets an order at once, so look for it before orders.createFromProposal. Your Dolibarr can email people about it.',
 	},
 	'proposals.setInvoiced': {
 		method: 'POST',
@@ -529,7 +550,8 @@ export const routes = {
 		gives: 'list',
 		kind: 'order',
 		riskLevel: 'read',
-		description: 'Lists the customer orders. orders.get also gives the lines.',
+		description:
+			'Lists the customer orders. orders.get also gives the lines. Gives 100 at a time unless limit says otherwise.',
 	},
 	'orders.create': {
 		method: 'POST',
@@ -565,7 +587,8 @@ export const routes = {
 		kind: 'order',
 		riskLevel: 'destructive',
 		irreversible: true,
-		description: 'Deletes a customer order for good.',
+		description:
+			'Deletes a customer order for good. Stock that moved when it was validated does not come back.',
 	},
 	'orders.addLine': {
 		method: 'POST',
@@ -603,7 +626,7 @@ export const routes = {
 		kind: 'order',
 		riskLevel: 'destructive',
 		description:
-			'Makes a draft order from a signed proposal, with its lines. Your Dolibarr can email people about it.',
+			'Makes a draft order from a signed proposal, with its lines. Dolibarr makes another one each time, so look for one first, also when an answer got lost. Your Dolibarr can email people about it.',
 	},
 	'orders.validate': {
 		method: 'POST',
@@ -625,7 +648,7 @@ export const routes = {
 		send: { idwarehouse: -1 },
 		riskLevel: 'destructive',
 		description:
-			'Makes an order a draft again. If your Dolibarr is set up so, stock moves at this step.',
+			'Makes a validated order a draft again. If your Dolibarr is set up so, stock moves at this step.',
 	},
 	'orders.close': {
 		method: 'POST',
@@ -636,7 +659,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			'Marks an order as delivered. Your Dolibarr can email people about it.',
+			'Marks a validated order as delivered. If your Dolibarr is set up so, it gets an invoice at once, so look for it before invoices.createFromOrder. Your Dolibarr can email people about it.',
 	},
 	'orders.reopen': {
 		method: 'POST',
@@ -646,7 +669,8 @@ export const routes = {
 		send: { notrigger: 0 },
 		body: 'json',
 		riskLevel: 'destructive',
-		description: 'Opens a closed order again.',
+		description:
+			'Opens a delivered or cancelled order again. It then counts as not invoiced, so it can be invoiced once more.',
 	},
 	'orders.setInvoiced': {
 		method: 'POST',
@@ -656,7 +680,8 @@ export const routes = {
 		send: { notrigger: 0 },
 		body: 'json',
 		riskLevel: 'destructive',
-		description: 'Marks an order as invoiced.',
+		description:
+			'Marks a validated or delivered order as invoiced. If your Dolibarr is set up so, its proposal is marked so too.',
 	},
 	'invoices.list': {
 		method: 'GET',
@@ -666,7 +691,7 @@ export const routes = {
 		kind: 'invoice',
 		riskLevel: 'read',
 		description:
-			'Lists the customer invoices. invoices.get also gives the lines.',
+			'Lists the customer invoices. invoices.get also gives the lines. Gives 100 at a time unless limit says otherwise.',
 	},
 	'invoices.create': {
 		method: 'POST',
@@ -693,7 +718,7 @@ export const routes = {
 		kind: 'invoice',
 		riskLevel: 'write',
 		description:
-			'Changes a customer invoice. Fields left out stay. Only a draft can be changed fully. New payment terms set a new due date.',
+			'Changes a customer invoice. Fields left out stay. After it is validated only the notes, ref_ext and custom fields can change. New payment terms set a new due date.',
 	},
 	'invoices.delete': {
 		method: 'DELETE',
@@ -703,7 +728,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			'Deletes a customer invoice for good. Dolibarr only deletes drafts and, if set up so, the last invoice.',
+			'Deletes a customer invoice for good. Dolibarr only deletes drafts and, if set up so, the last invoice. Stock that moved when it was validated does not come back.',
 	},
 	'invoices.addLine': {
 		method: 'POST',
@@ -741,7 +766,7 @@ export const routes = {
 		kind: 'invoice',
 		riskLevel: 'write',
 		description:
-			'Makes a draft invoice from a validated order, with its lines.',
+			'Makes a draft invoice from a validated order, with its lines. Dolibarr makes another one each time, so look for one first, also when an answer got lost.',
 	},
 	'invoices.validate': {
 		method: 'POST',
@@ -753,7 +778,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			'Makes a draft invoice final and gives it its number. In many countries it may not be changed after that. If your Dolibarr is set up so, stock moves at this step. Your Dolibarr can email people about it.',
+			'Makes a draft invoice final and gives it its number. In many countries it may not be changed after that. If your Dolibarr is set up so, its proposal, order or shipment is marked as invoiced. If your Dolibarr is set up so, stock moves at this step. Your Dolibarr can email people about it.',
 	},
 	'invoices.setToDraft': {
 		method: 'POST',
@@ -764,7 +789,7 @@ export const routes = {
 		send: { idwarehouse: -1 },
 		riskLevel: 'destructive',
 		description:
-			'Makes an invoice a draft again, if your Dolibarr allows it. If your Dolibarr is set up so, stock moves at this step.',
+			'Makes a validated invoice a draft again, if your Dolibarr allows it. If your Dolibarr is set up so, stock moves at this step.',
 	},
 	'invoices.markPaid': {
 		method: 'POST',
@@ -775,7 +800,7 @@ export const routes = {
 		send: { notrigger: 0 },
 		riskLevel: 'destructive',
 		description:
-			'Marks an invoice as paid without booking a payment. With close_code it is closed although money is missing. Your Dolibarr can email people about it.',
+			'Marks a validated invoice as paid. No payment is recorded. With money still open it is refused, unless close_code says why it is closed all the same. If your Dolibarr is set up so, its order is marked as invoiced. Your Dolibarr can email people about it.',
 	},
 	'invoices.markUnpaid': {
 		method: 'POST',
@@ -785,7 +810,7 @@ export const routes = {
 		send: { notrigger: 0 },
 		body: 'json',
 		riskLevel: 'destructive',
-		description: 'Marks a paid invoice as unpaid again.',
+		description: 'Marks a paid or abandoned invoice as unpaid again.',
 	},
 	'invoices.listPayments': {
 		method: 'GET',
@@ -803,7 +828,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			'Books a payment that came in for an invoice, also on the bank account. No money moves. Your Dolibarr can email people about it.',
+			'Books a payment that came in for a validated invoice, also on the bank account. For a credit note it books money that goes back. No money moves. If an answer got lost, look at invoices.listPayments first, because a second part is booked again. Your Dolibarr can email people about it.',
 	},
 	'supplierInvoices.list': {
 		method: 'GET',
@@ -813,7 +838,7 @@ export const routes = {
 		kind: 'supplierInvoice',
 		riskLevel: 'read',
 		description:
-			'Lists the invoices from suppliers. supplierInvoices.get also gives the lines.',
+			'Lists the invoices from suppliers. supplierInvoices.get also gives the lines. Gives 100 at a time unless limit says otherwise.',
 	},
 	'supplierInvoices.create': {
 		method: 'POST',
@@ -839,7 +864,8 @@ export const routes = {
 		gives: 'record',
 		kind: 'supplierInvoice',
 		riskLevel: 'write',
-		description: 'Changes a supplier invoice. Fields left out stay.',
+		description:
+			'Changes a supplier invoice. Fields left out stay. After it is validated only the notes, ref_ext and custom fields can change.',
 	},
 	'supplierInvoices.delete': {
 		method: 'DELETE',
@@ -889,7 +915,7 @@ export const routes = {
 		send: { notrigger: 0 },
 		riskLevel: 'destructive',
 		description:
-			'Makes a draft invoice of a supplier final and gives it its number. If your Dolibarr is set up so, stock moves at this step.',
+			'Makes a draft invoice of a supplier final and gives it its number. If your Dolibarr is set up so, its purchase order is marked as invoiced. If your Dolibarr is set up so, stock moves at this step.',
 	},
 	'supplierInvoices.setToDraft': {
 		method: 'POST',
@@ -900,7 +926,7 @@ export const routes = {
 		send: { idwarehouse: -1 },
 		riskLevel: 'destructive',
 		description:
-			'Makes an invoice of a supplier a draft again. If your Dolibarr is set up so, stock moves at this step.',
+			'Makes a validated invoice of a supplier a draft again. If your Dolibarr is set up so, stock moves at this step.',
 	},
 	'supplierInvoices.markPaid': {
 		method: 'POST',
@@ -911,7 +937,7 @@ export const routes = {
 		send: { notrigger: 0 },
 		riskLevel: 'destructive',
 		description:
-			'Marks an invoice of a supplier as paid without booking a payment.',
+			'Marks a validated invoice of a supplier as paid. No payment is recorded. With money still open it is refused, unless close_code says why it is closed all the same.',
 	},
 	'supplierInvoices.markUnpaid': {
 		method: 'POST',
@@ -921,7 +947,8 @@ export const routes = {
 		send: { notrigger: 0 },
 		body: 'json',
 		riskLevel: 'destructive',
-		description: 'Marks a paid invoice of a supplier as unpaid again.',
+		description:
+			'Marks a paid or abandoned invoice of a supplier as unpaid again.',
 	},
 	'supplierInvoices.listPayments': {
 		method: 'GET',
@@ -939,7 +966,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			'Books a payment you made for an invoice, also on the bank account. No money moves.',
+			'Books a payment you made for a validated invoice, also on the bank account. No money moves. If an answer got lost, look at supplierInvoices.listPayments first, because a second part is booked again.',
 	},
 	'supplierOrders.list': {
 		method: 'GET',
@@ -949,7 +976,7 @@ export const routes = {
 		kind: 'supplierOrder',
 		riskLevel: 'read',
 		description:
-			'Lists the purchase orders to suppliers. supplierOrders.get also gives the lines.',
+			'Lists the purchase orders to suppliers. supplierOrders.get also gives the lines. Gives 100 at a time unless limit says otherwise.',
 	},
 	'supplierOrders.create': {
 		method: 'POST',
@@ -1005,7 +1032,7 @@ export const routes = {
 		send: { notrigger: 0 },
 		riskLevel: 'destructive',
 		description:
-			'Makes a draft purchase order final. Depending on your setup it is approved too. Your Dolibarr can email people about it.',
+			'Makes a draft purchase order final and gives it its number. Depending on your setup it is approved too. If your Dolibarr is set up so, stock moves at this step. Your Dolibarr can email people about it.',
 	},
 	'supplierOrders.approve': {
 		method: 'POST',
@@ -1016,7 +1043,7 @@ export const routes = {
 		send: { notrigger: 0 },
 		riskLevel: 'destructive',
 		description:
-			'Approves a purchase order. If your Dolibarr is set up so, stock moves at this step. Your Dolibarr can email people about it.',
+			'Approves a validated purchase order. If your Dolibarr is set up so, stock moves at this step. Your Dolibarr can email people about it.',
 	},
 	'supplierOrders.markOrdered': {
 		method: 'POST',
@@ -1039,7 +1066,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			'Notes which goods of an ordered purchase order came, and in which warehouse they are. The stock changes at once if your Dolibarr is set up so.',
+			'Notes how many came of one line of an ordered purchase order, and in which warehouse they are. The stock changes at once if your Dolibarr is set up so. More than was ordered is taken too. If an answer got lost, look at the order and stockMovements.list first, because the goods are booked again.',
 	},
 	'shipments.list': {
 		method: 'GET',
@@ -1048,7 +1075,8 @@ export const routes = {
 		gives: 'list',
 		kind: 'shipment',
 		riskLevel: 'read',
-		description: 'Lists the shipments.',
+		description:
+			'Lists the shipments. Gives 100 at a time unless limit says otherwise.',
 	},
 	'shipments.create': {
 		method: 'POST',
@@ -1085,7 +1113,8 @@ export const routes = {
 		kind: 'shipment',
 		riskLevel: 'destructive',
 		irreversible: true,
-		description: 'Deletes a shipment for good. Stock it moved comes back.',
+		description:
+			'Deletes a shipment for good. Stock that moved when it was validated comes back. Stock that moved when it was closed does not.',
 	},
 	'shipments.validate': {
 		method: 'POST',
@@ -1096,7 +1125,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			'Makes a draft shipment final and gives it its number. If your Dolibarr is set up so, stock moves at this step. Your Dolibarr can email people about it.',
+			'Makes a draft shipment final and gives it its number. If your Dolibarr is set up so, its order is marked as delivered, which can start an invoice. If your Dolibarr is set up so, stock moves at this step. Your Dolibarr can email people about it.',
 	},
 	'shipments.close': {
 		method: 'POST',
@@ -1107,7 +1136,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			'Marks a shipment as delivered. If your Dolibarr is set up so, stock moves at this step.',
+			'Marks a validated shipment as delivered. If your Dolibarr is set up so, its order is marked as delivered, which can start an invoice. If your Dolibarr is set up so, stock moves at this step.',
 	},
 	'contracts.list': {
 		method: 'GET',
@@ -1116,7 +1145,8 @@ export const routes = {
 		gives: 'list',
 		kind: 'contract',
 		riskLevel: 'read',
-		description: 'Lists the contracts.',
+		description:
+			'Lists the contracts. Gives 100 at a time unless limit says otherwise.',
 	},
 	'contracts.create': {
 		method: 'POST',
@@ -1191,7 +1221,8 @@ export const routes = {
 		gives: 'done',
 		kind: 'contractLine',
 		riskLevel: 'destructive',
-		description: 'Starts a service of a contract.',
+		description:
+			'Starts a service of a validated contract. One that runs already is left as it is.',
 	},
 	'contracts.deactivateLine': {
 		method: 'PUT',
@@ -1200,7 +1231,7 @@ export const routes = {
 		gives: 'done',
 		kind: 'contractLine',
 		riskLevel: 'destructive',
-		description: 'Ends a service of a contract.',
+		description: 'Stops a running service of a contract.',
 	},
 	'contracts.validate': {
 		method: 'POST',
@@ -1220,7 +1251,8 @@ export const routes = {
 		send: { notrigger: 0 },
 		body: 'json',
 		riskLevel: 'destructive',
-		description: 'Closes a contract and ends all its services.',
+		description:
+			'Ends all services of a validated contract, also those that have not started. The contract itself stays validated.',
 	},
 	'interventions.list': {
 		method: 'GET',
@@ -1229,7 +1261,8 @@ export const routes = {
 		gives: 'list',
 		kind: 'intervention',
 		riskLevel: 'read',
-		description: 'Lists the interventions, which are jobs at a customer.',
+		description:
+			'Lists the interventions, which are jobs at a customer. Gives 100 at a time unless limit says otherwise.',
 	},
 	'interventions.create': {
 		method: 'POST',
@@ -1316,7 +1349,7 @@ export const routes = {
 		send: { notrigger: 0 },
 		body: 'json',
 		riskLevel: 'destructive',
-		description: 'Makes an intervention a draft again.',
+		description: 'Makes a validated or finished intervention a draft again.',
 	},
 	'interventions.close': {
 		method: 'POST',
@@ -1327,7 +1360,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			'Marks an intervention as done. Your Dolibarr can email people about it.',
+			'Marks a validated intervention as done. Your Dolibarr can email people about it.',
 	},
 	'projects.list': {
 		method: 'GET',
@@ -1336,7 +1369,8 @@ export const routes = {
 		gives: 'list',
 		kind: 'project',
 		riskLevel: 'read',
-		description: 'Lists the projects.',
+		description:
+			'Lists the projects. Gives 100 at a time unless limit says otherwise.',
 	},
 	'projects.create': {
 		method: 'POST',
@@ -1372,7 +1406,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			'Deletes a project for good. Its tasks and the time spent on them go too.',
+			'Deletes a project for good. Its tasks go too. Time spent on them has to be deleted first, with tasks.deleteTime.',
 	},
 	'projects.validate': {
 		method: 'POST',
@@ -1392,7 +1426,8 @@ export const routes = {
 		gives: 'list',
 		kind: 'timeEntry',
 		riskLevel: 'read',
-		description: 'Lists the time spent on all tasks of all projects.',
+		description:
+			'Lists the time spent on all tasks of all projects. Gives 100 at a time unless limit says otherwise.',
 	},
 	'tasks.list': {
 		method: 'GET',
@@ -1401,7 +1436,8 @@ export const routes = {
 		gives: 'list',
 		kind: 'task',
 		riskLevel: 'read',
-		description: 'Lists the tasks.',
+		description:
+			'Lists the tasks. Gives 100 at a time unless limit says otherwise.',
 	},
 	'tasks.create': {
 		method: 'POST',
@@ -1436,7 +1472,8 @@ export const routes = {
 		kind: 'task',
 		riskLevel: 'destructive',
 		irreversible: true,
-		description: 'Deletes a task for good. The time spent on it goes too.',
+		description:
+			'Deletes a task for good. Time spent on it has to be deleted first, with tasks.deleteTime, and so do tasks under it.',
 	},
 	'tasks.listTime': {
 		method: 'GET',
@@ -1506,7 +1543,8 @@ export const routes = {
 		gives: 'list',
 		kind: 'ticket',
 		riskLevel: 'read',
-		description: 'Lists the tickets.',
+		description:
+			'Lists the tickets. Gives 100 at a time unless limit says otherwise.',
 	},
 	'tickets.create': {
 		method: 'POST',
@@ -1515,7 +1553,8 @@ export const routes = {
 		gives: 'id',
 		kind: 'ticket',
 		riskLevel: 'destructive',
-		description: 'Adds a ticket. Your Dolibarr can email people about it.',
+		description:
+			'Adds a ticket. If your Dolibarr is set up so, it gets an intervention at once. Your Dolibarr can email people about it.',
 	},
 	'tickets.get': {
 		method: 'GET',
@@ -1542,7 +1581,8 @@ export const routes = {
 		kind: 'ticket',
 		riskLevel: 'destructive',
 		irreversible: true,
-		description: 'Deletes a ticket for good. Its messages go too.',
+		description:
+			'Deletes a ticket for good. Its messages stay in the agenda, as events.',
 	},
 	'tickets.addMessage': {
 		method: 'POST',
@@ -1561,7 +1601,8 @@ export const routes = {
 		gives: 'list',
 		kind: 'event',
 		riskLevel: 'read',
-		description: 'Lists the events in the agenda.',
+		description:
+			'Lists the events in the agenda. Gives 100 at a time unless limit says otherwise.',
 	},
 	'events.create': {
 		method: 'POST',
@@ -1608,7 +1649,7 @@ export const routes = {
 		kind: 'bankAccount',
 		riskLevel: 'read',
 		description:
-			'Lists the bank accounts. bankAccounts.getBalance gives the balance.',
+			'Lists the bank accounts. bankAccounts.getBalance gives the balance. Gives 100 at a time unless limit says otherwise.',
 	},
 	'bankAccounts.get': {
 		method: 'GET',
@@ -1663,7 +1704,8 @@ export const routes = {
 		gives: 'list',
 		kind: 'expenseReport',
 		riskLevel: 'read',
-		description: 'Lists the expense reports.',
+		description:
+			'Lists the expense reports. Gives 100 at a time unless limit says otherwise.',
 	},
 	'expenseReports.create': {
 		method: 'POST',
@@ -1739,7 +1781,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			'Hands in a draft expense report for approval. Your Dolibarr can email people about it.',
+			'Hands in a draft or refused expense report for approval. Your Dolibarr can email people about it.',
 	},
 	'expenseReports.approve': {
 		method: 'POST',
@@ -1750,7 +1792,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			'Approves an expense report. Your Dolibarr can email people about it.',
+			'Approves an expense report that was handed in. Your Dolibarr can email people about it.',
 	},
 	'expenseReports.refuse': {
 		method: 'POST',
@@ -1760,7 +1802,7 @@ export const routes = {
 		kind: 'expenseReport',
 		send: { notrigger: 0 },
 		riskLevel: 'destructive',
-		description: 'Refuses an expense report.',
+		description: 'Refuses an expense report that was handed in or approved.',
 	},
 	'expenseReports.setToDraft': {
 		method: 'POST',
@@ -1770,7 +1812,8 @@ export const routes = {
 		send: { notrigger: 0 },
 		body: 'json',
 		riskLevel: 'destructive',
-		description: 'Makes an expense report a draft again.',
+		description:
+			'Makes an expense report that was handed in or approved a draft again.',
 	},
 	'expenseReports.cancel': {
 		method: 'POST',
@@ -1780,7 +1823,7 @@ export const routes = {
 		kind: 'expenseReport',
 		send: { notrigger: 0 },
 		riskLevel: 'destructive',
-		description: 'Cancels an expense report.',
+		description: 'Cancels an expense report that was handed in or approved.',
 	},
 	'expenseReports.markPaid': {
 		method: 'POST',
@@ -1799,7 +1842,8 @@ export const routes = {
 		gives: 'list',
 		kind: 'leave',
 		riskLevel: 'read',
-		description: 'Lists the leave requests.',
+		description:
+			'Lists the leave requests. Gives 100 at a time unless limit says otherwise.',
 	},
 	'leave.create': {
 		method: 'POST',
@@ -1857,7 +1901,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			"Approves a leave request. The days are taken from the person's balance. Your Dolibarr can email people about it.",
+			"Approves a leave request that was handed in. The days are taken from the person's balance. Your Dolibarr can email people about it.",
 	},
 	'leave.refuse': {
 		method: 'POST',
@@ -1867,7 +1911,7 @@ export const routes = {
 		kind: 'leave',
 		send: { notrigger: 0 },
 		riskLevel: 'destructive',
-		description: 'Refuses a leave request.',
+		description: 'Refuses a leave request that was handed in.',
 	},
 	'leave.cancel': {
 		method: 'POST',
@@ -1877,7 +1921,8 @@ export const routes = {
 		send: { notrigger: 0 },
 		body: 'json',
 		riskLevel: 'destructive',
-		description: 'Cancels a leave request. Days that were taken come back.',
+		description:
+			'Cancels a leave request that was handed in or approved. Days that were taken come back.',
 	},
 	'leave.reopen': {
 		method: 'POST',
@@ -1896,7 +1941,8 @@ export const routes = {
 		gives: 'list',
 		kind: 'member',
 		riskLevel: 'read',
-		description: 'Lists the members of the association.',
+		description:
+			'Lists the members of the association. Gives 100 at a time unless limit says otherwise.',
 	},
 	'members.create': {
 		method: 'POST',
@@ -1923,7 +1969,18 @@ export const routes = {
 		gives: 'record',
 		kind: 'member',
 		riskLevel: 'write',
-		description: 'Changes a member. Fields left out stay.',
+		description:
+			'Changes a member. Fields left out stay. members.updateLogin changes the email address and the login. The user of your Dolibarr and the third party that are linked to the member get its address, phone number and email address, and the user its name too.',
+	},
+	'members.updateLogin': {
+		method: 'PUT',
+		path: '/members/{id}',
+		body: 'json',
+		gives: 'record',
+		kind: 'member',
+		riskLevel: 'destructive',
+		description:
+			'Changes the email address or the login of a member. The user of your Dolibarr linked to the member gets the address too, and a link for a new password then goes there. The login follows if your Dolibarr asks for one per member.',
 	},
 	'members.setStatus': {
 		method: 'PUT',
@@ -1932,7 +1989,8 @@ export const routes = {
 		gives: 'record',
 		kind: 'member',
 		riskLevel: 'destructive',
-		description: 'Confirms a member, ends a membership or excludes someone.',
+		description:
+			'Confirms a member, or ends the membership of an active one or excludes them.',
 	},
 	'members.delete': {
 		method: 'DELETE',
@@ -1970,7 +2028,8 @@ export const routes = {
 		gives: 'list',
 		kind: 'memberType',
 		riskLevel: 'read',
-		description: 'Lists the types of membership.',
+		description:
+			'Lists the types of membership. Gives 100 at a time unless limit says otherwise.',
 	},
 	'categories.list': {
 		method: 'GET',
@@ -1979,7 +2038,8 @@ export const routes = {
 		gives: 'list',
 		kind: 'category',
 		riskLevel: 'read',
-		description: 'Lists the categories, which are tags on records of one type.',
+		description:
+			'Lists the categories, which are tags on records of one type. Gives 100 at a time unless limit says otherwise.',
 	},
 	'categories.create': {
 		method: 'POST',
@@ -2101,7 +2161,8 @@ export const routes = {
 		gives: 'list',
 		kind: 'article',
 		riskLevel: 'read',
-		description: 'Lists the articles of the knowledge base.',
+		description:
+			'Lists the articles of the knowledge base. Gives 100 at a time unless limit says otherwise.',
 	},
 	'articles.create': {
 		method: 'POST',
@@ -2148,7 +2209,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			'Publishes a draft article. Everyone who may read the knowledge base can then see it.',
+			'Publishes a draft or withdrawn article. Everyone who may read the knowledge base can then see it.',
 	},
 	'articles.cancel': {
 		method: 'POST',
@@ -2158,6 +2219,6 @@ export const routes = {
 		send: { notrigger: 0 },
 		body: 'json',
 		riskLevel: 'destructive',
-		description: 'Withdraws an article.',
+		description: 'Withdraws a published article.',
 	},
 } as const satisfies Record<string, Route>;
