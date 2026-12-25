@@ -1525,6 +1525,7 @@ export const BaseProviders = [
 	'snyk',
 	'socialfetch',
 	'softr',
+	'solapi',
 	'sonarqube',
 	'sonos',
 	'sophoscentral',
@@ -3361,6 +3362,7 @@ export const ProviderDisplayNames = {
 	snyk: 'Snyk',
 	socialfetch: 'Social Fetch',
 	softr: 'Softr',
+	solapi: 'SOLAPI',
 	sonarqube: 'SonarQube',
 	sonos: 'Sonos',
 	sophoscentral: 'Sophos Central',
@@ -5204,6 +5206,7 @@ export type AllProviders =
 	| 'snyk'
 	| 'socialfetch'
 	| 'softr'
+	| 'solapi'
 	| 'sonarqube'
 	| 'sonos'
 	| 'sophoscentral'

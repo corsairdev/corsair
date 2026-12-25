@@ -1,0 +1,280 @@
+---
+title: "SOLAPI API: Channels"
+sidebarTitle: "Channels"
+description: "SOLAPI API reference for Channels: 6 `solapi.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [SOLAPI API reference](/plugins/solapi/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## add
+
+`channels.add`
+
+Link a KakaoTalk channel to the account with the code its admin received, so that messages can go out in its name.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.solapi.api.channels.add({
+	body: {
+		searchId: '@example',
+		phoneNumber: '01012345678',
+		categoryCode: '004001',
+		token: '123456',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  searchId: string,
+  phoneNumber: string,
+  categoryCode: string,
+  token: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `channelId` | `number \| string \| null` | No | — |
+| `searchId` | `number \| string \| null` | No | — |
+| `accountId` | `number \| string \| null` | No | — |
+| `phoneNumber` | `string \| null` | No | — |
+| `sharedAccountIds` | `JsonValue[] \| null` | No | — |
+| `isBrand` | `boolean \| null` | No | — |
+| `channelName` | `string \| null` | No | — |
+| `dateCreated` | `string \| null` | No | — |
+| `dateUpdated` | `string \| null` | No | — |
+
+
+
+---
+
+## get
+
+`channels.get`
+
+Read one linked channel.
+
+**Risk:** `read`
+
+```ts
+await corsair.solapi.api.channels.get({ channelId: 'KA01PF230101000000001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `channelId` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `channelId` | `number \| string \| null` | No | — |
+| `searchId` | `number \| string \| null` | No | — |
+| `accountId` | `number \| string \| null` | No | — |
+| `phoneNumber` | `string \| null` | No | — |
+| `sharedAccountIds` | `JsonValue[] \| null` | No | — |
+| `isBrand` | `boolean \| null` | No | — |
+| `channelName` | `string \| null` | No | — |
+| `dateCreated` | `string \| null` | No | — |
+| `dateUpdated` | `string \| null` | No | — |
+
+
+
+---
+
+## list
+
+`channels.list`
+
+List the KakaoTalk channels linked to the account. channelId is the pfId that messages need. Pass startKey back for more.
+
+**Risk:** `read`
+
+```ts
+await corsair.solapi.api.channels.list({ isMine: true, limit: 20 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `startKey` | `string` | No | startKey of the page before. |
+| `limit` | `number` | No | 20 by default. |
+| `createdFrom` | `string` | No | Made at this time or later. |
+| `createdTo` | `string` | No | Made at this time or earlier. |
+| `channelId` | `string` | No | — |
+| `searchId` | `string` | No | — |
+| `categoryCode` | `string` | No | — |
+| `isMine` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `channelList` | `object[]` | Yes | — |
+| `startKey` | `string \| null` | No | — |
+| `nextKey` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="channelList full type">
+
+```text
+{
+  channelId?: number | string | null,
+  searchId?: number | string | null,
+  accountId?: number | string | null,
+  phoneNumber?: string | null,
+  sharedAccountIds?: JsonValue[] | null,
+  isBrand?: boolean | null,
+  channelName?: string | null,
+  dateCreated?: string | null,
+  dateUpdated?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listCategories
+
+`channels.listCategories`
+
+List the category codes for channels.add.
+
+**Risk:** `read`
+
+```ts
+await corsair.solapi.api.channels.listCategories({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  code: string,
+  name?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## remove
+
+`channels.remove`
+
+Unlink a channel from SOLAPI. This also deletes the AlimTalk templates registered to it. The channel in KakaoTalk stays.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.solapi.api.channels.remove({ channelId: 'KA01PF230101000000001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `channelId` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `channelId` | `number \| string \| null` | No | — |
+| `searchId` | `number \| string \| null` | No | — |
+| `accountId` | `number \| string \| null` | No | — |
+| `phoneNumber` | `string \| null` | No | — |
+| `sharedAccountIds` | `JsonValue[] \| null` | No | — |
+| `isBrand` | `boolean \| null` | No | — |
+| `channelName` | `string \| null` | No | — |
+| `dateCreated` | `string \| null` | No | — |
+| `dateUpdated` | `string \| null` | No | — |
+
+
+
+---
+
+## requestToken
+
+`channels.requestToken`
+
+Send the code that channels.add needs to the phone of a channel's admin, by AlimTalk.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.solapi.api.channels.requestToken({
+	body: { searchId: '@example', phoneNumber: '01012345678' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  searchId: string,
+  phoneNumber: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+
+
+
+---
+
