@@ -66,6 +66,8 @@ it.each([
 	});
 	await app.inflow.api.currencies.list({});
 	expect(String(spy.mock.calls[0]![0])).toBe(
-		'https://cloudapi.inflowinventory.com/' + companyId + '/currencies',
+		'https://cloudapi.inflowinventory.com/' +
+			companyId +
+			'/currencies?count=100',
 	);
 });

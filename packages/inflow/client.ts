@@ -312,17 +312,16 @@ function withIds(value: Unchecked, ids: NonNullable<Route['ids']>): Unchecked {
 	return Object.fromEntries(
 		Object.entries(value).map(([name, item]) => {
 			const field = ids[name];
-			if (!field || !Array.isArray(item)) return [name, item];
-			return [
-				name,
-				item.map((line) => {
-					const { [field]: known, ...rest } = line;
-					return {
-						[field]: known ?? crypto.randomUUID(),
-						...Object(withIds(rest, ids)),
-					};
-				}),
-			];
+			if (!field || !item || typeof item !== 'object')
+				return [name, withIds(item, ids)];
+			const own = (line: Fields) => {
+				const { [field]: known, ...rest } = line;
+				return {
+					[field]: known ?? crypto.randomUUID(),
+					...Object(withIds(rest, ids)),
+				};
+			};
+			return [name, Array.isArray(item) ? item.map(own) : own({ ...item })];
 		}),
 	);
 }

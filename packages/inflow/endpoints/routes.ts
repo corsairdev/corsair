@@ -70,6 +70,7 @@ export const routes = {
 		description: 'Add a product.',
 		create: 'productId',
 		ids: {
+			defaultPrice: 'productPriceId',
 			itemBoms: 'itemBomId',
 			prices: 'productPriceId',
 			productBarcodes: 'productBarcodeId',
@@ -288,7 +289,11 @@ export const routes = {
 		riskLevel: 'write',
 		description: 'Add a customer.',
 		create: 'customerId',
-		ids: { addresses: 'customerAddressId' },
+		ids: {
+			addresses: 'customerAddressId',
+			defaultBillingAddress: 'customerAddressId',
+			defaultShippingAddress: 'customerAddressId',
+		},
 	},
 	'customers.updateDetails': {
 		method: 'PUT',
@@ -345,7 +350,11 @@ export const routes = {
 		riskLevel: 'write',
 		description: 'Add a vendor.',
 		create: 'vendorId',
-		ids: { addresses: 'vendorAddressId', vendorItems: 'vendorItemId' },
+		ids: {
+			addresses: 'vendorAddressId',
+			defaultAddress: 'vendorAddressId',
+			vendorItems: 'vendorItemId',
+		},
 	},
 	'vendors.updateDetails': {
 		method: 'PUT',
@@ -745,8 +754,13 @@ export const routes = {
 		ids: {
 			lines: 'manufacturingOrderLineId',
 			manufacturingOrderOperations: 'manufacturingOrderOperationId',
+			manufacturingOrderOperationTimesheets:
+				'manufacturingOrderOperationTimesheetId',
+			parentManufacturingOrderLine: 'manufacturingOrderLineId',
 			pickLines: 'manufacturingOrderPickLineId',
 			pickMatchings: 'manufacturingOrderPickMatchingId',
+			manufacturingOrderLine: 'manufacturingOrderLineId',
+			manufacturingOrderPickLine: 'manufacturingOrderPickLineId',
 			putLines: 'manufacturingOrderPutLineId',
 		},
 	},
@@ -771,6 +785,8 @@ export const routes = {
 		ids: {
 			lines: 'manufacturingOrderLineId',
 			manufacturingOrderOperations: 'manufacturingOrderOperationId',
+			manufacturingOrderOperationTimesheets:
+				'manufacturingOrderOperationTimesheetId',
 			pickLines: 'manufacturingOrderPickLineId',
 			pickMatchings: 'manufacturingOrderPickMatchingId',
 			putLines: 'manufacturingOrderPutLineId',

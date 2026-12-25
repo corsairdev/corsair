@@ -94,6 +94,9 @@ it.each(cases)('$id sends $method and reads the reply', async (c) => {
 	expect(String(url)).toBe(c.url);
 	expect(init?.method).toBe(c.method);
 	expect(init?.redirect).toBe('manual');
+	// The mock takes anything. A real fetch refuses a GET with a body, for example.
+	for (const [address, options] of spy.mock.calls)
+		expect(() => new Request(address, options)).not.toThrow();
 	const headers = new Headers(init?.headers);
 	expect(headers.get('Authorization')).toBe('Bearer ' + key);
 	expect(headers.get('Accept')).toBe('application/json;version=2026-10-14');
@@ -123,7 +126,19 @@ it('keeps path values inside their segment', async () => {
 	const spy = mock();
 	const c = cases.find((x) => /\{/.test(byId[x.id]!.path))!;
 	const field = /\{(\w+)\}/.exec(byId[c.id]!.path)![1]!;
-	for (const bad of ['..', 'a/b', 'a\\b', '', 'abc'])
+	for (const bad of [
+		'..',
+		'a/b',
+		'a\\b',
+		'',
+		'a?b',
+		'a#b',
+		'a b',
+		'%2e%2e',
+		'a%2Fb',
+		'a%252Fb',
+		'abc',
+	])
 		await expect(call(c.id, { ...c.args, [field]: bad })).rejects.toThrow(
 			field,
 		);
@@ -251,6 +266,61 @@ it.each([
 	expect(endpointMeta[id].riskLevel).toBe('destructive');
 });
 it.each<[string, Json, string]>([
+	[
+		'salesOrders.update',
+		{
+			id: '8f14e45f-ceea-467f-ab4a-1f5f3f6d1c22',
+			body: {
+				lines: [
+					{
+						salesOrderLineId: null,
+						productId: '8f14e45f-ceea-467f-ab4a-1f5f3f6d1c22',
+					},
+				],
+			},
+		},
+		'body.lines.0',
+	],
+	[
+		'salesOrders.create',
+		{
+			body: {
+				customerId: '8f14e45f-ceea-467f-ab4a-1f5f3f6d1c22',
+				source: 'a',
+				lines: [
+					{
+						productId: '8f14e45f-ceea-467f-ab4a-1f5f3f6d1c22',
+						unitPrice: '5',
+						quantity: { standardQuantity: null },
+					},
+				],
+			},
+		},
+		'body.lines.0.quantity',
+	],
+	[
+		'products.create',
+		{
+			body: {
+				name: 'a',
+				defaultPrice: {
+					productPriceId: '8f14e45f-ceea-467f-ab4a-1f5f3f6d1c22',
+					unitPrice: '5',
+				},
+			},
+		},
+		'body.defaultPrice',
+	],
+	[
+		'products.update',
+		{
+			id: '8f14e45f-ceea-467f-ab4a-1f5f3f6d1c22',
+			body: {
+				itemBoms: [{ childProductId: '8f14e45f-ceea-467f-ab4a-1f5f3f6d1c22' }],
+			},
+		},
+		'body.itemBoms.0',
+	],
 	[
 		'salesOrders.create',
 		{
@@ -507,6 +577,7 @@ it('sends ranges and lists of values as JSON', async () => {
 		'filter[smart]': '18',
 		'filter[custom1]': 'Blue',
 		include: 'lines.product,customer',
+		count: '100',
 	});
 });
 it('takes amounts as numbers or text, and never as a rounded number', async () => {
@@ -638,6 +709,26 @@ it('gives every new line an ID and leaves the ID of a stored line alone', async 
 	const stored = sent().lines;
 	expect(stored[0]).toEqual({ salesOrderLineId: id, unitPrice: '6' });
 	expect(stored[1].salesOrderLineId).toMatch(/^[\da-f-]{36}$/);
+});
+it('adds a component to a product, and gives a new default price its ID', async () => {
+	const spy = mock().mockImplementation(async () =>
+		Response.json({ productId: id }),
+	);
+	const sent = () => JSON.parse(String(spy.mock.calls.at(-1)![1]?.body));
+	const part = { childProductId: id, quantity: { standardQuantity: 0 } };
+	await call('products.update', { id, body: { itemBoms: [part] } });
+	expect(sent().itemBoms[0].itemBomId).toMatch(/^[\da-f-]{36}$/);
+	expect(sent().itemBoms[0].quantity).toEqual({ standardQuantity: '0' });
+	await call('products.create', {
+		body: { name: 'A', defaultPrice: { unitPrice: 5 } },
+	});
+	expect(sent().defaultPrice.productPriceId).toMatch(/^[\da-f-]{36}$/);
+	// On an update it could be a stored price, so nothing is made up.
+	await call('products.update', {
+		id,
+		body: { defaultPrice: { unitPrice: 6 } },
+	});
+	expect(sent().defaultPrice).toEqual({ unitPrice: '6' });
 });
 it('names the ID of a new record when the reply is not what it should be', async () => {
 	const spy = mock().mockResolvedValueOnce(Response.json({ events: [] }));

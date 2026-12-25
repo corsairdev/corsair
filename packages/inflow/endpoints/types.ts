@@ -4,11 +4,6 @@ import { z } from 'zod';
 const identifier = z.union([z.number(), z.string().min(1)]);
 // The same in replies, where an empty text means that there is none.
 const reference = z.union([z.number(), z.string()]);
-// One path segment. encodeURIComponent handles the rest.
-const segment = identifier.refine(
-	(v) =>
-		!['.', '..'].includes(String(v)) && !/[\\/\x00-\x1f\x7f]/.test(String(v)),
-);
 // Amounts and counts come back as numbers or as decimal text.
 const numeric = z.union([z.number(), z.string()]);
 // Below, z.json() and open records stand where the reference gives no fixed shape,
@@ -118,7 +113,7 @@ const lineConversionRatio = z
 			),
 	})
 	.refine(
-		(v) => v.standardQuantity !== undefined || v.uomQuantity !== undefined,
+		(v) => v.standardQuantity != null || v.uomQuantity != null,
 		'Give the quantity',
 	);
 const linePurchasingUom = z.strictObject({
@@ -146,17 +141,6 @@ const lineDefaultPrice = z.strictObject({
 			'Most commonly FixedPrice for a set price, or FixedMarkup to automatically fluctuate as a markup over the product cost.',
 		),
 	pricingSchemeId: guid.nullable().optional(),
-	productId: guid.nullable().optional(),
-	productPriceId: guid
-		.nullable()
-		.optional()
-		.describe('A GUID of your choice, so other lines can point to this one.'),
-	timestamp: z
-		.string()
-		.optional()
-		.describe(
-			'You can optionally include the last-known timestamp when modifying to protect against concurrent modifications.',
-		),
 	unitPrice: decimal
 		.nullable()
 		.optional()
@@ -222,33 +206,12 @@ const lineQuantity = z
 			),
 	})
 	.refine(
-		(v) => v.standardQuantity !== undefined || v.uomQuantity !== undefined,
+		(v) => v.standardQuantity != null || v.uomQuantity != null,
 		'Give the quantity',
 	);
 const lineItemBoms = z.strictObject({
-	childProductId: guid.nullable().optional(),
-	quantity: lineQuantity.optional(),
-});
-const linePrices = z.strictObject({
-	fixedMarkup: decimal
-		.nullable()
-		.optional()
-		.describe(
-			'For FixedMarkup, the percentage markup over the product cost. For FixedPrice, empty.',
-		),
-	priceType: z
-		.enum(['FixedPrice', 'FixedMarkup'])
-		.optional()
-		.describe(
-			'Most commonly FixedPrice for a set price, or FixedMarkup to automatically fluctuate as a markup over the product cost.',
-		),
-	pricingSchemeId: guid.nullable().optional(),
-	unitPrice: decimal
-		.nullable()
-		.optional()
-		.describe(
-			"For FixedPrice, the price for 1 sales unit of measure in the pricing scheme's currency. For FixedMarkup, empty.",
-		),
+	childProductId: guid,
+	quantity: lineQuantity,
 });
 const lineProductBarcodes = z.strictObject({
 	barcode: z
@@ -285,7 +248,6 @@ const lineProductVariant = z.strictObject({
 		.optional()
 		.describe('The default selling price for this variant.'),
 	productGroupId: guid.nullable().optional().describe('The product group ID.'),
-	productId: guid.nullable().optional().describe('The product ID.'),
 	productVariantId: z
 		.string()
 		.optional()
@@ -414,8 +376,8 @@ const lineItemBoms2 = z
 	})
 	.refine(
 		(v) =>
-			v.itemBomId !== undefined || (v.productId != null && v.quantity != null),
-		'A line without its ID is a new one and needs productId, quantity',
+			v.itemBomId != null || (v.childProductId != null && v.quantity != null),
+		'A line without its ID is a new one and needs childProductId, quantity',
 	);
 const lineProductBarcodes2 = z.strictObject({
 	barcode: z
@@ -461,6 +423,26 @@ const lineProductOperations2 = z.strictObject({
 		),
 	timestamp: z.string().optional(),
 	trackTime: z.boolean().optional(),
+});
+const lineProductVariant2 = z.strictObject({
+	defaultPrice: decimal
+		.nullable()
+		.optional()
+		.describe('The default selling price for this variant.'),
+	productGroupId: guid.nullable().optional().describe('The product group ID.'),
+	productId: guid.nullable().optional().describe('The product ID.'),
+	productVariantId: z
+		.string()
+		.optional()
+		.describe(
+			'The unique identifier of the product variant, in the format "ProductGroupId_ProductId".',
+		),
+	variantOption: z
+		.record(z.string(), z.json())
+		.optional()
+		.describe(
+			'The option values that define this variant, keyed by option. Each key is a productGroupOptionId and each value is the productGroupOptionValueId selected for that option.',
+		),
 });
 const lineReorderSettings2 = z.strictObject({
 	defaultSublocation: z
@@ -856,24 +838,6 @@ const lineCredits2 = z.strictObject({
 	currencyId: guid.nullable().optional(),
 	customerCreditId: z.string().optional(),
 });
-const lineDefaultBillingAddress = z.strictObject({
-	address: lineAddress.optional().describe('The actual street address'),
-	customerAddressId: guid
-		.nullable()
-		.optional()
-		.describe('A GUID of your choice, so other lines can point to this one.'),
-	customerId: guid.nullable().optional(),
-	name: z
-		.string()
-		.optional()
-		.describe('A descriptive name of this address, e.g. "New York Store"'),
-	timestamp: z
-		.string()
-		.optional()
-		.describe(
-			'You can optionally include the last-known timestamp when modifying to protect against concurrent modifications.',
-		),
-});
 const outVendor = z.looseObject({
 	contactName: z.string().nullish(),
 	currencyId: z.string().nullish(),
@@ -978,24 +942,6 @@ const lineCredits4 = z.strictObject({
 			'The amount of store credit you have with this vendor in the specified currency.',
 		),
 	currencyId: guid.nullable().optional(),
-});
-const lineDefaultAddress = z.strictObject({
-	address: lineAddress.optional().describe('The actual street address'),
-	name: z
-		.string()
-		.optional()
-		.describe('A descriptive name of this address, e.g. "New York Store"'),
-	timestamp: z
-		.string()
-		.optional()
-		.describe(
-			'You can optionally include the last-known timestamp when modifying to protect against concurrent modifications.',
-		),
-	vendorAddressId: guid
-		.nullable()
-		.optional()
-		.describe('A GUID of your choice, so other lines can point to this one.'),
-	vendorId: guid.nullable().optional(),
 });
 const lineVendorItems3 = z.strictObject({
 	cost: decimal
@@ -1125,7 +1071,7 @@ const lineLines = z
 	})
 	.refine(
 		(v) =>
-			v.salesOrderLineId !== undefined ||
+			v.salesOrderLineId != null ||
 			(v.productId != null && v.quantity != null && v.unitPrice != null),
 		'A line without its ID is a new one and needs productId, quantity, unitPrice',
 	);
@@ -1167,7 +1113,7 @@ const linePackLines = z
 	})
 	.refine(
 		(v) =>
-			v.salesOrderPackLineId !== undefined ||
+			v.salesOrderPackLineId != null ||
 			(v.productId != null && v.quantity != null),
 		'A line without its ID is a new one and needs productId, quantity',
 	);
@@ -1223,7 +1169,7 @@ const linePaymentLines = z
 			),
 	})
 	.refine(
-		(v) => v.salesOrderPaymentHistoryLineId !== undefined || v.amount != null,
+		(v) => v.salesOrderPaymentHistoryLineId != null || v.amount != null,
 		'A line without its ID is a new one and needs amount',
 	);
 const linePickAllocationFailures = z
@@ -1266,7 +1212,7 @@ const linePickAllocationFailures = z
 	})
 	.refine(
 		(v) =>
-			v.salesOrderPickAllocationFailureId !== undefined ||
+			v.salesOrderPickAllocationFailureId != null ||
 			(v.productId != null && v.quantity != null),
 		'A line without its ID is a new one and needs productId, quantity',
 	);
@@ -1308,7 +1254,7 @@ const linePickAllocationLines = z
 	})
 	.refine(
 		(v) =>
-			v.salesOrderPickAllocationLineId !== undefined ||
+			v.salesOrderPickAllocationLineId != null ||
 			(v.productId != null && v.quantity != null),
 		'A line without its ID is a new one and needs productId, quantity',
 	);
@@ -1357,7 +1303,7 @@ const linePickLines = z
 	})
 	.refine(
 		(v) =>
-			v.salesOrderPickLineId !== undefined ||
+			v.salesOrderPickLineId != null ||
 			(v.productId != null && v.quantity != null),
 		'A line without its ID is a new one and needs productId, quantity',
 	);
@@ -1401,7 +1347,7 @@ const lineRestockLines = z
 	})
 	.refine(
 		(v) =>
-			v.salesOrderRestockLineId !== undefined ||
+			v.salesOrderRestockLineId != null ||
 			(v.productId != null && v.quantity != null),
 		'A line without its ID is a new one and needs productId, quantity',
 	);
@@ -1537,6 +1483,18 @@ const outSalesOrder = z.looseObject({
 	salesRepTeamMember: record.nullish(),
 	shipLines: z.array(record).nullish(),
 	taxingScheme: record.nullish(),
+});
+const lineCostOfGoodsSold2 = z.strictObject({
+	costOfGoodsSold: decimal
+		.nullable()
+		.optional()
+		.describe(
+			'For completed orders, the cost of goods sold in your home currency',
+		),
+	salesOrderCostOfGoodsSoldId: z
+		.string()
+		.optional()
+		.describe('The primary identifier of this cost information.'),
 });
 const lineLines2 = z.strictObject({
 	customFields: z
@@ -1887,7 +1845,7 @@ const lineLines3 = z
 	})
 	.refine(
 		(v) =>
-			v.purchaseOrderLineId !== undefined ||
+			v.purchaseOrderLineId != null ||
 			(v.productId != null && v.quantity != null && v.unitPrice != null),
 		'A line without its ID is a new one and needs productId, quantity, unitPrice',
 	);
@@ -1918,8 +1876,7 @@ const linePaymentLines3 = z
 		timestamp: z.string().optional(),
 	})
 	.refine(
-		(v) =>
-			v.purchaseOrderPaymentHistoryLineId !== undefined || v.amount != null,
+		(v) => v.purchaseOrderPaymentHistoryLineId != null || v.amount != null,
 		'A line without its ID is a new one and needs amount',
 	);
 const lineReceiveLines = z
@@ -1984,7 +1941,7 @@ const lineReceiveLines = z
 	})
 	.refine(
 		(v) =>
-			v.purchaseOrderReceiveLineId !== undefined ||
+			v.purchaseOrderReceiveLineId != null ||
 			(v.productId != null && v.quantity != null),
 		'A line without its ID is a new one and needs productId, quantity',
 	);
@@ -2029,7 +1986,7 @@ const lineUnstockLines = z
 	})
 	.refine(
 		(v) =>
-			v.purchaseOrderUnstockLineId !== undefined ||
+			v.purchaseOrderUnstockLineId != null ||
 			(v.productId != null && v.quantity != null),
 		'A line without its ID is a new one and needs productId, quantity',
 	);
@@ -2576,7 +2533,7 @@ const lineParentManufacturingOrderLine2 = z
 	})
 	.refine(
 		(v) =>
-			v.manufacturingOrderLineId !== undefined ||
+			v.manufacturingOrderLineId != null ||
 			(v.productId != null && v.quantity != null),
 		'A line without its ID is a new one and needs productId, quantity',
 	);
@@ -2619,7 +2576,7 @@ const lineLines6 = z
 	})
 	.refine(
 		(v) =>
-			v.manufacturingOrderLineId !== undefined ||
+			v.manufacturingOrderLineId != null ||
 			(v.productId != null && v.quantity != null),
 		'A line without its ID is a new one and needs productId, quantity',
 	);
@@ -2656,7 +2613,7 @@ const linePickLines4 = z
 	})
 	.refine(
 		(v) =>
-			v.manufacturingOrderPickLineId !== undefined ||
+			v.manufacturingOrderPickLineId != null ||
 			(v.productId != null && v.quantity != null),
 		'A line without its ID is a new one and needs productId, quantity',
 	);
@@ -2716,7 +2673,7 @@ const linePutLines2 = z
 	})
 	.refine(
 		(v) =>
-			v.manufacturingOrderPutLineId !== undefined ||
+			v.manufacturingOrderPutLineId != null ||
 			(v.productId != null && v.quantity != null),
 		'A line without its ID is a new one and needs productId, quantity',
 	);
@@ -2783,7 +2740,7 @@ const lineLines8 = z
 	})
 	.refine(
 		(v) =>
-			v.stockAdjustmentLineId !== undefined ||
+			v.stockAdjustmentLineId != null ||
 			(v.productId != null && v.quantity != null),
 		'A line without its ID is a new one and needs productId, quantity',
 	);
@@ -2871,7 +2828,7 @@ const lineLines10 = z
 	})
 	.refine(
 		(v) =>
-			v.stockTransferLineId !== undefined ||
+			v.stockTransferLineId != null ||
 			(v.productId != null && v.quantity != null),
 		'A line without its ID is a new one and needs productId, quantity',
 	);
@@ -2993,7 +2950,7 @@ const lineLines12 = z
 			),
 	})
 	.refine(
-		(v) => v.countSheetLineId !== undefined || v.productId != null,
+		(v) => v.countSheetLineId != null || v.productId != null,
 		'A line without its ID is a new one and needs productId',
 	);
 const lineSheets2 = z.strictObject({
@@ -3364,7 +3321,13 @@ const outWebHookSubscription = z.looseObject({
 });
 
 const productsListInput = z.strictObject({
-	count: z.number().int().min(1).max(100).optional(),
+	count: z
+		.number()
+		.int()
+		.min(1)
+		.max(100)
+		.default(100)
+		.describe('100 if you leave it out, the most inFlow returns at once.'),
 	after: guid
 		.optional()
 		.describe('The ID of the last record you have, for the next page.'),
@@ -3551,7 +3514,7 @@ const productsCreateInput = z.strictObject({
 		defaultPrice: lineDefaultPrice.optional(),
 		images: z.array(lineImages).optional(),
 		itemBoms: z.array(lineItemBoms).optional(),
-		prices: z.array(linePrices).optional(),
+		prices: z.array(lineDefaultPrice).optional(),
 		productBarcodes: z.array(lineProductBarcodes).optional(),
 		productOperations: z.array(lineProductOperations).optional(),
 		productVariant: lineProductVariant
@@ -3634,7 +3597,10 @@ const productsUpdateDetailsInput = z.strictObject({
 				.describe('Width of this product (unit depends on global setting)'),
 			productBarcodes: z.array(lineProductBarcodes2).optional(),
 		})
-		.refine((v) => Object.keys(v).length > 0, 'Send at least one field'),
+		.refine(
+			(v) => Object.values(v).some((x) => x !== undefined),
+			'Send at least one field',
+		),
 });
 const productsUpdateInput = z.strictObject({
 	id: guid,
@@ -3790,7 +3756,7 @@ const productsUpdateInput = z.strictObject({
 			prices: z.array(lineDefaultPrice2).optional(),
 			productBarcodes: z.array(lineProductBarcodes2).optional(),
 			productOperations: z.array(lineProductOperations2).optional(),
-			productVariant: lineProductVariant
+			productVariant: lineProductVariant2
 				.optional()
 				.describe(
 					'The product variant information for this product, if it belongs to a product group. Null for non-variant products.',
@@ -3802,7 +3768,10 @@ const productsUpdateInput = z.strictObject({
 				.optional()
 				.describe('A list of vendors that sell this item to you'),
 		})
-		.refine((v) => Object.keys(v).length > 0, 'Send at least one field'),
+		.refine(
+			(v) => Object.values(v).some((x) => x !== undefined),
+			'Send at least one field',
+		),
 });
 const productsGetSummaryInput = z.strictObject({
 	id: guid,
@@ -3815,7 +3784,13 @@ const productsListSummariesInput = z.strictObject({
 		.max(100),
 });
 const productGroupsListInput = z.strictObject({
-	count: z.number().int().min(1).max(100).optional(),
+	count: z
+		.number()
+		.int()
+		.min(1)
+		.max(100)
+		.default(100)
+		.describe('100 if you leave it out, the most inFlow returns at once.'),
 	after: guid
 		.optional()
 		.describe('The ID of the last record you have, for the next page.'),
@@ -3917,18 +3892,27 @@ const productGroupsUpdateInput = z.strictObject({
 					'The variant options defined for this product group (e.g. Size, Color).',
 				),
 			productVariants: z
-				.array(lineProductVariant)
+				.array(lineProductVariant2)
 				.optional()
 				.describe('The product variants belonging to this product group.'),
 		})
-		.refine((v) => Object.keys(v).length > 0, 'Send at least one field'),
+		.refine(
+			(v) => Object.values(v).some((x) => x !== undefined),
+			'Send at least one field',
+		),
 });
 const productGroupsListQuantitiesInput = z.strictObject({
 	id: guid,
 	locationId: guid,
 });
 const productCostAdjustmentsListInput = z.strictObject({
-	count: z.number().int().min(1).max(100).optional(),
+	count: z
+		.number()
+		.int()
+		.min(1)
+		.max(100)
+		.default(100)
+		.describe('100 if you leave it out, the most inFlow returns at once.'),
 	after: guid
 		.optional()
 		.describe('The ID of the last record you have, for the next page.'),
@@ -3989,10 +3973,19 @@ const productCostAdjustmentsUpdateInput = z.strictObject({
 				.optional()
 				.describe('The new target inventory cost per standard unit of measure'),
 		})
-		.refine((v) => Object.keys(v).length > 0, 'Send at least one field'),
+		.refine(
+			(v) => Object.values(v).some((x) => x !== undefined),
+			'Send at least one field',
+		),
 });
 const categoriesListInput = z.strictObject({
-	count: z.number().int().min(1).max(100).optional(),
+	count: z
+		.number()
+		.int()
+		.min(1)
+		.max(100)
+		.default(100)
+		.describe('100 if you leave it out, the most inFlow returns at once.'),
 	after: guid
 		.optional()
 		.describe('The ID of the last record you have, for the next page.'),
@@ -4042,11 +4035,20 @@ const categoriesUpdateInput = z.strictObject({
 					'You can optionally include the last-known timestamp when modifying to protect against concurrent modifications.',
 				),
 		})
-		.refine((v) => Object.keys(v).length > 0, 'Send at least one field'),
+		.refine(
+			(v) => Object.values(v).some((x) => x !== undefined),
+			'Send at least one field',
+		),
 });
 const categoriesDeleteInput = z.strictObject({ id: guid });
 const customersListInput = z.strictObject({
-	count: z.number().int().min(1).max(100).optional(),
+	count: z
+		.number()
+		.int()
+		.min(1)
+		.max(100)
+		.default(100)
+		.describe('100 if you leave it out, the most inFlow returns at once.'),
 	after: guid
 		.optional()
 		.describe('The ID of the last record you have, for the next page.'),
@@ -4181,12 +4183,12 @@ const customersCreateInput = z.strictObject({
 			.array(lineAddresses2)
 			.optional()
 			.describe('All addresses for this customer.'),
-		defaultBillingAddress: lineDefaultBillingAddress
+		defaultBillingAddress: lineAddresses2
 			.optional()
 			.describe(
 				'The default billing address for this customer (should be one of the addresses).',
 			),
-		defaultShippingAddress: lineDefaultBillingAddress
+		defaultShippingAddress: lineAddresses2
 			.optional()
 			.describe(
 				'The default shipping address for this customer (should be one of the addresses).',
@@ -4237,7 +4239,10 @@ const customersUpdateDetailsInput = z.strictObject({
 				.optional()
 				.describe('All addresses for this customer.'),
 		})
-		.refine((v) => Object.keys(v).length > 0, 'Send at least one field'),
+		.refine(
+			(v) => Object.values(v).some((x) => x !== undefined),
+			'Send at least one field',
+		),
 });
 const customersUpdateInput = z.strictObject({
 	id: guid,
@@ -4333,10 +4338,19 @@ const customersUpdateInput = z.strictObject({
 					'The default shipping address for this customer (should be one of the addresses).',
 				),
 		})
-		.refine((v) => Object.keys(v).length > 0, 'Send at least one field'),
+		.refine(
+			(v) => Object.values(v).some((x) => x !== undefined),
+			'Send at least one field',
+		),
 });
 const vendorsListInput = z.strictObject({
-	count: z.number().int().min(1).max(100).optional(),
+	count: z
+		.number()
+		.int()
+		.min(1)
+		.max(100)
+		.default(100)
+		.describe('100 if you leave it out, the most inFlow returns at once.'),
 	after: guid
 		.optional()
 		.describe('The ID of the last record you have, for the next page.'),
@@ -4452,7 +4466,7 @@ const vendorsCreateInput = z.strictObject({
 			.array(lineAddresses2)
 			.optional()
 			.describe('This list of all addresses (e.g. stores) for this vendor'),
-		defaultAddress: lineDefaultAddress
+		defaultAddress: lineAddresses2
 			.optional()
 			.describe('The default address for this vendor.'),
 		vendorItems: z
@@ -4501,7 +4515,10 @@ const vendorsUpdateDetailsInput = z.strictObject({
 				.optional()
 				.describe('This list of all addresses (e.g. stores) for this vendor'),
 		})
-		.refine((v) => Object.keys(v).length > 0, 'Send at least one field'),
+		.refine(
+			(v) => Object.values(v).some((x) => x !== undefined),
+			'Send at least one field',
+		),
 });
 const vendorsUpdateInput = z.strictObject({
 	id: guid,
@@ -4589,10 +4606,19 @@ const vendorsUpdateInput = z.strictObject({
 				.optional()
 				.describe('A list of items that this vendor sells to you'),
 		})
-		.refine((v) => Object.keys(v).length > 0, 'Send at least one field'),
+		.refine(
+			(v) => Object.values(v).some((x) => x !== undefined),
+			'Send at least one field',
+		),
 });
 const salesOrdersListInput = z.strictObject({
-	count: z.number().int().min(1).max(100).optional(),
+	count: z
+		.number()
+		.int()
+		.min(1)
+		.max(100)
+		.default(100)
+		.describe('100 if you leave it out, the most inFlow returns at once.'),
 	after: guid
 		.optional()
 		.describe('The ID of the last record you have, for the next page.'),
@@ -5198,7 +5224,10 @@ const salesOrdersUpdateDetailsInput = z.strictObject({
 					'You can optionally include the last-known timestamp when modifying to protect against concurrent modifications.',
 				),
 		})
-		.refine((v) => Object.keys(v).length > 0, 'Send at least one field'),
+		.refine(
+			(v) => Object.values(v).some((x) => x !== undefined),
+			'Send at least one field',
+		),
 });
 const salesOrdersUpdateInput = z.strictObject({
 	id: guid,
@@ -5491,14 +5520,23 @@ const salesOrdersUpdateInput = z.strictObject({
 				.optional()
 				.describe('Lines representing which boxes have been shipped'),
 		})
-		.refine((v) => Object.keys(v).length > 0, 'Send at least one field'),
+		.refine(
+			(v) => Object.values(v).some((x) => x !== undefined),
+			'Send at least one field',
+		),
 	allowNegativeStock: z
 		.literal(true)
 		.optional()
 		.describe('Lets stock go below zero. Without it inFlow refuses.'),
 });
 const purchaseOrdersListInput = z.strictObject({
-	count: z.number().int().min(1).max(100).optional(),
+	count: z
+		.number()
+		.int()
+		.min(1)
+		.max(100)
+		.default(100)
+		.describe('100 if you leave it out, the most inFlow returns at once.'),
 	after: guid
 		.optional()
 		.describe('The ID of the last record you have, for the next page.'),
@@ -5976,7 +6014,10 @@ const purchaseOrdersUpdateDetailsInput = z.strictObject({
 				.optional()
 				.describe("The vendor's number for this order."),
 		})
-		.refine((v) => Object.keys(v).length > 0, 'Send at least one field'),
+		.refine(
+			(v) => Object.values(v).some((x) => x !== undefined),
+			'Send at least one field',
+		),
 });
 const purchaseOrdersUpdateInput = z.strictObject({
 	id: guid,
@@ -6196,7 +6237,10 @@ const purchaseOrdersUpdateInput = z.strictObject({
 					'Lines representing which returned items have been unstocked',
 				),
 		})
-		.refine((v) => Object.keys(v).length > 0, 'Send at least one field'),
+		.refine(
+			(v) => Object.values(v).some((x) => x !== undefined),
+			'Send at least one field',
+		),
 });
 const salesOrdersConfirmInput = z.strictObject({ id: guid });
 const salesOrdersCancelInput = z.strictObject({ id: guid });
@@ -6222,7 +6266,13 @@ const purchaseOrdersFulfillInput = z.strictObject({ id: guid });
 const purchaseOrdersUnfulfillInput = z.strictObject({ id: guid });
 const purchaseOrdersMarkPaidInput = z.strictObject({ id: guid });
 const manufacturingOrdersListInput = z.strictObject({
-	count: z.number().int().min(1).max(100).optional(),
+	count: z
+		.number()
+		.int()
+		.min(1)
+		.max(100)
+		.default(100)
+		.describe('100 if you leave it out, the most inFlow returns at once.'),
 	after: guid
 		.optional()
 		.describe('The ID of the last record you have, for the next page.'),
@@ -6399,7 +6449,10 @@ const manufacturingOrdersUpdateDetailsInput = z.strictObject({
 					'You can optionally include the last-known timestamp when modifying to protect against concurrent modifications.',
 				),
 		})
-		.refine((v) => Object.keys(v).length > 0, 'Send at least one field'),
+		.refine(
+			(v) => Object.values(v).some((x) => x !== undefined),
+			'Send at least one field',
+		),
 });
 const manufacturingOrdersUpdateInput = z.strictObject({
 	id: guid,
@@ -6510,10 +6563,19 @@ const manufacturingOrdersUpdateInput = z.strictObject({
 					'Lines representing which finished products have been put away',
 				),
 		})
-		.refine((v) => Object.keys(v).length > 0, 'Send at least one field'),
+		.refine(
+			(v) => Object.values(v).some((x) => x !== undefined),
+			'Send at least one field',
+		),
 });
 const stockAdjustmentsListInput = z.strictObject({
-	count: z.number().int().min(1).max(100).optional(),
+	count: z
+		.number()
+		.int()
+		.min(1)
+		.max(100)
+		.default(100)
+		.describe('100 if you leave it out, the most inFlow returns at once.'),
 	after: guid
 		.optional()
 		.describe('The ID of the last record you have, for the next page.'),
@@ -6627,10 +6689,19 @@ const stockAdjustmentsUpdateInput = z.strictObject({
 					'Lines representing which inventory levels are being adjusted',
 				),
 		})
-		.refine((v) => Object.keys(v).length > 0, 'Send at least one field'),
+		.refine(
+			(v) => Object.values(v).some((x) => x !== undefined),
+			'Send at least one field',
+		),
 });
 const stockTransfersListInput = z.strictObject({
-	count: z.number().int().min(1).max(100).optional(),
+	count: z
+		.number()
+		.int()
+		.min(1)
+		.max(100)
+		.default(100)
+		.describe('100 if you leave it out, the most inFlow returns at once.'),
 	after: guid
 		.optional()
 		.describe('The ID of the last record you have, for the next page.'),
@@ -6776,10 +6847,19 @@ const stockTransfersUpdateInput = z.strictObject({
 				.optional()
 				.describe('Lines representing which the inventory movements'),
 		})
-		.refine((v) => Object.keys(v).length > 0, 'Send at least one field'),
+		.refine(
+			(v) => Object.values(v).some((x) => x !== undefined),
+			'Send at least one field',
+		),
 });
 const stockCountsListInput = z.strictObject({
-	count: z.number().int().min(1).max(100).optional(),
+	count: z
+		.number()
+		.int()
+		.min(1)
+		.max(100)
+		.default(100)
+		.describe('100 if you leave it out, the most inFlow returns at once.'),
 	after: guid
 		.optional()
 		.describe('The ID of the last record you have, for the next page.'),
@@ -6907,7 +6987,10 @@ const stockCountsUpdateInput = z.strictObject({
 				.optional()
 				.describe('Count sheets that are part of this stock count'),
 		})
-		.refine((v) => Object.keys(v).length > 0, 'Send at least one field'),
+		.refine(
+			(v) => Object.values(v).some((x) => x !== undefined),
+			'Send at least one field',
+		),
 });
 const countSheetsGetInput = z.strictObject({
 	id: guid,
@@ -7088,10 +7171,19 @@ const lotsUpdateInput = z.strictObject({
 					'The date this lot should be sold by. Only possible for products with TrackExpiry.',
 				),
 		})
-		.refine((v) => Object.keys(v).length > 0, 'Send at least one field'),
+		.refine(
+			(v) => Object.values(v).some((x) => x !== undefined),
+			'Send at least one field',
+		),
 });
 const locationsListInput = z.strictObject({
-	count: z.number().int().min(1).max(100).optional(),
+	count: z
+		.number()
+		.int()
+		.min(1)
+		.max(100)
+		.default(100)
+		.describe('100 if you leave it out, the most inFlow returns at once.'),
 	after: guid
 		.optional()
 		.describe('The ID of the last record you have, for the next page.'),
@@ -7163,7 +7255,10 @@ const locationsUpdateInput = z.strictObject({
 					'You can optionally include the last-known timestamp when modifying to protect against concurrent modifications.',
 				),
 		})
-		.refine((v) => Object.keys(v).length > 0, 'Send at least one field'),
+		.refine(
+			(v) => Object.values(v).some((x) => x !== undefined),
+			'Send at least one field',
+		),
 });
 const locationsListSublocationsInput = z.strictObject({ id: guid });
 const locationsListProductSublocationsInput = z.strictObject({
@@ -7171,7 +7266,13 @@ const locationsListProductSublocationsInput = z.strictObject({
 	productId: guid,
 });
 const adjustmentReasonsListInput = z.strictObject({
-	count: z.number().int().min(1).max(100).optional(),
+	count: z
+		.number()
+		.int()
+		.min(1)
+		.max(100)
+		.default(100)
+		.describe('100 if you leave it out, the most inFlow returns at once.'),
 	after: guid
 		.optional()
 		.describe('The ID of the last record you have, for the next page.'),
@@ -7207,10 +7308,19 @@ const adjustmentReasonsUpdateInput = z.strictObject({
 				.optional()
 				.describe('A short description of this adjustment reason'),
 		})
-		.refine((v) => Object.keys(v).length > 0, 'Send at least one field'),
+		.refine(
+			(v) => Object.values(v).some((x) => x !== undefined),
+			'Send at least one field',
+		),
 });
 const operationTypesListInput = z.strictObject({
-	count: z.number().int().min(1).max(100).optional(),
+	count: z
+		.number()
+		.int()
+		.min(1)
+		.max(100)
+		.default(100)
+		.describe('100 if you leave it out, the most inFlow returns at once.'),
 	after: guid
 		.optional()
 		.describe('The ID of the last record you have, for the next page.'),
@@ -7282,10 +7392,19 @@ const operationTypesUpdateInput = z.strictObject({
 					'Whether the operation should track the time spent on it. If true, users will be able to log time against this operation when performing work orders.',
 				),
 		})
-		.refine((v) => Object.keys(v).length > 0, 'Send at least one field'),
+		.refine(
+			(v) => Object.values(v).some((x) => x !== undefined),
+			'Send at least one field',
+		),
 });
 const paymentTermsListInput = z.strictObject({
-	count: z.number().int().min(1).max(100).optional(),
+	count: z
+		.number()
+		.int()
+		.min(1)
+		.max(100)
+		.default(100)
+		.describe('100 if you leave it out, the most inFlow returns at once.'),
 	after: guid
 		.optional()
 		.describe('The ID of the last record you have, for the next page.'),
@@ -7343,10 +7462,19 @@ const paymentTermsUpdateInput = z.strictObject({
 					'You can optionally include the last-known timestamp when modifying to protect against concurrent modifications.',
 				),
 		})
-		.refine((v) => Object.keys(v).length > 0, 'Send at least one field'),
+		.refine(
+			(v) => Object.values(v).some((x) => x !== undefined),
+			'Send at least one field',
+		),
 });
 const pricingSchemesListInput = z.strictObject({
-	count: z.number().int().min(1).max(100).optional(),
+	count: z
+		.number()
+		.int()
+		.min(1)
+		.max(100)
+		.default(100)
+		.describe('100 if you leave it out, the most inFlow returns at once.'),
 	after: guid
 		.optional()
 		.describe('The ID of the last record you have, for the next page.'),
@@ -7430,10 +7558,19 @@ const pricingSchemesUpdateInput = z.strictObject({
 				.optional()
 				.describe('The list of prices under this pricing scheme.'),
 		})
-		.refine((v) => Object.keys(v).length > 0, 'Send at least one field'),
+		.refine(
+			(v) => Object.values(v).some((x) => x !== undefined),
+			'Send at least one field',
+		),
 });
 const taxingSchemesListInput = z.strictObject({
-	count: z.number().int().min(1).max(100).optional(),
+	count: z
+		.number()
+		.int()
+		.min(1)
+		.max(100)
+		.default(100)
+		.describe('100 if you leave it out, the most inFlow returns at once.'),
 	after: guid
 		.optional()
 		.describe('The ID of the last record you have, for the next page.'),
@@ -7560,10 +7697,19 @@ const taxingSchemesUpdateInput = z.strictObject({
 					'A list of other potential tax codes (percentages) for this taxing scheme, e.g. for tax-exempt items',
 				),
 		})
-		.refine((v) => Object.keys(v).length > 0, 'Send at least one field'),
+		.refine(
+			(v) => Object.values(v).some((x) => x !== undefined),
+			'Send at least one field',
+		),
 });
 const stockroomUsersListInput = z.strictObject({
-	count: z.number().int().min(1).max(100).optional(),
+	count: z
+		.number()
+		.int()
+		.min(1)
+		.max(100)
+		.default(100)
+		.describe('100 if you leave it out, the most inFlow returns at once.'),
 	after: guid
 		.optional()
 		.describe('The ID of the last record you have, for the next page.'),
@@ -7610,10 +7756,19 @@ const stockroomUsersUpdateInput = z.strictObject({
 					'You can optionally include the last-known timestamp when modifying to protect against concurrent modifications.',
 				),
 		})
-		.refine((v) => Object.keys(v).length > 0, 'Send at least one field'),
+		.refine(
+			(v) => Object.values(v).some((x) => x !== undefined),
+			'Send at least one field',
+		),
 });
 const currenciesListInput = z.strictObject({
-	count: z.number().int().min(1).max(100).optional(),
+	count: z
+		.number()
+		.int()
+		.min(1)
+		.max(100)
+		.default(100)
+		.describe('100 if you leave it out, the most inFlow returns at once.'),
 	after: guid
 		.optional()
 		.describe('The ID of the last record you have, for the next page.'),
@@ -7636,7 +7791,13 @@ const currenciesGetInput = z.strictObject({
 		.describe('Related records: currencyConversions. A dot goes deeper.'),
 });
 const taxCodesListInput = z.strictObject({
-	count: z.number().int().min(1).max(100).optional(),
+	count: z
+		.number()
+		.int()
+		.min(1)
+		.max(100)
+		.default(100)
+		.describe('100 if you leave it out, the most inFlow returns at once.'),
 	after: guid
 		.optional()
 		.describe('The ID of the last record you have, for the next page.'),
@@ -7659,7 +7820,13 @@ const taxCodesGetInput = z.strictObject({
 		.describe('Related records: taxingScheme. A dot goes deeper.'),
 });
 const teamMembersListInput = z.strictObject({
-	count: z.number().int().min(1).max(100).optional(),
+	count: z
+		.number()
+		.int()
+		.min(1)
+		.max(100)
+		.default(100)
+		.describe('100 if you leave it out, the most inFlow returns at once.'),
 	after: guid
 		.optional()
 		.describe('The ID of the last record you have, for the next page.'),
@@ -7669,7 +7836,13 @@ const teamMembersListInput = z.strictObject({
 	sortDesc: z.boolean().optional(),
 });
 const customFieldsListDefinitionsInput = z.strictObject({
-	count: z.number().int().min(1).max(100).optional(),
+	count: z
+		.number()
+		.int()
+		.min(1)
+		.max(100)
+		.default(100)
+		.describe('100 if you leave it out, the most inFlow returns at once.'),
 	after: guid
 		.optional()
 		.describe('The ID of the last record you have, for the next page.'),
@@ -7772,7 +7945,10 @@ const customFieldsUpdateDefinitionInput = z.strictObject({
 					'The property name for the custom field, should be one of custom1 through custom10',
 				),
 		})
-		.refine((v) => Object.keys(v).length > 0, 'Send at least one field'),
+		.refine(
+			(v) => Object.values(v).some((x) => x !== undefined),
+			'Send at least one field',
+		),
 });
 const customFieldsListDropdownOptionsInput = z.strictObject({
 	entityType: z.enum([
@@ -7864,7 +8040,13 @@ const customFieldsUpdatePrintLabelsInput = z.strictObject({
 	}),
 });
 const reportsListInput = z.strictObject({
-	count: z.number().int().min(1).max(100).optional(),
+	count: z
+		.number()
+		.int()
+		.min(1)
+		.max(100)
+		.default(100)
+		.describe('100 if you leave it out, the most inFlow returns at once.'),
 	after: guid
 		.optional()
 		.describe('The ID of the last record you have, for the next page.'),
