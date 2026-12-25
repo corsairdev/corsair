@@ -12,7 +12,7 @@ if (!enabled)
 	'reads from a real account',
 	async () => {
 		const app = createCorsair({ plugins: [karakeep({ baseUrl, key })] });
-		expect(await app.karakeep.api.user.get({})).toBeDefined();
+		expect(await app.karakeep.api.user.checkKey({})).toBeDefined();
 	},
 	65_000,
 );

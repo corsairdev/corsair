@@ -347,3 +347,31 @@ test('shows no key of a feed and refuses the mark', async () => {
 	);
 	expect(error.message).toContain('does not show');
 });
+
+test('a file is not replaced with itself', async () => {
+	const same = { bookmarkId: 'b1', assetId: 'a1', newAssetId: 'a1' };
+	expect(inputs['bookmarks.replaceFile'].safeParse(same).success).toBe(false);
+	expect(
+		inputs['bookmarks.replaceFile'].safeParse({ ...same, newAssetId: 'a2' })
+			.success,
+	).toBe(true);
+	const error = await failure(send(options, 'bookmarks.replaceFile', same));
+	expect(error.message).toContain('same file');
+	expect(calls).toHaveLength(0);
+});
+
+test('checks a key that is limited to some areas', async () => {
+	const said = (text: string, status: number) => new Response(text, { status });
+	replies = [
+		json({ id: 'u1', name: 'Sam' }),
+		said('API key is missing required scope: users:read', 403),
+		said('Unauthorized', 401),
+		said('Forbidden', 403),
+		said('Bad gateway', 502),
+	];
+	const check = () => send(options, 'user.checkKey', {});
+	expect(await check()).toEqual({ accepted: true, id: 'u1', name: 'Sam' });
+	expect(await check()).toEqual({ accepted: true });
+	for (const status of [401, 403, 502])
+		expect(await failure(check())).toMatchObject({ status });
+});

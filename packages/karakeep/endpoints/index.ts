@@ -123,7 +123,11 @@ export const endpoints = {
 		update: operation('highlights.update'),
 		delete: operation('highlights.delete'),
 	},
-	user: { get: operation('user.get'), getStats: operation('user.getStats') },
+	user: {
+		checkKey: operation('user.checkKey'),
+		get: operation('user.get'),
+		getStats: operation('user.getStats'),
+	},
 	files: {
 		upload: operation('files.upload'),
 		download: operation('files.download'),

@@ -27,7 +27,7 @@ it('tries only reads again, after a short wait', async () => {
 		);
 	}
 	expect(
-		await errorHandlers.RATE_LIMIT.handler(throttled('user.get', 61_000)),
+		await errorHandlers.RATE_LIMIT.handler(throttled('user.checkKey', 61_000)),
 	).toEqual({ maxRetries: 0 });
 });
 
@@ -43,7 +43,7 @@ it('waits as told, then answers', async () => {
 			karakeep({ baseUrl: 'https://karakeep.example.org', key: 'fixture' }),
 		],
 	});
-	await expect(app.karakeep.api.user.get({})).rejects.toMatchObject({
+	await expect(app.karakeep.api.user.checkKey({})).rejects.toMatchObject({
 		status: 404,
 	});
 	expect(mock).toHaveBeenCalledTimes(2);

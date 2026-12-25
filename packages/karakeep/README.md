@@ -26,6 +26,6 @@ const result = await corsair.karakeep.api.bookmarks.search({"q": "#recipes pasta
 
 ## Good to know
 
-Made for Karakeep 0.33 and later. A key can be limited to some areas, and works only there. After a link is saved, Karakeep loads the page, tags it, and summarizes it if the server is set to; until then crawlStatus and taggingStatus say pending. Tags and summaries need an AI provider on your own server, and search needs Meilisearch there. The AI provider can charge for each bookmark it tags. A public list that is a smart one shows every bookmark that fits its search, so a new bookmark or a new tag can show up there. Rules you made in Karakeep act on what is saved and changed here too. Webhooks are not covered, because Karakeep does not sign them.
+Made for Karakeep 0.33 and later. A key can be limited to some areas, and works only there; user.checkKey works with every key. After a link is saved, Karakeep loads the page, tags it, and summarizes it if the server is set to; until then crawlStatus and taggingStatus say pending. Tags and summaries need an AI provider on your own server, and search needs Meilisearch there. The AI provider can charge for each bookmark it tags. A public list that is a smart one shows every bookmark that fits its search, so a new bookmark or a new tag can show up there. Rules you made in Karakeep act on what is saved and changed here too. Webhooks are not covered, because Karakeep does not sign them.
 
 [Karakeep API reference](https://docs.karakeep.app/api/karakeep-api)

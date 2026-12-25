@@ -501,13 +501,18 @@ export const karakeepEndpointInputSchemas = {
 				'What the file is to the bookmark. userUploaded is a plain attachment',
 			),
 	}),
-	'bookmarks.replaceFile': z.strictObject({
-		bookmarkId: segment.describe('Id of the bookmark'),
-		assetId: segment.describe(
-			'Id of the file, from the assets of the bookmark',
+	'bookmarks.replaceFile': z
+		.strictObject({
+			bookmarkId: segment.describe('Id of the bookmark'),
+			assetId: segment.describe(
+				'Id of the file, from the assets of the bookmark',
+			),
+			newAssetId: id.describe('Id of the new file, from files.upload'),
+		})
+		.refine(
+			(value) => value.assetId !== value.newAssetId,
+			'newAssetId has to be another file, because the old one is deleted',
 		),
-		newAssetId: id.describe('Id of the new file, from files.upload'),
-	}),
 	'bookmarks.deleteFile': z.strictObject({
 		bookmarkId: segment.describe('Id of the bookmark'),
 		assetId: segment.describe(
@@ -754,6 +759,7 @@ export const karakeepEndpointInputSchemas = {
 	'highlights.delete': z.strictObject({
 		highlightId: segment.describe('Id of the highlight, from highlights.list'),
 	}),
+	'user.checkKey': z.strictObject({}),
 	'user.get': z.strictObject({}),
 	'user.getStats': z.strictObject({}),
 	'files.upload': z.strictObject({
@@ -1333,6 +1339,12 @@ export const karakeepEndpointOutputSchemas = {
 		id: id,
 		userId: id.nullish(),
 		createdAt: text.nullish(),
+	}),
+	'user.checkKey': z.looseObject({
+		accepted: flag,
+		id: id.nullish(),
+		name: text.nullish(),
+		email: text.nullish(),
 	}),
 	'user.get': z.looseObject({
 		id: id,

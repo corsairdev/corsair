@@ -1,3 +1,4 @@
+import { ApiError } from 'corsair/http';
 import { routes } from './endpoints/routes';
 import type { Problem, Route } from './transport';
 import { run } from './transport';
@@ -34,9 +35,10 @@ export function server(raw: string) {
 // Arguments and replies differ per operation; both are checked by its schemas.
 type Loose = Record<string, unknown>;
 
+const LIMITED = 'the API key was made without access to this';
 // What the server says in words, and what it means here.
 const SAYS: readonly [says: RegExp, meaning: string][] = [
-	[/missing required scope/, 'the API key was made without access to this'],
+	[/^API key is missing required scope/, LIMITED],
 	[/^Unsupported asset type/, 'this file type is not accepted here'],
 	[/^Asset is too big/, 'the file is larger than this server allows'],
 	[/quota|storage limit/i, 'the plan or the limit of this account is used up'],
@@ -123,8 +125,24 @@ export async function send(resolved: string, id: Id, args: Loose) {
 	if (id === 'feeds.create' || id === 'feeds.update') refuseHidden(args.url);
 	const ready = prepare(id, args);
 	await check(id, ready, ask);
+	if (id === 'user.checkKey') return checkKey(ask);
 	const reply = await ask(id, ready);
 	return id.startsWith('feeds.') ? feeds(reply) : reply;
+}
+
+/** No route is open to every key. A key the server knows is told which area it lacks, a wrong one is a 401. */
+async function checkKey(ask: Ask) {
+	try {
+		return { ...Object(await ask('user.checkKey', {})), accepted: true };
+	} catch (error) {
+		if (
+			error instanceof ApiError &&
+			error.status === 403 &&
+			error.message.includes(LIMITED)
+		)
+			return { accepted: true };
+		throw error;
+	}
 }
 
 /** Reads what decides whether a change could show a bookmark to anyone, or delete a file of another one. */
@@ -163,7 +181,10 @@ async function check(id: Id, args: Loose, ask: Ask) {
 		}
 		case 'bookmarks.replaceFile': {
 			// The server deletes the old file without looking whose it is.
-			const { bookmarkId, oldAssetId } = args;
+			const { bookmarkId, oldAssetId, assetId } = args;
+			// Seen on a real server: with the same file twice, the file is gone.
+			if (oldAssetId === assetId)
+				throw new Error('Both are the same file, so nothing was replaced.');
 			const { assets } = Object(await ask('bookmarks.get', { bookmarkId }));
 			if (
 				!(

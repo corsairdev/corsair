@@ -146,7 +146,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			'Puts a file from files.upload in place of a file of a bookmark. The old file is deleted. Refused when the old file does not belong to the bookmark.',
+			'Puts a file from files.upload in place of a file of a bookmark. The old file is deleted. Refused when the old file does not belong to the bookmark, and when both are the same file.',
 	},
 	'bookmarks.deleteFile': {
 		method: 'DELETE',
@@ -322,11 +322,19 @@ export const routes = {
 		irreversible: true,
 		description: 'Deletes a highlight.',
 	},
+	'user.checkKey': {
+		method: 'GET',
+		path: '/users/me',
+		riskLevel: 'read',
+		description:
+			'Tells whether the server takes the key, also a key that is limited to some areas. The user comes along when the key may read it (users:read).',
+	},
 	'user.get': {
 		method: 'GET',
 		path: '/users/me',
 		riskLevel: 'read',
-		description: 'Gives the user the key belongs to.',
+		description:
+			'Gives the user the key belongs to. A limited key needs users:read for it.',
 	},
 	'user.getStats': {
 		method: 'GET',
