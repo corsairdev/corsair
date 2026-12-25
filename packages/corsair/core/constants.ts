@@ -781,6 +781,7 @@ export const BaseProviders = [
 	'lessannoyingcrm',
 	'lofty',
 	'manus',
+	'matomo',
 	'matrix',
 	'mautic',
 	'memberful',
@@ -2667,6 +2668,7 @@ export const ProviderDisplayNames = {
 	lessannoyingcrm: 'Less Annoying CRM',
 	lofty: 'Lofty',
 	manus: 'Manus',
+	matomo: 'Matomo',
 	matrix: 'Matrix',
 	mautic: 'Mautic',
 	memberful: 'Memberful',
@@ -4560,6 +4562,7 @@ export type AllProviders =
 	| 'lessannoyingcrm'
 	| 'lofty'
 	| 'manus'
+	| 'matomo'
 	| 'matrix'
 	| 'mautic'
 	| 'memberful'
