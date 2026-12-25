@@ -1,0 +1,491 @@
+---
+title: "Smallest AI API: Knowledge"
+sidebarTitle: "Knowledge"
+description: "Smallest AI API reference for Knowledge: 12 `smallestai.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Smallest AI API reference](/plugins/smallestai/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addPages
+
+`knowledge.addPages`
+
+Reads web pages into a knowledge base. Agents that use it tell callers what is on them. It costs credits.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.smallestai.api.knowledge.addPages({
+	knowledgeBaseId: '69fc7dd072a0c1d28d948ad5',
+	urls: ['https://example.org/opening-hours'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `knowledgeBaseId` | `string \| number` | Yes | Knowledge base, from knowledge.list |
+| `urls` | `string[]` | Yes | Public pages to read, up to 100 |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `boolean \| number \| string \| null` | No | — |
+| `data` | `Record<string, JsonValue> \| null` | No | — |
+
+
+
+---
+
+## create
+
+`knowledge.create`
+
+Makes an empty knowledge base.
+
+**Risk:** `write`
+
+```ts
+await corsair.smallestai.api.knowledge.create({ name: 'Opening hours' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Name |
+| `description` | `string` | No | What is in it |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `boolean \| number \| string \| null` | No | — |
+| `data` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## delete
+
+`knowledge.delete`
+
+Deletes a knowledge base for good. One that an agent uses is refused.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.smallestai.api.knowledge.delete({ knowledgeBaseId: '69fc7dd072a0c1d28d948ad5' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `knowledgeBaseId` | `string \| number` | Yes | Knowledge base, from knowledge.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `boolean \| number \| string` | Yes | — |
+
+
+
+---
+
+## deleteFile
+
+`knowledge.deleteFile`
+
+Deletes a file from a knowledge base.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.smallestai.api.knowledge.deleteFile({ knowledgeBaseId: '69fc7dd072a0c1d28d948ad5', itemId: '69fc7dd072a0c1d28d948ad7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `knowledgeBaseId` | `string \| number` | Yes | Knowledge base, from knowledge.list |
+| `itemId` | `string \| number` | Yes | File, by _id from knowledge.listFiles |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `boolean \| number \| string` | Yes | — |
+
+
+
+---
+
+## deletePage
+
+`knowledge.deletePage`
+
+Deletes a web page from a knowledge base.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.smallestai.api.knowledge.deletePage({ knowledgeBaseId: '69fc7dd072a0c1d28d948ad5', pageId: '69fc7dd072a0c1d28d948ad7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `knowledgeBaseId` | `string \| number` | Yes | Knowledge base, from knowledge.list |
+| `pageId` | `string \| number` | Yes | Page, by _id from knowledge.listPages |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `boolean \| number \| string` | Yes | — |
+
+
+
+---
+
+## get
+
+`knowledge.get`
+
+Gives one knowledge base.
+
+**Risk:** `read`
+
+```ts
+await corsair.smallestai.api.knowledge.get({ knowledgeBaseId: '69fc7dd072a0c1d28d948ad5' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `knowledgeBaseId` | `string \| number` | Yes | Knowledge base, from knowledge.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `boolean \| number \| string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  _id?: string | number | null,
+  name?: string | number | null,
+  description?: string | number | null,
+  organization?: string | number | null,
+  createdBy?: string | number | null,
+  processingStatus?: string | number | null,
+  createdAt?: string | number | null,
+  updatedAt?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`knowledge.list`
+
+Lists knowledge bases, where agents look things up.
+
+**Risk:** `read`
+
+```ts
+await corsair.smallestai.api.knowledge.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `boolean \| number \| string \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  _id?: string | number | null,
+  name?: string | number | null,
+  description?: string | number | null,
+  organization?: string | number | null,
+  createdBy?: string | number | null,
+  processingStatus?: string | number | null,
+  createdAt?: string | number | null,
+  updatedAt?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listFiles
+
+`knowledge.listFiles`
+
+Lists the files in a knowledge base, and which are ready.
+
+**Risk:** `read`
+
+```ts
+await corsair.smallestai.api.knowledge.listFiles({ knowledgeBaseId: '69fc7dd072a0c1d28d948ad5' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `knowledgeBaseId` | `string \| number` | Yes | Knowledge base, from knowledge.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `boolean \| number \| string \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  _id?: string | number | null,
+  itemType?: string | number | null,
+  metadata?: Record<string, JsonValue> | null,
+  knowledgeBaseId?: string | number | null,
+  processingStatus?: string | number | null,
+  failureReason?: string | number | null,
+  fileName?: string | number | null,
+  contentType?: string | number | null,
+  size?: number | string | null,
+  key?: string | number | null,
+  title?: string | number | null,
+  content?: string | number | null,
+  createdAt?: string | number | null,
+  updatedAt?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listPages
+
+`knowledge.listPages`
+
+Lists the web pages in a knowledge base, and which are ready.
+
+**Risk:** `read`
+
+```ts
+await corsair.smallestai.api.knowledge.listPages({ knowledgeBaseId: '69fc7dd072a0c1d28d948ad5' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `knowledgeBaseId` | `string \| number` | Yes | Knowledge base, from knowledge.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `boolean \| number \| string \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  _id?: string | number | null,
+  url?: string | number | null,
+  status?: string | number | null,
+  createdAt?: string | number | null,
+  updatedAt?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listSitemap
+
+`knowledge.listSitemap`
+
+Lists the pages in the sitemap of a website, to choose from for knowledge.addPages.
+
+**Risk:** `read`
+
+```ts
+await corsair.smallestai.api.knowledge.listSitemap({ knowledgeBaseId: '69fc7dd072a0c1d28d948ad5', siteUrl: 'https://example.org/sitemap.xml' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `knowledgeBaseId` | `string` | Yes | Knowledge base the pages are for. Nothing is added to it yet |
+| `siteUrl` | `string` | Yes | Address of the sitemap.xml, or a page that links to it |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `boolean \| number \| string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  urls?: (string | number)[] | null,
+  extractedAt?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`knowledge.update`
+
+Changes the name or description of a knowledge base. Fields left out stay.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.smallestai.api.knowledge.update({ knowledgeBaseId: '69fc7dd072a0c1d28d948ad5', name: 'Opening hours' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `knowledgeBaseId` | `string \| number` | Yes | Knowledge base, from knowledge.list |
+| `name` | `string` | No | New name |
+| `description` | `string` | No | New description. An empty text clears it |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `boolean \| number \| string` | Yes | — |
+
+
+
+---
+
+## uploadFile
+
+`knowledge.uploadFile`
+
+Adds a file to a knowledge base. Agents that use it tell callers what is in it. It is read in the background and costs credits.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.smallestai.api.knowledge.uploadFile({
+	knowledgeBaseId: '69fc7dd072a0c1d28d948ad5',
+	media: { base64: 'SGVsbG8=', filename: 'note.txt', contentType: 'text/plain' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `knowledgeBaseId` | `string \| number` | Yes | Knowledge base, from knowledge.list |
+| `media` | `string \| object` | Yes | PDF, Word (.docx), Excel, CSV or Markdown file, up to 25 MB here |
+
+<AccordionGroup>
+<Accordion title="media full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `boolean \| number \| string` | Yes | — |
+
+
+
+---
+

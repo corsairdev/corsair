@@ -1,0 +1,533 @@
+---
+title: "Smallest AI API: Numbers"
+sidebarTitle: "Numbers"
+description: "Smallest AI API reference for Numbers: 11 `smallestai.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Smallest AI API reference](/plugins/smallestai/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## attach
+
+`numbers.attach`
+
+Lets an agent answer real calls on a number or line. One that another agent answers is refused. Needs an Admin.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.smallestai.api.numbers.attach({ agentId: '69fc7dd072a0c1d28d948ace', sourceKind: 'phoneNumber', sourceId: '69fc7dd072a0c1d28d948ad6' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agentId` | `string \| number` | Yes | Agent, from agents.list |
+| `sourceKind` | `phoneNumber \| sipTrunk` | Yes | phoneNumber: a rented number, sipTrunk: a line of your own carrier |
+| `sourceId` | `string` | Yes | Number by _id from numbers.list, or line from numbers.listInboundTrunks |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `boolean \| number \| string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  _id?: string | number | null,
+  agentId?: string | number | null,
+  sourceKind?: string | number | null,
+  sourceId?: string | number | null,
+  number?: string | number | null,
+  createdAt?: string | number | null,
+  updatedAt?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## detach
+
+`numbers.detach`
+
+Stops an agent answering on a number or line. Callers reach nobody there. Needs an Admin.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.smallestai.api.numbers.detach({ agentId: '69fc7dd072a0c1d28d948ace', sourceId: '69fc7dd072a0c1d28d948ad6' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agentId` | `string \| number` | Yes | Agent, from agents.list |
+| `sourceId` | `string \| number` | Yes | Number by _id from numbers.list, or line from numbers.listInboundTrunks |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `boolean \| number \| string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  detached?: boolean | number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getRentPrice
+
+`numbers.getRentPrice`
+
+Tells what renting a number costs today and each month, in US dollars.
+
+**Risk:** `read`
+
+```ts
+await corsair.smallestai.api.numbers.getRentPrice({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `boolean \| number \| string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  immediateCharge?: string | number | null,
+  perNumberRecurringAmount?: string | number | null,
+  monthlyRate?: string | number | null,
+  prorationAmount?: string | number | null,
+  daysRemaining?: number | string | null,
+  daysInMonth?: number | string | null,
+  proratedValue?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`numbers.list`
+
+Lists your phone numbers: rented ones and those of your own carrier.
+
+**Risk:** `read`
+
+```ts
+await corsair.smallestai.api.numbers.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `boolean \| number \| string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  telephonyProducts?: {
+    _id?: string | number | null,
+    productType?: string | number | null,
+    isActive?: boolean | number | string | null,
+    attributes?: {
+      provider?: string | number | null,
+      phoneNumber?: string | number | null
+    } | null,
+    agentId?: string | number | null,
+    createdAt?: string | number | null,
+    updatedAt?: string | number | null
+  }[] | null,
+  customProducts?: {
+    _id?: string | number | null,
+    productType?: string | number | null,
+    isActive?: boolean | number | string | null,
+    attributes?: {
+      provider?: string | number | null,
+      phoneNumber?: string | number | null
+    } | null,
+    agentId?: string | number | null,
+    createdAt?: string | number | null,
+    updatedAt?: string | number | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listInboundTrunks
+
+`numbers.listInboundTrunks`
+
+Lists the lines of your own carrier that agents answer on.
+
+**Risk:** `read`
+
+```ts
+await corsair.smallestai.api.numbers.listInboundTrunks({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `boolean \| number \| string \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  _id?: string | number | null,
+  livekitTrunkId?: string | number | null,
+  name?: string | number | null,
+  numbers?: (string | number)[] | null,
+  allowedAddresses?: (string | number)[] | null,
+  allowedNumbers?: (string | number)[] | null,
+  mediaEncryption?: string | number | null,
+  krispEnabled?: boolean | number | string | null,
+  ringingTimeoutSeconds?: number | string | null,
+  authUsername?: string | number | null,
+  sipHost?: string | number | null,
+  agent?: {
+    id?: string | number | null,
+    name?: string | number | null
+  } | null,
+  isActive?: boolean | number | string | null,
+  createdAt?: string | number | null,
+  updatedAt?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listOfAgent
+
+`numbers.listOfAgent`
+
+Lists the numbers and lines an agent answers.
+
+**Risk:** `read`
+
+```ts
+await corsair.smallestai.api.numbers.listOfAgent({ agentId: '69fc7dd072a0c1d28d948ace' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agentId` | `string \| number` | Yes | Agent, from agents.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `boolean \| number \| string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  answers?: {
+    bindingId?: string | number | null,
+    sourceKind?: string | number | null,
+    sourceId?: string | number | null,
+    label?: string | number | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listOutboundTrunks
+
+`numbers.listOutboundTrunks`
+
+Lists the lines of your own carrier that agents call from.
+
+**Risk:** `read`
+
+```ts
+await corsair.smallestai.api.numbers.listOutboundTrunks({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `boolean \| number \| string \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  _id?: string | number | null,
+  livekitTrunkId?: string | number | null,
+  name?: string | number | null,
+  address?: string | number | null,
+  transport?: string | number | null,
+  numbers?: (string | number)[] | null,
+  mediaEncryption?: string | number | null,
+  cpsLimit?: number | string | null,
+  authUsername?: string | number | null,
+  isActive?: boolean | number | string | null,
+  createdAt?: string | number | null,
+  updatedAt?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## release
+
+`numbers.release`
+
+Gives a rented number back for good. Somebody else can get it. One that an agent or campaign uses is refused.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.smallestai.api.numbers.release({ productId: '69fc7dd072a0c1d28d948ad6' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `productId` | `string` | Yes | Number, by _id from numbers.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `boolean \| number \| string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  success?: boolean | number | string | null,
+  product?: Record<string, JsonValue> | null,
+  message?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## rent
+
+`numbers.rent`
+
+Rents a phone number. It is charged at once and then every month: read numbers.getRentPrice first. If requiresAction is true, the payment has to be confirmed in Smallest AI.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.smallestai.api.numbers.rent({ phoneNumber: '14155550100', provider: 'twilio' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `phoneNumber` | `string` | Yes | Number, exactly as numbers.searchAvailable gives it |
+| `provider` | `twilio \| plivo` | Yes | Provider that numbers.searchAvailable gave |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `boolean \| number \| string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  requiresAction?: boolean | number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## searchAvailable
+
+`numbers.searchAvailable`
+
+Finds up to 5 numbers to rent in a country.
+
+**Risk:** `read`
+
+```ts
+await corsair.smallestai.api.numbers.searchAvailable({ countryCode: 'US', provider: 'twilio' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `countryCode` | `string` | Yes | Country in two letters |
+| `provider` | `twilio \| plivo` | Yes | Phone company to look at |
+| `areaCode` | `string` | No | Only numbers with this area code |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `boolean \| number \| string \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  phoneNumber?: string | number | null,
+  countryCode?: string | number | null,
+  provider?: string | number | null,
+  areaCode?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## setTransfer
+
+`numbers.setTransfer`
+
+Sets the number an agent transfers calls from, for all its calls from now on.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.smallestai.api.numbers.setTransfer({ agentId: '69fc7dd072a0c1d28d948ace', transferFromNumber: '+14155550100' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agentId` | `string \| number` | Yes | Agent, from agents.list |
+| `transferFromNumber` | `string \| null` | Yes | Your number that transfers are made from. null clears it |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `boolean \| number \| string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  transferFromNumber?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,416 @@
+---
+title: "Smallest AI API: Audiences"
+sidebarTitle: "Audiences"
+description: "Smallest AI API reference for Audiences: 8 `smallestai.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Smallest AI API reference](/plugins/smallestai/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addMembers
+
+`audiences.addMembers`
+
+Adds people to an audience. A campaign that uses it may phone them.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.smallestai.api.audiences.addMembers({
+	audienceId: '69fc7dd072a0c1d28d948ad4',
+	members: [{ phoneNumber: '+14155550101', firstName: 'Sam' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `audienceId` | `string \| number` | Yes | Audience, from audiences.list |
+| `members` | `Record<string, string \| number \| boolean>[]` | Yes | People to add. Each needs the column with the phone number that audiences.get names in phoneNumberColumnName |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `boolean \| number \| string \| null` | No | — |
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  message?: string | number | null,
+  data?: {
+    added?: number | string | null,
+    skipped?: number | string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`audiences.create`
+
+Makes an audience from a CSV file. Nobody is called.
+
+**Risk:** `write`
+
+```ts
+await corsair.smallestai.api.audiences.create({
+	name: 'December visits',
+	phoneNumberColumnName: 'phoneNumber',
+	file: { base64: 'SGVsbG8=', filename: 'note.txt', contentType: 'text/plain' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Name |
+| `description` | `string` | No | Who is in it |
+| `phoneNumberColumnName` | `string` | Yes | Column with the phone numbers |
+| `identifierColumnName` | `string` | No | Column with the names |
+| `file` | `string \| object` | Yes | CSV file, up to 5 MB. The first row names the columns, and no number is there twice |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `boolean \| number \| string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  _id?: string | number | null,
+  name?: string | number | null,
+  description?: string | number | null,
+  phoneNumberColumnName?: string | number | null,
+  identifierColumnName?: string | number | null,
+  organization?: string | number | null,
+  createdBy?: string | number | null,
+  createdAt?: string | number | null,
+  updatedAt?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`audiences.delete`
+
+Deletes an audience for good. One that a campaign has is refused.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.smallestai.api.audiences.delete({ audienceId: '69fc7dd072a0c1d28d948ad4' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `audienceId` | `string \| number` | Yes | Audience, from audiences.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `boolean \| number \| string \| null` | No | — |
+| `data` | `JsonValue[] \| null` | No | — |
+
+
+
+---
+
+## deleteMembers
+
+`audiences.deleteMembers`
+
+Takes people out of an audience for good.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.smallestai.api.audiences.deleteMembers({
+	audienceId: '69fc7dd072a0c1d28d948ad4',
+	memberIds: ['69fc7dd072a0c1d28d948ad8'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `audienceId` | `string \| number` | Yes | Audience, from audiences.list |
+| `memberIds` | `string[]` | Yes | People to take out, by _id from audiences.listMembers |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `boolean \| number \| string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  deletedCount?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`audiences.get`
+
+Gives one audience.
+
+**Risk:** `read`
+
+```ts
+await corsair.smallestai.api.audiences.get({ audienceId: '69fc7dd072a0c1d28d948ad4' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `audienceId` | `string \| number` | Yes | Audience, from audiences.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `boolean \| number \| string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  _id?: string | number | null,
+  name?: string | number | null,
+  description?: string | number | null,
+  phoneNumberColumnName?: string | number | null,
+  organization?: string | number | null,
+  createdBy?: string | number | null,
+  createdAt?: string | number | null,
+  updatedAt?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`audiences.list`
+
+Lists the audiences you made: lists of people to call.
+
+**Risk:** `read`
+
+```ts
+await corsair.smallestai.api.audiences.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `boolean \| number \| string \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  _id?: string | number | null,
+  name?: string | number | null,
+  description?: string | number | null,
+  phoneNumberColumnName?: string | number | null,
+  organization?: string | number | null,
+  createdBy?: string | number | null,
+  createdAt?: string | number | null,
+  updatedAt?: string | number | null,
+  memberCount?: number | string | null,
+  hasCampaigns?: boolean | number | string | null,
+  campaigns?: {
+    _id?: string | number | null,
+    name?: string | number | null,
+    status?: string | number | null,
+    createdAt?: string | number | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listMembers
+
+`audiences.listMembers`
+
+Lists the people in an audience.
+
+**Risk:** `read`
+
+```ts
+await corsair.smallestai.api.audiences.listMembers({ audienceId: '69fc7dd072a0c1d28d948ad4' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `audienceId` | `string \| number` | Yes | Audience, from audiences.list |
+| `page` | `number` | No | Page, from 1 |
+| `offset` | `number` | No | Records on a page, up to 100 |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `boolean \| number \| string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  members?: {
+    _id?: string | number | null,
+    data?: Record<string, JsonValue> | null
+  }[] | null,
+  totalCount?: number | string | null,
+  totalPages?: number | string | null,
+  hasMore?: boolean | number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## searchMembers
+
+`audiences.searchMembers`
+
+Finds people in an audience by any of their details.
+
+**Risk:** `read`
+
+```ts
+await corsair.smallestai.api.audiences.searchMembers({ audienceId: '69fc7dd072a0c1d28d948ad4' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `audienceId` | `string \| number` | Yes | Audience, from audiences.list |
+| `query` | `string` | No | Text to find in any of their details |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `boolean \| number \| string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  members?: {
+    _id?: string | number | null,
+    data?: Record<string, JsonValue> | null
+  }[] | null,
+  searchInfo?: {
+    searchType?: string | number | null,
+    searchTerm?: string | number | null,
+    searchFields?: (string | number)[] | null,
+    totalResults?: number | string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

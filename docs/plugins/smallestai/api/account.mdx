@@ -1,0 +1,540 @@
+---
+title: "Smallest AI API: Account"
+sidebarTitle: "Account"
+description: "Smallest AI API reference for Account: 10 `smallestai.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Smallest AI API reference](/plugins/smallestai/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`account.get`
+
+Tells whose key this is, and what it may use.
+
+**Risk:** `read`
+
+```ts
+await corsair.smallestai.api.account.get({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `boolean \| number \| string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  _id?: string | number | null,
+  firstName?: string | number | null,
+  lastName?: string | number | null,
+  userEmail?: string | number | null,
+  authProvider?: string | number | null,
+  isEmailVerified?: boolean | number | string | null,
+  organizationId?: string | number | null,
+  apiKeyScopes?: (string | number)[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getBalance
+
+`account.getBalance`
+
+Gives the credits left, in US dollars.
+
+**Risk:** `read`
+
+```ts
+await corsair.smallestai.api.account.getBalance({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| number \| string \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  creditBalance?: number | string | null,
+  planId?: string | number | null,
+  isEnterprise?: boolean | number | string | null,
+  contract?: {
+    origin?: string | number | null,
+    status?: string | number | null,
+    startsAt?: string | number | null,
+    endsAt?: string | number | null,
+    periodMonths?: number | string | null,
+    commitmentPerPeriod?: number | string | null,
+    netTermsDays?: number | string | null,
+    rollover?: boolean | number | string | null,
+    nextBoundaryAt?: string | number | null
+  } | null,
+  upcomingContract?: {
+    origin?: string | number | null,
+    status?: string | number | null,
+    startsAt?: string | number | null,
+    endsAt?: string | number | null,
+    periodMonths?: number | string | null,
+    commitmentPerPeriod?: number | string | null,
+    netTermsDays?: number | string | null,
+    rollover?: boolean | number | string | null,
+    nextBoundaryAt?: string | number | null
+  } | null,
+  openInvoice?: {
+    id?: string | number | null,
+    amountDue?: number | string | null,
+    payByAt?: string | number | null,
+    hostedInvoiceUrl?: string | number | null,
+    status?: string | number | null
+  } | null,
+  overdue?: boolean | number | string | null,
+  managedByContract?: boolean | number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getConcurrency
+
+`account.getConcurrency`
+
+Tells how many calls can run at once, and what is kept free for each agent.
+
+**Risk:** `read`
+
+```ts
+await corsair.smallestai.api.account.getConcurrency({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `boolean \| number \| string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  orgLimit?: number | string | null,
+  totalReserved?: number | string | null,
+  unreservedPool?: number | string | null,
+  agents?: {
+    agentId?: string | number | null,
+    agentName?: string | number | null,
+    avatarUrl?: string | number | null,
+    webcall?: number | string | null,
+    outbound?: number | string | null,
+    inbound?: number | string | null,
+    chat?: number | string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getInvoicePdf
+
+`account.getInvoicePdf`
+
+Gives a short-lived link to the PDF of an invoice.
+
+**Risk:** `read`
+
+```ts
+await corsair.smallestai.api.account.getInvoicePdf({ invoiceId: 'in_1THiCSRwh8g1U6dfOcUtTdq9' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `invoiceId` | `string \| number` | Yes | Invoice, from account.listInvoices |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| number \| string \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  pdfUrl?: string | number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getModelUsage
+
+`account.getModelUsage`
+
+Counts what you used of each speech and language model, over at most 92 days.
+
+**Risk:** `read`
+
+```ts
+await corsair.smallestai.api.account.getModelUsage({ from: '2026-12-01T00:00:00Z', to: '2026-12-08T00:00:00Z' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `from` | `string` | Yes | From this time on |
+| `to` | `string` | Yes | Up to this time |
+| `model` | `string` | No | Only this model |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `rows` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="rows full type">
+
+```text
+{
+  product?: string | number | null,
+  model?: string | number | null,
+  requests?: number | string | null,
+  usage?: number | string | null,
+  usageUnit?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getPlan
+
+`account.getPlan`
+
+Gives the plan with its limits, features and credits.
+
+**Risk:** `read`
+
+```ts
+await corsair.smallestai.api.account.getPlan({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `boolean \| number \| string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  _id?: string | number | null,
+  organization?: string | number | null,
+  planId?: string | number | null,
+  totalCredits?: number | string | null,
+  currentCredits?: number | string | null,
+  renewalDate?: string | number | null,
+  subscriptionActive?: boolean | number | string | null,
+  onPremEnabled?: boolean | number | string | null,
+  limits?: {
+    agents?: number | string | null,
+    campaigns?: number | string | null,
+    numbers?: number | string | null,
+    dailyCalls?: number | string | null,
+    concurrentCalls?: number | string | null,
+    knowledgeBaseItemLimit?: number | string | null,
+    knowledgeBaseLimits?: number | string | null
+  } | null,
+  features?: Record<string, boolean | number | string> | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getSpend
+
+`account.getSpend`
+
+Gives all credits spent since March 2026, split by product.
+
+**Risk:** `read`
+
+```ts
+await corsair.smallestai.api.account.getSpend({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| number \| string \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  platform?: number | string | null,
+  voiceAi?: number | string | null,
+  voiceModels?: number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listCredits
+
+`account.listCredits`
+
+Lists what credits were spent on and bought, over at most 90 days.
+
+**Risk:** `read`
+
+```ts
+await corsair.smallestai.api.account.listCredits({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | Records to give, up to 100 |
+| `cursor` | `string` | No | nextCursor of the page before |
+| `from` | `string` | No | From this time on |
+| `to` | `string` | No | Up to this time |
+| `type` | `SIGNUP_BONUS \| CREDIT_PURCHASE \| AUTO_RELOAD \| USAGE_DEDUCTION \| ADMIN_ADJUSTMENT \| COUPON_CREDIT \| MIGRATION \| PAYMENTS` | No | Only entries of this kind |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| number \| string \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  transactions?: {
+    id?: string | number | null,
+    transactionType?: string | number | null,
+    amount?: number | string | null,
+    balanceAfter?: number | string | null,
+    featureId?: string | number | null,
+    referenceId?: string | number | null,
+    description?: string | number | null,
+    createdAt?: string | number | null,
+    callId?: string | number | null,
+    agentId?: string | number | null,
+    requestId?: string | number | null
+  }[] | null,
+  total?: number | string | null,
+  hasMore?: boolean | number | string | null,
+  nextCursor?: string | number | null,
+  summary?: {
+    totalCreditsConsumed?: number | string | null,
+    totalCreditsAdded?: number | string | null
+  } | null,
+  period?: {
+    from?: string | number | null,
+    to?: string | number | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listInvoices
+
+`account.listInvoices`
+
+Lists invoices, newest first.
+
+**Risk:** `read`
+
+```ts
+await corsair.smallestai.api.account.listInvoices({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | Records to give, up to 100 |
+| `startingAfter` | `string` | No | nextCursor of the page before |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| number \| string \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  invoices?: {
+    id?: string | number | null,
+    createdAt?: string | number | null,
+    total?: number | string | null,
+    currency?: string | number | null,
+    status?: string | number | null,
+    hostedInvoiceUrl?: string | number | null
+  }[] | null,
+  nextCursor?: string | number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## setConcurrency
+
+`account.setConcurrency`
+
+Sets how many calls at once are kept free for agents. Fewer are left for the others. Needs an Owner or Admin.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.smallestai.api.account.setConcurrency({
+	reservations: [{
+		agentId: '69fc7dd072a0c1d28d948ace',
+		webcall: 0,
+		outbound: 2,
+		inbound: 3,
+		chat: 0,
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `reservations` | `object[]` | Yes | Calls at once that are kept free for each agent. They replace the old numbers of these agents |
+
+<AccordionGroup>
+<Accordion title="reservations full type">
+
+```text
+{
+  agentId: string,
+  webcall: number,
+  outbound: number,
+  inbound: number,
+  chat: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `boolean \| number \| string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  updated?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

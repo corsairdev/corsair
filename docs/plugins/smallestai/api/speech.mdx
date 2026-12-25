@@ -1,0 +1,153 @@
+---
+title: "Smallest AI API: Speech"
+sidebarTitle: "Speech"
+description: "Smallest AI API reference for Speech: 2 `smallestai.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Smallest AI API reference](/plugins/smallestai/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`speech.create`
+
+Turns text into spoken audio and gives the file. It costs credits.
+
+**Risk:** `write`
+
+```ts
+await corsair.smallestai.api.speech.create({ text: 'Your order has arrived.', voice_id: 'meher' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `text` | `string` | Yes | What to say |
+| `voice_id` | `string` | Yes | Voice, by voiceId from voices.list or voices.listClones |
+| `language` | `auto \| en \| hi \| mr \| kn \| ta \| bn \| gu \| te \| ml \| pa \| or \| es \| de \| fr \| it \| nl \| sv \| pt \| ru \| el \| fi \| no \| pl \| ar \| zh \| id \| ja \| ko \| ms \| tr \| vi` | No | Language to say it in. Left out, English and Hindi |
+| `output_format` | `mp3 \| wav \| pcm \| ulaw \| alaw` | No | Left out, mp3 |
+| `sample_rate` | `number` | No | Samples a second |
+| `speed` | `number` | No | How fast to speak |
+| `date_format` | `EU \| US` | No | How 05/03 is read. EU: day first, US: month first |
+| `pronunciation_dicts` | `string[]` | No | Word lists to use, by id from pronunciations.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a file id (fil_…): pass it to another app wherever that app takes a file URL, or read its text a page at a time with corsair.files.api files.text. |
+| `sourceUrl` | `string` | No | The app's own short-lived link to this file, when it gives one. Anyone holding it can download the file until sourceUrlExpiresAt. |
+| `sourceUrlExpiresAt` | `string` | No | When sourceUrl stops working (ISO 8601), when the app says. Missing when the app gives no time. |
+
+
+
+---
+
+## transcribe
+
+`speech.transcribe`
+
+Turns a recording into text. It costs credits.
+
+**Risk:** `read`
+
+```ts
+await corsair.smallestai.api.speech.transcribe({
+	model: 'pulse',
+	language: 'en',
+	file: { base64: 'SGVsbG8=', filename: 'note.txt', contentType: 'text/plain' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `model` | `pulse \| pulse-pro` | Yes | pulse: many languages, pulse-pro: English only and better |
+| `language` | `en \| hi \| de \| es \| ru \| it \| fr \| nl \| pt \| bg \| cs \| da \| et \| fi \| hu \| lv \| lt \| mt \| pl \| ro \| sk \| sv \| uk \| zh \| ja \| ko \| bn \| gu \| kn \| ml \| mr \| or \| ta \| te \| multi-eu \| multi-asian \| north_indic \| multi-indic \| multi-south-indic \| auto` | Yes | Language in the recording. multi-eu, multi-asian and multi-indic find it out |
+| `word_timestamps` | `boolean` | No | true adds when each word was said |
+| `diarize` | `boolean` | No | true tells the speakers apart |
+| `keywords` | `string` | No | Words to listen for, with commas. Only with pulse |
+| `redact_pii` | `boolean` | No | true hides names and other personal details. Only with pulse |
+| `redact_pci` | `boolean` | No | true hides card numbers. Only with pulse |
+| `file` | `string \| object` | Yes | Recording, up to 25 MB here |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  status?: string | number | null,
+  transcription?: string | number | null,
+  words?: {
+    word?: string | number | null,
+    start?: number | string | null,
+    end?: number | string | null,
+    confidence?: number | string | null,
+    speaker?: number | string | null,
+    speaker_confidence?: number | string | null
+  }[] | null,
+  utterances?: {
+    text?: string | number | null,
+    start?: number | string | null,
+    end?: number | string | null,
+    speaker?: number | string | null
+  }[] | null,
+  detected_language?: string | number | null,
+  language_confidence?: number | string | null,
+  mixed_language_detected?: boolean | number | string | null,
+  language?: string | number | null,
+  metadata?: {
+    duration?: number | string | null,
+    processing_time_ms?: number | string | null,
+    rtfx?: number | string | null,
+    num_chunks?: number | string | null,
+    fileSize?: number | string | null
+  } | null,
+  request_id?: string | number | null,
+  totalBytes?: number | string | null,
+  gender?: string | number | null,
+  emotions?: Record<string, string | number> | null
+} | {
+  status?: string | number | null,
+  request_id?: string | number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

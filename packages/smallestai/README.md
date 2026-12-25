@@ -1,0 +1,30 @@
+# Smallest AI for Corsair
+
+Build AI voice agents that phone people: change what they say, start calls and campaigns, read transcripts and recordings, manage numbers and knowledge bases, and turn text into speech and speech into text.
+
+## Connect
+
+In Smallest AI, open API Keys, click Create API key and keep Full access. A restricted key works for the products you tick. The key can do what the person who made it may do: phone lines and limits need an Owner or Admin.
+
+Install `@corsair-dev/smallestai` next to `corsair`. Keep credentials on your server.
+
+```ts
+import { createCorsair } from 'corsair';
+import { smallestai } from '@corsair-dev/smallestai';
+
+const corsair = createCorsair({
+  plugins: [
+    smallestai({
+      key: process.env.SMALLESTAI_API_KEY,
+    }),
+  ],
+});
+
+const result = await corsair.smallestai.api.calls.list({"limit": 20});
+```
+
+## Good to know
+
+calls.start, calls.startTest and campaigns phone real people and spend credits: check the numbers, and that these people agreed to be called. What an agent says is kept on branches: drafts.save writes a draft, drafts.publish makes it a revision, and on the live branch that changes the next calls. Header values, addresses with keys in them and signing secrets are left out of replies. To receive events, open Configure > Webhooks in Smallest AI, add the address of your server as an endpoint, subscribe your agents to it, and save its signing secret as webhookSecret.
+
+[Smallest AI API reference](https://docs.smallest.ai/api-reference/voice-agents)

@@ -1,0 +1,186 @@
+---
+title: "Smallest AI API: Voices"
+sidebarTitle: "Voices"
+description: "Smallest AI API reference for Voices: 3 `smallestai.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Smallest AI API reference](/plugins/smallestai/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## clone
+
+`voices.clone`
+
+Makes a voice that sounds like the person in a recording. Only do this for somebody who agreed to it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.smallestai.api.voices.clone({
+	displayName: 'Sam',
+	file: { base64: 'SGVsbG8=', filename: 'note.txt', contentType: 'text/plain' },
+	language: 'en',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `displayName` | `string` | Yes | Name for the voice |
+| `file` | `string \| object` | Yes | Recording of the person, up to 5 MB, such as MP3, WAV or MP4 |
+| `language` | `en \| hi \| mr \| kn \| ta \| bn \| gu \| te \| ml \| pa \| or \| es \| de \| fr \| it \| nl \| sv \| pt \| ru \| el \| fi \| no \| pl \| ar \| zh \| id \| ja \| ko \| ms \| tr \| vi` | Yes | Language they speak in it |
+| `description` | `string` | No | What it is for |
+| `accent` | `string` | No | Accent |
+| `tags` | `string` | No | Words to find it by, with commas |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| number \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  voiceId?: string | number | null,
+  displayName?: string | number | null,
+  model?: string | number | null,
+  status?: string | number | null,
+  language?: string | number | null,
+  audioFileNames?: (string | number)[] | null,
+  createdAt?: string | number | null,
+  organizationId?: string | number | null,
+  samples?: {
+    text?: string | number | null,
+    audioUrl?: string | number | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`voices.list`
+
+Lists the ready-made voices.
+
+**Risk:** `read`
+
+```ts
+await corsair.smallestai.api.voices.list({ model: 'lightning-v3.1-pro' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `model` | `string \| number` | Yes | Voice model |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `voices` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="voices full type">
+
+```text
+{
+  voiceId?: string | number | null,
+  displayName?: string | number | null,
+  tags?: {
+    language?: (string | number)[] | null,
+    accent?: string | number | null,
+    gender?: string | number | null,
+    age?: string | number | null,
+    emotions?: (string | number)[] | null,
+    usecases?: (string | number)[] | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listClones
+
+`voices.listClones`
+
+Lists voices made from recordings.
+
+**Risk:** `read`
+
+```ts
+await corsair.smallestai.api.voices.listClones({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  _id?: string | number | null,
+  voiceId?: string | number | null,
+  displayName?: string | number | null,
+  description?: string | number | null,
+  accent?: string | number | null,
+  tags?: (string | number)[] | null,
+  language?: string | number | null,
+  status?: string | number | null,
+  cloningType?: string | number | null,
+  modelIds?: (string | number)[] | null,
+  createdAt?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

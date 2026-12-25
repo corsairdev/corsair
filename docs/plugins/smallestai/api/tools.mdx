@@ -1,0 +1,565 @@
+---
+title: "Smallest AI API: Tools"
+sidebarTitle: "Tools"
+description: "Smallest AI API reference for Tools: 6 `smallestai.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Smallest AI API reference](/plugins/smallestai/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`tools.create`
+
+Makes a tool. An agent uses it once its id is in toolRefs of drafts.save.
+
+**Risk:** `write`
+
+```ts
+await corsair.smallestai.api.tools.create({
+	type: 'api_call',
+	name: 'find_order',
+	description: 'Finds an order by its number',
+	url: 'https://api.example.org/orders',
+	method: 'GET',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `api_call \| client_tool` | Yes | api_call calls an address, client_tool runs in your own app |
+| `name` | `string` | Yes | Name without spaces, which no other tool has |
+| `description` | `string` | Yes | What it does. The agent reads this to decide when to use it |
+| `enabled` | `boolean` | No | false turns it off |
+| `url` | `string` | No | Address to call, only for api_call |
+| `method` | `GET \| POST \| PUT \| DELETE \| PATCH` | No | Only for api_call |
+| `timeout` | `number` | No | Longest wait in milliseconds, only for api_call |
+| `queryParams` | `object[]` | No | Values for the address. They replace the old ones |
+| `requestBody` | `string` | No | Body as a JSON text, which can hold variables |
+| `llmParameters` | `object[]` | No | What the agent fills in. They replace the old ones |
+| `responseVariables` | `object[]` | No | What to keep of the reply. They replace the old ones |
+| `auth` | `object` | No | Names of secrets from tools.listSecrets. Secrets are saved in Smallest AI |
+| `timeoutMs` | `number` | No | Longest wait in milliseconds, only for client_tool |
+| `expectsResponse` | `boolean` | No | false does not wait for a reply |
+
+<AccordionGroup>
+<Accordion title="queryParams full type">
+
+```text
+{
+  key: string,
+  value: string
+}[]
+```
+</Accordion>
+
+<Accordion title="llmParameters full type">
+
+```text
+{
+  name: string,
+  description: string,
+  type: text | number | boolean | enum,
+  values?: string[],
+  required?: boolean
+}[]
+```
+</Accordion>
+
+<Accordion title="responseVariables full type">
+
+```text
+{
+  variableName: string,
+  jsonPath: string
+}[]
+```
+</Accordion>
+
+<Accordion title="auth full type">
+
+```text
+{
+  type: none | bearer | api_key | basic,
+  token?: string,
+  name?: string,
+  location?: header | query,
+  value?: string,
+  username?: string,
+  password?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `boolean \| number \| string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  _id?: string | number | null,
+  toolId?: string | number | null,
+  organizationId?: string | number | null,
+  type?: string | number | null,
+  definition?: {
+    type?: string | number | null,
+    name?: string | number | null,
+    description?: string | number | null,
+    enabled?: boolean | number | string | null,
+    url?: string | number | null,
+    method?: string | number | null,
+    timeout?: number | string | null,
+    headers?: Record<string, string | number> | null,
+    headersArray?: {
+      key?: string | number | null,
+      value?: string | number | null
+    }[] | null,
+    queryParams?: {
+      key?: string | number | null,
+      value?: string | number | null
+    }[] | null,
+    requestBody?: string | number | null,
+    llmParameters?: {
+      name?: string | number | null,
+      description?: string | number | null,
+      type?: string | number | null,
+      values?: (string | number)[] | null,
+      required?: boolean | number | string | null
+    }[] | null,
+    responseVariables?: {
+      variableName?: string | number | null,
+      jsonPath?: string | number | null
+    }[] | null,
+    auth?: {
+      type?: string | number | null,
+      token?: string | number | null,
+      name?: string | number | null,
+      location?: string | number | null,
+      value?: string | number | null,
+      username?: string | number | null,
+      password?: string | number | null
+    } | null,
+    timeoutMs?: number | string | null,
+    expectsResponse?: boolean | number | string | null,
+    fillerPhrases?: (string | number)[] | null
+  } | null,
+  createdAt?: string | number | null,
+  updatedAt?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`tools.delete`
+
+Deletes a tool for good. One that an agent uses is refused.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.smallestai.api.tools.delete({ toolId: 'tool_a1b2c3d4e5f6a1b2c3d4e5f6' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `toolId` | `string \| number` | Yes | Tool, by toolId from tools.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `boolean \| number \| string \| null` | No | — |
+| `data` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## duplicate
+
+`tools.duplicate`
+
+Copies a tool.
+
+**Risk:** `write`
+
+```ts
+await corsair.smallestai.api.tools.duplicate({ toolId: 'tool_a1b2c3d4e5f6a1b2c3d4e5f6' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `toolId` | `string \| number` | Yes | Tool, by toolId from tools.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `boolean \| number \| string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  _id?: string | number | null,
+  toolId?: string | number | null,
+  organizationId?: string | number | null,
+  type?: string | number | null,
+  definition?: {
+    type?: string | number | null,
+    name?: string | number | null,
+    description?: string | number | null,
+    enabled?: boolean | number | string | null,
+    url?: string | number | null,
+    method?: string | number | null,
+    timeout?: number | string | null,
+    headers?: Record<string, string | number> | null,
+    headersArray?: {
+      key?: string | number | null,
+      value?: string | number | null
+    }[] | null,
+    queryParams?: {
+      key?: string | number | null,
+      value?: string | number | null
+    }[] | null,
+    requestBody?: string | number | null,
+    llmParameters?: {
+      name?: string | number | null,
+      description?: string | number | null,
+      type?: string | number | null,
+      values?: (string | number)[] | null,
+      required?: boolean | number | string | null
+    }[] | null,
+    responseVariables?: {
+      variableName?: string | number | null,
+      jsonPath?: string | number | null
+    }[] | null,
+    auth?: {
+      type?: string | number | null,
+      token?: string | number | null,
+      name?: string | number | null,
+      location?: string | number | null,
+      value?: string | number | null,
+      username?: string | number | null,
+      password?: string | number | null
+    } | null,
+    timeoutMs?: number | string | null,
+    expectsResponse?: boolean | number | string | null,
+    fillerPhrases?: (string | number)[] | null
+  } | null,
+  createdAt?: string | number | null,
+  updatedAt?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`tools.list`
+
+Lists the tools agents can use in a call, without header values.
+
+**Risk:** `read`
+
+```ts
+await corsair.smallestai.api.tools.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `boolean \| number \| string \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  _id?: string | number | null,
+  toolId?: string | number | null,
+  organizationId?: string | number | null,
+  type?: string | number | null,
+  definition?: {
+    type?: string | number | null,
+    name?: string | number | null,
+    description?: string | number | null,
+    enabled?: boolean | number | string | null,
+    url?: string | number | null,
+    method?: string | number | null,
+    timeout?: number | string | null,
+    headers?: Record<string, string | number> | null,
+    headersArray?: {
+      key?: string | number | null,
+      value?: string | number | null
+    }[] | null,
+    queryParams?: {
+      key?: string | number | null,
+      value?: string | number | null
+    }[] | null,
+    requestBody?: string | number | null,
+    llmParameters?: {
+      name?: string | number | null,
+      description?: string | number | null,
+      type?: string | number | null,
+      values?: (string | number)[] | null,
+      required?: boolean | number | string | null
+    }[] | null,
+    responseVariables?: {
+      variableName?: string | number | null,
+      jsonPath?: string | number | null
+    }[] | null,
+    auth?: {
+      type?: string | number | null,
+      token?: string | number | null,
+      name?: string | number | null,
+      location?: string | number | null,
+      value?: string | number | null,
+      username?: string | number | null,
+      password?: string | number | null
+    } | null,
+    timeoutMs?: number | string | null,
+    expectsResponse?: boolean | number | string | null,
+    fillerPhrases?: (string | number)[] | null
+  } | null,
+  createdAt?: string | number | null,
+  updatedAt?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listSecrets
+
+`tools.listSecrets`
+
+Lists the names of saved secrets, never their values.
+
+**Risk:** `read`
+
+```ts
+await corsair.smallestai.api.tools.listSecrets({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `boolean \| number \| string \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  _id?: string | number | null,
+  name?: string | number | null,
+  createdAt?: string | number | null,
+  updatedAt?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`tools.update`
+
+Changes a tool at once for every agent that uses it, also in calls. Fields left out stay.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.smallestai.api.tools.update({ toolId: 'tool_a1b2c3d4e5f6a1b2c3d4e5f6', name: 'find_order' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `toolId` | `string \| number` | Yes | Tool, by toolId from tools.list |
+| `name` | `string` | No | New name |
+| `description` | `string` | No | What it does. The agent reads this to decide when to use it |
+| `enabled` | `boolean` | No | false turns it off |
+| `url` | `string` | No | Address to call, only for api_call |
+| `method` | `GET \| POST \| PUT \| DELETE \| PATCH` | No | Only for api_call |
+| `timeout` | `number` | No | Longest wait in milliseconds, only for api_call |
+| `queryParams` | `object[]` | No | Values for the address. They replace the old ones |
+| `requestBody` | `string` | No | Body as a JSON text, which can hold variables |
+| `llmParameters` | `object[]` | No | What the agent fills in. They replace the old ones |
+| `responseVariables` | `object[]` | No | What to keep of the reply. They replace the old ones |
+| `auth` | `object` | No | Names of secrets from tools.listSecrets. Secrets are saved in Smallest AI |
+| `timeoutMs` | `number` | No | Longest wait in milliseconds, only for client_tool |
+| `expectsResponse` | `boolean` | No | false does not wait for a reply |
+
+<AccordionGroup>
+<Accordion title="queryParams full type">
+
+```text
+{
+  key: string,
+  value: string
+}[]
+```
+</Accordion>
+
+<Accordion title="llmParameters full type">
+
+```text
+{
+  name: string,
+  description: string,
+  type: text | number | boolean | enum,
+  values?: string[],
+  required?: boolean
+}[]
+```
+</Accordion>
+
+<Accordion title="responseVariables full type">
+
+```text
+{
+  variableName: string,
+  jsonPath: string
+}[]
+```
+</Accordion>
+
+<Accordion title="auth full type">
+
+```text
+{
+  type: none | bearer | api_key | basic,
+  token?: string,
+  name?: string,
+  location?: header | query,
+  value?: string,
+  username?: string,
+  password?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `boolean \| number \| string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  _id?: string | number | null,
+  toolId?: string | number | null,
+  organizationId?: string | number | null,
+  type?: string | number | null,
+  definition?: {
+    type?: string | number | null,
+    name?: string | number | null,
+    description?: string | number | null,
+    enabled?: boolean | number | string | null,
+    url?: string | number | null,
+    method?: string | number | null,
+    timeout?: number | string | null,
+    headers?: Record<string, string | number> | null,
+    headersArray?: {
+      key?: string | number | null,
+      value?: string | number | null
+    }[] | null,
+    queryParams?: {
+      key?: string | number | null,
+      value?: string | number | null
+    }[] | null,
+    requestBody?: string | number | null,
+    llmParameters?: {
+      name?: string | number | null,
+      description?: string | number | null,
+      type?: string | number | null,
+      values?: (string | number)[] | null,
+      required?: boolean | number | string | null
+    }[] | null,
+    responseVariables?: {
+      variableName?: string | number | null,
+      jsonPath?: string | number | null
+    }[] | null,
+    auth?: {
+      type?: string | number | null,
+      token?: string | number | null,
+      name?: string | number | null,
+      location?: string | number | null,
+      value?: string | number | null,
+      username?: string | number | null,
+      password?: string | number | null
+    } | null,
+    timeoutMs?: number | string | null,
+    expectsResponse?: boolean | number | string | null,
+    fillerPhrases?: (string | number)[] | null
+  } | null,
+  createdAt?: string | number | null,
+  updatedAt?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

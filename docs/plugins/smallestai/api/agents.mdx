@@ -1,0 +1,1087 @@
+---
+title: "Smallest AI API: Agents"
+sidebarTitle: "Agents"
+description: "Smallest AI API reference for Agents: 10 `smallestai.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Smallest AI API reference](/plugins/smallestai/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## archive
+
+`agents.archive`
+
+Archives an agent, so it takes and makes no more calls. agents.restore brings it back.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.smallestai.api.agents.archive({ agentId: '69fc7dd072a0c1d28d948ace' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agentId` | `string \| number` | Yes | Agent, from agents.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `boolean \| number \| string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  message?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`agents.create`
+
+Makes an agent with one live branch. Write its prompt with drafts.save, then publish it.
+
+**Risk:** `write`
+
+```ts
+await corsair.smallestai.api.agents.create({ name: 'Receptionist' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Name, with letters, digits, spaces and . , ' _ ( ) & / - only |
+| `description` | `string` | No | What it is for |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `boolean \| number \| string \| null` | No | — |
+| `data` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## createFromTemplate
+
+`agents.createFromTemplate`
+
+Makes an agent from a template.
+
+**Risk:** `write`
+
+```ts
+await corsair.smallestai.api.agents.createFromTemplate({ agentName: 'Receptionist', templateId: 'dentist-receptionist' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agentName` | `string` | Yes | Name |
+| `agentDescription` | `string` | No | What it is for |
+| `templateId` | `string` | Yes | Template, by id from agents.listTemplates |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `boolean \| number \| string \| null` | No | — |
+| `data` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## duplicate
+
+`agents.duplicate`
+
+Copies the live settings of an agent into a new one in the same organization, without its knowledge base and values of variables. Only for the type single_prompt.
+
+**Risk:** `write`
+
+```ts
+await corsair.smallestai.api.agents.duplicate({ agentId: '69fc7dd072a0c1d28d948ace' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agentId` | `string \| number` | Yes | Agent, from agents.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `boolean \| number \| string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  _id?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`agents.get`
+
+Gives an agent with its live settings and prompt, or those of a draft or revision.
+
+**Risk:** `read`
+
+```ts
+await corsair.smallestai.api.agents.get({ agentId: '69fc7dd072a0c1d28d948ace' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agentId` | `string \| number` | Yes | Agent, from agents.list |
+| `draftId` | `string` | No | Gives the settings of this draft instead, by openDraftId from branches.list |
+| `versionId` | `string` | No | Gives the settings of this revision instead, from branches.listRevisions |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `boolean \| number \| string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  _id?: string | number | null,
+  name?: string | number | null,
+  description?: string | number | null,
+  backgroundSound?: string | number | null,
+  organization?: string | number | null,
+  workflowId?: string | number | null,
+  workflowType?: string | number | null,
+  createdBy?: string | number | null,
+  globalKnowledgeBaseId?: string | number | null,
+  language?: {
+    default?: string | number | null,
+    switching?: {
+      isEnabled?: boolean | number | string | null,
+      minWordsForDetection?: number | string | null,
+      strongSignalThreshold?: number | string | null,
+      weakSignalThreshold?: number | string | null,
+      minConsecutiveForWeakThresholdSwitch?: number | string | null
+    } | null,
+    supported?: (string | number)[] | null
+  } | null,
+  synthesizer?: {
+    voiceConfig?: {
+      model?: string | number | null,
+      voiceId?: string | number | null,
+      gender?: string | number | null
+    } | null,
+    speed?: number | string | null,
+    consistency?: number | string | null,
+    similarity?: number | string | null,
+    enhancement?: number | string | null,
+    sampleRate?: number | string | null
+  } | null,
+  slmModel?: string | number | null,
+  defaultVariables?: Record<string, JsonValue> | null,
+  preCallAPI?: {
+    isEnabled?: boolean | number | string | null,
+    url?: string | number | null,
+    method?: string | number | null,
+    headers?: Record<string, string | number> | null,
+    body?: Record<string, JsonValue> | null,
+    timeout?: number | string | null,
+    queryParams?: Record<string, JsonValue> | null,
+    responseVariables?: {
+      variableName?: string | number | null,
+      jsonPath?: string | number | null
+    }[] | null
+  } | null,
+  createdAt?: string | number | null,
+  updatedAt?: string | number | null,
+  avatarUrl?: string | number | null,
+  firstMessage?: string | number | null,
+  allowInterruptions?: boolean | number | string | null,
+  waitForUserToSpeakFirst?: boolean | number | string | null,
+  totalCalls?: number | string | null,
+  transcriberType?: string | number | null,
+  globalPrompt?: string | number | null,
+  archived?: boolean | number | string | null,
+  archivedAt?: string | number | null,
+  activeVersionId?: string | number | null,
+  versionId?: string | number | null,
+  allowInboundCall?: boolean | number | string | null,
+  phoneNumber?: (string | number)[] | null,
+  visibleToEveryone?: boolean | number | string | null,
+  speechFormatting?: boolean | number | string | null,
+  muteUserUntilFirstBotResponse?: boolean | number | string | null,
+  interruptionBackoffTimer?: number | string | null,
+  enableStyleGuide?: boolean | number | string | null,
+  callDispositionConfig?: string | number | null,
+  voiceMailDetectionConfig?: {
+    enabled?: boolean | number | string | null,
+    endText?: string | number | null,
+    waitForBeep?: boolean | number | string | null,
+    screenerHold?: boolean | number | string | null,
+    messageLimit?: {
+      perDay?: number | string | null,
+      perWeek?: number | string | null,
+      total?: {
+        max?: number | string | null,
+        resetAfterDays?: number | string | null
+      } | null
+    } | null
+  } | null,
+  smartTurnConfig?: {
+    isEnabled?: boolean | number | string | null,
+    waitTimeInSecs?: number | string | null
+  } | null,
+  voiceDetectionConfig?: {
+    confidence?: number | string | null,
+    minVolume?: number | string | null,
+    triggerTimeInSecs?: number | string | null,
+    releaseTimeInSecs?: number | string | null
+  } | null,
+  denoisingConfig?: {
+    isEnabled?: boolean | number | string | null
+  } | null,
+  redactionConfig?: {
+    isEnabled?: boolean | number | string | null
+  } | null,
+  pronunciationDicts?: {
+    word?: string | number | null,
+    pronunciation?: string | number | null
+  }[] | null,
+  llmIdleTimeoutConfig?: {
+    chatTimeoutTimeInSecs?: number | string | null,
+    webcallTimeoutTimeInSecs?: number | string | null,
+    telephonyTimeoutTimeInSecs?: number | string | null,
+    maxRetries?: number | string | null
+  } | null,
+  sessionTimeoutConfig?: {
+    timeoutTimeInSecs?: number | string | null
+  } | null,
+  timezone?: {
+    label?: string | number | null,
+    offset?: number | string | null
+  } | null,
+  postCallAnalyticsConfig?: {
+    dispositionMetrics?: {
+      identifier?: string | number | null,
+      dispositionMetricPrompt?: string | number | null,
+      dispositionMetricType?: string | number | null,
+      choices?: (string | number)[] | null,
+      allowMultiple?: boolean | number | string | null
+    }[] | null,
+    successMetrics?: {
+      identifier?: string | number | null,
+      successMetricPrompt?: string | number | null,
+      successMetricType?: string | number | null
+    }[] | null,
+    summaryPrompt?: string | number | null,
+    useInternalAnalyticsModel?: boolean | number | string | null,
+    useReasoningModel?: boolean | number | string | null
+  } | null,
+  widgetConfig?: {
+    position?: string | number | null,
+    size?: string | number | null,
+    mode?: string | number | null,
+    theme?: string | number | null,
+    baseColor?: string | number | null,
+    accentColor?: string | number | null,
+    agentBubbleColor?: string | number | null,
+    textOnAccentColor?: string | number | null,
+    secondaryTextColor?: string | number | null,
+    primaryTextColor?: string | number | null,
+    startButtonText?: string | number | null,
+    endButtonText?: string | number | null,
+    ctaName?: string | number | null,
+    widgetName?: string | number | null,
+    avatarUrl?: string | number | null,
+    chatPlaceholder?: string | number | null,
+    consentRequired?: boolean | number | string | null,
+    consentTitle?: string | number | null,
+    consentContent?: string | number | null,
+    assistantId?: string | number | null,
+    allowlist?: (string | number)[] | null
+  } | null,
+  _resolvedConfig?: {
+    prompt?: string | number | null,
+    tools?: {
+      type?: string | number | null,
+      name?: string | number | null,
+      description?: string | number | null,
+      enabled?: boolean | number | string | null,
+      transferNumber?: string | number | null,
+      transferOption?: {
+        type?: string | number | null,
+        privateHandoffOption?: {
+          type?: string | number | null,
+          prompt?: string | number | null
+        } | null,
+        publicHandoffOption?: {
+          type?: string | number | null,
+          prompt?: string | number | null
+        } | null
+      } | null,
+      onHoldMusic?: string | number | null,
+      transferOnlyIfHuman?: boolean | number | string | null,
+      detectionTimeout?: number | string | null,
+      url?: string | number | null,
+      method?: string | number | null,
+      timeout?: number | string | null,
+      headers?: Record<string, string | number> | null,
+      headersArray?: {
+        key?: string | number | null,
+        value?: string | number | null
+      }[] | null,
+      queryParams?: {
+        key?: string | number | null,
+        value?: string | number | null
+      }[] | null,
+      requestBody?: string | number | null,
+      llmParameters?: {
+        name?: string | number | null,
+        description?: string | number | null,
+        type?: string | number | null,
+        values?: (string | number)[] | null,
+        required?: boolean | number | string | null
+      }[] | null,
+      timeoutMs?: number | string | null,
+      expectsResponse?: boolean | number | string | null,
+      responseVariables?: {
+        variableName?: string | number | null,
+        jsonPath?: string | number | null
+      }[] | null,
+      auth?: {
+        type?: string | number | null,
+        token?: string | number | null,
+        name?: string | number | null,
+        location?: string | number | null,
+        value?: string | number | null,
+        username?: string | number | null,
+        password?: string | number | null
+      } | null,
+      variablesExtractionSchema?: {
+        name?: string | number | null,
+        description?: string | number | null,
+        type?: string | number | null,
+        values?: (string | number)[] | null
+      }[] | null,
+      knowledgeBaseId?: string | number | null,
+      fillerPhrases?: (string | number)[] | null
+    }[] | null,
+    postCallAnalyticsConfig?: {
+      dispositionMetrics?: {
+        identifier?: string | number | null,
+        dispositionMetricPrompt?: string | number | null,
+        dispositionMetricType?: string | number | null,
+        choices?: (string | number)[] | null,
+        allowMultiple?: boolean | number | string | null
+      }[] | null,
+      successMetrics?: {
+        identifier?: string | number | null,
+        successMetricPrompt?: string | number | null,
+        successMetricType?: string | number | null
+      }[] | null,
+      summaryPrompt?: string | number | null,
+      useInternalAnalyticsModel?: boolean | number | string | null,
+      useReasoningModel?: boolean | number | string | null
+    } | null,
+    callDispositionConfig?: string | number | null,
+    modelName?: string | number | null,
+    transcriberType?: string | number | null,
+    defaultLanguage?: string | number | null,
+    supportedLanguages?: (string | number)[] | null,
+    languageSwitching?: Record<string, JsonValue> | null,
+    firstMessage?: string | number | null,
+    globalPrompt?: string | number | null,
+    preCallAPI?: Record<string, JsonValue> | null,
+    workflowGraph?: Record<string, JsonValue> | null,
+    muteUserUntilFirstBotResponse?: boolean | number | string | null,
+    allowInterruptions?: boolean | number | string | null,
+    voiceDetectionConfig?: Record<string, JsonValue> | null,
+    smartTurnConfig?: Record<string, JsonValue> | null,
+    backgroundSound?: string | number | null,
+    denoisingConfig?: Record<string, JsonValue> | null,
+    redactionConfig?: Record<string, JsonValue> | null,
+    llmIdleTimeoutConfig?: Record<string, JsonValue> | null,
+    sessionTimeoutConfig?: Record<string, JsonValue> | null
+  } | null,
+  _configSource?: string | number | null,
+  _versionedWorkflow?: {
+    prompt?: string | number | null,
+    tools?: {
+      type?: string | number | null,
+      name?: string | number | null,
+      description?: string | number | null,
+      enabled?: boolean | number | string | null,
+      transferNumber?: string | number | null,
+      transferOption?: {
+        type?: string | number | null,
+        privateHandoffOption?: {
+          type?: string | number | null,
+          prompt?: string | number | null
+        } | null,
+        publicHandoffOption?: {
+          type?: string | number | null,
+          prompt?: string | number | null
+        } | null
+      } | null,
+      onHoldMusic?: string | number | null,
+      transferOnlyIfHuman?: boolean | number | string | null,
+      detectionTimeout?: number | string | null,
+      url?: string | number | null,
+      method?: string | number | null,
+      timeout?: number | string | null,
+      headers?: Record<string, string | number> | null,
+      headersArray?: {
+        key?: string | number | null,
+        value?: string | number | null
+      }[] | null,
+      queryParams?: {
+        key?: string | number | null,
+        value?: string | number | null
+      }[] | null,
+      requestBody?: string | number | null,
+      llmParameters?: {
+        name?: string | number | null,
+        description?: string | number | null,
+        type?: string | number | null,
+        values?: (string | number)[] | null,
+        required?: boolean | number | string | null
+      }[] | null,
+      timeoutMs?: number | string | null,
+      expectsResponse?: boolean | number | string | null,
+      responseVariables?: {
+        variableName?: string | number | null,
+        jsonPath?: string | number | null
+      }[] | null,
+      auth?: {
+        type?: string | number | null,
+        token?: string | number | null,
+        name?: string | number | null,
+        location?: string | number | null,
+        value?: string | number | null,
+        username?: string | number | null,
+        password?: string | number | null
+      } | null,
+      variablesExtractionSchema?: {
+        name?: string | number | null,
+        description?: string | number | null,
+        type?: string | number | null,
+        values?: (string | number)[] | null
+      }[] | null,
+      knowledgeBaseId?: string | number | null,
+      fillerPhrases?: (string | number)[] | null
+    }[] | null,
+    workflowGraph?: Record<string, JsonValue> | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`agents.list`
+
+Lists voice agents.
+
+**Risk:** `read`
+
+```ts
+await corsair.smallestai.api.agents.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | Page, from 1 |
+| `offset` | `number` | No | Records on a page, up to 100 |
+| `search` | `string` | No | Only those with this text |
+| `type` | `single_prompt \| workflow_graph` | No | Only agents of this type |
+| `sortField` | `createdAt \| updatedAt \| totalCalls \| name \| workflowType` | No | What to sort by |
+| `sortOrder` | `asc \| desc` | No | desc gives the biggest or newest first |
+| `archived` | `boolean` | No | true gives only archived agents |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `boolean \| number \| string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  agents?: {
+    _id?: string | number | null,
+    name?: string | number | null,
+    description?: string | number | null,
+    backgroundSound?: string | number | null,
+    organization?: string | number | null,
+    workflowId?: string | number | null,
+    workflowType?: string | number | null,
+    createdBy?: string | number | null,
+    globalKnowledgeBaseId?: string | number | null,
+    language?: {
+      default?: string | number | null,
+      switching?: {
+        isEnabled?: boolean | number | string | null,
+        minWordsForDetection?: number | string | null,
+        strongSignalThreshold?: number | string | null,
+        weakSignalThreshold?: number | string | null,
+        minConsecutiveForWeakThresholdSwitch?: number | string | null
+      } | null,
+      supported?: (string | number)[] | null
+    } | null,
+    synthesizer?: {
+      voiceConfig?: {
+        model?: string | number | null,
+        voiceId?: string | number | null,
+        gender?: string | number | null
+      } | null,
+      speed?: number | string | null,
+      consistency?: number | string | null,
+      similarity?: number | string | null,
+      enhancement?: number | string | null,
+      sampleRate?: number | string | null
+    } | null,
+    slmModel?: string | number | null,
+    defaultVariables?: Record<string, JsonValue> | null,
+    preCallAPI?: {
+      isEnabled?: boolean | number | string | null,
+      url?: string | number | null,
+      method?: string | number | null,
+      headers?: Record<string, string | number> | null,
+      body?: Record<string, JsonValue> | null,
+      timeout?: number | string | null,
+      queryParams?: Record<string, JsonValue> | null,
+      responseVariables?: {
+        variableName?: string | number | null,
+        jsonPath?: string | number | null
+      }[] | null
+    } | null,
+    createdAt?: string | number | null,
+    updatedAt?: string | number | null,
+    avatarUrl?: string | number | null,
+    firstMessage?: string | number | null,
+    allowInterruptions?: boolean | number | string | null,
+    waitForUserToSpeakFirst?: boolean | number | string | null,
+    totalCalls?: number | string | null,
+    transcriberType?: string | number | null,
+    globalPrompt?: string | number | null,
+    archived?: boolean | number | string | null,
+    archivedAt?: string | number | null,
+    activeVersionId?: string | number | null,
+    versionId?: string | number | null,
+    allowInboundCall?: boolean | number | string | null,
+    phoneNumber?: (string | number)[] | null,
+    visibleToEveryone?: boolean | number | string | null,
+    speechFormatting?: boolean | number | string | null,
+    muteUserUntilFirstBotResponse?: boolean | number | string | null,
+    interruptionBackoffTimer?: number | string | null,
+    enableStyleGuide?: boolean | number | string | null,
+    callDispositionConfig?: string | number | null,
+    voiceMailDetectionConfig?: {
+      enabled?: boolean | number | string | null,
+      endText?: string | number | null,
+      waitForBeep?: boolean | number | string | null,
+      screenerHold?: boolean | number | string | null,
+      messageLimit?: {
+        perDay?: number | string | null,
+        perWeek?: number | string | null,
+        total?: {
+          max?: number | string | null,
+          resetAfterDays?: number | string | null
+        } | null
+      } | null
+    } | null,
+    smartTurnConfig?: {
+      isEnabled?: boolean | number | string | null,
+      waitTimeInSecs?: number | string | null
+    } | null,
+    voiceDetectionConfig?: {
+      confidence?: number | string | null,
+      minVolume?: number | string | null,
+      triggerTimeInSecs?: number | string | null,
+      releaseTimeInSecs?: number | string | null
+    } | null,
+    denoisingConfig?: {
+      isEnabled?: boolean | number | string | null
+    } | null,
+    redactionConfig?: {
+      isEnabled?: boolean | number | string | null
+    } | null,
+    pronunciationDicts?: {
+      word?: string | number | null,
+      pronunciation?: string | number | null
+    }[] | null,
+    llmIdleTimeoutConfig?: {
+      chatTimeoutTimeInSecs?: number | string | null,
+      webcallTimeoutTimeInSecs?: number | string | null,
+      telephonyTimeoutTimeInSecs?: number | string | null,
+      maxRetries?: number | string | null
+    } | null,
+    sessionTimeoutConfig?: {
+      timeoutTimeInSecs?: number | string | null
+    } | null,
+    timezone?: {
+      label?: string | number | null,
+      offset?: number | string | null
+    } | null,
+    postCallAnalyticsConfig?: {
+      dispositionMetrics?: {
+        identifier?: string | number | null,
+        dispositionMetricPrompt?: string | number | null,
+        dispositionMetricType?: string | number | null,
+        choices?: (string | number)[] | null,
+        allowMultiple?: boolean | number | string | null
+      }[] | null,
+      successMetrics?: {
+        identifier?: string | number | null,
+        successMetricPrompt?: string | number | null,
+        successMetricType?: string | number | null
+      }[] | null,
+      summaryPrompt?: string | number | null,
+      useInternalAnalyticsModel?: boolean | number | string | null,
+      useReasoningModel?: boolean | number | string | null
+    } | null,
+    widgetConfig?: {
+      position?: string | number | null,
+      size?: string | number | null,
+      mode?: string | number | null,
+      theme?: string | number | null,
+      baseColor?: string | number | null,
+      accentColor?: string | number | null,
+      agentBubbleColor?: string | number | null,
+      textOnAccentColor?: string | number | null,
+      secondaryTextColor?: string | number | null,
+      primaryTextColor?: string | number | null,
+      startButtonText?: string | number | null,
+      endButtonText?: string | number | null,
+      ctaName?: string | number | null,
+      widgetName?: string | number | null,
+      avatarUrl?: string | number | null,
+      chatPlaceholder?: string | number | null,
+      consentRequired?: boolean | number | string | null,
+      consentTitle?: string | number | null,
+      consentContent?: string | number | null,
+      assistantId?: string | number | null,
+      allowlist?: (string | number)[] | null
+    } | null,
+    _resolvedConfig?: {
+      prompt?: string | number | null,
+      tools?: {
+        type?: string | number | null,
+        name?: string | number | null,
+        description?: string | number | null,
+        enabled?: boolean | number | string | null,
+        transferNumber?: string | number | null,
+        transferOption?: {
+          type?: string | number | null,
+          privateHandoffOption?: {
+            type?: string | number | null,
+            prompt?: string | number | null
+          } | null,
+          publicHandoffOption?: {
+            type?: string | number | null,
+            prompt?: string | number | null
+          } | null
+        } | null,
+        onHoldMusic?: string | number | null,
+        transferOnlyIfHuman?: boolean | number | string | null,
+        detectionTimeout?: number | string | null,
+        url?: string | number | null,
+        method?: string | number | null,
+        timeout?: number | string | null,
+        headers?: Record<string, string | number> | null,
+        headersArray?: {
+          key?: string | number | null,
+          value?: string | number | null
+        }[] | null,
+        queryParams?: {
+          key?: string | number | null,
+          value?: string | number | null
+        }[] | null,
+        requestBody?: string | number | null,
+        llmParameters?: {
+          name?: string | number | null,
+          description?: string | number | null,
+          type?: string | number | null,
+          values?: (string | number)[] | null,
+          required?: boolean | number | string | null
+        }[] | null,
+        timeoutMs?: number | string | null,
+        expectsResponse?: boolean | number | string | null,
+        responseVariables?: {
+          variableName?: string | number | null,
+          jsonPath?: string | number | null
+        }[] | null,
+        auth?: {
+          type?: string | number | null,
+          token?: string | number | null,
+          name?: string | number | null,
+          location?: string | number | null,
+          value?: string | number | null,
+          username?: string | number | null,
+          password?: string | number | null
+        } | null,
+        variablesExtractionSchema?: {
+          name?: string | number | null,
+          description?: string | number | null,
+          type?: string | number | null,
+          values?: (string | number)[] | null
+        }[] | null,
+        knowledgeBaseId?: string | number | null,
+        fillerPhrases?: (string | number)[] | null
+      }[] | null,
+      postCallAnalyticsConfig?: {
+        dispositionMetrics?: {
+          identifier?: string | number | null,
+          dispositionMetricPrompt?: string | number | null,
+          dispositionMetricType?: string | number | null,
+          choices?: (string | number)[] | null,
+          allowMultiple?: boolean | number | string | null
+        }[] | null,
+        successMetrics?: {
+          identifier?: string | number | null,
+          successMetricPrompt?: string | number | null,
+          successMetricType?: string | number | null
+        }[] | null,
+        summaryPrompt?: string | number | null,
+        useInternalAnalyticsModel?: boolean | number | string | null,
+        useReasoningModel?: boolean | number | string | null
+      } | null,
+      callDispositionConfig?: string | number | null,
+      modelName?: string | number | null,
+      transcriberType?: string | number | null,
+      defaultLanguage?: string | number | null,
+      supportedLanguages?: (string | number)[] | null,
+      languageSwitching?: Record<string, JsonValue> | null,
+      firstMessage?: string | number | null,
+      globalPrompt?: string | number | null,
+      preCallAPI?: Record<string, JsonValue> | null,
+      workflowGraph?: Record<string, JsonValue> | null,
+      muteUserUntilFirstBotResponse?: boolean | number | string | null,
+      allowInterruptions?: boolean | number | string | null,
+      voiceDetectionConfig?: Record<string, JsonValue> | null,
+      smartTurnConfig?: Record<string, JsonValue> | null,
+      backgroundSound?: string | number | null,
+      denoisingConfig?: Record<string, JsonValue> | null,
+      redactionConfig?: Record<string, JsonValue> | null,
+      llmIdleTimeoutConfig?: Record<string, JsonValue> | null,
+      sessionTimeoutConfig?: Record<string, JsonValue> | null
+    } | null,
+    _configSource?: string | number | null,
+    _versionedWorkflow?: {
+      prompt?: string | number | null,
+      tools?: {
+        type?: string | number | null,
+        name?: string | number | null,
+        description?: string | number | null,
+        enabled?: boolean | number | string | null,
+        transferNumber?: string | number | null,
+        transferOption?: {
+          type?: string | number | null,
+          privateHandoffOption?: {
+            type?: string | number | null,
+            prompt?: string | number | null
+          } | null,
+          publicHandoffOption?: {
+            type?: string | number | null,
+            prompt?: string | number | null
+          } | null
+        } | null,
+        onHoldMusic?: string | number | null,
+        transferOnlyIfHuman?: boolean | number | string | null,
+        detectionTimeout?: number | string | null,
+        url?: string | number | null,
+        method?: string | number | null,
+        timeout?: number | string | null,
+        headers?: Record<string, string | number> | null,
+        headersArray?: {
+          key?: string | number | null,
+          value?: string | number | null
+        }[] | null,
+        queryParams?: {
+          key?: string | number | null,
+          value?: string | number | null
+        }[] | null,
+        requestBody?: string | number | null,
+        llmParameters?: {
+          name?: string | number | null,
+          description?: string | number | null,
+          type?: string | number | null,
+          values?: (string | number)[] | null,
+          required?: boolean | number | string | null
+        }[] | null,
+        timeoutMs?: number | string | null,
+        expectsResponse?: boolean | number | string | null,
+        responseVariables?: {
+          variableName?: string | number | null,
+          jsonPath?: string | number | null
+        }[] | null,
+        auth?: {
+          type?: string | number | null,
+          token?: string | number | null,
+          name?: string | number | null,
+          location?: string | number | null,
+          value?: string | number | null,
+          username?: string | number | null,
+          password?: string | number | null
+        } | null,
+        variablesExtractionSchema?: {
+          name?: string | number | null,
+          description?: string | number | null,
+          type?: string | number | null,
+          values?: (string | number)[] | null
+        }[] | null,
+        knowledgeBaseId?: string | number | null,
+        fillerPhrases?: (string | number)[] | null
+      }[] | null,
+      workflowGraph?: Record<string, JsonValue> | null
+    } | null
+  }[] | null,
+  total?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listMetricTemplates
+
+`agents.listMetricTemplates`
+
+Lists ready-made questions to answer after each call, for dispositionMetrics in drafts.save.
+
+**Risk:** `read`
+
+```ts
+await corsair.smallestai.api.agents.listMetricTemplates({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `boolean \| number \| string \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  identifier?: string | number | null,
+  dispositionMetricPrompt?: string | number | null,
+  dispositionMetricType?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listTemplates
+
+`agents.listTemplates`
+
+Lists ready-made agents to start from.
+
+**Risk:** `read`
+
+```ts
+await corsair.smallestai.api.agents.listTemplates({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `region` | `us \| in` | No | Only templates for the USA or India |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `boolean \| number \| string \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  _id?: string | number | null,
+  id?: string | number | null,
+  name?: string | number | null,
+  description?: string | number | null,
+  avatarUrl?: string | number | null,
+  referenceUrl?: string | number | null,
+  industry?: string | number | null,
+  useCase?: string | number | null,
+  callType?: string | number | null,
+  workflowType?: string | number | null,
+  region?: string | number | null,
+  trending?: boolean | number | string | null,
+  updatedAt?: string | number | null,
+  defaultLanguage?: string | number | null,
+  singlePromptConfig?: {
+    _id?: string | number | null,
+    prompt?: string | number | null,
+    tools?: {
+      type?: string | number | null,
+      name?: string | number | null,
+      description?: string | number | null,
+      input_schema?: Record<string, JsonValue> | null
+    }[] | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## restore
+
+`agents.restore`
+
+Brings back an archived agent, which can take calls again.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.smallestai.api.agents.restore({ agentId: '69fc7dd072a0c1d28d948ace' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agentId` | `string \| number` | Yes | Agent, from agents.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `boolean \| number \| string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  message?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`agents.update`
+
+Changes the name, description or visibility of an agent. Fields left out stay.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.smallestai.api.agents.update({ agentId: '69fc7dd072a0c1d28d948ace', name: 'Receptionist' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agentId` | `string \| number` | Yes | Agent, from agents.list |
+| `name` | `string` | No | New name |
+| `description` | `string` | No | New description |
+| `visibleToEveryone` | `boolean` | No | true shows it to everybody in your organization |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `boolean \| number \| string \| null` | No | — |
+| `data` | `string \| number \| null` | No | — |
+
+
+
+---
+

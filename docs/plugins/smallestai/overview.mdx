@@ -1,0 +1,152 @@
+---
+title: "Smallest AI plugin"
+sidebarTitle: "Overview"
+description: "Build AI voice agents that phone people: change what they say, start calls and campaigns, read transcripts and recordings, manage numbers and knowledge bases, and turn text into speech and speech into text."
+---
+
+Use **Smallest AI** through Corsair: one client, typed API calls, and incoming webhooks.
+
+In Smallest AI, open API Keys, click Create API key and keep Full access. A restricted key works for the products you tick. The key can do what the person who made it may do: phone lines and limits need an Owner or Admin.
+
+calls.start, calls.startTest and campaigns phone real people and spend credits: check the numbers, and that these people agreed to be called. What an agent says is kept on branches: drafts.save writes a draft, drafts.publish makes it a revision, and on the live branch that changes the next calls. Header values, addresses with keys in them and signing secrets are left out of replies. To receive events, open Configure &gt; Webhooks in Smallest AI, add the address of your server as an endpoint, subscribe your agents to it, and save its signing secret as webhookSecret.
+
+[Smallest AI API reference](https://docs.smallest.ai/api-reference/voice-agents)
+
+**What you get:**
+
+- 112 typed API operations
+- 3 incoming webhook event types
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/smallestai better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/smallestai better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/smallestai better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/smallestai better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { smallestai } from '@corsair-dev/smallestai';
+
+export const corsair = createCorsair({
+	plugins: [
+		smallestai({
+			authType: 'api_key',
+		}),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="API Key (Recommended)">
+
+Before the first authenticated call, store the Smallest AI credentials for the selected tenant and account. Supply `api_key`. With Hub, enter the values together on the connect page. Keep secrets out of shell arguments. See [API key auth](/concepts/api-key).
+
+```ts
+smallestai({
+	authType: 'api_key',
+})
+```
+
+More: [API Key](/concepts/api-key)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'smallestai',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**Look at the newest calls**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.smallestai.api.calls.list({ limit: 20 });
+```
+
+
+**Let an agent phone somebody**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.smallestai.api.calls.start({
+	agentId: '69fc7dd072a0c1d28d948ace',
+	phoneNumber: '+14155550101',
+	fromNumber: '+14155550100',
+	variables: { first_name: 'Sam' },
+});
+```
+
+
+See the full list on the [API](/plugins/smallestai/api) page.
+
+## Webhooks
+
+This plugin registers **3** webhook event types. Configure the provider to POST to your Corsair HTTP handler, then use `webhookHooks` on the plugin factory.
+
+See [Webhooks](/plugins/smallestai/webhooks) for every event path and payload shape, and [Webhooks concept](/concepts/webhooks) for routing.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/smallestai/api">
+    Every `smallestai.api.*` operation with input and output types.
+  </Card>
+  <Card title="Webhooks" href="/plugins/smallestai/webhooks">
+    Event paths, payloads, and `webhookHooks` examples.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>

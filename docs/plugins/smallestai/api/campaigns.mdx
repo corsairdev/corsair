@@ -1,0 +1,502 @@
+---
+title: "Smallest AI API: Campaigns"
+sidebarTitle: "Campaigns"
+description: "Smallest AI API reference for Campaigns: 9 `smallestai.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Smallest AI API reference](/plugins/smallestai/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`campaigns.create`
+
+Makes a campaign as a draft. Nobody is called before campaigns.start.
+
+**Risk:** `write`
+
+```ts
+await corsair.smallestai.api.campaigns.create({
+	name: 'December reminders',
+	audienceId: '69fc7dd072a0c1d28d948ad4',
+	agentId: '69fc7dd072a0c1d28d948ace',
+	fromNumbers: ['+14155550100'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Name |
+| `description` | `string` | No | What it is for |
+| `audienceId` | `string` | Yes | Who to call, from audiences.list |
+| `agentId` | `string` | Yes | Agent that calls, from agents.list |
+| `fromNumbers` | `string[]` | Yes | Your numbers to call from, from numbers.list. With several, they take turns |
+| `maxRetries` | `number` | No | How often to call a person again who did not answer. Left out, 3 |
+| `retryDelay` | `number` | No | Minutes between two tries. Left out, 15 |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `boolean \| number \| string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  _id?: string | number | null,
+  name?: string | number | null,
+  description?: string | number | null,
+  organization?: string | number | null,
+  agentId?: string | number | null,
+  createdBy?: string | number | null,
+  audienceId?: string | number | null,
+  participantsCount?: number | string | null,
+  scheduledAt?: string | number | null,
+  maxRetries?: number | string | null,
+  retryDelay?: number | string | null,
+  retryAttempts?: number | string | null,
+  status?: string | number | null,
+  createdAt?: string | number | null,
+  updatedAt?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createScheduled
+
+`campaigns.createScheduled`
+
+Makes a campaign that starts by itself at a set time, and then phones everybody in the audience. It costs credits.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.smallestai.api.campaigns.createScheduled({
+	name: 'December reminders',
+	audienceId: '69fc7dd072a0c1d28d948ad4',
+	agentId: '69fc7dd072a0c1d28d948ace',
+	fromNumbers: ['+14155550100'],
+	scheduledAt: '2027-01-15T10:00:00Z',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Name |
+| `description` | `string` | No | What it is for |
+| `audienceId` | `string` | Yes | Who to call, from audiences.list |
+| `agentId` | `string` | Yes | Agent that calls, from agents.list |
+| `fromNumbers` | `string[]` | Yes | Your numbers to call from, from numbers.list. With several, they take turns |
+| `maxRetries` | `number` | No | How often to call a person again who did not answer. Left out, 3 |
+| `retryDelay` | `number` | No | Minutes between two tries. Left out, 15 |
+| `scheduledAt` | `string` | Yes | When to start calling. It has to be in the future |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `boolean \| number \| string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  _id?: string | number | null,
+  name?: string | number | null,
+  description?: string | number | null,
+  organization?: string | number | null,
+  agentId?: string | number | null,
+  createdBy?: string | number | null,
+  audienceId?: string | number | null,
+  participantsCount?: number | string | null,
+  scheduledAt?: string | number | null,
+  maxRetries?: number | string | null,
+  retryDelay?: number | string | null,
+  retryAttempts?: number | string | null,
+  status?: string | number | null,
+  createdAt?: string | number | null,
+  updatedAt?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`campaigns.delete`
+
+Deletes a campaign for good.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.smallestai.api.campaigns.delete({ campaignId: '69fc7dd072a0c1d28d948ad3' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaignId` | `string \| number` | Yes | Campaign, from campaigns.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `boolean \| number \| string` | Yes | — |
+
+
+
+---
+
+## exportCalls
+
+`campaigns.exportCalls`
+
+Gives a CSV file with one row for each call of a campaign.
+
+**Risk:** `read`
+
+```ts
+await corsair.smallestai.api.campaigns.exportCalls({ campaignId: '69fc7dd072a0c1d28d948ad3' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaignId` | `string \| number` | Yes | Campaign, from campaigns.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a file id (fil_…): pass it to another app wherever that app takes a file URL, or read its text a page at a time with corsair.files.api files.text. |
+| `sourceUrl` | `string` | No | The app's own short-lived link to this file, when it gives one. Anyone holding it can download the file until sourceUrlExpiresAt. |
+| `sourceUrlExpiresAt` | `string` | No | When sourceUrl stops working (ISO 8601), when the app says. Missing when the app gives no time. |
+
+
+
+---
+
+## exportPeople
+
+`campaigns.exportPeople`
+
+Gives each person of a campaign with the result and cost of every call.
+
+**Risk:** `read`
+
+```ts
+await corsair.smallestai.api.campaigns.exportPeople({ campaignId: '69fc7dd072a0c1d28d948ad3' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaignId` | `string \| number` | Yes | Campaign, from campaigns.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaign` | `string \| number \| null` | No | — |
+| `exportedAt` | `string \| number \| null` | No | — |
+| `totalAudienceMembers` | `number \| string \| null` | No | — |
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  audienceMemberId?: string | number | null,
+  audienceMemberData?: Record<string, JsonValue> | null,
+  phoneNumber?: string | number | null,
+  originalCall?: Record<string, JsonValue> | null,
+  retryAttempts?: Record<string, JsonValue>[] | null,
+  totalAttempts?: number | string | null,
+  finalStatus?: string | number | null,
+  totalCallDuration?: number | string | null,
+  totalCallCost?: number | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`campaigns.get`
+
+Gives a campaign with its results so far.
+
+**Risk:** `read`
+
+```ts
+await corsair.smallestai.api.campaigns.get({ campaignId: '69fc7dd072a0c1d28d948ad3' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaignId` | `string \| number` | Yes | Campaign, from campaigns.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `boolean \| number \| string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  campaign?: {
+    _id?: string | number | null,
+    name?: string | number | null,
+    description?: string | number | null,
+    organization?: string | number | null,
+    agent?: {
+      _id?: string | number | null,
+      name?: string | number | null,
+      workflowType?: string | number | null
+    } | null,
+    audience?: {
+      _id?: string | number | null,
+      name?: string | number | null
+    } | null,
+    createdBy?: string | number | null,
+    participantsCount?: number | string | null,
+    status?: string | number | null,
+    maxRetries?: number | string | null,
+    retryDelay?: number | string | null,
+    retryAttempts?: number | string | null,
+    scheduledAt?: string | number | null,
+    pausedAt?: string | number | null,
+    cancelledCallsCount?: number | string | null,
+    error?: string | number | null,
+    failedAt?: string | number | null,
+    createdAt?: string | number | null,
+    updatedAt?: string | number | null
+  } | null,
+  events?: {
+    _id?: string | number | null,
+    triggerSource?: string | number | null,
+    eventAction?: string | number | null,
+    createdAt?: string | number | null,
+    updatedAt?: string | number | null
+  }[] | null,
+  metrics?: {
+    total_participants?: number | string | null,
+    contacts_called?: number | string | null,
+    contacts_connected?: number | string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`campaigns.list`
+
+Lists campaigns, which call everybody in an audience.
+
+**Risk:** `read`
+
+```ts
+await corsair.smallestai.api.campaigns.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | Page, from 1 |
+| `offset` | `number` | No | Records on a page, up to 100 |
+| `status` | `draft \| scheduled \| processing \| running \| paused \| completed \| failed` | No | Only campaigns in this state |
+| `search` | `string` | No | Only those with this text |
+| `sortField` | `createdAt \| updatedAt` | No | What to sort by |
+| `sortOrder` | `asc \| desc` | No | desc gives the biggest or newest first |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `boolean \| number \| string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  campaigns?: {
+    _id?: string | number | null,
+    name?: string | number | null,
+    description?: string | number | null,
+    organization?: string | number | null,
+    agent?: {
+      _id?: string | number | null,
+      name?: string | number | null,
+      workflowType?: string | number | null
+    } | null,
+    audience?: {
+      _id?: string | number | null,
+      name?: string | number | null
+    } | null,
+    createdBy?: string | number | null,
+    participantsCount?: number | string | null,
+    status?: string | number | null,
+    maxRetries?: number | string | null,
+    retryDelay?: number | string | null,
+    retryAttempts?: number | string | null,
+    scheduledAt?: string | number | null,
+    pausedAt?: string | number | null,
+    cancelledCallsCount?: number | string | null,
+    createdAt?: string | number | null,
+    updatedAt?: string | number | null
+  }[] | null,
+  pagination?: {
+    total?: number | string | null,
+    page?: number | string | null,
+    offset?: number | string | null,
+    hasMore?: boolean | number | string | null,
+    totalPages?: number | string | null
+  } | null,
+  totalCampaignCount?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## pause
+
+`campaigns.pause`
+
+Pauses a campaign. It takes a moment: campaigns.get shows when its status is paused.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.smallestai.api.campaigns.pause({ campaignId: '69fc7dd072a0c1d28d948ad3' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaignId` | `string \| number` | Yes | Campaign, from campaigns.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `boolean \| number \| string` | Yes | — |
+
+
+
+---
+
+## start
+
+`campaigns.start`
+
+Starts a campaign or goes on with a paused one: it phones everybody in the audience, and again if they do not answer. It costs credits.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.smallestai.api.campaigns.start({ campaignId: '69fc7dd072a0c1d28d948ad3' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaignId` | `string \| number` | Yes | Campaign, from campaigns.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `boolean \| number \| string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  message?: string | number | null,
+  taskId?: string | number | null,
+  campaignId?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

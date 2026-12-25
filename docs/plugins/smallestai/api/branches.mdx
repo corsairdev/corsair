@@ -1,0 +1,748 @@
+---
+title: "Smallest AI API: Branches"
+sidebarTitle: "Branches"
+description: "Smallest AI API reference for Branches: 10 `smallestai.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Smallest AI API reference](/plugins/smallestai/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## archive
+
+`branches.archive`
+
+Archives a branch for good. Main and the live branch cannot be archived.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.smallestai.api.branches.archive({ agentId: '69fc7dd072a0c1d28d948ace', branchId: '69fc7dd072a0c1d28d948ad1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agentId` | `string \| number` | Yes | Agent, from agents.list |
+| `branchId` | `string \| number` | Yes | Branch, from branches.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `boolean \| number \| string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  archived?: boolean | number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## compare
+
+`branches.compare`
+
+Shows what is different between two revisions or drafts of an agent.
+
+**Risk:** `read`
+
+```ts
+await corsair.smallestai.api.branches.compare({ agentId: '69fc7dd072a0c1d28d948ace', a: '69fc7dd072a0c1d28d948ad2', b: '69fc7dd072a0c1d28d948ad1:draft' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agentId` | `string \| number` | Yes | Agent, from agents.list |
+| `a` | `string` | Yes | First one: a revision, or a branch followed by :draft |
+| `b` | `string` | Yes | Second one: a revision, or a branch followed by :draft |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `boolean \| number \| string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  unchangedSections?: (string | number)[] | null,
+  diffs?: {
+    section?: string | number | null,
+    changes?: {
+      path?: string | number | null,
+      oldValue?: JsonValue | null,
+      newValue?: JsonValue | null
+    }[] | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`branches.create`
+
+Makes a branch as a copy of another one, to try something without touching live calls.
+
+**Risk:** `write`
+
+```ts
+await corsair.smallestai.api.branches.create({ agentId: '69fc7dd072a0c1d28d948ace', sourceBranchId: '69fc7dd072a0c1d28d948ad1', name: 'staging' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agentId` | `string \| number` | Yes | Agent, from agents.list |
+| `sourceBranchId` | `string` | Yes | Branch to copy, from branches.list. It needs a published revision |
+| `name` | `string` | Yes | Name that no branch has yet |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `boolean \| number \| string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  _id?: string | number | null,
+  agent?: string | number | null,
+  name?: string | number | null,
+  isDefault?: boolean | number | string | null,
+  sourceBranchId?: string | number | null,
+  sourceRevisionId?: string | number | null,
+  headRevisionId?: string | number | null,
+  openDraftId?: string | number | null,
+  status?: string | number | null,
+  createdBy?: string | number | null,
+  updatedBy?: string | number | null,
+  createdAt?: string | number | null,
+  updatedAt?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`branches.get`
+
+Gives one branch.
+
+**Risk:** `read`
+
+```ts
+await corsair.smallestai.api.branches.get({ agentId: '69fc7dd072a0c1d28d948ace', branchId: '69fc7dd072a0c1d28d948ad1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agentId` | `string \| number` | Yes | Agent, from agents.list |
+| `branchId` | `string \| number` | Yes | Branch, from branches.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `boolean \| number \| string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  branch?: {
+    _id?: string | number | null,
+    agent?: string | number | null,
+    name?: string | number | null,
+    isDefault?: boolean | number | string | null,
+    sourceBranchId?: string | number | null,
+    sourceRevisionId?: string | number | null,
+    headRevisionId?: string | number | null,
+    openDraftId?: string | number | null,
+    status?: string | number | null,
+    createdBy?: string | number | null,
+    updatedBy?: string | number | null,
+    createdAt?: string | number | null,
+    updatedAt?: string | number | null
+  } | null,
+  isLive?: boolean | number | string | null,
+  hasOpenDraft?: boolean | number | string | null,
+  revisionsCount?: number | string | null,
+  headRevisionNumber?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getRevision
+
+`branches.getRevision`
+
+Gives a revision with all its settings.
+
+**Risk:** `read`
+
+```ts
+await corsair.smallestai.api.branches.getRevision({ agentId: '69fc7dd072a0c1d28d948ace', branchId: '69fc7dd072a0c1d28d948ad1', revisionId: '69fc7dd072a0c1d28d948ad2' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agentId` | `string \| number` | Yes | Agent, from agents.list |
+| `branchId` | `string \| number` | Yes | Branch, from branches.list |
+| `revisionId` | `string \| number` | Yes | Revision, from branches.listRevisions |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `boolean \| number \| string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  revision?: {
+    _id?: string | number | null,
+    agent?: string | number | null,
+    status?: string | number | null,
+    branch?: string | number | null,
+    revisionNumber?: number | string | null,
+    versionNumber?: number | string | null,
+    label?: string | number | null,
+    description?: string | number | null,
+    isPinned?: boolean | number | string | null,
+    publishedBy?: string | number | null,
+    publishedAt?: string | number | null,
+    publishedByName?: string | number | null,
+    restoredFromLabel?: string | number | null,
+    draftId?: string | number | null,
+    draftName?: string | number | null,
+    draftRevision?: number | string | null,
+    sourceVersionId?: string | number | null,
+    blocks?: {
+      workflow_prompt?: string | number | null,
+      workflow_tools?: string | number | null,
+      workflow_graph?: string | number | null,
+      llm?: string | number | null,
+      voice?: string | number | null,
+      language?: string | number | null,
+      call_handling?: string | number | null,
+      detection?: string | number | null,
+      analytics?: string | number | null,
+      timeouts?: string | number | null,
+      audio?: string | number | null,
+      privacy?: string | number | null,
+      widget?: string | number | null,
+      playbooks?: string | number | null
+    } | null,
+    workflowType?: string | number | null,
+    parentVersion?: string | number | null,
+    isActive?: boolean | number | string | null,
+    activatedBy?: string | number | null,
+    activatedAt?: string | number | null,
+    securityCheck?: {
+      status?: string | number | null,
+      reason?: string | number | null,
+      triggeredAt?: string | number | null,
+      completedAt?: string | number | null
+    } | null,
+    pendingPublish?: {
+      state?: string | number | null,
+      startedBy?: string | number | null,
+      startedAt?: string | number | null
+    } | null,
+    restoredFromRevisionId?: string | number | null,
+    sourceDraftId?: string | number | null,
+    promptScore?: {
+      overall_score?: number | string | null,
+      overall_grade?: string | number | null,
+      band?: string | number | null,
+      estimated_ttft_overhead_ms?: number | string | null,
+      scoredAt?: string | number | null,
+      dimensions?: {
+        tier?: number | string | null,
+        level?: string | number | null,
+        evidence_span?: string | number | null,
+        title?: string | number | null,
+        description?: string | number | null
+      }[] | null
+    } | null,
+    promptScoreStale?: boolean | number | string | null,
+    createdBy?: string | number | null,
+    createdAt?: string | number | null,
+    updatedAt?: string | number | null
+  } | null,
+  resolvedConfig?: Record<string, JsonValue> | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`branches.list`
+
+Lists the branches of an agent, which one is live, and which have a draft.
+
+**Risk:** `read`
+
+```ts
+await corsair.smallestai.api.branches.list({ agentId: '69fc7dd072a0c1d28d948ace' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agentId` | `string \| number` | Yes | Agent, from agents.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `boolean \| number \| string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  branches?: {
+    branch?: {
+      _id?: string | number | null,
+      agent?: string | number | null,
+      name?: string | number | null,
+      isDefault?: boolean | number | string | null,
+      sourceBranchId?: string | number | null,
+      sourceRevisionId?: string | number | null,
+      headRevisionId?: string | number | null,
+      openDraftId?: string | number | null,
+      status?: string | number | null,
+      createdBy?: string | number | null,
+      updatedBy?: string | number | null,
+      createdAt?: string | number | null,
+      updatedAt?: string | number | null
+    } | null,
+    isLive?: boolean | number | string | null,
+    hasOpenDraft?: boolean | number | string | null,
+    revisionsCount?: number | string | null,
+    headRevisionNumber?: number | string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listRevisions
+
+`branches.listRevisions`
+
+Lists the published revisions of a branch, newest first.
+
+**Risk:** `read`
+
+```ts
+await corsair.smallestai.api.branches.listRevisions({ agentId: '69fc7dd072a0c1d28d948ace', branchId: '69fc7dd072a0c1d28d948ad1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agentId` | `string \| number` | Yes | Agent, from agents.list |
+| `branchId` | `string \| number` | Yes | Branch, from branches.list |
+| `limit` | `number` | No | Records to give, up to 100 |
+| `skip` | `number` | No | Records to skip |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `boolean \| number \| string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  revisions?: {
+    _id?: string | number | null,
+    agent?: string | number | null,
+    status?: string | number | null,
+    branch?: string | number | null,
+    revisionNumber?: number | string | null,
+    versionNumber?: number | string | null,
+    label?: string | number | null,
+    description?: string | number | null,
+    isPinned?: boolean | number | string | null,
+    publishedBy?: string | number | null,
+    publishedAt?: string | number | null,
+    publishedByName?: string | number | null,
+    restoredFromLabel?: string | number | null,
+    draftId?: string | number | null,
+    draftName?: string | number | null,
+    draftRevision?: number | string | null,
+    sourceVersionId?: string | number | null,
+    blocks?: {
+      workflow_prompt?: string | number | null,
+      workflow_tools?: string | number | null,
+      workflow_graph?: string | number | null,
+      llm?: string | number | null,
+      voice?: string | number | null,
+      language?: string | number | null,
+      call_handling?: string | number | null,
+      detection?: string | number | null,
+      analytics?: string | number | null,
+      timeouts?: string | number | null,
+      audio?: string | number | null,
+      privacy?: string | number | null,
+      widget?: string | number | null,
+      playbooks?: string | number | null
+    } | null,
+    workflowType?: string | number | null,
+    parentVersion?: string | number | null,
+    isActive?: boolean | number | string | null,
+    activatedBy?: string | number | null,
+    activatedAt?: string | number | null,
+    securityCheck?: {
+      status?: string | number | null,
+      reason?: string | number | null,
+      triggeredAt?: string | number | null,
+      completedAt?: string | number | null
+    } | null,
+    pendingPublish?: {
+      state?: string | number | null,
+      startedBy?: string | number | null,
+      startedAt?: string | number | null
+    } | null,
+    restoredFromRevisionId?: string | number | null,
+    sourceDraftId?: string | number | null,
+    promptScore?: {
+      overall_score?: number | string | null,
+      overall_grade?: string | number | null,
+      band?: string | number | null,
+      estimated_ttft_overhead_ms?: number | string | null,
+      scoredAt?: string | number | null,
+      dimensions?: {
+        tier?: number | string | null,
+        level?: string | number | null,
+        evidence_span?: string | number | null,
+        title?: string | number | null,
+        description?: string | number | null
+      }[] | null
+    } | null,
+    promptScoreStale?: boolean | number | string | null,
+    createdBy?: string | number | null,
+    createdAt?: string | number | null,
+    updatedAt?: string | number | null
+  }[] | null,
+  total?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## makeLive
+
+`branches.makeLive`
+
+Makes a branch live: from now on, calls use its newest revision.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.smallestai.api.branches.makeLive({ agentId: '69fc7dd072a0c1d28d948ace', branchId: '69fc7dd072a0c1d28d948ad1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agentId` | `string \| number` | Yes | Agent, from agents.list |
+| `branchId` | `string \| number` | Yes | Branch, from branches.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `boolean \| number \| string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  branch?: {
+    _id?: string | number | null,
+    agent?: string | number | null,
+    name?: string | number | null,
+    isDefault?: boolean | number | string | null,
+    sourceBranchId?: string | number | null,
+    sourceRevisionId?: string | number | null,
+    headRevisionId?: string | number | null,
+    openDraftId?: string | number | null,
+    status?: string | number | null,
+    createdBy?: string | number | null,
+    updatedBy?: string | number | null,
+    createdAt?: string | number | null,
+    updatedAt?: string | number | null
+  } | null,
+  isLive?: boolean | number | string | null,
+  hasOpenDraft?: boolean | number | string | null,
+  revisionsCount?: number | string | null,
+  headRevisionNumber?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## rename
+
+`branches.rename`
+
+Renames a branch. Main cannot be renamed.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.smallestai.api.branches.rename({ agentId: '69fc7dd072a0c1d28d948ace', branchId: '69fc7dd072a0c1d28d948ad1', name: 'staging' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agentId` | `string \| number` | Yes | Agent, from agents.list |
+| `branchId` | `string \| number` | Yes | Branch, from branches.list |
+| `name` | `string` | Yes | New name |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `boolean \| number \| string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  _id?: string | number | null,
+  agent?: string | number | null,
+  name?: string | number | null,
+  isDefault?: boolean | number | string | null,
+  sourceBranchId?: string | number | null,
+  sourceRevisionId?: string | number | null,
+  headRevisionId?: string | number | null,
+  openDraftId?: string | number | null,
+  status?: string | number | null,
+  createdBy?: string | number | null,
+  updatedBy?: string | number | null,
+  createdAt?: string | number | null,
+  updatedAt?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## restoreRevision
+
+`branches.restoreRevision`
+
+Publishes an older revision again as the newest one. On the live branch, calls use it at once.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.smallestai.api.branches.restoreRevision({ agentId: '69fc7dd072a0c1d28d948ace', branchId: '69fc7dd072a0c1d28d948ad1', revisionId: '69fc7dd072a0c1d28d948ad2' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agentId` | `string \| number` | Yes | Agent, from agents.list |
+| `branchId` | `string \| number` | Yes | Branch, from branches.list |
+| `revisionId` | `string \| number` | Yes | Revision, from branches.listRevisions |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `boolean \| number \| string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  state?: string | number | null,
+  revision?: {
+    _id?: string | number | null,
+    agent?: string | number | null,
+    status?: string | number | null,
+    branch?: string | number | null,
+    revisionNumber?: number | string | null,
+    versionNumber?: number | string | null,
+    label?: string | number | null,
+    description?: string | number | null,
+    isPinned?: boolean | number | string | null,
+    publishedBy?: string | number | null,
+    publishedAt?: string | number | null,
+    publishedByName?: string | number | null,
+    restoredFromLabel?: string | number | null,
+    draftId?: string | number | null,
+    draftName?: string | number | null,
+    draftRevision?: number | string | null,
+    sourceVersionId?: string | number | null,
+    blocks?: {
+      workflow_prompt?: string | number | null,
+      workflow_tools?: string | number | null,
+      workflow_graph?: string | number | null,
+      llm?: string | number | null,
+      voice?: string | number | null,
+      language?: string | number | null,
+      call_handling?: string | number | null,
+      detection?: string | number | null,
+      analytics?: string | number | null,
+      timeouts?: string | number | null,
+      audio?: string | number | null,
+      privacy?: string | number | null,
+      widget?: string | number | null,
+      playbooks?: string | number | null
+    } | null,
+    workflowType?: string | number | null,
+    parentVersion?: string | number | null,
+    isActive?: boolean | number | string | null,
+    activatedBy?: string | number | null,
+    activatedAt?: string | number | null,
+    securityCheck?: {
+      status?: string | number | null,
+      reason?: string | number | null,
+      triggeredAt?: string | number | null,
+      completedAt?: string | number | null
+    } | null,
+    pendingPublish?: {
+      state?: string | number | null,
+      startedBy?: string | number | null,
+      startedAt?: string | number | null
+    } | null,
+    restoredFromRevisionId?: string | number | null,
+    sourceDraftId?: string | number | null,
+    promptScore?: {
+      overall_score?: number | string | null,
+      overall_grade?: string | number | null,
+      band?: string | number | null,
+      estimated_ttft_overhead_ms?: number | string | null,
+      scoredAt?: string | number | null,
+      dimensions?: {
+        tier?: number | string | null,
+        level?: string | number | null,
+        evidence_span?: string | number | null,
+        title?: string | number | null,
+        description?: string | number | null
+      }[] | null
+    } | null,
+    promptScoreStale?: boolean | number | string | null,
+    createdBy?: string | number | null,
+    createdAt?: string | number | null,
+    updatedAt?: string | number | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
