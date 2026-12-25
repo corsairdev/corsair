@@ -197,6 +197,51 @@ it('lists all kinds of media by default', async () => {
 		new URL(String(mock.mock.calls.at(-1)![0])).searchParams.getAll('types[]'),
 	).toEqual(['photo', 'video', 'gif']);
 });
+it('reads every form of failure Publer documents, since a result comes only once', async () => {
+	const mock = intercept();
+	const entry = {
+		account_id: 'a1',
+		account_name: 'Test Page',
+		provider: 'facebook',
+		message: 'A one minute gap is required between posts',
+	};
+	for (const failures of [
+		{},
+		[entry],
+		{ post_0: [entry] },
+		{ error: 'Something went wrong', code: 500 },
+	]) {
+		mock.mockResolvedValueOnce(
+			Response.json({ status: 'complete', payload: { failures } }),
+		);
+		expect(await call('jobs.get', { job_id: 'j1' })).toEqual({
+			status: 'complete',
+			payload: { failures },
+		});
+	}
+});
+it('takes back the media of a post as it was read', async () => {
+	const mock = intercept();
+	mock.mockResolvedValueOnce(Response.json({ id: 'p1' }));
+	await call('posts.update', {
+		id: 'p1',
+		body: {
+			post: {
+				media: [
+					{
+						id: 'm1',
+						type: 'photo',
+						path: 'https://example.com/photo.jpg',
+						caption: 'Updated',
+					},
+				],
+			},
+		},
+	});
+	expect(
+		JSON.parse(String(mock.mock.calls.at(-1)![1]?.body)).post.media[0].path,
+	).toBe('https://example.com/photo.jpg');
+});
 it('never publishes from the draft operations', async () => {
 	const posts = [
 		{

@@ -25,6 +25,7 @@ const moment = z
 	);
 const day = z.iso.date();
 // Follow-up comments, sharing and automatic deletion have many shapes, so they are passed on as JSON.
+const custom = z.record(z.string(), z.json());
 const callback = z.record(z.string(), z.json());
 const blocks = z.array(
 	z.looseObject({
@@ -1279,7 +1280,7 @@ export const publerEndpointInputSchemas = {
 					name: z.string().optional().describe('Idea name (ideas only)'),
 					media: z
 						.array(
-							z.strictObject({
+							z.looseObject({
 								id: identifier.describe(
 									"Media ID (from upload, or from the post's current `media`)",
 								),
@@ -2588,26 +2589,34 @@ export const publerEndpointOutputSchemas = {
 		payload: z
 			.looseObject({
 				failures: z
-					.record(
-						z.string(),
+					.union([
 						z.array(
 							z.looseObject({
-								account_id: identifier.nullish(),
+								account_id: z.string().nullish(),
 								account_name: z.string().nullish(),
 								provider: z.string().nullish(),
 								message: z.string().nullish(),
 							}),
 						),
-					)
+						z.record(
+							z.string(),
+							z.union([
+								z.array(
+									z.looseObject({
+										account_id: z.string().nullish(),
+										account_name: z.string().nullish(),
+										provider: z.string().nullish(),
+										message: z.string().nullish(),
+									}),
+								),
+								z.json(),
+							]),
+						),
+					])
 					.nullish(),
 			})
 			.nullish(),
-		plan: z
-			.looseObject({
-				rate: z.string().nullish(),
-				locked: z.boolean().nullish(),
-			})
-			.nullish(),
+		plan: custom.nullish(),
 	}),
 	'links.preview': z.looseObject({
 		link: z.looseObject({

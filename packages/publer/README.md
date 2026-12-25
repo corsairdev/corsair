@@ -66,7 +66,7 @@ pnpm add @corsair-dev/publer
 
 ## Auth
 
-In Publer, open Settings → Access & Login → API Keys and create a key with the workspaces, accounts, posts and media scopes. The API needs the Business plan.
+In Publer, open Settings → Access & Login → API Keys and create a key with the workspaces, accounts, posts, media and analytics scopes. The API needs the Business plan.
 
 ## Webhooks
 
