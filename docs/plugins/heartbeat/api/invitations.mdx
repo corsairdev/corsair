@@ -1,0 +1,167 @@
+---
+title: "Heartbeat API: Invitations"
+sidebarTitle: "Invitations"
+description: "Heartbeat API reference for Invitations: 3 `heartbeat.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Heartbeat API reference](/plugins/heartbeat/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addUsers
+
+`invitations.addUsers`
+
+Let these emails join through an invitation link. shouldSendEmail also emails them the invitation.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.heartbeat.api.invitations.addUsers({
+	invitationID: '9e455d01-82d8-41a4-a176-fa4d9462e08b',
+	body: {
+		emails: ['sam@example.org'],
+		shouldSendEmail: false,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `invitationID` | `string \| number` | Yes | The id of the invitation |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  emails: string[],
+  shouldSendEmail: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+
+## create
+
+`invitations.create`
+
+Make an invitation link. Anyone who has it can join with the role and groups you set.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.heartbeat.api.invitations.create({
+	body: {
+		roleID: '9e455d01-82d8-41a4-a176-fa4d9462e08b',
+		groupIDs: ['e6ccb009-ad46-4b09-a6e9-1412d9ff0601'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  roleID: string | number,
+  groupIDs: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `code` | `string \| null` | No | — |
+| `role` | `object \| null` | No | — |
+| `groups` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="role full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="groups full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`invitations.list`
+
+List invitations with the role and groups each one gives. The codes are left out, because anyone with a code can join.
+
+**Risk:** `read`
+
+```ts
+await corsair.heartbeat.api.invitations.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  code?: string | null,
+  role?: {
+    id?: string | number | null,
+    name?: string | null
+  } | null,
+  groups?: {
+    id?: string | number | null,
+    name?: string | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

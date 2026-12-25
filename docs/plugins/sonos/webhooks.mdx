@@ -1,0 +1,612 @@
+---
+title: "Sonos webhooks"
+sidebarTitle: "Webhooks"
+description: "Sonos incoming webhooks in Corsair: the event paths to subscribe to, the payload each event carries, and the response data."
+robots: "noindex"
+---
+
+The Sonos plugin handles incoming webhooks. Point your provider’s subscription URL at your Corsair HTTP handler (see [Overview](/plugins/sonos/overview) for setup context and the exact URL shape).
+
+<Info>
+**New to Corsair?** See [webhooks](/concepts/webhooks) and [hooks](/concepts/hooks).
+</Info>
+
+## Webhook map
+
+- `audioClip`
+  - `audioClipStatus` (`audioClip.audioClipStatus`)
+- `favorites`
+  - `favoritesVersionChange` (`favorites.favoritesVersionChange`)
+- `groups`
+  - `coordinatorChanged` (`groups.coordinatorChanged`)
+  - `groups` (`groups.groups`)
+- `groupVolume`
+  - `groupVolume` (`groupVolume.groupVolume`)
+- `playback`
+  - `playbackError` (`playback.playbackError`)
+  - `playbackStatus` (`playback.playbackStatus`)
+- `playbackMetadata`
+  - `playbackMetadataStatus` (`playbackMetadata.playbackMetadataStatus`)
+- `playbackSession`
+  - `sessionError` (`playbackSession.sessionError`)
+  - `sessionInfo` (`playbackSession.sessionInfo`)
+- `playerVolume`
+  - `playerVolume` (`playerVolume.playerVolume`)
+- `playlists`
+  - `playlistsVersionChange` (`playlists.playlistsVersionChange`)
+
+## HTTP handler setup
+
+```ts app/api/webhook/route.ts
+import { processWebhook } from "corsair";
+import { corsair } from "@/server/corsair";
+
+export async function POST(request: Request) {
+    const headers = Object.fromEntries(request.headers);
+    // With multiTenancy, give each tenant its own URL (/api/webhook?tenantId=acme):
+    // the query says whose account, secret and hooks handle the delivery.
+    const query = Object.fromEntries(new URL(request.url).searchParams);
+    // The raw text, not request.json(): signatures are checked over the exact bytes sent.
+    const body = await request.text();
+    const result = await processWebhook(corsair, headers, body, query);
+    if (!result.plugin) {
+        return Response.json({ success: false }, { status: 404 });
+    }
+    // Preserve explicit refusals such as 401. A refusal without a status defaults to 400.
+    const status =
+        result.response?.success === false ? (result.response.statusCode ?? 400) : 200;
+    return Response.json(result.response ?? { success: true }, {
+        status,
+        headers: result.responseHeaders,
+    });
+}
+```
+
+## Events
+
+## Audio Clip
+
+### Audio Clip Status
+
+`audioClip.audioClipStatus`
+
+Signed audioClip.audioClipStatus target and sequence. Fetch current state using the connected account.
+
+**Payload:** _empty object_
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  sequence: string,
+  namespace: string,
+  type: string,
+  targetType: string,
+  targetId: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+sonos({
+    webhookHooks: {
+        audioClip: {
+            audioClipStatus: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Favorites
+
+### Favorites Version Change
+
+`favorites.favoritesVersionChange`
+
+Signed favorites.favoritesVersionChange target and sequence. Fetch current state using the connected account.
+
+**Payload:** _empty object_
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  sequence: string,
+  namespace: string,
+  type: string,
+  targetType: string,
+  targetId: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+sonos({
+    webhookHooks: {
+        favorites: {
+            favoritesVersionChange: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Groups
+
+### Coordinator Changed
+
+`groups.coordinatorChanged`
+
+Signed groups.coordinatorChanged target and sequence. Fetch current state using the connected account.
+
+**Payload:** _empty object_
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  sequence: string,
+  namespace: string,
+  type: string,
+  targetType: string,
+  targetId: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+sonos({
+    webhookHooks: {
+        groups: {
+            coordinatorChanged: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Groups
+
+`groups.groups`
+
+Signed groups.groups target and sequence. Fetch current state using the connected account.
+
+**Payload:** _empty object_
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  sequence: string,
+  namespace: string,
+  type: string,
+  targetType: string,
+  targetId: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+sonos({
+    webhookHooks: {
+        groups: {
+            groups: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Group Volume
+
+### Group Volume
+
+`groupVolume.groupVolume`
+
+Signed groupVolume.groupVolume target and sequence. Fetch current state using the connected account.
+
+**Payload:** _empty object_
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  sequence: string,
+  namespace: string,
+  type: string,
+  targetType: string,
+  targetId: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+sonos({
+    webhookHooks: {
+        groupVolume: {
+            groupVolume: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Playback
+
+### Playback Error
+
+`playback.playbackError`
+
+Signed playback.playbackError target and sequence. Fetch current state using the connected account.
+
+**Payload:** _empty object_
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  sequence: string,
+  namespace: string,
+  type: string,
+  targetType: string,
+  targetId: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+sonos({
+    webhookHooks: {
+        playback: {
+            playbackError: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Playback Status
+
+`playback.playbackStatus`
+
+Signed playback.playbackStatus target and sequence. Fetch current state using the connected account.
+
+**Payload:** _empty object_
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  sequence: string,
+  namespace: string,
+  type: string,
+  targetType: string,
+  targetId: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+sonos({
+    webhookHooks: {
+        playback: {
+            playbackStatus: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Playback Metadata
+
+### Playback Metadata Status
+
+`playbackMetadata.playbackMetadataStatus`
+
+Signed playbackMetadata.playbackMetadataStatus target and sequence. Fetch current state using the connected account.
+
+**Payload:** _empty object_
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  sequence: string,
+  namespace: string,
+  type: string,
+  targetType: string,
+  targetId: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+sonos({
+    webhookHooks: {
+        playbackMetadata: {
+            playbackMetadataStatus: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Playback Session
+
+### Session Error
+
+`playbackSession.sessionError`
+
+Signed playbackSession.sessionError target and sequence. Fetch current state using the connected account.
+
+**Payload:** _empty object_
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  sequence: string,
+  namespace: string,
+  type: string,
+  targetType: string,
+  targetId: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+sonos({
+    webhookHooks: {
+        playbackSession: {
+            sessionError: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Session Info
+
+`playbackSession.sessionInfo`
+
+Signed playbackSession.sessionInfo target and sequence. Fetch current state using the connected account.
+
+**Payload:** _empty object_
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  sequence: string,
+  namespace: string,
+  type: string,
+  targetType: string,
+  targetId: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+sonos({
+    webhookHooks: {
+        playbackSession: {
+            sessionInfo: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Player Volume
+
+### Player Volume
+
+`playerVolume.playerVolume`
+
+Signed playerVolume.playerVolume target and sequence. Fetch current state using the connected account.
+
+**Payload:** _empty object_
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  sequence: string,
+  namespace: string,
+  type: string,
+  targetType: string,
+  targetId: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+sonos({
+    webhookHooks: {
+        playerVolume: {
+            playerVolume: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Playlists
+
+### Playlists Version Change
+
+`playlists.playlistsVersionChange`
+
+Signed playlists.playlistsVersionChange target and sequence. Fetch current state using the connected account.
+
+**Payload:** _empty object_
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  sequence: string,
+  namespace: string,
+  type: string,
+  targetType: string,
+  targetId: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+sonos({
+    webhookHooks: {
+        playlists: {
+            playlistsVersionChange: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+

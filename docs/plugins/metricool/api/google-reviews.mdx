@@ -1,0 +1,250 @@
+---
+title: "Metricool API: Google Reviews"
+sidebarTitle: "Google Reviews"
+description: "Metricool API reference for Google Reviews: 4 `metricool.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Metricool API reference](/plugins/metricool/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## deleteReply
+
+`googleReviews.deleteReply`
+
+Delete the reply to a Google review.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.metricool.api.googleReviews.deleteReply({ blogId: 123456, reviewId: 'abc123', created: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `blogId` | `string \| number` | Yes | Id of the brand, from brands.list. |
+| `reviewId` | `string \| number` | Yes | Review identifier, as returned by the reviews list (name) |
+| `created` | `number` | Yes | Review creation date in epoch milliseconds, as returned by the reviews list (created) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `object \| null` | No | — |
+| `data` | `string \| number` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="page full type">
+
+```text
+{
+  next?: string | number | null,
+  prev?: string | number | null,
+  truncated?: boolean | number | string | null,
+  windowStart?: string | number | null,
+  total?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getReply
+
+`googleReviews.getReply`
+
+Get the reply to a Google review.
+
+**Risk:** `read`
+
+```ts
+await corsair.metricool.api.googleReviews.getReply({ blogId: 123456, reviewId: 'abc123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `blogId` | `string \| number` | Yes | Id of the brand, from brands.list. |
+| `reviewId` | `string \| number` | Yes | Review identifier, as returned by the reviews list (name) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `object \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="page full type">
+
+```text
+{
+  next?: string | number | null,
+  prev?: string | number | null,
+  truncated?: boolean | number | string | null,
+  windowStart?: string | number | null,
+  total?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  reviewId?: string | number | null,
+  replied?: boolean | number | string | null,
+  comment?: string | number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`googleReviews.list`
+
+List the Google Business Profile reviews of a period.
+
+**Risk:** `read`
+
+```ts
+await corsair.metricool.api.googleReviews.list({ blogId: 123456, from: '2026-11-01T00:00:00', to: '2026-11-30T23:59:59' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `blogId` | `string \| number` | Yes | Id of the brand, from brands.list. |
+| `from` | `string` | Yes | Start in ISO 8601, such as 2026-11-01T00:00:00+01:00. |
+| `to` | `string` | Yes | End in ISO 8601, such as 2026-11-30T23:59:59+01:00. |
+| `timezone` | `string` | No | Time zone name, such as Europe/Madrid. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `metadata` | `Record<string, JsonValue> \| null` | No | — |
+| `page` | `object \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="page full type">
+
+```text
+{
+  next?: string | number | null,
+  prev?: string | number | null,
+  truncated?: boolean | number | string | null,
+  windowStart?: string | number | null,
+  total?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  name?: string | number | null,
+  text?: string | number | null,
+  reviewerName?: string | number | null,
+  reviewerPhoto?: string | number | null,
+  created?: string | number | null,
+  updated?: string | number | null,
+  starRating?: number | string | null,
+  replied?: number | string | null,
+  replyComment?: string | number | null,
+  locationId?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## reply
+
+`googleReviews.reply`
+
+Publish a reply to a Google review, or replace the one that is there.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.metricool.api.googleReviews.reply({
+	blogId: 123456,
+	reviewId: 'abc123',
+	text: 'example',
+	created: 25,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `blogId` | `string \| number` | Yes | Id of the brand, from brands.list. |
+| `reviewId` | `string \| number` | Yes | Review identifier, as returned by the reviews list (name) |
+| `text` | `string` | Yes | Reply text. Google accepts up to 4096 bytes |
+| `created` | `number` | Yes | Review creation date in epoch milliseconds, as returned by the reviews list (created) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `object \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="page full type">
+
+```text
+{
+  next?: string | number | null,
+  prev?: string | number | null,
+  truncated?: boolean | number | string | null,
+  windowStart?: string | number | null,
+  total?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  reviewId?: string | number | null,
+  replied?: boolean | number | string | null,
+  comment?: string | number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

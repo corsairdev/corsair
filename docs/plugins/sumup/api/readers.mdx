@@ -1,0 +1,704 @@
+---
+title: "SumUp API: Readers"
+sidebarTitle: "Readers"
+description: "SumUp API reference for Readers: 13 `sumup.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [SumUp API reference](/plugins/sumup/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`readers.get`
+
+Retrieve a Reader. OAuth requires readers.read or terminals.read.
+
+**Risk:** `read`
+
+```ts
+await corsair.sumup.api.readers.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `merchant_code` | `string \| number` | Yes | — |
+| `reader_id` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `device` | `object \| null` | No | — |
+| `metadata` | `Record<string, JsonValue> \| null` | No | — |
+| `service_account_id` | `string \| number \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="device full type">
+
+```text
+{
+  identifier?: string | null,
+  model?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getCheckout
+
+`readers.getCheckout`
+
+Check the outcome of a reader payment using the checkout_id returned by readers.startCheckout. SumUp returns this amount with two decimal places for every currency, so CLP 1000 reads as 100000. OAuth requires readers.read.
+
+**Risk:** `read`
+
+```ts
+await corsair.sumup.api.readers.getCheckout({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `merchant_code` | `string \| number` | Yes | — |
+| `reader_id` | `string \| number` | Yes | — |
+| `checkout_id` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  card_type?: string | null,
+  checkout_id?: string | number | null,
+  client_transaction_id?: string | number | null,
+  created_at?: string | null,
+  installments?: number | null,
+  payment_failure_reason?: string | null,
+  payment_status?: string | null,
+  payment_type?: string | null,
+  reader_firmware_version?: string | null,
+  reader_serial_number?: string | null,
+  status?: string | null,
+  total_amount?: {
+    currency?: string | null,
+    value?: number | null
+  } | null,
+  updated_at?: string | null,
+  valid_until?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getSettings
+
+`readers.getSettings`
+
+Read current or last saved reader lock settings without exposing the passcode. OAuth requires readers.read.
+
+**Risk:** `read`
+
+```ts
+await corsair.sumup.api.readers.getSettings({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `merchant_code` | `string \| number` | Yes | — |
+| `reader_id` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  menu_lock?: {
+    enabled?: boolean | null,
+    passcode?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`readers.list`
+
+List Readers. OAuth requires readers.read or terminals.read.
+
+**Risk:** `read`
+
+```ts
+await corsair.sumup.api.readers.list({ merchant_code: 'MH4H92C7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `merchant_code` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | null,
+  status?: string | null,
+  device?: {
+    identifier?: JsonValue | null,
+    model?: JsonValue | null
+  } | null,
+  metadata?: Record<string, JsonValue> | null,
+  service_account_id?: string | number | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## pair
+
+`readers.pair`
+
+Pair a reader to this merchant with the code displayed by the device. Check readers.status for completion. OAuth requires readers.write or terminals.write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sumup.api.readers.pair({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `merchant_code` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  pairing_code: string,
+  name: string,
+  metadata?: Record<string, JsonValue>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `device` | `object \| null` | No | — |
+| `metadata` | `Record<string, JsonValue> \| null` | No | — |
+| `service_account_id` | `string \| number \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="device full type">
+
+```text
+{
+  identifier?: string | null,
+  model?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## rename
+
+`readers.rename`
+
+Rename a reader without changing its pairing or replacing metadata. Requires readers.write or terminals.write.
+
+**Risk:** `write`
+
+```ts
+await corsair.sumup.api.readers.rename({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `merchant_code` | `string \| number` | Yes | — |
+| `reader_id` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: nonoptional
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `device` | `object \| null` | No | — |
+| `metadata` | `Record<string, JsonValue> \| null` | No | — |
+| `service_account_id` | `string \| number \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="device full type">
+
+```text
+{
+  identifier?: string | null,
+  model?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## startCheckout
+
+`readers.startCheckout`
+
+Start a payment on an online reader in minor units, such as 500 for EUR 5.00 or 1000 for CLP 1000. Acceptance is asynchronous. Check readers.getCheckout with the returned checkout_id. Send affiliate.foreign_transaction_id, so that if the reply is lost you can find the payment with transactions.get before charging again. Without it, look for the payment in SumUp first. An idle reader does not mean the payment failed. A return_url receives checkout notifications. OAuth requires readers.write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sumup.api.readers.startCheckout({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `merchant_code` | `string \| number` | Yes | — |
+| `reader_id` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  aade?: {
+    provider_id: string | number,
+    signature: string,
+    signature_data: string
+  },
+  affiliate?: {
+    app_id: string | number,
+    foreign_transaction_id?: string | number,
+    key: string,
+    tags?: Record<string, JsonValue>
+  } | null,
+  card_type?: credit | debit,
+  description?: string,
+  installments?: number | null,
+  return_url?: string,
+  tip_rates?: number[],
+  tip_timeout?: number,
+  total_amount: {
+    currency: string,
+    value: number
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  checkout_id?: string | number | null,
+  client_transaction_id?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## startGoCheckout
+
+`readers.startGoCheckout`
+
+Take a payment on a Go terminal in minor units, such as 500 for EUR 5.00. total_amount includes any tip_amount. Keep the same client_transaction_id if retrying so the terminal does not charge twice. OAuth requires payments or readers.write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sumup.api.readers.startGoCheckout({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `merchant_code` | `string \| number` | Yes | — |
+| `reader_id` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  affiliate?: {
+    app_id: string | number,
+    key: string
+  },
+  client_transaction_id: string | number,
+  tip_amount?: number,
+  total_amount: {
+    currency: string,
+    value: number
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  client_transaction_id?: string | number | null,
+  transaction_code?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## status
+
+`readers.status`
+
+Get a Reader Status. OAuth requires readers.read.
+
+**Risk:** `read`
+
+```ts
+await corsair.sumup.api.readers.status({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `merchant_code` | `string \| number` | Yes | — |
+| `reader_id` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  battery_level?: number | null,
+  battery_temperature?: number | null,
+  connection_type?: string | null,
+  firmware_version?: string | null,
+  last_activity?: string | null,
+  state?: string | null,
+  status?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## terminateCheckout
+
+`readers.terminateCheckout`
+
+Request cancellation of whatever checkout is on the reader when this runs. SumUp takes no checkout ID, so after a delay it can be a later customer’s payment. Check readers.status first. Check readers.getCheckout for the final payment outcome. OAuth requires readers.write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sumup.api.readers.terminateCheckout({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `merchant_code` | `string \| number` | Yes | — |
+| `reader_id` | `string \| number` | Yes | — |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## unpair
+
+`readers.unpair`
+
+Disconnect a reader from the merchant. The device will need pairing again. OAuth requires readers.write or terminals.write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sumup.api.readers.unpair({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `merchant_code` | `string \| number` | Yes | — |
+| `reader_id` | `string \| number` | Yes | — |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## update
+
+`readers.update`
+
+Rename a reader or replace its entire metadata map. Include every metadata entry to keep. OAuth requires readers.write or terminals.write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sumup.api.readers.update({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `merchant_code` | `string \| number` | Yes | — |
+| `reader_id` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name?: string,
+  metadata?: Record<string, JsonValue>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `device` | `object \| null` | No | — |
+| `metadata` | `Record<string, JsonValue> \| null` | No | — |
+| `service_account_id` | `string \| number \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="device full type">
+
+```text
+{
+  identifier?: string | null,
+  model?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateSettings
+
+`readers.updateSettings`
+
+Change the menu lock or passcode on a Solo reader. Disabling it removes the lock. OAuth requires readers.write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sumup.api.readers.updateSettings({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `merchant_code` | `string \| number` | Yes | — |
+| `reader_id` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  menu_lock: {
+    enabled?: boolean,
+    passcode?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  menu_lock?: {
+    enabled?: boolean | null,
+    passcode?: string | null
+  } | null,
+  status?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

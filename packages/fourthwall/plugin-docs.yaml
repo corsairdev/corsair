@@ -1,0 +1,820 @@
+displayName: Fourthwall
+domain: fourthwall.com
+description: Manage products, orders, promotions, donations, giveaways, memberships and posts in a Fourthwall shop, and get signed events.
+category: commerce
+docsUrl: https://docs.fourthwall.com/
+recommendedAuth: api_key
+authInstructions:
+  oauth_2: 'In your shop, open Settings, then Platform apps, and create an app with the redirect URL shown here. Add scopes on its Scopes tab: a new app has none. Copy its
+    client ID and client secret. Pass the client ID to the plugin as `oauthClientId` too, because Fourthwall wants it in the sign-in address.'
+  managed: Managed sign-in requires a Corsair app registration and a Hub provider for fourthwall. Until both are enabled, use your own OAuth app.
+connect:
+  fields:
+    username:
+      label: API username
+      required: true
+    api_key:
+      label: API password
+      required: true
+  check:
+    op: shop.get
+overviewNote: 'There are two ways to connect.
+
+
+  - **`api_key`**: an API user for your own shop. A shop owner with the Super Admin role opens **Settings > For developers** and creates one under **Open API**. Fourthwall
+  shows the username and password once.
+
+  - **`oauth_2`**: your own Fourthwall app. Create it under **Settings > Platform apps**, set the redirect URL and add scopes on the Scopes tab, because a new app has none.
+  Fourthwall puts the client ID in the sign-in address, so pass it to the plugin as `oauthClientId`. An app works on your own shop at once. Other shops can install it after
+  Fourthwall reviews it.
+
+
+  Scopes for each group of operations. `productTemplates` needs none.
+
+
+  | Operations | Scopes |
+
+  | --- | --- |
+
+  | Shop, settings | `shop_read`, `settings_read` |
+
+  | Products, collections, customizations | `offer_read`, `offer_write` |
+
+  | Orders, carts, external orders | `order_read`, `order_write` |
+
+  | Fulfillments | `fulfillment_write` |
+
+  | Promotions | `promotions_read`, `promotions_write` |
+
+  | Donations, thank-yous, mailing list | `donation_read`, `thankyou_read`, `mailing_list_read` |
+
+  | Gifting, giveaways, streaming | `giveaway_read`, `giveaway_write` |
+
+  | Samples | `samples_read`, `samples_write` |
+
+  | Members, tiers, posts, tags, series | `memberships_read`, `memberships_write` |
+
+  | Reports | `analytics_read` |
+
+  | Domain | `dns_read`, `dns_write` |
+
+  | Webhooks | `webhook_read`, `webhook_write` |
+
+
+  Fourthwall keeps prices, products and orders in the shop, and posts and tiers under memberships. `products.create`, `posts.draftText` and the other `draft` operations save
+  something only you can see. `products.createAndPublish`, `products.setState` and `posts.create*` put it in front of buyers or members.
+
+
+  To sell something new with your artwork: `media.uploadImage`, `productTemplates.search`, `customizations.create` for a preview, then `products.create` and `products.setState`.
+
+
+  Shop lists take `page` and `size`, up to 100 rows. `members.list` and `posts.list` take `limit`. `productTemplates.list` returns 25 rows a page. Fourthwall allows 100 calls
+  in 10 seconds for each shop.
+
+
+  **Webhooks.** Fourthwall signs every event. The signing key isn''t in its API: copy it from **Settings > For developers**, or from your app''s settings for an app''s webhook,
+  and save it as the account''s webhook signature (`keys.set_webhook_signature`). For the default account, the `webhookSecret` option works too. The data an event gives your
+  handlers is the record''s ID, without the buyer''s details. The raw request still holds them, so don''t log it. If one app key serves several shops, compare `shopId` with
+  the shop you expect.'
+examples:
+  read:
+    path: shop.get
+    title: 'Read the connected shop: name, domain and status'
+    args: {}
+  write:
+    path: products.create
+    title: Create a hidden product
+    args:
+      body:
+        type: digital
+        name: My Digital Product
+        description: A detailed description of my digital product
+        price: 19.99
+        publishOnCreate: false
+apiExamples:
+  products.list:
+    args:
+      page: 0
+      size: 5
+      search: search_phrase
+  products.get:
+    args:
+      productId: 00aa4abd-5778-4199-8161-0b49b2f212e5
+  products.getInventory:
+    args:
+      productId: 00aa4abd-5778-4199-8161-0b49b2f212e5
+  products.create:
+    args:
+      body:
+        type: digital
+        name: My Digital Product
+        description: A detailed description of my digital product
+        price: 19.99
+        publishOnCreate: false
+  products.createAndPublish:
+    args:
+      body:
+        type: digital
+        name: My Digital Product
+        description: A detailed description of my digital product
+        price: 19.99
+        publishOnCreate: true
+  products.setState:
+    args:
+      productId: 00aa4abd-5778-4199-8161-0b49b2f212e5
+      body:
+        state: PUBLIC
+  products.setAvailability:
+    args:
+      productId: 00aa4abd-5778-4199-8161-0b49b2f212e5
+      body:
+        available: true
+  products.archive:
+    args:
+      productId: 00aa4abd-5778-4199-8161-0b49b2f212e5
+  products.addImages:
+    args:
+      productId: 00aa4abd-5778-4199-8161-0b49b2f212e5
+      body:
+        images:
+        - url: https://fourthwall.com/image.png
+          width: 800
+          height: 600
+  products.removeImages:
+    args:
+      productId: 00aa4abd-5778-4199-8161-0b49b2f212e5
+      body:
+        imageUrls:
+        - Image urls
+  products.removeDigitalFile:
+    args:
+      productId: 00aa4abd-5778-4199-8161-0b49b2f212e5
+      body:
+        fileUrl: https://example.org/file.pdf
+  productTemplates.list:
+    args:
+      page: 2
+  productTemplates.get:
+    args:
+      productId: pro_k66ZW4fsRm6c2def3itltA
+  productTemplates.search:
+    args:
+      query: mug
+      page: 2
+  productTemplates.searchFamilies:
+    args:
+      query: mug
+      page: 2
+  productTemplates.listByCategory:
+    args:
+      category: Apparel
+      page: 2
+  customizations.create:
+    args:
+      body:
+        productTemplateId: pro_k66ZW4fsRm6c2def3itltA
+  collections.list:
+    args:
+      page: 0
+      size: 5
+      search: search_phrase
+  collections.get:
+    args:
+      collectionIdOrSlug: my-collection
+  collections.listProducts:
+    args:
+      collectionId: col_b1EVARkUTcCTSfspQaXr1Q
+      page: 0
+      size: 5
+  collections.create:
+    args:
+      body:
+        name: My collection
+        description: My collection description
+        offerIds:
+        - 8f14e45f-ceea-467f-ab4a-1f5f3f6d1c11
+  collections.update:
+    args:
+      collectionId: col_b1EVARkUTcCTSfspQaXr1Q
+      body:
+        name: Summer
+        description: Light things to wear
+  collections.setProducts:
+    args:
+      collectionId: col_b1EVARkUTcCTSfspQaXr1Q
+      body:
+        offerIds:
+        - 8f14e45f-ceea-467f-ab4a-1f5f3f6d1c11
+  collections.setAvailability:
+    args:
+      collectionId: col_b1EVARkUTcCTSfspQaXr1Q
+      body:
+        available: true
+  orders.list:
+    args:
+      page: 0
+      size: 5
+      email: supporter@fourthwall.com
+      createdAfter: '2020-08-13T09:05:36.939Z'
+      createdBefore: '2020-08-13T09:05:36.939Z'
+      updatedAfter: '2020-08-13T09:05:36.939Z'
+      updatedBefore: '2020-08-13T09:05:36.939Z'
+      status:
+      - CONFIRMED
+      - SHIPPED
+  orders.get:
+    args:
+      orderId: 00aa4abd-5778-4199-8161-0b49b2f212e5
+  orders.getByFriendlyId:
+    args:
+      friendlyId: D3XZFWPP
+  orders.markDownloaded:
+    args:
+      orderId: 00aa4abd-5778-4199-8161-0b49b2f212e5
+      body: {}
+  orders.markDownloadedByFriendlyId:
+    args:
+      friendlyId: D3XZFWPP
+      body: {}
+  fulfillments.create:
+    args:
+      body:
+        orderId: 8f14e45f-ceea-467f-ab4a-1f5f3f6d1c11
+        items:
+        - variantId: 8f14e45f-ceea-467f-ab4a-1f5f3f6d1c11
+          quantity: 1
+        shippingLabel:
+          trackingNumber: Tracking number
+          trackingCompany: USPS
+  carts.create:
+    args:
+      body:
+        items:
+        - variantId: 00aa4abd-5778-4199-8161-0b49b2f212e5
+          quantity: 1
+  carts.get:
+    args:
+      cartId: a1b2c3d4-5678-90ab-cdef-1234567890ab
+  externalOrders.list:
+    args:
+      page: 0
+  externalOrders.get:
+    args:
+      externalSource: External source
+      externalOrderId: a1b2c3
+  externalOrders.preview:
+    args:
+      body:
+        items:
+        - variantId: c2b6d0e3-4f5g-6h7i-8j9k-0l1m2n3o4p5q
+          quantity: 2
+        shippingAddress:
+          firstName: John
+          lastName: Doe
+          address1: 123 Main Street
+          city: San Francisco
+          zip: '94105'
+          country: US
+  externalOrders.create:
+    args:
+      body:
+        externalOrderId: ETSY-123456789
+        externalSource: ETSY
+        items:
+        - variantId: c2b6d0e3-4f5g-6h7i-8j9k-0l1m2n3o4p5q
+          quantity: 2
+        shippingAddress:
+          firstName: John
+          lastName: Doe
+          address1: 123 Main Street
+          city: San Francisco
+          zip: '94105'
+          country: US
+        billingAddress:
+          firstName: John
+          lastName: Doe
+          address1: 123 Main Street
+          city: San Francisco
+          zip: '94105'
+          country: US
+  externalOrders.previewCancel:
+    args:
+      externalSource: External source
+      externalOrderId: a1b2c3
+  externalOrders.cancel:
+    args:
+      externalSource: External source
+      externalOrderId: a1b2c3
+      body:
+        reason: Customer requested cancellation on marketplace
+        forceCancel: false
+  promotions.list:
+    args:
+      page: 0
+      size: 5
+  promotions.get:
+    args:
+      promotionId: 00aa4abd-5778-4199-8161-0b49b2f212e5
+  promotions.create:
+    args:
+      body:
+        type: MEMBERSHIPS_MULTI
+        codes:
+        - Codes
+        discount:
+          type: PERCENTAGE
+          percentage: 1
+  promotions.update:
+    args:
+      promotionId: 00aa4abd-5778-4199-8161-0b49b2f212e5
+      body:
+        status: ENDED
+  donations.list:
+    args:
+      page: 0
+      size: 5
+  donations.get:
+    args:
+      donationId: 00aa4abd-5778-4199-8161-0b49b2f212e5
+  thankYous.listContributions:
+    args:
+      page: 0
+      size: 50
+  thankYous.get:
+    args:
+      thankYouId: ty_EdJvIXu3SEiXe_QkPavHSA
+  mailingList.list:
+    args:
+      page: 0
+      size: 5
+  gifting.setConfig:
+    args:
+      body:
+        enabled: true
+        entryTimeLimitSeconds: 1
+        shipping:
+          type: ALL_CREATOR
+        products:
+          type: ALL
+  gifting.createCheckout:
+    args:
+      body:
+        offerId: 00aa4abd-5778-4199-8161-0b49b2f212e5
+        quantity: 1
+  gifting.getDraw:
+    args:
+      id: a1b2c3
+  gifting.finishDraw:
+    args:
+      id: a1b2c3
+      body:
+        participants:
+        - service: Service
+          userId: sam
+          userName: sam
+  gifting.getPurchase:
+    args:
+      giftPurchaseId: giv_EdJvIXu3SEiXe_QkPavHSA
+  streaming.start:
+    args:
+      body:
+        services:
+        - type: TWITCH
+          broadcasterId: '12826'
+          broadcasterLogin: acme
+  streaming.end:
+    args:
+      body:
+        services:
+        - TWITCH
+  giveaways.create:
+    args:
+      body:
+        offerId: 8f14e45f-ceea-467f-ab4a-1f5f3f6d1c11
+        quantity: 1
+  giveaways.finish:
+    args:
+      id: a1b2c3
+      body:
+        participants:
+        - userId: sam
+          userName: sam
+  giveaways.setCheckoutOffer:
+    args:
+      body:
+        heading: Heading
+        description: Made by hand in small runs
+        iconUrl: https://example.org/icon.png
+        buttonText: Button text
+  giveawayLinks.get:
+    args:
+      packageId: 00aa4abd-5778-4199-8161-0b49b2f212e5
+  giveawayLinks.create:
+    args:
+      body:
+        productId: 8f14e45f-ceea-467f-ab4a-1f5f3f6d1c11
+        number: 1
+  samples.createCheckout:
+    args:
+      body:
+        items:
+        - variantId: a1b2c3
+          quantity: 1
+  reports.get:
+    args:
+      reportId: total-profit
+      from: '2026-01-01T00:00:00Z'
+      to: '2026-01-31T00:00:00Z'
+      aggregationTimezone: America/New_York
+      aggregationPrecision: day
+  webhooks.get:
+    args:
+      webhookConfigurationId: a1b2c3
+  webhooks.create:
+    args:
+      body:
+        url: https://example.org/webhooks/fourthwall
+        allowedTypes:
+        - ORDER_PLACED
+        - DONATION
+  webhooks.update:
+    args:
+      webhookConfigurationId: a1b2c3
+      body:
+        url: https://example.org/webhooks/fourthwall
+        allowedTypes:
+        - ORDER_PLACED
+        - DONATION
+  webhooks.delete:
+    args:
+      webhookConfigurationId: a1b2c3
+  webhookEvents.list:
+    args:
+      page: 0
+  webhookEvents.get:
+    args:
+      webhookEventId: a1b2c3
+  members.list:
+    args:
+      page: 1
+      limit: 1
+  members.get:
+    args:
+      id: 1
+  members.setAnalyticsTags:
+    args:
+      member_id: 1
+      body:
+        tags:
+        - Tags
+  tiers.get:
+    args:
+      id: 1
+  tiers.create:
+    args:
+      body:
+        name: Acme
+        description: Made by hand in small runs
+        monthlyAmounts:
+          usd: 100
+          eur: 1
+          gbp: 1
+          cad: 1
+          aud: 1
+          nzd: 1
+          sek: 1
+          nok: 1
+          dkk: 1
+          pln: 1
+          jpy: 1
+          myr: 1
+          sgd: 1
+          mxn: 1
+  tiers.update:
+    args:
+      id: 1
+      body:
+        name: Acme
+        description: Made by hand in small runs
+        imageResource:
+          type: New
+          id: 1
+        monthlyAmounts:
+          usd: 100
+          eur: 1
+          gbp: 1
+          cad: 1
+          aud: 1
+          nzd: 1
+          sek: 1
+          nok: 1
+          dkk: 1
+          pln: 1
+          jpy: 1
+          myr: 1
+          sgd: 1
+          mxn: 1
+  posts.list:
+    args:
+      page: 1
+      limit: 1
+      state: Published
+  posts.get:
+    args:
+      id: 1
+  posts.draftText:
+    args:
+      body:
+        attributes:
+          core:
+            title: Behind the scenes
+            draft: true
+        access:
+          type: MembersOnly
+        notifications:
+          enabled: false
+  posts.createText:
+    args:
+      body:
+        attributes:
+          core:
+            title: Behind the scenes
+        access:
+          type: MembersOnly
+        notifications:
+          enabled: true
+  posts.updateText:
+    args:
+      id: 1
+      body:
+        attributes:
+          core:
+            title: Summer update
+        access:
+          type: MembersOnly
+        notifications:
+          enabled: true
+  posts.draftPoll:
+    args:
+      body:
+        attributes:
+          core:
+            title: Behind the scenes
+            draft: true
+        access:
+          type: MembersOnly
+        notifications:
+          enabled: false
+        options:
+        - Options
+        poll_length:
+          days: 1
+          hours: 1
+          minutes: 1
+  posts.createPoll:
+    args:
+      body:
+        attributes:
+          core:
+            title: Behind the scenes
+        access:
+          type: MembersOnly
+        notifications:
+          enabled: true
+        options:
+        - Options
+        poll_length:
+          days: 1
+          hours: 1
+          minutes: 1
+  posts.updatePoll:
+    args:
+      id: 1
+      body:
+        attributes:
+          core:
+            title: Summer update
+        access:
+          type: MembersOnly
+        notifications:
+          enabled: true
+  posts.draftImage:
+    args:
+      body:
+        post:
+          title: Behind the scenes
+          draft: true
+        imageResources:
+        - id: 1
+          position: 1
+        access:
+          type: MembersOnly
+        notifications:
+          enabled: false
+  posts.createImage:
+    args:
+      body:
+        post:
+          title: Behind the scenes
+        imageResources:
+        - id: 1
+          position: 1
+        access:
+          type: MembersOnly
+        notifications:
+          enabled: true
+  posts.updateImage:
+    args:
+      id: 1
+      body:
+        post:
+          title: Summer update
+        imageResources:
+        - id: 1
+          position: 1
+        access:
+          type: MembersOnly
+        notifications:
+          enabled: true
+  posts.draftVideoEmbed:
+    args:
+      body:
+        attributes:
+          core:
+            title: Behind the scenes
+            draft: true
+        access:
+          type: MembersOnly
+        embed:
+          url: https://example.org/page
+        notifications:
+          enabled: false
+  posts.createVideoEmbed:
+    args:
+      body:
+        attributes:
+          core:
+            title: Behind the scenes
+        access:
+          type: MembersOnly
+        embed:
+          url: https://example.org/page
+        notifications:
+          enabled: true
+  posts.updateVideoEmbed:
+    args:
+      id: 1
+      body:
+        attributes:
+          core:
+            title: Summer update
+        access:
+          type: MembersOnly
+        notifications:
+          enabled: true
+  posts.draftAudio:
+    args:
+      body:
+        post:
+          title: Behind the scenes
+          draft: true
+        access:
+          type: MembersOnly
+        notifications:
+          enabled: false
+        imageResourceId: 1
+  posts.createAudio:
+    args:
+      body:
+        post:
+          title: Behind the scenes
+        access:
+          type: MembersOnly
+        notifications:
+          enabled: true
+        imageResourceId: 1
+  posts.updateAudio:
+    args:
+      id: 1
+      body:
+        post:
+          title: Summer update
+        access:
+          type: MembersOnly
+        notifications:
+          enabled: true
+        imageResource:
+          type: New
+          id: 1
+  posts.draftVideo:
+    args:
+      body:
+        post:
+          title: Behind the scenes
+          draft: true
+        access:
+          type: MembersOnly
+        notifications:
+          enabled: false
+  posts.createVideo:
+    args:
+      body:
+        post:
+          title: Behind the scenes
+        access:
+          type: MembersOnly
+        notifications:
+          enabled: true
+  posts.updateVideo:
+    args:
+      id: 1
+      body:
+        post:
+          title: Summer update
+        access:
+          type: MembersOnly
+        notifications:
+          enabled: true
+        imageResource:
+          type: New
+          id: 1
+        subtitlesResource:
+          type: New
+          id: 1
+  posts.pin:
+    args:
+      post_id: 1
+  posts.unpin:
+    args:
+      post_id: 1
+  posts.delete:
+    args:
+      id: 1
+  postTags.list:
+    args:
+      page: 1
+      limit: 1
+  postTags.get:
+    args:
+      id: 1
+  postTags.create:
+    args:
+      body:
+        name: Acme
+  postTags.update:
+    args:
+      id: 1
+      body:
+        name: Acme
+  postTags.setPosts:
+    args:
+      id: 1
+      body:
+        postsIds:
+        - 101
+        - 102
+  postTags.delete:
+    args:
+      id: 1
+  postSeries.list:
+    args:
+      page: 1
+      limit: 1
+  postSeries.get:
+    args:
+      id: 1
+  postSeries.create:
+    args:
+      body:
+        title: Summer update
+        postsType: video
+        description: Made by hand in small runs
+  postSeries.update:
+    args:
+      id: 1
+      body:
+        title: Summer update
+        description: Made by hand in small runs
+        coverImageResource:
+          type: New
+          id: 1
+        thumbnailResource:
+          type: New
+          id: 1
+  postSeries.delete:
+    args:
+      id: 1
+  products.addDigitalFile:
+    args:
+      productId: 02f7c4de-3f8e-4b5a-9d0e-6a1c2b3d4e5f
+      file: https://example.org/my-ebook.pdf
+  media.uploadImage:
+    args:
+      file: https://example.org/design.png
+  posts.uploadImage:
+    args:
+      file: https://example.org/cover.jpg
+  thankYous.send:
+    args:
+      contributionId: con_4444444444444444444444
+      file: https://example.org/thanks.mp4

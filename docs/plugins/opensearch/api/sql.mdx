@@ -1,0 +1,180 @@
+---
+title: "OpenSearch API: Sql"
+sidebarTitle: "Sql"
+description: "OpenSearch API reference for Sql: 5 `opensearch.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [OpenSearch API reference](/plugins/opensearch/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## close
+
+`sql.close`
+
+Release the supplied SQL cursor.
+
+**Risk:** `write`
+
+```ts
+await corsair.opensearch.api.sql.close({
+	body: { cursor: 'cursor' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sanitize` | `boolean` | No | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  cursor: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `Record<string, JsonValue> \| JsonValue[] \| null`
+
+
+---
+
+## explain
+
+`sql.explain`
+
+Returns the execution plan for a SQL or PPL query.
+
+**Risk:** `read`
+
+```ts
+await corsair.opensearch.api.sql.explain({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sanitize` | `boolean` | No | — |
+| `body` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  query?: string,
+  filter?: Record<string, JsonValue>,
+  fetch_size?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `Record<string, JsonValue>`
+
+
+---
+
+## getStats
+
+`sql.getStats`
+
+Retrieves performance metrics for the SQL plugin.
+
+**Risk:** `read`
+
+```ts
+await corsair.opensearch.api.sql.getStats({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sanitize` | `boolean` | No | — |
+
+
+
+**Output:** `string`
+
+
+---
+
+## query
+
+`sql.query`
+
+Run SELECT, SHOW or DESCRIBE. Set fetch_size for pagination and send the returned cursor for the next page. Use documents.deleteByQuery for deletions.
+
+**Risk:** `read`
+
+```ts
+await corsair.opensearch.api.sql.query({
+	body: { query: 'SELECT title FROM movies LIMIT 5', fetch_size: 5 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sanitize` | `boolean` | No | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  query?: string,
+  cursor?: string,
+  fetch_size?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `Record<string, JsonValue>`
+
+
+---
+
+## settings
+
+`sql.settings`
+
+Updates SQL plugin settings in the OpenSearch cluster configuration.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.opensearch.api.sql.settings({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `Record<string, JsonValue>` | No | — |
+
+
+
+**Output:** `Record<string, JsonValue> \| JsonValue[] \| null`
+
+
+---
+

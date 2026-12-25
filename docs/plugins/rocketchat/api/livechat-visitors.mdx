@@ -1,0 +1,362 @@
+---
+title: "Rocket.Chat API: Livechat Visitors"
+sidebarTitle: "Livechat Visitors"
+description: "Rocket.Chat API reference for Livechat Visitors: 5 `rocketchat.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Rocket.Chat API reference](/plugins/rocketchat/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`livechatVisitors.get`
+
+Read one visitor.
+
+**Risk:** `read`
+
+```ts
+await corsair.rocketchat.api.livechatVisitors.get({ visitorId: 'a1b2c3d4' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `visitorId` | `string` | Yes | The visitor ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `visitor` | `object \| null` | No | — |
+| `success` | `boolean` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="visitor full type">
+
+```text
+{
+  _id?: string | null,
+  username?: string | null,
+  status?: string | null,
+  ts?: string | null,
+  _updatedAt?: string | null,
+  name?: string | null,
+  phone?: {
+    phoneNumber?: string | null
+  }[] | null,
+  visitorEmails?: {
+    address?: string | null
+  }[] | null,
+  department?: string | null,
+  externalIds?: {
+    appId?: string | null,
+    entityId?: string | null,
+    metadata?: Record<string, JsonValue> | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listChats
+
+`livechatVisitors.listChats`
+
+List the earlier conversations of a visitor.
+
+**Risk:** `read`
+
+```ts
+await corsair.rocketchat.api.livechatVisitors.listChats({ roomId: 'ByehQjC44FwMeiLbX', visitorId: 'a1b2c3d4' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `roomId` | `string` | Yes | Room ID |
+| `visitorId` | `string` | Yes | The visitor ID. |
+| `offset` | `number` | No | How many to skip, from the start |
+| `count` | `number` | No | How many to return. The workspace can set a limit. |
+| `sort` | `Record<string, 1 \| -1>` | No | Fields to sort by. 1 is ascending, -1 is descending. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `history` | `object[] \| null` | No | — |
+| `count` | `number \| null` | No | — |
+| `offset` | `number \| null` | No | — |
+| `total` | `number \| null` | No | — |
+| `success` | `boolean` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="history full type">
+
+```text
+{
+  _id?: string | null,
+  msgs?: number | null,
+  usersCount?: number | null,
+  lm?: string | null,
+  fname?: string | null,
+  t?: string | null,
+  ts?: string | null,
+  departmentId?: string | null,
+  v?: {
+    _id?: string | null,
+    username?: string | null,
+    status?: string | null,
+    lastMessageTs?: string | null
+  } | null,
+  cl?: boolean | null,
+  open?: boolean | null,
+  _updatedAt?: string | null,
+  departmentAncestors?: string[] | null,
+  lastMessage?: {
+    _id?: string | null,
+    rid?: string | null,
+    msg?: string | null,
+    alias?: string | null,
+    ts?: string | null,
+    u?: {
+      _id?: string | null,
+      username?: string | null,
+      name?: string | null
+    } | null,
+    unread?: boolean | null,
+    _updatedAt?: string | null,
+    urls?: JsonValue | null,
+    mentions?: JsonValue | null,
+    channels?: Record<string, JsonValue>[] | null,
+    md?: JsonValue | null,
+    newRoom?: boolean | null,
+    showConnecting?: boolean | null
+  } | null,
+  metrics?: {
+    reaction?: {
+      fd?: JsonValue | null,
+      ft?: number | null,
+      tt?: number | null
+    } | null,
+    response?: {
+      avg?: number | null,
+      fd?: JsonValue | null,
+      ft?: number | null,
+      total?: number | null,
+      tt?: number | null
+    } | null,
+    v?: {
+      lq?: string | null
+    } | null
+  } | null,
+  waitingResponse?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listPages
+
+`livechatVisitors.listPages`
+
+List the website pages a visitor opened.
+
+**Risk:** `read`
+
+```ts
+await corsair.rocketchat.api.livechatVisitors.listPages({ roomId: 'ByehQjC44FwMeiLbX' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `roomId` | `string` | Yes | Room ID |
+| `count` | `number` | No | How many to return. The workspace can set a limit. |
+| `offset` | `number` | No | How many to skip, from the start |
+| `sort` | `Record<string, 1 \| -1>` | No | Fields to sort by. 1 is ascending, -1 is descending. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pages` | `object[] \| null` | No | — |
+| `count` | `number \| null` | No | — |
+| `offset` | `number \| null` | No | — |
+| `total` | `number \| null` | No | — |
+| `success` | `boolean` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="pages full type">
+
+```text
+{
+  _id?: string | null,
+  t?: string | null,
+  ts?: string | null,
+  msg?: string | null,
+  u?: {
+    _id?: string | null,
+    username?: string | null,
+    name?: string | null
+  } | null,
+  groupable?: boolean | null,
+  navigation?: {
+    page?: {
+      change?: string | null,
+      title?: string | null,
+      location?: {
+        href?: string | null
+      } | null
+    } | null
+  } | null,
+  expireAt?: number | null,
+  _updatedAt?: string | null,
+  rid?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## search
+
+`livechatVisitors.search`
+
+Search visitors by name, username, email address or phone number.
+
+**Risk:** `read`
+
+```ts
+await corsair.rocketchat.api.livechatVisitors.search({ term: 'kim' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `term` | `string` | Yes | The visitor's name, username, email, or phone. |
+| `offset` | `number` | No | How many to skip, from the start |
+| `count` | `number` | No | How many to return. The workspace can set a limit. |
+| `sort` | `Record<string, 1 \| -1>` | No | Fields to sort by. 1 is ascending, -1 is descending. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `visitors` | `object[] \| null` | No | — |
+| `count` | `number \| null` | No | — |
+| `offset` | `number \| null` | No | — |
+| `total` | `number \| null` | No | — |
+| `success` | `boolean` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="visitors full type">
+
+```text
+{
+  _id?: string | null,
+  username?: string | null,
+  name?: string | null,
+  visitorEmails?: {
+    address?: string | null
+  }[] | null,
+  lastChat?: {
+    _id?: string | null,
+    ts?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## searchChats
+
+`livechatVisitors.searchChats`
+
+Search the earlier conversations of a visitor.
+
+**Risk:** `read`
+
+```ts
+await corsair.rocketchat.api.livechatVisitors.searchChats({ roomId: 'ByehQjC44FwMeiLbX', visitorId: 'a1b2c3d4' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `roomId` | `string` | Yes | Room ID |
+| `visitorId` | `string` | Yes | The visitor ID. |
+| `offset` | `number` | No | How many to skip, from the start |
+| `count` | `number` | No | How many to return. The workspace can set a limit. |
+| `sort` | `Record<string, 1 \| -1>` | No | Fields to sort by. 1 is ascending, -1 is descending. |
+| `searchText` | `string` | No | The text to search for within the chat. |
+| `closedChatsOnly` | `string` | No | Filter the results to display only closed chats. |
+| `servedChatsOnly` | `string` | No | Filter the results to display only chats that are joined by agents. |
+| `source` | `string` | No | Filter the results by the source of the chat. The value can be: widget, sms, api, email, app, other. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `history` | `object[] \| null` | No | — |
+| `count` | `number \| null` | No | — |
+| `offset` | `number \| null` | No | — |
+| `total` | `number \| null` | No | — |
+| `success` | `boolean` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="history full type">
+
+```text
+{
+  _id?: string | null,
+  msgs?: number | null,
+  fname?: string | null,
+  ts?: string | null,
+  v?: {
+    _id?: string | null,
+    username?: string | null,
+    status?: string | null,
+    lastMessageTs?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

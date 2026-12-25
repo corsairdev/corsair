@@ -1,0 +1,205 @@
+---
+title: "Mighty Networks API: Invites"
+sidebarTitle: "Invites"
+description: "Mighty Networks API reference for Invites: 4 `mightynetworks.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Mighty Networks API reference](/plugins/mightynetworks/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## delete
+
+`invites.delete`
+
+Delete an invite that nobody has accepted.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mightynetworks.api.invites.delete({ id: 1234 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | The ID of the invite to update |
+
+
+
+**Output:** `null`
+
+
+---
+
+## list
+
+`invites.list`
+
+List the invites to the Network, or those for one email address. Raise page while links.next is set.
+
+**Risk:** `read`
+
+```ts
+await corsair.mightynetworks.api.invites.list({ page: 1, per_page: 50 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email` | `string` | No | Filter invites by recipient email address |
+| `page` | `number` | No | Page number for pagination |
+| `per_page` | `number` | No | Items per page (max 100) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `links` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  recipient_email?: string | null,
+  recipient_first_name?: string | null,
+  recipient_last_name?: string | null,
+  id?: number | string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  sender_id?: number | string | null,
+  user_id?: number | string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  self?: string | null,
+  next?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## send
+
+`invites.send`
+
+Invite someone to the Network. Mighty emails them.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mightynetworks.api.invites.send({
+	body: { recipient_email: 'claude@example.com', recipient_first_name: 'Claude', recipient_last_name: 'Monet' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  recipient_email: string,
+  recipient_first_name?: string,
+  recipient_last_name?: string,
+  user_id?: number | string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `recipient_email` | `string \| null` | No | — |
+| `recipient_first_name` | `string \| null` | No | — |
+| `recipient_last_name` | `string \| null` | No | — |
+| `id` | `number \| string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `sender_id` | `number \| string \| null` | No | — |
+| `user_id` | `number \| string \| null` | No | — |
+
+
+
+---
+
+## update
+
+`invites.update`
+
+Change the recipient or the sender of an invite. Mighty does not say whether it emails the new address.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mightynetworks.api.invites.update({
+	id: 1234,
+	body: { recipient_email: 'monet@example.com' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | The ID of the invite to update |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  recipient_email?: string,
+  recipient_first_name?: string,
+  recipient_last_name?: string,
+  user_id?: number | string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `recipient_email` | `string \| null` | No | — |
+| `recipient_first_name` | `string \| null` | No | — |
+| `recipient_last_name` | `string \| null` | No | — |
+| `id` | `number \| string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `sender_id` | `number \| string \| null` | No | — |
+| `user_id` | `number \| string \| null` | No | — |
+
+
+
+---
+

@@ -1,0 +1,319 @@
+---
+title: "Dotdigital API: Transactional Email"
+sidebarTitle: "Transactional Email"
+description: "Dotdigital API reference for Transactional Email: 5 `dotdigital.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Dotdigital API reference](/plugins/dotdigital/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getStats
+
+`transactionalEmail.getStats`
+
+Get transactional email totals since a date.
+
+**Risk:** `read`
+
+```ts
+await corsair.dotdigital.api.transactionalEmail.getStats({ date: '2026-01-31' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `date` | `string \| number` | Yes | From this date on, such as 2026-01-31 |
+| `endDate` | `string` | No | The UTC end date (yyyy-mm-dd) up to which transactional email reporting statistics will be returned (inclusive) |
+| `aggregatedBy` | `AllTime \| Month \| Week \| Day` | No | The data aggregation period for transactional email reporting statistics |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  startDate?: string | number | boolean | null,
+  endDate?: string | number | boolean | null,
+  numSent?: number | string | null,
+  numDelivered?: number | string | null,
+  numOpens?: number | string | null,
+  numClicks?: number | string | null,
+  numIspComplaints?: number | string | null,
+  numBounces?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## send
+
+`transactionalEmail.send`
+
+Send a transactional email.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.dotdigital.api.transactionalEmail.send({
+	toAddresses: ['alex@example.org'],
+	subject: 'Your receipt',
+	plainTextContent: 'Thank you for your order.',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `toAddresses` | `string[]` | Yes | The email address(es) to send to |
+| `ccAddresses` | `string[]` | No | The CC email address or address to to send to |
+| `bccAddresses` | `string[]` | No | The BCC email address or address to to send to |
+| `subject` | `string` | Yes | The subject line for your email |
+| `fromAddress` | `string` | No | The From address for your email. Note: The From address must already be added to your account. Otherwise, your account''s default From address is used |
+| `htmlContent` | `string` | No | The HTML content for your email |
+| `plainTextContent` | `string` | No | The plain text content for your email |
+| `metadata` | `Record<string, any>` | No | The metadata for your email. JSON object a max of 1500 characters |
+| `attachments` | `object[]` | No | Files as links, file IDs or base64 |
+
+<AccordionGroup>
+<Accordion title="attachments full type">
+
+```text
+(string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+})[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+
+## sendBatch
+
+`transactionalEmail.sendBatch`
+
+Send many transactional emails. The reply lists only the ones that failed.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.dotdigital.api.transactionalEmail.sendBatch({
+	emails: [{
+		toAddresses: ['alex@example.org'],
+		subject: 'Your receipt',
+		plainTextContent: 'Thank you for your order.',
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `emails` | `object[]` | Yes | An array of transactional emails to send |
+
+<AccordionGroup>
+<Accordion title="emails full type">
+
+```text
+{
+  toAddresses: string[],
+  ccAddresses?: string[],
+  bccAddresses?: string[],
+  subject: string,
+  fromAddress?: string,
+  htmlContent?: string,
+  plainTextContent?: string,
+  metadata?: Record<string, any>,
+  attachments?: (string | {
+    url: string,
+    filename?: string,
+    contentType?: string
+  } | {
+    base64: string,
+    filename?: string,
+    contentType?: string
+  })[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  index?: number | string | null,
+  failureCode?: string | number | boolean | null,
+  failureReason?: string | number | boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## sendCampaign
+
+`transactionalEmail.sendCampaign`
+
+Send a triggered campaign as a transactional email.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.dotdigital.api.transactionalEmail.sendCampaign({
+	toAddresses: ['alex@example.org'],
+	campaignId: 1024,
+	personalizationValues: [{ name: 'FIRSTNAME', value: 'Alex' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `toAddresses` | `string[]` | Yes | The email address(es) to send to |
+| `ccAddresses` | `string[]` | No | The CC email address or address to to send to |
+| `bccAddresses` | `string[]` | No | The BCC email address or address to to send to |
+| `fromAddress` | `string` | No | The From address for your email. Note: The From address must already be added to your account. Otherwise, your account''s default From address is used. |
+| `campaignId` | `number` | Yes | The ID of the triggered campaign, which needs to be included within the request body. |
+| `personalizationValues` | `object[]` | No | Each personalisation value is a key-value pair; the placeholder name of the personalization value needs to be included in the request body. |
+| `metadata` | `Record<string, any>` | No | The metadata for your email. JSON object a max of 1500 characters |
+| `attachments` | `object[]` | No | Files as links, file IDs or base64 |
+
+<AccordionGroup>
+<Accordion title="personalizationValues full type">
+
+```text
+{
+  name: string,
+  value: string
+}[]
+```
+</Accordion>
+
+<Accordion title="attachments full type">
+
+```text
+(string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+})[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+
+## sendCampaignBatch
+
+`transactionalEmail.sendCampaignBatch`
+
+Send a triggered campaign as many transactional emails. The reply lists only the ones that failed.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.dotdigital.api.transactionalEmail.sendCampaignBatch({
+	emails: [{
+		toAddresses: ['test1@example.com'],
+		campaignId: 1043,
+	}, {
+		toAddresses: ['test2@example.com', 'test3@example.com'],
+		campaignId: 456,
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `emails` | `object[]` | Yes | Emails to Send |
+
+<AccordionGroup>
+<Accordion title="emails full type">
+
+```text
+{
+  toAddresses: string[],
+  ccAddresses?: string[],
+  bccAddresses?: string[],
+  fromAddress?: string,
+  campaignId: number,
+  personalizationValues?: {
+    name: string,
+    value: string
+  }[],
+  metadata?: Record<string, any>,
+  attachments?: (string | {
+    url: string,
+    filename?: string,
+    contentType?: string
+  } | {
+    base64: string,
+    filename?: string,
+    contentType?: string
+  })[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  index?: number | string | null,
+  failureCode?: string | number | boolean | null,
+  failureReason?: string | number | boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

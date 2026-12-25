@@ -1,15 +1,17 @@
-import { createHash, timingSafeEqual } from 'node:crypto';
+import { createHash, createHmac, timingSafeEqual } from 'node:crypto';
 import { isDeepStrictEqual } from 'node:util';
 import type { PortableTextBlock } from '@portabletext/types';
+import { getTableColumns } from 'drizzle-orm';
 import { z } from 'zod';
 
-import type { blogPost } from '@/db/blog-schema';
+import { blogPost } from '@/db/blog-schema';
 import type { ImageBlock } from '@/lib/blog-blocks';
 import { postImages } from '@/lib/blog-blocks';
 import {
 	BlogMarkdownError,
 	blocksFromMarkdown,
 } from '@/lib/blog-from-markdown';
+import { PREVIEW_PATH } from '@/lib/blog-preview-path';
 import type { PortableBlock } from '@/lib/llms-full';
 import { portableTextToMarkdown } from '@/lib/llms-full';
 
@@ -19,12 +21,42 @@ export function mayPublish(
 	token = process.env.BLOG_PUBLISH_TOKEN,
 ): boolean {
 	if (!token) return false;
+	return isSame(request.headers.get('authorization') ?? '', `Bearer ${token}`);
+}
+
+function isSame(given: string, secret: string): boolean {
 	const digest = (text: string) => createHash('sha256').update(text).digest();
 	// Hashed first: timingSafeEqual needs both sides to be the same length.
-	return timingSafeEqual(
-		digest(request.headers.get('authorization') ?? ''),
-		digest(`Bearer ${token}`),
-	);
+	return timingSafeEqual(digest(given), digest(secret));
+}
+
+const PREVIEW_MINUTES = 60;
+
+function previewKey(slug: string, until: number, token: string): string {
+	return createHmac('sha256', token).update(`${slug} ${until}`).digest('hex');
+}
+
+/** The page that shows a post as it is saved, for an hour, to whoever has the link. */
+export function previewPath(
+	slug: string,
+	token = process.env.BLOG_PUBLISH_TOKEN ?? '',
+): string {
+	const until = Date.now() + PREVIEW_MINUTES * 60_000;
+	return `${PREVIEW_PATH}${slug}?until=${until}&key=${previewKey(slug, until, token)}`;
+}
+
+/**
+ * True for a link from previewPath that is under an hour old. `until` and `key`
+ * come from the address, where a field written twice is an array.
+ */
+export function mayPreview(
+	slug: string,
+	{ until, key }: Record<string, string | string[] | undefined>,
+	token = process.env.BLOG_PUBLISH_TOKEN,
+): boolean {
+	if (!token || typeof key !== 'string') return false;
+	if (!(Number(until) > Date.now())) return false;
+	return isSame(key, previewKey(slug, Number(until), token));
 }
 
 const IMAGE_TYPES: Record<string, string> = {
@@ -76,6 +108,12 @@ export const postInput = z
 		author: text.default('Corsair Team'),
 		status: z.enum(['draft', 'published']).default('published'),
 		publishedAt: z.coerce.date().nullish(),
+		// The "Updated" date readers and search engines see. A pulled post names
+		// it, so it stays through a small fix. Without one it is the time of saving.
+		updatedAt: z.coerce
+			.date()
+			.refine((date) => date.getTime() <= Date.now(), 'is in the future')
+			.nullish(),
 		metaTitle: text.optional(),
 		metaDescription: text.optional(),
 		keywords: z.array(text).default([]),
@@ -105,14 +143,15 @@ export function parsePostInput(input: unknown) {
 	return { ...post, body: body as PortableTextBlock[] };
 }
 
-type Stored = Pick<
-	typeof blogPost.$inferSelect,
-	'slug' | 'title' | 'status' | 'updatedAt'
->;
+type Stored = typeof blogPost.$inferSelect;
 
-/** Which post, and which edit of it, a pulled file holds. */
-export function versionOf(post: Pick<Stored, 'slug' | 'updatedAt'>): string {
-	return `${post.slug}@${post.updatedAt.toISOString()}`;
+/**
+ * Which post, and which edit of it, a pulled file holds. Made from the whole
+ * row as the database returns it, so any change to the post changes it.
+ */
+export function versionOf(post: Stored): string {
+	const hash = createHash('sha256').update(JSON.stringify(post)).digest('hex');
+	return `${post.slug}@${hash.slice(0, 16)}`;
 }
 
 /**
@@ -147,13 +186,18 @@ export function refusal(
 
 /**
  * True when saving `next` would change nothing. A save whose answer got lost is
- * sent again, and has to end like the first one.
+ * sent again, and has to end like the first one. `updatedAt` is the date the
+ * post names, if it names one.
  */
 export function isSaved(
-	next: typeof blogPost.$inferSelect,
-	stored: typeof blogPost.$inferSelect,
+	next: Stored,
+	stored: Stored,
+	updatedAt?: Date | null,
 ): boolean {
-	return isDeepStrictEqual({ ...next, updatedAt: stored.updatedAt }, stored);
+	return isDeepStrictEqual(
+		{ ...next, updatedAt: updatedAt ?? stored.updatedAt },
+		stored,
+	);
 }
 
 /** The names of every stored image a post points to. */
@@ -161,14 +205,28 @@ export function imageNamesOf(post: ReturnType<typeof parsePostInput>) {
 	return postImages(post).map((path) => path.slice('/blog-images/'.length));
 }
 
+/**
+ * A row of blog_post from the JSON in blog_post_version. `kept` is unknown
+ * because the column can hold any shape: a field the row lacks stays undefined.
+ */
+export function postFromVersion(kept: unknown): Stored {
+	const row = kept as Record<string, unknown>;
+	return Object.fromEntries(
+		Object.entries(getTableColumns(blogPost)).map(([field, column]) => {
+			const value = row[column.name];
+			const isDate = column.dataType === 'date' && typeof value === 'string';
+			return [field, isDate ? new Date(value) : value];
+		}),
+	) as Stored;
+}
+
 /** A stored post in the form it is published from, empty fields left out. */
-export function toPostInput(
-	post: typeof blogPost.$inferSelect,
-): z.input<typeof postInput> {
-	const { body, updatedAt: _, publishedAt, ...fields } = post;
+export function toPostInput(post: Stored): z.input<typeof postInput> {
+	const { body, publishedAt, updatedAt, ...fields } = post;
 	const filled = Object.entries({
 		...fields,
 		publishedAt: publishedAt?.toISOString(),
+		updatedAt: updatedAt.toISOString(),
 	}).filter(
 		([, value]) => value != null && !(Array.isArray(value) && !value.length),
 	);

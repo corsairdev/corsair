@@ -1,0 +1,236 @@
+---
+title: "Redmine API: Wiki"
+sidebarTitle: "Wiki"
+description: "Redmine API reference for Wiki: 5 `redmine.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Redmine API reference](/plugins/redmine/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## delete
+
+`wiki.delete`
+
+Delete a wiki page.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.redmine.api.wiki.delete({ projectId: 1, title: 'Guide' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string \| number` | Yes | — |
+| `title` | `string \| number` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`wiki.get`
+
+Read the wiki page text.
+
+**Risk:** `read`
+
+```ts
+await corsair.redmine.api.wiki.get({ projectId: 1, title: 'Guide' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string \| number` | Yes | — |
+| `title` | `string \| number` | Yes | — |
+| `include` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `wiki_page` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="wiki_page full type">
+
+```text
+{
+  title: string,
+  text: string,
+  version: number | string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getVersion
+
+`wiki.getVersion`
+
+Read the wiki page text.
+
+**Risk:** `read`
+
+```ts
+await corsair.redmine.api.wiki.getVersion({ projectId: 1, title: 'Guide', version: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string \| number` | Yes | — |
+| `title` | `string \| number` | Yes | — |
+| `version` | `string \| number` | Yes | — |
+| `include` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `wiki_page` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="wiki_page full type">
+
+```text
+{
+  title: string,
+  text: string,
+  version: number | string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`wiki.list`
+
+List wiki page titles.
+
+**Risk:** `read`
+
+```ts
+await corsair.redmine.api.wiki.list({ projectId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `wiki_pages` | `object[]` | Yes | — |
+| `offset` | `number \| string \| null` | No | — |
+| `limit` | `number \| string \| null` | No | — |
+| `total_count` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="wiki_pages full type">
+
+```text
+{
+  title: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## save
+
+`wiki.save`
+
+Create a page or replace its entire text. Include version to detect conflicts.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.redmine.api.wiki.save({
+	projectId: 1,
+	title: 'Guide',
+	wiki_page: { text: 'Hello', version: 1 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string \| number` | Yes | — |
+| `title` | `string \| number` | Yes | — |
+| `wiki_page` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="wiki_page full type">
+
+```text
+{
+  text: string,
+  parent_title?: string | null,
+  comments?: string,
+  version?: number | string,
+  uploads?: {
+    token: string,
+    filename: string,
+    description?: string,
+    content_type?: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+null | {
+  wiki_page: {
+    title: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

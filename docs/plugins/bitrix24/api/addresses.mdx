@@ -1,0 +1,269 @@
+---
+title: "Bitrix24 API: Addresses"
+sidebarTitle: "Addresses"
+description: "Bitrix24 API reference for Addresses: 5 `bitrix24.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Bitrix24 API reference](/plugins/bitrix24/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`addresses.create`
+
+Adds an address to a contact or company and returns the address ID. The address is stored in an owner's requisite: if there are no requisites, CRM creates a requisite to store the address.
+
+**Risk:** `write`
+
+```ts
+await corsair.bitrix24.api.addresses.create({
+	entity: 'contact',
+	fields: {
+		contactId: 3219,
+		typeId: 1,
+		address1: 'Friedrichstraße 1',
+		city: 'Berlin',
+		postalCode: '10117',
+		country: 'Germany',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entity` | `company \| contact \| contractorcompany \| contractorcontact \| documentcontact` | Yes | — |
+| `fields` | `Record<string, JsonValue>` | Yes | — |
+| `idempotencyKey` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `object` | Yes | — |
+| `next` | `string \| number \| null` | No | — |
+| `total` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  id: string | number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`addresses.delete`
+
+Deletes a contact, company, or lead address. For a contact or company, the method deletes the address by its ID, and for a lead, it deletes the lead address by the lead ID. The requisite in which a contact or company address was stored remains after the address is deleted.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.bitrix24.api.addresses.delete({ entity: 'contact', id: 633 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entity` | `company \| contact \| contractorcompany \| contractorcontact \| documentcontact \| lead` | Yes | — |
+| `id` | `string \| number` | Yes | — |
+| `idempotencyKey` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `object` | Yes | — |
+| `next` | `string \| number \| null` | No | — |
+| `total` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  result: JsonValue
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`addresses.get`
+
+Returns a contact, company, or lead address. For a contact or company, the method retrieves the address by its ID, and for a lead, by the lead ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.bitrix24.api.addresses.get({ entity: 'contact', id: 633 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entity` | `company \| contact \| contractorcompany \| contractorcontact \| documentcontact \| lead` | Yes | — |
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `object` | Yes | — |
+| `next` | `string \| number \| null` | No | — |
+| `total` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  item: JsonValue
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`addresses.list`
+
+Returns the addresses of all contacts, companies, and leads in Bitrix24. The method is intended for exporting addresses: it does not check permissions for each owner, so only a Bitrix24 administrator can call it. CRM administrator permission is not enough for this method.
+
+**Risk:** `read`
+
+```ts
+await corsair.bitrix24.api.addresses.list({
+	filter: [['ownerTypeId', '=', 3], ['id', '>', 100]],
+	select: ['id', 'typeId', 'ownerTypeId', 'ownerId', 'requisiteId', 'address1', 'city'],
+	order: { id: 'asc' },
+	pagination: { limit: 50 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `select` | `JsonValue[]` | No | — |
+| `filter` | `JsonValue[]` | No | — |
+| `order` | `Record<string, JsonValue>` | No | — |
+| `pagination` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="pagination full type">
+
+```text
+{
+  limit?: number,
+  page?: number,
+  offset?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `object` | Yes | — |
+| `next` | `string \| number \| null` | No | — |
+| `total` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  items: JsonValue[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`addresses.update`
+
+Updates the fields of a contact or company address. The method changes only the passed fields, and the others are retained.
+
+**Risk:** `write`
+
+```ts
+await corsair.bitrix24.api.addresses.update({
+	entity: 'contact',
+	id: 633,
+	fields: { address2: 'Office 10', postalCode: '10178' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entity` | `company \| contact \| contractorcompany \| contractorcontact \| documentcontact` | Yes | — |
+| `id` | `string \| number` | Yes | — |
+| `fields` | `Record<string, JsonValue>` | Yes | — |
+| `idempotencyKey` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `object` | Yes | — |
+| `next` | `string \| number \| null` | No | — |
+| `total` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  result: JsonValue
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

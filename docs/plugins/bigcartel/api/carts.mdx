@@ -1,0 +1,175 @@
+---
+title: "Big Cartel API: Carts"
+sidebarTitle: "Carts"
+description: "Big Cartel API reference for Carts: 2 `bigcartel.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Big Cartel API reference](/plugins/bigcartel/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getAbandoned
+
+`carts.getAbandoned`
+
+Read one abandoned cart and its line items.
+
+**Risk:** `read`
+
+```ts
+await corsair.bigcartel.api.carts.getAbandoned({ cartId: '1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cartId` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `links` | `Record<string, JsonValue> \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+| `included` | `object[] \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```text
+{
+  count?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="included full type">
+
+```text
+{
+  id: string | number,
+  type: string,
+  attributes?: Record<string, JsonValue> | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  id: string | number,
+  type: string,
+  attributes: {
+    item_count?: string | number | null,
+    item_total?: string | number | null,
+    shipping_total?: string | number | null,
+    customer_opted_in_to_marketing?: boolean | null,
+    order_total?: string | number | null,
+    cart_url?: string | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listAbandoned
+
+`carts.listAbandoned`
+
+Find abandoned carts within the last seven days.
+
+**Risk:** `read`
+
+```ts
+await corsair.bigcartel.api.carts.listAbandoned({
+	filter: { updated_at_from: '2026-12-21' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | — |
+| `offset` | `number` | No | — |
+| `filter` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="filter full type">
+
+```text
+{
+  updated_at_from?: string,
+  updated_at_to?: string,
+  created_at_from?: string,
+  created_at_to?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `links` | `Record<string, JsonValue> \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+| `included` | `object[] \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```text
+{
+  count?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="included full type">
+
+```text
+{
+  id: string | number,
+  type: string,
+  attributes?: Record<string, JsonValue> | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  id: string | number,
+  type: string,
+  attributes: {
+    item_count?: string | number | null,
+    item_total?: string | number | null,
+    shipping_total?: string | number | null,
+    customer_opted_in_to_marketing?: boolean | null,
+    order_total?: string | number | null,
+    cart_url?: string | null
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

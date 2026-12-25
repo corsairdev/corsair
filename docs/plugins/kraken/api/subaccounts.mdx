@@ -1,0 +1,150 @@
+---
+title: "Kraken API: Subaccounts"
+sidebarTitle: "Subaccounts"
+description: "Kraken API reference for Subaccounts: 3 `kraken.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Kraken API reference](/plugins/kraken/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## accountTransfer
+
+`subaccounts.accountTransfer`
+
+Transfer funds between a main account and a subaccount.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.kraken.api.subaccounts.accountTransfer({
+	asset: 'XBT',
+	from: 'ABCD 1234 EFGH 5678',
+	to: 'IJKL 0987 MNOP 6543',
+	amount: '2.54',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `asset` | `string` | Yes | — |
+| `asset_class` | `currency \| tokenized_asset` | No | — |
+| `amount` | `string` | Yes | — |
+| `from` | `string` | Yes | — |
+| `to` | `string` | Yes | — |
+
+
+
+**Output:** `object \| Record<string, JsonValue> \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  result?: {
+    transfer_id?: string | number | null,
+    status?: string | null
+  } | null,
+  error?: string[] | null
+} | Record<string, JsonValue> | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## createSubaccount
+
+`subaccounts.createSubaccount`
+
+Create a trading subaccount.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.kraken.api.subaccounts.createSubaccount({ username: 'abc123', email: 'desk@example.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `username` | `string` | Yes | — |
+| `email` | `string` | Yes | — |
+
+
+
+**Output:** `object \| Record<string, JsonValue> \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  result?: boolean | null,
+  error?: string[] | null
+} | Record<string, JsonValue> | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listAccountTransfers
+
+`subaccounts.listAccountTransfers`
+
+Master/subaccount transfer history.
+
+**Risk:** `read`
+
+```ts
+await corsair.kraken.api.subaccounts.listAccountTransfers({ limit: 50 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string \| number` | No | — |
+| `xAccountId` | `string` | No | — |
+| `cursor` | `string` | No | — |
+| `limit` | `number` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  error?: string[] | null,
+  result: {
+    transfers?: {
+      transfer_id?: JsonValue | null,
+      from?: JsonValue | null,
+      to?: JsonValue | null,
+      amount?: JsonValue | null,
+      initiated_at?: JsonValue | null
+    }[] | null,
+    next_cursor?: string | null
+  }
+} | {
+  error: [],
+  result?: never
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

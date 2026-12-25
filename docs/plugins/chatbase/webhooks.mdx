@@ -1,0 +1,345 @@
+---
+title: "Chatbase webhooks"
+sidebarTitle: "Webhooks"
+description: "Chatbase incoming webhooks in Corsair: the event paths to subscribe to, the payload each event carries, and the response data."
+robots: "noindex"
+---
+
+The Chatbase plugin handles incoming webhooks. Point your provider’s subscription URL at your Corsair HTTP handler (see [Overview](/plugins/chatbase/overview) for setup context and the exact URL shape).
+
+<Info>
+**New to Corsair?** See [webhooks](/concepts/webhooks) and [hooks](/concepts/hooks).
+</Info>
+
+## Webhook map
+
+- `calls`
+  - `summarized` (`calls.summarized`)
+- `data`
+  - `collected` (`data.collected`)
+- `forms`
+  - `submitted` (`forms.submitted`)
+- `leads`
+  - `submitted` (`leads.submitted`)
+
+## HTTP handler setup
+
+```ts app/api/webhook/route.ts
+import { processWebhook } from "corsair";
+import { corsair } from "@/server/corsair";
+
+export async function POST(request: Request) {
+    const headers = Object.fromEntries(request.headers);
+    // With multiTenancy, give each tenant its own URL (/api/webhook?tenantId=acme):
+    // the query says whose account, secret and hooks handle the delivery.
+    const query = Object.fromEntries(new URL(request.url).searchParams);
+    // The raw text, not request.json(): signatures are checked over the exact bytes sent.
+    const body = await request.text();
+    const result = await processWebhook(corsair, headers, body, query);
+    if (!result.plugin) {
+        return Response.json({ success: false }, { status: 404 });
+    }
+    // Preserve explicit refusals such as 401. A refusal without a status defaults to 400.
+    const status =
+        result.response?.success === false ? (result.response.statusCode ?? 400) : 200;
+    return Response.json(result.response ?? { success: true }, {
+        status,
+        headers: result.responseHeaders,
+    });
+}
+```
+
+## Events
+
+## Calls
+
+### Summarized
+
+`calls.summarized`
+
+A phone call with the agent ended and its summary is ready.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `kind` | `phone_call.summary` | Yes | — |
+| `deliveryId` | `string` | Yes | — |
+| `agentId` | `string` | Yes | — |
+| `conversationId` | `string \| null` | Yes | — |
+| `action` | `string \| null` | Yes | — |
+| `name` | `string \| null` | Yes | — |
+| `email` | `string \| null` | Yes | — |
+| `phone` | `string \| null` | Yes | — |
+| `fields` | `Record<string, JsonValue> \| null` | Yes | — |
+| `error` | `string \| null` | Yes | — |
+| `summary` | `string \| null` | Yes | — |
+| `duration` | `number \| null` | No | — |
+| `callerNumber` | `string \| null` | Yes | — |
+| `calledNumber` | `string \| null` | Yes | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  kind: phone_call.summary,
+  deliveryId: string,
+  agentId: string,
+  conversationId: string | null,
+  action: string | null,
+  name: string | null,
+  email: string | null,
+  phone: string | null,
+  fields: Record<string, JsonValue> | null,
+  error: string | null,
+  summary: string | null,
+  duration?: number | null,
+  callerNumber: string | null,
+  calledNumber: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+chatbase({
+    webhookHooks: {
+        calls: {
+            summarized: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Data
+
+### Collected
+
+`data.collected`
+
+A visitor answered a Collect Data action.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `kind` | `collect_data.submit` | Yes | — |
+| `deliveryId` | `string` | Yes | — |
+| `agentId` | `string` | Yes | — |
+| `conversationId` | `string \| null` | Yes | — |
+| `action` | `string \| null` | Yes | — |
+| `name` | `string \| null` | Yes | — |
+| `email` | `string \| null` | Yes | — |
+| `phone` | `string \| null` | Yes | — |
+| `fields` | `Record<string, JsonValue> \| null` | Yes | — |
+| `error` | `string \| null` | Yes | — |
+| `summary` | `string \| null` | Yes | — |
+| `duration` | `number \| null` | No | — |
+| `callerNumber` | `string \| null` | Yes | — |
+| `calledNumber` | `string \| null` | Yes | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  kind: collect_data.submit,
+  deliveryId: string,
+  agentId: string,
+  conversationId: string | null,
+  action: string | null,
+  name: string | null,
+  email: string | null,
+  phone: string | null,
+  fields: Record<string, JsonValue> | null,
+  error: string | null,
+  summary: string | null,
+  duration?: number | null,
+  callerNumber: string | null,
+  calledNumber: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+chatbase({
+    webhookHooks: {
+        data: {
+            collected: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Forms
+
+### Submitted
+
+`forms.submitted`
+
+A visitor sent a custom form.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `kind` | `custom_form.submit` | Yes | — |
+| `deliveryId` | `string` | Yes | — |
+| `agentId` | `string` | Yes | — |
+| `conversationId` | `string \| null` | Yes | — |
+| `action` | `string \| null` | Yes | — |
+| `name` | `string \| null` | Yes | — |
+| `email` | `string \| null` | Yes | — |
+| `phone` | `string \| null` | Yes | — |
+| `fields` | `Record<string, JsonValue> \| null` | Yes | — |
+| `error` | `string \| null` | Yes | — |
+| `summary` | `string \| null` | Yes | — |
+| `duration` | `number \| null` | No | — |
+| `callerNumber` | `string \| null` | Yes | — |
+| `calledNumber` | `string \| null` | Yes | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  kind: custom_form.submit,
+  deliveryId: string,
+  agentId: string,
+  conversationId: string | null,
+  action: string | null,
+  name: string | null,
+  email: string | null,
+  phone: string | null,
+  fields: Record<string, JsonValue> | null,
+  error: string | null,
+  summary: string | null,
+  duration?: number | null,
+  callerNumber: string | null,
+  calledNumber: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+chatbase({
+    webhookHooks: {
+        forms: {
+            submitted: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Leads
+
+### Submitted
+
+`leads.submitted`
+
+A visitor left their name, email address or phone number.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `kind` | `leads.submit` | Yes | — |
+| `deliveryId` | `string` | Yes | — |
+| `agentId` | `string` | Yes | — |
+| `conversationId` | `string \| null` | Yes | — |
+| `action` | `string \| null` | Yes | — |
+| `name` | `string \| null` | Yes | — |
+| `email` | `string \| null` | Yes | — |
+| `phone` | `string \| null` | Yes | — |
+| `fields` | `Record<string, JsonValue> \| null` | Yes | — |
+| `error` | `string \| null` | Yes | — |
+| `summary` | `string \| null` | Yes | — |
+| `duration` | `number \| null` | No | — |
+| `callerNumber` | `string \| null` | Yes | — |
+| `calledNumber` | `string \| null` | Yes | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  kind: leads.submit,
+  deliveryId: string,
+  agentId: string,
+  conversationId: string | null,
+  action: string | null,
+  name: string | null,
+  email: string | null,
+  phone: string | null,
+  fields: Record<string, JsonValue> | null,
+  error: string | null,
+  summary: string | null,
+  duration?: number | null,
+  callerNumber: string | null,
+  calledNumber: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+chatbase({
+    webhookHooks: {
+        leads: {
+            submitted: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+

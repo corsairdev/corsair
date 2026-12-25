@@ -1,0 +1,541 @@
+---
+title: "SigNoz API: Span Mappers"
+sidebarTitle: "Span Mappers"
+description: "SigNoz API reference for Span Mappers: 9 `signoz.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [SigNoz API reference](/plugins/signoz/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`spanMappers.create`
+
+Create a span mapper.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.signoz.api.spanMappers.create({
+	groupId: '123',
+	body: {
+		config: {
+			sources: [{
+				context: 'attribute',
+				enabled: false,
+				key: 'sample',
+				operation: 'move',
+				priority: 1,
+			}],
+		},
+		fieldContext: 'attribute',
+		name: 'sample',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  config: {
+    sources: {
+      context: attribute | resource,
+      enabled: boolean,
+      key: string,
+      operation: move | copy,
+      origin?: user | system,
+      priority: number
+    }[] | null
+  },
+  enabled?: boolean,
+  fieldContext: attribute | resource,
+  name: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `status` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  config?: {
+  } | null,
+  createdAt?: string | null,
+  createdBy?: string | null,
+  enabled?: boolean | null,
+  fieldContext?: string | null,
+  groupId?: string | number | null,
+  id?: string | number | null,
+  name?: string | null,
+  origin?: string | null,
+  updatedAt?: string | null,
+  updatedBy?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createSpanMapperGroup
+
+`spanMappers.createSpanMapperGroup`
+
+Create a span attribute mapping group.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.signoz.api.spanMappers.createSpanMapperGroup({
+	body: {
+		condition: {
+			attributes: [{ enabled: false, value: 'sample' }],
+			resource: [{ enabled: false, value: 'sample' }],
+		},
+		name: 'sample',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  condition: {
+    attributes: {
+      enabled: boolean,
+      origin?: user | system,
+      value: string
+    }[] | null,
+    resource: {
+      enabled: boolean,
+      origin?: user | system,
+      value: string
+    }[] | null
+  } | null,
+  enabled?: boolean,
+  name: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `status` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  condition?: {
+  } | null,
+  createdAt?: string | null,
+  createdBy?: string | null,
+  enabled?: boolean | null,
+  id?: string | number | null,
+  name?: string | null,
+  orgId?: string | number | null,
+  origin?: string | null,
+  updatedAt?: string | null,
+  updatedBy?: string | null,
+  version?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`spanMappers.delete`
+
+Delete a span mapper.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.signoz.api.spanMappers.delete({ groupId: '123', mapperId: '123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string \| number` | Yes | — |
+| `mapperId` | `string \| number` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## deleteSpanMapperGroup
+
+`spanMappers.deleteSpanMapperGroup`
+
+Delete a span attribute mapping group.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.signoz.api.spanMappers.deleteSpanMapperGroup({ groupId: '123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string \| number` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## list
+
+`spanMappers.list`
+
+List span mappers for a group.
+
+**Risk:** `read`
+
+```ts
+await corsair.signoz.api.spanMappers.list({ groupId: '123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `status` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  items?: JsonValue[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listSpanMapperGroups
+
+`spanMappers.listSpanMapperGroups`
+
+List span attribute mapping groups.
+
+**Risk:** `read`
+
+```ts
+await corsair.signoz.api.spanMappers.listSpanMapperGroups({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `enabled` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `status` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  items?: JsonValue[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## test
+
+`spanMappers.test`
+
+Test span mappers against sample spans.
+
+**Risk:** `read`
+
+```ts
+await corsair.signoz.api.spanMappers.test({
+	body: {
+		groups: [{
+			condition: {
+				attributes: [{ enabled: false, value: 'sample' }],
+				resource: [{ enabled: false, value: 'sample' }],
+			},
+			name: 'sample',
+		}],
+		spans: [{
+			attributes: {},
+			resource: {},
+		}],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  groups: {
+    condition: {
+      attributes: {
+        enabled: boolean,
+        origin?: user | system,
+        value: string
+      }[] | null,
+      resource: {
+        enabled: boolean,
+        origin?: user | system,
+        value: string
+      }[] | null
+    } | null,
+    enabled?: boolean,
+    mappers?: {
+      config: {
+        sources: JsonValue | null
+      },
+      enabled?: boolean,
+      fieldContext: attribute | resource,
+      name: string
+    }[] | null,
+    name: string
+  }[] | null,
+  spans: {
+    attributes?: Record<string, JsonValue> | null,
+    resource?: Record<string, JsonValue> | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `status` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  collectorLogs?: string[] | null,
+  spans?: JsonValue[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`spanMappers.update`
+
+Update a span mapper.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.signoz.api.spanMappers.update({
+	groupId: '123',
+	mapperId: '123',
+	body: {
+		config: {
+			sources: [{
+				context: 'attribute',
+				enabled: false,
+				key: 'sample',
+				operation: 'move',
+				priority: 1,
+			}],
+		},
+		enabled: false,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string \| number` | Yes | — |
+| `mapperId` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  config?: {
+    sources: {
+      context: attribute | resource,
+      enabled: boolean,
+      key: string,
+      operation: move | copy,
+      origin?: user | system,
+      priority: number
+    }[] | null
+  },
+  enabled?: boolean | null,
+  fieldContext?: attribute | resource
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+
+## updateSpanMapperGroup
+
+`spanMappers.updateSpanMapperGroup`
+
+Update a span attribute mapping group.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.signoz.api.spanMappers.updateSpanMapperGroup({
+	groupId: '123',
+	body: {
+		condition: {
+			attributes: [{ enabled: false, value: 'sample' }],
+			resource: [{ enabled: false, value: 'sample' }],
+		},
+		enabled: false,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupId` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  condition?: {
+    attributes: {
+      enabled: boolean,
+      origin?: user | system,
+      value: string
+    }[] | null,
+    resource: {
+      enabled: boolean,
+      origin?: user | system,
+      value: string
+    }[] | null
+  } | null,
+  enabled?: boolean | null,
+  name?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+

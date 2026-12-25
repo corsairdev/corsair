@@ -1,0 +1,1366 @@
+---
+title: "Ontraport API: Objects"
+sidebarTitle: "Objects"
+description: "Ontraport API reference for Objects: 28 `ontraport.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Ontraport API reference](/plugins/ontraport/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addFields
+
+`objects.addFields`
+
+Add fields to a record type, in an existing section or a new one with this name.
+
+**Risk:** `write`
+
+```ts
+await corsair.ontraport.api.objects.addFields({
+	objectID: 0,
+	name: 'Contact Information',
+	fields: [[{ alias: 'My New Field', type: 'text' }], [], [{
+		alias: 'My New Dropdown',
+		type: 'drop',
+		options: {
+			add: ['first', 'second'],
+		},
+	}]],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `objectID` | `number` | Yes | Object type: 0 is contacts, custom objects start at 10000 |
+| `name` | `string` | Yes | Section name |
+| `fields` | `object[]` | Yes | Up to three columns, each a list of fields |
+
+<AccordionGroup>
+<Accordion title="fields full type">
+
+```text
+{
+  alias: string,
+  type: string,
+  required?: number,
+  unique?: number,
+  options?: {
+    add?: string[]
+  }
+}[][]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object \| any[] \| string \| number \| boolean \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success?: {
+    f1558?: string | number | boolean | null,
+    f1559?: string | number | boolean | null
+  }[] | null,
+  error?: any[] | null
+} | {
+  id?: string | number | null
+} | any[] | string | number | boolean | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## addTags
+
+`objects.addTags`
+
+Add tags to the records with these IDs. Tags can start automations that send messages.
+
+**Risk:** `write`
+
+```ts
+await corsair.ontraport.api.objects.addTags({
+	objectID: 0,
+	add_list: [2],
+	ids: [6],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `objectID` | `number` | Yes | Object type: 0 is contacts, custom objects start at 10000 |
+| `add_list` | `string \| (string \| number)[]` | Yes | Record IDs, as a list or separated by commas |
+| `ids` | `string \| (string \| number)[]` | Yes | Record IDs, as a list or separated by commas |
+
+
+
+**Output:** `object \| any[] \| string \| number \| boolean \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null
+} | any[] | string | number | boolean | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## addTagsByName
+
+`objects.addTagsByName`
+
+Add tags by name to the records with these IDs. A tag that doesn't exist is created. Tags can start automations that send messages.
+
+**Risk:** `write`
+
+```ts
+await corsair.ontraport.api.objects.addTagsByName({
+	objectID: 0,
+	ids: [2],
+	add_names: ['Blue', 'Yellow'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `objectID` | `number` | Yes | Object type: 0 is contacts, custom objects start at 10000 |
+| `add_names` | `string[]` | Yes | — |
+| `ids` | `(string \| number)[]` | Yes | — |
+
+
+
+**Output:** `object \| any[] \| string \| number \| boolean \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null
+} | any[] | string | number | boolean | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## addTagsInBulk
+
+`objects.addTagsInBulk`
+
+Add tags to every record of a saved group. A condition or search narrows it. Tags can start automations that send messages.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.ontraport.api.objects.addTagsInBulk({
+	objectID: 0,
+	add_list: [2],
+	performAll: 1,
+	group_id: 5,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `objectID` | `number` | Yes | Object type: 0 is contacts, custom objects start at 10000 |
+| `add_list` | `string \| (string \| number)[]` | Yes | Record IDs, as a list or separated by commas |
+| `ids` | `string \| (string \| number)[]` | No | Record IDs, as a list or separated by commas |
+| `performAll` | `1` | No | 1 applies the change to every record of the group |
+| `group_id` | `string \| number` | No | Saved group of the records, together with performAll 1. Not with ids |
+| `condition` | `string \| any[]` | No | Narrows the group |
+| `search` | `string` | No | Narrows the group to records with this text |
+| `start` | `number` | No | Records to skip |
+| `range` | `number` | No | Most records to change, 50 at most |
+
+
+
+**Output:** `object \| any[] \| string \| number \| boolean \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null
+} | any[] | string | number | boolean | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## addToSequences
+
+`objects.addToSequences`
+
+Add records to sequences, which then send their messages.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.ontraport.api.objects.addToSequences({
+	objectID: 0,
+	add_list: [1],
+	ids: [6],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `objectID` | `number` | Yes | Object type: 0 is contacts, custom objects start at 10000 |
+| `add_list` | `string \| (string \| number)[]` | Yes | Record IDs, as a list or separated by commas |
+| `ids` | `string \| (string \| number)[]` | No | Record IDs, as a list or separated by commas |
+| `performAll` | `1` | No | 1 applies the change to every record of the group |
+| `group_id` | `string \| number` | No | Saved group of the records, together with performAll 1. Not with ids |
+| `condition` | `string \| any[]` | No | Narrows the group |
+| `search` | `string` | No | Narrows the group to records with this text |
+| `start` | `number` | No | Records to skip |
+| `range` | `number` | No | Most records to change, 50 at most |
+
+
+
+**Output:** `object \| any[] \| string \| number \| boolean \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null
+} | any[] | string | number | boolean | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## count
+
+`objects.count`
+
+Count records of an object type, all or by condition, search or group.
+
+**Risk:** `read`
+
+```ts
+await corsair.ontraport.api.objects.count({ objectID: 0 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `objectID` | `number` | Yes | Object type: 0 is contacts, custom objects start at 10000 |
+| `condition` | `string \| any[]` | No | Conditions, as a list or JSON text, such as [&#123;"field":&#123;"field":"email"&#125;,"op":"=","value":&#123;"value":"alex@example.org"&#125;&#125;] |
+| `search` | `string` | No | Text to look for |
+| `searchNotes` | `boolean` | No | Also search notes. Only with search |
+| `group_id` | `string \| number` | No | Only records of this saved group |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `listFields` | `(string \| number \| boolean)[] \| null` | No | — |
+| `listFieldSettings` | `any[] \| null` | No | — |
+| `count` | `string \| number \| boolean \| null` | No | — |
+
+
+
+---
+
+## create
+
+`objects.create`
+
+Create a record of any object type, even if one like it exists. It can be a rule, message or price too, so it asks for approval. Use the operations of that type, or customObjects, where they exist. The account's automations may message the customer.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.ontraport.api.objects.create({
+	objectID: 0,
+	fields: { firstname: 'Mary', email: 'msmith@ontraport.com' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `objectID` | `number` | Yes | Object type: 0 is contacts, custom objects start at 10000 |
+| `fields` | `Record<string, string \| number \| boolean \| null>` | Yes | Field values by field name |
+
+
+
+**Output:** `object \| any[] \| string \| number \| boolean \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  firstname?: string | number | boolean | null,
+  lastname?: string | number | boolean | null,
+  email?: string | number | boolean | null,
+  id?: string | number | null,
+  owner?: string | number | boolean | null,
+  address?: any | null,
+  city?: any | null,
+  state?: any | null,
+  zip?: any | null,
+  birthday?: any | null,
+  date?: string | number | boolean | null,
+  cell_phone?: any | null,
+  home_phone?: any | null,
+  sms_number?: any | null,
+  dla?: string | number | boolean | null,
+  contact_cat?: string | number | boolean | null,
+  bulk_mail?: string | number | boolean | null,
+  bulk_sms?: string | number | boolean | null,
+  office_phone?: any | null,
+  fax?: any | null,
+  dlm?: string | number | boolean | null,
+  company?: any | null,
+  address2?: any | null,
+  title?: any | null,
+  website?: any | null,
+  country?: any | null,
+  system_source?: string | number | boolean | null,
+  source_location?: any | null,
+  import_id?: string | number | null,
+  ip_addy?: any | null,
+  ip_addy_display?: any | null,
+  visits?: string | number | boolean | null,
+  freferrer?: string | number | boolean | null,
+  lreferrer?: string | number | boolean | null,
+  n_lead_source?: string | number | boolean | null,
+  n_content?: string | number | boolean | null,
+  n_term?: string | number | boolean | null,
+  n_media?: string | number | boolean | null,
+  n_medium?: string | number | boolean | null,
+  n_campaign?: string | number | boolean | null,
+  referral_page?: any | null,
+  aff_sales?: string | number | boolean | null,
+  aff_amount?: string | number | boolean | null,
+  program_id?: string | number | null,
+  aff_paypal?: any | null,
+  fb_birthday?: string | number | boolean | null,
+  fb_gender?: any | null,
+  fb_likes?: any | null,
+  fb_groups?: any | null,
+  fb_website?: any | null,
+  fb_hometown?: any | null,
+  fb_location?: any | null,
+  mrcAmount?: string | number | boolean | null,
+  mrcUnpaid?: string | number | boolean | null,
+  mriInvoiceNum?: string | number | boolean | null,
+  mriInvoiceTotal?: string | number | boolean | null,
+  ccType?: string | number | boolean | null,
+  ccExpirationMonth?: string | number | boolean | null,
+  ccExpirationYear?: string | number | boolean | null,
+  ccExpirationDate?: string | number | boolean | null,
+  ccNumber?: any | null,
+  mrcResult?: string | number | boolean | null,
+  last_inbound_sms?: any | null,
+  spent?: any | null,
+  num_purchased?: any | null,
+  updateSequence?: string | number | boolean | null,
+  updateCampaign?: string | number | boolean | null,
+  grade?: string | number | boolean | null
+} | {
+  id?: string | number | null
+} | any[] | string | number | boolean | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`objects.delete`
+
+Delete one record of any object type for good.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.ontraport.api.objects.delete({ objectID: 0, id: 4 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `objectID` | `number` | Yes | Object type: 0 is contacts, custom objects start at 10000 |
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output:** `object \| any[] \| string \| number \| boolean \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null
+} | any[] | string | number | boolean | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## deleteField
+
+`objects.deleteField`
+
+Delete a field with its data in every record, or an empty section.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.ontraport.api.objects.deleteField({ objectID: 0, field: 'f1234' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `objectID` | `number` | Yes | Object type: 0 is contacts, custom objects start at 10000 |
+| `section` | `string` | No | — |
+| `field` | `string` | No | Field name, such as f1234 |
+
+
+
+**Output:** `object \| any[] \| string \| number \| boolean \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null
+} | any[] | string | number | boolean | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## deleteMany
+
+`objects.deleteMany`
+
+Delete several records of any object type for good.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.ontraport.api.objects.deleteMany({
+	objectID: 14,
+	ids: [1, 2],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `objectID` | `number` | Yes | Object type: 0 is contacts, custom objects start at 10000 |
+| `ids` | `string \| (string \| number)[]` | No | Record IDs, as a list or separated by commas |
+| `performAll` | `1` | No | 1 applies the change to every record of the group |
+| `group_id` | `string \| number` | No | Saved group of the records, together with performAll 1. Not with ids |
+| `condition` | `string \| any[]` | No | Narrows the group |
+| `search` | `string` | No | Narrows the group to records with this text |
+| `start` | `number` | No | Records to skip |
+| `range` | `number` | No | Most records to change, 50 at most |
+
+
+
+**Output:** `object \| any[] \| string \| number \| boolean \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null
+} | any[] | string | number | boolean | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## findByEmail
+
+`objects.findByEmail`
+
+Find record IDs by email address. all 1 returns every match, otherwise only the first.
+
+**Risk:** `read`
+
+```ts
+await corsair.ontraport.api.objects.findByEmail({ objectID: 0, email: 'tester@ontraport.com', all: 0 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `objectID` | `number` | Yes | Object type: 0 is contacts, custom objects start at 10000 |
+| `email` | `string` | Yes | — |
+| `all` | `number` | No | — |
+
+
+
+**Output:** `object \| any[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  ids?: (string | number)[] | null
+} | any[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`objects.get`
+
+Get one record of any object type with all its fields.
+
+**Risk:** `read`
+
+```ts
+await corsair.ontraport.api.objects.get({ objectID: 14, id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `objectID` | `number` | Yes | Object type: 0 is contacts, custom objects start at 10000 |
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tag_id` | `string \| number \| null` | No | — |
+| `tag_name` | `string \| number \| boolean \| null` | No | — |
+| `group_id` | `string \| number \| null` | No | — |
+| `object_type_id` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## getByUniqueId
+
+`objects.getByUniqueId`
+
+Get one record by its Unique ID, the code Ontraport makes for contacts and custom objects.
+
+**Risk:** `read`
+
+```ts
+await corsair.ontraport.api.objects.getByUniqueId({ objectID: 0, unique_id: 'DQRO001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `objectID` | `number` | Yes | Object type: 0 is contacts, custom objects start at 10000 |
+| `unique_id` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number \| null` | No | — |
+| `owner` | `string \| number \| boolean \| null` | No | — |
+| `firstname` | `string \| number \| boolean \| null` | No | — |
+| `lastname` | `string \| number \| boolean \| null` | No | — |
+| `email` | `string \| number \| boolean \| null` | No | — |
+| `address` | `any \| null` | No | — |
+| `city` | `string \| number \| boolean \| null` | No | — |
+| `state` | `string \| number \| boolean \| null` | No | — |
+| `zip` | `string \| number \| boolean \| null` | No | — |
+| `birthday` | `any \| null` | No | — |
+| `date` | `string \| number \| boolean \| null` | No | — |
+
+
+
+---
+
+## getFields
+
+`objects.getFields`
+
+List every field of an object type with its real name, label, type and options. Leave out objectID for all types, which is a large reply.
+
+**Risk:** `read`
+
+```ts
+await corsair.ontraport.api.objects.getFields({ objectID: 0, sections: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `objectID` | `number` | No | Object type: 0 is contacts, custom objects start at 10000 |
+| `format` | `byId \| byName` | No | Key the reply by object type ID or by name |
+| `sections` | `boolean` | No | Add tabs and sections in display order |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+Record<string, {
+  name?: string | null,
+  fields?: Record<string, any> | null
+}>
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`objects.list`
+
+List records of any object type, with your own choice of fields and conditions.
+
+**Risk:** `read`
+
+```ts
+await corsair.ontraport.api.objects.list({
+	objectID: 0,
+	sort: 'lastname',
+	sortDir: 'desc',
+	condition: [{
+		field: { field: 'lastname' },
+		op: '=',
+		value: { value: 'Smith' },
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `objectID` | `number` | Yes | Object type: 0 is contacts, custom objects start at 10000 |
+| `ids` | `string \| (string \| number)[]` | No | Record IDs, as a list or separated by commas |
+| `start` | `number` | No | Records to skip |
+| `range` | `number` | No | Records to return, 50 at most |
+| `sort` | `string` | No | Field to sort by |
+| `sortDir` | `asc \| desc` | No | — |
+| `condition` | `string \| any[]` | No | Conditions, as a list or JSON text, such as [&#123;"field":&#123;"field":"email"&#125;,"op":"=","value":&#123;"value":"alex@example.org"&#125;&#125;] |
+| `search` | `string` | No | Text to look for |
+| `searchNotes` | `boolean` | No | Also search notes. Only with search |
+| `group_id` | `string \| number` | No | Only records of this saved group |
+| `externs` | `string` | No | Related fields to add, such as owner//firstname |
+| `listFields` | `string` | No | Fields to return, separated by commas |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  firstname?: string | number | boolean | null,
+  lastname?: string | number | boolean | null,
+  email?: string | number | boolean | null,
+  owner?: string | number | boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listByTag
+
+`objects.listByTag`
+
+List the records that carry a tag, by tag ID or name.
+
+**Risk:** `read`
+
+```ts
+await corsair.ontraport.api.objects.listByTag({ objectID: 0, tag_id: 1, listFields: 'id,owner,firstname,lastname,email' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `objectID` | `number` | Yes | Object type: 0 is contacts, custom objects start at 10000 |
+| `tag_id` | `string \| number` | No | — |
+| `tag_name` | `string` | No | Used when tag_id is missing |
+| `start` | `number` | No | Records to skip |
+| `range` | `number` | No | Records to return, 50 at most |
+| `sort` | `string` | No | Field to sort by |
+| `sortDir` | `asc \| desc` | No | — |
+| `condition` | `string \| any[]` | No | Conditions, as a list or JSON text, such as [&#123;"field":&#123;"field":"email"&#125;,"op":"=","value":&#123;"value":"alex@example.org"&#125;&#125;] |
+| `search` | `string` | No | Text to look for |
+| `searchNotes` | `boolean` | No | Also search notes. Only with search |
+| `group_id` | `string \| number` | No | Only records of this saved group |
+| `externs` | `string` | No | Related fields to add, such as owner//firstname |
+| `listFields` | `string` | No | Fields to return, separated by commas |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  owner?: string | number | boolean | null,
+  firstname?: string | number | boolean | null,
+  lastname?: string | number | boolean | null,
+  email?: string | number | boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listSections
+
+`objects.listSections`
+
+List the sections of a record page with their fields and field options, or one section or field.
+
+**Risk:** `read`
+
+```ts
+await corsair.ontraport.api.objects.listSections({ objectID: 0, section: 'Contact Information' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `objectID` | `number` | Yes | Object type: 0 is contacts, custom objects start at 10000 |
+| `section` | `string` | No | Section name |
+| `field` | `string` | No | Field name, such as f1234 |
+
+
+
+**Output:** `object \| any[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | null,
+  description?: string | null,
+  fields?: any
+} | any[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## pause
+
+`objects.pause`
+
+Pause rules, sequences or sequence subscribers. objectID says which kind the IDs are, such as 5 for sequences and 6 for rules.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.ontraport.api.objects.pause({
+	objectID: 5,
+	ids: [1],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `objectID` | `number` | Yes | Object type of the rules or sequences, see objects.getFields |
+| `ids` | `string \| (string \| number)[]` | No | Record IDs, as a list or separated by commas |
+| `performAll` | `1` | No | 1 applies the change to every record of the group |
+| `group_id` | `string \| number` | No | Saved group of the records, together with performAll 1. Not with ids |
+| `condition` | `string \| any[]` | No | Narrows the group |
+| `search` | `string` | No | Narrows the group to records with this text |
+| `start` | `number` | No | Records to skip |
+| `range` | `number` | No | Most records to change, 50 at most |
+
+
+
+**Output:** `object \| any[] \| string \| number \| boolean \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null
+} | any[] | string | number | boolean | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## removeFromSequences
+
+`objects.removeFromSequences`
+
+Take records out of sequences, so no more of their messages go out.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.ontraport.api.objects.removeFromSequences({
+	objectID: 0,
+	remove_list: [1],
+	ids: [6],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `objectID` | `number` | Yes | Object type: 0 is contacts, custom objects start at 10000 |
+| `remove_list` | `string \| (string \| number)[]` | Yes | Record IDs, as a list or separated by commas |
+| `ids` | `string \| (string \| number)[]` | No | Record IDs, as a list or separated by commas |
+| `performAll` | `1` | No | 1 applies the change to every record of the group |
+| `group_id` | `string \| number` | No | Saved group of the records, together with performAll 1. Not with ids |
+| `condition` | `string \| any[]` | No | Narrows the group |
+| `search` | `string` | No | Narrows the group to records with this text |
+| `start` | `number` | No | Records to skip |
+| `range` | `number` | No | Most records to change, 50 at most |
+
+
+
+**Output:** `object \| any[] \| string \| number \| boolean \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null
+} | any[] | string | number | boolean | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## removeTags
+
+`objects.removeTags`
+
+Remove tags from the records with these IDs. Tags can start automations that send messages.
+
+**Risk:** `write`
+
+```ts
+await corsair.ontraport.api.objects.removeTags({
+	objectID: 0,
+	remove_list: [2],
+	ids: [6],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `objectID` | `number` | Yes | Object type: 0 is contacts, custom objects start at 10000 |
+| `remove_list` | `string \| (string \| number)[]` | Yes | Record IDs, as a list or separated by commas |
+| `ids` | `string \| (string \| number)[]` | Yes | Record IDs, as a list or separated by commas |
+
+
+
+**Output:** `object \| any[] \| string \| number \| boolean \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null
+} | any[] | string | number | boolean | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## removeTagsByName
+
+`objects.removeTagsByName`
+
+Remove tags by name from the records with these IDs. Unknown names are ignored. Tags can start automations that send messages.
+
+**Risk:** `write`
+
+```ts
+await corsair.ontraport.api.objects.removeTagsByName({
+	objectID: 0,
+	ids: [2],
+	remove_names: ['Blue', 'Yellow'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `objectID` | `number` | Yes | Object type: 0 is contacts, custom objects start at 10000 |
+| `remove_names` | `string[]` | Yes | — |
+| `ids` | `(string \| number)[]` | Yes | — |
+
+
+
+**Output:** `object \| any[] \| string \| number \| boolean \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null
+} | any[] | string | number | boolean | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## removeTagsInBulk
+
+`objects.removeTagsInBulk`
+
+Remove tags from every record of a saved group. A condition or search narrows it. Tags can start automations that send messages.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.ontraport.api.objects.removeTagsInBulk({
+	objectID: 0,
+	remove_list: [2],
+	performAll: 1,
+	group_id: 5,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `objectID` | `number` | Yes | Object type: 0 is contacts, custom objects start at 10000 |
+| `remove_list` | `string \| (string \| number)[]` | Yes | Record IDs, as a list or separated by commas |
+| `ids` | `string \| (string \| number)[]` | No | Record IDs, as a list or separated by commas |
+| `performAll` | `1` | No | 1 applies the change to every record of the group |
+| `group_id` | `string \| number` | No | Saved group of the records, together with performAll 1. Not with ids |
+| `condition` | `string \| any[]` | No | Narrows the group |
+| `search` | `string` | No | Narrows the group to records with this text |
+| `start` | `number` | No | Records to skip |
+| `range` | `number` | No | Most records to change, 50 at most |
+
+
+
+**Output:** `object \| any[] \| string \| number \| boolean \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null
+} | any[] | string | number | boolean | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## saveOrUpdate
+
+`objects.saveOrUpdate`
+
+Update a record of any object type that matches a unique field such as email, or create it. It can be a rule, message or price too, so it asks for approval. Use the operations of that type, or customObjects, where they exist. The account's automations may message the customer.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.ontraport.api.objects.saveOrUpdate({
+	objectID: 0,
+	fields: { firstname: 'Marie', email: 'msmith@ontraport.com' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `objectID` | `number` | Yes | Object type: 0 is contacts, custom objects start at 10000 |
+| `unique_id` | `string \| number` | No | — |
+| `ignore_blanks` | `boolean` | No | true keeps existing values where you send an empty text. By default empty text overwrites them |
+| `fields` | `Record<string, string \| number \| boolean \| null>` | Yes | Values by field name, with the unique field |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `attrs` | `object \| null` | No | — |
+| `id` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="attrs full type">
+
+```text
+{
+  id?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## subscribe
+
+`objects.subscribe`
+
+Add records to automations or sequences, which then run and can send messages.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.ontraport.api.objects.subscribe({
+	objectID: 0,
+	add_list: [3],
+	ids: [2],
+	sub_type: 'Campaign',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `objectID` | `number` | Yes | Object type: 0 is contacts, custom objects start at 10000 |
+| `add_list` | `string \| (string \| number)[]` | Yes | Record IDs, as a list or separated by commas |
+| `sub_type` | `Campaign \| Sequence` | No | Campaign is an automation, and the default |
+| `ids` | `string \| (string \| number)[]` | No | Record IDs, as a list or separated by commas |
+| `performAll` | `1` | No | 1 applies the change to every record of the group |
+| `group_id` | `string \| number` | No | Saved group of the records, together with performAll 1. Not with ids |
+| `condition` | `string \| any[]` | No | Narrows the group |
+| `search` | `string` | No | Narrows the group to records with this text |
+
+
+
+**Output:** `object \| any[] \| string \| number \| boolean \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null
+} | any[] | string | number | boolean | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## unpause
+
+`objects.unpause`
+
+Start paused rules, sequences or sequence subscribers again, which can send messages.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.ontraport.api.objects.unpause({
+	objectID: 5,
+	ids: [1],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `objectID` | `number` | Yes | Object type of the rules or sequences, see objects.getFields |
+| `ids` | `string \| (string \| number)[]` | No | Record IDs, as a list or separated by commas |
+| `performAll` | `1` | No | 1 applies the change to every record of the group |
+| `group_id` | `string \| number` | No | Saved group of the records, together with performAll 1. Not with ids |
+| `condition` | `string \| any[]` | No | Narrows the group |
+| `search` | `string` | No | Narrows the group to records with this text |
+| `start` | `number` | No | Records to skip |
+| `range` | `number` | No | Most records to change, 50 at most |
+
+
+
+**Output:** `object \| any[] \| string \| number \| boolean \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null
+} | any[] | string | number | boolean | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## unsubscribe
+
+`objects.unsubscribe`
+
+Take records out of automations or sequences, so they stop.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.ontraport.api.objects.unsubscribe({
+	objectID: 0,
+	remove_list: [3],
+	ids: [2],
+	sub_type: 'Campaign',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `objectID` | `number` | Yes | Object type: 0 is contacts, custom objects start at 10000 |
+| `remove_list` | `string \| (string \| number)[]` | Yes | Record IDs, as a list or separated by commas |
+| `sub_type` | `Campaign \| Sequence` | No | Campaign is an automation, and the default |
+| `ids` | `string \| (string \| number)[]` | No | Record IDs, as a list or separated by commas |
+| `performAll` | `1` | No | 1 applies the change to every record of the group |
+| `group_id` | `string \| number` | No | Saved group of the records, together with performAll 1. Not with ids |
+| `condition` | `string \| any[]` | No | Narrows the group |
+| `search` | `string` | No | Narrows the group to records with this text |
+
+
+
+**Output:** `object \| any[] \| string \| number \| boolean \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null
+} | any[] | string | number | boolean | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`objects.update`
+
+Change fields of a record of any object type, found by id or unique_id. Fields you leave out stay. It can be a rule, message or price too, so it asks for approval. Use the operations of that type, or customObjects, where they exist. The account's automations may message the customer.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.ontraport.api.objects.update({
+	objectID: 0,
+	id: 7,
+	fields: { lastname: 'Smyth' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `objectID` | `number` | Yes | Object type: 0 is contacts, custom objects start at 10000 |
+| `id` | `string \| number` | No | — |
+| `unique_id` | `string \| number` | No | — |
+| `fields` | `Record<string, string \| number \| boolean \| null>` | Yes | New values by field name |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `attrs` | `object \| null` | No | — |
+| `id` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="attrs full type">
+
+```text
+{
+  id?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateFields
+
+`objects.updateFields`
+
+Rename fields, change their options or type, or describe a section. Removing or replacing options affects records that use them.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.ontraport.api.objects.updateFields({
+	objectID: 0,
+	name: 'Contact Information',
+	fields: [[{ field: 'f1558', alias: 'Changed New Field', type: 'longtext' }]],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `objectID` | `number` | Yes | Object type: 0 is contacts, custom objects start at 10000 |
+| `name` | `string` | No | Section name. It must exist |
+| `description` | `string` | No | — |
+| `fields` | `object[]` | Yes | Up to three columns, each a list of fields |
+
+<AccordionGroup>
+<Accordion title="fields full type">
+
+```text
+{
+  field?: string,
+  alias?: string,
+  type?: string,
+  options?: {
+    add?: string[],
+    remove?: string[],
+    replace?: string[]
+  }
+}[][]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object \| any[] \| string \| number \| boolean \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success?: {
+    f1558?: string | number | boolean | null
+  }[] | null
+} | {
+  id?: string | number | null
+} | any[] | string | number | boolean | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

@@ -1,0 +1,398 @@
+displayName: pCloud
+domain: pcloud.com
+category: files
+description: Browse pCloud files, transfer media, manage shared folders, organize collections and restore revisions
+  or trash.
+recommendedAuth: api_key
+connect:
+  fields:
+    api_key:
+      required: true
+      label: Existing OAuth bearer token from your pCloud app
+    hostname:
+      required: true
+      label: API hostname returned by OAuth
+      example: api.pcloud.com
+  check:
+    op: account.get
+    args: &id001 {}
+overviewNote: 'Use a pCloud OAuth app from My Apps. Select the data region before authorization. Use api.pcloud.com
+  for the US or eapi.pcloud.com for Europe. Save the returned hostname with the account and use the same region
+  for the token exchange. For local sign-in configure one region per plugin instance. Hub needs regional token routing using the returned hostname. Register the exact redirect URI.
+  OAuth requests manageshares for folder sharing. There are no named scopes or refresh grants. Reconnect if a token is revoked. You can also supply an existing
+  OAuth bearer token as key with its hostname. Never supply your login password.
+
+
+  Use folderid 0 for the root. Copy numeric fileid and folderid from folders.list, not the prefixed id. Use changes.list
+  with the last diffid to fetch more changes. For collections use page with pagesize. File uploads take a files
+  array of URLs or Corsair files up to 256 MiB combined. files.upload renames colliding files. files.replace can
+  overwrite them. Link lists include existing URLs and codes. Keep them private. Use
+  the link code for public downloads. Check each linkresult when adding files to collections.
+
+
+  Server-side use only. pCloud restricts referrers on link operations. Use interactive requests within human rates.
+  No signed webhook API. Omits password, login and recovery flows, token management, newsletter, and account lifecycle
+  operations.
+
+
+  To run the optional live read, set PCLOUD_HOSTNAME, PCLOUD_API_KEY and PCLOUD_LIVE=1.'
+examples:
+  read:
+    path: folders.list
+    title: List the root folder
+    args: &id003
+      folderid: 0
+  write:
+    path: folders.create
+    title: Create a folder
+    args: &id002
+      folderid: 0
+      name: Guide
+apiExamples:
+  account.get:
+    args: *id001
+  account.languages:
+    args: {}
+  account.setLanguage:
+    args:
+      language: en
+  support.send:
+    args:
+      mail: owner@example.org
+      reason: Account question
+      message: Guide
+  account.getServer:
+    args: {}
+  account.getNearestServer:
+    args: {}
+  account.getIp:
+    args: {}
+  changes.list:
+    args: {}
+  changes.history:
+    args:
+      fileid: 123
+  folders.create:
+    args: *id002
+  folders.ensure:
+    args:
+      folderid: 0
+      name: Guide
+  folders.list:
+    args: *id003
+  folders.move:
+    args:
+      folderid: 123
+      tofolderid: 2
+  folders.rename:
+    args:
+      folderid: 123
+      toname: Guide.pdf
+  folders.delete:
+    args:
+      folderid: 123
+  folders.deleteTree:
+    args:
+      folderid: 123
+  folders.copy:
+    args:
+      folderid: 123
+      tofolderid: 2
+  files.upload:
+    args:
+      folderid: 0
+      files: &id004
+      - filename: guide.pdf
+        base64: SGk=
+  files.replace:
+    args:
+      folderid: 0
+      files: *id004
+  files.progress:
+    args:
+      progresshash: guide
+  files.importUrl:
+    args:
+      url: https://example.org/guide.pdf
+      folderid: 0
+  files.importAsync:
+    args:
+      url: https://example.org/guide.pdf
+      folderid: 0
+      progresshash: guide
+  files.copy:
+    args:
+      fileid: 123
+      tofolderid: 2
+  files.get:
+    args:
+      fileid: 123
+  files.checksum:
+    args:
+      fileid: 123
+  files.move:
+    args:
+      fileid: 123
+      tofolderid: 2
+  files.rename:
+    args:
+      fileid: 123
+      toname: Guide.pdf
+  files.delete:
+    args:
+      fileid: 123
+  files.download:
+    args:
+      fileid: 123
+  media.fileLink:
+    args:
+      fileid: 123
+  media.videoLink:
+    args:
+      fileid: 123
+  media.videoVariants:
+    args:
+      fileid: 123
+  media.audioLink:
+    args:
+      fileid: 123
+  media.playlistLink:
+    args:
+      fileid: 123
+  media.downloadText:
+    args:
+      fileid: 123
+  archives.download:
+    args:
+      folderid: 0
+  archives.getLink:
+    args:
+      folderid: 0
+  archives.save:
+    args:
+      folderid: 0
+      tofolderid: 2
+      toname: Guide.zip
+  archives.progress:
+    args:
+      progresshash: guide
+  archives.extract:
+    args:
+      fileid: 123
+      tofolderid: 2
+  archives.extractionProgress:
+    args:
+      hostname: api.pcloud.com
+      progresshash: guide
+  shares.invite:
+    args:
+      folderid: 123
+      mail: owner@example.org
+      permissions: 1
+  shares.list:
+    args: {}
+  shares.getRequest:
+    args:
+      code: linkCode
+  shares.cancel:
+    args:
+      sharerequestid: 4
+  shares.accept:
+    args:
+      sharerequestid: 4
+  shares.decline:
+    args:
+      sharerequestid: 4
+  shares.remove:
+    args:
+      shareid: 7
+  shares.update:
+    args:
+      shareid: 7
+      permissions: 1
+  publicLinks.createFile:
+    args:
+      fileid: 123
+  publicLinks.createFolder:
+    args:
+      folderid: 0
+  publicLinks.createTree:
+    args:
+      name: Selected
+      fileids: [7, 9]
+  publicLinks.createCollection:
+    args:
+      collectionid: 40
+  publicLinks.list:
+    args: {}
+  publicLinks.listShort:
+    args: {}
+  publicLinks.delete:
+    args:
+      linkid: 21
+  publicLinks.update:
+    args:
+      linkid: 21
+      maxdownloads: 5
+  publicLinks.inspect:
+    args:
+      code: linkCode
+  publicLinks.download:
+    args:
+      code: linkCode
+  publicLinks.copy:
+    args:
+      code: linkCode
+      tofolderid: 2
+  publicLinks.downloadZip:
+    args:
+      code: linkCode
+  publicLinks.zipLink:
+    args:
+      code: linkCode
+  publicLinks.saveZip:
+    args:
+      code: linkCode
+      tofolderid: 2
+      toname: Guide.zip
+  publicLinks.videoVariants:
+    args:
+      code: linkCode
+  publicLinks.audioLink:
+    args:
+      code: linkCode
+  publicLinks.downloadText:
+    args:
+      code: linkCode
+  publicLinks.downloadThumbnail:
+    args:
+      code: linkCode
+      size: 32x32
+  publicLinks.thumbnailLink:
+    args:
+      code: linkCode
+      size: 32x32
+  publicLinks.thumbnailLinks:
+    args:
+      code: linkCode
+      fileids: &id005
+      - 123
+      size: 32x32
+  publicLinks.saveThumbnail:
+    args:
+      code: linkCode
+      size: 32x32
+      tofolderid: 2
+      toname: image.jpg
+  thumbnails.download:
+    args:
+      fileid: 123
+      size: 32x32
+  thumbnails.getLink:
+    args:
+      fileid: 123
+      size: 32x32
+  thumbnails.getLinks:
+    args:
+      fileids: *id005
+      size: 32x32
+  thumbnails.save:
+    args:
+      fileid: 123
+      size: 32x32
+      tofolderid: 2
+      toname: image.jpg
+  uploadLinks.create:
+    args:
+      folderid: 0
+      comment: Submissions
+  uploadLinks.list:
+    args: {}
+  uploadLinks.delete:
+    args:
+      uploadlinkid: 17
+  uploadLinks.update:
+    args:
+      uploadlinkid: 17
+      maxfiles: 3
+  uploadLinks.inspect:
+    args:
+      code: linkCode
+  uploadLinks.upload:
+    args:
+      code: linkCode
+      files: *id004
+  uploadLinks.progress:
+    args:
+      code: linkCode
+      progresshash: guide
+  uploadLinks.copy:
+    args:
+      code: linkCode
+      fileid: 123
+  revisions.list:
+    args:
+      fileid: 123
+  revisions.revert:
+    args:
+      fileid: 123
+      revisionid: 3
+  trash.list:
+    args:
+      folderid: 0
+  trash.previewFile:
+    args:
+      fileid: 123
+  trash.restoreFile:
+    args:
+      fileid: 123
+  trash.purgeFile:
+    args:
+      fileid: 123
+  trash.previewFolder:
+    args:
+      folderid: 123
+  trash.restoreFolder:
+    args:
+      folderid: 123
+  trash.purgeFolder:
+    args:
+      folderid: 123
+  collections.list:
+    args: {}
+  collections.get:
+    args:
+      collectionid: 40
+  collections.create:
+    args:
+      name: Guide
+  collections.rename:
+    args:
+      collectionid: 40
+      name: Guide
+  collections.delete:
+    args:
+      collectionid: 40
+  collections.addFiles:
+    args:
+      collectionid: 40
+      fileids: *id005
+  collections.removeFiles:
+    args:
+      collectionid: 40
+      fileids: *id005
+  collections.move:
+    args:
+      collectionid: 40
+      item: 1
+      fileid: 123
+      position: 2
+  transfers.send:
+    args:
+      sendermail: owner@example.org
+      receivermails:
+      - alex@example.org
+      files: *id004
+  transfers.progress:
+    args:
+      progresshash: guide

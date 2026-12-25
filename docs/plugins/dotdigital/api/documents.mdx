@@ -1,0 +1,179 @@
+---
+title: "Dotdigital API: Documents"
+sidebarTitle: "Documents"
+description: "Dotdigital API reference for Documents: 4 `dotdigital.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Dotdigital API reference](/plugins/dotdigital/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createFolder
+
+`documents.createFolder`
+
+Create a document folder inside another one.
+
+**Risk:** `write`
+
+```ts
+await corsair.dotdigital.api.documents.createFolder({ id: 1024, name: 'Events' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Folder ID. 0 is the top folder |
+| `name` | `string` | Yes | The name of the folder being created, which can only be up to 20 characters in length and must consist of alphanumeric characters only, with hyphens and underscores if required |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `name` | `string \| number \| boolean \| null` | No | — |
+| `childFolders` | `any \| null` | No | — |
+
+
+
+---
+
+## list
+
+`documents.list`
+
+List the documents in a folder.
+
+**Risk:** `read`
+
+```ts
+await corsair.dotdigital.api.documents.list({ id: 1024 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Folder ID. 0 is the top folder |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | boolean | null,
+  fileName?: string | number | boolean | null,
+  fileSize?: number | string | null,
+  dateCreated?: string | number | boolean | null,
+  dateModified?: string | number | boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listFolders
+
+`documents.listFolders`
+
+List document folders.
+
+**Risk:** `read`
+
+```ts
+await corsair.dotdigital.api.documents.listFolders({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | boolean | null,
+  childFolders?: {
+    id?: string | number | null,
+    name?: string | number | boolean | null,
+    childFolders?: {
+      id?: string | number | null,
+      name?: string | number | boolean | null,
+      childFolders?: any | null
+    }[] | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## upload
+
+`documents.upload`
+
+Upload a document to a folder.
+
+**Risk:** `write`
+
+```ts
+await corsair.dotdigital.api.documents.upload({
+	id: 0,
+	file: { base64: 'c2t1LHByaWNlCmhhdCw1Ngo=', filename: 'prices.csv', contentType: 'text/csv' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Folder ID. 0 is the top folder |
+| `file` | `string \| object` | Yes | The file, as a link, a file ID or base64 |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `name` | `string \| number \| boolean \| null` | No | — |
+| `childFolders` | `any \| null` | No | — |
+
+
+
+---
+

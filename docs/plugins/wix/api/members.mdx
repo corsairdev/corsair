@@ -27,6 +27,7 @@ await corsair.wix.api.members.get({});
 |------|------|----------|-------------|
 | `siteId` | `string` | No | — |
 | `accountId` | `string` | No | — |
+| `fieldsets` | `string[]` | No | How much of the member to return. One of: PUBLIC, EXTENDED, FULL |
 | `memberId` | `string` | Yes | — |
 
 
@@ -61,7 +62,7 @@ await corsair.wix.api.members.getMembersCustomFieldApplications({});
 |------|------|----------|-------------|
 | `siteId` | `string` | No | — |
 | `accountId` | `string` | No | — |
-| `memberIds` | `string[]` | Yes | — |
+| `memberIds` | `string[]` | Yes | IDs of members with custom field applications to retrieve |
 
 
 
@@ -69,16 +70,20 @@ await corsair.wix.api.members.getMembersCustomFieldApplications({});
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `applications` | `object[]` | No | — |
+| `results` | `object[] \| null` | No | — |
 
 <AccordionGroup>
-<Accordion title="applications full type">
+<Accordion title="results full type">
 
 ```text
 {
-  id?: string,
-  revision?: string
-}[]
+  memberId?: string | number | null,
+  applications?: {
+    customFieldKey?: string | number | null,
+    applies?: boolean | null,
+    customField?: JsonValue | null
+  }[] | null
+}[] | null
 ```
 </Accordion>
 </AccordionGroup>
@@ -112,7 +117,22 @@ await corsair.wix.api.members.getPrivacySettings({});
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `publicProfile` | `boolean` | No | — |
+| `memberPrivacySettings` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="memberPrivacySettings full type">
+
+```text
+{
+  id?: string | number | null,
+  publicMemberVisibility?: string | number | null,
+  publicMemberCandidates?: string | number | null,
+  revision?: string | number | null,
+  updatedDate?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
 
 
 
@@ -136,7 +156,7 @@ await corsair.wix.api.members.getRolesCustomFieldApplications({});
 |------|------|----------|-------------|
 | `siteId` | `string` | No | — |
 | `accountId` | `string` | No | — |
-| `roleIds` | `string[]` | Yes | — |
+| `roleIds` | `string[]` | Yes | IDs of roles with custom field applications to retrieve |
 
 
 
@@ -144,16 +164,20 @@ await corsair.wix.api.members.getRolesCustomFieldApplications({});
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `applications` | `object[]` | No | — |
+| `results` | `object[] \| null` | No | — |
 
 <AccordionGroup>
-<Accordion title="applications full type">
+<Accordion title="results full type">
 
 ```text
 {
-  id?: string,
-  revision?: string
-}[]
+  roleId?: string | number | null,
+  applications?: {
+    customFieldKey?: string | number | null,
+    applies?: boolean | null,
+    customField?: JsonValue | null
+  }[] | null
+}[] | null
 ```
 </Accordion>
 </AccordionGroup>
@@ -180,6 +204,20 @@ await corsair.wix.api.members.getRolesInfo({});
 |------|------|----------|-------------|
 | `siteId` | `string` | No | — |
 | `accountId` | `string` | No | — |
+| `filter` | `object` | No | — |
+| `locale` | `string` | No | Language of predefined roles names and descriptions to return, in ISO 639 format. Default: 'en' |
+
+<AccordionGroup>
+<Accordion title="filter full type">
+
+```text
+{
+  roleLevel?: string,
+  editorTypes?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
 
 
 
@@ -187,16 +225,19 @@ await corsair.wix.api.members.getRolesInfo({});
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `roles` | `object[]` | No | — |
+| `predefinedRoles` | `object[] \| null` | No | — |
+| `customRoles` | `JsonValue[] \| null` | No | — |
 
 <AccordionGroup>
-<Accordion title="roles full type">
+<Accordion title="predefinedRoles full type">
 
 ```text
 {
-  id?: string,
-  revision?: string
-}[]
+  id?: string | number | null,
+  title?: string | number | null,
+  description?: string | number | null,
+  restrictFromLevel?: string | number | null
+}[] | null
 ```
 </Accordion>
 </AccordionGroup>
@@ -223,8 +264,21 @@ await corsair.wix.api.members.listCustomFields({});
 |------|------|----------|-------------|
 | `siteId` | `string` | No | — |
 | `accountId` | `string` | No | — |
+| `paging` | `object` | No | — |
 | `limit` | `number` | No | — |
 | `offset` | `number` | No | — |
+
+<AccordionGroup>
+<Accordion title="paging full type">
+
+```text
+{
+  limit?: number,
+  offset?: number
+}
+```
+</Accordion>
+</AccordionGroup>
 
 
 
@@ -294,8 +348,19 @@ await corsair.wix.api.members.listFollowing({});
 | `siteId` | `string` | No | — |
 | `accountId` | `string` | No | — |
 | `memberId` | `string` | Yes | — |
-| `limit` | `number` | No | — |
-| `offset` | `number` | No | — |
+| `paging` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="paging full type">
+
+```text
+{
+  limit?: number,
+  cursor?: string
+}
+```
+</Accordion>
+</AccordionGroup>
 
 
 
@@ -303,30 +368,20 @@ await corsair.wix.api.members.listFollowing({});
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `memberIds` | `string[]` | No | — |
-| `members` | `object[]` | No | — |
-| `pagingMetadata` | `object` | No | — |
+| `memberIds` | `(string \| number)[] \| null` | No | — |
+| `pagingMetadata` | `object \| null` | No | — |
 
 <AccordionGroup>
-<Accordion title="members full type">
-
-```text
-{
-  id?: string,
-  revision?: string
-}[]
-```
-</Accordion>
-
 <Accordion title="pagingMetadata full type">
 
 ```text
 {
-  count?: number,
-  offset?: number,
-  total?: number,
-  tooManyToCount?: boolean
-}
+  count?: number | string | null,
+  cursors?: {
+    next?: string | number | null,
+    prev?: string | number | null
+  } | null
+} | null
 ```
 </Accordion>
 </AccordionGroup>
@@ -353,8 +408,19 @@ await corsair.wix.api.members.listMyFollowers({});
 |------|------|----------|-------------|
 | `siteId` | `string` | No | — |
 | `accountId` | `string` | No | — |
-| `limit` | `number` | No | — |
-| `offset` | `number` | No | — |
+| `paging` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="paging full type">
+
+```text
+{
+  limit?: number,
+  cursor?: string
+}
+```
+</Accordion>
+</AccordionGroup>
 
 
 
@@ -362,30 +428,20 @@ await corsair.wix.api.members.listMyFollowers({});
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `memberIds` | `string[]` | No | — |
-| `members` | `object[]` | No | — |
-| `pagingMetadata` | `object` | No | — |
+| `memberIds` | `(string \| number)[] \| null` | No | — |
+| `pagingMetadata` | `object \| null` | No | — |
 
 <AccordionGroup>
-<Accordion title="members full type">
-
-```text
-{
-  id?: string,
-  revision?: string
-}[]
-```
-</Accordion>
-
 <Accordion title="pagingMetadata full type">
 
 ```text
 {
-  count?: number,
-  offset?: number,
-  total?: number,
-  tooManyToCount?: boolean
-}
+  count?: number | string | null,
+  cursors?: {
+    next?: string | number | null,
+    prev?: string | number | null
+  } | null
+} | null
 ```
 </Accordion>
 </AccordionGroup>
@@ -412,11 +468,31 @@ await corsair.wix.api.members.logout({});
 |------|------|----------|-------------|
 | `siteId` | `string` | No | — |
 | `accountId` | `string` | No | — |
-| `postLogoutRedirectUri` | `string` | No | — |
+| `clientId` | `string` | No | Client identifier for the logout request. Identifies the application or client initiating the logout |
+| `postLogoutRedirectUri` | `string` | No | URL to redirect to after logout. Optional redirect destination after the logout process completes |
 
 
 
-**Output:** _empty object_
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `string \| number \| null` | No | — |
+| `statusCode` | `number \| string \| null` | No | — |
+| `headers` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="headers full type">
+
+```text
+{
+  key?: string | number | null,
+  value?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
 
 
 ---
@@ -503,7 +579,21 @@ await corsair.wix.api.members.sendRecoveryEmail({});
 |------|------|----------|-------------|
 | `siteId` | `string` | No | — |
 | `accountId` | `string` | No | — |
-| `email` | `string` | Yes | — |
+| `email` | `string` | Yes | Email address associated with the account to recover |
+| `language` | `string` | No | 2-letter language code in ISO 639-1 alpha-2 format of the email to be sent |
+| `redirect` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="redirect full type">
+
+```text
+{
+  url?: string,
+  clientId?: string
+}
+```
+</Accordion>
+</AccordionGroup>
 
 
 

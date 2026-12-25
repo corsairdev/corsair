@@ -1,0 +1,402 @@
+---
+title: "Less Annoying CRM API: Pipeline Items"
+sidebarTitle: "Pipeline Items"
+description: "Less Annoying CRM API reference for Pipeline Items: 9 `lessannoyingcrm.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Less Annoying CRM API reference](/plugins/lessannoyingcrm/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`pipelineItems.create`
+
+Adds a contact to a pipeline without running the automation of the status.
+
+**Risk:** `write`
+
+```ts
+await corsair.lessannoyingcrm.api.pipelineItems.create({ ContactId: '4146238435982383232929390227415', PipelineId: '4146238435982383232929390227415', StatusId: '4146238435982383232929390227415' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ContactId` | `string \| number` | Yes | The id of the contact this pipeline item will be attached to. |
+| `PipelineId` | `string \| number` | Yes | The id of the pipeline this pipeline item should be added to. |
+| `StatusId` | `string \| number` | Yes | The id of the status where this pipeline item should be placed. |
+| `Note` | `string` | No | You can optionally add a note to this pipeline item, which will show up in the history for this pipeline item. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `PipelineItemId` | `number \| string` | Yes | — |
+
+
+
+---
+
+## createAndRunAutomation
+
+`pipelineItems.createAndRunAutomation`
+
+Adds a contact to a pipeline and runs the automation of the status.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.lessannoyingcrm.api.pipelineItems.createAndRunAutomation({ ContactId: '4146238435982383232929390227415', PipelineId: '4146238435982383232929390227415', StatusId: '4146238435982383232929390227415' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ContactId` | `string \| number` | Yes | The id of the contact this pipeline item will be attached to. |
+| `PipelineId` | `string \| number` | Yes | The id of the pipeline this pipeline item should be added to. |
+| `StatusId` | `string \| number` | Yes | The id of the status where this pipeline item should be placed. |
+| `Note` | `string` | No | You can optionally add a note to this pipeline item, which will show up in the history for this pipeline item. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `PipelineItemId` | `number \| string` | Yes | — |
+
+
+
+---
+
+## delete
+
+`pipelineItems.delete`
+
+Deletes an existing pipeline item.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.lessannoyingcrm.api.pipelineItems.delete({ PipelineItemId: '4146238435982383232929390227415' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `PipelineItemId` | `string \| number` | Yes | The Id of the pipeline item you want to delete. |
+
+
+
+**Output:** `null`
+
+
+---
+
+## deleteMany
+
+`pipelineItems.deleteMany`
+
+Deletes several items of one pipeline. The reply says how many were deleted and skipped.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.lessannoyingcrm.api.pipelineItems.deleteMany({
+	PipelineItemIds: ['4146238435982383232929390227415'],
+	PipelineId: '4146238435982383232929390227415',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `PipelineItemIds` | `(string \| number)[]` | Yes | Ids of pipeline items to delete, limit 5000. |
+| `PipelineId` | `string \| number` | Yes | Id of associated pipeline (can only delete items from 1 pipeline at a time.) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `NumberProcessed` | `number \| string` | Yes | — |
+| `NumberSkipped` | `number \| string \| null` | No | — |
+
+
+
+---
+
+## get
+
+`pipelineItems.get`
+
+Retrieves a single pipeline item based on the Id of the pipeline item.
+
+**Risk:** `read`
+
+```ts
+await corsair.lessannoyingcrm.api.pipelineItems.get({ PipelineItemId: '4146238435982383232929390227415' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `PipelineItemId` | `string \| number` | Yes | The id of the pipeline item to get. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `PipelineItemId` | `number \| string` | Yes | — |
+| `PipelineId` | `number \| string \| null` | No | — |
+| `StatusId` | `number \| string \| null` | No | — |
+| `ContactId` | `number \| string \| null` | No | — |
+| `DateCreated` | `string \| null` | No | — |
+| `CreatedBy` | `number \| string \| null` | No | — |
+| `LastUpdate` | `string \| null` | No | — |
+| `LastUpdatedBy` | `number \| string \| null` | No | — |
+| `NumberOfUpdates` | `number \| string \| null` | No | — |
+| `LastNote` | `string \| null` | No | — |
+| `PipelineMetaData` | `object \| null` | No | — |
+| `StatusMetaData` | `object \| null` | No | — |
+| `ContactMetaData` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="PipelineMetaData full type">
+
+```text
+{
+  Name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="StatusMetaData full type">
+
+```text
+{
+  Name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="ContactMetaData full type">
+
+```text
+{
+  Name?: string | null,
+  AssignedTo?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listForContact
+
+`pipelineItems.listForContact`
+
+Returns the pipeline items of a contact, grouped by pipeline.
+
+**Risk:** `read`
+
+```ts
+await corsair.lessannoyingcrm.api.pipelineItems.listForContact({ ContactId: '4146238435982383232929390227415' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ContactId` | `string \| number` | Yes | The id of the contact to get pipeline items for. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  PipelineId?: number | string | null,
+  PipelineItems?: {
+    PipelineItemId?: number | string | null,
+    PipelineId?: number | string | null,
+    StatusId?: number | string | null,
+    ContactId?: number | string | null,
+    DateCreated?: string | null,
+    CreatedBy?: number | string | null,
+    LastUpdate?: string | null,
+    LastUpdatedBy?: number | string | null,
+    NumberOfUpdates?: number | string | null,
+    LastNote?: string | null,
+    PipelineMetaData?: {
+      Name?: string | null
+    } | null,
+    StatusMetaData?: {
+      Name?: string | null
+    } | null,
+    ContactMetaData?: {
+      Name?: string | null,
+      AssignedTo?: number | string | null
+    } | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## search
+
+`pipelineItems.search`
+
+Searches the items of one pipeline.
+
+**Risk:** `read`
+
+```ts
+await corsair.lessannoyingcrm.api.pipelineItems.search({ PipelineId: '4146238435982383232929390227415' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `PipelineId` | `string \| number` | Yes | The pipeline item you'd like to return pipeline items for. |
+| `UserFilter` | `(string \| number)[]` | No | If you'd like to only see pipeline items entered by specific users, pass their UserIds into this field and we'll filter the results to only show those users'... Passing an empty array will return results for all users whose contacts you have read access to. |
+| `StatusFilter` | `(string \| number)[]` | No | If you'd like to see pipeline items in a certain set of statuses, you can pass in the StatusId into this field we'll filter the results to only show pipeline... |
+| `AdvancedFilters` | `object[]` | No | List of filters to apply to search results. |
+| `SortBy` | `Status \| DateCreated \| LastUpdate` | No | Which field to sort by; by default, will use status. |
+| `SortDirection` | `Ascending \| Descending` | No | Direction for sort order. |
+| `MaxNumberOfResults` | `number` | No | How many results should be returned from a single API call? |
+| `Page` | `number` | No | If there are more results than MaxNumberOfResults , you can call this function again with an incremented Page value to get the next page of results. |
+
+<AccordionGroup>
+<Accordion title="AdvancedFilters full type">
+
+```text
+{
+  Name: string,
+  Operation: string,
+  Value?: JsonValue | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `HasMoreResults` | `boolean` | Yes | — |
+| `Results` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="Results full type">
+
+```text
+{
+  PipelineItemId?: number | string | null,
+  PipelineId?: number | string | null,
+  StatusId?: number | string | null,
+  ContactId?: number | string | null,
+  DateCreated?: string | null,
+  CreatedBy?: number | string | null,
+  LastUpdate?: string | null,
+  LastUpdatedBy?: number | string | null,
+  NumberOfUpdates?: number | string | null,
+  LastNote?: string | null,
+  PipelineMetaData?: {
+    Name?: string | null
+  } | null,
+  StatusMetaData?: {
+    Name?: string | null
+  } | null,
+  ContactMetaData?: {
+    Name?: string | null,
+    AssignedTo?: number | string | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`pipelineItems.update`
+
+Changes the status or note of a pipeline item without running the automation of the status.
+
+**Risk:** `write`
+
+```ts
+await corsair.lessannoyingcrm.api.pipelineItems.update({ PipelineItemId: '4146238435982383232929390227415', StatusId: '4146238435982383232929390227415' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `PipelineItemId` | `string \| number` | Yes | The id of the pipeline item to edit. |
+| `StatusId` | `string \| number \| null` | No | The id of the status where this pipeline item should be placed. |
+| `Note` | `string \| null` | No | You can optionally add a note to this pipeline item, which will show up in the history for this pipeline item. |
+
+
+
+**Output:** `null`
+
+
+---
+
+## updateAndRunAutomation
+
+`pipelineItems.updateAndRunAutomation`
+
+Changes the status of a pipeline item and runs the automation of the new status.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.lessannoyingcrm.api.pipelineItems.updateAndRunAutomation({ PipelineItemId: '4146238435982383232929390227415', StatusId: '4146238435982383232929390227415' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `PipelineItemId` | `string \| number` | Yes | The id of the pipeline item to edit. |
+| `StatusId` | `string \| number` | Yes | The id of the status where this pipeline item should be placed. |
+| `Note` | `string \| null` | No | You can optionally add a note to this pipeline item, which will show up in the history for this pipeline item. |
+
+
+
+**Output:** `null`
+
+
+---
+

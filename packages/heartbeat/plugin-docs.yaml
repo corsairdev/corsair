@@ -1,0 +1,405 @@
+displayName: Heartbeat
+domain: heartbeat.chat
+description: 'Run a Heartbeat community: members, groups, channels, threads, events, courses, documents and direct messages.'
+category: chat
+readmeAuthLine: On the Build plan or higher, open your Heartbeat admin settings, find API keys and create one. Messages and
+  posts go out as the person who made the key unless you name another admin.
+recommendedAuth: api_key
+connect:
+  fields:
+    api_key:
+      label: API key
+      required: true
+  check:
+    op: roles.list
+overviewNote: 'On the Build plan or higher, open your Heartbeat admin settings, find API keys and create one. Messages and
+  posts go out as the person who made the key unless you name another admin.
+
+
+  Start with users.find to turn an email into a member, and roles.list, groups.list or channels.list for the IDs other calls
+  need. Heartbeat returns nothing after most changes, including a new channel, group or event, so list them again to get the
+  ID.
+
+
+  Threads, comments and messages take simple HTML: `<p>`, `<a>`, `<b>`, `<h1>` to `<h3>`, `<ul>`, `<li>` and `<br>`. Write
+  `@` and an ID to mention a member or group.
+
+
+  For long lists, pass the last ID as `startingAfter`. A key can make 10 requests a second.
+
+
+  Heartbeat can also send events to an address of yours: see webhooks.create. It doesn''t sign them, so Corsair doesn''t receive
+  them itself. Check anything important with a read.
+
+
+  [API reference](https://heartbeat.readme.io/reference/authorization)'
+examples:
+  read:
+    path: roles.list
+    title: Check the connection
+    args: {}
+apiExamples:
+  users.list:
+    args: {}
+  users.find:
+    args:
+      email: sam@example.org
+  users.get:
+    args:
+      userID: 9e455d01-82d8-41a4-a176-fa4d9462e08b
+  users.create:
+    args:
+      body:
+        email: sam@example.org
+        name: Sam Lee
+        roleID: 9e455d01-82d8-41a4-a176-fa4d9462e08b
+        groupIDs:
+        - e6ccb009-ad46-4b09-a6e9-1412d9ff0601
+        bio: Baker
+        createIntroductionThread: false
+  users.createPending:
+    args:
+      body:
+        email: sam@example.org
+        name: Sam Lee
+        roleID: 9e455d01-82d8-41a4-a176-fa4d9462e08b
+        groupIDs:
+        - e6ccb009-ad46-4b09-a6e9-1412d9ff0601
+        bio: Baker
+  users.update:
+    args:
+      body:
+        email: sam@example.org
+        bio: Head baker
+        customFields:
+          overall_score: 82
+          preaching_stage: Intermediate
+          interests:
+          - Sermon prep
+          - Delivery
+          old: null
+  users.completeLessons:
+    args:
+      body:
+        email: sam@example.org
+        completedLessons:
+        - lessonID: 9e455d01-82d8-41a4-a176-fa4d9462e08b
+          timestamp: '2026-12-01T10:00:00Z'
+  users.remove:
+    args:
+      body:
+        email: sam@example.org
+  users.reactivate:
+    args:
+      body:
+        email: sam@example.org
+  users.listCompletedLessons:
+    args:
+      userID: 9e455d01-82d8-41a4-a176-fa4d9462e08b
+      limit: 50
+  users.getNotificationCount:
+    args:
+      email: sam@example.org
+  customFields.list:
+    args: {}
+  roles.list:
+    args: {}
+  leads.save:
+    args:
+      body:
+        email: sam@example.org
+        name: Sam Lee
+        customFields:
+          source: Newsletter
+  groups.list:
+    args: {}
+  groups.get:
+    args:
+      groupID: 9e455d01-82d8-41a4-a176-fa4d9462e08b
+  groups.create:
+    args:
+      body:
+        name: Bakers
+        description: Bread people
+        isJoinable: false
+  groups.update:
+    args:
+      groupID: 9e455d01-82d8-41a4-a176-fa4d9462e08b
+      body:
+        isJoinable: true
+  groups.updateDetails:
+    args:
+      groupID: 9e455d01-82d8-41a4-a176-fa4d9462e08b
+      body:
+        name: Home bakers
+  groups.remove:
+    args:
+      groupID: 9e455d01-82d8-41a4-a176-fa4d9462e08b
+  groups.addUsers:
+    args:
+      groupID: 9e455d01-82d8-41a4-a176-fa4d9462e08b
+      body:
+        emails:
+        - sam@example.org
+        shouldRemoveFromSiblingGroups: false
+  groups.removeUsers:
+    args:
+      groupID: 9e455d01-82d8-41a4-a176-fa4d9462e08b
+      body:
+        emails:
+        - sam@example.org
+  channels.list:
+    args: {}
+  channels.create:
+    args:
+      body:
+        name: Sourdough
+        description: Starters
+        isPrivate: true
+        channelCategoryID: e6ccb009-ad46-4b09-a6e9-1412d9ff0601
+        invitedGroups:
+        - 9e455d01-82d8-41a4-a176-fa4d9462e08b
+        channelType: POSTS
+  channels.update:
+    args:
+      channelID: 9e455d01-82d8-41a4-a176-fa4d9462e08b
+      body:
+        restrictedTo:
+          invitedUsers: []
+          invitedGroups:
+          - e6ccb009-ad46-4b09-a6e9-1412d9ff0601
+        isReadOnly: true
+  channels.updateDetails:
+    args:
+      channelID: 9e455d01-82d8-41a4-a176-fa4d9462e08b
+      body:
+        name: Sourdough talk
+  channels.remove:
+    args:
+      channelID: 9e455d01-82d8-41a4-a176-fa4d9462e08b
+  voiceChannels.create:
+    args:
+      body:
+        name: Kitchen
+        isPrivate: false
+        channelCategoryID: e6ccb009-ad46-4b09-a6e9-1412d9ff0601
+  voiceChannels.update:
+    args:
+      voiceChannelID: 9e455d01-82d8-41a4-a176-fa4d9462e08b
+      body:
+        restrictedTo: null
+  voiceChannels.updateDetails:
+    args:
+      voiceChannelID: 9e455d01-82d8-41a4-a176-fa4d9462e08b
+      body:
+        name: The kitchen
+  channelCategories.list:
+    args: {}
+  channelCategories.create:
+    args:
+      body:
+        name: Baking
+  channelCategories.update:
+    args:
+      channelCategoryID: 9e455d01-82d8-41a4-a176-fa4d9462e08b
+      body:
+        name: Bread
+  channelCategories.remove:
+    args:
+      channelCategoryID: 9e455d01-82d8-41a4-a176-fa4d9462e08b
+  threads.list:
+    args:
+      channelID: 9e455d01-82d8-41a4-a176-fa4d9462e08b
+      limit: 20
+  threads.get:
+    args:
+      threadID: e6ccb009-ad46-4b09-a6e9-1412d9ff0601
+  threads.create:
+    args:
+      body:
+        text: <p>Hello @9e455d01-82d8-41a4-a176-fa4d9462e08b</p>
+        channelID: 9e455d01-82d8-41a4-a176-fa4d9462e08b
+        userID: e6ccb009-ad46-4b09-a6e9-1412d9ff0601
+  comments.create:
+    args:
+      body:
+        text: <p>Nice loaf</p>
+        threadID: e6ccb009-ad46-4b09-a6e9-1412d9ff0601
+        parentCommentID: null
+  chatMessages.list:
+    args:
+      channelID: 9e455d01-82d8-41a4-a176-fa4d9462e08b
+      startingAfter: e6ccb009-ad46-4b09-a6e9-1412d9ff0601
+      limit: 50
+  chatMessages.send:
+    args:
+      channelID: 9e455d01-82d8-41a4-a176-fa4d9462e08b
+      body:
+        text: <p>Oven is on</p>
+        from: e6ccb009-ad46-4b09-a6e9-1412d9ff0601
+  directMessages.list:
+    args:
+      chatID: 9e455d01-82d8-41a4-a176-fa4d9462e08b
+  directMessages.openChat:
+    args:
+      body:
+        userID1: 9e455d01-82d8-41a4-a176-fa4d9462e08b
+        userID2: e6ccb009-ad46-4b09-a6e9-1412d9ff0601
+  directMessages.send:
+    args:
+      body:
+        text: <p>Welcome</p>
+        to: 9e455d01-82d8-41a4-a176-fa4d9462e08b
+        from: e6ccb009-ad46-4b09-a6e9-1412d9ff0601
+  events.list:
+    args:
+      groupID: e6ccb009-ad46-4b09-a6e9-1412d9ff0601
+      startTime: '2026-12-01T00:00:00Z'
+      endTime: '2026-12-31T00:00:00Z'
+      limit: 50
+  events.get:
+    args:
+      eventID: 9e455d01-82d8-41a4-a176-fa4d9462e08b
+  events.create:
+    args:
+      body:
+        name: Bake along
+        startTime: '2027-01-10T18:00:00Z'
+        duration: 60
+        location: HEARTBEAT
+        invitedGroups:
+        - 9e455d01-82d8-41a4-a176-fa4d9462e08b
+        reminders:
+        - amount: 1
+          type: HOUR
+  events.update:
+    args:
+      eventID: 9e455d01-82d8-41a4-a176-fa4d9462e08b
+      body:
+        startTime: '2027-01-11T18:00:00Z'
+        reminders: []
+  events.updateDetails:
+    args:
+      eventID: 9e455d01-82d8-41a4-a176-fa4d9462e08b
+      body:
+        name: Winter bake along
+  events.remove:
+    args:
+      eventID: 9e455d01-82d8-41a4-a176-fa4d9462e08b
+  events.listInstances:
+    args:
+      eventID: 9e455d01-82d8-41a4-a176-fa4d9462e08b
+  events.listAttendance:
+    args:
+      eventID: 9e455d01-82d8-41a4-a176-fa4d9462e08b
+  events.listRsvps:
+    args:
+      eventID: 9e455d01-82d8-41a4-a176-fa4d9462e08b
+      userType: ALL
+  events.addRsvp:
+    args:
+      eventID: 9e455d01-82d8-41a4-a176-fa4d9462e08b
+      body:
+        email: sam@example.org
+  events.removeRsvp:
+    args:
+      eventID: 9e455d01-82d8-41a4-a176-fa4d9462e08b
+      body:
+        email: sam@example.org
+  invitations.list:
+    args: {}
+  invitations.create:
+    args:
+      body:
+        roleID: 9e455d01-82d8-41a4-a176-fa4d9462e08b
+        groupIDs:
+        - e6ccb009-ad46-4b09-a6e9-1412d9ff0601
+  invitations.addUsers:
+    args:
+      invitationID: 9e455d01-82d8-41a4-a176-fa4d9462e08b
+      body:
+        emails:
+        - sam@example.org
+        shouldSendEmail: false
+  courses.list:
+    args: {}
+  lessons.get:
+    args:
+      lessonID: 9e455d01-82d8-41a4-a176-fa4d9462e08b
+  lessons.createDraft:
+    args:
+      body:
+        courseID: 9e455d01-82d8-41a4-a176-fa4d9462e08b
+        cohortID: e6ccb009-ad46-4b09-a6e9-1412d9ff0601
+        moduleID: 9e455d01-82d8-41a4-a176-fa4d9462e08b
+        title: Shaping
+        content: '## Fold'
+        hero:
+          type: VIDEO
+          content:
+            type: EXTERNAL_VIDEO_EMBED
+            url: https://vimeo.com/1
+        communityEmbedCards:
+        - title: Ask
+          description: Questions
+          content:
+            type: CHANNEL
+            channelID: 9e455d01-82d8-41a4-a176-fa4d9462e08b
+        publishStatus:
+          type: DRAFT
+  lessons.create:
+    args:
+      body:
+        courseID: 9e455d01-82d8-41a4-a176-fa4d9462e08b
+        cohortID: e6ccb009-ad46-4b09-a6e9-1412d9ff0601
+        moduleID: 9e455d01-82d8-41a4-a176-fa4d9462e08b
+        title: Shaping
+        content: '## Fold'
+        hero: null
+        communityEmbedCards:
+        - title: Ask
+          description: Questions
+          content:
+            type: CHANNEL
+            channelID: 9e455d01-82d8-41a4-a176-fa4d9462e08b
+        publishStatus:
+          type: DRIP
+          numDays: 3
+  lessons.updateContent:
+    args:
+      lessonID: 9e455d01-82d8-41a4-a176-fa4d9462e08b
+      body:
+        title: Shaping a boule
+        content: '## Fold twice'
+  lessons.update:
+    args:
+      lessonID: 9e455d01-82d8-41a4-a176-fa4d9462e08b
+      body:
+        publishStatus:
+          type: PUBLISH
+  videos.list:
+    args: {}
+  videos.create:
+    args:
+      body:
+        name: Shaping
+        url: https://example.org/shaping.mp4
+  documents.list:
+    args:
+      limit: 50
+  documents.get:
+    args:
+      documentID: 9e455d01-82d8-41a4-a176-fa4d9462e08b
+  webhooks.list:
+    args: {}
+  webhooks.create:
+    args:
+      body:
+        action:
+          name: THREAD_CREATE
+          filter:
+            channelID: 9e455d01-82d8-41a4-a176-fa4d9462e08b
+        url: https://example.org/hook
+  webhooks.remove:
+    args:
+      webhookID: 9e455d01-82d8-41a4-a176-fa4d9462e08b

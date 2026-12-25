@@ -27,7 +27,7 @@ await corsair.wix.api.benefits.bulkDeleteBenefitItems({});
 |------|------|----------|-------------|
 | `siteId` | `string` | No | — |
 | `accountId` | `string` | No | — |
-| `ids` | `string[]` | Yes | — |
+| `itemIds` | `string[]` | Yes | IDs of the benefit items to delete |
 
 
 
@@ -35,17 +35,34 @@ await corsair.wix.api.benefits.bulkDeleteBenefitItems({});
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `results` | `object[]` | No | — |
-| `bulkActionMetadata` | `object` | No | — |
+| `results` | `object[] \| null` | No | — |
+| `bulkActionMetadata` | `object \| null` | No | — |
 
 <AccordionGroup>
 <Accordion title="results full type">
 
 ```text
 {
-  id?: string,
-  revision?: string
-}[]
+  itemMetadata?: {
+    id?: string | number | null,
+    originalIndex?: number | string | null,
+    success?: boolean | null,
+    error?: JsonValue | null
+  } | null,
+  item?: {
+    id?: string | number | null,
+    revision?: string | number | null,
+    createdDate?: string | number | null,
+    updatedDate?: string | number | null,
+    externalId?: string | number | null,
+    category?: string | number | null,
+    itemSetId?: string | number | null,
+    displayName?: string | number | null,
+    providerAppId?: string | number | null,
+    extendedFields?: JsonValue | null,
+    namespace?: string | number | null
+  } | null
+}[] | null
 ```
 </Accordion>
 
@@ -53,10 +70,10 @@ await corsair.wix.api.benefits.bulkDeleteBenefitItems({});
 
 ```text
 {
-  totalSuccesses?: number,
-  totalFailures?: number,
-  undetailedFailures?: number
-}
+  totalSuccesses?: number | string | null,
+  totalFailures?: number | string | null,
+  undetailedFailures?: number | string | null
+} | null
 ```
 </Accordion>
 </AccordionGroup>
@@ -83,8 +100,8 @@ await corsair.wix.api.benefits.bulkDeleteBenefitItemsByFilter({});
 |------|------|----------|-------------|
 | `siteId` | `string` | No | — |
 | `accountId` | `string` | No | — |
-| `namespace` | `string` | No | — |
 | `filter` | `Record<string, JsonValue>` | Yes | — |
+| `namespace` | `string` | Yes | Namespace of the benefit items to delete. Only benefit items in this namespace are deleted |
 
 
 
@@ -92,31 +109,7 @@ await corsair.wix.api.benefits.bulkDeleteBenefitItemsByFilter({});
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `results` | `object[]` | No | — |
-| `bulkActionMetadata` | `object` | No | — |
-
-<AccordionGroup>
-<Accordion title="results full type">
-
-```text
-{
-  id?: string,
-  revision?: string
-}[]
-```
-</Accordion>
-
-<Accordion title="bulkActionMetadata full type">
-
-```text
-{
-  totalSuccesses?: number,
-  totalFailures?: number,
-  undetailedFailures?: number
-}
-```
-</Accordion>
-</AccordionGroup>
+| `jobId` | `string \| number \| null` | No | — |
 
 
 
@@ -140,7 +133,8 @@ await corsair.wix.api.benefits.bulkDeletePoolDefinitions({});
 |------|------|----------|-------------|
 | `siteId` | `string` | No | — |
 | `accountId` | `string` | No | — |
-| `ids` | `string[]` | Yes | — |
+| `cascade` | `string` | Yes | One of: UNKNOWN_CASCADE, NEXT_RENEWAL, IMMEDIATELY, FUTURE_PROVISIONS |
+| `poolDefinitionIds` | `string[]` | Yes | List of GUIDs of the pool definitions to delete |
 
 
 
@@ -148,17 +142,33 @@ await corsair.wix.api.benefits.bulkDeletePoolDefinitions({});
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `results` | `object[]` | No | — |
-| `bulkActionMetadata` | `object` | No | — |
+| `results` | `object[] \| null` | No | — |
+| `bulkActionMetadata` | `object \| null` | No | — |
 
 <AccordionGroup>
 <Accordion title="results full type">
 
 ```text
 {
-  id?: string,
-  revision?: string
-}[]
+  itemMetadata?: {
+    id?: string | number | null,
+    originalIndex?: number | string | null,
+    success?: boolean | null,
+    error?: JsonValue | null
+  } | null,
+  item?: {
+    id?: string | number | null,
+    revision?: string | number | null,
+    createdDate?: string | number | null,
+    updatedDate?: string | number | null,
+    displayName?: string | number | null,
+    programDefinitionIds?: (string | number)[] | null,
+    details?: JsonValue | null,
+    namespace?: string | number | null,
+    extendedFields?: JsonValue | null,
+    programDefinitions?: JsonValue[] | null
+  } | null
+}[] | null
 ```
 </Accordion>
 
@@ -166,10 +176,10 @@ await corsair.wix.api.benefits.bulkDeletePoolDefinitions({});
 
 ```text
 {
-  totalSuccesses?: number,
-  totalFailures?: number,
-  undetailedFailures?: number
-}
+  totalSuccesses?: number | string | null,
+  totalFailures?: number | string | null,
+  undetailedFailures?: number | string | null
+} | null
 ```
 </Accordion>
 </AccordionGroup>
@@ -196,7 +206,8 @@ await corsair.wix.api.benefits.deleteProgramDefinition({});
 |------|------|----------|-------------|
 | `siteId` | `string` | No | — |
 | `accountId` | `string` | No | — |
-| `definitionId` | `string` | Yes | — |
+| `programDefinitionId` | `string` | Yes | — |
+| `cascadeType` | `string` | No | One of: UNKNOWN_CASCADE, NEXT_RENEWAL, IMMEDIATELY, FUTURE_PROVISIONS |
 
 
 

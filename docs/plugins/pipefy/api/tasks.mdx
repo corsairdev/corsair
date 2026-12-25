@@ -1,0 +1,220 @@
+---
+title: "Pipefy API: Tasks"
+sidebarTitle: "Tasks"
+description: "Pipefy API reference for Tasks: 3 `pipefy.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Pipefy API reference](/plugins/pipefy/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`tasks.create`
+
+Create a task for the current phase of a card and assign it to people by email, who are told about it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pipefy.api.tasks.create({ cardId: 'abc123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cardId` | `string \| number` | Yes | The id of the card. |
+| `emails` | `string[]` | No | Email addresses of the people to assign the task to. |
+| `title` | `string` | No | The title. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `task` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="task full type">
+
+```text
+{
+  id?: string | number | null,
+  title?: string | number | null,
+  phase?: {
+    id?: string | number | null,
+    name?: string | number | null
+  } | null,
+  assignees?: {
+    type?: string | number | null,
+    status?: string | number | null,
+    user?: {
+      id?: string | number | null
+    } | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`tasks.get`
+
+Get the task of a card in a phase, with who it is assigned to and the link of its form.
+
+**Risk:** `read`
+
+```ts
+await corsair.pipefy.api.tasks.get({ cardId: 'abc123', phaseId: 'abc123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cardId` | `string \| number` | Yes | The id of the card. |
+| `phaseId` | `string \| number` | Yes | The id of the phase, from pipes.get. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `title` | `string \| number \| null` | No | — |
+| `done` | `boolean \| number \| string \| null` | No | — |
+| `countFulfilled` | `number \| string \| null` | No | — |
+| `repo` | `object \| null` | No | — |
+| `phase` | `object \| null` | No | — |
+| `phaseFormLink` | `object \| null` | No | — |
+| `assignees` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="repo full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="phase full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="phaseFormLink full type">
+
+```text
+{
+  url?: string | number | null,
+  slug?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="assignees full type">
+
+```text
+{
+  type?: string | number | null,
+  status?: string | number | null,
+  user?: {
+    id?: string | number | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`tasks.list`
+
+List the tasks in an organization, open or done.
+
+**Risk:** `read`
+
+```ts
+await corsair.pipefy.api.tasks.list({ organizationId: 'abc123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organizationId` | `string \| number` | Yes | The id of the organization, from organizations.list. |
+| `status` | `open \| done \| all` | No | — |
+| `order` | `asc \| desc` | No | The order. |
+| `search` | `string` | No | Narrow the result. |
+| `pipeUuids` | `string[]` | No | — |
+| `first` | `number` | No | How many to return, 50 at most. |
+| `after` | `string` | No | The endCursor of the previous page. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `nodes` | `object[]` | Yes | — |
+| `pageInfo` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="nodes full type">
+
+```text
+{
+  id?: string | number | null,
+  title?: string | number | null,
+  done?: boolean | number | string | null,
+  countFulfilled?: number | string | null,
+  cardId?: string | number | null,
+  dueDate?: string | number | null,
+  phase?: {
+    id?: string | number | null,
+    name?: string | number | null
+  } | null,
+  repo?: {
+    id?: string | number | null,
+    name?: string | number | null
+  } | null
+}[]
+```
+</Accordion>
+
+<Accordion title="pageInfo full type">
+
+```text
+{
+  endCursor?: string | number | null,
+  hasNextPage?: boolean | number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,4 +1,6 @@
 import type { CorsairEndpoint } from 'corsair/core';
+import type { ResolvedFile } from 'corsair/http';
+import { resolveFileInput } from 'corsair/http';
 import { z } from 'zod';
 import type { RequestContext } from '../client';
 import { googleErrorDescription, sendRequest } from '../client';
@@ -9,12 +11,12 @@ import type {
 	GooglePlayEndpointInputs,
 	GooglePlayEndpointOutputs,
 	OperationId,
+	UploadFile,
 } from './types';
 
-const fileSchema = z.object({
-	base64: z.string(),
-	contentType: z.string().optional(),
-});
+/** The most sent in one call: the file is held in memory. Google takes less for an image, far more for the rest. */
+export const UPLOAD_MAX_BYTES = 100 * 1024 * 1024;
+
 const binarySchema = z.object({
 	bytes: z.instanceof(Uint8Array),
 	contentType: z.string().nullable(),
@@ -45,6 +47,27 @@ function expand(template: string, input: Record<string, unknown>) {
 				.join('/');
 		},
 	);
+}
+
+/**
+ * The media type an upload is sent as. Google refuses any type its Discovery
+ * document doesn't list, and a link's server often states another one: a
+ * ProGuard mapping.txt comes as text/plain, an .aab as x-authorware-bin.
+ */
+function uploadMediaType(accept: string[], file: ResolvedFile) {
+	const stated = (file.contentType.split(';')[0] ?? '').trim().toLowerCase();
+	const listed = accept.some((type) =>
+		type.endsWith('/*')
+			? stated.startsWith(type.slice(0, -1))
+			: stated === type,
+	);
+	if (listed) return stated;
+	if (accept.includes('application/octet-stream'))
+		return 'application/octet-stream';
+	const [first, second, third] = file.bytes;
+	if (first === 0x89 && second === 0x50 && third === 0x4e) return 'image/png';
+	if (first === 0xff && second === 0xd8 && third === 0xff) return 'image/jpeg';
+	return stated;
 }
 
 function decodeOptionalJson(id: OperationId, response: unknown): unknown {
@@ -91,15 +114,25 @@ export async function execute<Id extends OperationId>(
 	let path = op.path;
 	let body = op.input.properties?.body ? (args.body ?? {}) : undefined;
 	let mediaType = body === undefined ? undefined : 'application/json';
+	let uploadTimeout: number | undefined;
 	if (op.upload) {
-		const file = fileSchema.parse(args.file);
-		const bytes = Buffer.from(file.base64, 'base64');
-		const mime = file.contentType ?? 'application/octet-stream';
+		// The input schema above has checked the shape.
+		const file = await resolveFileInput(args.file as UploadFile, {
+			maxBytes: Math.min(UPLOAD_MAX_BYTES, op.upload.maxSize),
+			// Core's 30 s is short for 100 MB.
+			timeoutMs: 120_000,
+			// An app release shouldn't cross the network unencrypted.
+			httpsOnly: true,
+		});
+		const mime = uploadMediaType(op.upload.accept, file);
+		// Two minutes, as Google asks, plus a second for every 512 KB.
+		uploadTimeout =
+			120_000 + Math.ceil(file.bytes.byteLength / (512 * 1024)) * 1000;
 		base = op.upload.base;
 		path = op.upload.path;
 		query.uploadType = args.body === undefined ? 'media' : 'multipart';
 		if (args.body === undefined) {
-			body = new Blob([bytes], { type: mime });
+			body = new Blob([file.file], { type: mime });
 			// The transport uses mediaType to select JSON serialization. Blob requests set their own header.
 			headers['Content-Type'] = mime;
 			mediaType = undefined;
@@ -110,7 +143,7 @@ export async function execute<Id extends OperationId>(
 				[
 					`--${boundary}\r\nContent-Type: application/json\r\n\r\n${JSON.stringify(args.body)}\r\n`,
 					`--${boundary}\r\nContent-Type: ${mime}\r\n\r\n`,
-					bytes,
+					file.file,
 					`\r\n--${boundary}--\r\n`,
 				],
 				{ type: mediaType },
@@ -132,7 +165,7 @@ export async function execute<Id extends OperationId>(
 			mediaType,
 			responseType: op.download || acceptsEmpty ? 'binary' : undefined,
 		},
-		op.timeout ?? (op.upload ? 120_000 : undefined),
+		op.timeout ?? uploadTimeout,
 		args,
 	);
 	const payload = op.download

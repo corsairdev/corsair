@@ -51,7 +51,8 @@ function messageIncludes(error: Error, ...fragments: string[]): boolean {
 	return fragments.some((fragment) => message.includes(fragment));
 }
 
-const SAFE_RETRY_METHODS = new Set(['GET', 'HEAD', 'OPTIONS', 'DELETE']);
+// A delete is left out: see makeWixRequest.
+const SAFE_RETRY_METHODS = new Set(['GET', 'HEAD', 'OPTIONS']);
 
 function getMethod(error: Error): string | undefined {
 	if (error instanceof WixAPIError) {
@@ -84,15 +85,9 @@ export const errorHandlers = {
 		},
 		handler: async (error: Error) => {
 			const headersRetryAfterMs = retryAfterMs(error);
-			if (!isSafeRetryMethod(error)) {
-				return {
-					maxRetries: 0,
-					...(headersRetryAfterMs !== undefined ? { headersRetryAfterMs } : {}),
-				};
-			}
 			return {
-				maxRetries: 5,
-				retryStrategy: 'exponential_backoff' as const,
+				// A read was tried again three times already, by makeWixRequest.
+				maxRetries: 0,
 				...(headersRetryAfterMs !== undefined ? { headersRetryAfterMs } : {}),
 			};
 		},

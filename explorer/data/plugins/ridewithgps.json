@@ -1,0 +1,2665 @@
+{
+  "id": "ridewithgps",
+  "displayName": "Ride with GPS",
+  "description": "Plan routes, upload and download GPS tracks, manage collections, RSVP to events and run club tours with Ride with GPS.",
+  "npmPackageName": "@corsair-dev/ridewithgps",
+  "authTypes": ["api_key", "oauth_2"],
+  "recommendedAuth": "oauth_2",
+  "counts": {
+    "api": 79,
+    "webhooks": 1,
+    "db": 0
+  },
+  "docsUrl": "https://ridewithgps.com/api/v1/doc",
+  "category": "health",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": [
+        "api_key",
+        "webhook_signature",
+        "auth_token",
+        "webhook_secret",
+        "rwgps_user_id"
+      ]
+    },
+    {
+      "authType": "oauth_2",
+      "integrationFields": ["client_id", "client_secret", "redirect_url"],
+      "accountFields": [
+        "access_token",
+        "refresh_token",
+        "expires_at",
+        "scope",
+        "webhook_signature",
+        "webhook_secret",
+        "rwgps_user_id"
+      ]
+    }
+  ],
+  "connect": {
+    "fields": {
+      "api_key": {
+        "required": true,
+        "label": "API key"
+      },
+      "auth_token": {
+        "required": true,
+        "label": "Authentication token"
+      },
+      "webhook_secret": {
+        "needed_for": "webhook verification",
+        "label": "API secret"
+      },
+      "rwgps_user_id": {
+        "needed_for": "webhook filtering",
+        "label": "User ID"
+      }
+    },
+    "check": {
+      "op": "users.current",
+      "args": {}
+    }
+  },
+  "api": [
+    {
+      "path": "ridewithgps.api.clubMembers.create",
+      "shortPath": "clubMembers.create",
+      "description": "Add a member and optionally send an invitation or grant management permissions. Organization accounts only.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ member: { email: string, first_name?: string, last_name?: string, manages_routes?: boolean, manages_members?: boolean, manages_billing?: boolean }, send_invite?: boolean }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "member",
+            "optional": false,
+            "type": "{ id?: string | number | null, url?: string | null, active?: boolean | null, admin?: boolean | null, manages_routes?: boolean | null, manages_members?: boolean | null, manages_billing?: boolean | null, approved_at?: string | null, created_at?: string | null, updated_at?: string | null, invited?: boolean | null, first_name?: string | null, last_name?: string | null, email?: string | null, tags?: string[] | null, invitation?: { invite_url?: string | null, last_sent_at?: string | null, send_count?: number | string | null } | null, user?: { id?: string | number | null, first_name?: string | null, last_name?: string | null, display_name?: string | null, email?: string | null, created_at?: string | null, updated_at?: string | null } | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ridewithgps.api.clubMembers.delete",
+      "shortPath": "clubMembers.delete",
+      "description": "Removes the specified member from the organization. Organization accounts only.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "ridewithgps.api.clubMembers.editDetails",
+      "shortPath": "clubMembers.editDetails",
+      "description": "Edit only first_name on this member.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ member: { first_name: string } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "member",
+            "optional": false,
+            "type": "{ id?: string | number | null, url?: string | null, active?: boolean | null, admin?: boolean | null, manages_routes?: boolean | null, manages_members?: boolean | null, manages_billing?: boolean | null, approved_at?: string | null, created_at?: string | null, updated_at?: string | null, invited?: boolean | null, first_name?: string | null, last_name?: string | null, email?: string | null, tags?: string[] | null, invitation?: { invite_url?: string | null, last_sent_at?: string | null, send_count?: number | string | null } | null, user?: { id?: string | number | null, first_name?: string | null, last_name?: string | null, display_name?: string | null, email?: string | null, created_at?: string | null, updated_at?: string | null } | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ridewithgps.api.clubMembers.get",
+      "shortPath": "clubMembers.get",
+      "description": "Returns the specified club member. Organization accounts only.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "member",
+            "optional": false,
+            "type": "{ id?: string | number | null, url?: string | null, active?: boolean | null, admin?: boolean | null, manages_routes?: boolean | null, manages_members?: boolean | null, manages_billing?: boolean | null, approved_at?: string | null, created_at?: string | null, updated_at?: string | null, invited?: boolean | null, first_name?: string | null, last_name?: string | null, email?: string | null, tags?: string[] | null, invitation?: { invite_url?: string | null, last_sent_at?: string | null, send_count?: number | string | null } | null, user?: { id?: string | number | null, first_name?: string | null, last_name?: string | null, display_name?: string | null, email?: string | null, created_at?: string | null, updated_at?: string | null } | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ridewithgps.api.clubMembers.list",
+      "shortPath": "clubMembers.list",
+      "description": "Returns a list of club members. Organization accounts only.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "page_size",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "email",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "members",
+            "optional": false,
+            "type": "{ id?: string | number | null, url?: string | null, active?: boolean | null, admin?: boolean | null, manages_routes?: boolean | null, manages_members?: boolean | null, manages_billing?: boolean | null, approved_at?: string | null, created_at?: string | null, updated_at?: string | null, invited?: boolean | null, first_name?: string | null, last_name?: string | null, email?: string | null, tags?: string[] | null, invitation?: { invite_url?: string | null, last_sent_at?: string | null, send_count?: number | string | null } | null, user?: { id?: string | number | null, first_name?: string | null, last_name?: string | null, display_name?: string | null, email?: string | null, created_at?: string | null, updated_at?: string | null } | null }[]"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "{ pagination?: { record_count?: number | string | null, page_count?: number | string | null, page_size?: number | string | null, next_page_url?: string | null } | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ridewithgps.api.clubMembers.update",
+      "shortPath": "clubMembers.update",
+      "description": "Updates the specified club member. Organization accounts only. Setting admin grants all permissions.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ member?: { first_name?: string, last_name?: string, email?: string, active?: boolean, admin?: boolean, manages_routes?: boolean, manages_members?: boolean, manages_billing?: boolean } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "member",
+            "optional": false,
+            "type": "{ id?: string | number | null, url?: string | null, active?: boolean | null, admin?: boolean | null, manages_routes?: boolean | null, manages_members?: boolean | null, manages_billing?: boolean | null, approved_at?: string | null, created_at?: string | null, updated_at?: string | null, invited?: boolean | null, first_name?: string | null, last_name?: string | null, email?: string | null, tags?: string[] | null, invitation?: { invite_url?: string | null, last_sent_at?: string | null, send_count?: number | string | null } | null, user?: { id?: string | number | null, first_name?: string | null, last_name?: string | null, display_name?: string | null, email?: string | null, created_at?: string | null, updated_at?: string | null } | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ridewithgps.api.collections.addItems",
+      "shortPath": "collections.addItems",
+      "description": "Adds routes or trips to a collection.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ item?: { type: route | trip, id: string | number, privacy_code?: string }, items?: { type: route | trip, id: string | number, privacy_code?: string }[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "ridewithgps.api.collections.create",
+      "shortPath": "collections.create",
+      "description": "Creates a collection.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ collection: { name: string, description?: string, visibility?: string } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "collection",
+            "optional": false,
+            "type": "{ id?: string | number | null, user_id?: string | number | null, url?: string | null, html_url?: string | null, visibility?: string | null, name?: string | null, description?: string | null, cover?: string | null, created_at?: string | null, updated_at?: string | null, routes?: { id?: string | number | null, user_id?: string | number | null, url?: string | null, html_url?: string | null, visibility?: string | null, name?: string | null, description?: string | null, locality?: string | null, administrative_area?: string | null, country_code?: string | null, distance?: number | string | null, elevation_gain?: number | string | null, elevation_loss?: number | string | null, first_lat?: number | string | null, first_lng?: number | string | null, last_lat?: number | string | null, last_lng?: number | string | null, sw_lat?: number | string | null, sw_lng?: number | string | null, ne_lat?: number | string | null, ne_lng?: number | string | null, track_type?: string | null, terrain?: string | null, difficulty?: string | null, unpaved_pct?: number | string | null, surface?: string | null, archived?: boolean | null, created_at?: string | null, updated_at?: string | null, tags?: string[] | null }[] | null, trips?: { id?: string | number | null, user_id?: string | number | null, url?: string | null, html_url?: string | null, visibility?: string | null, name?: string | null, description?: string | null, departed_at?: string | null, time_zone?: string | null, locality?: string | null, administrative_area?: string | null, country_code?: string | null, activity_type?: string | null, fit_sport?: number | string | null, fit_sub_sport?: number | string | null, stationary?: boolean | null, distance?: number | string | null, duration?: number | string | null, moving_time?: number | string | null, elevation_gain?: number | string | null, elevation_loss?: number | string | null, first_lat?: number | string | null, first_lng?: number | string | null, last_lat?: number | string | null, last_lng?: number | string | null, sw_lat?: number | string | null, sw_lng?: number | string | null, ne_lat?: number | string | null, ne_lng?: number | string | null, track_type?: string | null, terrain?: string | null, difficulty?: string | null, avg_speed?: number | string | null, max_speed?: number | string | null, avg_cad?: number | string | null, min_cad?: number | string | null, max_cad?: number | string | null, avg_hr?: number | string | null, min_hr?: number | string | null, max_hr?: number | string | null, avg_watts?: number | string | null, min_watts?: number | string | null, max_watts?: number | string | null, calories?: number | string | null, device?: string | null, created_at?: string | null, updated_at?: string | null }[] | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ridewithgps.api.collections.editDetails",
+      "shortPath": "collections.editDetails",
+      "description": "Edit only name, description on this collection.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ collection: { name: string, description?: string | null } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "collection",
+            "optional": false,
+            "type": "{ id?: string | number | null, user_id?: string | number | null, url?: string | null, html_url?: string | null, visibility?: string | null, name?: string | null, description?: string | null, cover?: string | null, created_at?: string | null, updated_at?: string | null, routes?: { id?: string | number | null, user_id?: string | number | null, url?: string | null, html_url?: string | null, visibility?: string | null, name?: string | null, description?: string | null, locality?: string | null, administrative_area?: string | null, country_code?: string | null, distance?: number | string | null, elevation_gain?: number | string | null, elevation_loss?: number | string | null, first_lat?: number | string | null, first_lng?: number | string | null, last_lat?: number | string | null, last_lng?: number | string | null, sw_lat?: number | string | null, sw_lng?: number | string | null, ne_lat?: number | string | null, ne_lng?: number | string | null, track_type?: string | null, terrain?: string | null, difficulty?: string | null, unpaved_pct?: number | string | null, surface?: string | null, archived?: boolean | null, created_at?: string | null, updated_at?: string | null, tags?: string[] | null }[] | null, trips?: { id?: string | number | null, user_id?: string | number | null, url?: string | null, html_url?: string | null, visibility?: string | null, name?: string | null, description?: string | null, departed_at?: string | null, time_zone?: string | null, locality?: string | null, administrative_area?: string | null, country_code?: string | null, activity_type?: string | null, fit_sport?: number | string | null, fit_sub_sport?: number | string | null, stationary?: boolean | null, distance?: number | string | null, duration?: number | string | null, moving_time?: number | string | null, elevation_gain?: number | string | null, elevation_loss?: number | string | null, first_lat?: number | string | null, first_lng?: number | string | null, last_lat?: number | string | null, last_lng?: number | string | null, sw_lat?: number | string | null, sw_lng?: number | string | null, ne_lat?: number | string | null, ne_lng?: number | string | null, track_type?: string | null, terrain?: string | null, difficulty?: string | null, avg_speed?: number | string | null, max_speed?: number | string | null, avg_cad?: number | string | null, min_cad?: number | string | null, max_cad?: number | string | null, avg_hr?: number | string | null, min_hr?: number | string | null, max_hr?: number | string | null, avg_watts?: number | string | null, min_watts?: number | string | null, max_watts?: number | string | null, calories?: number | string | null, device?: string | null, created_at?: string | null, updated_at?: string | null }[] | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ridewithgps.api.collections.get",
+      "shortPath": "collections.get",
+      "description": "Get a collection. The pinned ID initializes the pinned collection on first use.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "privacy_code",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "collection",
+            "optional": false,
+            "type": "{ id?: string | number | null, user_id?: string | number | null, url?: string | null, html_url?: string | null, visibility?: string | null, name?: string | null, description?: string | null, cover?: string | null, created_at?: string | null, updated_at?: string | null, routes?: { id?: string | number | null, user_id?: string | number | null, url?: string | null, html_url?: string | null, visibility?: string | null, name?: string | null, description?: string | null, locality?: string | null, administrative_area?: string | null, country_code?: string | null, distance?: number | string | null, elevation_gain?: number | string | null, elevation_loss?: number | string | null, first_lat?: number | string | null, first_lng?: number | string | null, last_lat?: number | string | null, last_lng?: number | string | null, sw_lat?: number | string | null, sw_lng?: number | string | null, ne_lat?: number | string | null, ne_lng?: number | string | null, track_type?: string | null, terrain?: string | null, difficulty?: string | null, unpaved_pct?: number | string | null, surface?: string | null, archived?: boolean | null, created_at?: string | null, updated_at?: string | null, tags?: string[] | null }[] | null, trips?: { id?: string | number | null, user_id?: string | number | null, url?: string | null, html_url?: string | null, visibility?: string | null, name?: string | null, description?: string | null, departed_at?: string | null, time_zone?: string | null, locality?: string | null, administrative_area?: string | null, country_code?: string | null, activity_type?: string | null, fit_sport?: number | string | null, fit_sub_sport?: number | string | null, stationary?: boolean | null, distance?: number | string | null, duration?: number | string | null, moving_time?: number | string | null, elevation_gain?: number | string | null, elevation_loss?: number | string | null, first_lat?: number | string | null, first_lng?: number | string | null, last_lat?: number | string | null, last_lng?: number | string | null, sw_lat?: number | string | null, sw_lng?: number | string | null, ne_lat?: number | string | null, ne_lng?: number | string | null, track_type?: string | null, terrain?: string | null, difficulty?: string | null, avg_speed?: number | string | null, max_speed?: number | string | null, avg_cad?: number | string | null, min_cad?: number | string | null, max_cad?: number | string | null, avg_hr?: number | string | null, min_hr?: number | string | null, max_hr?: number | string | null, avg_watts?: number | string | null, min_watts?: number | string | null, max_watts?: number | string | null, calories?: number | string | null, device?: string | null, created_at?: string | null, updated_at?: string | null }[] | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ridewithgps.api.collections.list",
+      "shortPath": "collections.list",
+      "description": "Returns a list of collections.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "page_size",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "visibility",
+            "optional": true,
+            "type": "public | followers_only | mutual_followers_only | private"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "collections",
+            "optional": false,
+            "type": "{ id?: string | number | null, user_id?: string | number | null, url?: string | null, html_url?: string | null, visibility?: string | null, name?: string | null, description?: string | null, cover?: string | null, created_at?: string | null, updated_at?: string | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ridewithgps.api.collections.removeItem",
+      "shortPath": "collections.removeItem",
+      "description": "Removes an item from a collection.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "type",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "item_id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "ridewithgps.api.collections.update",
+      "shortPath": "collections.update",
+      "description": "Updates a collection.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ collection: { name?: string, description?: string, visibility?: string } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "collection",
+            "optional": false,
+            "type": "{ id?: string | number | null, user_id?: string | number | null, url?: string | null, html_url?: string | null, visibility?: string | null, name?: string | null, description?: string | null, cover?: string | null, created_at?: string | null, updated_at?: string | null, routes?: { id?: string | number | null, user_id?: string | number | null, url?: string | null, html_url?: string | null, visibility?: string | null, name?: string | null, description?: string | null, locality?: string | null, administrative_area?: string | null, country_code?: string | null, distance?: number | string | null, elevation_gain?: number | string | null, elevation_loss?: number | string | null, first_lat?: number | string | null, first_lng?: number | string | null, last_lat?: number | string | null, last_lng?: number | string | null, sw_lat?: number | string | null, sw_lng?: number | string | null, ne_lat?: number | string | null, ne_lng?: number | string | null, track_type?: string | null, terrain?: string | null, difficulty?: string | null, unpaved_pct?: number | string | null, surface?: string | null, archived?: boolean | null, created_at?: string | null, updated_at?: string | null, tags?: string[] | null }[] | null, trips?: { id?: string | number | null, user_id?: string | number | null, url?: string | null, html_url?: string | null, visibility?: string | null, name?: string | null, description?: string | null, departed_at?: string | null, time_zone?: string | null, locality?: string | null, administrative_area?: string | null, country_code?: string | null, activity_type?: string | null, fit_sport?: number | string | null, fit_sub_sport?: number | string | null, stationary?: boolean | null, distance?: number | string | null, duration?: number | string | null, moving_time?: number | string | null, elevation_gain?: number | string | null, elevation_loss?: number | string | null, first_lat?: number | string | null, first_lng?: number | string | null, last_lat?: number | string | null, last_lng?: number | string | null, sw_lat?: number | string | null, sw_lng?: number | string | null, ne_lat?: number | string | null, ne_lng?: number | string | null, track_type?: string | null, terrain?: string | null, difficulty?: string | null, avg_speed?: number | string | null, max_speed?: number | string | null, avg_cad?: number | string | null, min_cad?: number | string | null, max_cad?: number | string | null, avg_hr?: number | string | null, min_hr?: number | string | null, max_hr?: number | string | null, avg_watts?: number | string | null, min_watts?: number | string | null, max_watts?: number | string | null, calories?: number | string | null, device?: string | null, created_at?: string | null, updated_at?: string | null }[] | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ridewithgps.api.events.create",
+      "shortPath": "events.create",
+      "description": "Creates an event.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ event: { name?: string, description?: string | null, visibility?: string, location?: string, lat?: number, lng?: number, time_zone?: string | null, start_date?: string, start_time?: string, end_date?: string, end_time?: string, logo?: string | { url: string, filename?: string, contentType?: string } | { base64: string, filename?: string, contentType?: string } | null, banner?: string | { url: string, filename?: string, contentType?: string } | { base64: string, filename?: string, contentType?: string } | null, archived?: boolean, rsvp_limit?: number | null, route_ids?: (string | number)[], organizer_ids?: (string | number)[] } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event",
+            "optional": false,
+            "type": "{ id?: string | number | null, user_id?: string | number | null, url?: string | null, html_url?: string | null, visibility?: string | null, name?: string | null, description?: string | null, logo_url?: string | null, banner_url?: string | null, location?: string | null, lat?: number | string | null, lng?: number | string | null, time_zone?: string | null, start_date?: string | null, start_time?: string | null, end_date?: string | null, end_time?: string | null, all_day?: boolean | null, archived?: boolean | null, rsvp_limit?: number | string | null, created_at?: string | null, updated_at?: string | null, tags?: string[] | null, organizers?: { id?: string | number | null, name?: string | null, created_at?: string | null, updated_at?: string | null }[] | null, routes?: { id?: string | number | null, user_id?: string | number | null, url?: string | null, html_url?: string | null, visibility?: string | null, name?: string | null, description?: string | null, locality?: string | null, administrative_area?: string | null, country_code?: string | null, distance?: number | string | null, elevation_gain?: number | string | null, elevation_loss?: number | string | null, first_lat?: number | string | null, first_lng?: number | string | null, last_lat?: number | string | null, last_lng?: number | string | null, sw_lat?: number | string | null, sw_lng?: number | string | null, ne_lat?: number | string | null, ne_lng?: number | string | null, track_type?: string | null, terrain?: string | null, difficulty?: string | null, unpaved_pct?: number | string | null, surface?: string | null, archived?: boolean | null, created_at?: string | null, updated_at?: string | null, tags?: string[] | null }[] | null, photos?: { id?: string | number | null, url?: string | null, highlighted?: boolean | null, caption?: string | null, lat?: number | string | null, lng?: number | string | null, elevation?: number | string | null, location?: string | null, locality?: string | null, administrative_area?: string | null, country_code?: string | null, created_at?: string | null }[] | null, participants?: { user?: { id?: string | number | null, name?: string | null, email?: string | null, created_at?: string | null, updated_at?: string | null } | null, status?: string | null, created_at?: string | null, updated_at?: string | null }[] | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ridewithgps.api.events.delete",
+      "shortPath": "events.delete",
+      "description": "Deletes the specified event.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "ridewithgps.api.events.editDetails",
+      "shortPath": "events.editDetails",
+      "description": "Edit only name, description on this event.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ event: { name: string, description?: string | null } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event",
+            "optional": false,
+            "type": "{ id?: string | number | null, user_id?: string | number | null, url?: string | null, html_url?: string | null, visibility?: string | null, name?: string | null, description?: string | null, logo_url?: string | null, banner_url?: string | null, location?: string | null, lat?: number | string | null, lng?: number | string | null, time_zone?: string | null, start_date?: string | null, start_time?: string | null, end_date?: string | null, end_time?: string | null, all_day?: boolean | null, archived?: boolean | null, rsvp_limit?: number | string | null, created_at?: string | null, updated_at?: string | null, tags?: string[] | null, organizers?: { id?: string | number | null, name?: string | null, created_at?: string | null, updated_at?: string | null }[] | null, routes?: { id?: string | number | null, user_id?: string | number | null, url?: string | null, html_url?: string | null, visibility?: string | null, name?: string | null, description?: string | null, locality?: string | null, administrative_area?: string | null, country_code?: string | null, distance?: number | string | null, elevation_gain?: number | string | null, elevation_loss?: number | string | null, first_lat?: number | string | null, first_lng?: number | string | null, last_lat?: number | string | null, last_lng?: number | string | null, sw_lat?: number | string | null, sw_lng?: number | string | null, ne_lat?: number | string | null, ne_lng?: number | string | null, track_type?: string | null, terrain?: string | null, difficulty?: string | null, unpaved_pct?: number | string | null, surface?: string | null, archived?: boolean | null, created_at?: string | null, updated_at?: string | null, tags?: string[] | null }[] | null, photos?: { id?: string | number | null, url?: string | null, highlighted?: boolean | null, caption?: string | null, lat?: number | string | null, lng?: number | string | null, elevation?: number | string | null, location?: string | null, locality?: string | null, administrative_area?: string | null, country_code?: string | null, created_at?: string | null }[] | null, participants?: { user?: { id?: string | number | null, name?: string | null, email?: string | null, created_at?: string | null, updated_at?: string | null } | null, status?: string | null, created_at?: string | null, updated_at?: string | null }[] | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ridewithgps.api.events.get",
+      "shortPath": "events.get",
+      "description": "Returns the specified event.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "privacy_code",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event",
+            "optional": false,
+            "type": "{ id?: string | number | null, user_id?: string | number | null, url?: string | null, html_url?: string | null, visibility?: string | null, name?: string | null, description?: string | null, logo_url?: string | null, banner_url?: string | null, location?: string | null, lat?: number | string | null, lng?: number | string | null, time_zone?: string | null, start_date?: string | null, start_time?: string | null, end_date?: string | null, end_time?: string | null, all_day?: boolean | null, archived?: boolean | null, rsvp_limit?: number | string | null, created_at?: string | null, updated_at?: string | null, tags?: string[] | null, organizers?: { id?: string | number | null, name?: string | null, created_at?: string | null, updated_at?: string | null }[] | null, routes?: { id?: string | number | null, user_id?: string | number | null, url?: string | null, html_url?: string | null, visibility?: string | null, name?: string | null, description?: string | null, locality?: string | null, administrative_area?: string | null, country_code?: string | null, distance?: number | string | null, elevation_gain?: number | string | null, elevation_loss?: number | string | null, first_lat?: number | string | null, first_lng?: number | string | null, last_lat?: number | string | null, last_lng?: number | string | null, sw_lat?: number | string | null, sw_lng?: number | string | null, ne_lat?: number | string | null, ne_lng?: number | string | null, track_type?: string | null, terrain?: string | null, difficulty?: string | null, unpaved_pct?: number | string | null, surface?: string | null, archived?: boolean | null, created_at?: string | null, updated_at?: string | null, tags?: string[] | null }[] | null, photos?: { id?: string | number | null, url?: string | null, highlighted?: boolean | null, caption?: string | null, lat?: number | string | null, lng?: number | string | null, elevation?: number | string | null, location?: string | null, locality?: string | null, administrative_area?: string | null, country_code?: string | null, created_at?: string | null }[] | null, participants?: { user?: { id?: string | number | null, name?: string | null, email?: string | null, created_at?: string | null, updated_at?: string | null } | null, status?: string | null, created_at?: string | null, updated_at?: string | null }[] | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ridewithgps.api.events.getRsvp",
+      "shortPath": "events.getRsvp",
+      "description": "Returns the authenticated user's RSVP to the event.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "privacy_code",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "participant",
+            "optional": false,
+            "type": "{ user?: { id?: string | number | null, name?: string | null, email?: string | null, created_at?: string | null, updated_at?: string | null } | null, status?: string | null, created_at?: string | null, updated_at?: string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ridewithgps.api.events.list",
+      "shortPath": "events.list",
+      "description": "Returns a list of events.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "page_size",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "visibility",
+            "optional": true,
+            "type": "public | followers_only | mutual_followers_only | private"
+          },
+          {
+            "key": "archived",
+            "optional": true,
+            "type": "true | false"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "events",
+            "optional": false,
+            "type": "{ id?: string | number | null, user_id?: string | number | null, url?: string | null, html_url?: string | null, visibility?: string | null, name?: string | null, description?: string | null, logo_url?: string | null, banner_url?: string | null, location?: string | null, lat?: number | string | null, lng?: number | string | null, time_zone?: string | null, start_date?: string | null, start_time?: string | null, end_date?: string | null, end_time?: string | null, all_day?: boolean | null, archived?: boolean | null, rsvp_limit?: number | string | null, created_at?: string | null, updated_at?: string | null }[]"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "{ pagination?: { record_count?: number | string | null, page_count?: number | string | null, page_size?: number | string | null, next_page_url?: string | null } | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ridewithgps.api.events.removeParticipant",
+      "shortPath": "events.removeParticipant",
+      "description": "Removes a participant from the event.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "user_id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "ridewithgps.api.events.setRsvp",
+      "shortPath": "events.setRsvp",
+      "description": "Sets the authenticated user's RSVP to the event.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "privacy_code",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ participant?: { status?: participant | interested | declined } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "participant",
+            "optional": false,
+            "type": "{ user?: { id?: string | number | null, name?: string | null, email?: string | null, created_at?: string | null, updated_at?: string | null } | null, status?: string | null, created_at?: string | null, updated_at?: string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ridewithgps.api.events.update",
+      "shortPath": "events.update",
+      "description": "Change an event, its visibility, dates or organizers. Include every route and organizer to keep when setting their lists.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ event: { name?: string, description?: string | null, visibility?: string, location?: string, lat?: number, lng?: number, time_zone?: string | null, start_date?: string, start_time?: string, end_date?: string, end_time?: string, logo?: string | { url: string, filename?: string, contentType?: string } | { base64: string, filename?: string, contentType?: string } | null, banner?: string | { url: string, filename?: string, contentType?: string } | { base64: string, filename?: string, contentType?: string } | null, archived?: boolean, rsvp_limit?: number | null, route_ids?: (string | number)[], organizer_ids?: (string | number)[] } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event",
+            "optional": false,
+            "type": "{ id?: string | number | null, user_id?: string | number | null, url?: string | null, html_url?: string | null, visibility?: string | null, name?: string | null, description?: string | null, logo_url?: string | null, banner_url?: string | null, location?: string | null, lat?: number | string | null, lng?: number | string | null, time_zone?: string | null, start_date?: string | null, start_time?: string | null, end_date?: string | null, end_time?: string | null, all_day?: boolean | null, archived?: boolean | null, rsvp_limit?: number | string | null, created_at?: string | null, updated_at?: string | null, tags?: string[] | null, organizers?: { id?: string | number | null, name?: string | null, created_at?: string | null, updated_at?: string | null }[] | null, routes?: { id?: string | number | null, user_id?: string | number | null, url?: string | null, html_url?: string | null, visibility?: string | null, name?: string | null, description?: string | null, locality?: string | null, administrative_area?: string | null, country_code?: string | null, distance?: number | string | null, elevation_gain?: number | string | null, elevation_loss?: number | string | null, first_lat?: number | string | null, first_lng?: number | string | null, last_lat?: number | string | null, last_lng?: number | string | null, sw_lat?: number | string | null, sw_lng?: number | string | null, ne_lat?: number | string | null, ne_lng?: number | string | null, track_type?: string | null, terrain?: string | null, difficulty?: string | null, unpaved_pct?: number | string | null, surface?: string | null, archived?: boolean | null, created_at?: string | null, updated_at?: string | null, tags?: string[] | null }[] | null, photos?: { id?: string | number | null, url?: string | null, highlighted?: boolean | null, caption?: string | null, lat?: number | string | null, lng?: number | string | null, elevation?: number | string | null, location?: string | null, locality?: string | null, administrative_area?: string | null, country_code?: string | null, created_at?: string | null }[] | null, participants?: { user?: { id?: string | number | null, name?: string | null, email?: string | null, created_at?: string | null, updated_at?: string | null } | null, status?: string | null, created_at?: string | null, updated_at?: string | null }[] | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ridewithgps.api.events.withdrawRsvp",
+      "shortPath": "events.withdrawRsvp",
+      "description": "Withdraws the authenticated user's RSVP to the event.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event_id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "ridewithgps.api.experiences.buildPackage",
+      "shortPath": "experiences.buildPackage",
+      "description": "Start building the tour package. Accepted for processing. Poll tasks.get with the returned task ID. Organization accounts only. This makes the experience available to guests.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "experience_id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "task",
+            "optional": false,
+            "type": "{ id?: string | number | null, user_id?: string | number | null, url?: string | null, type?: string | null, status?: string | null, created_at?: string | null, updated_at?: string | null, items?: { item_type?: string | null, item_id?: string | number | null, item_url?: string | null }[] | null, errors?: { code?: string | null, message?: string | null, item_type?: string | null, item_id?: string | number | null, item_url?: string | null }[] | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ridewithgps.api.experiences.create",
+      "shortPath": "experiences.create",
+      "description": "Creates an experience. Organization accounts only.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ experience: { source_experience_id?: string | number, name?: string, description?: string, location?: string, starts_on?: string, ends_on?: string, active?: boolean, archived?: boolean, expire_after_days?: number | null, unlimited?: boolean, show_routes?: boolean, reference_id?: string | number, require_name?: boolean, require_email?: boolean, require_phone?: boolean, require_zip_code?: boolean, require_reference_id?: boolean, route_ids?: (string | number)[], tags?: string[], logo?: string | { url: string, filename?: string, contentType?: string } | { base64: string, filename?: string, contentType?: string }, cover?: string | { url: string, filename?: string, contentType?: string } | { base64: string, filename?: string, contentType?: string } } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "experience",
+            "optional": false,
+            "type": "{ id?: string | number | null, url?: string | null, name?: string | null, description?: string | null, location?: string | null, starts_on?: string | null, ends_on?: string | null, active?: boolean | null, archived?: boolean | null, publish_at?: string | null, publish_status?: string | null, logo_url?: string | null, cover_url?: string | null, expire_after_days?: number | string | null, unlimited?: boolean | null, show_routes?: boolean | null, reference_id?: string | number | null, require_name?: boolean | null, require_email?: boolean | null, require_phone?: boolean | null, require_zip_code?: boolean | null, require_reference_id?: boolean | null, created_at?: string | null, updated_at?: string | null, tags?: string[] | null, route_ids?: (string | number)[] | null, guest_code?: string | null, guide_code?: string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ridewithgps.api.experiences.createCode",
+      "shortPath": "experiences.createCode",
+      "description": "Create an access code for guests or guides. This may replace the active code. Save its value now. Organization accounts only.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "experience_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ code: { kind: guest | guide | limited, code?: string, access_limit?: number } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "code",
+            "optional": false,
+            "type": "{ id?: string | number | null, url?: string | null, code?: string | null, kind?: string | null, active?: boolean | null, access_limit?: number | string | null, times_used?: number | string | null, created_at?: string | null, updated_at?: string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ridewithgps.api.experiences.createGuidePage",
+      "shortPath": "experiences.createGuidePage",
+      "description": "Creates a guide page. Organization accounts only.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "experience_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ guide_page: { title?: string, header?: boolean, live?: boolean, parent_id?: string | number | null, position?: number, blocks?: { type: text | photo | route | elevation_profile, markdown?: string, photo_id?: string | number, on_tap?: none | enlarge | open_link, link_url?: string | null, route_id?: string | number, url?: string | null, name?: string, distance?: number, elevation_gain?: number }[], file?: string | { url: string, filename?: string, contentType?: string } | { base64: string, filename?: string, contentType?: string } } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "guide_page",
+            "optional": false,
+            "type": "{ id?: string | number | null, url?: string | null, experience_id?: string | number | null, parent_id?: string | number | null, position?: number | string | null, title?: string | null, header?: boolean | null, live?: boolean | null, blocks?: { type?: string | null, markdown?: string | null, photo_id?: string | number | null, on_tap?: string | null, link_url?: string | null, route_id?: string | number | null, url?: string | null, name?: string | null, distance?: number | string | null, elevation_gain?: number | string | null }[] | null, file?: { name?: string | null, filename?: string | null, content_type?: string | null, size?: number | string | null } | null, created_at?: string | null, updated_at?: string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ridewithgps.api.experiences.delete",
+      "shortPath": "experiences.delete",
+      "description": "Deletes an experience. Organization accounts only.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "ridewithgps.api.experiences.deleteGuidePage",
+      "shortPath": "experiences.deleteGuidePage",
+      "description": "Deletes a guide page. Organization accounts only. Deleting a header also deletes all the pages under it.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "experience_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "ridewithgps.api.experiences.editDetails",
+      "shortPath": "experiences.editDetails",
+      "description": "Edit only name, description on this experience.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ experience: { name: string, description?: string | null } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "experience",
+            "optional": false,
+            "type": "{ id?: string | number | null, url?: string | null, name?: string | null, description?: string | null, location?: string | null, starts_on?: string | null, ends_on?: string | null, active?: boolean | null, archived?: boolean | null, publish_at?: string | null, publish_status?: string | null, logo_url?: string | null, cover_url?: string | null, expire_after_days?: number | string | null, unlimited?: boolean | null, show_routes?: boolean | null, reference_id?: string | number | null, require_name?: boolean | null, require_email?: boolean | null, require_phone?: boolean | null, require_zip_code?: boolean | null, require_reference_id?: boolean | null, created_at?: string | null, updated_at?: string | null, tags?: string[] | null, route_ids?: (string | number)[] | null, guest_code?: string | null, guide_code?: string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ridewithgps.api.experiences.editGuideTitle",
+      "shortPath": "experiences.editGuideTitle",
+      "description": "Edit only title on this guide page.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "experience_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ guide_page: { title: string } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "guide_page",
+            "optional": false,
+            "type": "{ id?: string | number | null, url?: string | null, experience_id?: string | number | null, parent_id?: string | number | null, position?: number | string | null, title?: string | null, header?: boolean | null, live?: boolean | null, blocks?: { type?: string | null, markdown?: string | null, photo_id?: string | number | null, on_tap?: string | null, link_url?: string | null, route_id?: string | number | null, url?: string | null, name?: string | null, distance?: number | string | null, elevation_gain?: number | string | null }[] | null, file?: { name?: string | null, filename?: string | null, content_type?: string | null, size?: number | string | null } | null, created_at?: string | null, updated_at?: string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ridewithgps.api.experiences.get",
+      "shortPath": "experiences.get",
+      "description": "Returns an experience. Organization accounts only.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "experience",
+            "optional": false,
+            "type": "{ id?: string | number | null, url?: string | null, name?: string | null, description?: string | null, location?: string | null, starts_on?: string | null, ends_on?: string | null, active?: boolean | null, archived?: boolean | null, publish_at?: string | null, publish_status?: string | null, logo_url?: string | null, cover_url?: string | null, expire_after_days?: number | string | null, unlimited?: boolean | null, show_routes?: boolean | null, reference_id?: string | number | null, require_name?: boolean | null, require_email?: boolean | null, require_phone?: boolean | null, require_zip_code?: boolean | null, require_reference_id?: boolean | null, created_at?: string | null, updated_at?: string | null, tags?: string[] | null, route_ids?: (string | number)[] | null, guest_code?: string | null, guide_code?: string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ridewithgps.api.experiences.getCode",
+      "shortPath": "experiences.getCode",
+      "description": "Returns a code. Organization accounts only. Access code values are omitted.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "experience_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "code",
+            "optional": false,
+            "type": "{ id?: string | number | null, url?: string | null, code?: string | null, kind?: string | null, active?: boolean | null, access_limit?: number | string | null, times_used?: number | string | null, created_at?: string | null, updated_at?: string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ridewithgps.api.experiences.getGuest",
+      "shortPath": "experiences.getGuest",
+      "description": "Returns a guest. Organization accounts only. Access code values are omitted.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "experience_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "guest",
+            "optional": false,
+            "type": "{ id?: string | number | null, url?: string | null, code?: string | null, code_kind?: string | null, details?: { name?: string | null, email?: string | null, phone?: string | null, zip_code?: string | null, reference_id?: string | number | null } | null, can_email?: boolean | null, download_count?: number | string | null, expires_at?: string | null, removed_by_guest?: boolean | null, joined_at?: string | null, updated_at?: string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ridewithgps.api.experiences.getGuidePage",
+      "shortPath": "experiences.getGuidePage",
+      "description": "Returns a guide page. Organization accounts only.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "experience_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "guide_page",
+            "optional": false,
+            "type": "{ id?: string | number | null, url?: string | null, experience_id?: string | number | null, parent_id?: string | number | null, position?: number | string | null, title?: string | null, header?: boolean | null, live?: boolean | null, blocks?: { type?: string | null, markdown?: string | null, photo_id?: string | number | null, on_tap?: string | null, link_url?: string | null, route_id?: string | number | null, url?: string | null, name?: string | null, distance?: number | string | null, elevation_gain?: number | string | null }[] | null, file?: { name?: string | null, filename?: string | null, content_type?: string | null, size?: number | string | null } | null, created_at?: string | null, updated_at?: string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ridewithgps.api.experiences.getPackage",
+      "shortPath": "experiences.getPackage",
+      "description": "Returns a package. Organization accounts only.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "experience_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "package",
+            "optional": false,
+            "type": "{ id?: string | number | null, url?: string | null, experience_id?: string | number | null, status?: string | null, file_size?: number | string | null, created_at?: string | null, updated_at?: string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ridewithgps.api.experiences.list",
+      "shortPath": "experiences.list",
+      "description": "Returns a list of experiences. Organization accounts only.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "page_size",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "archived",
+            "optional": true,
+            "type": "true | false"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "experiences",
+            "optional": false,
+            "type": "{ id?: string | number | null, url?: string | null, name?: string | null, description?: string | null, location?: string | null, starts_on?: string | null, ends_on?: string | null, active?: boolean | null, archived?: boolean | null, publish_at?: string | null, publish_status?: string | null, logo_url?: string | null, cover_url?: string | null, expire_after_days?: number | string | null, unlimited?: boolean | null, show_routes?: boolean | null, reference_id?: string | number | null, require_name?: boolean | null, require_email?: boolean | null, require_phone?: boolean | null, require_zip_code?: boolean | null, require_reference_id?: boolean | null, created_at?: string | null, updated_at?: string | null }[]"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "{ pagination?: { record_count?: number | string | null, page_count?: number | string | null, page_size?: number | string | null, next_page_url?: string | null } | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ridewithgps.api.experiences.listCodes",
+      "shortPath": "experiences.listCodes",
+      "description": "Returns an experience's codes. Organization accounts only. Access code values are omitted.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "experience_id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "codes",
+            "optional": false,
+            "type": "{ id?: string | number | null, url?: string | null, code?: string | null, kind?: string | null, active?: boolean | null, access_limit?: number | string | null, times_used?: number | string | null, created_at?: string | null, updated_at?: string | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ridewithgps.api.experiences.listGuests",
+      "shortPath": "experiences.listGuests",
+      "description": "Returns an experience's guests. Organization accounts only. Access code values are omitted.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "experience_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "page_size",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "guests",
+            "optional": false,
+            "type": "{ id?: string | number | null, url?: string | null, code?: string | null, code_kind?: string | null, details?: { name?: string | null, email?: string | null, phone?: string | null, zip_code?: string | null, reference_id?: string | number | null } | null, can_email?: boolean | null, download_count?: number | string | null, expires_at?: string | null, removed_by_guest?: boolean | null, joined_at?: string | null, updated_at?: string | null }[]"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "{ pagination?: { record_count?: number | string | null, page_count?: number | string | null, page_size?: number | string | null, next_page_url?: string | null } | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ridewithgps.api.experiences.listGuidePages",
+      "shortPath": "experiences.listGuidePages",
+      "description": "Returns an experience's guide pages. Organization accounts only.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "experience_id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "guide_pages",
+            "optional": false,
+            "type": "{ id?: string | number | null, url?: string | null, experience_id?: string | number | null, parent_id?: string | number | null, position?: number | string | null, title?: string | null, header?: boolean | null, live?: boolean | null, blocks?: { type?: string | null, markdown?: string | null, photo_id?: string | number | null, on_tap?: string | null, link_url?: string | null, route_id?: string | number | null, url?: string | null, name?: string | null, distance?: number | string | null, elevation_gain?: number | string | null }[] | null, file?: { name?: string | null, filename?: string | null, content_type?: string | null, size?: number | string | null } | null, created_at?: string | null, updated_at?: string | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ridewithgps.api.experiences.listMessages",
+      "shortPath": "experiences.listMessages",
+      "description": "Returns an experience's messages. Organization accounts only.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "experience_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "page_size",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "messages",
+            "optional": false,
+            "type": "{ id?: string | number | null, content?: string | null, created_at?: string | null, updated_at?: string | null }[]"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "{ pagination?: { record_count?: number | string | null, page_count?: number | string | null, page_size?: number | string | null, next_page_url?: string | null } | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ridewithgps.api.experiences.listPackages",
+      "shortPath": "experiences.listPackages",
+      "description": "Returns an experience's packages. Organization accounts only.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "experience_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "page_size",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "packages",
+            "optional": false,
+            "type": "{ id?: string | number | null, url?: string | null, experience_id?: string | number | null, status?: string | null, file_size?: number | string | null, created_at?: string | null, updated_at?: string | null }[]"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "{ pagination?: { record_count?: number | string | null, page_count?: number | string | null, page_size?: number | string | null, next_page_url?: string | null } | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ridewithgps.api.experiences.sendMessage",
+      "shortPath": "experiences.sendMessage",
+      "description": "Sends a message. Organization accounts only. Guests receive a push notification.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "experience_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ message: { content: string } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "message",
+            "optional": false,
+            "type": "{ id?: string | number | null, content?: string | null, created_at?: string | null, updated_at?: string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ridewithgps.api.experiences.update",
+      "shortPath": "experiences.update",
+      "description": "Updates an experience. Organization accounts only. Providing route_ids replaces the entire route list. Setting active to false hides the experience.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ experience: { source_experience_id?: string | number, name?: string, description?: string, location?: string, starts_on?: string, ends_on?: string, active?: boolean, archived?: boolean, expire_after_days?: number | null, unlimited?: boolean, show_routes?: boolean, reference_id?: string | number, require_name?: boolean, require_email?: boolean, require_phone?: boolean, require_zip_code?: boolean, require_reference_id?: boolean, route_ids?: (string | number)[], tags?: string[], logo?: string | { url: string, filename?: string, contentType?: string } | { base64: string, filename?: string, contentType?: string }, cover?: string | { url: string, filename?: string, contentType?: string } | { base64: string, filename?: string, contentType?: string } } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "experience",
+            "optional": false,
+            "type": "{ id?: string | number | null, url?: string | null, name?: string | null, description?: string | null, location?: string | null, starts_on?: string | null, ends_on?: string | null, active?: boolean | null, archived?: boolean | null, publish_at?: string | null, publish_status?: string | null, logo_url?: string | null, cover_url?: string | null, expire_after_days?: number | string | null, unlimited?: boolean | null, show_routes?: boolean | null, reference_id?: string | number | null, require_name?: boolean | null, require_email?: boolean | null, require_phone?: boolean | null, require_zip_code?: boolean | null, require_reference_id?: boolean | null, created_at?: string | null, updated_at?: string | null, tags?: string[] | null, route_ids?: (string | number)[] | null, guest_code?: string | null, guide_code?: string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ridewithgps.api.experiences.updateCode",
+      "shortPath": "experiences.updateCode",
+      "description": "Updates a code. Organization accounts only. Access code values are omitted.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "experience_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ code: { active?: boolean, access_limit?: number } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "code",
+            "optional": false,
+            "type": "{ id?: string | number | null, url?: string | null, code?: string | null, kind?: string | null, active?: boolean | null, access_limit?: number | string | null, times_used?: number | string | null, created_at?: string | null, updated_at?: string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ridewithgps.api.experiences.updateGuest",
+      "shortPath": "experiences.updateGuest",
+      "description": "Updates a guest's access. Organization accounts only. Access code values are omitted.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "experience_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ guest: { expires_at?: string | null } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "guest",
+            "optional": false,
+            "type": "{ id?: string | number | null, url?: string | null, code?: string | null, code_kind?: string | null, details?: { name?: string | null, email?: string | null, phone?: string | null, zip_code?: string | null, reference_id?: string | number | null } | null, can_email?: boolean | null, download_count?: number | string | null, expires_at?: string | null, removed_by_guest?: boolean | null, joined_at?: string | null, updated_at?: string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ridewithgps.api.experiences.updateGuidePage",
+      "shortPath": "experiences.updateGuidePage",
+      "description": "Update a guide page. Setting live publishes it and blocks replaces the existing content. Organization accounts only.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "experience_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ guide_page: { title?: string, header?: boolean, live?: boolean, parent_id?: string | number | null, position?: number, blocks?: { type: text | photo | route | elevation_profile, markdown?: string, photo_id?: string | number, on_tap?: none | enlarge | open_link, link_url?: string | null, route_id?: string | number, url?: string | null, name?: string, distance?: number, elevation_gain?: number }[] } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "guide_page",
+            "optional": false,
+            "type": "{ id?: string | number | null, url?: string | null, experience_id?: string | number | null, parent_id?: string | number | null, position?: number | string | null, title?: string | null, header?: boolean | null, live?: boolean | null, blocks?: { type?: string | null, markdown?: string | null, photo_id?: string | number | null, on_tap?: string | null, link_url?: string | null, route_id?: string | number | null, url?: string | null, name?: string | null, distance?: number | string | null, elevation_gain?: number | string | null }[] | null, file?: { name?: string | null, filename?: string | null, content_type?: string | null, size?: number | string | null } | null, created_at?: string | null, updated_at?: string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ridewithgps.api.photos.list",
+      "shortPath": "photos.list",
+      "description": "Returns a list of photos.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "page_size",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "photos",
+            "optional": false,
+            "type": "{ id?: string | number | null, url?: string | null, highlighted?: boolean | null, caption?: string | null, lat?: number | string | null, lng?: number | string | null, elevation?: number | string | null, location?: string | null, locality?: string | null, administrative_area?: string | null, country_code?: string | null, created_at?: string | null }[]"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "{ pagination?: { record_count?: number | string | null, page_count?: number | string | null, page_size?: number | string | null, next_page_url?: string | null } | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ridewithgps.api.photos.upload",
+      "shortPath": "photos.upload",
+      "description": "Uploads a photo.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ file: string | { url: string, filename?: string, contentType?: string } | { base64: string, filename?: string, contentType?: string }, caption?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "photo",
+            "optional": false,
+            "type": "{ id?: string | number | null, url?: string | null, highlighted?: boolean | null, caption?: string | null, lat?: number | string | null, lng?: number | string | null, elevation?: number | string | null, location?: string | null, locality?: string | null, administrative_area?: string | null, country_code?: string | null, created_at?: string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ridewithgps.api.pointsOfInterest.attachToRoute",
+      "shortPath": "pointsOfInterest.attachToRoute",
+      "description": "Attach the point of interest to the route. Returns null for a bodyless success. Organization accounts only.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "route_id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "ridewithgps.api.pointsOfInterest.create",
+      "shortPath": "pointsOfInterest.create",
+      "description": "Creates a point of interest. Organization accounts only.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ point_of_interest: { name?: string, description?: string | null, poi_type?: string, url?: string | null, lat?: number, lng?: number, tag_names?: string[] } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "point_of_interest",
+            "optional": false,
+            "type": "{ id?: string | number | null, user_id?: string | number | null, type?: string | null, type_id?: string | number | null, type_name?: string | null, name?: string | null, description?: string | null, url?: string | null, lat?: number | string | null, lng?: number | string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ridewithgps.api.pointsOfInterest.delete",
+      "shortPath": "pointsOfInterest.delete",
+      "description": "Deletes the specified point of interest. Organization accounts only.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "ridewithgps.api.pointsOfInterest.detachFromRoute",
+      "shortPath": "pointsOfInterest.detachFromRoute",
+      "description": "Disassociates a point of interest from a route. Organization accounts only.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "route_id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "ridewithgps.api.pointsOfInterest.editDetails",
+      "shortPath": "pointsOfInterest.editDetails",
+      "description": "Edit only name, description on this point of interest.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ point_of_interest: { name: string, description?: string | null } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "point_of_interest",
+            "optional": false,
+            "type": "{ id?: string | number | null, user_id?: string | number | null, type?: string | null, type_id?: string | number | null, type_name?: string | null, name?: string | null, description?: string | null, url?: string | null, lat?: number | string | null, lng?: number | string | null, distances?: (number | string)[] | null, tag_names?: string[] | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ridewithgps.api.pointsOfInterest.get",
+      "shortPath": "pointsOfInterest.get",
+      "description": "Returns the specified point of interest. Organization accounts only.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "point_of_interest",
+            "optional": false,
+            "type": "{ id?: string | number | null, user_id?: string | number | null, type?: string | null, type_id?: string | number | null, type_name?: string | null, name?: string | null, description?: string | null, url?: string | null, lat?: number | string | null, lng?: number | string | null, distances?: (number | string)[] | null, tag_names?: string[] | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ridewithgps.api.pointsOfInterest.list",
+      "shortPath": "pointsOfInterest.list",
+      "description": "Returns a list of points of interest. Organization accounts only.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "page_size",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "points_of_interest",
+            "optional": false,
+            "type": "{ id?: string | number | null, user_id?: string | number | null, type?: string | null, type_id?: string | number | null, type_name?: string | null, name?: string | null, description?: string | null, url?: string | null, lat?: number | string | null, lng?: number | string | null }[]"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "{ pagination?: { record_count?: number | string | null, page_count?: number | string | null, page_size?: number | string | null, next_page_url?: string | null } | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ridewithgps.api.pointsOfInterest.update",
+      "shortPath": "pointsOfInterest.update",
+      "description": "Updates the specified point of interest. Organization accounts only.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ point_of_interest: { name?: string, description?: string | null, poi_type?: string, url?: string | null, lat?: number, lng?: number, tag_names?: string[] } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "point_of_interest",
+            "optional": false,
+            "type": "{ id?: string | number | null, user_id?: string | number | null, type?: string | null, type_id?: string | number | null, type_name?: string | null, name?: string | null, description?: string | null, url?: string | null, lat?: number | string | null, lng?: number | string | null, distances?: (number | string)[] | null, tag_names?: string[] | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ridewithgps.api.routes.copy",
+      "shortPath": "routes.copy",
+      "description": "Copy a visible route or trip. Supply exactly one of route_id or trip_id. Visibility can make the copy public.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "privacy_code",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ route: { route_id?: string | number, trip_id?: string | number, name?: string, visibility?: string } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "route",
+            "optional": false,
+            "type": "{ id?: string | number | null, user_id?: string | number | null, url?: string | null, html_url?: string | null, visibility?: string | null, name?: string | null, description?: string | null, locality?: string | null, administrative_area?: string | null, country_code?: string | null, distance?: number | string | null, elevation_gain?: number | string | null, elevation_loss?: number | string | null, first_lat?: number | string | null, first_lng?: number | string | null, last_lat?: number | string | null, last_lng?: number | string | null, sw_lat?: number | string | null, sw_lng?: number | string | null, ne_lat?: number | string | null, ne_lng?: number | string | null, track_type?: string | null, terrain?: string | null, difficulty?: string | null, unpaved_pct?: number | string | null, surface?: string | null, archived?: boolean | null, created_at?: string | null, updated_at?: string | null, tags?: string[] | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ridewithgps.api.routes.delete",
+      "shortPath": "routes.delete",
+      "description": "Deletes the specified route.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "ridewithgps.api.routes.download",
+      "shortPath": "routes.download",
+      "description": "Downloads the specified route as a GPS file.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "format",
+            "optional": false,
+            "type": "gpx | tcx | fit | kml"
+          },
+          {
+            "key": "privacy_code",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "contentBase64",
+            "optional": true,
+            "type": "string",
+            "description": "The file, base64-encoded. Missing when the file came back as text or contentOmitted is set."
+          },
+          {
+            "key": "text",
+            "optional": true,
+            "type": "string",
+            "description": "The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8."
+          },
+          {
+            "key": "contentType",
+            "optional": false,
+            "type": "string",
+            "description": "Media type of the file, for example application/pdf."
+          },
+          {
+            "key": "byteLength",
+            "optional": false,
+            "type": "number",
+            "description": "Size of the file in bytes."
+          },
+          {
+            "key": "filename",
+            "optional": true,
+            "type": "string",
+            "description": "The file name, when known."
+          },
+          {
+            "key": "contentOmitted",
+            "optional": true,
+            "type": "not_requested | over_limit",
+            "description": "Set when the content was left out: the caller did not ask for it, or the file was over the limit."
+          },
+          {
+            "key": "fileId",
+            "optional": true,
+            "type": "string",
+            "description": "Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a file id (fil_…): pass it to another app wherever that app takes a file URL, or read its text a page at a time with corsair.files.api files.text."
+          },
+          {
+            "key": "sourceUrl",
+            "optional": true,
+            "type": "string",
+            "description": "The app's own short-lived link to this file, when it gives one. Anyone holding it can download the file until sourceUrlExpiresAt."
+          },
+          {
+            "key": "sourceUrlExpiresAt",
+            "optional": true,
+            "type": "string",
+            "description": "When sourceUrl stops working (ISO 8601), when the app says. Missing when the app gives no time."
+          }
+        ]
+      }
+    },
+    {
+      "path": "ridewithgps.api.routes.editDetails",
+      "shortPath": "routes.editDetails",
+      "description": "Edit only name, description on this route.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ route: { name: string, description?: string | null } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "route",
+            "optional": false,
+            "type": "{ id?: string | number | null, user_id?: string | number | null, url?: string | null, html_url?: string | null, visibility?: string | null, name?: string | null, description?: string | null, locality?: string | null, administrative_area?: string | null, country_code?: string | null, distance?: number | string | null, elevation_gain?: number | string | null, elevation_loss?: number | string | null, first_lat?: number | string | null, first_lng?: number | string | null, last_lat?: number | string | null, last_lng?: number | string | null, sw_lat?: number | string | null, sw_lng?: number | string | null, ne_lat?: number | string | null, ne_lng?: number | string | null, track_type?: string | null, terrain?: string | null, difficulty?: string | null, unpaved_pct?: number | string | null, surface?: string | null, archived?: boolean | null, created_at?: string | null, updated_at?: string | null, tags?: string[] | null, activity_types?: string[] | null, track_points?: { x?: number | string | null, y?: number | string | null, d?: number | string | null, e?: number | string | null, S?: number | string | null, R?: number | string | null }[] | null, course_points?: { x?: number | string | null, y?: number | string | null, d?: number | string | null, i?: number | string | null, t?: string | null, n?: string | null, description?: string | null, _e?: number | string | null }[] | null, points_of_interest?: { id?: string | number | null, user_id?: string | number | null, type?: string | null, type_id?: string | number | null, type_name?: string | null, name?: string | null, description?: string | null, url?: string | null, lat?: number | string | null, lng?: number | string | null, distances?: (number | string)[] | null, tag_names?: string[] | null }[] | null, photos?: { id?: string | number | null, url?: string | null, highlighted?: boolean | null, caption?: string | null, lat?: number | string | null, lng?: number | string | null, elevation?: number | string | null, location?: string | null, locality?: string | null, administrative_area?: string | null, country_code?: string | null, created_at?: string | null }[] | null, collections?: { id?: string | number | null, user_id?: string | number | null, url?: string | null, html_url?: string | null, visibility?: string | null, name?: string | null, description?: string | null, cover?: string | null, created_at?: string | null, updated_at?: string | null }[] | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ridewithgps.api.routes.get",
+      "shortPath": "routes.get",
+      "description": "Returns the specified route.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "privacy_code",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "route",
+            "optional": false,
+            "type": "{ id?: string | number | null, user_id?: string | number | null, url?: string | null, html_url?: string | null, visibility?: string | null, name?: string | null, description?: string | null, locality?: string | null, administrative_area?: string | null, country_code?: string | null, distance?: number | string | null, elevation_gain?: number | string | null, elevation_loss?: number | string | null, first_lat?: number | string | null, first_lng?: number | string | null, last_lat?: number | string | null, last_lng?: number | string | null, sw_lat?: number | string | null, sw_lng?: number | string | null, ne_lat?: number | string | null, ne_lng?: number | string | null, track_type?: string | null, terrain?: string | null, difficulty?: string | null, unpaved_pct?: number | string | null, surface?: string | null, archived?: boolean | null, created_at?: string | null, updated_at?: string | null, tags?: string[] | null, activity_types?: string[] | null, track_points?: { x?: number | string | null, y?: number | string | null, d?: number | string | null, e?: number | string | null, S?: number | string | null, R?: number | string | null }[] | null, course_points?: { x?: number | string | null, y?: number | string | null, d?: number | string | null, i?: number | string | null, t?: string | null, n?: string | null, description?: string | null, _e?: number | string | null }[] | null, points_of_interest?: { id?: string | number | null, user_id?: string | number | null, type?: string | null, type_id?: string | number | null, type_name?: string | null, name?: string | null, description?: string | null, url?: string | null, lat?: number | string | null, lng?: number | string | null, distances?: (number | string)[] | null, tag_names?: string[] | null }[] | null, photos?: { id?: string | number | null, url?: string | null, highlighted?: boolean | null, caption?: string | null, lat?: number | string | null, lng?: number | string | null, elevation?: number | string | null, location?: string | null, locality?: string | null, administrative_area?: string | null, country_code?: string | null, created_at?: string | null }[] | null, collections?: { id?: string | number | null, user_id?: string | number | null, url?: string | null, html_url?: string | null, visibility?: string | null, name?: string | null, description?: string | null, cover?: string | null, created_at?: string | null, updated_at?: string | null }[] | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ridewithgps.api.routes.getPolyline",
+      "shortPath": "routes.getPolyline",
+      "description": "Returns the polyline for the specified route.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "privacy_code",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "polyline",
+            "optional": false,
+            "type": "{ parent_type?: string | null, parent_id?: string | number | null, data?: string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ridewithgps.api.routes.list",
+      "shortPath": "routes.list",
+      "description": "Returns a list of routes.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "page_size",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "visibility",
+            "optional": true,
+            "type": "public | followers_only | mutual_followers_only | private"
+          },
+          {
+            "key": "distance_min",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "distance_max",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "elevation_gain_min",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "elevation_gain_max",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "archived",
+            "optional": true,
+            "type": "true | false"
+          },
+          {
+            "key": "tags",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "routes",
+            "optional": false,
+            "type": "{ id?: string | number | null, user_id?: string | number | null, url?: string | null, html_url?: string | null, visibility?: string | null, name?: string | null, description?: string | null, locality?: string | null, administrative_area?: string | null, country_code?: string | null, distance?: number | string | null, elevation_gain?: number | string | null, elevation_loss?: number | string | null, first_lat?: number | string | null, first_lng?: number | string | null, last_lat?: number | string | null, last_lng?: number | string | null, sw_lat?: number | string | null, sw_lng?: number | string | null, ne_lat?: number | string | null, ne_lng?: number | string | null, track_type?: string | null, terrain?: string | null, difficulty?: string | null, unpaved_pct?: number | string | null, surface?: string | null, archived?: boolean | null, created_at?: string | null, updated_at?: string | null, tags?: string[] | null }[]"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "{ pagination?: { record_count?: number | string | null, page_count?: number | string | null, page_size?: number | string | null, next_page_url?: string | null } | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ridewithgps.api.routes.replaceTrack",
+      "shortPath": "routes.replaceTrack",
+      "description": "Replace the existing GPS track. Previous track data will be lost. Accepted for processing. Poll tasks.get with the returned task ID.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ file: string | { url: string, filename?: string, contentType?: string } | { base64: string, filename?: string, contentType?: string }, route[name]?: string | null, route[description]?: string | null, route[visibility]?: string, route[activity_types][]?: (cycling:generic | cycling:road | cycling:gravel | cycling:mountain | cycling:commute | walking:generic | walking:hiking | running:generic | driving:generic | motorcycling:generic | swimming:generic | snow:generic)[], route[archived]?: boolean, route[tags][]?: string[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "task",
+            "optional": false,
+            "type": "{ id?: string | number | null, user_id?: string | number | null, url?: string | null, type?: string | null, status?: string | null, created_at?: string | null, updated_at?: string | null, items?: { item_type?: string | null, item_id?: string | number | null, item_url?: string | null }[] | null, errors?: { code?: string | null, message?: string | null, item_type?: string | null, item_id?: string | number | null, item_url?: string | null }[] | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ridewithgps.api.routes.update",
+      "shortPath": "routes.update",
+      "description": "Change a route. Visibility can publish it. Tags and course points replace the supplied lists in full.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ route: { name?: string | null, description?: string | null, visibility?: string, activity_types?: (cycling:generic | cycling:road | cycling:gravel | cycling:mountain | cycling:commute | walking:generic | walking:hiking | running:generic | driving:generic | motorcycling:generic | swimming:generic | snow:generic)[], archived?: boolean, tags?: string[], course_points?: { x?: number, y?: number, d?: number, i?: number, t?: string, n?: string, description?: string, _e?: number }[] } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "route",
+            "optional": false,
+            "type": "{ id?: string | number | null, user_id?: string | number | null, url?: string | null, html_url?: string | null, visibility?: string | null, name?: string | null, description?: string | null, locality?: string | null, administrative_area?: string | null, country_code?: string | null, distance?: number | string | null, elevation_gain?: number | string | null, elevation_loss?: number | string | null, first_lat?: number | string | null, first_lng?: number | string | null, last_lat?: number | string | null, last_lng?: number | string | null, sw_lat?: number | string | null, sw_lng?: number | string | null, ne_lat?: number | string | null, ne_lng?: number | string | null, track_type?: string | null, terrain?: string | null, difficulty?: string | null, unpaved_pct?: number | string | null, surface?: string | null, archived?: boolean | null, created_at?: string | null, updated_at?: string | null, tags?: string[] | null, activity_types?: string[] | null, track_points?: { x?: number | string | null, y?: number | string | null, d?: number | string | null, e?: number | string | null, S?: number | string | null, R?: number | string | null }[] | null, course_points?: { x?: number | string | null, y?: number | string | null, d?: number | string | null, i?: number | string | null, t?: string | null, n?: string | null, description?: string | null, _e?: number | string | null }[] | null, points_of_interest?: { id?: string | number | null, user_id?: string | number | null, type?: string | null, type_id?: string | number | null, type_name?: string | null, name?: string | null, description?: string | null, url?: string | null, lat?: number | string | null, lng?: number | string | null, distances?: (number | string)[] | null, tag_names?: string[] | null }[] | null, photos?: { id?: string | number | null, url?: string | null, highlighted?: boolean | null, caption?: string | null, lat?: number | string | null, lng?: number | string | null, elevation?: number | string | null, location?: string | null, locality?: string | null, administrative_area?: string | null, country_code?: string | null, created_at?: string | null }[] | null, collections?: { id?: string | number | null, user_id?: string | number | null, url?: string | null, html_url?: string | null, visibility?: string | null, name?: string | null, description?: string | null, cover?: string | null, created_at?: string | null, updated_at?: string | null }[] | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ridewithgps.api.routes.upload",
+      "shortPath": "routes.upload",
+      "description": "Upload a GPS file using account visibility defaults. Accepted for processing. Poll tasks.get with the returned task ID.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ file: string | { url: string, filename?: string, contentType?: string } | { base64: string, filename?: string, contentType?: string }, name?: string, description?: string, attach_waypoints?: boolean }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "task",
+            "optional": false,
+            "type": "{ id?: string | number | null, user_id?: string | number | null, url?: string | null, type?: string | null, status?: string | null, created_at?: string | null, updated_at?: string | null, items?: { item_type?: string | null, item_id?: string | number | null, item_url?: string | null }[] | null, errors?: { code?: string | null, message?: string | null, item_type?: string | null, item_id?: string | number | null, item_url?: string | null }[] | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ridewithgps.api.sync.changes",
+      "shortPath": "sync.changes",
+      "description": "List changes to your routes and trips since a UTC timestamp. Pass meta.rwgps_datetime as since on the next call.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "since",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "assets",
+            "optional": true,
+            "type": "routes | trips | routes,trips"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "items",
+            "optional": false,
+            "type": "{ item_type?: string | null, item_id?: string | number | null, item_user_id?: string | number | null, item_url?: string | null, action?: string | null, datetime?: string | null, collection?: { id?: string | number | null, type?: string | null, name?: string | null, url?: string | null } | null }[]"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "{ rwgps_datetime?: string | null, next_sync_url?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ridewithgps.api.tasks.get",
+      "shortPath": "tasks.get",
+      "description": "Returns the specified task.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "task",
+            "optional": false,
+            "type": "{ id?: string | number | null, user_id?: string | number | null, url?: string | null, type?: string | null, status?: string | null, created_at?: string | null, updated_at?: string | null, items?: { item_type?: string | null, item_id?: string | number | null, item_url?: string | null }[] | null, errors?: { code?: string | null, message?: string | null, item_type?: string | null, item_id?: string | number | null, item_url?: string | null }[] | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ridewithgps.api.trips.delete",
+      "shortPath": "trips.delete",
+      "description": "Deletes the specified trip.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "ridewithgps.api.trips.download",
+      "shortPath": "trips.download",
+      "description": "Downloads the specified trip as a GPS file.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "format",
+            "optional": false,
+            "type": "gpx | tcx | fit | kml"
+          },
+          {
+            "key": "privacy_code",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "contentBase64",
+            "optional": true,
+            "type": "string",
+            "description": "The file, base64-encoded. Missing when the file came back as text or contentOmitted is set."
+          },
+          {
+            "key": "text",
+            "optional": true,
+            "type": "string",
+            "description": "The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8."
+          },
+          {
+            "key": "contentType",
+            "optional": false,
+            "type": "string",
+            "description": "Media type of the file, for example application/pdf."
+          },
+          {
+            "key": "byteLength",
+            "optional": false,
+            "type": "number",
+            "description": "Size of the file in bytes."
+          },
+          {
+            "key": "filename",
+            "optional": true,
+            "type": "string",
+            "description": "The file name, when known."
+          },
+          {
+            "key": "contentOmitted",
+            "optional": true,
+            "type": "not_requested | over_limit",
+            "description": "Set when the content was left out: the caller did not ask for it, or the file was over the limit."
+          },
+          {
+            "key": "fileId",
+            "optional": true,
+            "type": "string",
+            "description": "Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a file id (fil_…): pass it to another app wherever that app takes a file URL, or read its text a page at a time with corsair.files.api files.text."
+          },
+          {
+            "key": "sourceUrl",
+            "optional": true,
+            "type": "string",
+            "description": "The app's own short-lived link to this file, when it gives one. Anyone holding it can download the file until sourceUrlExpiresAt."
+          },
+          {
+            "key": "sourceUrlExpiresAt",
+            "optional": true,
+            "type": "string",
+            "description": "When sourceUrl stops working (ISO 8601), when the app says. Missing when the app gives no time."
+          }
+        ]
+      }
+    },
+    {
+      "path": "ridewithgps.api.trips.editDetails",
+      "shortPath": "trips.editDetails",
+      "description": "Edit only name, description on this trip.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ trip: { name: string, description?: string | null } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "trip",
+            "optional": false,
+            "type": "{ id?: string | number | null, user_id?: string | number | null, url?: string | null, html_url?: string | null, visibility?: string | null, name?: string | null, description?: string | null, departed_at?: string | null, time_zone?: string | null, locality?: string | null, administrative_area?: string | null, country_code?: string | null, activity_type?: string | null, fit_sport?: number | string | null, fit_sub_sport?: number | string | null, stationary?: boolean | null, distance?: number | string | null, duration?: number | string | null, moving_time?: number | string | null, elevation_gain?: number | string | null, elevation_loss?: number | string | null, first_lat?: number | string | null, first_lng?: number | string | null, last_lat?: number | string | null, last_lng?: number | string | null, sw_lat?: number | string | null, sw_lng?: number | string | null, ne_lat?: number | string | null, ne_lng?: number | string | null, track_type?: string | null, terrain?: string | null, difficulty?: string | null, avg_speed?: number | string | null, max_speed?: number | string | null, avg_cad?: number | string | null, min_cad?: number | string | null, max_cad?: number | string | null, avg_hr?: number | string | null, min_hr?: number | string | null, max_hr?: number | string | null, avg_watts?: number | string | null, min_watts?: number | string | null, max_watts?: number | string | null, calories?: number | string | null, device?: string | null, created_at?: string | null, updated_at?: string | null, track_points?: { x?: number | string | null, y?: number | string | null, d?: number | string | null, e?: number | string | null, t?: number | string | null, s?: number | string | null, T?: number | string | null, h?: number | string | null, c?: number | string | null, p?: number | string | null, pb?: number | string | null, lap?: boolean | null, k?: boolean | null, m?: boolean | null }[] | null, gear?: { id?: string | number | null, make?: string | null, model?: string | null, description?: string | null, exclude_from_totals?: boolean | null, created_at?: string | null } | null, photos?: { id?: string | number | null, url?: string | null, highlighted?: boolean | null, caption?: string | null, lat?: number | string | null, lng?: number | string | null, elevation?: number | string | null, location?: string | null, locality?: string | null, administrative_area?: string | null, country_code?: string | null, created_at?: string | null }[] | null, collections?: { id?: string | number | null, user_id?: string | number | null, url?: string | null, html_url?: string | null, visibility?: string | null, name?: string | null, description?: string | null, cover?: string | null, created_at?: string | null, updated_at?: string | null }[] | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ridewithgps.api.trips.get",
+      "shortPath": "trips.get",
+      "description": "Returns the specified trip.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "privacy_code",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "trip",
+            "optional": false,
+            "type": "{ id?: string | number | null, user_id?: string | number | null, url?: string | null, html_url?: string | null, visibility?: string | null, name?: string | null, description?: string | null, departed_at?: string | null, time_zone?: string | null, locality?: string | null, administrative_area?: string | null, country_code?: string | null, activity_type?: string | null, fit_sport?: number | string | null, fit_sub_sport?: number | string | null, stationary?: boolean | null, distance?: number | string | null, duration?: number | string | null, moving_time?: number | string | null, elevation_gain?: number | string | null, elevation_loss?: number | string | null, first_lat?: number | string | null, first_lng?: number | string | null, last_lat?: number | string | null, last_lng?: number | string | null, sw_lat?: number | string | null, sw_lng?: number | string | null, ne_lat?: number | string | null, ne_lng?: number | string | null, track_type?: string | null, terrain?: string | null, difficulty?: string | null, avg_speed?: number | string | null, max_speed?: number | string | null, avg_cad?: number | string | null, min_cad?: number | string | null, max_cad?: number | string | null, avg_hr?: number | string | null, min_hr?: number | string | null, max_hr?: number | string | null, avg_watts?: number | string | null, min_watts?: number | string | null, max_watts?: number | string | null, calories?: number | string | null, device?: string | null, created_at?: string | null, updated_at?: string | null, track_points?: { x?: number | string | null, y?: number | string | null, d?: number | string | null, e?: number | string | null, t?: number | string | null, s?: number | string | null, T?: number | string | null, h?: number | string | null, c?: number | string | null, p?: number | string | null, pb?: number | string | null, lap?: boolean | null, k?: boolean | null, m?: boolean | null }[] | null, gear?: { id?: string | number | null, make?: string | null, model?: string | null, description?: string | null, exclude_from_totals?: boolean | null, created_at?: string | null } | null, photos?: { id?: string | number | null, url?: string | null, highlighted?: boolean | null, caption?: string | null, lat?: number | string | null, lng?: number | string | null, elevation?: number | string | null, location?: string | null, locality?: string | null, administrative_area?: string | null, country_code?: string | null, created_at?: string | null }[] | null, collections?: { id?: string | number | null, user_id?: string | number | null, url?: string | null, html_url?: string | null, visibility?: string | null, name?: string | null, description?: string | null, cover?: string | null, created_at?: string | null, updated_at?: string | null }[] | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ridewithgps.api.trips.getPolyline",
+      "shortPath": "trips.getPolyline",
+      "description": "Returns the polyline for the specified trip.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "privacy_code",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "polyline",
+            "optional": false,
+            "type": "{ parent_type?: string | null, parent_id?: string | number | null, data?: string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ridewithgps.api.trips.list",
+      "shortPath": "trips.list",
+      "description": "Returns a list of trips.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "page_size",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "visibility",
+            "optional": true,
+            "type": "public | followers_only | mutual_followers_only | private"
+          },
+          {
+            "key": "distance_min",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "distance_max",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "elevation_gain_min",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "elevation_gain_max",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "stationary",
+            "optional": true,
+            "type": "true | false"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "trips",
+            "optional": false,
+            "type": "{ id?: string | number | null, user_id?: string | number | null, url?: string | null, html_url?: string | null, visibility?: string | null, name?: string | null, description?: string | null, departed_at?: string | null, time_zone?: string | null, locality?: string | null, administrative_area?: string | null, country_code?: string | null, activity_type?: string | null, fit_sport?: number | string | null, fit_sub_sport?: number | string | null, stationary?: boolean | null, distance?: number | string | null, duration?: number | string | null, moving_time?: number | string | null, elevation_gain?: number | string | null, elevation_loss?: number | string | null, first_lat?: number | string | null, first_lng?: number | string | null, last_lat?: number | string | null, last_lng?: number | string | null, sw_lat?: number | string | null, sw_lng?: number | string | null, ne_lat?: number | string | null, ne_lng?: number | string | null, track_type?: string | null, terrain?: string | null, difficulty?: string | null, avg_speed?: number | string | null, max_speed?: number | string | null, avg_cad?: number | string | null, min_cad?: number | string | null, max_cad?: number | string | null, avg_hr?: number | string | null, min_hr?: number | string | null, max_hr?: number | string | null, avg_watts?: number | string | null, min_watts?: number | string | null, max_watts?: number | string | null, calories?: number | string | null, device?: string | null, created_at?: string | null, updated_at?: string | null }[]"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "{ pagination?: { record_count?: number | string | null, page_count?: number | string | null, page_size?: number | string | null, next_page_url?: string | null } | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ridewithgps.api.trips.replaceTrack",
+      "shortPath": "trips.replaceTrack",
+      "description": "Replace the existing GPS track. Previous track data will be lost. Accepted for processing. Poll tasks.get with the returned task ID.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ file: string | { url: string, filename?: string, contentType?: string } | { base64: string, filename?: string, contentType?: string }, trip[name]?: string | null, trip[description]?: string | null, trip[visibility]?: string, trip[activity_type]?: other:generic | cycling:generic | cycling:road | cycling:gravel | cycling:cyclocross | cycling:mountain | cycling:recumbent | cycling:hand_cycling | cycling:commute | cycling:indoor | cycling:virtual | e_biking:generic | e_biking:road | e_biking:mountain | running:generic | running:road | running:trail | running:indoor | walking:generic | walking:hiking | walking:indoor | walking:speed | swimming:generic | swimming:lap | swimming:open_water | snow:generic | snow:alpine_skiing | snow:cross_country_skiing | snow:snowboarding | snow:snowshoeing | driving:generic | motorcycling:generic | motorcycling:atv | motorcycling:motocross | training:generic | training:strength | training:cardio | training:breathing | training:yoga | training:hiit }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "task",
+            "optional": false,
+            "type": "{ id?: string | number | null, user_id?: string | number | null, url?: string | null, type?: string | null, status?: string | null, created_at?: string | null, updated_at?: string | null, items?: { item_type?: string | null, item_id?: string | number | null, item_url?: string | null }[] | null, errors?: { code?: string | null, message?: string | null, item_type?: string | null, item_id?: string | number | null, item_url?: string | null }[] | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ridewithgps.api.trips.update",
+      "shortPath": "trips.update",
+      "description": "Updates the specified trip.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ trip: { name?: string | null, description?: string | null, visibility?: string, activity_type?: other:generic | cycling:generic | cycling:road | cycling:gravel | cycling:cyclocross | cycling:mountain | cycling:recumbent | cycling:hand_cycling | cycling:commute | cycling:indoor | cycling:virtual | e_biking:generic | e_biking:road | e_biking:mountain | running:generic | running:road | running:trail | running:indoor | walking:generic | walking:hiking | walking:indoor | walking:speed | swimming:generic | swimming:lap | swimming:open_water | snow:generic | snow:alpine_skiing | snow:cross_country_skiing | snow:snowboarding | snow:snowshoeing | driving:generic | motorcycling:generic | motorcycling:atv | motorcycling:motocross | training:generic | training:strength | training:cardio | training:breathing | training:yoga | training:hiit } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "trip",
+            "optional": false,
+            "type": "{ id?: string | number | null, user_id?: string | number | null, url?: string | null, html_url?: string | null, visibility?: string | null, name?: string | null, description?: string | null, departed_at?: string | null, time_zone?: string | null, locality?: string | null, administrative_area?: string | null, country_code?: string | null, activity_type?: string | null, fit_sport?: number | string | null, fit_sub_sport?: number | string | null, stationary?: boolean | null, distance?: number | string | null, duration?: number | string | null, moving_time?: number | string | null, elevation_gain?: number | string | null, elevation_loss?: number | string | null, first_lat?: number | string | null, first_lng?: number | string | null, last_lat?: number | string | null, last_lng?: number | string | null, sw_lat?: number | string | null, sw_lng?: number | string | null, ne_lat?: number | string | null, ne_lng?: number | string | null, track_type?: string | null, terrain?: string | null, difficulty?: string | null, avg_speed?: number | string | null, max_speed?: number | string | null, avg_cad?: number | string | null, min_cad?: number | string | null, max_cad?: number | string | null, avg_hr?: number | string | null, min_hr?: number | string | null, max_hr?: number | string | null, avg_watts?: number | string | null, min_watts?: number | string | null, max_watts?: number | string | null, calories?: number | string | null, device?: string | null, created_at?: string | null, updated_at?: string | null, track_points?: { x?: number | string | null, y?: number | string | null, d?: number | string | null, e?: number | string | null, t?: number | string | null, s?: number | string | null, T?: number | string | null, h?: number | string | null, c?: number | string | null, p?: number | string | null, pb?: number | string | null, lap?: boolean | null, k?: boolean | null, m?: boolean | null }[] | null, gear?: { id?: string | number | null, make?: string | null, model?: string | null, description?: string | null, exclude_from_totals?: boolean | null, created_at?: string | null } | null, photos?: { id?: string | number | null, url?: string | null, highlighted?: boolean | null, caption?: string | null, lat?: number | string | null, lng?: number | string | null, elevation?: number | string | null, location?: string | null, locality?: string | null, administrative_area?: string | null, country_code?: string | null, created_at?: string | null }[] | null, collections?: { id?: string | number | null, user_id?: string | number | null, url?: string | null, html_url?: string | null, visibility?: string | null, name?: string | null, description?: string | null, cover?: string | null, created_at?: string | null, updated_at?: string | null }[] | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ridewithgps.api.trips.upload",
+      "shortPath": "trips.upload",
+      "description": "Upload a GPS file using account visibility defaults. Accepted for processing. Poll tasks.get with the returned task ID.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ file: string | { url: string, filename?: string, contentType?: string } | { base64: string, filename?: string, contentType?: string }, name?: string, description?: string, gear_id?: string | number }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "task",
+            "optional": false,
+            "type": "{ id?: string | number | null, user_id?: string | number | null, url?: string | null, type?: string | null, status?: string | null, created_at?: string | null, updated_at?: string | null, items?: { item_type?: string | null, item_id?: string | number | null, item_url?: string | null }[] | null, errors?: { code?: string | null, message?: string | null, item_type?: string | null, item_id?: string | number | null, item_url?: string | null }[] | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "ridewithgps.api.users.current",
+      "shortPath": "users.current",
+      "description": "Returns the current user.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "user",
+            "optional": false,
+            "type": "{ id?: string | number | null, name?: string | null, created_at?: string | null, updated_at?: string | null }"
+          }
+        ]
+      }
+    }
+  ],
+  "webhooks": [
+    {
+      "path": "ridewithgps.webhooks.changes.received",
+      "shortPath": "changes.received",
+      "description": "Route, trip, event, RSVP, member and authorization changes in the signed batch for the configured user.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "notifications",
+            "optional": false,
+            "type": "{ user_id: string | number, item_type: route | trip | event | event_participant | club_member | authorization, action: string, item_id?: string | number | null, item_user_id?: string | number | null, collection?: { id: string | number, type?: string } | null, event?: { id: string | number } | null, status?: string | null, item_url?: string | null }[]"
+          }
+        ]
+      },
+      "responseType": "{ notifications: { user_id: string | number, item_type: route | trip | event | event_participant | club_member | authorization, action: string, item_id?: string | number | null, item_user_id?: string | number | null, collection?: { id: string | number, type?: string } | null, event?: { id: string | number } | null, status?: string | null }[] }",
+      "usageExample": "ridewithgps({\n    webhookHooks: {\n        changes: {\n            received: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    }
+  ],
+  "db": []
+}

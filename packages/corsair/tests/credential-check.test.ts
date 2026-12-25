@@ -36,7 +36,7 @@ function fixture(authType = 'api_key') {
 
 describe('runCredentialCheck', () => {
 	it.each(['api_key', 'bot_token', 'client_secret'])(
-		'uses %s without a database and discards the provider response',
+		'uses %s without a database and returns the provider response',
 		async (field) => {
 			const { plugin, read } = fixture(
 				field === 'bot_token' ? field : 'api_key',
@@ -45,14 +45,13 @@ describe('runCredentialCheck', () => {
 			const args = { limit: 1 };
 			await expect(
 				runCredentialCheck(plugin, { credentials, op: 'sources.list', args }),
-			).resolves.toBeUndefined();
-			expect(read).toHaveBeenCalledTimes(1);
-			await expect(read.mock.results[0]!.value).resolves.toEqual({
+			).resolves.toEqual({
 				key: 'submitted',
 				region: 'eu',
 				args,
 				database: undefined,
 			});
+			expect(read).toHaveBeenCalledTimes(1);
 			expect(credentials.region).toBe(' eu ');
 		},
 	);
@@ -163,7 +162,7 @@ describe('runCredentialCheck', () => {
 				credentials: { api_key: 'submitted' },
 				op: 'sources.list',
 			}),
-		).resolves.toBeUndefined();
+		).resolves.toBeNull();
 		await expect(read.mock.results[0]!.value).resolves.toBeNull();
 		const normal = buildCorsairClient(
 			[{ id: plugin.id, schema: configured.schema }],

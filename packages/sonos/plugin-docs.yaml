@@ -1,0 +1,31 @@
+displayName: Sonos
+domain: sonos.com
+description: Discover Sonos players, group rooms, adjust volume and control playback through the Sonos Cloud Control API.
+category: entertainment
+docsUrl: https://docs.sonos.com/reference/about-control-api
+recommendedAuth: oauth_2
+authInstructions:
+  oauth_2: "Create a Sonos Control integration, register your exact HTTPS redirect and request playback-control-all. For events also register a callback URL on the integration."
+  managed: "Managed sign-in requires a Corsair app registration and a Hub provider for sonos. Until both are enabled, use your own OAuth app."
+overviewNote: |
+  [Create a control integration](https://developer.sonos.com/) and register a public HTTPS redirect URI. Use the client ID and secret with OAuth. The single [playback-control-all scope](https://docs.sonos.com/docs/authorize) covers discovery, player control and subscriptions. Access expires after 24 hours. Corsair uses the refresh token to renew it.
+
+  Start with households.list and pass a householdId to groups.getGroups. Group IDs can change when rooms regroup. Check player capabilities before playing clips or changing theater settings. Playback sessions need a cooperating music service. Send media credentials only to your own service over HTTPS. Don't record content or listening history.
+
+  For [notifications](https://docs.sonos.com/docs/subscribe), set a separate HTTPS callback on the developer integration. For direct verification store the client ID immediately followed by the client secret as webhook_signature. Call subscribe on the namespace and target you need. When groups.coordinatorChanged arrives, read groups.getGroups again and resubscribe to the new group. Renew before three days and unsubscribe when finished. Route events to the account that subscribed to the signed target. Only the sequence, namespace, type and target are signed. Ignore the unsigned body and read current state through the API. Deduplicate by target, namespace and sequence.
+examples:
+  read:
+    path: households.list
+    title: Find connected households
+    args: { connectedOnly: true }
+  write:
+    path: playback.pause
+    title: Pause the selected group
+    args: { groupId: "RINCON_00012345678001400:0" }
+apiExamples:
+  groups.getGroups:
+    args: { householdId: Sonos_HHID-4321 }
+  groupVolume.setVolume:
+    args: { groupId: "RINCON_00012345678001400:0", body: { volume: 16 } }
+  groupVolume.subscribe:
+    args: { groupId: "RINCON_00012345678001400:0" }

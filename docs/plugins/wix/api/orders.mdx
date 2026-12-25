@@ -1,13 +1,230 @@
 ---
 title: "Wix API: Orders"
 sidebarTitle: "Orders"
-description: "Wix API reference for Orders: 6 `wix.api.*` operations with input and output types."
+description: "Wix API reference for Orders: 23 `wix.api.*` operations with input and output types."
 robots: "noindex"
 ---
 
 <Info>
 Part of the [Wix API reference](/plugins/wix/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
 </Info>
+
+## addActivities
+
+`orders.addActivities`
+
+Tool to add notes to the activity log of an order. Use when staff should see something about an order. The buyer does not see them.
+
+**Risk:** `write`
+
+```ts
+await corsair.wix.api.orders.addActivities({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `siteId` | `string` | No | — |
+| `accountId` | `string` | No | — |
+| `orderId` | `string` | Yes | The order's ID from orders.query, not its number |
+| `orderActivities` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="orderActivities full type">
+
+```text
+{
+  activityType: MERCHANT_COMMENT,
+  merchantComment: {
+    message: string
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `activityIds` | `string[] \| null` | No | — |
+| `order` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="order full type">
+
+```text
+{
+  id?: string | number | null,
+  number?: string | number | null,
+  status?: string | number | null,
+  paymentStatus?: string | number | null,
+  fulfillmentStatus?: string | number | null,
+  currency?: string | number | null,
+  createdDate?: string | number | null,
+  buyerInfo?: JsonValue | null,
+  lineItems?: {
+    id?: string | number | null,
+    quantity?: number | string | null,
+    productName?: JsonValue | null,
+    catalogReference?: JsonValue | null,
+    physicalProperties?: JsonValue | null
+  }[] | null,
+  priceSummary?: JsonValue | null,
+  shippingInfo?: JsonValue | null,
+  recipientInfo?: JsonValue | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## addPayments
+
+`orders.addPayments`
+
+Tool to record payments on an order that were taken outside Wix, such as cash or a bank transfer. Use when an order was paid but Wix does not know it. It does not charge anyone.
+
+**Risk:** `write`
+
+```ts
+await corsair.wix.api.orders.addPayments({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `siteId` | `string` | No | — |
+| `accountId` | `string` | No | — |
+| `orderId` | `string` | Yes | The order's ID from orders.query, not its number |
+| `payments` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="payments full type">
+
+```text
+{
+  amount: {
+    amount: string
+  },
+  status?: APPROVED | PENDING | PENDING_MERCHANT | CANCELED | DECLINED | REFUNDED | PARTIALLY_REFUNDED | AUTHORIZED | VOIDED,
+  createdDate?: string,
+  refundDisabled?: boolean,
+  regularPaymentDetails?: {
+    offlinePayment?: boolean,
+    providerTransactionId?: string,
+    paymentMethodName?: {
+      buyerLanguageName?: string
+    }
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `paymentsIds` | `string[] \| null` | No | — |
+| `orderTransactions` | `JsonValue \| null` | No | — |
+
+
+
+---
+
+## bulkCreateFulfillments
+
+`orders.bulkCreateFulfillments`
+
+Tool to mark items of up to 100 orders as shipped in one call, with tracking numbers. Use when a batch of orders has been sent. Read success on each result: some can fail while others work. Wix may email the buyers, depending on the site's settings.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.wix.api.orders.bulkCreateFulfillments({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `siteId` | `string` | No | — |
+| `accountId` | `string` | No | — |
+| `ordersWithFulfillments` | `object[]` | Yes | Each order once |
+
+<AccordionGroup>
+<Accordion title="ordersWithFulfillments full type">
+
+```text
+{
+  orderId: string,
+  fulfillments: {
+    lineItems: {
+      id: string,
+      quantity?: number
+    }[],
+    trackingInfo?: {
+      trackingNumber: string,
+      shippingProvider: string,
+      trackingLink?: string
+    },
+    status?: Pending | Accepted | Ready | In_Delivery | Fulfilled,
+    completed?: boolean
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object[] \| null` | No | — |
+| `bulkActionMetadata` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  itemMetadata?: {
+    id?: string | number | null,
+    originalIndex?: number | string | null,
+    success?: boolean | null,
+    error?: JsonValue | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="bulkActionMetadata full type">
+
+```text
+{
+  totalSuccesses?: number,
+  totalFailures?: number,
+  undetailedFailures?: number
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
 
 ## bulkDeleteAbandonedCheckouts
 
@@ -27,7 +244,7 @@ await corsair.wix.api.orders.bulkDeleteAbandonedCheckouts({});
 |------|------|----------|-------------|
 | `siteId` | `string` | No | — |
 | `accountId` | `string` | No | — |
-| `ids` | `string[]` | Yes | — |
+| `abandonedCheckoutIds` | `string[]` | Yes | Abandoned checkout GUIDs to be deleted |
 
 
 
@@ -35,17 +252,21 @@ await corsair.wix.api.orders.bulkDeleteAbandonedCheckouts({});
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `results` | `object[]` | No | — |
-| `bulkActionMetadata` | `object` | No | — |
+| `results` | `object[] \| null` | No | — |
+| `bulkActionMetadata` | `object \| null` | No | — |
 
 <AccordionGroup>
 <Accordion title="results full type">
 
 ```text
 {
-  id?: string,
-  revision?: string
-}[]
+  itemMetadata?: {
+    id?: string | number | null,
+    originalIndex?: number | string | null,
+    success?: boolean | null,
+    error?: JsonValue | null
+  } | null
+}[] | null
 ```
 </Accordion>
 
@@ -53,10 +274,10 @@ await corsair.wix.api.orders.bulkDeleteAbandonedCheckouts({});
 
 ```text
 {
-  totalSuccesses?: number,
-  totalFailures?: number,
-  undetailedFailures?: number
-}
+  totalSuccesses?: number | string | null,
+  totalFailures?: number | string | null,
+  undetailedFailures?: number | string | null
+} | null
 ```
 </Accordion>
 </AccordionGroup>
@@ -154,9 +375,33 @@ await corsair.wix.api.orders.bulkUpdateTags({});
 |------|------|----------|-------------|
 | `siteId` | `string` | No | — |
 | `accountId` | `string` | No | — |
-| `orderIds` | `string[]` | Yes | — |
-| `assignTags` | `string[]` | No | — |
-| `unassignTags` | `string[]` | No | — |
+| `assignTags` | `object` | No | Common object for tags |
+| `orderIds` | `string[]` | Yes | IDs of orders to update tags for |
+| `unassignTags` | `object` | No | Common object for tags |
+
+<AccordionGroup>
+<Accordion title="assignTags full type">
+
+```text
+{
+  privateTags?: {
+    tagIds?: string[]
+  },
+  tags?: JsonValue
+}
+```
+</Accordion>
+
+<Accordion title="unassignTags full type">
+
+```text
+{
+  privateTags?: JsonValue,
+  tags?: JsonValue
+}
+```
+</Accordion>
+</AccordionGroup>
 
 
 
@@ -164,16 +409,550 @@ await corsair.wix.api.orders.bulkUpdateTags({});
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `results` | `object[]` | No | — |
+| `results` | `object[] \| null` | No | — |
+| `bulkActionMetadata` | `object \| null` | No | — |
 
 <AccordionGroup>
 <Accordion title="results full type">
 
 ```text
 {
-  id?: string,
-  revision?: string
-}[]
+  itemMetadata?: {
+    id?: string | number | null,
+    originalIndex?: number | string | null,
+    success?: boolean | null,
+    error?: JsonValue | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="bulkActionMetadata full type">
+
+```text
+{
+  totalSuccesses?: number | string | null,
+  totalFailures?: number | string | null,
+  undetailedFailures?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## calculateRefund
+
+`orders.calculateRefund`
+
+Tool to calculate what a refund would come to for chosen items, without refunding anything. Use before refunding part of an order.
+
+**Risk:** `read`
+
+```ts
+await corsair.wix.api.orders.calculateRefund({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `siteId` | `string` | No | — |
+| `accountId` | `string` | No | — |
+| `orderId` | `string` | Yes | The order's ID from orders.query, not its number |
+| `refundItems` | `object` | Yes | What the refund is for |
+
+<AccordionGroup>
+<Accordion title="refundItems full type">
+
+```text
+{
+  lineItems?: {
+    lineItemId: string,
+    quantity: number
+  }[],
+  shipping?: {
+    amount?: {
+      amount: string
+    }
+  },
+  additionalFees?: {
+    additionalFeeId: string,
+    amount?: {
+      amount: string
+    }
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `summary` | `object \| null` | No | — |
+| `available` | `boolean \| null` | No | — |
+| `notAvailable` | `JsonValue \| null` | No | — |
+| `calculatedRefundItems` | `JsonValue \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="summary full type">
+
+```text
+{
+  total?: {
+    amount?: string | number | null,
+    formattedAmount?: string | number | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## cancel
+
+`orders.cancel`
+
+Tool to cancel an order. Use when an order must not be fulfilled. It cannot be undone, and it does not refund the buyer: use refundPayments for that. It can email the buyer and put the items back in stock when you ask for it.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.wix.api.orders.cancel({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `siteId` | `string` | No | — |
+| `accountId` | `string` | No | — |
+| `id` | `string` | Yes | The order's ID from orders.query, not its number |
+| `sendOrderCanceledEmail` | `boolean` | No | Whether to email the buyer |
+| `customMessage` | `string` | No | A note for that email |
+| `restockAllItems` | `boolean` | No | Whether to put the items back in stock |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `order` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="order full type">
+
+```text
+{
+  id?: string | number | null,
+  number?: string | number | null,
+  status?: string | number | null,
+  paymentStatus?: string | number | null,
+  fulfillmentStatus?: string | number | null,
+  currency?: string | number | null,
+  createdDate?: string | number | null,
+  buyerInfo?: JsonValue | null,
+  lineItems?: {
+    id?: string | number | null,
+    quantity?: number | string | null,
+    productName?: JsonValue | null,
+    catalogReference?: JsonValue | null,
+    physicalProperties?: JsonValue | null
+  }[] | null,
+  priceSummary?: JsonValue | null,
+  shippingInfo?: JsonValue | null,
+  recipientInfo?: JsonValue | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createFulfillment
+
+`orders.createFulfillment`
+
+Tool to mark items of an order as shipped, with a tracking number if there is one. Use when an order, or part of it, has been sent. The order must be approved. Wix may email the buyer, depending on the site's settings.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.wix.api.orders.createFulfillment({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `siteId` | `string` | No | — |
+| `accountId` | `string` | No | — |
+| `orderId` | `string` | Yes | The order's ID from orders.query, not its number |
+| `fulfillment` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="fulfillment full type">
+
+```text
+{
+  lineItems: {
+    id: string,
+    quantity?: number
+  }[],
+  trackingInfo?: {
+    trackingNumber: string,
+    shippingProvider: string,
+    trackingLink?: string
+  },
+  status?: Pending | Accepted | Ready | In_Delivery | Fulfilled,
+  completed?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fulfillmentId` | `string \| number \| null` | No | — |
+| `orderWithFulfillments` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="orderWithFulfillments full type">
+
+```text
+{
+  orderId?: string | number | null,
+  fulfillments?: {
+    id?: string | number | null,
+    createdDate?: string | number | null,
+    status?: string | number | null,
+    completed?: boolean | null,
+    lineItems?: {
+      id?: string | number | null,
+      quantity?: number | string | null
+    }[] | null,
+    trackingInfo?: {
+      trackingNumber?: string | number | null,
+      shippingProvider?: string | number | null,
+      trackingLink?: string | number | null
+    } | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteFulfillment
+
+`orders.deleteFulfillment`
+
+Tool to delete a shipment of an order, so its items count as not shipped again. Use when a shipment was recorded by mistake.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.wix.api.orders.deleteFulfillment({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `siteId` | `string` | No | — |
+| `accountId` | `string` | No | — |
+| `orderId` | `string` | Yes | The order's ID from orders.query, not its number |
+| `fulfillmentId` | `string` | Yes | From listFulfillments |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orderWithFulfillments` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="orderWithFulfillments full type">
+
+```text
+{
+  orderId?: string | number | null,
+  fulfillments?: {
+    id?: string | number | null,
+    createdDate?: string | number | null,
+    status?: string | number | null,
+    completed?: boolean | null,
+    lineItems?: {
+      id?: string | number | null,
+      quantity?: number | string | null
+    }[] | null,
+    trackingInfo?: {
+      trackingNumber?: string | number | null,
+      shippingProvider?: string | number | null,
+      trackingLink?: string | number | null
+    } | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`orders.get`
+
+Tool to get one order by its ID, with its items, buyer, addresses, totals, payment status and shipping status. Use when you have the order's ID and need its details.
+
+**Risk:** `read`
+
+```ts
+await corsair.wix.api.orders.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `siteId` | `string` | No | — |
+| `accountId` | `string` | No | — |
+| `id` | `string` | Yes | The order's ID from orders.query, not its number |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `order` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="order full type">
+
+```text
+{
+  id?: string | number | null,
+  number?: string | number | null,
+  status?: string | number | null,
+  paymentStatus?: string | number | null,
+  fulfillmentStatus?: string | number | null,
+  currency?: string | number | null,
+  createdDate?: string | number | null,
+  buyerInfo?: JsonValue | null,
+  lineItems?: {
+    id?: string | number | null,
+    quantity?: number | string | null,
+    productName?: JsonValue | null,
+    catalogReference?: JsonValue | null,
+    physicalProperties?: JsonValue | null
+  }[] | null,
+  priceSummary?: JsonValue | null,
+  shippingInfo?: JsonValue | null,
+  recipientInfo?: JsonValue | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getRefundability
+
+`orders.getRefundability`
+
+Tool to check which payments of an order can be refunded, and how. Use before refunding.
+
+**Risk:** `read`
+
+```ts
+await corsair.wix.api.orders.getRefundability({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `siteId` | `string` | No | — |
+| `accountId` | `string` | No | — |
+| `orderId` | `string` | Yes | The order's ID from orders.query, not its number |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `payments` | `object[] \| null` | No | — |
+| `lineItems` | `JsonValue[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="payments full type">
+
+```text
+{
+  payment?: {
+    paymentId?: string | number | null,
+    paymentMethod?: string | number | null,
+    monetary?: {
+      paid?: {
+        amount?: string | number | null,
+        formattedAmount?: string | number | null
+      } | null,
+      refunded?: {
+        amount?: string | number | null,
+        formattedAmount?: string | number | null
+      } | null,
+      maxRefund?: {
+        amount?: string | number | null,
+        formattedAmount?: string | number | null
+      } | null
+    } | null
+  } | null,
+  refundable?: boolean | null,
+  manuallyRefundable?: JsonValue | null,
+  nonRefundable?: JsonValue | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listFulfillments
+
+`orders.listFulfillments`
+
+Tool to list the shipments of an order, with their items and tracking. Use when you need to see what has been sent. The list is empty for an order without shipment records, such as one marked as fulfilled in the Wix dashboard.
+
+**Risk:** `read`
+
+```ts
+await corsair.wix.api.orders.listFulfillments({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `siteId` | `string` | No | — |
+| `accountId` | `string` | No | — |
+| `orderId` | `string` | Yes | The order's ID from orders.query, not its number |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orderWithFulfillments` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="orderWithFulfillments full type">
+
+```text
+{
+  orderId?: string | number | null,
+  fulfillments?: {
+    id?: string | number | null,
+    createdDate?: string | number | null,
+    status?: string | number | null,
+    completed?: boolean | null,
+    lineItems?: {
+      id?: string | number | null,
+      quantity?: number | string | null
+    }[] | null,
+    trackingInfo?: {
+      trackingNumber?: string | number | null,
+      shippingProvider?: string | number | null,
+      trackingLink?: string | number | null
+    } | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listFulfillmentsByOrderIds
+
+`orders.listFulfillmentsByOrderIds`
+
+Tool to list the shipments of several orders by their IDs, with items and tracking. Use when you need to see what has been sent for many orders at once.
+
+**Risk:** `read`
+
+```ts
+await corsair.wix.api.orders.listFulfillmentsByOrderIds({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `siteId` | `string` | No | — |
+| `accountId` | `string` | No | — |
+| `orderIds` | `string[]` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ordersWithFulfillments` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="ordersWithFulfillments full type">
+
+```text
+{
+  orderId?: string | number | null,
+  fulfillments?: {
+    id?: string | number | null,
+    createdDate?: string | number | null,
+    status?: string | number | null,
+    completed?: boolean | null,
+    lineItems?: {
+      id?: string | number | null,
+      quantity?: number | string | null
+    }[] | null,
+    trackingInfo?: {
+      trackingNumber?: string | number | null,
+      shippingProvider?: string | number | null,
+      trackingLink?: string | number | null
+    } | null
+  }[] | null
+}[] | null
 ```
 </Accordion>
 </AccordionGroup>
@@ -226,6 +1005,120 @@ await corsair.wix.api.orders.listInvoicesByOrderIds({});
 
 ---
 
+## listTransactions
+
+`orders.listTransactions`
+
+Tool to list the payments and refunds of one order. Use when you need to see how an order was paid, or need a payment ID for a refund.
+
+**Risk:** `read`
+
+```ts
+await corsair.wix.api.orders.listTransactions({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `siteId` | `string` | No | — |
+| `accountId` | `string` | No | — |
+| `orderId` | `string` | Yes | The order's ID from orders.query, not its number |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orderTransactions` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="orderTransactions full type">
+
+```text
+{
+  orderId?: string | number | null,
+  payments?: {
+    id?: string | number | null,
+    amount?: {
+      amount?: string | number | null,
+      formattedAmount?: string | number | null
+    } | null,
+    status?: string | number | null,
+    createdDate?: string | number | null,
+    refundDisabled?: boolean | null
+  }[] | null,
+  refunds?: {
+    id?: string,
+    revision?: string
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listTransactionsByOrderIds
+
+`orders.listTransactionsByOrderIds`
+
+Tool to list the payments and refunds of several orders by their IDs. Use when you need to compare payments across orders.
+
+**Risk:** `read`
+
+```ts
+await corsair.wix.api.orders.listTransactionsByOrderIds({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `siteId` | `string` | No | — |
+| `accountId` | `string` | No | — |
+| `orderIds` | `string[]` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orderTransactions` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="orderTransactions full type">
+
+```text
+{
+  orderId?: string | number | null,
+  payments?: {
+    id?: string | number | null,
+    amount?: {
+      amount?: string | number | null,
+      formattedAmount?: string | number | null
+    } | null,
+    status?: string | number | null,
+    createdDate?: string | number | null,
+    refundDisabled?: boolean | null
+  }[] | null,
+  refunds?: {
+    id?: string,
+    revision?: string
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
 ## query
 
 `orders.query`
@@ -247,6 +1140,7 @@ await corsair.wix.api.orders.query({});
 | `filter` | `Record<string, JsonValue>` | No | — |
 | `sort` | `object[]` | No | — |
 | `paging` | `object` | No | — |
+| `cursorPaging` | `object` | No | Instead of `paging`, for lists whose reply has `cursors`. For the next page, send the reply's `cursors.next` as `cursor`, without `filter` and `sort`. |
 | `limit` | `number` | No | — |
 | `offset` | `number` | No | — |
 | `fields` | `string[]` | No | — |
@@ -270,6 +1164,16 @@ await corsair.wix.api.orders.query({});
 {
   limit?: number,
   offset?: number
+}
+```
+</Accordion>
+
+<Accordion title="cursorPaging full type">
+
+```text
+{
+  limit?: number,
+  cursor?: string
 }
 ```
 </Accordion>
@@ -313,6 +1217,118 @@ await corsair.wix.api.orders.query({});
 
 ---
 
+## refundPayments
+
+`orders.refundPayments`
+
+Tool to refund payments of an order. It sends money back to the buyer and cannot be undone. With externalRefund it only records a refund made elsewhere. Use after getRefundability, with the exact payment and amount. It can also email the buyer and put items back in stock when you ask for it.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.wix.api.orders.refundPayments({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `siteId` | `string` | No | — |
+| `accountId` | `string` | No | — |
+| `orderId` | `string` | Yes | The order's ID from orders.query, not its number |
+| `paymentRefunds` | `object[]` | Yes | — |
+| `refundItems` | `object` | No | What the refund is for |
+| `customerReason` | `string` | No | — |
+| `sideEffects` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="paymentRefunds full type">
+
+```text
+{
+  paymentId: string,
+  amount?: {
+    amount: string
+  },
+  externalRefund?: boolean
+}[]
+```
+</Accordion>
+
+<Accordion title="refundItems full type">
+
+```text
+{
+  lineItems?: {
+    lineItemId: string,
+    quantity: number
+  }[],
+  shipping?: {
+    amount?: {
+      amount: string
+    }
+  },
+  additionalFees?: {
+    additionalFeeId: string,
+    amount?: {
+      amount: string
+    }
+  }[]
+}
+```
+</Accordion>
+
+<Accordion title="sideEffects full type">
+
+```text
+{
+  restock?: {
+    lineItems: {
+      lineItemId: string,
+      quantity: number
+    }[]
+  },
+  notifications?: {
+    sendCustomerEmail?: boolean,
+    customMessage?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `refund` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="refund full type">
+
+```text
+{
+  id?: string | number | null,
+  transactions?: {
+    paymentId?: string | number | null,
+    amount?: {
+      amount?: string | number | null,
+      formattedAmount?: string | number | null
+    } | null,
+    refundStatus?: string | number | null,
+    externalRefund?: boolean | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
 ## removeTip
 
 `orders.removeTip`
@@ -331,7 +1347,7 @@ await corsair.wix.api.orders.removeTip({});
 |------|------|----------|-------------|
 | `siteId` | `string` | No | — |
 | `accountId` | `string` | No | — |
-| `orderId` | `string` | Yes | — |
+| `orderId` | `string` | No | GUID of the order from which to remove the tip |
 
 
 
@@ -339,8 +1355,266 @@ await corsair.wix.api.orders.removeTip({});
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string` | No | — |
-| `revision` | `string` | No | — |
+| `orderInfo` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="orderInfo full type">
+
+```text
+{
+  orderId?: string | number | null,
+  additionalFeeId?: string | number | null,
+  additionalFeePrice?: {
+    amount?: string | number | null,
+    formattedAmount?: string | number | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`orders.update`
+
+Tool to change the details of one order: the buyer's email, the billing, delivery and recipient address, or whether it is archived. Use when a detail of an existing order is wrong. Items, prices and payments cannot be changed here.
+
+**Risk:** `write`
+
+```ts
+await corsair.wix.api.orders.update({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `siteId` | `string` | No | — |
+| `accountId` | `string` | No | — |
+| `order` | `object` | Yes | The ID and the fields to change |
+
+<AccordionGroup>
+<Accordion title="order full type">
+
+```text
+{
+  id: string,
+  buyerInfo?: {
+    email?: string
+  },
+  billingInfo?: {
+    address?: {
+      country?: string,
+      subdivision?: string,
+      city?: string,
+      postalCode?: string,
+      addressLine?: string,
+      addressLine2?: string
+    } | null,
+    contactDetails?: {
+      firstName?: string,
+      lastName?: string,
+      phone?: string,
+      company?: string
+    }
+  },
+  recipientInfo?: {
+    address?: {
+      country?: string,
+      subdivision?: string,
+      city?: string,
+      postalCode?: string,
+      addressLine?: string,
+      addressLine2?: string
+    } | null,
+    contactDetails?: {
+      firstName?: string,
+      lastName?: string,
+      phone?: string,
+      company?: string
+    }
+  },
+  shippingInfo?: {
+    logistics?: {
+      shippingDestination?: {
+        address?: {
+          country?: string,
+          subdivision?: string,
+          city?: string,
+          postalCode?: string,
+          addressLine?: string,
+          addressLine2?: string
+        },
+        contactDetails?: {
+          firstName?: string,
+          lastName?: string,
+          phone?: string,
+          company?: string
+        }
+      }
+    }
+  },
+  archived?: boolean,
+  seenByAHuman?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `order` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="order full type">
+
+```text
+{
+  id?: string | number | null,
+  number?: string | number | null,
+  status?: string | number | null,
+  paymentStatus?: string | number | null,
+  fulfillmentStatus?: string | number | null,
+  currency?: string | number | null,
+  createdDate?: string | number | null,
+  buyerInfo?: JsonValue | null,
+  lineItems?: {
+    id?: string | number | null,
+    quantity?: number | string | null,
+    productName?: JsonValue | null,
+    catalogReference?: JsonValue | null,
+    physicalProperties?: JsonValue | null
+  }[] | null,
+  priceSummary?: JsonValue | null,
+  shippingInfo?: JsonValue | null,
+  recipientInfo?: JsonValue | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateFulfillment
+
+`orders.updateFulfillment`
+
+Tool to change a shipment of an order, such as its tracking number, carrier or status. A tracking number can be changed but not removed. Wix may email the buyer when the tracking changes, depending on the site's settings.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.wix.api.orders.updateFulfillment({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `siteId` | `string` | No | — |
+| `accountId` | `string` | No | — |
+| `orderId` | `string` | Yes | The order's ID from orders.query, not its number |
+| `fulfillment` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="fulfillment full type">
+
+```text
+{
+  id: string,
+  lineItems?: {
+    id: string,
+    quantity: number
+  }[],
+  trackingInfo?: {
+    trackingNumber?: string,
+    shippingProvider?: string,
+    trackingLink?: string
+  },
+  status?: Pending | Accepted | Ready | In_Delivery | Fulfilled,
+  completed?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orderWithFulfillments` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="orderWithFulfillments full type">
+
+```text
+{
+  orderId?: string | number | null,
+  fulfillments?: {
+    id?: string | number | null,
+    createdDate?: string | number | null,
+    status?: string | number | null,
+    completed?: boolean | null,
+    lineItems?: {
+      id?: string | number | null,
+      quantity?: number | string | null
+    }[] | null,
+    trackingInfo?: {
+      trackingNumber?: string | number | null,
+      shippingProvider?: string | number | null,
+      trackingLink?: string | number | null
+    } | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updatePaymentStatus
+
+`orders.updatePaymentStatus`
+
+Tool to change the status of a payment recorded on an order. Use when a payment taken outside Wix was approved, declined or refunded. It does not move money.
+
+**Risk:** `write`
+
+```ts
+await corsair.wix.api.orders.updatePaymentStatus({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `siteId` | `string` | No | — |
+| `accountId` | `string` | No | — |
+| `orderId` | `string` | Yes | The order's ID from orders.query, not its number |
+| `paymentId` | `string` | Yes | From listTransactions |
+| `status` | `APPROVED \| PENDING \| PENDING_MERCHANT \| CANCELED \| DECLINED \| REFUNDED \| PARTIALLY_REFUNDED \| AUTHORIZED \| VOIDED` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orderTransactions` | `JsonValue \| null` | No | — |
 
 
 

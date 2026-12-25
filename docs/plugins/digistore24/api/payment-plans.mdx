@@ -1,0 +1,244 @@
+---
+title: "Digistore24 API: Payment Plans"
+sidebarTitle: "Payment Plans"
+description: "Digistore24 API reference for Payment Plans: 4 `digistore24.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Digistore24 API reference](/plugins/digistore24/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`paymentPlans.create`
+
+Add a price to a product: one payment, instalments or a subscription. Buyers can choose it unless is_active is N.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.digistore24.api.paymentPlans.create({
+	product_id: 122343,
+	data: {
+		first_amount: 29,
+		other_amounts: 29,
+		currency: 'EUR',
+		first_billing_interval: '1_month',
+		other_billing_intervals: '1_month',
+		number_of_installments: 0,
+		is_active: 'N',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `product_id` | `string \| number` | Yes | Product ID to add the payment plan to |
+| `data` | `object` | Yes | Payment plan properties |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  first_amount: number,
+  first_billing_interval?: string,
+  currency: string,
+  other_amounts?: number,
+  other_billing_intervals?: string,
+  number_of_installments?: number,
+  test_interval?: string,
+  start_payplan_at?: string,
+  is_active?: Y | N,
+  position?: number,
+  cancel_policy?: 6m_0 | 6m_6m | 6m_12m | 12m_0 | 12m_3m | 12m_6m | 12m_12m | 24m_0 | 24m_6m | 24m_12m,
+  is_for_sale?: string,
+  is_switching_allowed?: Y | N,
+  can_buyer_terminate_installments?: Y | N | N_subscription,
+  is_discount_enabled?: Y | N,
+  discount_unit_prices?: {
+    from_quantity?: number,
+    unit_price_1st?: number,
+    unit_price_oth?: number
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object \| any[] \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  paymentplan_id?: string | number | null,
+  rendered_texts?: {
+    headline?: string | number | boolean | null,
+    description?: string | number | boolean | null,
+    footnote?: string | number | boolean | null
+  } | any[] | null,
+  plan?: Record<string, any> | any[] | null
+} | any[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`paymentPlans.delete`
+
+Delete a payment plan, so new buyers can't choose it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.digistore24.api.paymentPlans.delete({ paymentplan_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `paymentplan_id` | `string \| number` | Yes | ID of the payment plan to delete |
+
+
+
+**Output:** `object \| any[] \| string \| number \| boolean \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  modified?: string | number | boolean | null,
+  note?: string | number | boolean | null
+} | any[] | string | number | boolean | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`paymentPlans.list`
+
+List the payment plans of a product.
+
+**Risk:** `read`
+
+```ts
+await corsair.digistore24.api.paymentPlans.list({ product_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `product_id` | `string \| number` | Yes | The Digistore24 product ID |
+
+
+
+**Output:** `object[] \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  product_id?: string | number | null,
+  name?: string | number | boolean | null,
+  created_at?: string | number | boolean | null,
+  modified_at?: string | number | boolean | null
+}[] | {
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`paymentPlans.update`
+
+Change a payment plan's price, billing or whether buyers can choose it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.digistore24.api.paymentPlans.update({ paymentplan_id: 1, first_amount: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `paymentplan_id` | `string \| number` | Yes | ID of the payment plan to update |
+| `first_amount` | `number` | No | Amount of first payment |
+| `first_billing_interval` | `string` | No | Interval between purchase and second payment (e.g., 1_month, 14_day) |
+| `currency` | `string` | No | Three-character currency code (e.g., EUR, USD) |
+| `other_amounts` | `number` | No | Amount for follow-up payments |
+| `other_billing_intervals` | `string` | No | Interval for follow-up payments (e.g., 1_month, 1_week) |
+| `number_of_installments` | `number` | No | Number of installments (0=subscription, 1=single payment, &gt;=2=installment) |
+| `test_interval` | `string` | No | Test/trial period interval (e.g., 7_day, 14_day) |
+| `start_payplan_at` | `string` | No | Fixed start date for the payment plan |
+| `is_active` | `Y \| N` | No | Y=payment plan is active, N=inactive |
+| `position` | `number` | No | Display position of the payment plan |
+| `cancel_policy` | `6m_0 \| 6m_6m \| 6m_12m \| 12m_0 \| 12m_3m \| 12m_6m \| 12m_12m \| 24m_0 \| 24m_6m \| 24m_12m` | No | Minimum term policy |
+| `is_for_sale` | `string` | No | Sale type (all, new, upgrade, or comma-separated list) |
+| `is_switching_allowed` | `Y \| N` | No | Y=buyers can switch to this plan, N=no switching |
+| `can_buyer_terminate_installments` | `Y \| N \| N_subscription` | No | Y=buyer can terminate, N=cannot terminate, N_subscription=cannot terminate subscription |
+| `is_discount_enabled` | `Y \| N` | No | Y=quantity discounts enabled, N=no quantity discounts |
+| `discount_unit_prices` | `object[]` | No | Quantity-based discount pricing tiers |
+
+<AccordionGroup>
+<Accordion title="discount_unit_prices full type">
+
+```text
+{
+  from_quantity?: number,
+  unit_price_1st?: number,
+  unit_price_oth?: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object \| any[] \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  modified?: string | number | boolean | null,
+  rendered_texts?: {
+    headline?: string | number | boolean | null,
+    description?: string | number | boolean | null,
+    footnote?: string | number | boolean | null
+  } | any[] | null,
+  plan?: Record<string, any> | any[] | null
+} | any[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

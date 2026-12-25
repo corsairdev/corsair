@@ -1,0 +1,88 @@
+displayName: iCloud Contacts
+domain: icloud.com
+category: crm
+description: Find, add and edit the people in Apple's iCloud Contacts, with their phones, emails, addresses, birthdays, notes, photos and groups.
+recommendedAuth: api_key
+connect:
+  fields:
+    apple_id:
+      required: true
+      label: Apple Account email or phone number
+      placeholder: you@example.com or +1 415 555 0100
+      example: ana@example.com
+    api_key:
+      required: true
+      label: App-specific password
+      placeholder: abcd-efgh-ijkl-mnop
+      example: abcd-efgh-ijkl-mnop
+  check:
+    op: groups.list
+    # iCloud answers 401 or 403 to a login it doesn't know. The plugin says the same words for both.
+    refused: { says: refused the sign-in }
+overviewNote: |
+  Apple has no sign-in button for iCloud Contacts, so you connect with an app-specific password. It takes a minute:
+
+  1. Open [account.apple.com](https://account.apple.com) and sign in. Two-factor authentication has to be on.
+  2. Go to **Sign-In and Security**, then **App-Specific Passwords**, and add one. Call it Corsair.
+  3. Paste it here, with the email or phone number you sign in to your Apple Account with. That can differ from your @icloud.com address. A phone number needs its country code.
+
+  If you connected iCloud Calendar, the same password works here. Your normal Apple password does not, so don't paste it. An app-specific password is not limited to contacts: Apple lets it open the account's iCloud mail and calendars too. You can revoke it on the same page at any time. Changing your Apple password cancels it, and you then connect again with a new one.
+
+  Finding people: contacts.search ignores accents, case and how a phone number is written, so "zoe" finds Zoë and 4155550199 finds (415) 555-0199. A full email address finds only the people who have it. A full phone number also finds one that differs only by a missing country or area code, and three to seven digits match anywhere in a number, so check the name before you use it. It reads the whole address book each time.
+
+  Changing people: only the fields you send change, and null clears one. A list, such as phones or emails, is replaced as a whole. To add a number, read the contact and send the old ones with the new one. Everything else on the card stays as Apple stored it. Changes and deletes reach all the owner's devices, and iCloud does not merge duplicates.
+
+  Approval: contacts.delete, contacts.deletePhoto and groups.delete are marked destructive. In the SDK that alone does not stop an agent. Set `permissions: { mode: 'cautious' }` on the plugin so that these three wait for approval. Other changes still go through, also when they remove something, such as contacts.update with `note: null`. Gate those one by one with `overrides`. See [permissions](/concepts/permissions).
+
+  One contact can hold 550 KB, so keep a photo under about 400 KB. Social profiles can be read but not changed. Groups are what the Contacts app calls lists. A .vcf import takes versions 2.1, 3.0 and 4.0, and `leftOut` names what iCloud has no place for. iCloud sends no webhooks.
+examples:
+  read:
+    path: contacts.search
+    title: Find someone's number
+    args: { query: ana silva }
+  write:
+    path: contacts.create
+    title: Save a new contact
+    args:
+      firstName: Ana
+      lastName: Silva
+      company: Acme
+      emails: [{ email: ana@example.com, label: work }]
+      phones: [{ phone: +1 415 555 0100, label: mobile }]
+apiExamples:
+  account.get:
+    args: {}
+  contacts.list:
+    args: { limit: 100 }
+  contacts.search:
+    args: { query: '415 555 0100' }
+  contacts.get:
+    args: { contactId: 5EE84432-9B5A-47B3.vcf }
+  contacts.create:
+    args: { firstName: Ana, lastName: Silva, birthday: '--04-09', phones: [{ phone: +1 415 555 0100, label: mobile }] }
+  contacts.update:
+    args: { contactId: 5EE84432-9B5A-47B3.vcf, jobTitle: Designer, note: Met in Lisbon }
+  contacts.delete:
+    args: { contactId: 5EE84432-9B5A-47B3.vcf }
+  contacts.getPhoto:
+    args: { contactId: 5EE84432-9B5A-47B3.vcf }
+  contacts.updatePhoto:
+    args: { contactId: 5EE84432-9B5A-47B3.vcf, photo: 'https://example.com/ana.jpg' }
+  contacts.deletePhoto:
+    args: { contactId: 5EE84432-9B5A-47B3.vcf }
+  contacts.export:
+    args: { contactIds: [5EE84432-9B5A-47B3.vcf] }
+  contacts.import:
+    args: { file: 'https://example.com/team.vcf' }
+  groups.list:
+    args: {}
+  groups.create:
+    args: { name: Book club, contactIds: [5EE84432-9B5A-47B3.vcf] }
+  groups.update:
+    args: { groupId: B156BCE1-CD3C-4BC2.vcf, name: Reading group }
+  groups.delete:
+    args: { groupId: B156BCE1-CD3C-4BC2.vcf }
+  groups.addContacts:
+    args: { groupId: B156BCE1-CD3C-4BC2.vcf, contactIds: [5EE84432-9B5A-47B3.vcf] }
+  groups.removeContacts:
+    args: { groupId: B156BCE1-CD3C-4BC2.vcf, contactIds: [5EE84432-9B5A-47B3.vcf] }

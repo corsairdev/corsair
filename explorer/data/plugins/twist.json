@@ -1,0 +1,6537 @@
+{
+  "id": "twist",
+  "displayName": "Twist",
+  "description": "Find discussions, manage workspace members, post threads and direct messages, and update notification preferences in Twist.",
+  "npmPackageName": "@corsair-dev/twist",
+  "authTypes": ["api_key", "oauth_2"],
+  "recommendedAuth": "oauth_2",
+  "counts": {
+    "api": 117,
+    "webhooks": 0,
+    "db": 0
+  },
+  "docsUrl": "https://developer.twist.com/v3/",
+  "category": "chat",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": ["api_key", "webhook_signature"]
+    },
+    {
+      "authType": "oauth_2",
+      "integrationFields": ["client_id", "client_secret", "redirect_url"],
+      "accountFields": [
+        "access_token",
+        "refresh_token",
+        "expires_at",
+        "scope",
+        "webhook_signature"
+      ]
+    }
+  ],
+  "connect": {
+    "fields": {
+      "api_key": {
+        "required": true,
+        "label": "Test token"
+      }
+    },
+    "check": {
+      "op": "users.current",
+      "args": {}
+    }
+  },
+  "api": [
+    {
+      "path": "twist.api.attachments.remove",
+      "shortPath": "attachments.remove",
+      "description": "Remove an attachment.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "attachment_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "thread_id",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "comment_id",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "message_id",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{} | boolean | null | string | number"
+      }
+    },
+    {
+      "path": "twist.api.attachments.upload",
+      "shortPath": "attachments.upload",
+      "description": "Upload an attachment.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "attachment_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "file_name",
+            "optional": false,
+            "type": "string | { url: string, filename?: string, contentType?: string } | { base64: string, filename?: string, contentType?: string }",
+            "description": "A file: a public URL to it, or {url, filename?, contentType?}, or {base64, filename?, contentType?} for a small one."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "attachment_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "url",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "url_type",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "file_name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "file_size",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "underlying_type",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "image",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "image_height",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "image_width",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "upload_state",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "twist.api.autocomplete.threads",
+      "shortPath": "autocomplete.threads",
+      "description": "Query threads.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "workspace_id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "query",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ actions?: JsonValue[] | null, attachments?: JsonValue[] | null, channel_id?: string | number | null, comment_count?: number | null, content?: string | null, creator?: number | null, direct_group_mentions?: JsonValue[] | null, direct_mentions?: JsonValue[] | null, groups?: JsonValue[] | null, id?: string | number | null, last_edited_ts?: number | null, last_obj_index?: number | null, last_updated_ts?: number | null, muted_until_ts?: JsonValue | null, participants?: JsonValue[] | null, pinned?: boolean | null, pinned_ts?: number | null, posted_ts?: number | null, reactions?: {} | null, recipients?: JsonValue[] | EVERYONE | null, snippet?: string | null, snippet_creator?: number | null, starred?: boolean | null, system_message?: JsonValue | null, title?: string | null, workspace_id?: string | number | null, is_archived?: boolean | null, in_inbox?: boolean | null }[]"
+      }
+    },
+    {
+      "path": "twist.api.channels.add",
+      "shortPath": "channels.add",
+      "description": "Add channel.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "workspace_id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "temp_id",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "user_ids",
+            "optional": true,
+            "type": "number[]"
+          },
+          {
+            "key": "color",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "public",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "default_groups",
+            "optional": true,
+            "type": "number[]"
+          },
+          {
+            "key": "default_recipients",
+            "optional": true,
+            "type": "number[]"
+          },
+          {
+            "key": "is_favorited",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "icon",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "creator",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "user_ids",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          },
+          {
+            "key": "color",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "public",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "workspace_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "archived",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "created_ts",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "use_default_recipients",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "default_groups",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          },
+          {
+            "key": "default_recipients",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          },
+          {
+            "key": "is_favorited",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "icon",
+            "optional": true,
+            "type": "number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "twist.api.channels.addUser",
+      "shortPath": "channels.addUser",
+      "description": "Add user to channel.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "user_id",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{} | boolean | null | string | number"
+      }
+    },
+    {
+      "path": "twist.api.channels.addUsers",
+      "shortPath": "channels.addUsers",
+      "description": "Add users to channel.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "user_ids",
+            "optional": false,
+            "type": "number[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{} | boolean | null | string | number"
+      }
+    },
+    {
+      "path": "twist.api.channels.archive",
+      "shortPath": "channels.archive",
+      "description": "Archive channel.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{} | boolean | null | string | number"
+      }
+    },
+    {
+      "path": "twist.api.channels.favorite",
+      "shortPath": "channels.favorite",
+      "description": "Favorite channel.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{} | boolean | null | string | number"
+      }
+    },
+    {
+      "path": "twist.api.channels.get",
+      "shortPath": "channels.get",
+      "description": "Get channel.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "creator",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "user_ids",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          },
+          {
+            "key": "color",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "public",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "workspace_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "archived",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "created_ts",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "use_default_recipients",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "default_groups",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          },
+          {
+            "key": "default_recipients",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          },
+          {
+            "key": "is_favorited",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "icon",
+            "optional": true,
+            "type": "number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "twist.api.channels.list",
+      "shortPath": "channels.list",
+      "description": "Get all channels.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "workspace_id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "archived",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: string | number | null, name?: string | null, description?: string | null, creator?: number | null, user_ids?: JsonValue[] | null, color?: number | null, public?: boolean | null, workspace_id?: string | number | null, archived?: boolean | null, created_ts?: number | null, use_default_recipients?: boolean | null, default_groups?: JsonValue[] | null, default_recipients?: JsonValue[] | null, is_favorited?: boolean | null, icon?: number | null }[]"
+      }
+    },
+    {
+      "path": "twist.api.channels.remove",
+      "shortPath": "channels.remove",
+      "description": "Delete a channel permanently. Archive it first.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{} | boolean | null | string | number"
+      }
+    },
+    {
+      "path": "twist.api.channels.removeUser",
+      "shortPath": "channels.removeUser",
+      "description": "Remove user from channel.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "user_id",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{} | boolean | null | string | number"
+      }
+    },
+    {
+      "path": "twist.api.channels.removeUsers",
+      "shortPath": "channels.removeUsers",
+      "description": "Remove users from channel.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "user_ids",
+            "optional": false,
+            "type": "number[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{} | boolean | null | string | number"
+      }
+    },
+    {
+      "path": "twist.api.channels.rename",
+      "shortPath": "channels.rename",
+      "description": "Change the channel name without editing visibility or recipients.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "creator",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "user_ids",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          },
+          {
+            "key": "color",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "public",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "workspace_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "archived",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "created_ts",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "use_default_recipients",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "default_groups",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          },
+          {
+            "key": "default_recipients",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          },
+          {
+            "key": "is_favorited",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "icon",
+            "optional": true,
+            "type": "number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "twist.api.channels.unarchive",
+      "shortPath": "channels.unarchive",
+      "description": "Unarchive channel.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{} | boolean | null | string | number"
+      }
+    },
+    {
+      "path": "twist.api.channels.unfavorite",
+      "shortPath": "channels.unfavorite",
+      "description": "Unfavorite channel.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{} | boolean | null | string | number"
+      }
+    },
+    {
+      "path": "twist.api.channels.update",
+      "shortPath": "channels.update",
+      "description": "Update channel.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "color",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "public",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "default_groups",
+            "optional": true,
+            "type": "number[]"
+          },
+          {
+            "key": "default_recipients",
+            "optional": true,
+            "type": "number[]"
+          },
+          {
+            "key": "is_favorited",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "icon",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "creator",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "user_ids",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          },
+          {
+            "key": "color",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "public",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "workspace_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "archived",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "created_ts",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "use_default_recipients",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "default_groups",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          },
+          {
+            "key": "default_recipients",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          },
+          {
+            "key": "is_favorited",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "icon",
+            "optional": true,
+            "type": "number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "twist.api.comments.add",
+      "shortPath": "comments.add",
+      "description": "Post a comment. The default EVERYONE_IN_THREAD notifies users mentioned in previous posts. EVERYONE notifies the entire workspace.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "thread_id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "content",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "attachments",
+            "optional": true,
+            "type": "Record<string, JsonValue>[]"
+          },
+          {
+            "key": "actions",
+            "optional": true,
+            "type": "Record<string, JsonValue>[]"
+          },
+          {
+            "key": "direct_mentions",
+            "optional": true,
+            "type": "number[]"
+          },
+          {
+            "key": "direct_group_mentions",
+            "optional": true,
+            "type": "number[]"
+          },
+          {
+            "key": "recipients",
+            "optional": true,
+            "type": "string | number[]"
+          },
+          {
+            "key": "groups",
+            "optional": true,
+            "type": "number[]"
+          },
+          {
+            "key": "temp_id",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "mark_thread_position",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "send_as_integration",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "thread_action",
+            "optional": true,
+            "type": "close | reopen"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "content",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "creator",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "thread_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "channel_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "workspace_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "obj_index",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "attachments",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          },
+          {
+            "key": "recipients",
+            "optional": true,
+            "type": "JsonValue[] | EVERYONE | EVERYONE_IN_THREAD | null"
+          },
+          {
+            "key": "groups",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          },
+          {
+            "key": "reactions",
+            "optional": true,
+            "type": "{} | null"
+          },
+          {
+            "key": "direct_mentions",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          },
+          {
+            "key": "direct_group_mentions",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          },
+          {
+            "key": "deleted",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "deleted_by",
+            "optional": true,
+            "type": "JsonValue | null"
+          },
+          {
+            "key": "system_message",
+            "optional": true,
+            "type": "JsonValue | null"
+          },
+          {
+            "key": "posted_ts",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "last_edited_ts",
+            "optional": true,
+            "type": "number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "twist.api.comments.get",
+      "shortPath": "comments.get",
+      "description": "Get comment.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "content",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "creator",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "thread_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "channel_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "workspace_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "obj_index",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "attachments",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          },
+          {
+            "key": "recipients",
+            "optional": true,
+            "type": "JsonValue[] | EVERYONE | EVERYONE_IN_THREAD | null"
+          },
+          {
+            "key": "groups",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          },
+          {
+            "key": "reactions",
+            "optional": true,
+            "type": "{} | null"
+          },
+          {
+            "key": "direct_mentions",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          },
+          {
+            "key": "direct_group_mentions",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          },
+          {
+            "key": "deleted",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "deleted_by",
+            "optional": true,
+            "type": "JsonValue | null"
+          },
+          {
+            "key": "system_message",
+            "optional": true,
+            "type": "JsonValue | null"
+          },
+          {
+            "key": "posted_ts",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "last_edited_ts",
+            "optional": true,
+            "type": "number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "twist.api.comments.list",
+      "shortPath": "comments.list",
+      "description": "Get all comments.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "thread_id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "newer_than_ts",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "older_than_ts",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "from_obj_index",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "to_obj_index",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "order_by",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "as_ids",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "(string | number | { id?: string | number | null, content?: string | null, creator?: number | null, thread_id?: string | number | null, channel_id?: string | number | null, workspace_id?: string | number | null, obj_index?: number | null, attachments?: JsonValue[] | null, recipients?: JsonValue[] | EVERYONE | EVERYONE_IN_THREAD | null, groups?: JsonValue[] | null, reactions?: {} | null, direct_mentions?: JsonValue[] | null, direct_group_mentions?: JsonValue[] | null, deleted?: boolean | null, deleted_by?: JsonValue | null, system_message?: JsonValue | null, posted_ts?: number | null, last_edited_ts?: number | null })[]"
+      }
+    },
+    {
+      "path": "twist.api.comments.markPosition",
+      "shortPath": "comments.markPosition",
+      "description": "Mark position.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "thread_id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "comment_id",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{} | boolean | null | string | number"
+      }
+    },
+    {
+      "path": "twist.api.comments.remove",
+      "shortPath": "comments.remove",
+      "description": "Remove comment.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{} | boolean | null | string | number"
+      }
+    },
+    {
+      "path": "twist.api.comments.update",
+      "shortPath": "comments.update",
+      "description": "Edit a posted comment.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "content",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "attachments",
+            "optional": true,
+            "type": "Record<string, JsonValue>[]"
+          },
+          {
+            "key": "actions",
+            "optional": true,
+            "type": "Record<string, JsonValue>[]"
+          },
+          {
+            "key": "direct_mentions",
+            "optional": true,
+            "type": "number[]"
+          },
+          {
+            "key": "direct_group_mentions",
+            "optional": true,
+            "type": "number[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "content",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "creator",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "thread_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "channel_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "workspace_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "obj_index",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "attachments",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          },
+          {
+            "key": "recipients",
+            "optional": true,
+            "type": "JsonValue[] | EVERYONE | EVERYONE_IN_THREAD | null"
+          },
+          {
+            "key": "groups",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          },
+          {
+            "key": "reactions",
+            "optional": true,
+            "type": "{} | null"
+          },
+          {
+            "key": "direct_mentions",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          },
+          {
+            "key": "direct_group_mentions",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          },
+          {
+            "key": "deleted",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "deleted_by",
+            "optional": true,
+            "type": "JsonValue | null"
+          },
+          {
+            "key": "system_message",
+            "optional": true,
+            "type": "JsonValue | null"
+          },
+          {
+            "key": "posted_ts",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "last_edited_ts",
+            "optional": true,
+            "type": "number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "twist.api.conversations.addUser",
+      "shortPath": "conversations.addUser",
+      "description": "Add user to conversation.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "user_id",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{} | boolean | null | string | number"
+      }
+    },
+    {
+      "path": "twist.api.conversations.addUsers",
+      "shortPath": "conversations.addUsers",
+      "description": "Add users to conversation.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "user_ids",
+            "optional": false,
+            "type": "number[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{} | boolean | null | string | number"
+      }
+    },
+    {
+      "path": "twist.api.conversations.archive",
+      "shortPath": "conversations.archive",
+      "description": "Archive conversation.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{} | boolean | null | string | number"
+      }
+    },
+    {
+      "path": "twist.api.conversations.get",
+      "shortPath": "conversations.get",
+      "description": "Get conversation.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "JsonValue | null"
+          },
+          {
+            "key": "private",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "creator",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "last_message",
+            "optional": true,
+            "type": "{} | null"
+          },
+          {
+            "key": "workspace_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "user_ids",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          },
+          {
+            "key": "message_count",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "last_obj_index",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "snippet",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "snippet_creators",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          },
+          {
+            "key": "last_active_ts",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "muted_until_ts",
+            "optional": true,
+            "type": "JsonValue | null"
+          },
+          {
+            "key": "archived",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "created_ts",
+            "optional": true,
+            "type": "number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "twist.api.conversations.getOrCreate",
+      "shortPath": "conversations.getOrCreate",
+      "description": "Get or create conversation.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "workspace_id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "user_ids",
+            "optional": false,
+            "type": "number[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "JsonValue | null"
+          },
+          {
+            "key": "private",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "creator",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "last_message",
+            "optional": true,
+            "type": "{} | null"
+          },
+          {
+            "key": "workspace_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "user_ids",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          },
+          {
+            "key": "message_count",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "last_obj_index",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "snippet",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "snippet_creators",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          },
+          {
+            "key": "last_active_ts",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "muted_until_ts",
+            "optional": true,
+            "type": "JsonValue | null"
+          },
+          {
+            "key": "archived",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "created_ts",
+            "optional": true,
+            "type": "number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "twist.api.conversations.getUnread",
+      "shortPath": "conversations.getUnread",
+      "description": "Get unread conversations.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "workspace_id",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{}[]"
+      }
+    },
+    {
+      "path": "twist.api.conversations.list",
+      "shortPath": "conversations.list",
+      "description": "Get all conversations.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "workspace_id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "newer_than_ts",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "older_than_ts",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "before_id",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "after_id",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "order_by",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "archived",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: string | number | null, title?: JsonValue | null, private?: boolean | null, creator?: number | null, last_message?: {} | null, workspace_id?: string | number | null, user_ids?: JsonValue[] | null, message_count?: number | null, last_obj_index?: number | null, snippet?: string | null, snippet_creators?: JsonValue[] | null, last_active_ts?: number | null, muted_until_ts?: JsonValue | null, archived?: boolean | null, created_ts?: number | null }[]"
+      }
+    },
+    {
+      "path": "twist.api.conversations.markRead",
+      "shortPath": "conversations.markRead",
+      "description": "Mark conversation as read.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "obj_index",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "message_id",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{} | boolean | null | string | number"
+      }
+    },
+    {
+      "path": "twist.api.conversations.markUnread",
+      "shortPath": "conversations.markUnread",
+      "description": "Mark conversation as unread.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "obj_index",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "message_id",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{} | boolean | null | string | number"
+      }
+    },
+    {
+      "path": "twist.api.conversations.mute",
+      "shortPath": "conversations.mute",
+      "description": "Mute conversation.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "minutes",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "JsonValue | null"
+          },
+          {
+            "key": "private",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "creator",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "last_message",
+            "optional": true,
+            "type": "{} | null"
+          },
+          {
+            "key": "workspace_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "user_ids",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          },
+          {
+            "key": "message_count",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "last_obj_index",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "snippet",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "snippet_creators",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          },
+          {
+            "key": "last_active_ts",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "muted_until_ts",
+            "optional": true,
+            "type": "JsonValue | null"
+          },
+          {
+            "key": "archived",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "created_ts",
+            "optional": true,
+            "type": "number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "twist.api.conversations.removeUser",
+      "shortPath": "conversations.removeUser",
+      "description": "Remove user from conversation.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "user_id",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{} | boolean | null | string | number"
+      }
+    },
+    {
+      "path": "twist.api.conversations.removeUsers",
+      "shortPath": "conversations.removeUsers",
+      "description": "Remove users from conversation.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "user_ids",
+            "optional": false,
+            "type": "number[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{} | boolean | null | string | number"
+      }
+    },
+    {
+      "path": "twist.api.conversations.unarchive",
+      "shortPath": "conversations.unarchive",
+      "description": "Unarchive conversation.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{} | boolean | null | string | number"
+      }
+    },
+    {
+      "path": "twist.api.conversations.unmute",
+      "shortPath": "conversations.unmute",
+      "description": "Unmute conversation.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "JsonValue | null"
+          },
+          {
+            "key": "private",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "creator",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "last_message",
+            "optional": true,
+            "type": "{} | null"
+          },
+          {
+            "key": "workspace_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "user_ids",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          },
+          {
+            "key": "message_count",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "last_obj_index",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "snippet",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "snippet_creators",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          },
+          {
+            "key": "last_active_ts",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "muted_until_ts",
+            "optional": true,
+            "type": "JsonValue | null"
+          },
+          {
+            "key": "archived",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "created_ts",
+            "optional": true,
+            "type": "number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "twist.api.conversations.update",
+      "shortPath": "conversations.update",
+      "description": "Update conversation.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "title",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "archived",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "JsonValue | null"
+          },
+          {
+            "key": "private",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "creator",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "last_message",
+            "optional": true,
+            "type": "{} | null"
+          },
+          {
+            "key": "workspace_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "user_ids",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          },
+          {
+            "key": "message_count",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "last_obj_index",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "snippet",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "snippet_creators",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          },
+          {
+            "key": "last_active_ts",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "muted_until_ts",
+            "optional": true,
+            "type": "JsonValue | null"
+          },
+          {
+            "key": "archived",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "created_ts",
+            "optional": true,
+            "type": "number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "twist.api.groups.add",
+      "shortPath": "groups.add",
+      "description": "Create a group and optionally add users.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "workspace_id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "user_ids",
+            "optional": true,
+            "type": "number[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "JsonValue | null"
+          },
+          {
+            "key": "user_ids",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          },
+          {
+            "key": "workspace_id",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "twist.api.groups.addUser",
+      "shortPath": "groups.addUser",
+      "description": "Add user to group.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "user_id",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{} | boolean | null | string | number"
+      }
+    },
+    {
+      "path": "twist.api.groups.addUsers",
+      "shortPath": "groups.addUsers",
+      "description": "Add users to group.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "user_ids",
+            "optional": false,
+            "type": "number[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{} | boolean | null | string | number"
+      }
+    },
+    {
+      "path": "twist.api.groups.createEmpty",
+      "shortPath": "groups.createEmpty",
+      "description": "Create an empty group without assigning users.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "workspace_id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "JsonValue | null"
+          },
+          {
+            "key": "user_ids",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          },
+          {
+            "key": "workspace_id",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "twist.api.groups.get",
+      "shortPath": "groups.get",
+      "description": "Get group.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "JsonValue | null"
+          },
+          {
+            "key": "user_ids",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          },
+          {
+            "key": "workspace_id",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "twist.api.groups.list",
+      "shortPath": "groups.list",
+      "description": "Get all groups.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "workspace_id",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: string | number | null, name?: string | null, description?: JsonValue | null, user_ids?: JsonValue[] | null, workspace_id?: string | number | null }[]"
+      }
+    },
+    {
+      "path": "twist.api.groups.remove",
+      "shortPath": "groups.remove",
+      "description": "Remove group.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{} | boolean | null | string | number"
+      }
+    },
+    {
+      "path": "twist.api.groups.removeUser",
+      "shortPath": "groups.removeUser",
+      "description": "Remove user from group.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "user_id",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{} | boolean | null | string | number"
+      }
+    },
+    {
+      "path": "twist.api.groups.removeUsers",
+      "shortPath": "groups.removeUsers",
+      "description": "Remove users from group.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "user_ids",
+            "optional": false,
+            "type": "number[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{} | boolean | null | string | number"
+      }
+    },
+    {
+      "path": "twist.api.groups.update",
+      "shortPath": "groups.update",
+      "description": "Update group.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "JsonValue | null"
+          },
+          {
+            "key": "user_ids",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          },
+          {
+            "key": "workspace_id",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "twist.api.hooks.subscribe",
+      "shortPath": "hooks.subscribe",
+      "description": "Forward one event type to an external URL. Deliveries are unsigned.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event",
+            "optional": false,
+            "type": "workspace_added | workspace_updated | workspace_deleted | workspace_user_added | workspace_user_updated | workspace_user_removed | channel_added | channel_updated | channel_deleted | channel_user_added | channel_user_removed | thread_added | thread_updated | thread_deleted | comment_added | comment_updated | comment_deleted | message_added | message_updated | message_deleted | group_added | group_updated | group_deleted | group_user_added | group_user_removed"
+          },
+          {
+            "key": "target_url",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{} | boolean | null | string | number"
+      }
+    },
+    {
+      "path": "twist.api.hooks.unsubscribe",
+      "shortPath": "hooks.unsubscribe",
+      "description": "Stop outgoing notifications to the specified target URL.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "target_url",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{} | boolean | null | string | number"
+      }
+    },
+    {
+      "path": "twist.api.inbox.archive",
+      "shortPath": "inbox.archive",
+      "description": "Archive thread.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{} | boolean | null | string | number"
+      }
+    },
+    {
+      "path": "twist.api.inbox.archiveAll",
+      "shortPath": "inbox.archiveAll",
+      "description": "Archive all.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "workspace_id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "older_than_ts",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{} | boolean | null | string | number"
+      }
+    },
+    {
+      "path": "twist.api.inbox.getCount",
+      "shortPath": "inbox.getCount",
+      "description": "Get inbox count.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "workspace_id",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "version",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "twist.api.inbox.list",
+      "shortPath": "inbox.list",
+      "description": "Get inbox.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "workspace_id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "newer_than_ts",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "older_than_ts",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "archive_filter",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "order_by",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "exclude_thread_ids",
+            "optional": true,
+            "type": "number[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{}[]"
+      }
+    },
+    {
+      "path": "twist.api.inbox.markAllRead",
+      "shortPath": "inbox.markAllRead",
+      "description": "Mark all inbox threads as read.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "workspace_id",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{} | boolean | null | string | number"
+      }
+    },
+    {
+      "path": "twist.api.inbox.unarchive",
+      "shortPath": "inbox.unarchive",
+      "description": "Unarchive thread.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{} | boolean | null | string | number"
+      }
+    },
+    {
+      "path": "twist.api.loopIn.disable",
+      "shortPath": "loopIn.disable",
+      "description": "Disable loop in email.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "obj_type",
+            "optional": false,
+            "type": "THREAD | CHANNEL | CONVERSATION"
+          },
+          {
+            "key": "obj_id",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{} | boolean | null | string | number"
+      }
+    },
+    {
+      "path": "twist.api.loopIn.getOrCreate",
+      "shortPath": "loopIn.getOrCreate",
+      "description": "Get or create a private inbound email address for the target. Keep this address secret.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "obj_type",
+            "optional": false,
+            "type": "THREAD | CHANNEL | CONVERSATION"
+          },
+          {
+            "key": "obj_id",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "email",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "twist.api.messages.add",
+      "shortPath": "messages.add",
+      "description": "Send a direct message to conversation members.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "conversation_id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "content",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "attachments",
+            "optional": true,
+            "type": "Record<string, JsonValue>[]"
+          },
+          {
+            "key": "actions",
+            "optional": true,
+            "type": "Record<string, JsonValue>[]"
+          },
+          {
+            "key": "direct_mentions",
+            "optional": true,
+            "type": "number[]"
+          },
+          {
+            "key": "direct_group_mentions",
+            "optional": true,
+            "type": "number[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "content",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "creator",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "conversation_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "workspace_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "obj_index",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "attachments",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          },
+          {
+            "key": "actions",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          },
+          {
+            "key": "reactions",
+            "optional": true,
+            "type": "{} | null"
+          },
+          {
+            "key": "direct_mentions",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          },
+          {
+            "key": "direct_group_mentions",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          },
+          {
+            "key": "is_deleted",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "system_message",
+            "optional": true,
+            "type": "JsonValue | null"
+          },
+          {
+            "key": "posted_ts",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "last_edited_ts",
+            "optional": true,
+            "type": "number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "twist.api.messages.get",
+      "shortPath": "messages.get",
+      "description": "Get message.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "content",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "creator",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "conversation_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "workspace_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "obj_index",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "attachments",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          },
+          {
+            "key": "actions",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          },
+          {
+            "key": "reactions",
+            "optional": true,
+            "type": "{} | null"
+          },
+          {
+            "key": "direct_mentions",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          },
+          {
+            "key": "direct_group_mentions",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          },
+          {
+            "key": "is_deleted",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "system_message",
+            "optional": true,
+            "type": "JsonValue | null"
+          },
+          {
+            "key": "posted_ts",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "last_edited_ts",
+            "optional": true,
+            "type": "number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "twist.api.messages.list",
+      "shortPath": "messages.list",
+      "description": "Get all messages.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "conversation_id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "from_obj_index",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "to_obj_index",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "order_by",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "as_ids",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "(string | number | { id?: string | number | null, content?: string | null, creator?: number | null, conversation_id?: string | number | null, workspace_id?: string | number | null, obj_index?: number | null, attachments?: JsonValue[] | null, actions?: JsonValue[] | null, reactions?: {} | null, direct_mentions?: JsonValue[] | null, direct_group_mentions?: JsonValue[] | null, is_deleted?: boolean | null, system_message?: JsonValue | null, posted_ts?: number | null, last_edited_ts?: number | null })[]"
+      }
+    },
+    {
+      "path": "twist.api.messages.remove",
+      "shortPath": "messages.remove",
+      "description": "Remove message from conversation.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{} | boolean | null | string | number"
+      }
+    },
+    {
+      "path": "twist.api.messages.update",
+      "shortPath": "messages.update",
+      "description": "Edit a conversation message.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "content",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "attachments",
+            "optional": true,
+            "type": "Record<string, JsonValue>[]"
+          },
+          {
+            "key": "actions",
+            "optional": true,
+            "type": "Record<string, JsonValue>[]"
+          },
+          {
+            "key": "direct_mentions",
+            "optional": true,
+            "type": "number[]"
+          },
+          {
+            "key": "direct_group_mentions",
+            "optional": true,
+            "type": "number[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "content",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "creator",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "conversation_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "workspace_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "obj_index",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "attachments",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          },
+          {
+            "key": "actions",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          },
+          {
+            "key": "reactions",
+            "optional": true,
+            "type": "{} | null"
+          },
+          {
+            "key": "direct_mentions",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          },
+          {
+            "key": "direct_group_mentions",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          },
+          {
+            "key": "is_deleted",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "system_message",
+            "optional": true,
+            "type": "JsonValue | null"
+          },
+          {
+            "key": "posted_ts",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "last_edited_ts",
+            "optional": true,
+            "type": "number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "twist.api.notifications.get",
+      "shortPath": "notifications.get",
+      "description": "Get notification settings.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "workspace_id",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "desktop_added_to_ws",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "desktop_comments",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "desktop_conversations",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "desktop_removed_from_ws",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "desktop_threads",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "email_added_to_ws",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "email_aggregate",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "email_comments",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "email_conversations",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "email_removed_from_ws",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "email_threads",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "push_added_to_ws",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "push_comments",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "push_conversations",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "push_delay",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "push_removed_from_ws",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "push_threads",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "badge_conversations",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "badge_threads",
+            "optional": true,
+            "type": "boolean | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "twist.api.notifications.update",
+      "shortPath": "notifications.update",
+      "description": "Update notifications settings.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "workspace_id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "setting",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "value",
+            "optional": false,
+            "type": "boolean | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{} | boolean | null | string | number"
+      }
+    },
+    {
+      "path": "twist.api.notifications.updateMany",
+      "shortPath": "notifications.updateMany",
+      "description": "Update many notifications settings.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "workspace_id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "mapping",
+            "optional": false,
+            "type": "Record<string, boolean | number>"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{} | boolean | null | string | number"
+      }
+    },
+    {
+      "path": "twist.api.reactions.add",
+      "shortPath": "reactions.add",
+      "description": "Add a reaction. Provide exactly one of thread_id, comment_id or message_id.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "reaction",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "thread_id",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "comment_id",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "message_id",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{} | boolean | null | string | number"
+      }
+    },
+    {
+      "path": "twist.api.reactions.get",
+      "shortPath": "reactions.get",
+      "description": "Get reactions. Provide exactly one of thread_id, comment_id or message_id.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "thread_id",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "comment_id",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "message_id",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "Record<string, (string | number)[]> | null"
+      }
+    },
+    {
+      "path": "twist.api.reactions.remove",
+      "shortPath": "reactions.remove",
+      "description": "Remove a reaction. Provide exactly one of thread_id, comment_id or message_id.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "reaction",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "thread_id",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "comment_id",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "message_id",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{} | boolean | null | string | number"
+      }
+    },
+    {
+      "path": "twist.api.search.all",
+      "shortPath": "search.all",
+      "description": "Search for query.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "workspace_id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "query",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "cursor_mark",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "from_user_id",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "to_user_id",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "to_group_id",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "conversation_ids",
+            "optional": true,
+            "type": "number[]"
+          },
+          {
+            "key": "channel_ids",
+            "optional": true,
+            "type": "number[]"
+          },
+          {
+            "key": "before_ts",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "after_ts",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "items",
+            "optional": false,
+            "type": "{}[]"
+          },
+          {
+            "key": "cursor_mark",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "twist.api.search.conversation",
+      "shortPath": "search.conversation",
+      "description": "Search messages.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "conversation_id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "query",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "from_user_id",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "before_ts",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "after_ts",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "message_ids",
+            "optional": false,
+            "type": "(string | number)[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "twist.api.search.thread",
+      "shortPath": "search.thread",
+      "description": "Search comments.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "thread_id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "query",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "from_user_id",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "to_user_id",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "to_group_id",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "before_ts",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "after_ts",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "comment_ids",
+            "optional": false,
+            "type": "(string | number)[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "twist.api.threads.add",
+      "shortPath": "threads.add",
+      "description": "Post a thread. Without recipients, everyone in the channel is notified.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "actions",
+            "optional": true,
+            "type": "Record<string, JsonValue>[]"
+          },
+          {
+            "key": "attachments",
+            "optional": true,
+            "type": "Record<string, JsonValue>[]"
+          },
+          {
+            "key": "channel_id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "content",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "direct_group_mentions",
+            "optional": true,
+            "type": "number[]"
+          },
+          {
+            "key": "direct_mentions",
+            "optional": true,
+            "type": "number[]"
+          },
+          {
+            "key": "groups",
+            "optional": true,
+            "type": "number[]"
+          },
+          {
+            "key": "recipients",
+            "optional": true,
+            "type": "string | number[]"
+          },
+          {
+            "key": "send_as_integration",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "temp_id",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "title",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "actions",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          },
+          {
+            "key": "attachments",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          },
+          {
+            "key": "channel_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "comment_count",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "content",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "creator",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "direct_group_mentions",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          },
+          {
+            "key": "direct_mentions",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          },
+          {
+            "key": "groups",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          },
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "last_edited_ts",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "last_obj_index",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "last_updated_ts",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "muted_until_ts",
+            "optional": true,
+            "type": "JsonValue | null"
+          },
+          {
+            "key": "participants",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          },
+          {
+            "key": "pinned",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "pinned_ts",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "posted_ts",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "reactions",
+            "optional": true,
+            "type": "{} | null"
+          },
+          {
+            "key": "recipients",
+            "optional": true,
+            "type": "JsonValue[] | EVERYONE | null"
+          },
+          {
+            "key": "snippet",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "snippet_creator",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "starred",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "system_message",
+            "optional": true,
+            "type": "JsonValue | null"
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "workspace_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "is_archived",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "in_inbox",
+            "optional": true,
+            "type": "boolean | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "twist.api.threads.clearUnread",
+      "shortPath": "threads.clearUnread",
+      "description": "Clear unread threads.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "workspace_id",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{} | boolean | null | string | number"
+      }
+    },
+    {
+      "path": "twist.api.threads.get",
+      "shortPath": "threads.get",
+      "description": "Get thread.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "actions",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          },
+          {
+            "key": "attachments",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          },
+          {
+            "key": "channel_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "comment_count",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "content",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "creator",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "direct_group_mentions",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          },
+          {
+            "key": "direct_mentions",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          },
+          {
+            "key": "groups",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          },
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "last_edited_ts",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "last_obj_index",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "last_updated_ts",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "muted_until_ts",
+            "optional": true,
+            "type": "JsonValue | null"
+          },
+          {
+            "key": "participants",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          },
+          {
+            "key": "pinned",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "pinned_ts",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "posted_ts",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "reactions",
+            "optional": true,
+            "type": "{} | null"
+          },
+          {
+            "key": "recipients",
+            "optional": true,
+            "type": "JsonValue[] | EVERYONE | null"
+          },
+          {
+            "key": "snippet",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "snippet_creator",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "starred",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "system_message",
+            "optional": true,
+            "type": "JsonValue | null"
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "workspace_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "is_archived",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "in_inbox",
+            "optional": true,
+            "type": "boolean | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "twist.api.threads.getUnread",
+      "shortPath": "threads.getUnread",
+      "description": "Get unread threads.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "workspace_id",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{}[]"
+      }
+    },
+    {
+      "path": "twist.api.threads.list",
+      "shortPath": "threads.list",
+      "description": "Get all threads.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "as_ids",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "channel_id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "filter_by",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "newer_than_ts",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "older_than_ts",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "before_id",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "after_id",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "workspace_id",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "is_pinned",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "is_starred",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "order_by",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "exclude_thread_ids",
+            "optional": true,
+            "type": "number[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "(string | number | { actions?: JsonValue[] | null, attachments?: JsonValue[] | null, channel_id?: string | number | null, comment_count?: number | null, content?: string | null, creator?: number | null, direct_group_mentions?: JsonValue[] | null, direct_mentions?: JsonValue[] | null, groups?: JsonValue[] | null, id?: string | number | null, last_edited_ts?: number | null, last_obj_index?: number | null, last_updated_ts?: number | null, muted_until_ts?: JsonValue | null, participants?: JsonValue[] | null, pinned?: boolean | null, pinned_ts?: number | null, posted_ts?: number | null, reactions?: {} | null, recipients?: JsonValue[] | EVERYONE | null, snippet?: string | null, snippet_creator?: number | null, starred?: boolean | null, system_message?: JsonValue | null, title?: string | null, workspace_id?: string | number | null, is_archived?: boolean | null, in_inbox?: boolean | null })[]"
+      }
+    },
+    {
+      "path": "twist.api.threads.markAllRead",
+      "shortPath": "threads.markAllRead",
+      "description": "Mark all threads as read.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "workspace_id",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "channel_id",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{} | boolean | null | string | number"
+      }
+    },
+    {
+      "path": "twist.api.threads.markRead",
+      "shortPath": "threads.markRead",
+      "description": "Mark thread as read.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "obj_index",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{} | boolean | null | string | number"
+      }
+    },
+    {
+      "path": "twist.api.threads.markUnread",
+      "shortPath": "threads.markUnread",
+      "description": "Mark thread as unread.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "obj_index",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{} | boolean | null | string | number"
+      }
+    },
+    {
+      "path": "twist.api.threads.markUnreadForOthers",
+      "shortPath": "threads.markUnreadForOthers",
+      "description": "Mark thread as unread for others.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "obj_index",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{} | boolean | null | string | number"
+      }
+    },
+    {
+      "path": "twist.api.threads.moveToChannel",
+      "shortPath": "threads.moveToChannel",
+      "description": "Move thread.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "to_channel",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{} | boolean | null | string | number"
+      }
+    },
+    {
+      "path": "twist.api.threads.mute",
+      "shortPath": "threads.mute",
+      "description": "Mute thread.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "minutes",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "actions",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          },
+          {
+            "key": "attachments",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          },
+          {
+            "key": "channel_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "comment_count",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "content",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "creator",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "direct_group_mentions",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          },
+          {
+            "key": "direct_mentions",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          },
+          {
+            "key": "groups",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          },
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "last_edited_ts",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "last_obj_index",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "last_updated_ts",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "muted_until_ts",
+            "optional": true,
+            "type": "JsonValue | null"
+          },
+          {
+            "key": "participants",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          },
+          {
+            "key": "pinned",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "pinned_ts",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "posted_ts",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "reactions",
+            "optional": true,
+            "type": "{} | null"
+          },
+          {
+            "key": "recipients",
+            "optional": true,
+            "type": "JsonValue[] | EVERYONE | null"
+          },
+          {
+            "key": "snippet",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "snippet_creator",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "starred",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "system_message",
+            "optional": true,
+            "type": "JsonValue | null"
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "workspace_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "is_archived",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "in_inbox",
+            "optional": true,
+            "type": "boolean | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "twist.api.threads.pin",
+      "shortPath": "threads.pin",
+      "description": "Pin thread.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{} | boolean | null | string | number"
+      }
+    },
+    {
+      "path": "twist.api.threads.remove",
+      "shortPath": "threads.remove",
+      "description": "Remove thread.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{} | boolean | null | string | number"
+      }
+    },
+    {
+      "path": "twist.api.threads.star",
+      "shortPath": "threads.star",
+      "description": "Star thread.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{} | boolean | null | string | number"
+      }
+    },
+    {
+      "path": "twist.api.threads.unmute",
+      "shortPath": "threads.unmute",
+      "description": "Unmute thread.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "actions",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          },
+          {
+            "key": "attachments",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          },
+          {
+            "key": "channel_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "comment_count",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "content",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "creator",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "direct_group_mentions",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          },
+          {
+            "key": "direct_mentions",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          },
+          {
+            "key": "groups",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          },
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "last_edited_ts",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "last_obj_index",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "last_updated_ts",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "muted_until_ts",
+            "optional": true,
+            "type": "JsonValue | null"
+          },
+          {
+            "key": "participants",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          },
+          {
+            "key": "pinned",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "pinned_ts",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "posted_ts",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "reactions",
+            "optional": true,
+            "type": "{} | null"
+          },
+          {
+            "key": "recipients",
+            "optional": true,
+            "type": "JsonValue[] | EVERYONE | null"
+          },
+          {
+            "key": "snippet",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "snippet_creator",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "starred",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "system_message",
+            "optional": true,
+            "type": "JsonValue | null"
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "workspace_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "is_archived",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "in_inbox",
+            "optional": true,
+            "type": "boolean | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "twist.api.threads.unpin",
+      "shortPath": "threads.unpin",
+      "description": "Unpin thread.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{} | boolean | null | string | number"
+      }
+    },
+    {
+      "path": "twist.api.threads.unstar",
+      "shortPath": "threads.unstar",
+      "description": "Unstar thread.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{} | boolean | null | string | number"
+      }
+    },
+    {
+      "path": "twist.api.threads.update",
+      "shortPath": "threads.update",
+      "description": "Edit an existing thread and its mentions.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "actions",
+            "optional": true,
+            "type": "Record<string, JsonValue>[]"
+          },
+          {
+            "key": "attachments",
+            "optional": true,
+            "type": "Record<string, JsonValue>[]"
+          },
+          {
+            "key": "content",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "direct_group_mentions",
+            "optional": true,
+            "type": "number[]"
+          },
+          {
+            "key": "direct_mentions",
+            "optional": true,
+            "type": "number[]"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "actions",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          },
+          {
+            "key": "attachments",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          },
+          {
+            "key": "channel_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "comment_count",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "content",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "creator",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "direct_group_mentions",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          },
+          {
+            "key": "direct_mentions",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          },
+          {
+            "key": "groups",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          },
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "last_edited_ts",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "last_obj_index",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "last_updated_ts",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "muted_until_ts",
+            "optional": true,
+            "type": "JsonValue | null"
+          },
+          {
+            "key": "participants",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          },
+          {
+            "key": "pinned",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "pinned_ts",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "posted_ts",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "reactions",
+            "optional": true,
+            "type": "{} | null"
+          },
+          {
+            "key": "recipients",
+            "optional": true,
+            "type": "JsonValue[] | EVERYONE | null"
+          },
+          {
+            "key": "snippet",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "snippet_creator",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "starred",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "system_message",
+            "optional": true,
+            "type": "JsonValue | null"
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "workspace_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "is_archived",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "in_inbox",
+            "optional": true,
+            "type": "boolean | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "twist.api.urlJoin.disable",
+      "shortPath": "urlJoin.disable",
+      "description": "Disable url join link.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "workspace_id",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{} | boolean | null | string | number"
+      }
+    },
+    {
+      "path": "twist.api.urlJoin.get",
+      "shortPath": "urlJoin.get",
+      "description": "Check whether the workspace invitation is enabled. The shareable URL is hidden.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "workspace_id",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "enabled",
+            "optional": false,
+            "type": "boolean"
+          }
+        ]
+      }
+    },
+    {
+      "path": "twist.api.urlJoin.issueInviteLink",
+      "shortPath": "urlJoin.issueInviteLink",
+      "description": "Get or create a shareable workspace invitation. Treat the returned link as a credential.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "workspace_id",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "url",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "twist.api.urlJoin.joinWorkspace",
+      "shortPath": "urlJoin.joinWorkspace",
+      "description": "Join workspace.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "url_invite_code",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "default_channel",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "default_conversation",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "creator",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "created_ts",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "avatar_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "avatar_urls",
+            "optional": true,
+            "type": "{} | null"
+          },
+          {
+            "key": "plan",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "twist.api.users.current",
+      "shortPath": "users.current",
+      "description": "Get current user.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "scheduled_banners",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          },
+          {
+            "key": "short_name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "contact_info",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "bot",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "profession",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "snooze_dnd_start",
+            "optional": true,
+            "type": "JsonValue | null"
+          },
+          {
+            "key": "client_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "timezone",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "removed",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "avatar_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "avatar_urls",
+            "optional": true,
+            "type": "{} | null"
+          },
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "lang",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "away_mode",
+            "optional": true,
+            "type": "{} | null"
+          },
+          {
+            "key": "first_name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "comet_server",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "off_days",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          },
+          {
+            "key": "restricted",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "default_workspace",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "snooze_dnd_end",
+            "optional": true,
+            "type": "JsonValue | null"
+          },
+          {
+            "key": "snoozed",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "email",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "setup_pending",
+            "optional": true,
+            "type": "number | boolean | null"
+          },
+          {
+            "key": "snooze_until",
+            "optional": true,
+            "type": "number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "twist.api.users.disconnectGoogle",
+      "shortPath": "users.disconnectGoogle",
+      "description": "Disconnect Google sign-in from this user.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{} | boolean | null | string | number"
+      }
+    },
+    {
+      "path": "twist.api.users.heartbeat",
+      "shortPath": "users.heartbeat",
+      "description": "Set presence.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "workspace_id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "platform",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{} | boolean | null | string | number"
+      }
+    },
+    {
+      "path": "twist.api.users.isConnectedToGoogle",
+      "shortPath": "users.isConnectedToGoogle",
+      "description": "Check google connection.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "google_connection",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      }
+    },
+    {
+      "path": "twist.api.users.resetPresence",
+      "shortPath": "users.resetPresence",
+      "description": "Reset presence.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "workspace_id",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{} | boolean | null | string | number"
+      }
+    },
+    {
+      "path": "twist.api.users.updateAvatar",
+      "shortPath": "users.updateAvatar",
+      "description": "Update avatar.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "image",
+            "optional": false,
+            "type": "string | { url: string, filename?: string, contentType?: string } | { base64: string, filename?: string, contentType?: string }",
+            "description": "A file: a public URL to it, or {url, filename?, contentType?}, or {base64, filename?, contentType?} for a small one."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "scheduled_banners",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          },
+          {
+            "key": "short_name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "contact_info",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "bot",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "profession",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "snooze_dnd_start",
+            "optional": true,
+            "type": "JsonValue | null"
+          },
+          {
+            "key": "client_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "timezone",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "removed",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "avatar_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "avatar_urls",
+            "optional": true,
+            "type": "{} | null"
+          },
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "lang",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "away_mode",
+            "optional": true,
+            "type": "{} | null"
+          },
+          {
+            "key": "first_name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "comet_server",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "off_days",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          },
+          {
+            "key": "restricted",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "default_workspace",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "snooze_dnd_end",
+            "optional": true,
+            "type": "JsonValue | null"
+          },
+          {
+            "key": "snoozed",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "email",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "setup_pending",
+            "optional": true,
+            "type": "number | boolean | null"
+          },
+          {
+            "key": "snooze_until",
+            "optional": true,
+            "type": "number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "twist.api.users.updateProfile",
+      "shortPath": "users.updateProfile",
+      "description": "Edit non-login profile and availability settings.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "default_workspace",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "profession",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "contact_info",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "timezone",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "snooze_until",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "snooze_dnd_start",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "snooze_dnd_end",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "away_mode",
+            "optional": true,
+            "type": "{ type?: string, date_from?: string, date_to?: string }"
+          },
+          {
+            "key": "off_days",
+            "optional": true,
+            "type": "number[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "scheduled_banners",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          },
+          {
+            "key": "short_name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "contact_info",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "bot",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "profession",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "snooze_dnd_start",
+            "optional": true,
+            "type": "JsonValue | null"
+          },
+          {
+            "key": "client_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "timezone",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "removed",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "avatar_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "avatar_urls",
+            "optional": true,
+            "type": "{} | null"
+          },
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "lang",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "away_mode",
+            "optional": true,
+            "type": "{} | null"
+          },
+          {
+            "key": "first_name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "comet_server",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "off_days",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          },
+          {
+            "key": "restricted",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "default_workspace",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "snooze_dnd_end",
+            "optional": true,
+            "type": "JsonValue | null"
+          },
+          {
+            "key": "snoozed",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "email",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "setup_pending",
+            "optional": true,
+            "type": "number | boolean | null"
+          },
+          {
+            "key": "snooze_until",
+            "optional": true,
+            "type": "number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "twist.api.workspaces.add",
+      "shortPath": "workspaces.add",
+      "description": "Add workspace.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "temp_id",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "default_channel",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "default_conversation",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "creator",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "created_ts",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "avatar_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "avatar_urls",
+            "optional": true,
+            "type": "{} | null"
+          },
+          {
+            "key": "plan",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "twist.api.workspaces.get",
+      "shortPath": "workspaces.get",
+      "description": "Get workspace.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "default_channel",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "default_conversation",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "creator",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "created_ts",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "avatar_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "avatar_urls",
+            "optional": true,
+            "type": "{} | null"
+          },
+          {
+            "key": "plan",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "twist.api.workspaces.getDefault",
+      "shortPath": "workspaces.getDefault",
+      "description": "Get default workspace.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "default_channel",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "default_conversation",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "creator",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "created_ts",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "avatar_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "avatar_urls",
+            "optional": true,
+            "type": "{} | null"
+          },
+          {
+            "key": "plan",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "twist.api.workspaces.getPublicChannels",
+      "shortPath": "workspaces.getPublicChannels",
+      "description": "Get public channels.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{}[]"
+      }
+    },
+    {
+      "path": "twist.api.workspaces.list",
+      "shortPath": "workspaces.list",
+      "description": "Get all workspaces.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: string | number | null, name?: string | null, default_channel?: number | null, default_conversation?: number | null, creator?: number | null, created_ts?: number | null, avatar_id?: string | number | null, avatar_urls?: {} | null, plan?: string | null }[]"
+      }
+    },
+    {
+      "path": "twist.api.workspaces.update",
+      "shortPath": "workspaces.update",
+      "description": "Update workspace.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "default_channel",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "default_conversation",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "creator",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "created_ts",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "avatar_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "avatar_urls",
+            "optional": true,
+            "type": "{} | null"
+          },
+          {
+            "key": "plan",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "twist.api.workspaceUsers.add",
+      "shortPath": "workspaceUsers.add",
+      "description": "Add a member and send an invitation email to that person.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "email",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "user_type",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "channel_ids",
+            "optional": true,
+            "type": "number[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "avatar_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "away_mode",
+            "optional": true,
+            "type": "{} | null"
+          },
+          {
+            "key": "bot",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "contact_info",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "date_format",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "email",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "feature_flags",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          },
+          {
+            "key": "first_name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "profession",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "removed",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "restricted",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "setup_pending",
+            "optional": true,
+            "type": "number | boolean | null"
+          },
+          {
+            "key": "short_name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "time_format",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "timezone",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "user_type",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "twist.api.workspaceUsers.get",
+      "shortPath": "workspaceUsers.get",
+      "description": "Get user by id.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "user_id",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "avatar_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "away_mode",
+            "optional": true,
+            "type": "{} | null"
+          },
+          {
+            "key": "bot",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "contact_info",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "date_format",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "email",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "feature_flags",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          },
+          {
+            "key": "first_name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "profession",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "removed",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "restricted",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "setup_pending",
+            "optional": true,
+            "type": "number | boolean | null"
+          },
+          {
+            "key": "short_name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "time_format",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "timezone",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "user_type",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "twist.api.workspaceUsers.getByEmail",
+      "shortPath": "workspaceUsers.getByEmail",
+      "description": "Get user by email.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "email",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "avatar_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "away_mode",
+            "optional": true,
+            "type": "{} | null"
+          },
+          {
+            "key": "bot",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "contact_info",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "date_format",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "email",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "feature_flags",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          },
+          {
+            "key": "first_name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "profession",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "removed",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "restricted",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "setup_pending",
+            "optional": true,
+            "type": "number | boolean | null"
+          },
+          {
+            "key": "short_name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "time_format",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "timezone",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "user_type",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "twist.api.workspaceUsers.getIds",
+      "shortPath": "workspaceUsers.getIds",
+      "description": "Get workspace users ids.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "(string | number)[]"
+      }
+    },
+    {
+      "path": "twist.api.workspaceUsers.getInfo",
+      "shortPath": "workspaceUsers.getInfo",
+      "description": "Get user info.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "user_id",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{} | string | number"
+      }
+    },
+    {
+      "path": "twist.api.workspaceUsers.getLocalTime",
+      "shortPath": "workspaceUsers.getLocalTime",
+      "description": "Get local time of user.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "user_id",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{} | string | number"
+      }
+    },
+    {
+      "path": "twist.api.workspaceUsers.list",
+      "shortPath": "workspaceUsers.list",
+      "description": "Get workspace users.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ avatar_id?: string | number | null, away_mode?: {} | null, bot?: boolean | null, contact_info?: string | null, date_format?: string | null, email?: string | null, feature_flags?: JsonValue[] | null, first_name?: string | null, id?: string | number | null, name?: string | null, profession?: string | null, removed?: boolean | null, restricted?: boolean | null, setup_pending?: number | boolean | null, short_name?: string | null, time_format?: string | null, timezone?: string | null, user_type?: string | null }[]"
+      }
+    },
+    {
+      "path": "twist.api.workspaceUsers.remove",
+      "shortPath": "workspaceUsers.remove",
+      "description": "Remove user from workspace.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "email",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "user_id",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{} | boolean | null | string | number"
+      }
+    },
+    {
+      "path": "twist.api.workspaceUsers.resendInvite",
+      "shortPath": "workspaceUsers.resendInvite",
+      "description": "Resend the invitation email to the selected person.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "email",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "user_id",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{} | boolean | null | string | number"
+      }
+    },
+    {
+      "path": "twist.api.workspaceUsers.update",
+      "shortPath": "workspaceUsers.update",
+      "description": "Update user.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "user_type",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "email",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "user_id",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "avatar_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "away_mode",
+            "optional": true,
+            "type": "{} | null"
+          },
+          {
+            "key": "bot",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "contact_info",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "date_format",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "email",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "feature_flags",
+            "optional": true,
+            "type": "JsonValue[] | null"
+          },
+          {
+            "key": "first_name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "profession",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "removed",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "restricted",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "setup_pending",
+            "optional": true,
+            "type": "number | boolean | null"
+          },
+          {
+            "key": "short_name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "time_format",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "timezone",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "user_type",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    }
+  ],
+  "webhooks": [],
+  "db": []
+}

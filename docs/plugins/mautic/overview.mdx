@@ -1,0 +1,180 @@
+---
+title: "Mautic plugin"
+sidebarTitle: "Overview"
+description: "Manage contacts, companies, segments and campaigns on your own Mautic server. Prepare and send emails and texts, and read reports."
+---
+
+Use **Mautic** through Corsair: one client, typed API calls, and incoming webhooks.
+
+Mautic runs on your own server or with a host, and its API is off at first.
+
+1. In Mautic, open **Configuration &gt; API Settings** and set **API enabled** to yes.
+2. Open **API Credentials** in the admin menu and create one with **OAuth 2** and the role the agent should have.
+3. Enter your Mautic address, the **Public Key** and the **Secret Key** here. You can paste the address straight from your browser.
+
+Or sign in with a Mautic user: also turn on **HTTP basic auth** in API Settings, then enter the username and password in place of the two keys.
+
+This plugin follows Mautic 7.2 and works with 5 and later. Point insights and a few other calls need Mautic 7.
+
+New emails, texts, campaigns, pages, forms and similar items are created unpublished. Publish them with the matching `update`, which asks for approval. Changing a contact, its tags, points or segments can start campaigns that send messages.
+
+Contact values go in `fields` by alias, such as `firstname`. `contacts.listFields` shows the aliases. Lists take `search` with Mautic's own search commands, such as `segment:vip` or `is:unowned`, and return 30 items unless you set `limit`. Raise `start` for the next page. `total` is the number of matches.
+
+**Webhooks.** Corsair can create the webhook for you. To do it by hand, open **Webhooks &gt; New**, enter the URL from Corsair, choose the events, and save the webhook's **Secret** here. Page visits aren't part of the automatic setup, because a busy site sends one for every view. With queued delivery, Mautic puts several events in one message, so read all of `items`.
+
+[API reference](https://devdocs.mautic.org/en/7.2/rest_api/getting_started.html)
+
+**What you get:**
+
+- 206 typed API operations
+- 15 incoming webhook event types
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/mautic better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/mautic better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/mautic better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/mautic better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { mautic } from '@corsair-dev/mautic';
+
+export const corsair = createCorsair({
+	plugins: [
+		mautic({
+			server: 'https://mautic.example.com',
+			authType: 'api_key',
+		}),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+With OAuth, also pass your Mautic address to the plugin as `server`. It has to match the address saved on the account, because sign-in links and tokens are made for it.
+
+<Tabs>
+<Tab title="API Key (Recommended)">
+
+Before the first authenticated call, store the Mautic credentials for the selected tenant and account. Supply `api_key`, `server`, `client_id`. With Hub, enter the values together on the connect page. Keep secrets out of shell arguments. See [API key auth](/concepts/api-key).
+
+```ts
+mautic({
+	server: 'https://mautic.example.com',
+	authType: 'api_key',
+})
+```
+
+More: [API Key](/concepts/api-key)
+
+</Tab>
+<Tab title="OAuth 2.0">
+
+Open [hub.corsair.dev](https://hub.corsair.dev/dashboard), navigate to your project, and enter the **client ID** and **client secret** from your Mautic OAuth app.
+
+```ts
+mautic({
+	server: 'https://mautic.example.com',
+	authType: 'oauth_2',
+})
+```
+
+More: [OAuth 2.0](/concepts/oauth)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'mautic',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**Find contacts in a segment**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.mautic.api.contacts.list({ search: 'segment:vip', limit: 20 });
+```
+
+
+**Add a contact with a tag**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.mautic.api.contacts.create({
+	fields: { firstname: 'Alex', email: 'alex@example.org' },
+	tags: ['webinar'],
+});
+```
+
+
+See the full list on the [API](/plugins/mautic/api) page.
+
+## Webhooks
+
+This plugin registers **15** webhook event types. Configure the provider to POST to your Corsair HTTP handler, then use `webhookHooks` on the plugin factory.
+
+See [Webhooks](/plugins/mautic/webhooks) for every event path and payload shape, and [Webhooks concept](/concepts/webhooks) for routing.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/mautic/api">
+    Every `mautic.api.*` operation with input and output types.
+  </Card>
+  <Card title="Webhooks" href="/plugins/mautic/webhooks">
+    Event paths, payloads, and `webhookHooks` examples.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>

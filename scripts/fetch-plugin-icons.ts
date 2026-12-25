@@ -220,6 +220,13 @@ const PLUGIN_ICON_URL_OVERRIDES: Record<string, string> = {
 	// the Freshworks logo); Freshsales' App Store icon is its own orange mark.
 	freshsales:
 		'https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/c9/4e/d1/c94ed1f1-c2a2-a0ad-6635-3f25c13a12de/AppIcon-0-0-1x_U007emarketing-0-8-0-85-220.png/256x256bb.png',
+	// icloud.com only has a grey Apple logo, the same for both. These are Apple's
+	// own app icons (macOS 27, Wikimedia Commons, credited to Apple). The App Store
+	// artwork is a full square, which shows as a white box on dark surfaces.
+	icloudcalendar:
+		'https://upload.wikimedia.org/wikipedia/commons/8/8d/Calendar_Icon_%28macOS_27%29.png',
+	icloudcontacts:
+		'https://upload.wikimedia.org/wikipedia/commons/9/9c/Contacts_Icon_%28macOS_27%29.png',
 	// Google's own Contacts product mark (the 192px branding PNG).
 	googlecontacts:
 		'https://www.gstatic.com/images/branding/product/2x/contacts_2022_96dp.png',
@@ -292,6 +299,14 @@ const PLUGIN_ICON_URL_OVERRIDES: Record<string, string> = {
 		'https://cdn.prod.website-files.com/65d658559223871198e78bca/6995e1929b75bc0cd4eecdfa_griptape%20favicon2.png',
 	postman:
 		'https://www.postman.com/_mk-www-next/icons/android-chrome-512x512.png',
+	// The same marks at full size; twenty-icons serves both at 16px.
+	bento: 'https://avatars.githubusercontent.com/u/60121866?s=256&v=4',
+	hyros: 'https://framerusercontent.com/images/DlxHK42ayCXARS1UirIvroYFDEg.png',
+	// The 2026 mark at full size; twenty-icons still serves the old one at 32px.
+	calltrackingmetrics:
+		'https://www.ctm.com/wp-content/uploads/2026/01/ctm-favicon-2026.png',
+	// The Brand API returned JobTread's AI badge; this is the company mark.
+	jobtread: 'https://www.jobtread.com/apple-touch-icon.png',
 	// The site's apple touch icon (black cubes on a white tile, same as its
 	// light-mode favicon); twenty-icons served the dark-mode one, white on
 	// transparent, which disappears on a light background.

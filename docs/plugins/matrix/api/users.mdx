@@ -1,0 +1,82 @@
+---
+title: "Matrix API: Users"
+sidebarTitle: "Users"
+description: "Matrix API reference for Users: 2 `matrix.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Matrix API reference](/plugins/matrix/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## report
+
+`users.report`
+
+Report a person to the people who run your homeserver.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.matrix.api.users.report({ userId: '@alice:example.com', reason: 'this makes me sad' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `string` | Yes | User ID, such as @kim:example.com |
+| `reason` | `string` | Yes | What is wrong. Server admins read it. |
+
+
+
+**Output:** `Record<string, JsonValue>`
+
+
+---
+
+## search
+
+`users.search`
+
+Search for people by name or user ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.matrix.api.users.search({ search_term: 'foo' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `search_term` | `string` | Yes | Name or user ID to search for |
+| `limit` | `number` | No | How many to return at most |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object[]` | Yes | — |
+| `limited` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  user_id?: string | null,
+  display_name?: string | null,
+  avatar_url?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

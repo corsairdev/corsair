@@ -1,0 +1,164 @@
+---
+title: "CallTrackingMetrics API: Sms"
+sidebarTitle: "Sms"
+description: "CallTrackingMetrics API reference for Sms: 3 `calltrackingmetrics.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [CallTrackingMetrics API reference](/plugins/calltrackingmetrics/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`sms.get`
+
+Get one text message.
+
+**Risk:** `read`
+
+```ts
+await corsair.calltrackingmetrics.api.sms.get({ sms_id: '730' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string \| number` | No | Account to use. Leave it out for the account you connected. |
+| `sms_id` | `string \| number` | Yes | — |
+
+
+
+**Output:** `object \| JsonValue[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | null
+} | JsonValue[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`sms.list`
+
+List text messages.
+
+**Risk:** `read`
+
+```ts
+await corsair.calltrackingmetrics.api.sms.list({
+	filter: 'Website',
+	start_time: '2026-12-01 00:00:00',
+	end_time: '2026-12-31 23:59:59',
+	direction: 'inbound',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string \| number` | No | Account to use. Leave it out for the account you connected. |
+| `page` | `number` | No | Page number, from 1. |
+| `per_page` | `number` | No | Records on a page. 10 without it, 100 at most. |
+| `filter` | `string` | No | Number, name or source. |
+| `start_time` | `string` | No | — |
+| `end_time` | `string` | No | — |
+| `direction` | `inbound \| outbound` | No | — |
+
+
+
+**Output:** `object \| JsonValue[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | null
+} | JsonValue[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## send
+
+`sms.send`
+
+Text someone from a tracking number. It is sent right away and billed. Make sure they agreed to get texts.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.calltrackingmetrics.api.sms.send({
+	body: { from: 'TPNC3C4B23C348AEC2E', to: '+14105551212', msg: 'Your table is booked.' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string \| number` | No | Account to use. Leave it out for the account you connected. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  from: string,
+  to: string,
+  msg: string,
+  status?: string,
+  message_media?: string | {
+    url: string,
+    filename?: string,
+    contentType?: string
+  } | {
+    base64: string,
+    filename?: string,
+    contentType?: string
+  },
+  allow_create?: 1,
+  fields?: Record<string, JsonValue>,
+  agent_id?: string | number,
+  validity_period?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object \| JsonValue[] \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  status?: string | boolean | null
+} | JsonValue[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

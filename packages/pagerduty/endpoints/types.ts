@@ -84,6 +84,129 @@ const PagerdutyUserSchema = z.object({
 	teams: z.array(PagerdutyReferenceSchema).optional(),
 });
 
+// PagerDuty sends `summary` as null on some references, and the full record in
+// place of the reference when `include` names it, so other fields are kept.
+// Any field but the id may be null: one unset field must not refuse the answer.
+const PagerdutyLinkedRecordSchema = z.looseObject({
+	id: z.string(),
+	type: z.string().nullish(),
+	summary: z.string().nullish(),
+	html_url: z.string().nullish(),
+});
+
+const PagerdutyServiceSchema = z.looseObject({
+	id: z.string(),
+	type: z.string().nullish(),
+	name: z.string().nullish(),
+	summary: z.string().nullish(),
+	description: z.string().nullish(),
+	status: z
+		.string()
+		.nullish()
+		.describe('active, warning, critical, maintenance or disabled'),
+	html_url: z.string().nullish(),
+	created_at: z.string().nullish(),
+	last_incident_timestamp: z.string().nullish(),
+	auto_resolve_timeout: z.number().nullish(),
+	acknowledgement_timeout: z.number().nullish(),
+	alert_creation: z.string().nullish(),
+	escalation_policy: PagerdutyLinkedRecordSchema.nullish(),
+	teams: z.array(PagerdutyLinkedRecordSchema).nullish(),
+	integrations: z.array(PagerdutyLinkedRecordSchema).nullish(),
+});
+
+const PagerdutyScheduleEntrySchema = z.looseObject({
+	start: z.string().nullish(),
+	end: z.string().nullish(),
+	user: PagerdutyLinkedRecordSchema.nullish(),
+});
+
+const PagerdutySubscheduleSchema = z.looseObject({
+	name: z.string().nullish(),
+	rendered_schedule_entries: z.array(PagerdutyScheduleEntrySchema).nullish(),
+	rendered_coverage_percentage: z.number().nullish(),
+});
+
+const PagerdutyScheduleSchema = z.looseObject({
+	id: z.string(),
+	type: z.string().nullish(),
+	name: z.string().nullish(),
+	summary: z.string().nullish(),
+	description: z.string().nullish(),
+	time_zone: z.string().nullish(),
+	html_url: z.string().nullish(),
+	users: z.array(PagerdutyLinkedRecordSchema).nullish(),
+	teams: z.array(PagerdutyLinkedRecordSchema).nullish(),
+	escalation_policies: z.array(PagerdutyLinkedRecordSchema).nullish(),
+	schedule_layers: z
+		.array(
+			PagerdutySubscheduleSchema.extend({
+				id: z.string().nullish(),
+				start: z.string().nullish(),
+				end: z.string().nullish(),
+				rotation_virtual_start: z.string().nullish(),
+				rotation_turn_length_seconds: z.number().nullish(),
+			}),
+		)
+		.nullish(),
+	overrides_subschedule: PagerdutySubscheduleSchema.nullish(),
+	final_schedule: PagerdutySubscheduleSchema.nullish(),
+	next_oncall_for_user: PagerdutyScheduleEntrySchema.nullish(),
+});
+
+const PagerdutyOnCallSchema = z.looseObject({
+	user: PagerdutyLinkedRecordSchema.nullish(),
+	schedule: PagerdutyLinkedRecordSchema.nullish().describe(
+		'Null when the escalation policy names the user directly',
+	),
+	escalation_policy: PagerdutyLinkedRecordSchema.nullish(),
+	escalation_level: z
+		.number()
+		.nullish()
+		.describe('1 is notified first, then 2, and so on'),
+	start: z.string().nullish().describe('Null when always on call'),
+	end: z.string().nullish().describe('Null when always on call'),
+});
+
+const PagerdutyEscalationPolicySchema = z.looseObject({
+	id: z.string(),
+	type: z.string().nullish(),
+	name: z.string().nullish(),
+	summary: z.string().nullish(),
+	description: z.string().nullish(),
+	html_url: z.string().nullish(),
+	num_loops: z.number().nullish(),
+	on_call_handoff_notifications: z.string().nullish(),
+	escalation_rules: z
+		.array(
+			z.looseObject({
+				id: z.string().nullish(),
+				escalation_delay_in_minutes: z.number().nullish(),
+				targets: z.array(PagerdutyLinkedRecordSchema).nullish(),
+			}),
+		)
+		.nullish(),
+	services: z.array(PagerdutyLinkedRecordSchema).nullish(),
+	teams: z.array(PagerdutyLinkedRecordSchema).nullish(),
+});
+
+const PagerdutyUserRecordSchema = z.looseObject({
+	id: z.string(),
+	type: z.string().nullish(),
+	name: z.string().nullish(),
+	email: z.string().nullish(),
+	summary: z.string().nullish(),
+	role: z.string().nullish(),
+	job_title: z.string().nullish(),
+	description: z.string().nullish(),
+	time_zone: z.string().nullish(),
+	html_url: z.string().nullish(),
+	avatar_url: z.string().nullish(),
+	teams: z.array(PagerdutyLinkedRecordSchema).nullish(),
+	contact_methods: z.array(PagerdutyLinkedRecordSchema).nullish(),
+	notification_rules: z.array(PagerdutyLinkedRecordSchema).nullish(),
+});
+
 // ── Input Schemas ─────────────────────────────────────────────────────────────
 
 const IncidentsCreateInputSchema = z.object({
@@ -138,6 +261,12 @@ const IncidentsListInputSchema = z.object({
 
 const IncidentsUpdateInputSchema = z.object({
 	id: z.string(),
+	from: z
+		.string()
+		.optional()
+		.describe(
+			"Email of the PagerDuty user to act as. Needed with an account API key; a user's own key or sign-in already says who it is",
+		),
 	status: z.enum(['acknowledged', 'resolved']).optional(),
 	urgency: z.enum(['high', 'low']).optional(),
 	title: z.string().optional(),
@@ -162,6 +291,12 @@ const IncidentsUpdateInputSchema = z.object({
 const IncidentNotesCreateInputSchema = z.object({
 	incident_id: z.string(),
 	content: z.string(),
+	from: z
+		.string()
+		.optional()
+		.describe(
+			"Email of the PagerDuty user to act as. Needed with an account API key; a user's own key or sign-in already says who it is",
+		),
 });
 
 const IncidentNotesListInputSchema = z.object({
@@ -188,6 +323,152 @@ const LogEntriesListInputSchema = z.object({
 const UsersGetInputSchema = z.object({
 	id: z.string(),
 	include: z.array(z.string()).optional(),
+});
+
+const pageFields = {
+	limit: z.number().int().min(1).max(100).optional(),
+	offset: z.number().int().min(0).optional(),
+	total: z
+		.boolean()
+		.optional()
+		.describe('Set to true to have `total` counted; it is null otherwise'),
+};
+const teamIdsField = z
+	.array(z.string())
+	.optional()
+	.describe('Only records of these teams');
+const timeZoneField = z
+	.string()
+	.optional()
+	.describe('Time zone for the dates in the answer, like America/New_York');
+
+const ServicesListInputSchema = z.object({
+	query: z.string().optional().describe('Text to find in service names'),
+	name: z.string().optional().describe('Exact service name'),
+	...pageFields,
+	time_zone: timeZoneField,
+	sort_by: z.enum(['name', 'name:asc', 'name:desc']).optional(),
+	team_ids: teamIdsField,
+	include: z
+		.array(
+			z.enum([
+				'escalation_policies',
+				'teams',
+				'integrations',
+				'auto_pause_notifications_parameters',
+			]),
+		)
+		.optional(),
+});
+
+const ServicesGetInputSchema = z.object({
+	id: z.string(),
+	include: ServicesListInputSchema.shape.include,
+});
+
+const SchedulesListInputSchema = z.object({
+	query: z.string().optional().describe('Text to find in schedule names'),
+	...pageFields,
+	time_zone: timeZoneField,
+	since: z.string().optional().describe('Start of the range, ISO 8601'),
+	until: z.string().optional().describe('End of the range, ISO 8601'),
+	include_next_oncall_for_user: z
+		.string()
+		.optional()
+		.describe("User ID; adds that user's next on-call shift to each schedule"),
+	team_ids: teamIdsField,
+	include: z
+		.array(
+			z.enum(['schedule_layers', 'overrides_subschedule', 'final_schedule']),
+		)
+		.optional(),
+});
+
+const SchedulesGetInputSchema = z.object({
+	id: z.string(),
+	time_zone: timeZoneField,
+	since: z
+		.string()
+		.optional()
+		.describe('Start of the shifts to show, ISO 8601. Give `until` too'),
+	until: z.string().optional().describe('End of the shifts to show, ISO 8601'),
+	overflow: z
+		.boolean()
+		.optional()
+		.describe('Set to true to keep shifts whole at the edges of the range'),
+	include_next_oncall_for_user: z.string().optional(),
+});
+
+const SchedulesListUsersInputSchema = z.object({
+	id: z.string(),
+	since: z.string().optional().describe('Start of the range, ISO 8601'),
+	until: z.string().optional().describe('End of the range, ISO 8601'),
+});
+
+const OnCallsListInputSchema = z.object({
+	...pageFields,
+	time_zone: timeZoneField,
+	since: z
+		.string()
+		.optional()
+		.describe('Start of the range, ISO 8601. Defaults to now'),
+	until: z
+		.string()
+		.optional()
+		.describe('End of the range, ISO 8601. Defaults to now'),
+	earliest: z
+		.boolean()
+		.optional()
+		.describe(
+			'Set to true for only the next shift of each user, policy and level',
+		),
+	user_ids: z.array(z.string()).optional(),
+	escalation_policy_ids: z.array(z.string()).optional(),
+	schedule_ids: z.array(z.string()).optional(),
+	include: z
+		.array(z.enum(['escalation_policies', 'users', 'schedules']))
+		.optional(),
+});
+
+const EscalationPoliciesListInputSchema = z.object({
+	query: z.string().optional().describe('Text to find in policy names'),
+	...pageFields,
+	sort_by: z.enum(['name', 'name:asc', 'name:desc']).optional(),
+	user_ids: z
+		.array(z.string())
+		.optional()
+		.describe('Only policies that notify any of these users'),
+	team_ids: teamIdsField,
+	include: z
+		.array(
+			z.enum([
+				'services',
+				'teams',
+				'targets',
+				'escalation_rule_assignment_strategies',
+			]),
+		)
+		.optional(),
+});
+
+const EscalationPoliciesGetInputSchema = z.object({
+	id: z.string(),
+	include: EscalationPoliciesListInputSchema.shape.include,
+});
+
+const userIncludeField = z
+	.array(z.enum(['contact_methods', 'notification_rules', 'teams']))
+	.optional();
+
+const UsersListInputSchema = z.object({
+	query: z.string().optional().describe('Text to find in user names'),
+	...pageFields,
+	team_ids: teamIdsField,
+	include: userIncludeField,
+});
+
+const UsersGetCurrentInputSchema = z.object({
+	include: userIncludeField,
 });
 
 // ── Output Schemas ────────────────────────────────────────────────────────────
@@ -236,6 +517,58 @@ const UsersGetResponseSchema = z.object({
 	user: PagerdutyUserSchema,
 });
 
+const pageResponseFields = {
+	limit: z.number().nullish(),
+	offset: z.number().nullish(),
+	more: z.boolean().nullish(),
+	total: z.number().nullish(),
+};
+
+const ServicesListResponseSchema = z.object({
+	services: z.array(PagerdutyServiceSchema),
+	...pageResponseFields,
+});
+
+const ServicesGetResponseSchema = z.object({
+	service: PagerdutyServiceSchema,
+});
+
+const SchedulesListResponseSchema = z.object({
+	schedules: z.array(PagerdutyScheduleSchema),
+	...pageResponseFields,
+});
+
+const SchedulesGetResponseSchema = z.object({
+	schedule: PagerdutyScheduleSchema,
+});
+
+const SchedulesListUsersResponseSchema = z.object({
+	users: z.array(PagerdutyUserRecordSchema),
+});
+
+const OnCallsListResponseSchema = z.object({
+	oncalls: z.array(PagerdutyOnCallSchema),
+	...pageResponseFields,
+});
+
+const EscalationPoliciesListResponseSchema = z.object({
+	escalation_policies: z.array(PagerdutyEscalationPolicySchema),
+	...pageResponseFields,
+});
+
+const EscalationPoliciesGetResponseSchema = z.object({
+	escalation_policy: PagerdutyEscalationPolicySchema,
+});
+
+const UsersListResponseSchema = z.object({
+	users: z.array(PagerdutyUserRecordSchema),
+	...pageResponseFields,
+});
+
+const UsersGetCurrentResponseSchema = z.object({
+	user: PagerdutyUserRecordSchema,
+});
+
 // ── Type Exports ──────────────────────────────────────────────────────────────
 
 export type IncidentsCreateInput = z.infer<typeof IncidentsCreateInputSchema>;
@@ -251,6 +584,22 @@ export type IncidentNotesListInput = z.infer<
 export type LogEntriesGetInput = z.infer<typeof LogEntriesGetInputSchema>;
 export type LogEntriesListInput = z.infer<typeof LogEntriesListInputSchema>;
 export type UsersGetInput = z.infer<typeof UsersGetInputSchema>;
+export type ServicesListInput = z.infer<typeof ServicesListInputSchema>;
+export type ServicesGetInput = z.infer<typeof ServicesGetInputSchema>;
+export type SchedulesListInput = z.infer<typeof SchedulesListInputSchema>;
+export type SchedulesGetInput = z.infer<typeof SchedulesGetInputSchema>;
+export type SchedulesListUsersInput = z.infer<
+	typeof SchedulesListUsersInputSchema
+>;
+export type OnCallsListInput = z.infer<typeof OnCallsListInputSchema>;
+export type EscalationPoliciesListInput = z.infer<
+	typeof EscalationPoliciesListInputSchema
+>;
+export type EscalationPoliciesGetInput = z.infer<
+	typeof EscalationPoliciesGetInputSchema
+>;
+export type UsersListInput = z.infer<typeof UsersListInputSchema>;
+export type UsersGetCurrentInput = z.infer<typeof UsersGetCurrentInputSchema>;
 
 export type IncidentsCreateResponse = z.infer<
 	typeof IncidentsCreateResponseSchema
@@ -271,6 +620,24 @@ export type LogEntriesListResponse = z.infer<
 	typeof LogEntriesListResponseSchema
 >;
 export type UsersGetResponse = z.infer<typeof UsersGetResponseSchema>;
+export type ServicesListResponse = z.infer<typeof ServicesListResponseSchema>;
+export type ServicesGetResponse = z.infer<typeof ServicesGetResponseSchema>;
+export type SchedulesListResponse = z.infer<typeof SchedulesListResponseSchema>;
+export type SchedulesGetResponse = z.infer<typeof SchedulesGetResponseSchema>;
+export type SchedulesListUsersResponse = z.infer<
+	typeof SchedulesListUsersResponseSchema
+>;
+export type OnCallsListResponse = z.infer<typeof OnCallsListResponseSchema>;
+export type EscalationPoliciesListResponse = z.infer<
+	typeof EscalationPoliciesListResponseSchema
+>;
+export type EscalationPoliciesGetResponse = z.infer<
+	typeof EscalationPoliciesGetResponseSchema
+>;
+export type UsersListResponse = z.infer<typeof UsersListResponseSchema>;
+export type UsersGetCurrentResponse = z.infer<
+	typeof UsersGetCurrentResponseSchema
+>;
 
 // ── Endpoint I/O Maps ─────────────────────────────────────────────────────────
 
@@ -284,6 +651,16 @@ export type PagerdutyEndpointInputs = {
 	logEntriesGet: LogEntriesGetInput;
 	logEntriesList: LogEntriesListInput;
 	usersGet: UsersGetInput;
+	servicesList: ServicesListInput;
+	servicesGet: ServicesGetInput;
+	schedulesList: SchedulesListInput;
+	schedulesGet: SchedulesGetInput;
+	schedulesListUsers: SchedulesListUsersInput;
+	onCallsList: OnCallsListInput;
+	escalationPoliciesList: EscalationPoliciesListInput;
+	escalationPoliciesGet: EscalationPoliciesGetInput;
+	usersList: UsersListInput;
+	usersGetCurrent: UsersGetCurrentInput;
 };
 
 export type PagerdutyEndpointOutputs = {
@@ -296,6 +673,16 @@ export type PagerdutyEndpointOutputs = {
 	logEntriesGet: LogEntriesGetResponse;
 	logEntriesList: LogEntriesListResponse;
 	usersGet: UsersGetResponse;
+	servicesList: ServicesListResponse;
+	servicesGet: ServicesGetResponse;
+	schedulesList: SchedulesListResponse;
+	schedulesGet: SchedulesGetResponse;
+	schedulesListUsers: SchedulesListUsersResponse;
+	onCallsList: OnCallsListResponse;
+	escalationPoliciesList: EscalationPoliciesListResponse;
+	escalationPoliciesGet: EscalationPoliciesGetResponse;
+	usersList: UsersListResponse;
+	usersGetCurrent: UsersGetCurrentResponse;
 };
 
 export const PagerdutyEndpointInputSchemas = {
@@ -308,6 +695,16 @@ export const PagerdutyEndpointInputSchemas = {
 	logEntriesGet: LogEntriesGetInputSchema,
 	logEntriesList: LogEntriesListInputSchema,
 	usersGet: UsersGetInputSchema,
+	servicesList: ServicesListInputSchema,
+	servicesGet: ServicesGetInputSchema,
+	schedulesList: SchedulesListInputSchema,
+	schedulesGet: SchedulesGetInputSchema,
+	schedulesListUsers: SchedulesListUsersInputSchema,
+	onCallsList: OnCallsListInputSchema,
+	escalationPoliciesList: EscalationPoliciesListInputSchema,
+	escalationPoliciesGet: EscalationPoliciesGetInputSchema,
+	usersList: UsersListInputSchema,
+	usersGetCurrent: UsersGetCurrentInputSchema,
 } as const;
 
 export const PagerdutyEndpointOutputSchemas = {
@@ -320,4 +717,14 @@ export const PagerdutyEndpointOutputSchemas = {
 	logEntriesGet: LogEntriesGetResponseSchema,
 	logEntriesList: LogEntriesListResponseSchema,
 	usersGet: UsersGetResponseSchema,
+	servicesList: ServicesListResponseSchema,
+	servicesGet: ServicesGetResponseSchema,
+	schedulesList: SchedulesListResponseSchema,
+	schedulesGet: SchedulesGetResponseSchema,
+	schedulesListUsers: SchedulesListUsersResponseSchema,
+	onCallsList: OnCallsListResponseSchema,
+	escalationPoliciesList: EscalationPoliciesListResponseSchema,
+	escalationPoliciesGet: EscalationPoliciesGetResponseSchema,
+	usersList: UsersListResponseSchema,
+	usersGetCurrent: UsersGetCurrentResponseSchema,
 } as const;

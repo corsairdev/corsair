@@ -1,0 +1,187 @@
+---
+title: "Dotdigital API: Images"
+sidebarTitle: "Images"
+description: "Dotdigital API reference for Images: 4 `dotdigital.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Dotdigital API reference](/plugins/dotdigital/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createFolder
+
+`images.createFolder`
+
+Create an image folder inside another one.
+
+**Risk:** `write`
+
+```ts
+await corsair.dotdigital.api.images.createFolder({ id: 1024, name: 'Product-images' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Folder ID. 0 is the top folder |
+| `name` | `string` | Yes | The name of the folder being created, which can only be up to 20 characters in length and must consist of alphanumeric characters only, with hyphens and underscores if required |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `name` | `string \| number \| boolean \| null` | No | — |
+| `childFolders` | `any \| null` | No | — |
+
+
+
+---
+
+## getFolder
+
+`images.getFolder`
+
+Get an image folder with its subfolders.
+
+**Risk:** `read`
+
+```ts
+await corsair.dotdigital.api.images.getFolder({ id: 1024 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Folder ID. 0 is the top folder |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `name` | `string \| number \| boolean \| null` | No | — |
+| `childFolders` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="childFolders full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | boolean | null,
+  childFolders?: any | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listFolders
+
+`images.listFolders`
+
+List image folders.
+
+**Risk:** `read`
+
+```ts
+await corsair.dotdigital.api.images.listFolders({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | boolean | null,
+  childFolders?: {
+    id?: string | number | null,
+    name?: string | number | boolean | null,
+    childFolders?: {
+      id?: string | number | null,
+      name?: string | number | boolean | null,
+      childFolders?: {
+        id?: string | number | null,
+        name?: string | number | boolean | null,
+        childFolders?: any | null
+      }[] | null
+    }[] | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## upload
+
+`images.upload`
+
+Upload an image to a folder.
+
+**Risk:** `write`
+
+```ts
+await corsair.dotdigital.api.images.upload({
+	id: 0,
+	file: { base64: 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==', filename: 'logo.png', contentType: 'image/png' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Folder ID. 0 is the top folder |
+| `file` | `string \| object` | Yes | The file, as a link, a file ID or base64 |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `name` | `string \| number \| boolean \| null` | No | — |
+| `path` | `string \| number \| boolean \| null` | No | — |
+
+
+
+---
+

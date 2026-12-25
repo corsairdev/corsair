@@ -1,0 +1,77 @@
+---
+title: "Bitrix24 API: Stage History"
+sidebarTitle: "Stage History"
+description: "Bitrix24 API reference for Stage History: 1 `bitrix24.api.*` operation with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Bitrix24 API reference](/plugins/bitrix24/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## list
+
+`stageHistory.list`
+
+Returns transitions of CRM items through stages and pipelines: each record contains the new stage and the stage from which the item moved.
+
+**Risk:** `read`
+
+```ts
+await corsair.bitrix24.api.stageHistory.list({
+	entity: 'smartprocess1038',
+	filter: [['ownerId', '=', 69]],
+	select: ['id', 'createdTime', 'entryType', 'stageId', 'categoryId', 'previousStageId', 'previousCategoryId'],
+	order: { createdTime: 'asc' },
+	pagination: { limit: 50 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entity` | `deal \| lead \| smartinvoice \| string` | Yes | — |
+| `filter` | `JsonValue[]` | Yes | — |
+| `select` | `JsonValue[]` | No | — |
+| `order` | `Record<string, JsonValue>` | No | — |
+| `pagination` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="pagination full type">
+
+```text
+{
+  limit?: number,
+  page?: number,
+  offset?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `object` | Yes | — |
+| `next` | `string \| number \| null` | No | — |
+| `total` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  items: JsonValue[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

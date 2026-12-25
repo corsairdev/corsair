@@ -1,0 +1,158 @@
+---
+title: "Matrix plugin"
+sidebarTitle: "Overview"
+description: "Read and send messages, run rooms and spaces, and find people on any Matrix homeserver."
+---
+
+Use **Matrix** through Corsair: one client, typed API calls.
+
+For the homeserver address, look in Element under **Settings &gt; Help & About &gt; Homeserver is**. For matrix.org it is `https://matrix-client.matrix.org`.
+
+For the access token, sign in once with the [login call](https://spec.matrix.org/latest/client-server-api/#post_matrixclientv3login) and copy `access_token` from the answer. The token under **Help & About** in Element also works, but it belongs to that Element session: it ends when you sign out there, and on matrix.org it can expire after a few minutes. Don't call `sync.get` with it: Element can then miss the keys of encrypted messages. If your homeserver only allows sign-in through a browser, ask its admin for a token.
+
+Everything runs as that user. For a bot, make an account for it first.
+
+Encrypted rooms don't work here. This plugin can't read their messages, and it refuses to send to them, because the server would show the text to everyone unencrypted. New direct messages are encrypted in most apps, so use rooms without encryption.
+
+Messages, invitations, bans, reports and changes to permissions are destructive. Reactions, room names and read receipts are not. A new room starts with you as its only member and admin: `rooms.invite` adds people and `rooms.setPowerLevels` gives them rights.
+
+`messages.send` takes `m.relates_to` for a reply, a thread or an edit. To send a file, upload it with `media.upload` and pass its `mxc://` address as `url`.
+
+To follow new messages, call `sync.get` and pass `next_batch` as `since` the next time. Matrix has no webhooks for a normal account, so this plugin has no events.
+
+This plugin needs version 1.11 of the Matrix API or later. Lists take `limit` and `from`. How many calls you can make is up to the homeserver.
+
+Encryption keys, passwords, sign-in calls and closing an account are left out.
+
+In your own code, no call needs approval by default. With `permissions: { mode: 'cautious' }` on the plugin, a destructive call throws `PermissionRequiredError` until someone approves it. The mode `strict` does that for every write and refuses destructive calls. To make a call wait for the answer instead, set `mode: 'synchronous'` in the `permissions` of `createCorsair`. Approvals are kept in its `database`. Without one, a call that needs approval is refused.
+
+[API reference](https://spec.matrix.org/latest/client-server-api/)
+
+**What you get:**
+
+- 111 typed API operations
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/matrix better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/matrix better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/matrix better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/matrix better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { matrix } from '@corsair-dev/matrix';
+
+export const corsair = createCorsair({
+	plugins: [
+		matrix({
+			authType: 'api_key',
+		}),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="API Key (Recommended)">
+
+Before the first authenticated call, store the Matrix credentials for the selected tenant and account. Supply `api_key`, `base_url`. With Hub, enter the values together on the connect page. Keep secrets out of shell arguments. See [API key auth](/concepts/api-key).
+
+```ts
+matrix({
+	authType: 'api_key',
+})
+```
+
+More: [API Key](/concepts/api-key)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'matrix',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**Read the latest messages of a room**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.matrix.api.messages.list({
+	roomId: '!636q39766251:example.com',
+	dir: 'b',
+	limit: 20,
+	filter: '{"types":["m.room.message"]}',
+});
+```
+
+
+**Send a message**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.matrix.api.messages.send({ roomId: '!636q39766251:example.com', msgtype: 'm.text', body: 'The new version is out.' });
+```
+
+
+See the full list on the [API](/plugins/matrix/api) page.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/matrix/api">
+    Every `matrix.api.*` operation with input and output types.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>

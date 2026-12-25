@@ -1,0 +1,83 @@
+---
+title: "SamCart API: Bookings"
+sidebarTitle: "Bookings"
+description: "SamCart API reference for Bookings: 1 `samcart.api.*` operation with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [SamCart API reference](/plugins/samcart/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## list
+
+`bookings.list`
+
+List bookings. A booking is created when a buyer pays for a bookable product at checkout or accepts one as an upsell, and it starts as pending.
+
+**Risk:** `read`
+
+```ts
+await corsair.samcart.api.bookings.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `order_id` | `string \| number` | No | Filter by order id (ULID) |
+| `customer_id` | `string \| number` | No | Filter by customer id (ULID) |
+| `status` | `(pending \| booked \| skipped \| unavailable)[]` | No | Filter by booking status. Several values match any of them. |
+| `cursor` | `string` | No | meta.next_cursor or meta.prev_cursor from the previous page |
+| `limit` | `number` | No | Page size, between 1 and 100 |
+| `sort` | `id \| -id` | No | Sort order by booking id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  status?: string | null,
+  unavailable_reason?: string | null,
+  booking_url?: string | null,
+  start_time?: string | null,
+  end_time?: string | null,
+  timezone?: string | null,
+  booked_at?: string | null,
+  skipped_at?: string | null,
+  created_at?: string | null,
+  source?: string | null,
+  order_id?: string | number | null,
+  customer_id?: string | number | null,
+  product_id?: string | number | null,
+  upsell_id?: string | number | null
+}[]
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  next_cursor?: string | null,
+  prev_cursor?: string | null,
+  limit?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,152 @@
+---
+title: "Nextcloud plugin"
+sidebarTitle: "Overview"
+description: "Manage files, calendars, contacts, notes and shares on your Nextcloud server."
+---
+
+Use **Nextcloud** through Corsair: one client, typed API calls.
+
+Use an app password and its login name. Each server can also register its own OAuth client. File uploads refuse overwrites unless you choose replace. Calendar writes can send invitations. Target Nextcloud 35 or newer, with Notes 6.1 for attachments. Copy your HTTPS server address, including the installation directory. Create an app password under Personal settings → Security. Use the login name associated with that password. DAV calls look up the account ID automatically.
+
+For OAuth, configure server on the plugin and register the exact callback under Administration → Security. Save server with the OAuth account. Nextcloud grants broad account access without scopes. Use a separate configuration per server.
+
+Use files.list for the root and files.listFolder for a relative path. Supply calendar and address book IDs from the collection hrefs and resource names including .ics or .vcf. The name field is already decoded. Use calendar.query for a UTC range and contacts.query to find a contact by name. Send complete iCalendar and vCard files. Read the ETag before replacing content. For notes, repeat chunkSize with each returned chunkCursor until null. Share reads include existing public URLs. Treat them as sensitive. Check the individual DAV statuses for partial failures.
+
+Set NEXTCLOUD_LIVE=1, NEXTCLOUD_SERVER, NEXTCLOUD_USERNAME and NEXTCLOUD_API_KEY to run the optional account check.
+
+**What you get:**
+
+- 48 typed API operations
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/nextcloud better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/nextcloud better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/nextcloud better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/nextcloud better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { nextcloud } from '@corsair-dev/nextcloud';
+
+export const corsair = createCorsair({
+	plugins: [
+		nextcloud({
+			authType: 'api_key',
+		}),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="API Key (Recommended)">
+
+Before the first authenticated call, store the Nextcloud credentials for the selected tenant and account. Supply `api_key`, `username`, `server`. With Hub, enter the values together on the connect page. Keep secrets out of shell arguments. See [API key auth](/concepts/api-key).
+
+```ts
+nextcloud({
+	authType: 'api_key',
+})
+```
+
+More: [API Key](/concepts/api-key)
+
+</Tab>
+<Tab title="OAuth 2.0">
+
+Open [hub.corsair.dev](https://hub.corsair.dev/dashboard), navigate to your project, and enter the **client ID** and **client secret** from your Nextcloud OAuth app.
+
+```ts
+nextcloud({
+	authType: 'oauth_2',
+})
+```
+
+More: [OAuth 2.0](/concepts/oauth)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'nextcloud',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**List the root folder**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.nextcloud.api.files.list({});
+```
+
+
+**Save a note**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.nextcloud.api.notes.create({ title: 'New note', category: 'Category/Sub Category', content: 'New note\n and something more' });
+```
+
+
+See the full list on the [API](/plugins/nextcloud/api) page.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/nextcloud/api">
+    Every `nextcloud.api.*` operation with input and output types.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>

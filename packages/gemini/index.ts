@@ -13,7 +13,20 @@ import type {
 	RequiredPluginEndpointSchemas,
 } from 'corsair/core';
 import { AuthMissingError } from 'corsair/core';
-import { Content, Images, Models, Videos } from './endpoints';
+import {
+	createManagedPricingCredentialCache,
+	resolveManagedPricingApiKey,
+} from 'corsair/hub';
+import {
+	Audio,
+	Content,
+	Decisions,
+	Files,
+	Images,
+	Interactions,
+	Models,
+	Videos,
+} from './endpoints';
 import type {
 	GeminiEndpointInputs,
 	GeminiEndpointOutputs,
@@ -26,8 +39,11 @@ import { errorHandlers } from './error-handlers';
 import { GeminiSchema } from './schema';
 
 export type GeminiPluginOptions = {
-	/** Authentication method. Gemini is API-key only. */
-	authType?: PickAuth<'api_key'>;
+	/**
+	 * `api_key` (the default) runs on your own Gemini key. `managed_pricing` runs
+	 * decisions, images and new videos on Corsair's key, billed in Corsair credits.
+	 */
+	authType?: PickAuth<'api_key' | 'managed_pricing'>;
 	/** Optional: pass the API key directly (bypasses key manager) */
 	key?: string;
 	/** Optional: lifecycle hooks for endpoints */
@@ -54,33 +70,18 @@ type GeminiEndpoint<K extends keyof GeminiEndpointOutputs> = CorsairEndpoint<
 >;
 
 export type GeminiEndpoints = {
-	countTokens: GeminiEndpoint<'countTokens'>;
-	embedContent: GeminiEndpoint<'embedContent'>;
-	generateContent: GeminiEndpoint<'generateContent'>;
-	generateImage: GeminiEndpoint<'generateImage'>;
-	generateVideos: GeminiEndpoint<'generateVideos'>;
-	getVideosOperation: GeminiEndpoint<'getVideosOperation'>;
-	waitForVideo: GeminiEndpoint<'waitForVideo'>;
-	listModels: GeminiEndpoint<'listModels'>;
+	[K in keyof GeminiEndpointOutputs]: GeminiEndpoint<K>;
 };
 
 const geminiEndpointsNested = {
-	content: {
-		countTokens: Content.countTokens,
-		embedContent: Content.embedContent,
-		generateContent: Content.generateContent,
-	},
-	images: {
-		generateImage: Images.generateImage,
-	},
-	videos: {
-		generateVideos: Videos.generateVideos,
-		getVideosOperation: Videos.getVideosOperation,
-		waitForVideo: Videos.waitForVideo,
-	},
-	models: {
-		listModels: Models.listModels,
-	},
+	content: Content,
+	decisions: Decisions,
+	interactions: Interactions,
+	images: Images,
+	audio: Audio,
+	videos: Videos,
+	files: Files,
+	models: Models,
 } as const;
 
 // Gemini is a pull-based API — no webhooks to route.
@@ -95,13 +96,45 @@ export const geminiEndpointSchemas = {
 		input: GeminiEndpointInputSchemas.embedContent,
 		output: GeminiEndpointOutputSchemas.embedContent,
 	},
+	'content.batchEmbedContents': {
+		input: GeminiEndpointInputSchemas.batchEmbedContents,
+		output: GeminiEndpointOutputSchemas.batchEmbedContents,
+	},
 	'content.generateContent': {
 		input: GeminiEndpointInputSchemas.generateContent,
 		output: GeminiEndpointOutputSchemas.generateContent,
 	},
+	'decisions.create': {
+		input: GeminiEndpointInputSchemas.createDecision,
+		output: GeminiEndpointOutputSchemas.createDecision,
+	},
+	'interactions.create': {
+		input: GeminiEndpointInputSchemas.createInteraction,
+		output: GeminiEndpointOutputSchemas.createInteraction,
+	},
+	'interactions.get': {
+		input: GeminiEndpointInputSchemas.getInteraction,
+		output: GeminiEndpointOutputSchemas.getInteraction,
+	},
+	'interactions.cancel': {
+		input: GeminiEndpointInputSchemas.cancelInteraction,
+		output: GeminiEndpointOutputSchemas.cancelInteraction,
+	},
+	'interactions.delete': {
+		input: GeminiEndpointInputSchemas.deleteInteraction,
+		output: GeminiEndpointOutputSchemas.deleteInteraction,
+	},
 	'images.generateImage': {
 		input: GeminiEndpointInputSchemas.generateImage,
 		output: GeminiEndpointOutputSchemas.generateImage,
+	},
+	'audio.generateSpeech': {
+		input: GeminiEndpointInputSchemas.generateSpeech,
+		output: GeminiEndpointOutputSchemas.generateSpeech,
+	},
+	'audio.listVoices': {
+		input: GeminiEndpointInputSchemas.listVoices,
+		output: GeminiEndpointOutputSchemas.listVoices,
 	},
 	'videos.generateVideos': {
 		input: GeminiEndpointInputSchemas.generateVideos,
@@ -115,72 +148,153 @@ export const geminiEndpointSchemas = {
 		input: GeminiEndpointInputSchemas.waitForVideo,
 		output: GeminiEndpointOutputSchemas.waitForVideo,
 	},
+	'files.upload': {
+		input: GeminiEndpointInputSchemas.uploadFile,
+		output: GeminiEndpointOutputSchemas.uploadFile,
+	},
+	'files.list': {
+		input: GeminiEndpointInputSchemas.listFiles,
+		output: GeminiEndpointOutputSchemas.listFiles,
+	},
+	'files.get': {
+		input: GeminiEndpointInputSchemas.getFile,
+		output: GeminiEndpointOutputSchemas.getFile,
+	},
+	'files.delete': {
+		input: GeminiEndpointInputSchemas.deleteFile,
+		output: GeminiEndpointOutputSchemas.deleteFile,
+	},
 	'models.listModels': {
 		input: GeminiEndpointInputSchemas.listModels,
 		output: GeminiEndpointOutputSchemas.listModels,
+	},
+	'models.getModel': {
+		input: GeminiEndpointInputSchemas.getModel,
+		output: GeminiEndpointOutputSchemas.getModel,
 	},
 } as const satisfies RequiredPluginEndpointSchemas<
 	typeof geminiEndpointsNested
 >;
 
+const geminiManagedPricingCache = createManagedPricingCredentialCache();
+
 const defaultAuthType: AuthTypes = 'api_key' as const;
 
-// A Veo generation runs after generateVideos returns. Its read answers a
-// derived `state` (endpoints/types.ts VIDEO_OPERATION_STATES), since Google's
-// operation has only `done` and `error`; jobs.test.ts keeps the two in step.
-// The Gemini API has no way to stop a Veo operation.
+// A video renders after generateVideos returns. Its read answers a derived
+// `state` (endpoints/types.ts VIDEO_OPERATION_STATES), so a job never succeeds
+// without a video; jobs.test.ts keeps the two in step.
 const VIDEO_JOB = {
-	idPath: 'operationName',
+	idPath: 'interactionId',
 	status: {
 		op: 'videos.getVideosOperation',
-		idArg: 'operationName',
+		idArg: 'interactionId',
 		statusPath: 'state',
 		done: ['SUCCEEDED'],
 		failed: ['FAILED'],
 	},
+	cancel: { op: 'interactions.cancel', idArg: 'id' },
 } as const;
 
 const geminiEndpointMeta = {
 	'content.countTokens': {
 		riskLevel: 'read',
 		description:
-			'Count tokens in text using Gemini tokenization, for cost estimation and input limit checks',
+			'Count the tokens a request would use, for cost estimates and input limits. Free',
 	},
 	'content.embedContent': {
 		riskLevel: 'read',
-		description:
-			'Generate a numerical vector embedding for text, for semantic search and similarity comparison',
+		description: 'Turn text into a vector, for semantic search and similarity',
+	},
+	'content.batchEmbedContents': {
+		riskLevel: 'read',
+		description: 'Turn several texts into vectors in one call, one vector each',
 	},
 	'content.generateContent': {
 		riskLevel: 'read',
 		description:
-			'Generate text or speech audio from a prompt using a Gemini Flash/Pro model',
+			'Generate text, JSON or a function call from a prompt, images, audio, video or PDFs, with Google Search, URL reading or code execution when asked',
+	},
+	'decisions.create': {
+		riskLevel: 'read',
+		description:
+			'Judge text, an image, audio, video or a PDF against yes/no, multiple-choice or rating questions, many at once. Returns a probability for each answer instead of written text, to route, filter, check or rank',
+	},
+	'interactions.create': {
+		riskLevel: 'write',
+		description:
+			"Run a model or an agent, such as Deep Research, with Google's Interactions API. Pass background true for long work and read it with interactions.get",
+	},
+	'interactions.get': {
+		riskLevel: 'read',
+		description:
+			'Read a stored interaction: its status and, once completed, its answer',
+	},
+	'interactions.cancel': {
+		riskLevel: 'write',
+		description: 'Stop an interaction running in the background',
+	},
+	'interactions.delete': {
+		riskLevel: 'destructive',
+		description:
+			'Delete a stored interaction. It can no longer be read or continued',
+		irreversible: true,
 	},
 	'images.generateImage': {
 		riskLevel: 'write',
 		description:
-			'Generate a raster image (JPG/PNG/WebP) from a prompt using a Nano Banana image model',
+			'Generate or edit an image from a prompt and optional reference images, using a Nano Banana model. Takes a reference as a public link or base64; on Corsair, pass a Files id',
+	},
+	'audio.generateSpeech': {
+		riskLevel: 'write',
+		description: 'Read text or a dialogue aloud and return the audio file',
+	},
+	'audio.listVoices': {
+		riskLevel: 'read',
+		description:
+			'Find voices for audio.generateSpeech by language, gender, pitch or a search word. Free',
 	},
 	'videos.generateVideos': {
 		riskLevel: 'write',
 		description:
-			'Generate a text-to-video clip using a Veo model; returns an operation name for status tracking',
+			'Start a video of 3 to 15 seconds with sound, from a prompt and optional images, or edit or extend an earlier one, using Gemini Omni. Returns an interactionId at once. Takes an image as a public link or base64; on Corsair, pass a Files id',
 		job: VIDEO_JOB,
 	},
 	'videos.getVideosOperation': {
 		riskLevel: 'read',
 		description:
-			'Where a Veo video generation stands: state RUNNING, SUCCEEDED or FAILED. videos.waitForVideo waits for it and returns the file',
+			'Where a video generation stands: state RUNNING, SUCCEEDED or FAILED. videos.waitForVideo waits for it and returns the file',
 	},
 	'videos.waitForVideo': {
 		riskLevel: 'write',
 		description:
-			'Poll a Veo video generation operation until it completes and return the generated video. On Corsair up to about 700 KB comes back inline and a larger video comes back as fileId, a Files id; without a host that keeps files the video comes back inline up to 100 MB, or contentOmitted.',
+			'Wait for a video generation to end and return the video. On Corsair up to about 700 KB comes back inline and a larger video comes back as fileId, a Files id; without a host that keeps files the video comes back inline up to 100 MB, or contentOmitted.',
+	},
+	'files.upload': {
+		riskLevel: 'write',
+		description:
+			'Upload a file to Gemini for prompts to use, up to 100 MB. Google deletes it after 48 hours. Takes a public link or base64; on Corsair, pass a Files id',
+	},
+	'files.list': {
+		riskLevel: 'read',
+		description: 'List the files uploaded to Gemini',
+	},
+	'files.get': {
+		riskLevel: 'read',
+		description:
+			"Read a file's details, such as whether it is ready to use (state ACTIVE)",
+	},
+	'files.delete': {
+		riskLevel: 'destructive',
+		description: 'Delete an uploaded file',
+		irreversible: true,
 	},
 	'models.listModels': {
 		riskLevel: 'read',
-		description:
-			'List available Gemini and Veo models and their capabilities/limits',
+		description: 'List the models this key can use, with their limits',
+	},
+	'models.getModel': {
+		riskLevel: 'read',
+		description: "Read one model's details and limits",
 	},
 } as const satisfies RequiredPluginEndpointMeta<typeof geminiEndpointsNested>;
 
@@ -212,6 +326,11 @@ export function gemini<const T extends GeminiPluginOptions>(
 		...incomingOptions,
 		authType: incomingOptions.authType ?? defaultAuthType,
 	};
+	if (options.authType === 'managed_pricing' && options.key) {
+		throw new Error(
+			"gemini: `key` can't be used with authType 'managed_pricing', which runs on Corsair's Gemini key. Drop `key`, or use authType 'api_key' to call Gemini with your own key.",
+		);
+	}
 	return {
 		id: 'gemini',
 		authConfig: geminiAuthConfig,
@@ -236,6 +355,14 @@ export function gemini<const T extends GeminiPluginOptions>(
 		keyBuilder: async (ctx: GeminiKeyBuilderContext, source) => {
 			if (source === 'endpoint' && options.key) {
 				return options.key;
+			}
+
+			if (source === 'endpoint' && ctx.authType === 'managed_pricing') {
+				return resolveManagedPricingApiKey(ctx, {
+					plugin: 'gemini',
+					cache: geminiManagedPricingCache,
+					operation: ctx.meteredOperationId,
+				});
 			}
 
 			if (source === 'endpoint' && ctx.authType === 'api_key') {

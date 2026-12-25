@@ -1,0 +1,425 @@
+---
+title: "CockroachDB API: Roles"
+sidebarTitle: "Roles"
+description: "CockroachDB API reference for Roles: 6 `cockroachdb.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [CockroachDB API reference](/plugins/cockroachdb/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## add
+
+`roles.add`
+
+Give one role to a person, service account or group.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cockroachdb.api.roles.add({
+	user_id: '9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d',
+	resource_type: 'CLUSTER',
+	resource_id: '9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d',
+	role_name: 'CLUSTER_ADMIN',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `string \| number` | Yes | user_id is the ID of the user, service account, or group to add the role to. |
+| `resource_type` | `ORGANIZATION \| CLUSTER \| FOLDER` | Yes | resource_type is the type of resource the role applies to. |
+| `resource_id` | `"" \| string \| number` | Yes | The cluster or folder. An empty string only for a role on the whole organization, with resource_type ORGANIZATION. |
+| `role_name` | `BILLING_COORDINATOR \| ORG_ADMIN \| ORG_MEMBER \| CLUSTER_ADMIN \| CLUSTER_OPERATOR_WRITER \| CLUSTER_DEVELOPER \| CLUSTER_CREATOR \| FOLDER_ADMIN \| FOLDER_MOVER \| METRICS_VIEWER \| CLUSTER_MONITOR \| BILLING_VIEWER \| AUDITOR \| CLUSTER_DATA_ACCESSOR` | Yes | role_name is the role to grant. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `group_roles` | `object[] \| null` | No | — |
+| `roles` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="group_roles full type">
+
+```text
+{
+  group_names?: (string | null)[] | null,
+  role?: {
+    name?: string | null,
+    resource?: {
+      id?: string | number | null,
+      type?: string | null
+    } | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="roles full type">
+
+```text
+{
+  name?: string | null,
+  resource?: {
+    id?: string | number | null,
+    type?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## findPerson
+
+`roles.findPerson`
+
+Find a person by email, to get the ID the role calls need.
+
+**Risk:** `read`
+
+```ts
+await corsair.cockroachdb.api.roles.findPerson({ email: 'sam@example.org' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email` | `string` | Yes | an email address is required. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="user full type">
+
+```text
+{
+  email?: string | null,
+  id?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`roles.get`
+
+Get the roles of one person, service account or group.
+
+**Risk:** `read`
+
+```ts
+await corsair.cockroachdb.api.roles.get({ user_id: '9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `string \| number` | Yes | user_id is the ID of the user, service account, or group whose roles are being retrieved. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `group_roles` | `object[] \| null` | No | — |
+| `roles` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="group_roles full type">
+
+```text
+{
+  group_names?: (string | null)[] | null,
+  role?: {
+    name?: string | null,
+    resource?: {
+      id?: string | number | null,
+      type?: string | null
+    } | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="roles full type">
+
+```text
+{
+  name?: string | null,
+  resource?: {
+    id?: string | number | null,
+    type?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`roles.list`
+
+List people, service accounts and groups with their roles.
+
+**Risk:** `read`
+
+```ts
+await corsair.cockroachdb.api.roles.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `string` | No | — |
+| `limit` | `number` | No | — |
+| `asOfTime` | `string` | No | — |
+| `sortOrder` | `ASC \| DESC` | No | - ASC: Sort in ascending order. This is the default unless otherwise specified. - DESC: Sort in descending order. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `grants` | `object[] \| null` | No | — |
+| `pagination` | `object \| null` | No | — |
+| `user_group_grants` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="grants full type">
+
+```text
+{
+  roles?: {
+    name?: string | null,
+    resource?: {
+      id?: string | number | null,
+      type?: string | null
+    } | null
+  }[] | null,
+  user_id?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  next_page?: string | null,
+  previous_page?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="user_group_grants full type">
+
+```text
+{
+  group_roles?: {
+    group_names?: (string | null)[] | null,
+    role?: {
+      name?: string | null,
+      resource?: {
+        id?: string | number | null,
+        type?: string | null
+      } | null
+    } | null
+  }[] | null,
+  user_id?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## remove
+
+`roles.remove`
+
+Take one role from a person, service account or group.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cockroachdb.api.roles.remove({
+	user_id: '9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d',
+	resource_type: 'CLUSTER',
+	resource_id: '9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d',
+	role_name: 'CLUSTER_ADMIN',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `string \| number` | Yes | user_id is the ID of the user, service account, or group to remove the role from. |
+| `resource_type` | `ORGANIZATION \| CLUSTER \| FOLDER` | Yes | resource_type is the type of resource the role applies to. |
+| `resource_id` | `"" \| string \| number` | Yes | The cluster or folder. An empty string only for a role on the whole organization, with resource_type ORGANIZATION. |
+| `role_name` | `BILLING_COORDINATOR \| ORG_ADMIN \| ORG_MEMBER \| CLUSTER_ADMIN \| CLUSTER_OPERATOR_WRITER \| CLUSTER_DEVELOPER \| CLUSTER_CREATOR \| FOLDER_ADMIN \| FOLDER_MOVER \| METRICS_VIEWER \| CLUSTER_MONITOR \| BILLING_VIEWER \| AUDITOR \| CLUSTER_DATA_ACCESSOR` | Yes | role_name is the role to revoke. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `group_roles` | `object[] \| null` | No | — |
+| `roles` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="group_roles full type">
+
+```text
+{
+  group_names?: (string | null)[] | null,
+  role?: {
+    name?: string | null,
+    resource?: {
+      id?: string | number | null,
+      type?: string | null
+    } | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="roles full type">
+
+```text
+{
+  name?: string | null,
+  resource?: {
+    id?: string | number | null,
+    type?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## replace
+
+`roles.replace`
+
+Set the roles of a person, service account or group to exactly this list. Roles you leave out are taken away.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cockroachdb.api.roles.replace({
+	user_id: '9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d',
+	body: {
+		roles: [{
+			name: 'CLUSTER_ADMIN',
+			resource: { type: 'CLUSTER', id: '9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d' },
+		}],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `string \| number` | Yes | user_id is the ID of the user, service account, or group. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  roles: {
+    name: BILLING_COORDINATOR | ORG_ADMIN | ORG_MEMBER | CLUSTER_ADMIN | CLUSTER_OPERATOR_WRITER | CLUSTER_DEVELOPER | CLUSTER_CREATOR | FOLDER_ADMIN | FOLDER_MOVER | METRICS_VIEWER | CLUSTER_MONITOR | BILLING_VIEWER | AUDITOR | CLUSTER_DATA_ACCESSOR,
+    resource: {
+      id?: string | number,
+      type: ORGANIZATION | CLUSTER | FOLDER
+    }
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `group_roles` | `object[] \| null` | No | — |
+| `roles` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="group_roles full type">
+
+```text
+{
+  group_names?: (string | null)[] | null,
+  role?: {
+    name?: string | null,
+    resource?: {
+      id?: string | number | null,
+      type?: string | null
+    } | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="roles full type">
+
+```text
+{
+  name?: string | null,
+  resource?: {
+    id?: string | number | null,
+    type?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

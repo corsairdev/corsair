@@ -1,0 +1,255 @@
+---
+title: "Dotdigital API: Phone Validation"
+sidebarTitle: "Phone Validation"
+description: "Dotdigital API reference for Phone Validation: 5 `dotdigital.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Dotdigital API reference](/plugins/dotdigital/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## check
+
+`phoneValidation.check`
+
+Check whether a phone number is live. Dotdigital can charge for each check.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.dotdigital.api.phoneValidation.check({ phoneNumber: '447123123123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `phoneNumber` | `string` | Yes | Number of phone to validate. This can be in local format if the 'country' parameter is also supplied. |
+| `countryCode` | `string` | No | Optional ISO 3166-1 alpha-2 or aplha-3 country code in CAPITALS. You must provide this if the number is in local format. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `phoneNumber` | `string \| number \| boolean` | Yes | — |
+| `status` | `string \| number \| boolean \| null` | No | — |
+| `countryIdd` | `string \| number \| boolean \| null` | No | — |
+| `networkDetails` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="networkDetails full type">
+
+```text
+{
+  isPorted?: boolean | number | string | null,
+  portedFromNetworkName?: string | number | boolean | null,
+  networkName?: string | number | boolean | null,
+  networkPrefix?: string | number | boolean | null,
+  mccmnc?: string | number | boolean | null,
+  roaming?: {
+    networkName?: string | number | boolean | null,
+    countryCode?: string | number | boolean | null,
+    countryIdd?: string | number | boolean | null,
+    countryName?: string | number | boolean | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`phoneValidation.get`
+
+Get the progress of a bulk phone number check.
+
+**Risk:** `read`
+
+```ts
+await corsair.dotdigital.api.phoneValidation.get({ jobId: 12547 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `jobId` | `string \| number` | Yes | The unqiue job identifier for the async bulk phone number validation |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `jobId` | `string \| number` | Yes | — |
+| `userId` | `string \| number \| null` | No | — |
+| `filename` | `string \| number \| boolean \| null` | No | — |
+| `countryIsoCode` | `string \| number \| boolean \| null` | No | — |
+| `phoneNumberCount` | `number \| string \| null` | No | — |
+| `invalidCount` | `number \| string \| null` | No | — |
+| `liveInfoCount` | `number \| string \| null` | No | — |
+| `chargeableLiveInfoCount` | `number \| string \| null` | No | — |
+| `status` | `string \| number \| boolean \| null` | No | — |
+| `percentComplete` | `number \| string \| null` | No | — |
+| `created` | `string \| number \| boolean \| null` | No | — |
+| `updated` | `string \| number \| boolean \| null` | No | — |
+| `minRetention` | `string \| number \| boolean \| null` | No | — |
+| `filePath` | `string \| number \| boolean \| null` | No | — |
+| `numberColumnName` | `string \| number \| boolean \| null` | No | — |
+| `csvDelimiter` | `string \| number \| boolean \| null` | No | — |
+| `hasHeader` | `boolean \| number \| string \| null` | No | — |
+| `statusFlag` | `string \| number \| boolean \| null` | No | — |
+| `apiSpaceId` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## getResult
+
+`phoneValidation.getResult`
+
+Download the results of a bulk phone number check as CSV.
+
+**Risk:** `read`
+
+```ts
+await corsair.dotdigital.api.phoneValidation.getResult({ jobId: 12547 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `jobId` | `string \| number` | Yes | The unqiue job identifier for the async bulk phone number validation |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a file id (fil_…): pass it to another app wherever that app takes a file URL, or read its text a page at a time with corsair.files.api files.text. |
+| `sourceUrl` | `string` | No | The app's own short-lived link to this file, when it gives one. Anyone holding it can download the file until sourceUrlExpiresAt. |
+| `sourceUrlExpiresAt` | `string` | No | When sourceUrl stops working (ISO 8601), when the app says. Missing when the app gives no time. |
+
+
+
+---
+
+## list
+
+`phoneValidation.list`
+
+List bulk phone number checks.
+
+**Risk:** `read`
+
+```ts
+await corsair.dotdigital.api.phoneValidation.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  jobId?: string | number | null,
+  userId?: string | number | null,
+  filename?: string | number | boolean | null,
+  countryIsoCode?: string | number | boolean | null,
+  phoneNumberCount?: number | string | null,
+  invalidCount?: number | string | null,
+  liveInfoCount?: number | string | null,
+  chargeableLiveInfoCount?: number | string | null,
+  status?: string | number | boolean | null,
+  percentComplete?: number | string | null,
+  created?: string | number | boolean | null,
+  updated?: string | number | boolean | null,
+  minRetention?: string | number | boolean | null,
+  filePath?: string | number | boolean | null,
+  numberColumnName?: string | number | boolean | null,
+  csvDelimiter?: string | number | boolean | null,
+  hasHeader?: boolean | number | string | null,
+  statusFlag?: string | number | boolean | null,
+  apiSpaceId?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## start
+
+`phoneValidation.start`
+
+Check a CSV file of phone numbers. Dotdigital can charge for each number.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.dotdigital.api.phoneValidation.start({
+	file: { base64: 'UGhvbmUsTmFtZQo0NDcxMjMxMjMxMjMsQWxleAo=', filename: 'numbers.csv', contentType: 'text/csv' },
+	separator: 'comma',
+	country: 'GBR',
+	isHeader: true,
+	isInternational: true,
+	phoneField: 'Phone',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file` | `string \| object` | Yes | CSV file with the phone numbers |
+| `separator` | `comma \| semicolon \| tab` | Yes | The separator used between fields in the CSV. |
+| `country` | `string` | Yes | The country for the bulk validation in ISO 3166-1 alpha-3 format. |
+| `isHeader` | `boolean` | Yes | `true` if the CSV file has a header row. |
+| `isInternational` | `boolean` | Yes | `true` if all numbers in the file are in international format. |
+| `phoneField` | `string` | Yes | The name of the field that contains the mobile number to be validated. |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `string \| number`
+
+
+---
+

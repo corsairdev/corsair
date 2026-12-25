@@ -1,0 +1,566 @@
+---
+title: "Foxy API: Subscriptions"
+sidebarTitle: "Subscriptions"
+description: "Foxy API reference for Subscriptions: 10 `foxyio.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Foxy API reference](/plugins/foxyio/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## cancel
+
+`subscriptions.cancel`
+
+End a subscription on a day in the future. It does not run on that day or after it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.foxyio.api.subscriptions.cancel({
+	subscription_id: 123,
+	body: { end_date: '2027-01-31' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subscription_id` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  end_date: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `start_date` | `string \| null` | No | — |
+| `next_transaction_date` | `string \| null` | No | — |
+| `end_date` | `string \| null` | No | — |
+| `frequency` | `string \| null` | No | — |
+| `error_message` | `string \| null` | No | — |
+| `past_due_amount` | `number \| string \| null` | No | — |
+| `first_failed_transaction_date` | `string \| null` | No | — |
+| `is_active` | `boolean \| number \| null` | No | — |
+| `third_party_id` | `string \| null` | No | — |
+| `payment_type` | `string \| null` | No | — |
+| `cancellation_source` | `string \| null` | No | — |
+| `date_created` | `string \| null` | No | — |
+| `date_modified` | `string \| null` | No | — |
+| `related` | `Record<string, number> \| null` | No | IDs of the records this one belongs to or points at. |
+
+
+
+---
+
+## chargePastDue
+
+`subscriptions.chargePastDue`
+
+Charge the customer the past due amount of a subscription now, on their saved card.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.foxyio.api.subscriptions.chargePastDue({ subscription_id: 123 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subscription_id` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## get
+
+`subscriptions.get`
+
+Read one subscription. related.transaction_template is the cart with its products: read it with carts.get. The link that signs the customer in is left out.
+
+**Risk:** `read`
+
+```ts
+await corsair.foxyio.api.subscriptions.get({ subscription_id: 123 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subscription_id` | `number \| string` | Yes | — |
+| `zoom` | `string` | No | Related records to include, such as items,payments. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `start_date` | `string \| null` | No | — |
+| `next_transaction_date` | `string \| null` | No | — |
+| `end_date` | `string \| null` | No | — |
+| `frequency` | `string \| null` | No | — |
+| `error_message` | `string \| null` | No | — |
+| `past_due_amount` | `number \| string \| null` | No | — |
+| `first_failed_transaction_date` | `string \| null` | No | — |
+| `is_active` | `boolean \| number \| null` | No | — |
+| `third_party_id` | `string \| null` | No | — |
+| `payment_type` | `string \| null` | No | — |
+| `cancellation_source` | `string \| null` | No | — |
+| `date_created` | `string \| null` | No | — |
+| `date_modified` | `string \| null` | No | — |
+| `related` | `Record<string, number> \| null` | No | IDs of the records this one belongs to or points at. |
+
+
+
+---
+
+## getSettings
+
+`subscriptions.getSettings`
+
+Read how the store handles failed renewals, reminders and past due amounts.
+
+**Risk:** `read`
+
+```ts
+await corsair.foxyio.api.subscriptions.getSettings({ store_id: 123 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `store_id` | `number \| string` | Yes | — |
+| `zoom` | `string` | No | Related records to include, such as items,payments. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `automatically_charge_past_due_amount` | `boolean \| number \| null` | No | — |
+| `clear_past_due_amounts_on_success` | `boolean \| number \| null` | No | — |
+| `past_due_amount_handling` | `string \| null` | No | — |
+| `reset_nextdate_on_makeup_payment` | `boolean \| number \| null` | No | — |
+| `reattempt_schedule` | `string \| null` | No | — |
+| `reattempt_bypass_logic` | `string \| null` | No | — |
+| `reattempt_bypass_strings` | `string \| null` | No | — |
+| `expiring_soon_payment_reminder_schedule` | `string \| null` | No | — |
+| `reminder_email_schedule` | `string \| null` | No | — |
+| `cancellation_schedule` | `number \| string \| null` | No | — |
+| `cancel_enddate_config` | `string \| null` | No | — |
+| `send_email_receipts_for_automated_billing` | `boolean \| number \| null` | No | — |
+| `date_created` | `string \| null` | No | — |
+| `date_modified` | `string \| null` | No | — |
+| `related` | `Record<string, number> \| null` | No | IDs of the records this one belongs to or points at. |
+
+
+
+---
+
+## keep
+
+`subscriptions.keep`
+
+Take back a cancellation that has not happened yet, so the subscription keeps charging the customer.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.foxyio.api.subscriptions.keep({
+	subscription_id: 123,
+	body: { end_date: null },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subscription_id` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  end_date: null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `start_date` | `string \| null` | No | — |
+| `next_transaction_date` | `string \| null` | No | — |
+| `end_date` | `string \| null` | No | — |
+| `frequency` | `string \| null` | No | — |
+| `error_message` | `string \| null` | No | — |
+| `past_due_amount` | `number \| string \| null` | No | — |
+| `first_failed_transaction_date` | `string \| null` | No | — |
+| `is_active` | `boolean \| number \| null` | No | — |
+| `third_party_id` | `string \| null` | No | — |
+| `payment_type` | `string \| null` | No | — |
+| `cancellation_source` | `string \| null` | No | — |
+| `date_created` | `string \| null` | No | — |
+| `date_modified` | `string \| null` | No | — |
+| `related` | `Record<string, number> \| null` | No | IDs of the records this one belongs to or points at. |
+
+
+
+---
+
+## list
+
+`subscriptions.list`
+
+List the subscriptions of a store. Filter by customer_id, is_active or next_transaction_date.
+
+**Risk:** `read`
+
+```ts
+await corsair.foxyio.api.subscriptions.list({ store_id: 123, limit: 20 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `store_id` | `number \| string` | Yes | — |
+| `limit` | `number` | No | How many to return. The default is 20. |
+| `offset` | `number` | No | How many to skip. |
+| `order` | `string` | No | Such as date_created desc. |
+| `filter` | `Record<string, string>` | No | Fields with the value to match, such as &#123;"email":"sam@example.org"&#125;, &#123;"total_order:greaterthan":"50"&#125;, &#123;"date_created":"2026-12-01..2026-12-31"&#125; or &#123;"first_name":"Jo*"&#125;. |
+| `zoom` | `string` | No | Related records to include, such as items,payments. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `total_items` | `number \| string \| null` | No | — |
+| `returned_items` | `number \| string \| null` | No | — |
+| `limit` | `number \| string \| null` | No | — |
+| `offset` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: number | null,
+  start_date?: string | null,
+  next_transaction_date?: string | null,
+  end_date?: string | null,
+  frequency?: string | null,
+  error_message?: string | null,
+  past_due_amount?: number | string | null,
+  first_failed_transaction_date?: string | null,
+  is_active?: boolean | number | null,
+  third_party_id?: string | null,
+  payment_type?: string | null,
+  cancellation_source?: string | null,
+  date_created?: string | null,
+  date_modified?: string | null,
+  related?: Record<string, number> | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listLogs
+
+`subscriptions.listLogs`
+
+List what happened to the subscriptions of a store, such as renewals and failed payments. Filter by subscription_id.
+
+**Risk:** `read`
+
+```ts
+await corsair.foxyio.api.subscriptions.listLogs({ store_id: 123, limit: 20 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `store_id` | `number \| string` | Yes | — |
+| `limit` | `number` | No | How many to return. The default is 20. |
+| `offset` | `number` | No | How many to skip. |
+| `order` | `string` | No | Such as date_created desc. |
+| `filter` | `Record<string, string>` | No | Fields with the value to match, such as &#123;"email":"sam@example.org"&#125;, &#123;"total_order:greaterthan":"50"&#125;, &#123;"date_created":"2026-12-01..2026-12-31"&#125; or &#123;"first_name":"Jo*"&#125;. |
+| `zoom` | `string` | No | Related records to include, such as items,payments. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `total_items` | `number \| string \| null` | No | — |
+| `returned_items` | `number \| string \| null` | No | — |
+| `limit` | `number \| string \| null` | No | — |
+| `offset` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: number | null,
+  type?: string | null,
+  source?: string | null,
+  error_message?: string | null,
+  date_created?: string | null,
+  related?: Record<string, number> | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listRevenueSnapshots
+
+`subscriptions.listRevenueSnapshots`
+
+List the snapshots of monthly recurring revenue.
+
+**Risk:** `read`
+
+```ts
+await corsair.foxyio.api.subscriptions.listRevenueSnapshots({ store_id: 123, limit: 20 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `store_id` | `number \| string` | Yes | — |
+| `limit` | `number` | No | How many to return. The default is 20. |
+| `offset` | `number` | No | How many to skip. |
+| `order` | `string` | No | Such as date_created desc. |
+| `filter` | `Record<string, string>` | No | Fields with the value to match, such as &#123;"email":"sam@example.org"&#125;, &#123;"total_order:greaterthan":"50"&#125;, &#123;"date_created":"2026-12-01..2026-12-31"&#125; or &#123;"first_name":"Jo*"&#125;. |
+| `zoom` | `string` | No | Related records to include, such as items,payments. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `total_items` | `number \| string \| null` | No | — |
+| `returned_items` | `number \| string \| null` | No | — |
+| `limit` | `number \| string \| null` | No | — |
+| `offset` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: number | null,
+  snapshot_date?: string | null,
+  currency_code?: string | null,
+  active_count?: number | string | null,
+  new_count?: number | string | null,
+  cancelled_count?: number | string | null,
+  past_due_count?: number | string | null,
+  mrr?: number | string | null,
+  new_mrr?: number | string | null,
+  churned_mrr?: number | string | null,
+  expansion_mrr?: number | string | null,
+  contraction_mrr?: number | string | null,
+  net_new_mrr?: number | string | null,
+  collected_amount?: number | string | null,
+  refunded_amount?: number | string | null,
+  failed_amount?: number | string | null,
+  past_due_total?: number | string | null,
+  dunning_reattempts?: number | string | null,
+  dunning_recovered_count?: number | string | null,
+  dunning_recovered_amount?: number | string | null,
+  dunning_emails_sent?: number | string | null,
+  dunning_auto_cancelled?: number | string | null,
+  date_created?: string | null,
+  related?: Record<string, number> | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listUpcoming
+
+`subscriptions.listUpcoming`
+
+List the products that subscriptions will bill next.
+
+**Risk:** `read`
+
+```ts
+await corsair.foxyio.api.subscriptions.listUpcoming({ store_id: 123, limit: 20 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `store_id` | `number \| string` | Yes | — |
+| `limit` | `number` | No | How many to return. The default is 20. |
+| `offset` | `number` | No | How many to skip. |
+| `order` | `string` | No | Such as date_created desc. |
+| `filter` | `Record<string, string>` | No | Fields with the value to match, such as &#123;"email":"sam@example.org"&#125;, &#123;"total_order:greaterthan":"50"&#125;, &#123;"date_created":"2026-12-01..2026-12-31"&#125; or &#123;"first_name":"Jo*"&#125;. |
+| `zoom` | `string` | No | Related records to include, such as items,payments. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `total_items` | `number \| string \| null` | No | — |
+| `returned_items` | `number \| string \| null` | No | — |
+| `limit` | `number \| string \| null` | No | — |
+| `offset` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: number | null,
+  renewal_sequence?: number | string | null,
+  next_transaction_date?: string | null,
+  product_code?: string | null,
+  product_name?: string | null,
+  product_price?: number | string | null,
+  product_quantity?: number | string | null,
+  product_discount_amount?: number | string | null,
+  line_item_subtotal?: number | string | null,
+  frequency?: string | null,
+  currency_code?: string | null,
+  date_created?: string | null,
+  related?: Record<string, number> | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`subscriptions.update`
+
+Change when and how often a subscription charges the customer. A nearer next_transaction_date charges them sooner. past_due_amount can be charged on the next run. Foxy refuses changes to a legacy PayPal subscription, which PayPal bills.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.foxyio.api.subscriptions.update({
+	subscription_id: 123,
+	body: { next_transaction_date: '2027-02-01', frequency: '1m' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subscription_id` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  next_transaction_date?: string,
+  frequency?: string,
+  past_due_amount?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `start_date` | `string \| null` | No | — |
+| `next_transaction_date` | `string \| null` | No | — |
+| `end_date` | `string \| null` | No | — |
+| `frequency` | `string \| null` | No | — |
+| `error_message` | `string \| null` | No | — |
+| `past_due_amount` | `number \| string \| null` | No | — |
+| `first_failed_transaction_date` | `string \| null` | No | — |
+| `is_active` | `boolean \| number \| null` | No | — |
+| `third_party_id` | `string \| null` | No | — |
+| `payment_type` | `string \| null` | No | — |
+| `cancellation_source` | `string \| null` | No | — |
+| `date_created` | `string \| null` | No | — |
+| `date_modified` | `string \| null` | No | — |
+| `related` | `Record<string, number> \| null` | No | IDs of the records this one belongs to or points at. |
+
+
+
+---
+

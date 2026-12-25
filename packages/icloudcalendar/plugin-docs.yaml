@@ -1,0 +1,94 @@
+displayName: iCloud Calendar
+domain: icloud.com
+category: calendar
+description: Read, search, create and edit events in Apple's iCloud Calendar, repeat them, invite guests and find free time.
+recommendedAuth: api_key
+connect:
+  fields:
+    apple_id:
+      required: true
+      label: Apple Account email or phone number
+      placeholder: you@example.com or +1 415 555 0100
+      example: ana@example.com
+    api_key:
+      required: true
+      label: App-specific password
+      placeholder: abcd-efgh-ijkl-mnop
+      example: abcd-efgh-ijkl-mnop
+  check:
+    op: calendars.list
+    # iCloud answers 401 or 403 to a login it doesn't know. The plugin says the same words for both.
+    refused: { says: refused the sign-in }
+overviewNote: |
+  Apple has no sign-in button for iCloud Calendar, so you connect with an app-specific password. It takes a minute:
+
+  1. Open [account.apple.com](https://account.apple.com) and sign in. Two-factor authentication has to be on.
+  2. Go to **Sign-In and Security**, then **App-Specific Passwords**, and add one. Call it Corsair.
+  3. Paste it here, with the email or phone number you sign in to your Apple Account with. That can differ from your @icloud.com address. A phone number needs its country code.
+
+  If you connected iCloud Contacts, the same password works here. Your normal Apple password does not, so don't paste it. An app-specific password is not limited to calendars: Apple lets it open the account's iCloud mail and contacts too. You can revoke it on the same page at any time. Changing your Apple password cancels it, and you then connect again with a new one.
+
+  Times: send 2026-01-15T09:30:00 with a `timeZone`, a time with an offset, or a bare date for a whole day. A repeating event needs `timeZone`, so it stays at the same hour when the clocks change. events.list shows a repeating event once for each date. Pass that date's `occurrence` to change or delete it alone, or leave it out for the whole series.
+
+  Guests: iCloud emails people when they are invited, when an event they are on changes, and when it is cancelled. `notified` on each guest says whether iCloud could send its last message. events.update refuses an event with guests and points to events.updateAndNotify.
+
+  Approval: calendars.delete, events.delete, events.invite, events.uninvite, events.updateAndNotify and events.respond are marked destructive, because they delete something or email people. In the SDK that alone does not stop an agent. Set `permissions: { mode: 'cautious' }` on the plugin so that these six wait for approval. Other changes still go through, such as clearing an event's notes or moving it to a calendar you share. Gate those one by one with `overrides`. See [permissions](/concepts/permissions).
+
+  Time zones: iCloud keeps only the zones it knows by name. Europe/Kyiv, America/Nuuk, Pacific/Kanton, America/Ciudad_Juarez and America/Coyhaique are too new for it, so the plugin saves another name with the same clock, such as Europe/Kiev or America/Denver. An imported event in one of Outlook's own zones, such as Eastern Standard Time, gets the standard name. One in a zone the file made up gets a common name with the same clock. When no zone has that clock, a single event is saved in UTC at the same moment, and a repeating one is refused and listed in `failed`.
+
+  Reminders are not included, because Apple stopped offering them this way with iOS 13. Calendars you subscribe to by link, such as public holidays, are not included either. iCloud sends no webhooks.
+examples:
+  read:
+    path: events.list
+    title: See what is on this week
+    args:
+      from: '2026-01-12'
+      to: '2026-01-19'
+      timeZone: America/New_York
+  write:
+    path: events.create
+    title: Add an event
+    args:
+      title: Dentist
+      start: '2026-01-15T09:30:00'
+      end: '2026-01-15T10:15:00'
+      timeZone: America/New_York
+      location: 5 Main St
+      alerts: [60]
+apiExamples:
+  account.get:
+    args: {}
+  calendars.list:
+    args: {}
+  calendars.create:
+    args: { name: Travel, color: '#1BADF8' }
+  calendars.update:
+    args: { calendarId: work, name: Office }
+  calendars.delete:
+    args: { calendarId: work }
+  events.list:
+    args: { from: '2026-01-12', to: '2026-01-19', timeZone: America/New_York, query: dentist }
+  events.get:
+    args: { calendarId: home, eventId: 8F37A7A4.ics }
+  events.create:
+    args: { title: Stand-up, start: '2026-01-12T09:00:00', end: '2026-01-12T09:15:00', timeZone: Europe/Berlin, recurrenceRule: 'FREQ=WEEKLY;BYDAY=MO,WE,FR' }
+  events.update:
+    args: { calendarId: home, eventId: 8F37A7A4.ics, occurrence: '2026-01-14T08:00:00Z', start: '2026-01-14T11:00:00' }
+  events.updateAndNotify:
+    args: { calendarId: home, eventId: 8F37A7A4.ics, start: '2026-01-15T14:00:00' }
+  events.move:
+    args: { calendarId: home, eventId: 8F37A7A4.ics, toCalendarId: work }
+  events.delete:
+    args: { calendarId: home, eventId: 8F37A7A4.ics }
+  events.invite:
+    args: { calendarId: home, eventId: 8F37A7A4.ics, guests: [{ email: bo@example.org, name: Bo Li }] }
+  events.uninvite:
+    args: { calendarId: home, eventId: 8F37A7A4.ics, emails: [bo@example.org] }
+  events.respond:
+    args: { calendarId: home, eventId: 8F37A7A4.ics, response: accepted }
+  events.export:
+    args: { calendarId: home, eventId: 8F37A7A4.ics }
+  events.import:
+    args: { calendarId: home, file: 'https://example.com/flight.ics' }
+  availability.get:
+    args: { from: '2026-01-12', to: '2026-01-17', timeZone: America/New_York }

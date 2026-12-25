@@ -1,0 +1,587 @@
+---
+title: "Chatbase API: Analytics"
+sidebarTitle: "Analytics"
+description: "Chatbase API reference for Analytics: 9 `chatbase.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Chatbase API reference](/plugins/chatbase/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## listActiveUsers
+
+`analytics.listActiveUsers`
+
+Read daily and weekly active users per agent.
+
+**Risk:** `read`
+
+```ts
+await corsair.chatbase.api.analytics.listActiveUsers({ startDate: '2026-12-01', endDate: '2026-12-07' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string` | No | pagination.cursor from the reply before. Keep the other fields the same. |
+| `limit` | `number` | No | Number of rows per page (1 to 100, default 100). Each page covers one agent and a window of days, so a page can hold fewer rows, or none, while hasMore is true. |
+| `startDate` | `string` | Yes | First day to return (YYYY-MM-DD). |
+| `endDate` | `string` | Yes | Last day to return (YYYY-MM-DD), inclusive. Not after today, and at most 366 days from startDate counting both. |
+| `agentId` | `string` | No | Comma-separated agent IDs to return. Omit it to return every agent in the workspace, one agent after another. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `pagination` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  agentId?: string | null,
+  date?: string | null,
+  dailyActiveUsers?: number | null,
+  weeklyActiveUsers?: number | null
+}[]
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  cursor?: string | null,
+  hasMore: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listBreakdowns
+
+`analytics.listBreakdowns`
+
+Read chats per agent and day by channel, country or action.
+
+**Risk:** `read`
+
+```ts
+await corsair.chatbase.api.analytics.listBreakdowns({ startDate: '2026-12-01', endDate: '2026-12-07' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string` | No | pagination.cursor from the reply before. Keep the other fields the same. |
+| `limit` | `number` | No | Number of rows per page (1 to 100, default 100). Each page covers one agent and a window of days, so a page can hold fewer rows, or none, while hasMore is true. |
+| `startDate` | `string` | Yes | First day to return (YYYY-MM-DD). |
+| `endDate` | `string` | Yes | Last day to return (YYYY-MM-DD), inclusive. Not after today, and at most 366 days from startDate counting both. |
+| `agentId` | `string` | No | Comma-separated agent IDs to return. Omit it to return every agent in the workspace, one agent after another. |
+| `timeZone` | `string` | No | IANA time zone that decides where each day starts and ends, e.g. America/New_York. Defaults to UTC. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `pagination` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  agentId?: string | null,
+  date?: string | null,
+  dimension?: string | null,
+  value?: string | null,
+  conversations?: number | null
+}[]
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  cursor?: string | null,
+  hasMore: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listConversations
+
+`analytics.listConversations`
+
+Read chats, messages, sentiment and ratings per agent and day.
+
+**Risk:** `read`
+
+```ts
+await corsair.chatbase.api.analytics.listConversations({ startDate: '2026-12-01', endDate: '2026-12-07' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string` | No | pagination.cursor from the reply before. Keep the other fields the same. |
+| `limit` | `number` | No | Number of rows per page (1 to 100, default 100). Each page covers one agent and a window of days, so a page can hold fewer rows, or none, while hasMore is true. |
+| `startDate` | `string` | Yes | First day to return (YYYY-MM-DD). |
+| `endDate` | `string` | Yes | Last day to return (YYYY-MM-DD), inclusive. Not after today, and at most 366 days from startDate counting both. |
+| `agentId` | `string` | No | Comma-separated agent IDs to return. Omit it to return every agent in the workspace, one agent after another. |
+| `timeZone` | `string` | No | IANA time zone that decides where each day starts and ends, e.g. America/New_York. Defaults to UTC. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `pagination` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  agentId?: string | null,
+  date?: string | null,
+  conversations?: number | null,
+  messages?: number | null,
+  escalated?: number | null,
+  positive?: number | null,
+  negative?: number | null,
+  neutral?: number | null,
+  thumbsUp?: number | null,
+  thumbsDown?: number | null
+}[]
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  cursor?: string | null,
+  hasMore: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listCredits
+
+`analytics.listCredits`
+
+Read message credits used per agent and day.
+
+**Risk:** `read`
+
+```ts
+await corsair.chatbase.api.analytics.listCredits({ startDate: '2026-12-01', endDate: '2026-12-07' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string` | No | pagination.cursor from the reply before. Keep the other fields the same. |
+| `limit` | `number` | No | Number of rows per page (1 to 100, default 100). Each page covers one agent and a window of days, so a page can hold fewer rows, or none, while hasMore is true. |
+| `startDate` | `string` | Yes | First day to return (YYYY-MM-DD). |
+| `endDate` | `string` | Yes | Last day to return (YYYY-MM-DD), inclusive. Not after today, and at most 366 days from startDate counting both. |
+| `agentId` | `string` | No | Comma-separated agent IDs to return. Omit it to return every agent in the workspace, one agent after another. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `pagination` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  agentId?: string | null,
+  date?: string | null,
+  credits?: number | null
+}[]
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  cursor?: string | null,
+  hasMore: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listHelpdesk
+
+`analytics.listHelpdesk`
+
+Read ticket counts, response times and survey results per agent and day.
+
+**Risk:** `read`
+
+```ts
+await corsair.chatbase.api.analytics.listHelpdesk({ startDate: '2026-12-01', endDate: '2026-12-07' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string` | No | pagination.cursor from the reply before. Keep the other fields the same. |
+| `limit` | `number` | No | Number of rows per page (1 to 100, default 100). Each page covers one agent and a window of days, so a page can hold fewer rows, or none, while hasMore is true. |
+| `startDate` | `string` | Yes | First day to return (YYYY-MM-DD). |
+| `endDate` | `string` | Yes | Last day to return (YYYY-MM-DD), inclusive. Not after today, and at most 366 days from startDate counting both. |
+| `agentId` | `string` | No | Comma-separated agent IDs to return. Omit it to return every agent in the workspace, one agent after another. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `pagination` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  agentId?: string | null,
+  date?: string | null,
+  ticketsCreated?: number | null,
+  ticketsSolved?: number | null,
+  ticketsUnsolved?: number | null,
+  agentRepliesSent?: number | null,
+  medianFirstResponseSeconds?: number | null,
+  medianResponseSeconds?: number | null,
+  medianTimeToCloseSeconds?: number | null,
+  surveysSent?: number | null,
+  surveysAnswered?: number | null,
+  surveysPositive?: number | null,
+  ratings?: {
+    binary?: Record<string, number | null> | null,
+    stars?: Record<string, number | null> | null,
+    smileys?: Record<string, number | null> | null
+  } | null,
+  ticketsClosed?: number | null,
+  firstContactResolved?: number | null,
+  firstReplyResolved?: number | null
+}[]
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  cursor?: string | null,
+  hasMore: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listHelpdeskChannels
+
+`analytics.listHelpdeskChannels`
+
+Read tickets created per agent and channel.
+
+**Risk:** `read`
+
+```ts
+await corsair.chatbase.api.analytics.listHelpdeskChannels({ startDate: '2026-12-01', endDate: '2026-12-07' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string` | No | pagination.cursor from the reply before. Keep the other fields the same. |
+| `limit` | `number` | No | Number of rows per page (1 to 100, default 100). Each page covers one agent and a window of days, so a page can hold fewer rows, or none, while hasMore is true. |
+| `startDate` | `string` | Yes | First day to return (YYYY-MM-DD). |
+| `endDate` | `string` | Yes | Last day to return (YYYY-MM-DD), inclusive. Not after today, and at most 366 days from startDate counting both. |
+| `agentId` | `string` | No | Comma-separated agent IDs to return. Omit it to return every agent in the workspace, one agent after another. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `pagination` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  agentId?: string | null,
+  startDate?: string | null,
+  endDate?: string | null,
+  channel?: string | null,
+  tickets?: number | null
+}[]
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  cursor?: string | null,
+  hasMore: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listHelpdeskOperators
+
+`analytics.listHelpdeskOperators`
+
+Read solved tickets, replies and response times per operator.
+
+**Risk:** `read`
+
+```ts
+await corsair.chatbase.api.analytics.listHelpdeskOperators({ startDate: '2026-12-01', endDate: '2026-12-07' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string` | No | pagination.cursor from the reply before. Keep the other fields the same. |
+| `limit` | `number` | No | Number of rows per page (1 to 100, default 100). Each page covers one agent and a window of days, so a page can hold fewer rows, or none, while hasMore is true. |
+| `startDate` | `string` | Yes | First day to return (YYYY-MM-DD). |
+| `endDate` | `string` | Yes | Last day to return (YYYY-MM-DD), inclusive. Not after today, and at most 366 days from startDate counting both. |
+| `agentId` | `string` | No | Comma-separated agent IDs to return. Omit it to return every agent in the workspace, one agent after another. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `pagination` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  agentId?: string | null,
+  startDate?: string | null,
+  endDate?: string | null,
+  operatorId?: string | null,
+  operatorName?: string | null,
+  ticketsSolved?: number | null,
+  ticketsReplied?: number | null,
+  repliesSent?: number | null,
+  surveysAnswered?: number | null,
+  ratings?: {
+    binary?: Record<string, number | null> | null,
+    stars?: Record<string, number | null> | null,
+    smileys?: Record<string, number | null> | null
+  } | null,
+  medianFirstResponseSeconds?: number | null,
+  medianResponseSeconds?: number | null,
+  medianTimeToCloseSeconds?: number | null
+}[]
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  cursor?: string | null,
+  hasMore: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listTopics
+
+`analytics.listTopics`
+
+Read chats per agent, day and topic. It needs a plan with advanced analytics.
+
+**Risk:** `read`
+
+```ts
+await corsair.chatbase.api.analytics.listTopics({ startDate: '2026-12-01', endDate: '2026-12-07' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string` | No | pagination.cursor from the reply before. Keep the other fields the same. |
+| `limit` | `number` | No | Number of rows per page (1 to 100, default 100). Each page covers one agent and a window of days, so a page can hold fewer rows, or none, while hasMore is true. |
+| `startDate` | `string` | Yes | First day to return (YYYY-MM-DD). |
+| `endDate` | `string` | Yes | Last day to return (YYYY-MM-DD), inclusive. Not after today, and at most 366 days from startDate counting both. |
+| `agentId` | `string` | No | Comma-separated agent IDs to return. Omit it to return every agent in the workspace, one agent after another. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `pagination` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  agentId?: string | null,
+  date?: string | null,
+  topicId?: string | null,
+  topic?: string | null,
+  subtopicId?: string | null,
+  subtopic?: string | null,
+  conversations?: number | null
+}[]
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  cursor?: string | null,
+  hasMore: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listWidgets
+
+`analytics.listWidgets`
+
+Read how often Widgets were shown, seen and used, per agent and day. It needs a plan with advanced analytics.
+
+**Risk:** `read`
+
+```ts
+await corsair.chatbase.api.analytics.listWidgets({ startDate: '2026-12-01', endDate: '2026-12-07' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string` | No | pagination.cursor from the reply before. Keep the other fields the same. |
+| `limit` | `number` | No | Number of rows per page (1 to 100, default 100). Each page covers one agent and a window of days, so a page can hold fewer rows, or none, while hasMore is true. |
+| `startDate` | `string` | Yes | First day to return (YYYY-MM-DD). |
+| `endDate` | `string` | Yes | Last day to return (YYYY-MM-DD), inclusive. Not after today, and at most 366 days from startDate counting both. |
+| `agentId` | `string` | No | Comma-separated agent IDs to return. Omit it to return every agent in the workspace, one agent after another. |
+| `timeZone` | `string` | No | IANA time zone that decides where each day starts and ends, e.g. America/New_York. Defaults to UTC. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `pagination` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  agentId?: string | null,
+  date?: string | null,
+  widgetId?: string | null,
+  trackingId?: string | null,
+  appearances?: number | null,
+  impressions?: number | null,
+  interactions?: number | null
+}[]
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  cursor?: string | null,
+  hasMore: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

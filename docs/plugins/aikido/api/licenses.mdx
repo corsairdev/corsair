@@ -1,0 +1,158 @@
+---
+title: "Aikido Security API: Licenses"
+sidebarTitle: "Licenses"
+description: "Aikido Security API reference for Licenses: 3 `aikido.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Aikido Security API reference](/plugins/aikido/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## listLicenses
+
+`licenses.listLicenses`
+
+Returns a list of licenses Requires licenses:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.aikido.api.licenses.listLicenses({ page: 0, per_page: 20 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | — |
+| `per_page` | `number` | No | — |
+| `search` | `string` | No | — |
+| `scope` | `string` | No | — |
+
+
+
+**Output:** `JsonValue[]`
+
+
+---
+
+## markLicenseAsInternalForPackage
+
+`licenses.markLicenseAsInternalForPackage`
+
+Mark licenses for a package as internally developed. Aikido will no longer show these licenses as a risk. Requires licenses:write.
+
+**Risk:** `write`
+
+```ts
+await corsair.aikido.api.licenses.markLicenseAsInternalForPackage({
+	body: { package_name: 'internal-sdk', language: 'js' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  package_name: string,
+  language: string,
+  org_name?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object \| JsonValue[] \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | string | null,
+  success?: boolean | number | null,
+  webhook_id?: number | string | null,
+  app_id?: number | string | null,
+  token?: string | null
+} | JsonValue[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## overwriteLicenseForPackage
+
+`licenses.overwriteLicenseForPackage`
+
+Overwrite License For Package Requires licenses:write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aikido.api.licenses.overwriteLicenseForPackage({
+	body: {
+		package_name: 'axios',
+		language: 'js',
+		license_type: 'MIT',
+		risk: 'low',
+		reason: 'The axios package is very safe to use',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  package_name: string,
+  language: string,
+  org_name?: string,
+  license_type: string,
+  risk: string,
+  reason?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object \| JsonValue[] \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | string | null,
+  success?: boolean | number | null,
+  webhook_id?: number | string | null,
+  app_id?: number | string | null,
+  token?: string | null
+} | JsonValue[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

@@ -1,0 +1,220 @@
+---
+title: "Lofty API: Manual Logs"
+sidebarTitle: "Manual Logs"
+description: "Lofty API reference for Manual Logs: 4 `lofty.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Lofty API reference](/plugins/lofty/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`manualLogs.create`
+
+Creates a manual log entry (logCall, logEmail or logText) for the target lead.
+
+**Risk:** `write`
+
+```ts
+await corsair.lofty.api.manualLogs.create({
+	body: { leadId: 563172647619608, logType: 'logCall', content: 'Discussed Austin inventory, will send pre-approval doc tomorrow.' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  leadId: string | number,
+  logType: logCall | logEmail | logText,
+  leadPhoneNumber?: string,
+  callingOutcome?: Talked | VoiceMessage | NoAnswer | BadNumber | DNCNumber | DNCContact,
+  content: string,
+  outboundOrInbound?: outbound | inbound,
+  isPin?: boolean,
+  emailSubject?: string,
+  toEmail?: string,
+  fromEmail?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `logType` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="logType full type">
+
+```text
+{
+  id?: number | string | null,
+  leadId?: number | string | null,
+  leadPhoneNumber?: string | null,
+  callingOutcome?: string | null,
+  content?: string | null,
+  createTime?: string | null,
+  outboundOrInbound?: string | null,
+  isPin?: boolean | null,
+  agentId?: number | string | null,
+  emailSubject?: string | null,
+  toEmail?: string | null,
+  fromEmail?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`manualLogs.delete`
+
+Deletes a manual log entry by its ID. Only entries whose logType is logCall, logEmail or logText can be deleted here; deletion of other timeline types returns 404 RESOURCE_NOT_EXIST. You need manage permission on the entry's lead.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.lofty.api.manualLogs.delete({ logTypeId: 563172647619608 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `logTypeId` | `string \| number` | Yes | ID of the manual log entry to delete. Starts at 1. |
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`manualLogs.get`
+
+Returns one manually logged call, email or text.
+
+**Risk:** `read`
+
+```ts
+await corsair.lofty.api.manualLogs.get({ logTypeId: 563172647619608 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `logTypeId` | `string \| number` | Yes | ID of the manual log entry to retrieve. Starts at 1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `logType` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="logType full type">
+
+```text
+{
+  id?: number | string | null,
+  leadId?: number | string | null,
+  leadPhoneNumber?: string | null,
+  callingOutcome?: string | null,
+  content?: string | null,
+  createTime?: string | null,
+  outboundOrInbound?: string | null,
+  isPin?: boolean | null,
+  agentId?: number | string | null,
+  emailSubject?: string | null,
+  toEmail?: string | null,
+  fromEmail?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`manualLogs.list`
+
+Returns the lead's manual-log entries for a single channel (logCall, logEmail or logText), paginated via offset+limit or cursor (currentId).
+
+**Risk:** `read`
+
+```ts
+await corsair.lofty.api.manualLogs.list({ leadId: 100001, logType: 'logCall' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `leadId` | `string \| number` | Yes | ID of the lead whose manual logs to return. Starts at 1. |
+| `logType` | `logCall \| logEmail \| logText` | Yes | Channel filter. |
+| `offset` | `number` | No | Zero-based index of the first entry to return. |
+| `limit` | `number` | No | Number of entries to return per page. From 1 to 1000. |
+| `currentId` | `string \| number` | No | This parameter is used for page turning. It is recommended to use this parameter as a replacement for offset to turn the page within the limit. |
+| `sort` | `createTime \| id` | No | Sort field. 'createTime' orders by the entry's logged time; 'id' orders by the entry's ID. |
+| `order` | `asc \| desc` | No | Sort direction. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `logType` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="logType full type">
+
+```text
+{
+  id?: number | string | null,
+  leadId?: number | string | null,
+  leadPhoneNumber?: string | null,
+  callingOutcome?: string | null,
+  content?: string | null,
+  createTime?: string | null,
+  outboundOrInbound?: string | null,
+  isPin?: boolean | null,
+  agentId?: number | string | null,
+  emailSubject?: string | null,
+  toEmail?: string | null,
+  fromEmail?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

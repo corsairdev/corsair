@@ -1,0 +1,465 @@
+---
+title: "Digistore24 API: Affiliates"
+sidebarTitle: "Affiliates"
+description: "Digistore24 API reference for Affiliates: 10 `digistore24.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Digistore24 API reference](/plugins/digistore24/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getCommission
+
+`affiliates.getCommission`
+
+Get an affiliate's commission for some or all of your products.
+
+**Risk:** `read`
+
+```ts
+await corsair.digistore24.api.affiliates.getCommission({ affiliate_id: '1024' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `affiliate_id` | `string \| number` | Yes | ID, name or email of the affiliate |
+| `product_ids` | `string \| number` | No | Comma-separated list of product IDs or "all" for all products |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `commissions` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="commissions full type">
+
+```text
+{
+  commission_rate?: number | string | null,
+  commission_fix?: number | string | null,
+  commission_currency?: string | number | boolean | null,
+  approval_status?: string | number | boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getForEmail
+
+`affiliates.getForEmail`
+
+See which affiliate an email address is assigned to.
+
+**Risk:** `read`
+
+```ts
+await corsair.digistore24.api.affiliates.getForEmail({ email: 'alex@example.org' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email` | `string` | Yes | The email address of the future buyer |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `affiliate_name` | `string \| number \| boolean \| null` | No | — |
+| `affiliate_id` | `string \| number \| null` | No | — |
+| `campaignkey` | `string \| number \| boolean \| null` | No | — |
+| `trackingkey` | `string \| number \| boolean \| null` | No | — |
+| `click_id` | `string \| number \| null` | No | — |
+| `promoclick_at` | `string \| number \| boolean \| null` | No | — |
+
+
+
+---
+
+## getReferrer
+
+`affiliates.getReferrer`
+
+See who referred an affiliate.
+
+**Risk:** `read`
+
+```ts
+await corsair.digistore24.api.affiliates.getReferrer({ affiliate_id: '1024' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `affiliate_id` | `string \| number` | Yes | ID of the affiliate to check for referral |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `affiliate_id` | `string \| number \| null` | No | — |
+| `affiliate_name` | `string \| number \| boolean \| null` | No | — |
+| `referrer_id` | `string \| number \| null` | No | — |
+| `referrer_name` | `string \| number \| boolean \| null` | No | — |
+| `commission` | `number \| string \| null` | No | — |
+| `created_at` | `string \| number \| boolean \| null` | No | — |
+| `created_by` | `number \| string \| null` | No | — |
+
+
+
+---
+
+## getTopList
+
+`affiliates.getTopList`
+
+Rank your affiliates by sales in a period.
+
+**Risk:** `read`
+
+```ts
+await corsair.digistore24.api.affiliates.getTopList({ from: '2026-11-01', to: '2026-11-30' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `from` | `string` | Yes | Start month for the report (e.g., 2015-01) |
+| `to` | `string` | Yes | End month for the report (e.g., 2015-12) |
+| `affiliate` | `string` | No | Digistore id of a specific affiliate (optional) |
+| `currency` | `string` | No | Currency code to show the revenue for (e.g., USD, EUR, GBP, CHF, PLN) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `top_list` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="top_list full type">
+
+```text
+{
+  affiliate_id?: string | number | null,
+  affiliate_name?: string | number | boolean | null,
+  currency?: string | number | boolean | null,
+  brutto_amount?: number | string | null,
+  netto_amount?: number | string | null,
+  payment_amount?: number | string | null,
+  refund_amount?: number | string | null,
+  chargeback_amount?: number | string | null,
+  cancellation_amount?: number | string | null,
+  affiliate_amount?: number | string | null,
+  merchant_amount?: number | string | null,
+  refund_quota?: number | string | null,
+  chargeback_quota?: number | string | null,
+  cancellation_quota?: number | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getTrackingScript
+
+`affiliates.getTrackingScript`
+
+Get a script for your landing page that stores the current affiliate and campaign in form fields.
+
+**Risk:** `read`
+
+```ts
+await corsair.digistore24.api.affiliates.getTrackingScript({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `affiliate_input` | `string` | No | The name of the HTML form input field to be updated with the affiliate name |
+| `campaignkey_input` | `string` | No | The name of the HTML form input field to be updated with the campaign key |
+| `trackingkey_input` | `string` | No | The name of the HTML form input field to be updated with the tracking key |
+| `callback` | `string` | No | The name of a JavaScript function that is called up with the transferred data |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `script_code` | `string \| number \| boolean \| null` | No | — |
+| `script_url` | `string \| number \| boolean \| null` | No | — |
+
+
+
+---
+
+## listCommissions
+
+`affiliates.listCommissions`
+
+List commissions earned or paid, by date, type or order.
+
+**Risk:** `read`
+
+```ts
+await corsair.digistore24.api.affiliates.listCommissions({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `from` | `string` | No | Start time for commission list (e.g. "2014-02-28 23:11:24", "now", "-3d", "start") |
+| `to` | `string` | No | End time for commission list |
+| `page_no` | `number` | No | Page number for pagination (starts at 1) |
+| `page_size` | `number` | No | Number of items per page (0 for all entries) |
+| `transaction_type` | `string` | No | Filter by transaction types |
+| `commission_type` | `string` | No | Filter by commission types |
+| `purchase_id` | `string \| number` | No | Filter by specific purchase ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page_no` | `number \| string \| null` | No | — |
+| `page_size` | `number \| string \| null` | No | — |
+| `item_count` | `number \| string \| null` | No | — |
+| `page_count` | `number \| string \| null` | No | — |
+| `items` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: string | number | null,
+  created_at?: string | number | boolean | null,
+  amount?: number | string | null,
+  currency?: string | number | boolean | null,
+  reason?: string | number | boolean | null,
+  schedule_payout_at?: string | number | boolean | null,
+  transaction_id?: string | number | null,
+  purchase_id?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## setCommission
+
+`affiliates.setCommission`
+
+Change an affiliate's commission or approval for your products. With product_ids "all" it covers every product.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.digistore24.api.affiliates.setCommission({
+	affiliate_id: '339993',
+	product_ids: '122343',
+	data: { commission_rate: 30 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `affiliate_id` | `string \| number` | Yes | The ID or the name of the affiliate |
+| `product_ids` | `string \| number` | Yes | Comma-separated list of your product IDs for which the commission should be changed, or "all" for all products with an existing affiliation. IDs of products you do not own are ignored; |
+| `data` | `object` | No | The values to set. At least one is required unless the call creates a missing affiliation. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  commission_rate?: number,
+  commission_fix?: number,
+  commission_currency?: string,
+  is_on_first_pmnt_only?: boolean,
+  approval_status?: new | approved | rejected | pending,
+  can_overpay?: N | N_per_unit | Y | Y_per_unit
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object \| any[] \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  modified?: string | number | boolean | null,
+  affiliate_id?: string | number | null,
+  created_product_ids?: (string | number)[] | null,
+  not_create_reasons?: Record<string, string | number | boolean> | any[] | null,
+  modified_product_ids?: (string | number)[] | null,
+  unmodified_product_ids?: (string | number)[] | null,
+  readonly_product_ids?: (string | number)[] | null,
+  hint?: string | number | boolean | null
+} | any[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## setForEmail
+
+`affiliates.setForEmail`
+
+Assign an email address to an affiliate, who then earns the commission on its orders.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.digistore24.api.affiliates.setForEmail({ email: 'alex@example.org', affiliate: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email` | `string` | Yes | The email address of the future buyer |
+| `affiliate` | `string` | Yes | The affiliate's Digistore24 ID |
+| `campaignkey` | `string` | No | The affiliate's campaign key |
+| `trackingkey` | `string` | No | Your tracking key |
+| `click_id` | `string \| number` | No | Your affiliate's click ID (for their S2S postback connection) |
+
+
+
+**Output:** `object \| any[] \| string \| number \| boolean \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  modified?: string | number | boolean | null,
+  note?: string | number | boolean | null
+} | any[] | string | number | boolean | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## setReferrer
+
+`affiliates.setReferrer`
+
+Set who referred an affiliate and what they earn for it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.digistore24.api.affiliates.setReferrer({ referrer_id: '1024', affiliate_id: '1024' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `referrer_id` | `string \| number` | Yes | The partner bringing affiliates |
+| `affiliate_id` | `string \| number` | Yes | The affiliate possibly referred by the partner |
+| `commission` | `number` | No | The percentage of the affiliate commission the vendor will pay to the referring partner |
+
+
+
+**Output:** `object \| any[] \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  action?: string | number | boolean | null,
+  affiliate_id?: string | number | null,
+  affiliate_name?: string | number | boolean | null,
+  referrer_id?: string | number | null,
+  referrer_name?: string | number | boolean | null,
+  commission?: number | string | null,
+  created_at?: string | number | boolean | null,
+  created_by?: string | number | boolean | null
+} | any[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## validate
+
+`affiliates.validate`
+
+Check whether an affiliate name exists and may promote your products.
+
+**Risk:** `read`
+
+```ts
+await corsair.digistore24.api.affiliates.validate({ affiliate_name: 'example', product_ids: '1024' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `affiliate_name` | `string` | Yes | The Digistore24 ID of the affiliate |
+| `product_ids` | `string \| number` | Yes | One or more product IDs, separated by commas (e.g., 11,22,33,44). All product IDs must belong to the same vendor. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `have_affiliation` | `string \| number \| boolean \| null` | No | — |
+| `affiliation_status` | `string \| number \| boolean \| null` | No | — |
+| `invalid_affiliate_name` | `boolean \| number \| string \| null` | No | — |
+| `affiliation_status_msg` | `string \| number \| boolean \| null` | No | — |
+| `invite_url` | `string \| number \| boolean \| null` | No | — |
+| `valid_product_ids` | `string \| number \| null` | No | — |
+| `invalid_product_ids` | `string \| number \| null` | No | — |
+| `affiliate_email` | `string \| number \| boolean \| null` | No | — |
+
+
+
+---
+

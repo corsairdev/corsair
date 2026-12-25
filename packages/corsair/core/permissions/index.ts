@@ -427,6 +427,8 @@ export type EnforcePermissionOptions = {
 		| 'synchronous'
 		| 'asynchronous'
 		| (() => 'synchronous' | 'asynchronous');
+	/** Prints the approval token to the console. Set only when no approval link or message carries it. */
+	logToken?: boolean;
 };
 
 export type EnforcePermissionResult = {
@@ -547,6 +549,15 @@ export async function enforcePermission(
 		return { result: 'blocked', reason: 'policy' };
 	}
 
+	const approvalMode =
+		typeof opts.approvalMode === 'function'
+			? opts.approvalMode()
+			: opts.approvalMode;
+	// A synchronous call waits here, before any link or message is made.
+	const logToken = opts.logToken || approvalMode === 'synchronous';
+	const howToDecide = logToken
+		? 'Use the token to approve or deny this request.'
+		: 'Use the approval link, or look the request up by its permission ID.';
 	const argsJson = JSON.stringify(opts.args);
 	const now = new Date().toISOString();
 	const tenantId = opts.tenantId ?? 'default';
@@ -593,13 +604,9 @@ export async function enforcePermission(
 			`[corsair/${opts.pluginId}] '${opts.endpointPath}' blocked — approval already pending.`,
 			`\n  Action: ${description}`,
 			`\n  Permission ID: ${existing.id}`,
-			`\n  Use the token to approve or deny this request.`,
+			`\n  ${howToDecide}`,
 		);
-		const resolvedMode =
-			typeof opts.approvalMode === 'function'
-				? opts.approvalMode()
-				: opts.approvalMode;
-		if (resolvedMode === 'synchronous') {
+		if (approvalMode === 'synchronous') {
 			return pollUntilResolved(
 				opts.db,
 				existing.id,
@@ -651,16 +658,12 @@ export async function enforcePermission(
 		`[corsair/${opts.pluginId}] '${opts.endpointPath}' blocked — approval required.`,
 		`\n  Action: ${description}`,
 		`\n  Permission ID:    ${id}`,
-		`\n  Permission token: ${token}`,
+		...(logToken ? [`\n  Permission token: ${token}`] : []),
 		`\n  Expires at:       ${expiresAt}`,
-		`\n  Use the token to approve or deny this request.`,
+		`\n  ${howToDecide}`,
 	);
 
-	const resolvedMode =
-		typeof opts.approvalMode === 'function'
-			? opts.approvalMode()
-			: opts.approvalMode;
-	if (resolvedMode === 'synchronous') {
+	if (approvalMode === 'synchronous') {
 		return pollUntilResolved(opts.db, id, timeoutMs);
 	}
 
@@ -679,6 +682,7 @@ export type {
 } from './approval-message';
 export {
 	APPROVAL_SETUP_HINT,
+	approvalTokenIsDelivered,
 	buildManualApprovalUrl,
 	enrichPermissionWithApprovalUrl,
 	formatDefaultApprovalMessage,

@@ -1,0 +1,554 @@
+---
+title: "Mendeley API: Groups"
+sidebarTitle: "Groups"
+description: "Mendeley API reference for Groups: 12 `mendeley.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Mendeley API reference](/plugins/mendeley/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`groups.create`
+
+Create a private group for collaboration.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mendeley.api.groups.create({
+	data: { name: 'Lab group', access_level: 'private' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  description?: string | null,
+  disciplines?: string[] | null,
+  tags?: string[] | null,
+  name: string,
+  access_level: private
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `name` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `role` | `string \| null` | No | — |
+| `access_level` | `string \| null` | No | — |
+| `owning_profile_id` | `string \| number \| null` | No | — |
+| `disciplines` | `string[] \| null` | No | — |
+| `tags` | `string[] \| null` | No | — |
+
+
+
+---
+
+## delete
+
+`groups.delete`
+
+Delete a group and remove access for its members.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mendeley.api.groups.delete({ id: '3463d2a0-f87e-3fea-a446-6c8287ce5a2f' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## details
+
+`groups.details`
+
+Read the group using the v2 representation.
+
+**Risk:** `read`
+
+```ts
+await corsair.mendeley.api.groups.details({ id: '3463d2a0-f87e-3fea-a446-6c8287ce5a2f' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `name` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `role` | `string \| null` | No | — |
+| `access_level` | `string \| null` | No | — |
+| `owning_profile_id` | `string \| number \| null` | No | — |
+| `disciplines` | `string[] \| null` | No | — |
+| `tags` | `string[] \| null` | No | — |
+
+
+
+---
+
+## get
+
+`groups.get`
+
+Read a group by ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.mendeley.api.groups.get({ id: '3463d2a0-f87e-3fea-a446-6c8287ce5a2f' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output:** `object \| object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id: string | number,
+  name?: string | null,
+  description?: string | null,
+  role?: string | null,
+  access_level?: string | null,
+  owning_profile_id?: string | number | null,
+  disciplines?: string[] | null,
+  tags?: string[] | null
+} | {
+  id: string | number,
+  name?: string | null,
+  description?: string | null,
+  role?: string | null,
+  access_level?: string | null,
+  owning_profile_id?: string | number | null,
+  disciplines?: string[] | null,
+  tags?: string[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## invite
+
+`groups.invite`
+
+Invite researchers to access the group. Inspect each recipient for failures. Email delivery is disabled according to Mendeley.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mendeley.api.groups.invite({
+	id: '3463d2a0-f87e-3fea-a446-6c8287ce5a2f',
+	data: {
+		recipients: [{ email: 'researcher@example.org' }],
+		message: 'Join the lab',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  recipients: {
+    email: string
+  }[],
+  message?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  email: string,
+  invitation_uuid?: string | null,
+  error_message?: string | null,
+  warning_message?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`groups.list`
+
+List groups the connected researcher belongs to.
+
+**Risk:** `read`
+
+```ts
+await corsair.mendeley.api.groups.list({ limit: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | — |
+| `marker` | `string` | No | — |
+| `next_url` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `next_url` | `string \| null` | Yes | — |
+| `total` | `number \| null` | Yes | — |
+| `items` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id: string | number,
+  name?: string | null,
+  description?: string | null,
+  role?: string | null,
+  access_level?: string | null,
+  owning_profile_id?: string | number | null,
+  disciplines?: string[] | null,
+  tags?: string[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listMembers
+
+`groups.listMembers`
+
+List group members with the v2 API.
+
+**Risk:** `read`
+
+```ts
+await corsair.mendeley.api.groups.listMembers({ id: '3463d2a0-f87e-3fea-a446-6c8287ce5a2f' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `limit` | `number` | No | — |
+| `marker` | `string` | No | — |
+| `next_url` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `next_url` | `string \| null` | Yes | — |
+| `total` | `number \| null` | Yes | — |
+| `items` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  profile_id: string | number,
+  role?: string | null,
+  joined?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listV2
+
+`groups.listV2`
+
+List private groups through the v2 API.
+
+**Risk:** `read`
+
+```ts
+await corsair.mendeley.api.groups.listV2({ limit: 20 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | — |
+| `marker` | `string` | No | — |
+| `next_url` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `next_url` | `string \| null` | Yes | — |
+| `total` | `number \| null` | Yes | — |
+| `items` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id: string | number,
+  name?: string | null,
+  description?: string | null,
+  role?: string | null,
+  access_level?: string | null,
+  owning_profile_id?: string | number | null,
+  disciplines?: string[] | null,
+  tags?: string[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## members
+
+`groups.members`
+
+List group members, roles and join dates.
+
+**Risk:** `read`
+
+```ts
+await corsair.mendeley.api.groups.members({ id: '3463d2a0-f87e-3fea-a446-6c8287ce5a2f' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `limit` | `number` | No | — |
+| `marker` | `string` | No | — |
+| `next_url` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `next_url` | `string \| null` | Yes | — |
+| `total` | `number \| null` | Yes | — |
+| `items` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  profile_id: string | number,
+  role?: string | null,
+  joined?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## removeMember
+
+`groups.removeMember`
+
+Revoke a member’s access to the group.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mendeley.api.groups.removeMember({ id: '3463d2a0-f87e-3fea-a446-6c8287ce5a2f', profile_id: '9930207c-c19f-3de0-b531-86bd4388fa94' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `profile_id` | `string \| number` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## setRole
+
+`groups.setRole`
+
+Grant or remove group administrator privileges.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mendeley.api.groups.setRole({ id: '3463d2a0-f87e-3fea-a446-6c8287ce5a2f', profile_id: '9930207c-c19f-3de0-b531-86bd4388fa94', membership: 'admin' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `profile_id` | `string \| number` | Yes | — |
+| `membership` | `admin \| normal` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `profile_id` | `string \| number` | Yes | — |
+| `role` | `string \| null` | No | — |
+| `joined` | `string \| null` | No | — |
+
+
+
+---
+
+## update
+
+`groups.update`
+
+Change the group name, description, disciplines or tags for all members.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mendeley.api.groups.update({
+	id: '3463d2a0-f87e-3fea-a446-6c8287ce5a2f',
+	data: { name: 'Research group' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  description?: string | null,
+  disciplines?: string[] | null,
+  tags?: string[] | null,
+  name?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `name` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `role` | `string \| null` | No | — |
+| `access_level` | `string \| null` | No | — |
+| `owning_profile_id` | `string \| number \| null` | No | — |
+| `disciplines` | `string[] \| null` | No | — |
+| `tags` | `string[] \| null` | No | — |
+
+
+
+---
+

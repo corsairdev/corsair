@@ -1,0 +1,115 @@
+---
+title: "Confluent Cloud API: Scim Users"
+sidebarTitle: "Scim Users"
+description: "Confluent Cloud API reference for Scim Users: 3 `confluent.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Confluent Cloud API reference](/plugins/confluent/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## delete
+
+`scimUsers.delete`
+
+Delete the user and revoke its API keys. This cannot be undone.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.confluent.api.scimUsers.delete({ connection_name: 'sample', id: '123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `connection_name` | `string \| number` | Yes | — |
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## find
+
+`scimUsers.find`
+
+Find a user by SCIM filter. Get the connection name from SSO settings.
+
+**Risk:** `read`
+
+```ts
+await corsair.confluent.api.scimUsers.find({ connection_name: 'sso', filter: 'userName eq "name@example.org"' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `connection_name` | `string \| number` | Yes | — |
+| `filter` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Resources` | `object[]` | Yes | — |
+| `totalResults` | `number \| string` | No | — |
+
+<AccordionGroup>
+<Accordion title="Resources full type">
+
+```text
+{
+  id: string,
+  userName?: string,
+  active?: boolean
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`scimUsers.get`
+
+Get one user by SCIM connection and user ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.confluent.api.scimUsers.get({ connection_name: 'sso', id: 'u-123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `connection_name` | `string \| number` | Yes | — |
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `userName` | `string` | No | — |
+| `active` | `boolean` | No | — |
+
+
+
+---
+

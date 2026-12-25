@@ -1,9 +1,9 @@
-import type { IntegrationCatalogEntry } from '@/lib/integrations-catalog.types';
+import type { IntegrationCounts } from '@/lib/integrations-catalog.types';
 
 export function IntegrationStats({
 	counts,
 }: {
-	counts: IntegrationCatalogEntry['counts'];
+	counts: Pick<IntegrationCounts, 'api' | 'webhooks'>;
 }) {
 	return (
 		<p className="mt-0.5 flex flex-wrap items-center gap-x-3 gap-y-1 font-[family-name:var(--font-code)] text-[13px] tabular-nums text-muted-foreground">

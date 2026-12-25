@@ -1,0 +1,213 @@
+---
+title: "Sendblue API: Profiles"
+sidebarTitle: "Profiles"
+description: "Sendblue API reference for Profiles: 4 `sendblue.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Sendblue API reference](/plugins/sendblue/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`profiles.get`
+
+Read the iMessage name and photo of one of your lines.
+
+**Risk:** `read`
+
+```ts
+await corsair.sendblue.api.profiles.get({ fromNumber: '+14155551234' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fromNumber` | `string` | Yes | Your Sendblue number, such as +14155551234 |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  hasProfile?: boolean | null,
+  sharingEnabled?: boolean | null,
+  firstName?: string | null,
+  lastName?: string | null,
+  displayName?: string | null,
+  hasPhoto?: boolean | null,
+  publishRecordPresent?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## remove
+
+`profiles.remove`
+
+Remove the name and photo of a line and stop sharing them.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sendblue.api.profiles.remove({ fromNumber: '+14155551234' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fromNumber` | `string` | Yes | Your Sendblue number, such as +14155551234 |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  hasProfile?: boolean | null,
+  sharingEnabled?: boolean | null,
+  firstName?: string | null,
+  lastName?: string | null,
+  displayName?: string | null,
+  hasPhoto?: boolean | null,
+  publishRecordPresent?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## set
+
+`profiles.set`
+
+Set the name and photo people see when a line messages them. It can take a while to apply.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sendblue.api.profiles.set({
+	fromNumber: '+14155551234',
+	firstName: 'Jane',
+	lastName: 'Smith',
+	photoUrl: 'https://example.com/team/jane-smith.jpg',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fromNumber` | `string` | Yes | Your Sendblue number, such as +14155551234 |
+| `firstName` | `string` | No | First name. An empty text clears it. |
+| `lastName` | `string` | No | Last name. An empty text clears it. |
+| `photoUrl` | `string` | No | Public address of a JPEG or PNG photo |
+| `clearPhoto` | `boolean` | No | Remove the photo. Not together with photoUrl. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  hasProfile?: boolean | null,
+  sharingEnabled?: boolean | null,
+  firstName?: string | null,
+  lastName?: string | null,
+  displayName?: string | null,
+  hasPhoto?: boolean | null,
+  publishRecordPresent?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## share
+
+`profiles.share`
+
+Share a line's name and photo in one existing chat. Repeats within 24 hours are ignored.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.sendblue.api.profiles.share({ fromNumber: '+14155551234', toNumber: '+14155559876' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fromNumber` | `string` | Yes | Your Sendblue number, such as +14155551234 |
+| `toNumber` | `string` | Yes | Phone number of the other person, such as +14155559876 |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | — |
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  fromNumber?: string | null,
+  toNumber?: string | null,
+  requested?: boolean | null,
+  deduplicated?: boolean | null,
+  requestedAt?: string | null,
+  cooldownUntil?: string | null,
+  cooldownPersisted?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

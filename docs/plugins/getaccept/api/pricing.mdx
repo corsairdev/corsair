@@ -1,0 +1,459 @@
+---
+title: "GetAccept API: Pricing"
+sidebarTitle: "Pricing"
+description: "GetAccept API reference for Pricing: 2 `getaccept.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [GetAccept API reference](/plugins/getaccept/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`pricing.get`
+
+Read the pricing tables of a document.
+
+**Risk:** `read`
+
+```ts
+await corsair.getaccept.api.pricing.get({ id: 'xy45za9' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | — |
+| `exclude_media` | `string` | No | — |
+| `experimental_calculations` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pricing_tables` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="pricing_tables full type">
+
+```text
+{
+  table_id?: number | string | null,
+  external_id?: number | string | null,
+  name?: string | null,
+  display_name?: string | null,
+  summary_settings?: {
+    summary_enabled?: boolean | null
+  } | null,
+  pre_calculated?: boolean | null,
+  currency_settings?: {
+    currency?: string | null,
+    locale?: string | null,
+    price_unit_fraction_digits?: number | string | null
+  } | null,
+  sections?: {
+    section_id?: number | string | null,
+    name?: string | null,
+    display_name?: string | null,
+    show_discount_in_price_column?: boolean | null,
+    display_mode?: {
+      image_display_mode?: string | null
+    } | null,
+    section_summary_settings?: {
+      summary_enabled?: boolean | null
+    } | null,
+    section_summary?: {
+      price?: {
+        value?: string | null,
+        enabled?: boolean | null,
+        display_name?: string | null
+      } | null,
+      discount?: {
+        value?: string | null,
+        enabled?: boolean | null,
+        display_name?: string | null
+      } | null,
+      tax?: {
+        value?: string | null,
+        enabled?: boolean | null,
+        display_name?: string | null
+      } | null,
+      subtotal_before_discount?: {
+        value?: string | null,
+        enabled?: boolean | null,
+        display_name?: string | null
+      } | null,
+      extended_summaries?: {
+        column_id?: number | string | null,
+        display_name?: string | null,
+        enabled?: boolean | null,
+        name?: string | null,
+        unit?: string | null,
+        value?: string | null
+      }[] | null
+    } | null,
+    columns?: {
+      column_id?: number | string | null,
+      name?: string | null,
+      display_name?: string | null,
+      enabled?: boolean | null,
+      type?: string | null,
+      unit?: string | null
+    }[] | null,
+    rows?: {
+      row_id?: number | string | null,
+      external_id?: number | string | null,
+      optional_product_field_id?: number | string | null,
+      variable_quantity_field_id?: number | string | null,
+      discount_flat_fee?: boolean | null,
+      discount_calculated_from?: string | null,
+      tax_flat_fee?: boolean | null,
+      values?: {
+        column_id?: number | string | null,
+        value?: string | null,
+        images?: {
+          image_id?: number | string | null,
+          src_url?: string | null
+        }[] | null
+      }[] | null
+    }[] | null
+  }[] | null,
+  parent_id?: number | string | null,
+  summary?: {
+    price?: {
+      value?: string | null,
+      enabled?: boolean | null,
+      display_name?: string | null
+    } | null,
+    base_subtotal?: {
+      value?: string | null,
+      enabled?: boolean | null,
+      display_name?: string | null
+    } | null,
+    tax_breakdown?: {
+      value?: string | null,
+      enabled?: boolean | null,
+      display_name?: string | null,
+      rates?: {
+        value?: string | null,
+        enabled?: boolean | null,
+        display_name?: string | null
+      }[] | null
+    } | null,
+    combined_subtotal?: {
+      value?: string | null,
+      enabled?: boolean | null,
+      display_name?: string | null
+    } | null,
+    discount?: {
+      value?: string | null,
+      enabled?: boolean | null,
+      display_name?: string | null,
+      flat_fee?: boolean | null
+    } | null,
+    tax?: {
+      value?: string | null,
+      enabled?: boolean | null,
+      display_name?: string | null,
+      flat_fee?: boolean | null
+    } | null
+  } | null,
+  hidden_by_answer?: boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`pricing.update`
+
+Change the pricing tables of a document nobody has signed. Recipients of a sent document see the new prices.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.getaccept.api.pricing.update({
+	id: 'xy45za9',
+	body: {
+		pricing_tables: [{
+			id: 'a1b2c3',
+			sections: [{
+				id: 'a1b2c3',
+				rows: [],
+			}],
+		}],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  pricing_tables: {
+    id: number | string,
+    display_name?: string | null,
+    pre_calculated?: boolean | null,
+    summary_values?: {
+      display_name?: string | null,
+      price?: {
+        value?: string | null,
+        flat_fee?: boolean | null,
+        enabled?: boolean | null,
+        display_name?: string | null,
+        rates?: {
+          value?: string | null,
+          flat_fee?: boolean | null,
+          enabled?: boolean | null,
+          display_name?: string | null,
+          rates?: JsonValue[]
+        }[]
+      },
+      discount?: {
+        value?: string | null,
+        flat_fee?: boolean | null,
+        enabled?: boolean | null,
+        display_name?: string | null,
+        rates?: {
+          value?: string | null,
+          flat_fee?: boolean | null,
+          enabled?: boolean | null,
+          display_name?: string | null,
+          rates?: JsonValue[]
+        }[]
+      },
+      tax?: {
+        value?: string | null,
+        flat_fee?: boolean | null,
+        enabled?: boolean | null,
+        display_name?: string | null,
+        rates?: {
+          value?: string | null,
+          flat_fee?: boolean | null,
+          enabled?: boolean | null,
+          display_name?: string | null,
+          rates?: JsonValue[]
+        }[]
+      },
+      base_subtotal?: {
+        value?: string | null,
+        flat_fee?: boolean | null,
+        enabled?: boolean | null,
+        display_name?: string | null,
+        rates?: {
+          value?: string | null,
+          flat_fee?: boolean | null,
+          enabled?: boolean | null,
+          display_name?: string | null,
+          rates?: JsonValue[]
+        }[]
+      },
+      tax_breakdown?: {
+        value?: string | null,
+        flat_fee?: boolean | null,
+        enabled?: boolean | null,
+        display_name?: string | null,
+        rates?: {
+          value?: string | null,
+          flat_fee?: boolean | null,
+          enabled?: boolean | null,
+          display_name?: string | null,
+          rates?: JsonValue[]
+        }[]
+      },
+      combined_subtotal?: {
+        value?: string | null,
+        flat_fee?: boolean | null,
+        enabled?: boolean | null,
+        display_name?: string | null,
+        rates?: {
+          value?: string | null,
+          flat_fee?: boolean | null,
+          enabled?: boolean | null,
+          display_name?: string | null,
+          rates?: JsonValue[]
+        }[]
+      },
+      subtotal_before_discount?: {
+        value?: string | null,
+        flat_fee?: boolean | null,
+        enabled?: boolean | null,
+        display_name?: string | null,
+        rates?: {
+          value?: string | null,
+          flat_fee?: boolean | null,
+          enabled?: boolean | null,
+          display_name?: string | null,
+          rates?: JsonValue[]
+        }[]
+      },
+      extended_summaries?: {
+        column_id?: number | string | null,
+        display_name?: string | null,
+        enabled?: boolean,
+        name?: string | null,
+        unit?: currency | percentage | unknown | null,
+        value?: string | null
+      }[]
+    },
+    currency_settings?: {
+      currency?: string,
+      locale?: string
+    } | null,
+    external_id?: number | string | null,
+    locked?: boolean | null,
+    sections: {
+      id: number | string,
+      display_name?: string | null,
+      columns?: {
+        column_id?: number | string | null,
+        display_name?: string | null
+      }[] | null,
+      show_discount_in_price_column?: boolean,
+      section_summary?: {
+        display_name?: string | null,
+        price?: {
+          value?: string | null,
+          flat_fee?: boolean | null,
+          enabled?: boolean | null,
+          display_name?: string | null,
+          rates?: {
+            value?: string | null,
+            flat_fee?: boolean | null,
+            enabled?: boolean | null,
+            display_name?: string | null,
+            rates?: JsonValue[]
+          }[]
+        },
+        discount?: {
+          value?: string | null,
+          flat_fee?: boolean | null,
+          enabled?: boolean | null,
+          display_name?: string | null,
+          rates?: {
+            value?: string | null,
+            flat_fee?: boolean | null,
+            enabled?: boolean | null,
+            display_name?: string | null,
+            rates?: JsonValue[]
+          }[]
+        },
+        tax?: {
+          value?: string | null,
+          flat_fee?: boolean | null,
+          enabled?: boolean | null,
+          display_name?: string | null,
+          rates?: {
+            value?: string | null,
+            flat_fee?: boolean | null,
+            enabled?: boolean | null,
+            display_name?: string | null,
+            rates?: JsonValue[]
+          }[]
+        },
+        base_subtotal?: {
+          value?: string | null,
+          flat_fee?: boolean | null,
+          enabled?: boolean | null,
+          display_name?: string | null,
+          rates?: {
+            value?: string | null,
+            flat_fee?: boolean | null,
+            enabled?: boolean | null,
+            display_name?: string | null,
+            rates?: JsonValue[]
+          }[]
+        },
+        tax_breakdown?: {
+          value?: string | null,
+          flat_fee?: boolean | null,
+          enabled?: boolean | null,
+          display_name?: string | null,
+          rates?: {
+            value?: string | null,
+            flat_fee?: boolean | null,
+            enabled?: boolean | null,
+            display_name?: string | null,
+            rates?: JsonValue[]
+          }[]
+        },
+        combined_subtotal?: {
+          value?: string | null,
+          flat_fee?: boolean | null,
+          enabled?: boolean | null,
+          display_name?: string | null,
+          rates?: {
+            value?: string | null,
+            flat_fee?: boolean | null,
+            enabled?: boolean | null,
+            display_name?: string | null,
+            rates?: JsonValue[]
+          }[]
+        },
+        subtotal_before_discount?: {
+          value?: string | null,
+          flat_fee?: boolean | null,
+          enabled?: boolean | null,
+          display_name?: string | null,
+          rates?: {
+            value?: string | null,
+            flat_fee?: boolean | null,
+            enabled?: boolean | null,
+            display_name?: string | null,
+            rates?: JsonValue[]
+          }[]
+        },
+        extended_summaries?: {
+          column_id?: number | string | null,
+          display_name?: string | null,
+          enabled?: boolean,
+          name?: string | null,
+          unit?: currency | percentage | unknown | null,
+          value?: string | null
+        }[]
+      },
+      rows: {
+        values: {
+          column_id: number | string,
+          value: string | null,
+          is_image?: boolean,
+          is_markdown?: boolean
+        }[],
+        discount_flat_fee?: boolean | null,
+        discount_calculated_from?: price | totalPrice | null,
+        tax_flat_fee?: boolean | null,
+        external_id?: number | string | null,
+        optional_product?: boolean | null,
+        variable_quantity?: boolean | null
+      }[]
+    }[]
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+

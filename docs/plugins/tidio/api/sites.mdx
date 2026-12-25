@@ -1,0 +1,308 @@
+---
+title: "Tidio API: Sites"
+sidebarTitle: "Sites"
+description: "Tidio API reference for Sites: 8 `tidio.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Tidio API reference](/plugins/tidio/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`sites.create`
+
+Create an unpublished Help Center site in one language. Its subdomain comes from the name.
+
+**Risk:** `write`
+
+```ts
+await corsair.tidio.api.sites.create({ name: 'Acme Help Center', language: 'en' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Name of the site in its primary language |
+| `language` | `string` | Yes | Primary language of the site |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+
+
+
+---
+
+## disableLanguage
+
+`sites.disableLanguage`
+
+Turn off a language of a site. Its articles stay but visitors no longer see them. The primary language cannot be turned off.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.tidio.api.sites.disableLanguage({ siteId: '01JHMZH0VGQRE89TNXPJXSQ3MY', language: 'en' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `siteId` | `string` | Yes | ID of the Help Center site |
+| `language` | `string` | Yes | Language code, for example en, pl or es-419 |
+
+
+
+**Output:** `null \| null`
+
+
+---
+
+## get
+
+`sites.get`
+
+Read a Help Center site: its domain, status, plan and languages.
+
+**Risk:** `read`
+
+```ts
+await corsair.tidio.api.sites.get({ siteId: '01JHMZH0VGQRE89TNXPJXSQ3MY' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `siteId` | `string` | Yes | ID of the Help Center site |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `subdomain` | `string \| null` | No | — |
+| `domain` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `plan` | `string \| null` | No | — |
+| `languages` | `object[]` | Yes | — |
+| `allow_indexing` | `boolean \| null` | No | — |
+| `show_chat_widget` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="languages full type">
+
+```text
+{
+  language?: string | null,
+  is_primary?: boolean | null,
+  name?: string | null,
+  seo_title?: string | null,
+  seo_description?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`sites.list`
+
+List the project's Help Center sites, oldest first.
+
+**Risk:** `read`
+
+```ts
+await corsair.tidio.api.sites.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string` | No | meta.cursor from the previous page |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sites` | `object[]` | Yes | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="sites full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  subdomain?: string | null,
+  domain?: string | null,
+  status?: string | null,
+  plan?: string | null,
+  languages?: {
+    language?: string | null,
+    is_primary?: boolean | null,
+    name?: string | null,
+    seo_title?: string | null,
+    seo_description?: string | null
+  }[] | null,
+  allow_indexing?: boolean | null,
+  show_chat_widget?: boolean | null
+}[]
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  cursor?: string | null,
+  limit?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## remove
+
+`sites.remove`
+
+Delete a Help Center site with all its categories and articles. This cannot be undone.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.tidio.api.sites.remove({ siteId: '01JHMZH0VGQRE89TNXPJXSQ3MY' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `siteId` | `string` | Yes | ID of the Help Center site |
+
+
+
+**Output:** `null \| null`
+
+
+---
+
+## setLanguage
+
+`sites.setLanguage`
+
+Turn on a language for a site, or change its name and search texts. Content already written in it becomes visible.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.tidio.api.sites.setLanguage({
+	siteId: '01JHMZH0VGQRE89TNXPJXSQ3MY',
+	language: 'en',
+	name: 'Centrum pomocy Acme',
+	seo_title: 'Centrum pomocy Acme',
+	seo_description: 'Odpowiedzi i pomoc od Acme.',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `siteId` | `string` | Yes | ID of the Help Center site |
+| `language` | `string` | Yes | Language code, for example en, pl or es-419 |
+| `name` | `string \| null` | No | Name of the site in this language. Omit it to keep the current name. |
+| `seo_title` | `string \| null` | No | Page title of the home page in this language. Omit it to keep the current one, send null to fall back to the site name. |
+| `seo_description` | `string \| null` | No | Meta description of the home page in this language. Omit it to keep the current one, send null to clear it. |
+
+
+
+**Output:** `null \| null`
+
+
+---
+
+## setPrimaryLanguage
+
+`sites.setPrimaryLanguage`
+
+Make an enabled language the primary language of a site.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.tidio.api.sites.setPrimaryLanguage({ siteId: '01JHMZH0VGQRE89TNXPJXSQ3MY', language: 'en' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `siteId` | `string` | Yes | ID of the Help Center site |
+| `language` | `string` | Yes | Language code, for example en, pl or es-419 |
+
+
+
+**Output:** `null \| null`
+
+
+---
+
+## update
+
+`sites.update`
+
+Change a Help Center site: its name, whether it is published, open to search engines and shows the chat widget. Visitors see the change.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.tidio.api.sites.update({
+	siteId: '01JHMZH0VGQRE89TNXPJXSQ3MY',
+	name: 'Acme Support',
+	published: true,
+	allow_indexing: true,
+	show_chat_widget: true,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `siteId` | `string` | Yes | ID of the Help Center site |
+| `name` | `string` | No | New name of the site in its primary language |
+| `published` | `boolean` | No | true publishes the site, false takes it offline. Read the result from status. |
+| `allow_indexing` | `boolean` | No | Whether search engines may index the site |
+| `show_chat_widget` | `boolean` | No | Whether to show the Tidio chat widget on the site. The widget's own display settings still apply. |
+
+
+
+**Output:** `null \| null`
+
+
+---
+

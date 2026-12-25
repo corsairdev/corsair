@@ -1,0 +1,265 @@
+displayName: Matrix
+domain: matrix.org
+category: chat
+description: "Read and send messages, run rooms and spaces, and find people on any Matrix homeserver."
+recommendedAuth: api_key
+connect:
+  fields:
+    base_url: { label: "Homeserver address", required: true, example: "https://matrix-client.matrix.org" }
+    api_key: { label: "Access token", required: true, placeholder: "Your access token" }
+  check:
+    op: me.get
+overviewNote: |
+  For the homeserver address, look in Element under **Settings > Help & About > Homeserver is**. For matrix.org it is `https://matrix-client.matrix.org`.
+
+  For the access token, sign in once with the [login call](https://spec.matrix.org/latest/client-server-api/#post_matrixclientv3login) and copy `access_token` from the answer. The token under **Help & About** in Element also works, but it belongs to that Element session: it ends when you sign out there, and on matrix.org it can expire after a few minutes. Don't call `sync.get` with it: Element can then miss the keys of encrypted messages. If your homeserver only allows sign-in through a browser, ask its admin for a token.
+
+  Everything runs as that user. For a bot, make an account for it first.
+
+  Encrypted rooms don't work here. This plugin can't read their messages, and it refuses to send to them, because the server would show the text to everyone unencrypted. New direct messages are encrypted in most apps, so use rooms without encryption.
+
+  Messages, invitations, bans, reports and changes to permissions are destructive. Reactions, room names and read receipts are not. A new room starts with you as its only member and admin: `rooms.invite` adds people and `rooms.setPowerLevels` gives them rights.
+
+  `messages.send` takes `m.relates_to` for a reply, a thread or an edit. To send a file, upload it with `media.upload` and pass its `mxc://` address as `url`.
+
+  To follow new messages, call `sync.get` and pass `next_batch` as `since` the next time. Matrix has no webhooks for a normal account, so this plugin has no events.
+
+  This plugin needs version 1.11 of the Matrix API or later. Lists take `limit` and `from`. How many calls you can make is up to the homeserver.
+
+  Encryption keys, passwords, sign-in calls and closing an account are left out.
+
+  In your own code, no call needs approval by default. With `permissions: { mode: 'cautious' }` on the plugin, a destructive call throws `PermissionRequiredError` until someone approves it. The mode `strict` does that for every write and refuses destructive calls. To make a call wait for the answer instead, set `mode: 'synchronous'` in the `permissions` of `createCorsair`. Approvals are kept in its `database`. Without one, a call that needs approval is refused.
+
+  [API reference](https://spec.matrix.org/latest/client-server-api/)
+examples:
+  read:
+    path: messages.list
+    title: "Read the latest messages of a room"
+    args: {"roomId": "!636q39766251:example.com", "dir": "b", "limit": 20, "filter": "{\"types\":[\"m.room.message\"]}"}
+  write:
+    path: messages.send
+    title: "Send a message"
+    args: {"roomId": "!636q39766251:example.com", "msgtype": "m.text", "body": "The new version is out."}
+apiExamples:
+  me.get:
+    args: {}
+  me.listContacts:
+    args: {}
+  me.removeContact:
+    args: {"medium": "email", "address": "example@example.org"}
+  me.unbindContact:
+    args: {"medium": "email", "address": "example@example.org"}
+  server.listVersions:
+    args: {}
+  server.getCapabilities:
+    args: {}
+  server.listCallTransports:
+    args: {}
+  rooms.listJoined:
+    args: {}
+  rooms.getSummary:
+    args: {"roomIdOrAlias": "#support:example.com", "via": ["matrix.org", "elsewhere.ca"]}
+  rooms.listShared:
+    args: {"user_id": "@kim:example.com"}
+  rooms.listSpaceRooms:
+    args: {"roomId": "!636q39766251:example.com", "suggested_only": true, "limit": 20, "max_depth": 5}
+  rooms.create:
+    args: {"name": "Launch plan", "topic": "Dates and tasks"}
+  rooms.createDirect:
+    args: {"invite": ["@kim:example.com"]}
+  rooms.createDirectWithAdmins:
+    args: {"invite": ["@kim:example.com"]}
+  rooms.join:
+    args: {"roomIdOrAlias": "#support:example.com", "via": ["example.com", "example.org"]}
+  rooms.knock:
+    args: {"roomIdOrAlias": "#support:example.com", "via": ["matrix.org", "elsewhere.ca"]}
+  rooms.leave:
+    args: {"roomId": "!636q39766251:example.com", "reason": "Saying farewell - thanks for the support!"}
+  rooms.forget:
+    args: {"roomId": "!636q39766251:example.com"}
+  rooms.invite:
+    args: {"roomId": "!636q39766251:example.com", "user_id": "@cheeky_monkey:matrix.org", "reason": "Welcome to the team!"}
+  rooms.kick:
+    args: {"roomId": "!636q39766251:example.com", "user_id": "@cheeky_monkey:matrix.org", "reason": "Telling unfunny jokes"}
+  rooms.ban:
+    args: {"roomId": "!636q39766251:example.com", "user_id": "@cheeky_monkey:matrix.org", "reason": "Telling unfunny jokes"}
+  rooms.unban:
+    args: {"roomId": "!636q39766251:example.com", "user_id": "@cheeky_monkey:matrix.org", "reason": "They've been banned long enough"}
+  rooms.listMembers:
+    args: {"roomId": "!636q39766251:example.com", "membership": "join", "not_membership": "leave"}
+  rooms.listJoinedMembers:
+    args: {"roomId": "!636q39766251:example.com"}
+  rooms.listState:
+    args: {"roomId": "!636q39766251:example.com"}
+  rooms.getState:
+    args: {"roomId": "!636q39766251:example.com", "eventType": "m.room.power_levels", "stateKey": ""}
+  rooms.setPowerLevels:
+    args: {"roomId": "!636q39766251:example.com", "users": {"@me:example.com": 100, "@kim:example.com": 50}, "events": {"m.room.power_levels": 100}, "invite": 50}
+  rooms.setState:
+    args: {"roomId": "!636q39766251:example.com", "eventType": "m.room.join_rules", "stateKey": "", "body": {"join_rule": "invite"}}
+  rooms.setName:
+    args: {"roomId": "!636q39766251:example.com", "name": "Launch plan"}
+  rooms.setTopic:
+    args: {"roomId": "!636q39766251:example.com", "topic": "Dates and tasks"}
+  rooms.upgrade:
+    args: {"roomId": "!636q39766251:example.com", "new_version": "2"}
+  rooms.report:
+    args: {"roomId": "!636q39766251:example.com", "reason": "this makes me sad"}
+  aliases.list:
+    args: {"roomId": "!636q39766251:example.com"}
+  aliases.get:
+    args: {"roomAlias": "#support:example.com"}
+  aliases.create:
+    args: {"roomAlias": "#support:example.com", "room_id": "!abnjk1jdasj98:capuchins.com"}
+  aliases.remove:
+    args: {"roomAlias": "#support:example.com"}
+  directory.list:
+    args: {"limit": 20, "server": "matrix.org"}
+  directory.search:
+    args: {"limit": 10, "filter": {"generic_search_term": "foo", "room_types": [null, "m.space"]}, "include_all_networks": false, "third_party_instance_id": "irc-freenode"}
+  directory.getVisibility:
+    args: {"roomId": "!636q39766251:example.com"}
+  directory.setVisibility:
+    args: {"roomId": "!636q39766251:example.com", "visibility": "public"}
+  messages.list:
+    args: {"roomId": "!636q39766251:example.com", "dir": "b", "limit": 20, "filter": "{\"types\":[\"m.room.message\"]}"}
+  messages.send:
+    args: {"roomId": "!636q39766251:example.com", "msgtype": "m.text", "body": "The new version is out."}
+  messages.react:
+    args: {"roomId": "!636q39766251:example.com", "m.relates_to": {"rel_type": "m.annotation", "event_id": "$143273582443PhrSn:example.org", "key": "👍"}}
+  messages.redact:
+    args: {"roomId": "!636q39766251:example.com", "eventId": "$143273582443PhrSn:example.org", "reason": "Indecent material"}
+  messages.search:
+    args: {"search_categories": {"room_events": {"keys": ["content.body"], "search_term": "martians and men", "order_by": "recent", "groupings": {"group_by": [{"key": "room_id"}]}}}}
+  messages.getContext:
+    args: {"roomId": "!636q39766251:example.com", "eventId": "$143273582443PhrSn:example.org", "limit": 6}
+  messages.report:
+    args: {"roomId": "!636q39766251:example.com", "eventId": "$143273582443PhrSn:example.org", "reason": "this makes me sad"}
+  threads.list:
+    args: {"roomId": "!636q39766251:example.com", "include": "all", "limit": 20}
+  events.get:
+    args: {"roomId": "!636q39766251:example.com", "eventId": "$143273582443PhrSn:example.org"}
+  events.findByTime:
+    args: {"roomId": "!636q39766251:example.com", "ts": 1432684800000, "dir": "f"}
+  events.send:
+    args: {"roomId": "!636q39766251:example.com", "eventType": "m.sticker", "body": {"body": "Party cat", "url": "mxc://example.com/ascERGshawAWawugaAcauga", "info": {"w": 256, "h": 256}}}
+  events.listRelations:
+    args: {"roomId": "!636q39766251:example.com", "eventId": "$143273582443PhrSn:example.org", "limit": 20}
+  events.listRelationsByKind:
+    args: {"roomId": "!636q39766251:example.com", "eventId": "$143273582443PhrSn:example.org", "relType": "org.example.my_relation", "limit": 20}
+  events.listRelationsByType:
+    args: {"roomId": "!636q39766251:example.com", "eventId": "$143273582443PhrSn:example.org", "relType": "org.example.my_relation", "eventType": "m.room.message", "limit": 20}
+  delayedEvents.schedule:
+    args: {"roomId": "!636q39766251:example.com", "eventType": "m.room.message", "delay_ms": 3600000, "content": {"msgtype": "m.text", "body": "The meeting starts now."}}
+  delayedEvents.get:
+    args: {"delayId": "1234567890"}
+  delayedEvents.send:
+    args: {"delayId": "1234567890"}
+  delayedEvents.cancel:
+    args: {"delayId": "1234567890"}
+  delayedEvents.restart:
+    args: {"delayId": "1234567890"}
+  receipts.send:
+    args: {"roomId": "!636q39766251:example.com", "receiptType": "m.read", "eventId": "$143273582443PhrSn:example.org", "thread_id": "main"}
+  receipts.setMarkers:
+    args: {"roomId": "!636q39766251:example.com", "m.fully_read": "$143273582443PhrSn:example.org", "m.read.private": "$143273582443PhrSn:example.org"}
+  typing.set:
+    args: {"userId": "@alice:example.com", "roomId": "!636q39766251:example.com", "typing": true, "timeout": 30000}
+  presence.get:
+    args: {"userId": "@alice:example.com"}
+  presence.set:
+    args: {"userId": "@alice:example.com", "presence": "online", "status_msg": "I am here."}
+  profile.get:
+    args: {"userId": "@alice:example.com"}
+  profile.getField:
+    args: {"userId": "@alice:example.com", "keyName": "displayname"}
+  profile.setDisplayName:
+    args: {"userId": "@alice:example.com", "displayname": "Alice Lee"}
+  profile.setAvatar:
+    args: {"userId": "@alice:example.com", "avatar_url": "mxc://example.com/ascERGshawAWawugaAcauga"}
+  profile.setField:
+    args: {"userId": "@alice:example.com", "keyName": "m.tz", "body": {"m.tz": "Europe/London"}}
+  profile.removeField:
+    args: {"userId": "@alice:example.com", "keyName": "displayname"}
+  users.search:
+    args: {"search_term": "foo"}
+  users.report:
+    args: {"userId": "@alice:example.com", "reason": "this makes me sad"}
+  media.upload:
+    args: {"file": {"url": "https://example.com/plan.pdf"}}
+  media.download:
+    args: {"serverName": "example.com", "mediaId": "ascERGshawAWawugaAcauga"}
+  media.getThumbnail:
+    args: {"serverName": "example.com", "mediaId": "ascERGshawAWawugaAcauga", "width": 320, "height": 240, "method": "scale"}
+  media.getUrlPreview:
+    args: {"url": "https://matrix.org", "ts": 1510610716656}
+  media.getLimits:
+    args: {}
+  sync.get:
+    args: {"filter": "{\"room\":{\"timeline\":{\"limit\":10}}}", "timeout": 0}
+  filters.create:
+    args: {"userId": "@alice:example.com", "event_fields": ["type", "content", "sender"], "event_format": "client", "presence": {"types": ["m.presence"], "not_senders": ["@alice:example.com"]}, "room": {"state": {"types": ["m.room.*"], "not_rooms": ["!726s6s6q:example.com"]}, "timeline": {"limit": 10, "types": ["m.room.message"], "not_rooms": ["!726s6s6q:example.com"], "not_senders": ["@spam:example.com"]}, "ephemeral": {"types": ["m.receipt", "m.typing"], "not_rooms": ["!726s6s6q:example.com"], "not_senders": ["@spam:example.com"]}}}
+  filters.get:
+    args: {"userId": "@alice:example.com", "filterId": "66696p746572"}
+  notifications.list:
+    args: {"limit": 20, "only": "highlight"}
+  pushRules.list:
+    args: {}
+  pushRules.get:
+    args: {"kind": "content", "ruleId": "nocake"}
+  pushRules.set:
+    args: {"kind": "content", "ruleId": "launch", "pattern": "launch", "actions": ["notify", {"set_tweak": "highlight"}]}
+  pushRules.remove:
+    args: {"kind": "content", "ruleId": "nocake"}
+  pushRules.getEnabled:
+    args: {"kind": "content", "ruleId": "nocake"}
+  pushRules.setEnabled:
+    args: {"kind": "content", "ruleId": "nocake", "enabled": true}
+  pushRules.getActions:
+    args: {"kind": "content", "ruleId": "nocake"}
+  pushRules.setActions:
+    args: {"kind": "room", "ruleId": "!636q39766251:example.com", "actions": ["notify", {"set_tweak": "highlight"}]}
+  pushers.list:
+    args: {}
+  devices.list:
+    args: {}
+  devices.get:
+    args: {"deviceId": "QBUAZIFURK"}
+  devices.rename:
+    args: {"deviceId": "QBUAZIFURK", "display_name": "My other phone"}
+  tags.list:
+    args: {"userId": "@alice:example.com", "roomId": "!636q39766251:example.com"}
+  tags.set:
+    args: {"userId": "@alice:example.com", "roomId": "!636q39766251:example.com", "tag": "m.favourite", "order": 0.25}
+  tags.remove:
+    args: {"userId": "@alice:example.com", "roomId": "!636q39766251:example.com", "tag": "u.work"}
+  accountData.get:
+    args: {"userId": "@alice:example.com", "type": "m.direct"}
+  accountData.set:
+    args: {"userId": "@alice:example.com", "type": "m.direct", "body": {"@kim:example.com": ["!636q39766251:example.com"]}}
+  accountData.getForRoom:
+    args: {"userId": "@alice:example.com", "roomId": "!636q39766251:example.com", "type": "org.example.custom.room.config"}
+  accountData.setForRoom:
+    args: {"userId": "@alice:example.com", "roomId": "!636q39766251:example.com", "type": "org.example.custom.room.config", "body": {"custom_account_data_key": "custom_account_data_value"}}
+  bridges.listProtocols:
+    args: {}
+  bridges.getProtocol:
+    args: {"protocol": "irc"}
+  bridges.listRooms:
+    args: {"protocol": "irc", "fields": {"channel": "#matrix", "network": "libera"}}
+  bridges.listUsers:
+    args: {"protocol": "irc", "fields": {"nickname": "kim"}}
+  bridges.findByRoom:
+    args: {"alias": "#matrix:matrix.org"}
+  bridges.findByUser:
+    args: {"userid": "@bob:matrix.org"}
+  admin.getSessions:
+    args: {"userId": "@alice:example.com"}
+  admin.getSuspension:
+    args: {"userId": "@alice:example.com"}
+  admin.setSuspension:
+    args: {"userId": "@alice:example.com", "suspended": true}
+  admin.getLock:
+    args: {"userId": "@alice:example.com"}
+  admin.setLock:
+    args: {"userId": "@alice:example.com", "locked": true}

@@ -1,0 +1,440 @@
+---
+title: "Tidio API: Tickets"
+sidebarTitle: "Tickets"
+description: "Tidio API reference for Tickets: 10 `tidio.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Tidio API reference](/plugins/tidio/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addNote
+
+`tickets.addNote`
+
+Add an internal note to a ticket. Only operators see it.
+
+**Risk:** `write`
+
+```ts
+await corsair.tidio.api.tickets.addNote({ ticketId: 10000, content: 'Asked the warehouse.', operator_id: '085c536d-1207-4dcd-b12a-bef31868c5c0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ticketId` | `string \| number` | Yes | Ticket ID |
+| `content` | `string` | Yes | Message content |
+| `operator_id` | `string` | No | Operator id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+
+
+
+---
+
+## create
+
+`tickets.create`
+
+Open a ticket in the name of a contact, by email address. Operators see it as a message from that person. The account's automations may message the customer.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.tidio.api.tickets.create({
+	contact_email: 'user@tidio.com',
+	subject: 'Question about delivery',
+	message_content: 'Is it possible to ship the product to the USA?',
+	assigned_department_id: '24f59f95-7c5e-434f-affe-b05a8772ef45',
+	custom_channel_id: '01K7PCM5YJHGH8G72MGFK36WKY',
+	tag_ids: [101],
+	custom_fields: [{ id: '01HF8N4A2B3C4D5E6F7G8H9J0K', value: 'Priority reason text' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contact_email` | `string` | Yes | Email of contact person |
+| `subject` | `string` | Yes | Subject of ticket |
+| `message_content` | `string` | Yes | First ticket message content |
+| `assigned_department_id` | `string \| null` | No | ID of assigned Department. When not provided, then the General department is assigned as default. |
+| `custom_channel_id` | `string \| null` | No | ID of custom channel to attach to given ticket. |
+| `tag_ids` | `(string \| number)[] \| null` | No | List of tag IDs to attach to the ticket. |
+| `custom_fields` | `object[] \| null` | No | Custom field values to set on the ticket |
+
+<AccordionGroup>
+<Accordion title="custom_fields full type">
+
+```text
+{
+  id: string,
+  value: string
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+
+
+
+---
+
+## get
+
+`tickets.get`
+
+Read one ticket with its messages.
+
+**Risk:** `read`
+
+```ts
+await corsair.tidio.api.tickets.get({ ticketId: 10000 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ticketId` | `string \| number` | Yes | Ticket ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `link` | `string \| null` | No | — |
+| `subject` | `string \| null` | No | — |
+| `contact_id` | `string \| null` | No | — |
+| `contact_email` | `string \| null` | No | — |
+| `priority` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `assigned_operator_id` | `string \| null` | No | — |
+| `assigned_department_id` | `string \| null` | No | — |
+| `custom_channel_id` | `string \| null` | No | — |
+| `messages` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="messages full type">
+
+```text
+{
+  message_id?: string | null,
+  created_at?: string | null,
+  author_type?: string | null,
+  author_id?: string | null,
+  message_type?: string | null,
+  attachments?: string[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`tickets.list`
+
+List tickets without their messages. Use tickets.get for the messages.
+
+**Risk:** `read`
+
+```ts
+await corsair.tidio.api.tickets.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string` | No | meta.cursor from the previous page |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tickets` | `object[]` | Yes | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="tickets full type">
+
+```text
+{
+  id?: number | null,
+  link?: string | null,
+  subject?: string | null,
+  contact_id?: string | null,
+  contact_email?: string | null,
+  priority?: string | null,
+  status?: string | null,
+  assigned_operator_id?: string | null,
+  assigned_department_id?: string | null,
+  custom_channel_id?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  cursor?: string | null,
+  limit?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listCustomFields
+
+`tickets.listCustomFields`
+
+List the ticket custom fields of the project, with their allowed values.
+
+**Risk:** `read`
+
+```ts
+await corsair.tidio.api.tickets.listCustomFields({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+(
+  {
+    id?: string | null,
+    name?: string | null,
+    type?: string | null,
+    is_required?: boolean | null
+  } | {
+    id?: string | null,
+    name?: string | null,
+    type?: string | null,
+    is_required?: boolean | null,
+    is_dynamic?: boolean | null,
+    values?: string[] | null
+  }
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listTags
+
+`tickets.listTags`
+
+List the project's ticket tags with their IDs.
+
+**Risk:** `read`
+
+```ts
+await corsair.tidio.api.tickets.listTags({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | null,
+  name?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## remove
+
+`tickets.remove`
+
+Delete a ticket. This usually cannot be undone.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.tidio.api.tickets.remove({ ticketId: 10000 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ticketId` | `string \| number` | Yes | Ticket ID |
+
+
+
+**Output:** `null \| null`
+
+
+---
+
+## reply
+
+`tickets.reply`
+
+Add a public reply to a ticket, as an operator or as the contact. An operator's reply goes to the contact by email.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.tidio.api.tickets.reply({
+	ticketId: 10000,
+	author_type: 'operator',
+	content: 'Your order ships today.',
+	operator_id: '085c536d-1207-4dcd-b12a-bef31868c5c0',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ticketId` | `string \| number` | Yes | Ticket ID |
+| `author_type` | `contact \| operator` | Yes | Who replied |
+| `content` | `string` | Yes | Message content |
+| `operator_id` | `string` | No | Operator id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+
+
+
+---
+
+## setTags
+
+`tickets.setTags`
+
+Set all tags of a ticket. The tags you leave out come off it. The account's automations may message the customer.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.tidio.api.tickets.setTags({
+	ticketId: 10000,
+	tag_ids: [101, 102],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ticketId` | `string \| number` | Yes | Ticket ID |
+| `tag_ids` | `(string \| number)[]` | Yes | Replaces the ticket's full tag set with the supplied IDs. Empty array removes all tags. |
+
+
+
+**Output:** `null \| null`
+
+
+---
+
+## update
+
+`tickets.update`
+
+Change a ticket's status, priority, assignee or custom fields. Only the fields given change. For tags use tickets.setTags. The account's automations may message the customer.
+
+**Risk:** `write`
+
+```ts
+await corsair.tidio.api.tickets.update({
+	ticketId: 10000,
+	status: 'open',
+	priority: 'normal',
+	assigned: { type: 'operator', id: '085c536d-1207-4dcd-b12a-bef31868c5c0' },
+	custom_fields: [{ id: '01HF8N4A2B3C4D5E6F7G8H9J0K', value: 'Priority reason text' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ticketId` | `string \| number` | Yes | Ticket ID |
+| `status` | `open \| pending \| solved` | No | Ticket status |
+| `priority` | `low \| normal \| urgent` | No | Ticket priority |
+| `assigned` | `object \| null` | No | — |
+| `custom_fields` | `object[]` | No | Upserts the specified custom field values using merge semantics. Fields not in the payload are left unchanged. Send value: null to remove the stored value for a field. |
+
+<AccordionGroup>
+<Accordion title="assigned full type">
+
+```text
+{
+  type?: department | operator,
+  id?: string
+} | null
+```
+</Accordion>
+
+<Accordion title="custom_fields full type">
+
+```text
+{
+  id: string,
+  value: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null \| null`
+
+
+---
+

@@ -1,0 +1,927 @@
+---
+title: "Bitrix24 API: Tasks"
+sidebarTitle: "Tasks"
+description: "Bitrix24 API reference for Tasks: 23 `bitrix24.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Bitrix24 API reference](/plugins/bitrix24/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## approve
+
+`tasks.approve`
+
+Accepts the finished work on a task under control and changes the status to Completed.
+
+**Risk:** `write`
+
+```ts
+await corsair.bitrix24.api.tasks.approve({ taskId: 8017 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `taskId` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `Record<string, JsonValue>` | Yes | — |
+| `next` | `string \| number \| null` | No | — |
+| `total` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## attachFiles
+
+`tasks.attachFiles`
+
+Adds files from Drive to a task. The user must have read access to the file or higher.
+
+**Risk:** `write`
+
+```ts
+await corsair.bitrix24.api.tasks.attachFiles({
+	taskId: 8017,
+	fileIds: [1065, 1077],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `taskId` | `string \| number` | Yes | — |
+| `fileIds` | `JsonValue[]` | Yes | — |
+| `idempotencyKey` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `object` | Yes | — |
+| `next` | `string \| number \| null` | No | — |
+| `total` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  result: JsonValue
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## complete
+
+`tasks.complete`
+
+Completes a task: it moves the task to the Completed or Awaiting Control status.
+
+**Risk:** `write`
+
+```ts
+await corsair.bitrix24.api.tasks.complete({ taskId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `taskId` | `string \| number` | Yes | — |
+| `params` | `Record<string, JsonValue>` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `Record<string, JsonValue>` | Yes | — |
+| `next` | `string \| number \| null` | No | — |
+| `total` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## create
+
+`tasks.create`
+
+Adds a new task. The people named in the task are notified.
+
+**Risk:** `write`
+
+```ts
+await corsair.bitrix24.api.tasks.create({
+	fields: {
+		title: 'Task Title',
+		deadline: '2025-12-31T23:59:59+02:00',
+		creatorId: 29,
+		responsibleId: 1,
+		crmItemIds: ['L_1000959'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fields` | `object` | Yes | — |
+| `idempotencyKey` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="fields full type">
+
+```text
+{
+  title: string,
+  deadline?: string | null,
+  creatorId: string | number,
+  responsibleId: string | number,
+  crmItemIds?: JsonValue[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `object` | Yes | — |
+| `next` | `string \| number \| null` | No | — |
+| `total` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  item: {
+    id?: string | number | null,
+    title?: string | null,
+    name?: string | null,
+    lastName?: string | null,
+    assignedById?: string | number | null,
+    stageId?: string | number | null,
+    opportunity?: string | number | null,
+    currencyId?: string | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## defer
+
+`tasks.defer`
+
+Changes the task status to Deferred.
+
+**Risk:** `write`
+
+```ts
+await corsair.bitrix24.api.tasks.defer({ taskId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `taskId` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `Record<string, JsonValue>` | Yes | — |
+| `next` | `string \| number \| null` | No | — |
+| `total` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## delegate
+
+`tasks.delegate`
+
+Changes the responsible person and delegates the task to another user. You can check the right to delegate a task using the check access to task method. The new assignee is notified.
+
+**Risk:** `write`
+
+```ts
+await corsair.bitrix24.api.tasks.delegate({ taskId: 8017, userId: 547 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `taskId` | `string \| number` | Yes | — |
+| `userId` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `Record<string, JsonValue>` | Yes | — |
+| `next` | `string \| number \| null` | No | — |
+| `total` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## delete
+
+`tasks.delete`
+
+Deletes a task by its identifier.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.bitrix24.api.tasks.delete({ id: 8131 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `idempotencyKey` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `object` | Yes | — |
+| `next` | `string \| number \| null` | No | — |
+| `total` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  result: JsonValue
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## disapprove
+
+`tasks.disapprove`
+
+Returns a task under control to the assignee for revision.
+
+**Risk:** `write`
+
+```ts
+await corsair.bitrix24.api.tasks.disapprove({ taskId: 8017 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `taskId` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `Record<string, JsonValue>` | Yes | — |
+| `next` | `string \| number \| null` | No | — |
+| `total` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## get
+
+`tasks.get`
+
+Returns information about a task by its identifier. Access to the data depends on permissions: - Administrators can see all tasks, - Managers can see their employees' tasks, - Others can only see tasks available to them.
+
+**Risk:** `read`
+
+```ts
+await corsair.bitrix24.api.tasks.get({
+	id: 8017,
+	select: ['responsible.name', 'responsible.email'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `select` | `string[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `object` | Yes | — |
+| `next` | `string \| number \| null` | No | — |
+| `total` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  item: {
+    id?: string | number | null,
+    title?: string | null,
+    name?: string | null,
+    lastName?: string | null,
+    assignedById?: string | number | null,
+    stageId?: string | number | null,
+    opportunity?: string | number | null,
+    currencyId?: string | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getCounts
+
+`tasks.getCounts`
+
+Retrieves task counter values for the specified user.
+
+**Risk:** `read`
+
+```ts
+await corsair.bitrix24.api.tasks.getCounts({ userId: 547, groupId: 0, type: 'view_all' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `string \| number` | No | — |
+| `groupId` | `string \| number` | No | — |
+| `type` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `Record<string, JsonValue>` | Yes | — |
+| `next` | `string \| number \| null` | No | — |
+| `total` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## getPermissions
+
+`tasks.getPermissions`
+
+Returns which actions on a task are available to the user, such as viewing, editing, completing, or delegating. The method checks the permissions of the user on whose behalf it is called: the webhook owner or the application user.
+
+**Risk:** `read`
+
+```ts
+await corsair.bitrix24.api.tasks.getPermissions({ id: 8017 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `Record<string, JsonValue>` | Yes | — |
+| `next` | `string \| number \| null` | No | — |
+| `total` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## getPermissionsForUsers
+
+`tasks.getPermissionsForUsers`
+
+Returns the task actions available to each of the specified users.
+
+**Risk:** `read`
+
+```ts
+await corsair.bitrix24.api.tasks.getPermissionsForUsers({
+	taskId: 8017,
+	users: [503, 547],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `taskId` | `string \| number` | Yes | — |
+| `users` | `JsonValue[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `Record<string, JsonValue>` | Yes | — |
+| `next` | `string \| number \| null` | No | — |
+| `total` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## list
+
+`tasks.list`
+
+Returns a list of tasks based on the specified conditions. Access to the data depends on permissions: - An administrator sees all tasks - A manager sees the tasks of their employees - Others see only the tasks available to them.
+
+**Risk:** `read`
+
+```ts
+await corsair.bitrix24.api.tasks.list({
+	select: ['id', 'title', 'responsibleId', 'deadline', 'status'],
+	filter: [['id', '>', 1000]],
+	order: { id: 'ASC' },
+	pagination: { page: 1, limit: 20, offset: 0 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `select` | `string[]` | No | — |
+| `filter` | `JsonValue[]` | No | — |
+| `order` | `Record<string, JsonValue>` | No | — |
+| `pagination` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="pagination full type">
+
+```text
+{
+  limit?: number,
+  page?: number,
+  offset?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `object` | Yes | — |
+| `next` | `string \| number \| null` | No | — |
+| `total` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  items: {
+    id?: string | number | null,
+    title?: string | null,
+    name?: string | null,
+    lastName?: string | null,
+    assignedById?: string | number | null,
+    stageId?: string | number | null,
+    opportunity?: string | number | null,
+    currencyId?: string | null
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## mute
+
+`tasks.mute`
+
+Turns on "Mute" mode in the task for the current user: notifications about task events stop arriving. To turn the mode off, use tasks.unmute.
+
+**Risk:** `write`
+
+```ts
+await corsair.bitrix24.api.tasks.mute({ id: 8017 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `Record<string, JsonValue>` | Yes | — |
+| `next` | `string \| number \| null` | No | — |
+| `total` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## pause
+
+`tasks.pause`
+
+Stops the execution of the task and changes its status to Waiting for Execution.
+
+**Risk:** `write`
+
+```ts
+await corsair.bitrix24.api.tasks.pause({ taskId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `taskId` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `Record<string, JsonValue>` | Yes | — |
+| `next` | `string \| number \| null` | No | — |
+| `total` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## pin
+
+`tasks.pin`
+
+Pins a task in the current user's general task list.
+
+**Risk:** `write`
+
+```ts
+await corsair.bitrix24.api.tasks.pin({ id: 3897 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `Record<string, JsonValue>` | Yes | — |
+| `next` | `string \| number \| null` | No | — |
+| `total` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## renew
+
+`tasks.renew`
+
+Returns a completed or deferred task to the Waiting for Execution status.
+
+**Risk:** `write`
+
+```ts
+await corsair.bitrix24.api.tasks.renew({ taskId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `taskId` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `Record<string, JsonValue>` | Yes | — |
+| `next` | `string \| number \| null` | No | — |
+| `total` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## start
+
+`tasks.start`
+
+Moves the task to the In Progress status.
+
+**Risk:** `write`
+
+```ts
+await corsair.bitrix24.api.tasks.start({ taskId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `taskId` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `Record<string, JsonValue>` | Yes | — |
+| `next` | `string \| number \| null` | No | — |
+| `total` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## startWatch
+
+`tasks.startWatch`
+
+Adds the current user to the task auditors. To stop watching, use tasks.stopWatch.
+
+**Risk:** `write`
+
+```ts
+await corsair.bitrix24.api.tasks.startWatch({ taskId: 8017 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `taskId` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `Record<string, JsonValue>` | Yes | — |
+| `next` | `string \| number \| null` | No | — |
+| `total` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## stopWatch
+
+`tasks.stopWatch`
+
+Removes the current user from the task auditors. To start watching, use tasks.startWatch.
+
+**Risk:** `write`
+
+```ts
+await corsair.bitrix24.api.tasks.stopWatch({ taskId: 8017 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `taskId` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `Record<string, JsonValue>` | Yes | — |
+| `next` | `string \| number \| null` | No | — |
+| `total` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## unmute
+
+`tasks.unmute`
+
+Turns off "Mute" mode in the task for the current user: notifications about task events arrive again. To turn the mode on, use tasks.mute.
+
+**Risk:** `write`
+
+```ts
+await corsair.bitrix24.api.tasks.unmute({ id: 8017 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `Record<string, JsonValue>` | Yes | — |
+| `next` | `string \| number \| null` | No | — |
+| `total` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## unpin
+
+`tasks.unpin`
+
+Unpins a task in the current user's general task list.
+
+**Risk:** `write`
+
+```ts
+await corsair.bitrix24.api.tasks.unpin({ id: 3897 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `Record<string, JsonValue>` | Yes | — |
+| `next` | `string \| number \| null` | No | — |
+| `total` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## update
+
+`tasks.update`
+
+Updates a task. The people named in the task are notified.
+
+**Risk:** `write`
+
+```ts
+await corsair.bitrix24.api.tasks.update({
+	id: 11,
+	fields: {
+		title: 'Task Title',
+		deadline: '2025-12-31T23:59:59+02:00',
+		responsibleId: 1,
+		crmItemIds: ['L_1000959'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `fields` | `object` | Yes | — |
+| `idempotencyKey` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="fields full type">
+
+```text
+{
+  title?: string | null,
+  deadline?: string | null,
+  responsibleId?: string | number | null,
+  crmItemIds?: JsonValue[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `object` | Yes | — |
+| `next` | `string \| number \| null` | No | — |
+| `total` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="result full type">
+
+```text
+{
+  result: JsonValue
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

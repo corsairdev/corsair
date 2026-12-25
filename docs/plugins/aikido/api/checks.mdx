@@ -1,0 +1,388 @@
+---
+title: "Aikido Security API: Checks"
+sidebarTitle: "Checks"
+description: "Aikido Security API reference for Checks: 8 `aikido.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Aikido Security API reference](/plugins/aikido/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getCiScanDetail
+
+`checks.getCiScanDetail`
+
+Returns the details and results of a PR check. Requires reports:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.aikido.api.checks.getCiScanDetail({ scan_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `scan_id` | `number \| string` | Yes | — |
+
+
+
+**Output:** `Record<string, JsonValue> \| JsonValue[]`
+
+
+---
+
+## getDefaultPRChecksConfiguration
+
+`checks.getDefaultPRChecksConfiguration`
+
+Returns the workspace default PR Checks configuration. This configuration is applied to newly activated repositories that do not have a repo-specific configuration. When no default configuration exists, fallback values are returned. Requires repositories:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.aikido.api.checks.getDefaultPRChecksConfiguration({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `Record<string, JsonValue> \| JsonValue[]`
+
+
+---
+
+## listCiScanIssueActions
+
+`checks.listCiScanIssueActions`
+
+Returns all manual ignores or snoozes actions taken on issues flagged in PRs Requires reports:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.aikido.api.checks.listCiScanIssueActions({ page: 0, per_page: 20 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | — |
+| `per_page` | `number` | No | — |
+
+
+
+**Output:** `JsonValue[]`
+
+
+---
+
+## listCiScans
+
+`checks.listCiScans`
+
+Returns PR checks Requires reports:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.aikido.api.checks.listCiScans({ page: 0, per_page: 20 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | — |
+| `per_page` | `number` | No | — |
+| `filter_code_repo_id` | `number \| string` | No | — |
+| `filter_gate_status` | `string` | No | — |
+| `search` | `string` | No | — |
+
+
+
+**Output:** `JsonValue[]`
+
+
+---
+
+## listPRChecksConfigurations
+
+`checks.listPRChecksConfigurations`
+
+Returns a paginated list of all the CI checks configurations in your account Requires repositories:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.aikido.api.checks.listPRChecksConfigurations({ page: 0, per_page: 20 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | — |
+| `per_page` | `number` | No | — |
+| `filter_code_repo_id` | `number \| string` | No | — |
+
+
+
+**Output:** `object[] \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id: number | string,
+  name?: string | null
+}[] | {
+  id: number | string,
+  name?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## saveDefaultPRChecksConfiguration
+
+`checks.saveDefaultPRChecksConfiguration`
+
+Create or update the workspace default PR Checks configuration. This configuration is applied to newly activated repositories that do not have a repo-specific configuration. It does not update existing repo configurations. Requires repositories:write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aikido.api.checks.saveDefaultPRChecksConfiguration({
+	body: {
+		minimum_severity: 'high',
+		fail_on_dependency_scan: true,
+		fail_on_sast_scan: true,
+		fail_on_iac_scan: true,
+		fail_on_secrets_scan: true,
+		fail_on_malware_scan: true,
+		post_inline_comments_min_severity: 'critical',
+		minimum_license_severity: 'high',
+		enable_code_quality_scan: true,
+		fail_on_code_quality_scan: true,
+		post_code_quality_inline_comments_min_severity: 'medium',
+		run_deep_audit_pr_scan: true,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  minimum_severity: string,
+  fail_on_dependency_scan: boolean,
+  fail_on_sast_scan: boolean,
+  fail_on_iac_scan: boolean,
+  fail_on_secrets_scan: boolean,
+  fail_on_malware_scan: boolean,
+  post_inline_comments_min_severity?: string,
+  minimum_license_severity?: string,
+  enable_code_quality_scan: boolean,
+  fail_on_code_quality_scan: boolean,
+  post_code_quality_inline_comments_min_severity?: string,
+  run_deep_audit_pr_scan?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object \| JsonValue[] \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | string | null,
+  success?: boolean | number | null,
+  webhook_id?: number | string | null,
+  app_id?: number | string | null,
+  token?: string | null
+} | JsonValue[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## savePRChecksConfiguration
+
+`checks.savePRChecksConfiguration`
+
+Configure PR Checks Requires repositories:write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aikido.api.checks.savePRChecksConfiguration({
+	body: {
+		code_repo_id: 1,
+		minimum_severity: 'high',
+		fail_on_dependency_scan: true,
+		fail_on_sast_scan: true,
+		fail_on_iac_scan: true,
+		fail_on_secrets_scan: true,
+		fail_on_malware_scan: true,
+		post_inline_comments_min_severity: 'critical',
+		minimum_license_severity: 'high',
+		fail_on_code_quality_scan: true,
+		enable_code_quality_scan: true,
+		post_code_quality_inline_comments_min_severity: 'medium',
+		run_deep_audit_pr_scan: true,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  code_repo_id: number | string,
+  minimum_severity: string,
+  fail_on_dependency_scan: boolean,
+  fail_on_sast_scan: boolean,
+  fail_on_iac_scan: boolean,
+  fail_on_secrets_scan: boolean,
+  fail_on_malware_scan: boolean,
+  post_inline_comments_min_severity?: string,
+  minimum_license_severity: string,
+  fail_on_code_quality_scan: boolean,
+  enable_code_quality_scan: boolean,
+  post_code_quality_inline_comments_min_severity: string,
+  run_deep_audit_pr_scan?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object \| JsonValue[] \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | string | null,
+  success?: boolean | number | null,
+  webhook_id?: number | string | null,
+  app_id?: number | string | null,
+  token?: string | null
+} | JsonValue[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## savePRChecksConfigurationForAllRepos
+
+`checks.savePRChecksConfigurationForAllRepos`
+
+Configure PR Checks for all active repositories in the account. Currently only supports GitHub. Replaces check settings across all repositories. Requires repositories:write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aikido.api.checks.savePRChecksConfigurationForAllRepos({
+	body: {
+		minimum_severity: 'high',
+		fail_on_dependency_scan: true,
+		fail_on_sast_scan: true,
+		fail_on_iac_scan: true,
+		fail_on_secrets_scan: true,
+		fail_on_malware_scan: true,
+		post_inline_comments_min_severity: 'critical',
+		minimum_license_severity: 'high',
+		fail_on_code_quality_scan: true,
+		enable_code_quality_scan: true,
+		post_code_quality_inline_comments_min_severity: 'medium',
+		run_deep_audit_pr_scan: true,
+		excluded_repos: [1, 2, 3],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  minimum_severity: string,
+  fail_on_dependency_scan: boolean,
+  fail_on_sast_scan: boolean,
+  fail_on_iac_scan: boolean,
+  fail_on_secrets_scan: boolean,
+  fail_on_malware_scan: boolean,
+  post_inline_comments_min_severity?: string,
+  minimum_license_severity: string,
+  fail_on_code_quality_scan: boolean,
+  enable_code_quality_scan: boolean,
+  post_code_quality_inline_comments_min_severity: string,
+  run_deep_audit_pr_scan?: boolean,
+  excluded_repos?: number[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object \| JsonValue[] \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | string | null,
+  success?: boolean | number | null,
+  webhook_id?: number | string | null,
+  app_id?: number | string | null,
+  token?: string | null
+} | JsonValue[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

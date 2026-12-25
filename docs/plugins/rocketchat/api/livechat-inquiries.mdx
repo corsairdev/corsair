@@ -1,0 +1,358 @@
+---
+title: "Rocket.Chat API: Livechat Inquiries"
+sidebarTitle: "Livechat Inquiries"
+description: "Rocket.Chat API reference for Livechat Inquiries: 7 `rocketchat.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Rocket.Chat API reference](/plugins/rocketchat/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`livechatInquiries.get`
+
+Read the waiting entry of one conversation.
+
+**Risk:** `read`
+
+```ts
+await corsair.rocketchat.api.livechatInquiries.get({ roomId: 'ByehQjC44FwMeiLbX' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `roomId` | `string` | Yes | Room ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `inquiry` | `object \| null` | No | — |
+| `success` | `boolean` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="inquiry full type">
+
+```text
+{
+  _id?: string | null,
+  rid?: string | null,
+  name?: string | null,
+  ts?: string | null,
+  message?: string | null,
+  status?: string | null,
+  v?: {
+    _id?: string | null,
+    username?: string | null,
+    status?: string | null,
+    activity?: string[] | null
+  } | null,
+  t?: string | null,
+  priorityWeight?: number | null,
+  estimatedWaitingTimeQueue?: number | null,
+  source?: {
+    type?: string | null
+  } | null,
+  _updatedAt?: string | null,
+  lastMessage?: {
+    rid?: string | null,
+    msg?: string | null,
+    ts?: string | null,
+    u?: {
+      _id?: string | null,
+      username?: string | null,
+      name?: string | null
+    } | null,
+    md?: JsonValue | null,
+    mentions?: JsonValue | null,
+    channels?: Record<string, JsonValue>[] | null,
+    urls?: JsonValue | null,
+    _updatedAt?: string | null,
+    _id?: string | null
+  } | null,
+  takenAt?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`livechatInquiries.list`
+
+List the conversations waiting for an agent.
+
+**Risk:** `read`
+
+```ts
+await corsair.rocketchat.api.livechatInquiries.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `department` | `string` | No | The department ID or name. |
+| `offset` | `number` | No | How many to skip, from the start |
+| `count` | `number` | No | How many to return. The workspace can set a limit. |
+| `sort` | `Record<string, 1 \| -1>` | No | Fields to sort by. 1 is ascending, -1 is descending. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `inquiries` | `object[] \| null` | No | — |
+| `offset` | `number \| null` | No | — |
+| `count` | `number \| null` | No | — |
+| `total` | `number \| null` | No | — |
+| `success` | `boolean` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="inquiries full type">
+
+```text
+{
+  _id?: string | null,
+  rid?: string | null,
+  name?: string | null,
+  ts?: string | null,
+  status?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listAgentLoad
+
+`livechatInquiries.listAgentLoad`
+
+List how many conversations each agent and department has.
+
+**Risk:** `read`
+
+```ts
+await corsair.rocketchat.api.livechatInquiries.listAgentLoad({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `departmentId` | `string` | No | Department ID, from livechatDepartments.list |
+| `agentId` | `string` | No | The agent ID. |
+| `includeOfflineAgents` | `string` | No | Whether you want to include offline agents or not. |
+| `offset` | `number` | No | How many to skip, from the start |
+| `count` | `number` | No | How many to return. The workspace can set a limit. |
+| `sort` | `Record<string, 1 \| -1>` | No | Fields to sort by. 1 is ascending, -1 is descending. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `queue` | `object[] \| null` | No | — |
+| `count` | `number \| null` | No | — |
+| `offset` | `number \| null` | No | — |
+| `total` | `number \| null` | No | — |
+| `success` | `boolean` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="queue full type">
+
+```text
+{
+  chats?: number | null,
+  user?: {
+    _id?: string | null,
+    username?: string | null,
+    status?: string | null
+  } | null,
+  department?: {
+    _id?: string | null,
+    name?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listMine
+
+`livechatInquiries.listMine`
+
+List the waiting conversations you can take.
+
+**Risk:** `read`
+
+```ts
+await corsair.rocketchat.api.livechatInquiries.listMine({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `department` | `string` | No | The department ID or name. |
+| `offset` | `number` | No | How many to skip, from the start |
+| `count` | `number` | No | How many to return. The workspace can set a limit. |
+| `sort` | `Record<string, 1 \| -1>` | No | Fields to sort by. 1 is ascending, -1 is descending. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `inquiries` | `object[] \| null` | No | — |
+| `count` | `number \| null` | No | — |
+| `offset` | `number \| null` | No | — |
+| `total` | `number \| null` | No | — |
+| `success` | `boolean` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="inquiries full type">
+
+```text
+{
+  _id?: string | null,
+  rid?: string | null,
+  name?: string | null,
+  ts?: string | null,
+  department?: string | null,
+  message?: string | null,
+  status?: string | null,
+  v?: {
+    _id?: string | null,
+    username?: string | null,
+    status?: string | null
+  } | null,
+  t?: string | null,
+  queueOrder?: number | null,
+  estimatedWaitingTimeQueue?: number | null,
+  estimatedServiceTimeAt?: string | null,
+  _updatedAt?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## putBack
+
+`livechatInquiries.putBack`
+
+Put a conversation back in the queue. Its agent stops serving it. The result is false when nobody was serving it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.rocketchat.api.livechatInquiries.putBack({ roomId: 'iFzJuwGtkg4KB4keW', departmentId: '66fa9ec66ea9eba859b650b3' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `roomId` | `string` | Yes | Room ID |
+| `departmentId` | `string` | No | The department ID that the chat is part of. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `boolean \| null` | No | — |
+| `success` | `boolean` | Yes | — |
+
+
+
+---
+
+## setSla
+
+`livechatInquiries.setSla`
+
+Set the SLA policy of a waiting conversation. It is refused when an agent already has it.
+
+**Risk:** `write`
+
+```ts
+await corsair.rocketchat.api.livechatInquiries.setSla({ roomId: 'ZDYMFPpvnXgptmzMs', sla: '6417f67528384134ed600dc6' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `roomId` | `string` | Yes | Room ID |
+| `sla` | `string` | Yes | Name or ID of the SLA policy. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+
+
+
+---
+
+## take
+
+`livechatInquiries.take`
+
+Take a waiting conversation, for yourself or another agent. The visitor sees who answers.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.rocketchat.api.livechatInquiries.take({ inquiryId: 'ByehQjC44FwMeiLbX' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `inquiryId` | `string` | Yes | The inquiry ID. |
+| `userId` | `string` | No | The user's (agent) ID who is taking the inquiry. The user must have view-l-room permission. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+| `inquiry` | `JsonValue \| null` | No | — |
+
+
+
+---
+

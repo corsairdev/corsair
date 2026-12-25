@@ -1,0 +1,157 @@
+---
+title: "Teamup Calendar plugin"
+sidebarTitle: "Overview"
+description: "Manage a Teamup calendar: find, create, change and undo events, work with sub-calendars, comments, signups, attachments and reminders, and give or take back access."
+---
+
+Use **Teamup Calendar** through Corsair: one client, typed API calls, and incoming webhooks.
+
+Request a free API key at https://teamup.com/api-keys/request. Then open Settings &gt; Sharing in your Teamup calendar, create a link with the permission you need, and copy it.
+
+The calendar key is the last part of a calendar link, such as ksmh1v99y2u1w168qn in https://teamup.com/ksmh1v99y2u1w168qn. The whole link works too. It decides what this connection can see and do: a read-only link cannot change events, and access keys need an administrator link.
+
+Events belong to sub-calendars, whose ids subcalendars.list shows. events.list returns every occurrence of a recurring event in the date range. The id of one occurrence looks like 123-rid-2051265600, and redit says whether a change is for that one, for it and all later ones, or for all. Every change of an event returns an undo_id, which events.undo takes for an hour. events.update takes the event of events.get as it is, with its id as eventId: events.update(&#123; ...event, eventId: event.id &#125;). Fields that only the read has are accepted and not sent, so changing them does nothing. Give the version you read to make a change fail when somebody else changed the event first.
+
+To receive events, open Settings &gt; Integrations &gt; Webhooks, add your address and copy the secret from the webhook. Store it as webhook_signature on the account whose tenant the webhook address names. For the default tenant you can pass webhookSecret instead. Teamup first sends a test request, before it shows the secret, and wants an answer with status 2xx. processWebhook does not answer that test, and Teamup does not document what it holds. So on your own server, answer 200 to every request until the secret is saved, and call processWebhook only after that. Teamup switches a webhook off when ten tries over four days fail. One delivery can carry several changes: the event is named after the first, and changes lists all of them. Each has the id of the calendar event, which events.get reads.
+
+[Teamup Calendar API reference](https://apidocs.teamup.com/docs/api/e60b71a05cf57-authentication)
+
+**What you get:**
+
+- 33 typed API operations
+- 9 incoming webhook event types
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/teamupcalendar better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/teamupcalendar better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/teamupcalendar better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/teamupcalendar better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { teamupcalendar } from '@corsair-dev/teamupcalendar';
+
+export const corsair = createCorsair({
+	plugins: [
+		teamupcalendar({
+			authType: 'api_key',
+		}),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="API Key (Recommended)">
+
+Before the first authenticated call, store the Teamup Calendar credentials for the selected tenant and account. Supply `api_key`, `calendar_key`. With Hub, enter the values together on the connect page. Keep secrets out of shell arguments. See [API key auth](/concepts/api-key).
+
+```ts
+teamupcalendar({
+	authType: 'api_key',
+})
+```
+
+More: [API Key](/concepts/api-key)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'teamupcalendar',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**List the events of two weeks**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.teamupcalendar.api.events.list({ startDate: '2027-01-15', endDate: '2027-01-31' });
+```
+
+
+**Create an event**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.teamupcalendar.api.events.create({
+	subcalendar_ids: [4822408],
+	title: 'Site visit',
+	start_dt: '2027-01-15T10:00:00',
+	end_dt: '2027-01-15T11:00:00',
+	who: 'Sam',
+});
+```
+
+
+See the full list on the [API](/plugins/teamupcalendar/api) page.
+
+## Webhooks
+
+This plugin registers **9** webhook event types. Configure the provider to POST to your Corsair HTTP handler, then use `webhookHooks` on the plugin factory.
+
+See [Webhooks](/plugins/teamupcalendar/webhooks) for every event path and payload shape, and [Webhooks concept](/concepts/webhooks) for routing.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/teamupcalendar/api">
+    Every `teamupcalendar.api.*` operation with input and output types.
+  </Card>
+  <Card title="Webhooks" href="/plugins/teamupcalendar/webhooks">
+    Event paths, payloads, and `webhookHooks` examples.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>

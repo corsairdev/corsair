@@ -1,0 +1,146 @@
+---
+title: "Inoreader plugin"
+sidebarTitle: "Overview"
+description: "Follow feeds, read and tag articles, and keep folders tidy in Inoreader."
+---
+
+Use **Inoreader** through Corsair: one client, typed API calls.
+
+You need an Inoreader Pro or Team plan to make an application. Open Preferences, then Developer API, choose **New application**, set its access to **Read and write**, and add the redirect URL from Corsair. The App ID is the client ID and the App key is the client secret.
+
+Inoreader limits an application to 100 reads and 100 changes a day by default. The limit is shared by everyone who signs in with it. So ask for many articles at once, up to 100, and use articles.listIds when you don't need the text.
+
+Feeds, folders and tags are called streams: `feed/https://example.org/rss`, `user/-/label/Tech`, or `user/-/state/com.google/starred`. feeds.list and tags.list return the ones you have. articles.list reads any of them.
+
+**What you get:**
+
+- 17 typed API operations
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/inoreader better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/inoreader better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/inoreader better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/inoreader better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { inoreader } from '@corsair-dev/inoreader';
+
+export const corsair = createCorsair({
+	plugins: [
+		inoreader(),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="OAuth 2.0 (Recommended)">
+
+In Inoreader, open Preferences, then Developer API, and create an application with the redirect URL shown here and the access Read and write. Copy its App ID as the client ID and its App key as the client secret. This needs an Inoreader Pro or Team plan.
+
+```ts
+inoreader()
+```
+
+More: [OAuth 2.0](/concepts/oauth)
+
+</Tab>
+<Tab title="Managed OAuth">
+
+Managed sign-in requires a Corsair app registration and a Hub provider for inoreader. Until both are enabled, use your own OAuth app.
+
+```ts
+inoreader({
+	authType: 'managed',
+})
+```
+
+More: [Managed OAuth](/concepts/auth#managed)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'inoreader',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**Read the signed-in Inoreader user**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.inoreader.api.account.get({});
+```
+
+
+**Follow a feed by its address**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.inoreader.api.feeds.follow({ feed: 'feed/http://feeds.arstechnica.com/arstechnica/science' });
+```
+
+
+See the full list on the [API](/plugins/inoreader/api) page.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/inoreader/api">
+    Every `inoreader.api.*` operation with input and output types.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>

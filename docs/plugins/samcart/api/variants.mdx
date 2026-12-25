@@ -1,0 +1,609 @@
+---
+title: "SamCart API: Variants"
+sidebarTitle: "Variants"
+description: "SamCart API reference for Variants: 7 `samcart.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [SamCart API reference](/plugins/samcart/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`variants.create`
+
+Add an own-link price: a variant with its own checkout link, name and price. It can be on sale right away; use variants.createDraft to prepare one first.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.samcart.api.variants.create({ product_id: '01J4X6Z0V8Q3W9GJ4X6Z0V8Q3W', name: 'Autumn sale' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `product_id` | `string \| number` | Yes | The product to add the own-link price to |
+| `name` | `string` | Yes | Name buyers see |
+| `slug` | `string \| null` | No | Last part of the checkout link: lowercase letters, numbers and single hyphens. Made from the name when left out |
+| `description` | `string \| null` | No | — |
+| `status` | `draft \| active \| test \| archived` | No | — |
+| `price` | `number \| null` | No | First charge, in the smallest currency unit. Null to sell at the product's price |
+| `subscription` | `object \| null` | No | Billing for a recurring or limited price, in the same shape a price or variant returns in subscription. Send null for a one-time price. |
+
+<AccordionGroup>
+<Accordion title="subscription full type">
+
+```text
+{
+  frequency: weekly | monthly | quarterly | yearly | days,
+  rebill_days?: number | null,
+  rebill_price: number,
+  type: recurring | limited,
+  duration?: number | null,
+  trial_period_days?: number
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `product_id` | `string \| number \| null` | No | — |
+| `id` | `string \| number \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `position` | `number \| string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `checkout_url` | `string \| null` | No | — |
+| `slug` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `price` | `number \| string \| null` | No | — |
+| `subscription` | `object \| null` | No | — |
+| `sku` | `string \| null` | No | — |
+| `stock` | `number \| string \| null` | No | — |
+| `option_values` | `object[] \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="subscription full type">
+
+```text
+{
+  type?: string | null,
+  frequency?: string | null,
+  rebill_days?: number | string | null,
+  rebill_price?: number | string | null,
+  duration?: number | string | null,
+  trial_period_days?: number | string | null,
+  recurring_shipping?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="option_values full type">
+
+```text
+{
+  option?: string | null,
+  value?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createDraft
+
+`variants.createDraft`
+
+Prepare an own-link price as a draft. Buyers can't use it until variants.update sets status to active.
+
+**Risk:** `write`
+
+```ts
+await corsair.samcart.api.variants.createDraft({ product_id: '01J4X6ZPR0DCT9GJ4X6Z0V8Q3W', name: 'Team of five', price: 19900 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `product_id` | `string \| number` | Yes | The product to add the own-link price to |
+| `name` | `string` | Yes | Name buyers see |
+| `slug` | `string \| null` | No | Last part of the checkout link: lowercase letters, numbers and single hyphens. Made from the name when left out |
+| `description` | `string \| null` | No | — |
+| `price` | `number \| null` | No | First charge, in the smallest currency unit. Null to sell at the product's price |
+| `subscription` | `object \| null` | No | Billing for a recurring or limited price, in the same shape a price or variant returns in subscription. Send null for a one-time price. |
+
+<AccordionGroup>
+<Accordion title="subscription full type">
+
+```text
+{
+  frequency: weekly | monthly | quarterly | yearly | days,
+  rebill_days?: number | null,
+  rebill_price: number,
+  type: recurring | limited,
+  duration?: number | null,
+  trial_period_days?: number
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `product_id` | `string \| number \| null` | No | — |
+| `id` | `string \| number \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `position` | `number \| string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `checkout_url` | `string \| null` | No | — |
+| `slug` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `price` | `number \| string \| null` | No | — |
+| `subscription` | `object \| null` | No | — |
+| `sku` | `string \| null` | No | — |
+| `stock` | `number \| string \| null` | No | — |
+| `option_values` | `object[] \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="subscription full type">
+
+```text
+{
+  type?: string | null,
+  frequency?: string | null,
+  rebill_days?: number | string | null,
+  rebill_price?: number | string | null,
+  duration?: number | string | null,
+  trial_period_days?: number | string | null,
+  recurring_shipping?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="option_values full type">
+
+```text
+{
+  option?: string | null,
+  value?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## editDetails
+
+`variants.editDetails`
+
+Change a variant's buyer-facing name or description, or its SKU. Name and description apply to own-link prices, SKU to option variants.
+
+**Risk:** `write`
+
+```ts
+await corsair.samcart.api.variants.editDetails({ id: '01J4X6ZVAR1NT9GJ4X6Z0V8Q3W', name: 'Team of five' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `name` | `string` | No | — |
+| `description` | `string \| null` | No | — |
+| `sku` | `string \| null` | No | Option variants only |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `product_id` | `string \| number \| null` | No | — |
+| `id` | `string \| number \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `position` | `number \| string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `checkout_url` | `string \| null` | No | — |
+| `slug` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `price` | `number \| string \| null` | No | — |
+| `subscription` | `object \| null` | No | — |
+| `sku` | `string \| null` | No | — |
+| `stock` | `number \| string \| null` | No | — |
+| `option_values` | `object[] \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="subscription full type">
+
+```text
+{
+  type?: string | null,
+  frequency?: string | null,
+  rebill_days?: number | string | null,
+  rebill_price?: number | string | null,
+  duration?: number | string | null,
+  trial_period_days?: number | string | null,
+  recurring_shipping?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="option_values full type">
+
+```text
+{
+  option?: string | null,
+  value?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`variants.get`
+
+Get a single variant by id (ULID), including an archived one. Deleted variants are not found.
+
+**Risk:** `read`
+
+```ts
+await corsair.samcart.api.variants.get({ id: '01J4X6Z0V8Q3W9GJ4X6Z0V8Q3W' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `product_id` | `string \| number \| null` | No | — |
+| `id` | `string \| number \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `position` | `number \| string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `checkout_url` | `string \| null` | No | — |
+| `slug` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `price` | `number \| string \| null` | No | — |
+| `subscription` | `object \| null` | No | — |
+| `sku` | `string \| null` | No | — |
+| `stock` | `number \| string \| null` | No | — |
+| `option_values` | `object[] \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="subscription full type">
+
+```text
+{
+  type?: string | null,
+  frequency?: string | null,
+  rebill_days?: number | string | null,
+  rebill_price?: number | string | null,
+  duration?: number | string | null,
+  trial_period_days?: number | string | null,
+  recurring_shipping?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="option_values full type">
+
+```text
+{
+  option?: string | null,
+  value?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`variants.list`
+
+List variants, oldest first: own-link prices (type pricing) and option variants (type option). Archived variants are included unless filtered with status. Deleted variants are not returned.
+
+**Risk:** `read`
+
+```ts
+await corsair.samcart.api.variants.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `product_id` | `string \| number` | No | Only the variants of this product (ULID) |
+| `type` | `pricing \| option` | No | Only own-link prices (pricing) or only option variants (option) |
+| `status` | `draft \| active \| test \| archived` | No | Only variants with this status |
+| `sku` | `string` | No | Only the option variants with this exact SKU |
+| `cursor` | `string` | No | meta.next_cursor or meta.prev_cursor from the previous page |
+| `limit` | `number` | No | Page size, between 1 and 100 |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  product_id?: string | number | null,
+  id?: string | number | null,
+  name?: string | null,
+  status?: string | null,
+  position?: number | string | null,
+  type?: string | null,
+  checkout_url?: string | null,
+  slug?: string | null,
+  description?: string | null,
+  price?: number | string | null,
+  subscription?: {
+    type?: string | null,
+    frequency?: string | null,
+    rebill_days?: number | string | null,
+    rebill_price?: number | string | null,
+    duration?: number | string | null,
+    trial_period_days?: number | string | null,
+    recurring_shipping?: boolean | null
+  } | null,
+  sku?: string | null,
+  stock?: number | string | null,
+  option_values?: {
+    option?: string | null,
+    value?: string | null
+  }[] | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  next_cursor?: string | null,
+  prev_cursor?: string | null,
+  limit?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`variants.update`
+
+Change a variant's price, billing, stock, status, link or wording. Existing subscribers keep the terms they bought.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.samcart.api.variants.update({ id: '01J4X6ZVAR1NT9GJ4X6Z0V8Q3W', stock: 40 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `name` | `string` | No | — |
+| `slug` | `string` | No | — |
+| `description` | `string \| null` | No | — |
+| `status` | `draft \| active \| test \| archived` | No | Option variants cannot be set to test |
+| `price` | `number \| null` | No | First charge, in the smallest currency unit |
+| `subscription` | `object \| null` | No | Billing for a recurring or limited price, in the same shape a price or variant returns in subscription. Send null for a one-time price. |
+| `sku` | `string \| null` | No | Option variants only |
+| `stock` | `number \| null` | No | Units in stock. Option variants only. Null for unlimited |
+
+<AccordionGroup>
+<Accordion title="subscription full type">
+
+```text
+{
+  frequency: weekly | monthly | quarterly | yearly | days,
+  rebill_days?: number | null,
+  rebill_price: number,
+  type: recurring | limited,
+  duration?: number | null,
+  trial_period_days?: number
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `product_id` | `string \| number \| null` | No | — |
+| `id` | `string \| number \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `position` | `number \| string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `checkout_url` | `string \| null` | No | — |
+| `slug` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `price` | `number \| string \| null` | No | — |
+| `subscription` | `object \| null` | No | — |
+| `sku` | `string \| null` | No | — |
+| `stock` | `number \| string \| null` | No | — |
+| `option_values` | `object[] \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="subscription full type">
+
+```text
+{
+  type?: string | null,
+  frequency?: string | null,
+  rebill_days?: number | string | null,
+  rebill_price?: number | string | null,
+  duration?: number | string | null,
+  trial_period_days?: number | string | null,
+  recurring_shipping?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="option_values full type">
+
+```text
+{
+  option?: string | null,
+  value?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateMany
+
+`variants.updateMany`
+
+Change price, SKU, stock or status on up to 120 variants at once. All rows are saved or none are.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.samcart.api.variants.updateMany({
+	variants: [{ id: '01J4X6Z0V8Q3W9GJ4X6Z0V8Q3W' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `variants` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="variants full type">
+
+```text
+{
+  id: string | number,
+  price?: number | null,
+  sku?: string | null,
+  stock?: number | null,
+  status?: draft | active | test | archived
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  product_id?: string | number | null,
+  id?: string | number | null,
+  name?: string | null,
+  status?: string | null,
+  position?: number | string | null,
+  type?: string | null,
+  checkout_url?: string | null,
+  slug?: string | null,
+  description?: string | null,
+  price?: number | string | null,
+  subscription?: {
+    type?: string | null,
+    frequency?: string | null,
+    rebill_days?: number | string | null,
+    rebill_price?: number | string | null,
+    duration?: number | string | null,
+    trial_period_days?: number | string | null,
+    recurring_shipping?: boolean | null
+  } | null,
+  sku?: string | null,
+  stock?: number | string | null,
+  option_values?: {
+    option?: string | null,
+    value?: string | null
+  }[] | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

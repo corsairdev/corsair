@@ -1,0 +1,136 @@
+---
+title: "SamCart API: Charges"
+sidebarTitle: "Charges"
+description: "SamCart API reference for Charges: 2 `samcart.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [SamCart API reference](/plugins/samcart/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`charges.get`
+
+Get a single charge by id.
+
+**Risk:** `read`
+
+```ts
+await corsair.samcart.api.charges.get({ id: '01J4X6Z0V8Q3W9GJ4X6Z0V8Q3W' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number \| null` | No | — |
+| `order_id` | `string \| number \| null` | No | — |
+| `customer_id` | `string \| number \| null` | No | — |
+| `subscription_id` | `string \| number \| null` | No | — |
+| `affiliate_id` | `string \| number \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `currency` | `string \| null` | No | — |
+| `total` | `number \| string \| null` | No | — |
+| `test_mode` | `boolean \| null` | No | — |
+| `processor_name` | `string \| null` | No | — |
+| `processor_transaction_id` | `string \| number \| null` | No | — |
+| `card_used` | `string \| null` | No | — |
+| `order_date` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+
+
+
+---
+
+## list
+
+`charges.list`
+
+List charges. total is what the payment processor captured, and status says whether it was refunded. For refunded amounts, use refunds.list with charge_id.
+
+**Risk:** `read`
+
+```ts
+await corsair.samcart.api.charges.list({
+	type: ['one_time', 'limited'],
+	created_at_min: '2026-11-01',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `legacy_id` | `string \| number` | No | The record's old numeric ID from API v1 |
+| `order_id` | `string \| number` | No | Filter by order id (ULID) |
+| `customer_id` | `string \| number` | No | Filter by customer id (ULID) |
+| `subscription_id` | `string \| number` | No | Filter by subscription id (ULID) |
+| `type` | `(one_time \| recurring \| limited)[]` | No | Filter by charge type. Several values match any of them. |
+| `status` | `(charged \| refunded \| partially_refunded)[]` | No | Filter by charge status. Several values match any of them. |
+| `created_at_min` | `string` | No | Include charges created at or after this ISO 8601 date |
+| `created_at_max` | `string` | No | Include charges created at or before this ISO 8601 date |
+| `test_mode` | `boolean` | No | Filter by test mode |
+| `cursor` | `string` | No | meta.next_cursor or meta.prev_cursor from the previous page |
+| `limit` | `number` | No | Page size, between 1 and 100 |
+| `sort` | `id \| -id` | No | Sort order by charge id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  order_id?: string | number | null,
+  customer_id?: string | number | null,
+  subscription_id?: string | number | null,
+  affiliate_id?: string | number | null,
+  type?: string | null,
+  status?: string | null,
+  currency?: string | null,
+  total?: number | string | null,
+  test_mode?: boolean | null,
+  processor_name?: string | null,
+  processor_transaction_id?: string | number | null,
+  card_used?: string | null,
+  order_date?: string | null,
+  created_at?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  next_cursor?: string | null,
+  prev_cursor?: string | null,
+  limit?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

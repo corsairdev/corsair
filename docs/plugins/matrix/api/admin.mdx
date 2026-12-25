@@ -1,0 +1,181 @@
+---
+title: "Matrix API: Admin"
+sidebarTitle: "Admin"
+description: "Matrix API reference for Admin: 5 `matrix.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Matrix API reference](/plugins/matrix/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getLock
+
+`admin.getLock`
+
+Read whether an account is locked. Server admins only.
+
+**Risk:** `read`
+
+```ts
+await corsair.matrix.api.admin.getLock({ userId: '@alice:example.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `string` | Yes | User ID, such as @kim:example.com |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `locked` | `boolean` | Yes | — |
+
+
+
+---
+
+## getSessions
+
+`admin.getSessions`
+
+List the sessions of a person, with IP addresses. For others than yourself you must be a server admin.
+
+**Risk:** `read`
+
+```ts
+await corsair.matrix.api.admin.getSessions({ userId: '@alice:example.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `string` | Yes | User ID, such as @kim:example.com |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `string \| null` | No | — |
+| `devices` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="devices full type">
+
+```text
+Record<string, {
+  sessions?: {
+    connections?: {
+      ip?: string | null,
+      last_seen?: number | null,
+      user_agent?: string | null
+    }[] | null
+  }[] | null
+} | null> | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getSuspension
+
+`admin.getSuspension`
+
+Read whether an account is suspended. Server admins only.
+
+**Risk:** `read`
+
+```ts
+await corsair.matrix.api.admin.getSuspension({ userId: '@alice:example.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `string` | Yes | User ID, such as @kim:example.com |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `suspended` | `boolean` | Yes | — |
+
+
+
+---
+
+## setLock
+
+`admin.setLock`
+
+Lock an account, so it cannot be used, or unlock it. Server admins only. Newer servers only.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.matrix.api.admin.setLock({ userId: '@alice:example.com', locked: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `string` | Yes | User ID, such as @kim:example.com |
+| `locked` | `boolean` | Yes | true to lock, false to unlock |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `locked` | `boolean` | Yes | — |
+
+
+
+---
+
+## setSuspension
+
+`admin.setSuspension`
+
+Suspend an account, so it can only read, or lift the suspension. Server admins only. Newer servers only.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.matrix.api.admin.setSuspension({ userId: '@alice:example.com', suspended: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `string` | Yes | User ID, such as @kim:example.com |
+| `suspended` | `boolean` | Yes | true to suspend, false to lift it |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `suspended` | `boolean` | Yes | — |
+
+
+
+---
+

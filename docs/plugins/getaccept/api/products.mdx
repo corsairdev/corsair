@@ -1,0 +1,360 @@
+---
+title: "GetAccept API: Products"
+sidebarTitle: "Products"
+description: "GetAccept API reference for Products: 5 `getaccept.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [GetAccept API reference](/plugins/getaccept/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`products.create`
+
+Add a product to the product library.
+
+**Risk:** `write`
+
+```ts
+await corsair.getaccept.api.products.create({
+	body: {
+		name: 'Acme',
+		description: 'Made by hand in small runs',
+		sku: 'CUP-01',
+		price: '10.00',
+		meta_data: { locale: 'en', currency: 'USD' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string,
+  description: string,
+  sku: string,
+  price: string,
+  tax?: string,
+  meta_data: {
+    locale: string,
+    currency: string,
+    optional_product?: boolean,
+    quantity?: {
+      variable?: boolean,
+      default_min_value?: string,
+      default_max_value?: string
+    }
+  },
+  product_property_fields?: {
+    product_property_id: number | string,
+    value: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `entity_id` | `number \| string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `sku` | `string \| null` | No | — |
+| `price` | `string \| null` | No | — |
+| `meta_data` | `object \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `created_by` | `string \| null` | No | — |
+| `updated_by` | `string \| null` | No | — |
+| `tax` | `string \| null` | No | — |
+| `product_property_fields` | `object[] \| null` | No | — |
+| `images` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="meta_data full type">
+
+```text
+{
+  locale?: string | null,
+  currency?: string | null,
+  optional_product?: boolean | null,
+  quantity?: {
+    variable?: boolean | null,
+    default_min_value?: string | null,
+    default_max_value?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="product_property_fields full type">
+
+```text
+{
+  product_property_id?: number | string | null,
+  value?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="images full type">
+
+```text
+{
+  id?: number | string | null,
+  transforms?: {
+    scale?: number | string | null,
+    translate_x?: number | string | null,
+    translate_y?: number | string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`products.delete`
+
+Delete a product from the library for good.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.getaccept.api.products.delete({ productId: 'xy45za9' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `productId` | `number \| string` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## list
+
+`products.list`
+
+List the products you can put in pricing tables.
+
+**Risk:** `read`
+
+```ts
+await corsair.getaccept.api.products.list({ limit: 100, offset: 0 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `search_terms` | `string` | No | — |
+| `limit` | `number` | No | — |
+| `offset` | `number` | No | — |
+| `sort_by` | `string` | No | — |
+| `sort` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `products` | `object[]` | Yes | — |
+| `total_count` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="products full type">
+
+```text
+{
+  id?: number | string | null,
+  entity_id?: number | string | null,
+  name?: string | null,
+  description?: string | null,
+  sku?: string | null,
+  price?: string | null,
+  meta_data?: {
+    locale?: string | null,
+    currency?: string | null,
+    optional_product?: boolean | null,
+    quantity?: {
+      variable?: boolean | null,
+      default_min_value?: string | null,
+      default_max_value?: string | null
+    } | null
+  } | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  created_by?: string | null,
+  updated_by?: string | null,
+  tax?: string | null,
+  product_property_fields?: {
+    product_property_id?: number | string | null,
+    value?: string | null
+  }[] | null,
+  images?: {
+    id?: number | string | null,
+    transforms?: {
+      scale?: number | string | null,
+      translate_x?: number | string | null,
+      translate_y?: number | string | null
+    } | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listProperties
+
+`products.listProperties`
+
+List your own fields for products.
+
+**Risk:** `read`
+
+```ts
+await corsair.getaccept.api.products.listProperties({ limit: 15, offset: 0 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | — |
+| `offset` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `product_properties` | `object[]` | Yes | — |
+| `total_count` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="product_properties full type">
+
+```text
+{
+  id?: number | string | null,
+  entity_id?: number | string | null,
+  name?: string | null,
+  display_name?: string | null,
+  type?: string | null,
+  unit?: string | null,
+  created_at?: string | null,
+  created_by?: string | null,
+  updated_at?: string | null,
+  updated_by?: string | null,
+  usages?: {
+    resource_id?: number | string | null,
+    type?: string | null,
+    number_of_times?: number | string | null,
+    updated_at?: string | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`products.update`
+
+Edit a product. Fields left out keep their values.
+
+**Risk:** `write`
+
+```ts
+await corsair.getaccept.api.products.update({
+	productId: 'xy45za9',
+	body: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `productId` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name?: string,
+  description?: string,
+  sku?: string,
+  price?: string,
+  tax?: string,
+  meta_data?: {
+    locale: string,
+    currency: string,
+    optional_product?: boolean,
+    quantity?: {
+      variable?: boolean,
+      default_min_value?: string,
+      default_max_value?: string
+    }
+  },
+  product_property_fields?: {
+    product_property_id: number | string,
+    value: string
+  }[],
+  images?: {
+    id: number | string,
+    transforms?: {
+      scale?: number,
+      translate_x?: number,
+      translate_y?: number
+    }
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+

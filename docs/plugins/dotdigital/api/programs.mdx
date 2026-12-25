@@ -1,0 +1,240 @@
+---
+title: "Dotdigital API: Programs"
+sidebarTitle: "Programs"
+description: "Dotdigital API reference for Programs: 6 `dotdigital.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Dotdigital API reference](/plugins/dotdigital/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## enrol
+
+`programs.enrol`
+
+Enrol contacts or lists in a program, which can send them messages.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.dotdigital.api.programs.enrol({
+	programId: 1024,
+	contacts: [35211876],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `programId` | `number` | Yes | The ID of the program |
+| `contacts` | `number[]` | No | The IDs of the contacts to be enrolled into the program |
+| `addressBooks` | `number[]` | No | The IDs of the lists to be enrolled into the program |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `programId` | `string \| number \| null` | No | — |
+| `status` | `string \| number \| boolean \| null` | No | — |
+| `dateCreated` | `string \| number \| boolean \| null` | No | — |
+| `contacts` | `(number \| string)[] \| null` | No | — |
+| `addressBooks` | `(number \| string)[] \| null` | No | — |
+
+
+
+---
+
+## get
+
+`programs.get`
+
+Get an automation program.
+
+**Risk:** `read`
+
+```ts
+await corsair.dotdigital.api.programs.get({ id: 1024 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | The numeric identifier of the program you want details for. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `name` | `string \| number \| boolean \| null` | No | — |
+| `status` | `string \| number \| boolean \| null` | No | — |
+| `dateCreated` | `string \| number \| boolean \| null` | No | — |
+
+
+
+---
+
+## getEnrolment
+
+`programs.getEnrolment`
+
+Get the progress of a program enrolment.
+
+**Risk:** `read`
+
+```ts
+await corsair.dotdigital.api.programs.getEnrolment({ enrolmentId: 1024 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `enrolmentId` | `string \| number` | Yes | The unique identifier of the enrolment. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `programId` | `string \| number \| null` | No | — |
+| `status` | `string \| number \| boolean \| null` | No | — |
+| `dateCreated` | `string \| number \| boolean \| null` | No | — |
+| `contacts` | `(number \| string)[] \| null` | No | — |
+| `addressBooks` | `(number \| string)[] \| null` | No | — |
+
+
+
+---
+
+## getEnrolmentFaults
+
+`programs.getEnrolmentFaults`
+
+Download the contacts an enrolment refused as CSV.
+
+**Risk:** `read`
+
+```ts
+await corsair.dotdigital.api.programs.getEnrolmentFaults({ id: '13bf8b50-6532-494c-8e2d-02f9bf22f93a' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | The enrolment ID in GUID format. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a file id (fil_…): pass it to another app wherever that app takes a file URL, or read its text a page at a time with corsair.files.api files.text. |
+| `sourceUrl` | `string` | No | The app's own short-lived link to this file, when it gives one. Anyone holding it can download the file until sourceUrlExpiresAt. |
+| `sourceUrlExpiresAt` | `string` | No | When sourceUrl stops working (ISO 8601), when the app says. Missing when the app gives no time. |
+
+
+
+---
+
+## list
+
+`programs.list`
+
+List automation programs.
+
+**Risk:** `read`
+
+```ts
+await corsair.dotdigital.api.programs.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `select` | `number` | No | Rows to return, up to 1000 on most lists |
+| `skip` | `number` | No | Rows to skip |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | boolean | null,
+  status?: string | number | boolean | null,
+  dateCreated?: string | number | boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listEnrolments
+
+`programs.listEnrolments`
+
+List program enrolments by status.
+
+**Risk:** `read`
+
+```ts
+await corsair.dotdigital.api.programs.listEnrolments({ status: 'Processing' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `NotAvailableInThisVersion \| Processing \| Finished` | Yes | The enrolment status to filter by. |
+| `select` | `number` | No | Rows to return, up to 1000 on most lists |
+| `skip` | `number` | No | Rows to skip |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  programId?: string | number | null,
+  status?: string | number | boolean | null,
+  dateCreated?: string | number | boolean | null,
+  contacts?: (number | string)[] | null,
+  addressBooks?: (number | string)[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

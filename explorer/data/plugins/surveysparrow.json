@@ -1,0 +1,4200 @@
+{
+  "id": "surveysparrow",
+  "displayName": "SurveySparrow",
+  "description": "Create SurveySparrow surveys, send them to contacts, read responses and scores, and handle tickets.",
+  "npmPackageName": "@corsair-dev/surveysparrow",
+  "authTypes": ["api_key"],
+  "recommendedAuth": "api_key",
+  "counts": {
+    "api": 123,
+    "webhooks": 0,
+    "db": 0
+  },
+  "category": "forms",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": ["api_key", "webhook_signature", "region"]
+    }
+  ],
+  "connect": {
+    "fields": {
+      "api_key": {
+        "label": "Access token",
+        "required": true
+      },
+      "region": {
+        "label": "Region",
+        "needed_for": "accounts outside the US data center",
+        "example": "eu"
+      }
+    },
+    "check": {
+      "op": "surveys.list"
+    }
+  },
+  "api": [
+    {
+      "path": "surveysparrow.api.auditLogs.get",
+      "shortPath": "auditLogs.get",
+      "description": "Get one audit log entry.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Id of audit log"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "Record<string, JsonValue> | JsonValue[]"
+      }
+    },
+    {
+      "path": "surveysparrow.api.auditLogs.list",
+      "shortPath": "auditLogs.list",
+      "description": "List who changed what in the account. Filter by event or date.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event_type",
+            "optional": true,
+            "type": "SURVEY_CREATED | SURVEY_EDITED | SURVEY_DELETED | THEME_ADDED | THEME_EDITED | THEME_DELETED | USER_CREATED | USER_DELETED | USER_EDITED | CONTACT_CREATED | CONTACT_UPDATED | CONTACT_DELETED | CONTACT_PROPERTY_CREATED | CONTACT_PROPERTY_EDITED | CONTACT_PROPERTY_DELETED | WORKSPACE_CREATED | WORKSPACE_DELETED | WORKSPACE_EDITED | SYNC_DEVICES | SURVEY_RESPONSE_IMPORT | SURVEY_RESPONSE_DELETION | SURVEY_CLOSED | SURVEY_RESTORED | SURVEY_OWNERSHIP_TRANSFER | FOLDER_USER_ACCESS_GRANT | FOLDER_USER_ACCESS_REMOVE | FOLDER_TEAM_ACCESS_GRANT | FOLDER_TEAM_ACCESS_REMOVE | SURVEY_MOVED | SURVEY_PASSWORD_CREATED | SURVEY_PASSWORD_DELETED | SURVEY_PASSWORD_EDITED | QUESTION_CATALOG_CREATED | QUESTION_CATALOG_DELETED | LOGIN | LOGOUT | TICKET_TEMPLATE_CREATED | TICKET_TEMPLATE_UPDATED | TICKET_TEMPLATE_DELETED | SANDBOX_SURVEY_CLONED_TO_SANDBOX | SANDBOX_SURVEY_CLONED_TO_MAIN | SANDBOX_BULK_CLONE_TO_SANDBOX | SANDBOX_ACCOUNT_CREATED | SANDBOX_USERS_ADDED | SANDBOX_SURVEY_SYNCED | SANDBOX_CLONE_WITHIN_SANDBOX | SANDBOX_BULK_CLONE_WITHIN_SANDBOX | SANDBOX_SURVEY_CLONED_IMPORT | SANDBOX_BULK_CLONED_IMPORT | SANDBOX_MIGRATE_FROM_LABS | FIREWALL_RULE_CREATED | FIREWALL_RULE_UPDATED | FIREWALL_RULE_DELETED | CUSTOM_RESPONSE_RATE_SWITCHED | CUSTOM_METRIC_CREATED | CUSTOM_METRIC_UPDATED | CUSTOM_METRIC_DELETED | SURVEY_FOLDER_MOVED | PRIMARY_ID_CONTACT_CREATED | PRIMARY_ID_CONTACT_UPDATED | PRIMARY_ID_CONTACT_MIGRATION_STARTED | PRIMARY_ID_CONTACT_RESOLUTION_SUBMITTED | PRIMARY_ID_CONTACT_MIGRATION_REVERTED | PRIMARY_ID_CONTACT_BACKUP_INITIATED | TARGET_ADDED | TARGET_EDITED | TARGET_DELETED",
+            "description": "type of audit logs"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "The page number to start searching audit logs. Default page number is 1"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "The maximum number of audit logs response per page. Defaults is 100 if not provided. Maximum allowed value is 500."
+          },
+          {
+            "key": "start_date",
+            "optional": true,
+            "type": "string | string",
+            "description": "Start date of data range"
+          },
+          {
+            "key": "end_date",
+            "optional": true,
+            "type": "string | string",
+            "description": "End date of data range"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "has_next_page",
+            "optional": false,
+            "type": "boolean"
+          },
+          {
+            "key": "count",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "list",
+            "optional": true,
+            "type": "{ id?: string | number | null, event?: string | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "surveysparrow.api.auditLogs.listSubscriptions",
+      "shortPath": "auditLogs.listSubscriptions",
+      "description": "List the addresses that audit events are sent to. Header values are masked.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event_type",
+            "optional": true,
+            "type": "SURVEY_CREATED | SURVEY_EDITED | SURVEY_DELETED | THEME_ADDED | THEME_EDITED | THEME_DELETED | USER_CREATED | USER_DELETED | USER_EDITED | CONTACT_CREATED | CONTACT_UPDATED | CONTACT_DELETED | CONTACT_PROPERTY_CREATED | CONTACT_PROPERTY_EDITED | CONTACT_PROPERTY_DELETED | WORKSPACE_CREATED | WORKSPACE_DELETED | WORKSPACE_EDITED | SYNC_DEVICES | SURVEY_RESPONSE_IMPORT | SURVEY_RESPONSE_DELETION | SURVEY_CLOSED | SURVEY_RESTORED | SURVEY_OWNERSHIP_TRANSFER | FOLDER_USER_ACCESS_GRANT | FOLDER_USER_ACCESS_REMOVE | FOLDER_TEAM_ACCESS_GRANT | FOLDER_TEAM_ACCESS_REMOVE | SURVEY_MOVED | SURVEY_PASSWORD_CREATED | SURVEY_PASSWORD_DELETED | SURVEY_PASSWORD_EDITED | QUESTION_CATALOG_CREATED | QUESTION_CATALOG_DELETED | LOGIN | LOGOUT | TICKET_TEMPLATE_CREATED | TICKET_TEMPLATE_UPDATED | TICKET_TEMPLATE_DELETED | SANDBOX_SURVEY_CLONED_TO_SANDBOX | SANDBOX_SURVEY_CLONED_TO_MAIN | SANDBOX_BULK_CLONE_TO_SANDBOX | SANDBOX_ACCOUNT_CREATED | SANDBOX_USERS_ADDED | SANDBOX_SURVEY_SYNCED | SANDBOX_CLONE_WITHIN_SANDBOX | SANDBOX_BULK_CLONE_WITHIN_SANDBOX | SANDBOX_SURVEY_CLONED_IMPORT | SANDBOX_BULK_CLONED_IMPORT | SANDBOX_MIGRATE_FROM_LABS | FIREWALL_RULE_CREATED | FIREWALL_RULE_UPDATED | FIREWALL_RULE_DELETED | CUSTOM_RESPONSE_RATE_SWITCHED | CUSTOM_METRIC_CREATED | CUSTOM_METRIC_UPDATED | CUSTOM_METRIC_DELETED | SURVEY_FOLDER_MOVED | PRIMARY_ID_CONTACT_CREATED | PRIMARY_ID_CONTACT_UPDATED | PRIMARY_ID_CONTACT_MIGRATION_STARTED | PRIMARY_ID_CONTACT_RESOLUTION_SUBMITTED | PRIMARY_ID_CONTACT_MIGRATION_REVERTED | PRIMARY_ID_CONTACT_BACKUP_INITIATED | TARGET_ADDED | TARGET_EDITED | TARGET_DELETED",
+            "description": "Type of the event"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "The page number to start searching audit log event. Default page number is 1"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "The maximum number of audit log event response per page. Defaults is 50 if not provided. Maximum allowed value is 100."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "has_next_page",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "count",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "events",
+            "optional": false,
+            "type": "{ id?: string | number | null, event?: string | null, url?: string | null, http_method?: string | null, headers?: Record<string, JsonValue> | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "surveysparrow.api.auditLogs.subscribe",
+      "shortPath": "auditLogs.subscribe",
+      "description": "Send audit events of the account to an address from now on.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ events: { name: SURVEY_CREATED | SURVEY_EDITED | SURVEY_DELETED | THEME_ADDED | THEME_EDITED | THEME_DELETED | USER_CREATED | USER_DELETED | USER_EDITED | CONTACT_CREATED | CONTACT_UPDATED | CONTACT_DELETED | CONTACT_PROPERTY_CREATED | CONTACT_PROPERTY_EDITED | CONTACT_PROPERTY_DELETED | WORKSPACE_CREATED | WORKSPACE_DELETED | WORKSPACE_EDITED | SYNC_DEVICES | SURVEY_RESPONSE_IMPORT | SURVEY_RESPONSE_DELETION | SURVEY_CLOSED | SURVEY_RESTORED | SURVEY_OWNERSHIP_TRANSFER | FOLDER_USER_ACCESS_GRANT | FOLDER_USER_ACCESS_REMOVE | FOLDER_TEAM_ACCESS_GRANT | FOLDER_TEAM_ACCESS_REMOVE | SURVEY_MOVED | SURVEY_PASSWORD_CREATED | SURVEY_PASSWORD_DELETED | SURVEY_PASSWORD_EDITED | QUESTION_CATALOG_CREATED | QUESTION_CATALOG_DELETED | LOGIN | LOGOUT | TICKET_TEMPLATE_CREATED | TICKET_TEMPLATE_UPDATED | TICKET_TEMPLATE_DELETED | SANDBOX_SURVEY_CLONED_TO_SANDBOX | SANDBOX_SURVEY_CLONED_TO_MAIN | SANDBOX_BULK_CLONE_TO_SANDBOX | SANDBOX_ACCOUNT_CREATED | SANDBOX_USERS_ADDED | SANDBOX_SURVEY_SYNCED | SANDBOX_CLONE_WITHIN_SANDBOX | SANDBOX_BULK_CLONE_WITHIN_SANDBOX | SANDBOX_SURVEY_CLONED_IMPORT | SANDBOX_BULK_CLONED_IMPORT | SANDBOX_MIGRATE_FROM_LABS | FIREWALL_RULE_CREATED | FIREWALL_RULE_UPDATED | FIREWALL_RULE_DELETED | CUSTOM_RESPONSE_RATE_SWITCHED | CUSTOM_METRIC_CREATED | CUSTOM_METRIC_UPDATED | CUSTOM_METRIC_DELETED | SURVEY_FOLDER_MOVED | PRIMARY_ID_CONTACT_CREATED | PRIMARY_ID_CONTACT_UPDATED | PRIMARY_ID_CONTACT_MIGRATION_STARTED | PRIMARY_ID_CONTACT_RESOLUTION_SUBMITTED | PRIMARY_ID_CONTACT_MIGRATION_REVERTED | PRIMARY_ID_CONTACT_BACKUP_INITIATED | TARGET_ADDED | TARGET_EDITED | TARGET_DELETED }[], http_method: GET | PUT | POST | DELETE, url: string, headers?: Record<string, string> }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "events",
+            "optional": true,
+            "type": "{ id?: string | number | null, event?: string | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "surveysparrow.api.auditLogs.unsubscribe",
+      "shortPath": "auditLogs.unsubscribe",
+      "description": "Stop sending an audit event to its address.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Id of event to be deleted"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "surveysparrow.api.channels.clone",
+      "shortPath": "channels.clone",
+      "description": "Copy a channel with its settings. A copied schedule may send the survey.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Id of the channel"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ survey_id: string | number }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ id?: string | number | null, name?: string | null, status?: string | null, type?: string | null, properties?: Record<string, JsonValue> | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "surveysparrow.api.channels.create",
+      "shortPath": "channels.create",
+      "description": "Share a survey. An email or SMS channel sends it to the contacts and lists you name, now or on the schedule you set. People who have reached the limit on how often one person is surveyed are left out, unless ignore_throttled_contacts is true. A link channel makes a public link.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ type: EMAIL | SMS | LINK | OFFLINE, mode?: BLAST | RECURRING | RELATIVE_RECURRING, contacts?: { email?: string, mobile?: string, uniqueId?: string | number, referenceId?: string | number, variables?: Record<string, JsonValue> }[], contact_list_ids?: number[], variables?: Record<string, JsonValue>, survey_id: string | number, name: string, send_after_date?: string, send_after_days?: number, schedule?: { frequency?: WEEKLY | MONTHLY | YEARLY, config?: { h: number[], m: number[], d: (0 | 1 | 2 | 3 | 4 | 5 | 6 | 7)[] } }, relative_schedule?: { first_nps?: { delay: number, unit: Days | Months | Hours, contact_property_id: string | number }, after_first_nps_schedule?: NONE | EVERY_45_DAYS | EVERY_3_MONTHS | EVERY_6_MONTHS | EVERY_1_YEAR }, reminders?: { subject?: string, body?: string, type: NOT_RESPONDED | PARTIALLY_RESPONDED, frequency: Days | Weeks | Months, interval?: number, properties?: { embed_first_question: boolean, custom_footer: boolean, custom_footer_value?: string, preview_text?: string } }[], sms?: { message?: string, twilio_consent_agreed?: boolean, target_id?: string | number }, email?: { subject?: string, properties?: { body?: string, from_address?: string, embed_first_question: boolean, custom_footer?: boolean, custom_footer_value?: string, show_surveysparrow_branding: boolean, reply_to?: string, preview_text?: string }, theme_id?: string | number }, link?: { title?: string, description?: string, image_link?: string }, offline?: { animation_direction?: Horizontal | Vertical }, ignore_throttled_contacts: boolean, accept_anonymous_response?: boolean }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ id?: string | number | null, name?: string | null, status?: string | null, type?: string | null, properties?: Record<string, JsonValue> | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "surveysparrow.api.channels.createUniqueLinks",
+      "shortPath": "channels.createUniqueLinks",
+      "description": "Make a personal survey link for each contact. Nothing is sent. New people are added as contacts. For links that expire, send a date in expires_at, or a number of days with expiry_type relative.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ survey_id: string | number, channel_id: string | number, contact_ids?: number[], contacts?: { full_name?: string, email?: string, phone?: string, mobile?: string, uniqueId?: string | number, job_title?: string, contact_type?: contact | employee, variables?: Record<string, JsonValue>, expires_at?: number | string | string }[], contact_list_ids?: number[], short_url?: boolean, expiry_type?: absolute | relative, expires_at?: number | string | string, variables?: Record<string, JsonValue> }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ contact_id?: string | number | null, survey_link?: string | null, short_url?: string | null, variables?: Record<string, JsonValue> | null, expires_at?: string | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "surveysparrow.api.channels.get",
+      "shortPath": "channels.get",
+      "description": "Get one channel.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Id of the channel"
+          },
+          {
+            "key": "survey_id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | number | null, name?: string | null, status?: string | null, type?: string | null, properties?: Record<string, JsonValue> | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "surveysparrow.api.channels.getSummary",
+      "shortPath": "channels.getSummary",
+      "description": "Get how many people were sent, opened and answered a survey through one channel.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Id of the channel"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ survey_id: string | number }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "Record<string, JsonValue> | JsonValue[]"
+      }
+    },
+    {
+      "path": "surveysparrow.api.channels.list",
+      "shortPath": "channels.list",
+      "description": "List the channels a survey is shared through, such as email, SMS and links. For more, raise page while has_next_page is true.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "survey_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "EMAIL | LINK | EMBED | QR_CODE | SMS | WHATSAPP | KIOSK | SOCIAL_GOOGLE | SOCIAL_TWITTER | SOCIAL_FACEBOOK | OFFLINE | EMAIL_EMBED | INAPP | MOBILE_SDK | SYSTEM | TEST_EMAIL | TEST_SMS | SLACK | TEAMS | INTERCOM | PORTAL | SPOTCHECK | SMART_REACH | SFTP | ECHO_PHONE_INBOUND | ECHO_PHONE_OUTBOUND"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "has_next_page",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | number | null, name?: string | null, status?: string | null, type?: string | null, properties?: Record<string, JsonValue> | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "surveysparrow.api.channels.remove",
+      "shortPath": "channels.remove",
+      "description": "Delete a channel.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Id of the channel"
+          },
+          {
+            "key": "survey_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Id of the survey"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "surveysparrow.api.channels.update",
+      "shortPath": "channels.update",
+      "description": "Change a channel, send it to more contacts or change its schedule. For link, SMS, email and offline channels. Send the mode the channel has, because SurveySparrow takes a missing one as BLAST. Only a link or offline channel goes without. Send the schedule too if it is recurring. People who have reached the survey limit are left out, unless ignore_throttled_contacts is true. SurveySparrow doesn't say what happens to fields you leave out, so read the channel first and check it afterwards.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Id of the channel"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ name?: string, mode?: BLAST | RECURRING | RELATIVE_RECURRING, survey_id: string | number, contacts?: { email?: string, mobile?: string, uniqueId?: string | number, referenceId?: string | number, variables?: Record<string, JsonValue> }[], contact_list_ids?: number[], variables?: Record<string, JsonValue>, send_after_date?: string, send_after_days?: number, schedule?: { frequency?: WEEKLY | MONTHLY | YEARLY, config?: { h: number[], m: number[], d: (0 | 1 | 2 | 3 | 4 | 5 | 6 | 7)[] } }, relative_schedule?: { first_nps?: { delay: number, unit: Days | Months | Hours, contact_property_id: string | number }, after_first_nps_schedule?: NONE | EVERY_45_DAYS | EVERY_3_MONTHS | EVERY_6_MONTHS | EVERY_1_YEAR }, reminders?: { subject?: string, body?: string, type: NOT_RESPONDED | PARTIALLY_RESPONDED, frequency: Days | Weeks | Months, interval?: number, properties?: { embed_first_question: boolean, custom_footer: boolean, custom_footer_value?: string, preview_text?: string } }[], sms?: { message?: string, twilio_consent_agreed?: boolean, target_id?: string | number, triggerLanguage?: string }, email?: { subject?: string, properties?: { from_address?: string, embed_first_question?: boolean, custom_footer?: boolean, custom_footer_value?: string, show_surveysparrow_branding?: boolean, reply_to?: string, language?: string, triggerLanguage?: string, is_default?: boolean, preview_text?: string }, theme_id?: string | number }, link?: { title?: string, description?: string, image_link?: string }, ignore_throttled_contacts: boolean, accept_anonymous_response?: boolean, active?: boolean }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ id?: string | number | null, name?: string | null, status?: string | null, type?: string | null, properties?: Record<string, JsonValue> | null } | null"
+          },
+          {
+            "key": "warning",
+            "optional": true,
+            "type": "{ code?: string | null, message?: string | null, fallback_language?: string | null, unsupported_language_contact_count?: number | string | null, unsupported_language_contacts?: (string | null)[] | null, unsupported_language_contacts_truncated?: boolean | null, contact_lists_evaluated_at_send?: boolean | null, evaluated_at?: string | null, may_change_before_send?: boolean | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "surveysparrow.api.contactLists.create",
+      "shortPath": "contactLists.create",
+      "description": "Create a contact list. Add people with contacts.createMany.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ name: string, description?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ id?: string | number | null, name?: string | null, description?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "surveysparrow.api.contactLists.get",
+      "shortPath": "contactLists.get",
+      "description": "Get one contact list. Its contacts come from contacts.list with contact_list_id.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | number | null, name?: string | null, description?: string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "surveysparrow.api.contactLists.list",
+      "shortPath": "contactLists.list",
+      "description": "List contact lists.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | number | null, name?: string | null, description?: string | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "surveysparrow.api.contactLists.remove",
+      "shortPath": "contactLists.remove",
+      "description": "Delete a contact list.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "surveysparrow.api.contactLists.update",
+      "shortPath": "contactLists.update",
+      "description": "Rename a contact list or change its description.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ name?: string, description?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ id?: string | number | null, name?: string | null, description?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "surveysparrow.api.contactProperties.create",
+      "shortPath": "contactProperties.create",
+      "description": "Add a property to contacts.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ type: NUMBER | EMAIL | SINGLE_LINE_TEXT | MULTI_LINE_TEXT | DATE | URL | DROPDOWN | MULTI_SELECT, label: string, description?: string, contact_property_group_id?: string | number }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ id?: string | number | null, name?: string | null, label?: string | null, type?: string | null, description?: string | null, contact_property_group_id?: string | number | null, group?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "surveysparrow.api.contactProperties.list",
+      "shortPath": "contactProperties.list",
+      "description": "List the properties contacts can have.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | number | null, name?: string | null, label?: string | null, type?: string | null, description?: string | null, contact_property_group_id?: string | number | null, group?: string | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "surveysparrow.api.contactProperties.remove",
+      "shortPath": "contactProperties.remove",
+      "description": "Delete a contact property.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "Record<string, JsonValue>"
+      }
+    },
+    {
+      "path": "surveysparrow.api.contactProperties.update",
+      "shortPath": "contactProperties.update",
+      "description": "Change the label, description or group of a contact property. Its type stays the same.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ label?: string, description?: string, contact_property_group_id?: string | number }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ id?: string | number | null, name?: string | null, label?: string | null, type?: string | null, description?: string | null, contact_property_group_id?: string | number | null, group?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "surveysparrow.api.contacts.create",
+      "shortPath": "contacts.create",
+      "description": "Create a contact. The account's automations may message the contact.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ full_name?: string, email?: string, phone?: string, mobile?: string, job_title?: string, contact_type?: contact | employee, referenceId?: string | number, unique_id?: string | number, unsubscribed?: true, unsubscribe_text?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ full_name?: string | null, email?: string | null, phone?: string | null, mobile?: string | null, job_title?: string | null, contact_type?: string | null, referenceId?: string | number | null, unique_id?: string | number | null, unsubscribed?: boolean | null, unsubscribe_text?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "surveysparrow.api.contacts.createMany",
+      "shortPath": "contacts.createMany",
+      "description": "Create several contacts at once and add them to lists. If a recurring share uses such a list, they can get its survey. Runs in the background: check contacts.getBatch with the returned token. If the reply has no token, the job still runs but can't be followed. The account's automations may message the contact.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ full_name?: string, email?: string, phone?: string, mobile?: string, job_title?: string, contact_type?: contact | employee, contact_list_ids?: number[], referenceId?: string | number, unique_id?: string | number, unsubscribed?: true, unsubscribe_text?: string }[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "token",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "surveysparrow.api.contacts.get",
+      "shortPath": "contacts.get",
+      "description": "Get one contact.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number",
+            "description": "contact id of a particular contact"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "Record<string, JsonValue> | JsonValue[]"
+      }
+    },
+    {
+      "path": "surveysparrow.api.contacts.getBatch",
+      "shortPath": "contacts.getBatch",
+      "description": "See how a batch of new contacts went.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "token",
+            "optional": false,
+            "type": "string | number",
+            "description": "Token to get the batch contact creation status"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "Record<string, JsonValue> | JsonValue[]"
+      }
+    },
+    {
+      "path": "surveysparrow.api.contacts.list",
+      "shortPath": "contacts.list",
+      "description": "List contacts. Search all their properties, or filter by list, status or date. For more, raise page while has_next_page is true.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "contact_list_id",
+            "optional": true,
+            "type": "string | number",
+            "description": "Contact List Id"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "unsubscribed | active | bounced",
+            "description": "Filters type of contact"
+          },
+          {
+            "key": "search",
+            "optional": true,
+            "type": "string",
+            "description": "Search string which will search all the properties of a contact for a matching value"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Number of records you would like in a request"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Page of results"
+          },
+          {
+            "key": "contact_type",
+            "optional": true,
+            "type": "contact | employee",
+            "description": "Type of contact"
+          },
+          {
+            "key": "created_date.gte",
+            "optional": true,
+            "type": "string | string",
+            "description": "Filter contacts created after the given date"
+          },
+          {
+            "key": "created_date.lte",
+            "optional": true,
+            "type": "string | string",
+            "description": "Filter contacts created before the given date"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "has_next_page",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "(string | null)[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "surveysparrow.api.contacts.listRecentlySurveyed",
+      "shortPath": "contacts.listRecentlySurveyed",
+      "description": "Find out which people were sent a survey in the last days, before you send another one.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ days: number, survey_id?: string | number, channel_id?: string | number, contacts: { email?: string, mobile?: string }[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ email?: string | null, mobile?: string | null, last_shared_at?: string | null }[]"
+          },
+          {
+            "key": "errors",
+            "optional": true,
+            "type": "{ email?: string | null, mobile?: string | null, message?: string | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "surveysparrow.api.contacts.remove",
+      "shortPath": "contacts.remove",
+      "description": "Delete a contact.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number",
+            "description": "ID of the contact to be deleted"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "surveysparrow.api.contacts.setSubscription",
+      "shortPath": "contacts.setSubscription",
+      "description": "Unsubscribe a contact from emails, or subscribe them again. Only subscribe someone who agreed to it.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number",
+            "description": "ID of the contact to be updated"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ unsubscribed: boolean, unsubscribe_text?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ id?: string | number | null, name?: string | null, email?: string | null, active?: boolean | null, unsubscribed?: boolean | null, unsubscribed_at?: string | null, phone?: string | null, mobile?: string | null, jobTitle?: string | null, contactLists?: { id?: string | number | null, name?: string | null }[] | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "surveysparrow.api.contacts.update",
+      "shortPath": "contacts.update",
+      "description": "Change the details of a contact. To unsubscribe or subscribe them, use contacts.setSubscription. SurveySparrow doesn't say what happens to fields you leave out, so read the contact first and check it afterwards.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number",
+            "description": "ID of the contact to be updated"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ full_name?: string, email?: string, phone?: string, mobile?: string, job_title?: string, referenceId?: string | number, unique_id?: string | number }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ id?: string | number | null, name?: string | null, email?: string | null, active?: boolean | null, unsubscribed?: boolean | null, unsubscribed_at?: string | null, phone?: string | null, mobile?: string | null, jobTitle?: string | null, contactLists?: { id?: string | number | null, name?: string | null }[] | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "surveysparrow.api.emailThemes.list",
+      "shortPath": "emailThemes.list",
+      "description": "List email themes, to use in an email channel.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | number | null, name?: string | null, created_at?: string | null, updated_at?: string | null, properties?: Record<string, JsonValue> | null, is_public?: boolean | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "surveysparrow.api.employee360.getReport",
+      "shortPath": "employee360.getReport",
+      "description": "Get the 360 report of one person.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "survey_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Id of the survey"
+          },
+          {
+            "key": "subject_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Id of the subject"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "Record<string, JsonValue> | JsonValue[]"
+      }
+    },
+    {
+      "path": "surveysparrow.api.employee360.invite",
+      "shortPath": "employee360.invite",
+      "description": "Invite a person, their evaluators and their approver to a 360 survey, now or on a schedule. Send invite_now true, or schedule with the time.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "survey_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ subject: { full_name: string, email: string }, evaluators: { full_name: string, email: string, relation: string }[], approver: { full_name: string, email: string }, properties: { require_approval: boolean, self_evaluation: boolean, self_nomination: boolean }, invite_now?: boolean, schedule?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "Record<string, JsonValue> | JsonValue[] | null"
+      }
+    },
+    {
+      "path": "surveysparrow.api.employee360.listApprovers",
+      "shortPath": "employee360.listApprovers",
+      "description": "List the approvers of a 360 survey. For more, raise page until you have as many records as count says.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "survey_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Id of the survey"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ list?: { id?: string | number | null, name?: string | null, email?: string | null, joined_portal?: boolean | null, approvals?: number | string | null, approved?: number | string | null, declined?: number | string | null, pending?: number | string | null }[] | null, count?: number | string | null, limit?: number | string | null, page?: number | string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "surveysparrow.api.employee360.listEvaluators",
+      "shortPath": "employee360.listEvaluators",
+      "description": "List who evaluates one person. For more, raise page until you have as many records as count says.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "survey_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Id of the survey"
+          },
+          {
+            "key": "subject_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Id of the subject"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ list?: { id?: string | number | null, name?: string | null, email?: string | null, status?: string | null, joined_portal?: boolean | null }[] | null, count?: number | string | null, limit?: number | string | null, page?: number | string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "surveysparrow.api.employee360.listRelations",
+      "shortPath": "employee360.listRelations",
+      "description": "List the relations of a 360 survey, such as Peer or Manager.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "survey_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Id of the survey"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ list?: { id?: string | number | null, name?: string | null, label?: string | null }[] | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "surveysparrow.api.employee360.listSubjects",
+      "shortPath": "employee360.listSubjects",
+      "description": "List the people a 360 survey is about. For more, raise page until you have as many records as count says.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "survey_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Id of the survey"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "email",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ list?: { id?: string | number | null, name?: string | null, email?: string | null, joined_portal?: boolean | null, properties?: { self_evaluation?: boolean | null, self_nomination?: boolean | null, require_approval?: boolean | null } | null, approver?: { id?: string | number | null, name?: string | null, email?: string | null, joined_portal?: boolean | null } | null }[] | null, count?: number | string | null, limit?: number | string | null, page?: number | string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "surveysparrow.api.employee360.updateEvaluators",
+      "shortPath": "employee360.updateEvaluators",
+      "description": "Change the evaluators of one person in a 360 survey. New ones may be invited by email. People you leave out may lose their place, so send everyone who should stay.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "survey_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "subject_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ evaluators: { full_name: string, email: string, relation: string }[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "Record<string, JsonValue> | JsonValue[] | null"
+      }
+    },
+    {
+      "path": "surveysparrow.api.expressions.list",
+      "shortPath": "expressions.list",
+      "description": "List the calculated expressions of a survey. For more, raise page while has_next_page is true.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "survey_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Id of Survey"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Record limit per request; default is 50, maximum is 100."
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Page of results"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | number | null, name?: string | null, representation?: (string | null)[] | null }[]"
+          },
+          {
+            "key": "has_next_page",
+            "optional": true,
+            "type": "boolean | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "surveysparrow.api.folders.create",
+      "shortPath": "folders.create",
+      "description": "Create a private survey folder. Open it to others with folders.share.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ name: string, parent_survey_folder_id?: string | number }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ id?: string | number | null, name?: string | null, description?: string | null, auto_created?: boolean | null, visibility?: string | null, teams?: (number | string | null)[] | null, surveys?: { id?: string | number | null, name?: string | null, surveType?: string | null }[] | null, parent_survey_folder_id?: string | number | null, users?: (number | string | null)[] | null, subfolders?: { id?: string | number | null, name?: string | null }[] | null, echoes?: { id?: string | number | null, name?: string | null }[] | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "surveysparrow.api.folders.get",
+      "shortPath": "folders.get",
+      "description": "Get one survey folder.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "enable_subfolders",
+            "optional": true,
+            "type": "boolean",
+            "description": "Pass true to get the survey folder with its subfolders, surveys, and echoes"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | number | null, name?: string | null, description?: string | null, auto_created?: boolean | null, visibility?: string | null, teams?: (number | string | null)[] | null, surveys?: { id?: string | number | null, name?: string | null, surveType?: string | null }[] | null, parent_survey_folder_id?: string | number | null, users?: (number | string | null)[] | null, subfolders?: { id?: string | number | null, name?: string | null }[] | null, echoes?: { id?: string | number | null, name?: string | null }[] | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "surveysparrow.api.folders.list",
+      "shortPath": "folders.list",
+      "description": "List survey folders. For more, raise page until one comes back empty.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "enable_subfolders",
+            "optional": true,
+            "type": "boolean",
+            "description": "Pass true to get the survey folder with its subfolders, surveys, and echoes"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | number | null, name?: string | null, description?: string | null, auto_created?: boolean | null, visibility?: string | null, teams?: (number | string | null)[] | null, surveys?: { id?: string | number | null, name?: string | null, surveType?: string | null }[] | null, parent_survey_folder_id?: string | number | null, users?: (number | string | null)[] | null, subfolders?: { id?: string | number | null, name?: string | null }[] | null, echoes?: { id?: string | number | null, name?: string | null }[] | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "surveysparrow.api.folders.remove",
+      "shortPath": "folders.remove",
+      "description": "Delete a survey folder. Check what is in it first.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "Record<string, JsonValue>"
+      }
+    },
+    {
+      "path": "surveysparrow.api.folders.rename",
+      "shortPath": "folders.rename",
+      "description": "Rename a survey folder.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ name: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ id?: string | number | null, name?: string | null, description?: string | null, auto_created?: boolean | null, visibility?: string | null, teams?: (number | string | null)[] | null, surveys?: { id?: string | number | null, name?: string | null, surveType?: string | null }[] | null, parent_survey_folder_id?: string | number | null, users?: (number | string | null)[] | null, subfolders?: { id?: string | number | null, name?: string | null }[] | null, echoes?: { id?: string | number | null, name?: string | null }[] | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "surveysparrow.api.folders.share",
+      "shortPath": "folders.share",
+      "description": "Set who can open a survey folder: everyone in the account, or only some teams and users. The lists you send replace the old ones.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ visibility: ALL | PRIVATE, teams?: number[], users?: number[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ id?: string | number | null, name?: string | null, description?: string | null, auto_created?: boolean | null, visibility?: string | null, teams?: (number | string | null)[] | null, surveys?: { id?: string | number | null, name?: string | null, surveType?: string | null }[] | null, parent_survey_folder_id?: string | number | null, users?: (number | string | null)[] | null, subfolders?: { id?: string | number | null, name?: string | null }[] | null, echoes?: { id?: string | number | null, name?: string | null }[] | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "surveysparrow.api.languages.create",
+      "shortPath": "languages.create",
+      "description": "Add a custom language to the account.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ language_name: string, language_code: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ message?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "surveysparrow.api.languages.list",
+      "shortPath": "languages.list",
+      "description": "List the languages a survey can be translated to, with their codes.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ standardLanguages?: { code?: string | null, name?: string | null, label?: string | null, flag?: string | null }[] | null, customLanguages?: { code?: string | null, name?: string | null, label?: string | null }[] | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "surveysparrow.api.metrics.get",
+      "shortPath": "metrics.get",
+      "description": "Get the NPS, CSAT or CES score of a survey, or of all such surveys if you name none.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "type",
+            "optional": false,
+            "type": "CES | CSAT | NPS",
+            "description": "Value should be one of NPS"
+          },
+          {
+            "key": "survey_id",
+            "optional": true,
+            "type": "string | number",
+            "description": "If survey_id is not passed, metrics for all CX surveys in the account will be fetched"
+          },
+          {
+            "key": "date.gte",
+            "optional": true,
+            "type": "string | string"
+          },
+          {
+            "key": "date.lte",
+            "optional": true,
+            "type": "string | string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "Record<string, JsonValue> | JsonValue[]"
+      }
+    },
+    {
+      "path": "surveysparrow.api.metrics.listResponses",
+      "shortPath": "metrics.listResponses",
+      "description": "List the responses behind a score, such as the detractors of an NPS survey. For more, raise page until one comes back empty.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "date.gte",
+            "optional": true,
+            "type": "string | string"
+          },
+          {
+            "key": "date.lte",
+            "optional": true,
+            "type": "string | string"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Maximum results a page can have"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Page Number"
+          },
+          {
+            "key": "survey_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Id of the Survey"
+          },
+          {
+            "key": "type",
+            "optional": false,
+            "type": "CES | CSAT | NPS",
+            "description": "Value should be one of CX metric type"
+          },
+          {
+            "key": "category",
+            "optional": true,
+            "type": "Promoters | Passives | Detractors",
+            "description": "Only these answers of an NPS survey. SurveySparrow lists no values for CSAT and CES, so leave it out there."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "Record<string, JsonValue> | JsonValue[]"
+      }
+    },
+    {
+      "path": "surveysparrow.api.questions.create",
+      "shortPath": "questions.create",
+      "description": "Add a question to a survey.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ survey_id: string | number, section_id?: string | number, question: { text: string, description?: string, type: FileInput | TextInput | OpinionScale | MultiChoice | BipolarMatrix | CameraInput | Consent | ConstantSum | ContactForm | DateTime | Dropdown | EmailInput | GroupRating | Matrix | Message | NumberInput | PhoneNumber | RankOrder | Rating | Signature | Slider | URLInput | YesNo | GroupRank | AudioInput | PaymentQuestion | NPSFeedback | CESFeedback | CSATFeedback, required?: boolean, randomized?: boolean, tags?: string[], multiple_answers?: boolean, choices?: { text: string, score?: number }[], hasScore?: boolean, other?: boolean, all_of_the_above?: boolean, none_of_the_above?: boolean, other_text?: { text?: string, score?: number }, all_of_the_above_text?: { text?: string }, none_of_the_above_text?: { text?: string, score?: number }, properties?: { data?: { min?: string, max?: string, mid?: string, step?: 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12, audio_transcription?: boolean, analyze_sentiment?: boolean, is_ranking_enabled?: boolean, can_randomise_features_list?: boolean, can_repeat_feature?: boolean, wait?: 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15, type?: SINGLE_LINE | MULTI_LINE | UNLIMITED | EXACT | RANGE | DATETIME | DATE_ONLY | SLIDER | TEXT | DROP_DOWN | MULTIPLE_ANSWER | RATING | SINGLE_ANSWER | TEXT_INPUT, currency?: INR | USD | EUR | GBP | AUD | CAD | CHF | NOK | SEK | DKK | MXN | NZD | BRL | SGD | RON | CZK, amount?: number, expression_id?: string | number, variable_id?: string | number, discount?: { active?: boolean, discount_coupons?: { coupon_code: string, discount_type: Amount | Percentage, amount?: number, percentage?: number }[] }, icon_array_name?: RATING_STAR | RATING_CROWN | RATING_LIGHTNING | RATING_SMILEY | RATING_THUMBSUP | RATING_USER, rating_scale?: number, slider_type?: smileySlider | lineSlider | trafficLightSlider | thermometerSlider | gaugeSlider, show_progress?: boolean, show_total?: boolean, total_sum?: number, consent_text?: string, show_terms_and_condition?: boolean, symbol?: string, symbol_position?: PREFIX | SUFFIX, segments?: number, decimals?: 0 | 1 | 2, stack_fields?: boolean, maximum_number_of_files?: number, draw_signature?: boolean, type_signature?: boolean, upload_signature?: boolean, date_format?: MMDDYYYY | DDMMYYYY | YYYYMMDD, time_format?: TWENTY_FOUR_HOUR | TWELVE_HOUR, show_calendar?: boolean, yes_text?: string, no_text?: string, icon_shape?: YES_NO_ICON_TICK_CROSS | YES_NO_ICON_THUMBS, start?: 0 | 1, reverse_scale?: boolean, fileTypes?: (image | doc | video | audio)[], table_layout?: CONTENT_WIDTH | FULL_WIDTH, minLimit?: number, maxLimit?: number, exactChoices?: number, include_feedback_by_rating?: boolean, promoter?: string, passive?: string, detractor?: string, low_effort?: string, neutral?: string, high_effort?: string, satisfied?: string, dissatisfied?: string, translate_answers?: boolean }, recode?: { enabled?: boolean, value?: string, label?: { yes?: { enabled?: boolean, value?: string }, no?: { enabled?: boolean, value?: string } } } }, column?: { name: string, choices?: { text: string }[] }[], row?: { left_text: string, right_text?: string, required?: boolean, row_type?: string | number | email | date | dropdown | PhoneNumber, choices?: { text: string }[] }[], display_logic?: { logics?: { join_condition?: and | or, type: param, comparator: isPassed | isNotPassed | startsWith | endsWith | contains | equalsString | doesNotContain | notEqualTo | lessThanForParam | greaterThanForParam, variable_id?: string | number, value?: string }[] } } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "Record<string, JsonValue> | JsonValue[] | null"
+      }
+    },
+    {
+      "path": "surveysparrow.api.questions.list",
+      "shortPath": "questions.list",
+      "description": "List the questions of a survey with their IDs and choices. For more, raise page while has_next_page is true.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "tag_name",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "survey_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Id of Survey"
+          },
+          {
+            "key": "language_label",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "has_next_page",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | number | null, type?: string | null, position?: string | null, hasDisplayLogic?: boolean | null, properties?: Record<string, JsonValue> | null, survey_id?: string | number | null, section_id?: string | number | null, account_id?: string | number | null, parent_question_id?: string | number | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "surveysparrow.api.questions.remove",
+      "shortPath": "questions.remove",
+      "description": "Delete a question from its survey.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "question_id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "Record<string, JsonValue>"
+      }
+    },
+    {
+      "path": "surveysparrow.api.questions.update",
+      "shortPath": "questions.update",
+      "description": "Change the text or settings of a question. People who answer the survey see it at once. SurveySparrow doesn't say what happens to fields you leave out, so read the question first and check it afterwards.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "question_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ survey_id: string | number, question: { text?: string, description?: string, required?: boolean, properties?: { data?: { min?: string, max?: string, step?: 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10, wait?: 0 | 1 | 2 | 3 | 4 | 5, type?: string, start?: 0 | 1, file_types?: (image | doc | video | audio)[], include_feedback_by_rating?: boolean, promoter?: string, passive?: string, detractor?: string, low_effort?: string, neutral?: string, high_effort?: string, satisfied?: string, dissatisfied?: string, translate_answers?: boolean }, recode?: { enabled?: boolean, value?: string, label?: { yes?: { enabled?: boolean, value?: string }, no?: { enabled?: boolean, value?: string } } } }, display_logic?: { logics?: { join_condition?: and | or, type: param | question | contact | channel | expression | deviceType, comparator?: isPassed | isNotPassed | startsWith | endsWith | contains | equalsString | doesNotContain | notEqualTo | lessThanForParam | greaterThanForParam | isAnswered | isNotAnswered | isNotSelected | isSelected | equalToForScale | notEqualToForScale | lessThanForScale | greaterThanForScale | equalToForRating | notEqualToForRating | lessThanForRating | greaterThanForRating | equalToForNumber | notEqualToForNumber | lessThanForNumber | greaterThanForNumber | equalToForDate | notEqualToForDate | equalToForYesNo | notEqualToForYesNo | isAContactEmail, variable_id?: string | number, question_id?: string | number, contact?: firstName | lastName | email | phone | mobile | jobTitle | language, channel?: type | name, expression_id?: string | number, parent_question_id?: string | number, value?: string }[] }, skip_logic?: { logics?: { jump_to?: string, redirect_url?: string, logics?: { join_condition?: and | or, type: param | question | contact | channel | expression | deviceType, comparator?: isPassed | isNotPassed | startsWith | endsWith | contains | equalsString | doesNotContain | notEqualTo | lessThanForParam | greaterThanForParam | isAnswered | isNotAnswered | isNotSelected | isSelected | equalToForScale | notEqualToForScale | lessThanForScale | greaterThanForScale | equalToForRating | notEqualToForRating | lessThanForRating | greaterThanForRating | equalToForNumber | notEqualToForNumber | lessThanForNumber | greaterThanForNumber | equalToForDate | notEqualToForDate | equalToForYesNo | notEqualToForYesNo | isAContactEmail, variable_id?: string | number, question_id?: string | number, contact?: firstName | lastName | email | phone | mobile | jobTitle | language, channel?: type | name, expression_id?: string | number, parent_question_id?: string | number, value?: string }[] }[] } } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ id?: string | number | null, type?: string | null, position?: string | null, hasDisplayLogic?: boolean | null, properties?: Record<string, JsonValue> | null, survey_id?: string | number | null, section_id?: string | number | null, account_id?: string | number | null, parent_question_id?: string | number | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "surveysparrow.api.reminders.create",
+      "shortPath": "reminders.create",
+      "description": "Send a reminder to contacts who did not answer, or not finish, after the delay you set. For classic, CX and chat surveys sent by email or SMS.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ channel_id: string | number, survey_id: string | number, body?: string, subject?: string, frequency: Days | Weeks | Months | Years, type: NOT_RESPONDED | PARTIALLY_RESPONDED, interval?: number, properties?: { embed_first_question: boolean, custom_footer: boolean, custom_footer_value?: string }, preview_text?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ id?: string | number | null, subject?: string | null, frequency?: string | null, type?: string | null, after_days?: number | string | null, sent_count?: number | string | null, created_at?: string | null, updated_at?: string | null, survey_id?: string | number | null, account_id?: string | number | null, message?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "surveysparrow.api.reminders.get",
+      "shortPath": "reminders.get",
+      "description": "Get one reminder.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Reminder ID, from reminders.list."
+          },
+          {
+            "key": "survey_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Id of the survey"
+          },
+          {
+            "key": "channel_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Id of the channel"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | number | null, subject?: string | null, frequency?: string | null, type?: string | null, after_days?: number | string | null, sent_count?: number | string | null, created_at?: string | null, updated_at?: string | null, survey_id?: string | number | null, account_id?: string | number | null, message?: string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "surveysparrow.api.reminders.list",
+      "shortPath": "reminders.list",
+      "description": "List the reminders of an email or SMS channel. For more, raise page while has_next_page is true.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "survey_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Id of the survey"
+          },
+          {
+            "key": "channel_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Id of the channel"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "has_next_page",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | number | null, subject?: string | null, frequency?: string | null, type?: string | null, after_days?: number | string | null, sent_count?: number | string | null, created_at?: string | null, updated_at?: string | null, survey_id?: string | number | null, account_id?: string | number | null, message?: string | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "surveysparrow.api.reminders.remove",
+      "shortPath": "reminders.remove",
+      "description": "Delete a reminder, so it is no longer sent.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Reminder ID, from reminders.list."
+          },
+          {
+            "key": "survey_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Id of the survey"
+          },
+          {
+            "key": "channel_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Id of the channel"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "surveysparrow.api.reports.getPublicLink",
+      "shortPath": "reports.getPublicLink",
+      "description": "Get a public link to the results of a survey. Anyone with the link can see the responses.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "survey_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "ID of the survey"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "Record<string, JsonValue> | JsonValue[]"
+      }
+    },
+    {
+      "path": "surveysparrow.api.reports.getQuestion",
+      "shortPath": "reports.getQuestion",
+      "description": "Get the results of one question.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "survey_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "ID of the survey"
+          },
+          {
+            "key": "question_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "ID of the question"
+          },
+          {
+            "key": "start_date",
+            "optional": true,
+            "type": "string | string",
+            "description": "Start date of the date range"
+          },
+          {
+            "key": "end_date",
+            "optional": true,
+            "type": "string | string",
+            "description": "End date of the date range"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "Record<string, JsonValue> | JsonValue[]"
+      }
+    },
+    {
+      "path": "surveysparrow.api.responses.addAnswers",
+      "shortPath": "responses.addAnswers",
+      "description": "Add answers to an unfinished response.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "response_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "ID of the response"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ survey_id: string | number, answers: { question_id: string | number, parent_question_id?: string | number, answer: string, other_txt?: string, matrix_txt?: string[], matrix_int?: string[], region_code?: string, time?: string, time_zone?: string }[], variables?: Record<string, JsonValue> }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "Record<string, JsonValue> | JsonValue[] | null"
+      }
+    },
+    {
+      "path": "surveysparrow.api.responses.complete",
+      "shortPath": "responses.complete",
+      "description": "Finish a response. This can start the workflows of the survey, such as emails and webhooks.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "response_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "ID of the response"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ survey_id: string | number }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ state?: string | null, time_taken?: number | string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "surveysparrow.api.responses.create",
+      "shortPath": "responses.create",
+      "description": "Store a finished response, for example from a phone call. No workflow of the survey starts.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ survey_id: string | number, contact_id?: string | number, channel_id?: string | number, variables?: Record<string, JsonValue>, meta_data?: { os?: string, browser?: string, time_zone?: string, browser_language?: string, date_time?: string, tags?: string[], ip?: string, device_type?: string, language?: string }, answers: { question_id: string | number, parent_question_id?: string | number, answer: string, other_txt?: string, matrix_txt?: string[], matrix_int?: string[], region_code?: string, time?: string, time_zone?: string }[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ id?: string | number | null, state?: string | null, time_taken?: number | string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "surveysparrow.api.responses.get",
+      "shortPath": "responses.get",
+      "description": "Get one response with its answers.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Id of response"
+          },
+          {
+            "key": "survey_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "preserve_format",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "response_url",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | number | null, survey_id?: string | number | null, contact_id?: string | number | null, completed?: string | null, channel_id?: string | number | null, language?: string | null, completed_time?: string | null, answers?: { question?: string | null, question_tags?: (string | null)[] | null, question_id?: string | number | null, skipped?: boolean | null, sentiment_value?: number | string | null, sentiment_label?: string | null, enrich_type?: string | null, output_datatype?: string | null, error?: boolean | null, error_reason?: string | null, credit_exhausted?: boolean | null }[] | null, channel?: { name?: string | null, type?: string | null, status?: string | null } | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "surveysparrow.api.responses.getBatch",
+      "shortPath": "responses.getBatch",
+      "description": "See how an import of responses went.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "token",
+            "optional": false,
+            "type": "string | number",
+            "description": "The unique identifier of the job"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "surveysparrow.api.responses.importMany",
+      "shortPath": "responses.importMany",
+      "description": "Import many responses at once. No workflow of the survey starts. Runs in the background: check responses.getBatch with the returned token. If the reply has no token, the job still runs but can't be followed.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ survey_id: string | number, responses: { contact_id?: string | number, contact?: { full_name?: string, email?: string, phone?: string, mobile?: string, job_title?: string, contact_type?: contact | employee, referenceId?: string | number }, variables?: Record<string, JsonValue>, channel_id?: string | number, meta_data?: { os?: string, browser?: string, time_zone?: string, browser_language?: string, date_time?: string, tags?: string[], ip?: string, device_type?: string, language?: string }, answers: { question_id: string | number, parent_question_id?: string | number, answer: string, other_txt?: string, matrix_txt?: string[], matrix_int?: string[], region_code?: string, time?: string, time_zone?: string }[] }[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "token",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "surveysparrow.api.responses.list",
+      "shortPath": "responses.list",
+      "description": "List the responses to a survey with their answers. Filter by contact, state or date. For more, raise page while has_next_page is true.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "survey_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "contact_id",
+            "optional": true,
+            "type": "string | number"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "date.gte",
+            "optional": true,
+            "type": "string | string"
+          },
+          {
+            "key": "date.lte",
+            "optional": true,
+            "type": "string | string"
+          },
+          {
+            "key": "created_date.gte",
+            "optional": true,
+            "type": "string | string"
+          },
+          {
+            "key": "created_date.lte",
+            "optional": true,
+            "type": "string | string"
+          },
+          {
+            "key": "state",
+            "optional": true,
+            "type": "started | completed | all"
+          },
+          {
+            "key": "order_by",
+            "optional": true,
+            "type": "startTime | id | completedTime"
+          },
+          {
+            "key": "order",
+            "optional": true,
+            "type": "ASC | DESC"
+          },
+          {
+            "key": "preserve_format",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "response_url",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "total_count",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "has_next_page",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | number | null, survey_id?: string | number | null, contact_id?: string | number | null, completed?: string | null, channel_id?: string | number | null, language?: string | null, completed_time?: string | null, answers?: { question?: string | null, question_tags?: (string | null)[] | null, question_id?: string | number | null, skipped?: boolean | null, sentiment_value?: number | string | null, sentiment_label?: string | null, enrich_type?: string | null, output_datatype?: string | null, error?: boolean | null, error_reason?: string | null, credit_exhausted?: boolean | null }[] | null, channel?: { name?: string | null, type?: string | null, status?: string | null } | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "surveysparrow.api.responses.listProperties",
+      "shortPath": "responses.listProperties",
+      "description": "List the properties a response can have.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "Record<string, JsonValue> | JsonValue[]"
+      }
+    },
+    {
+      "path": "surveysparrow.api.responses.remove",
+      "shortPath": "responses.remove",
+      "description": "Delete a response. SurveySparrow doesn't explain delete_quota, so leave it out unless you know what it does to the quota of the survey.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "survey_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "delete_quota",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "surveysparrow.api.responses.start",
+      "shortPath": "responses.start",
+      "description": "Start an unfinished response. The survey must allow partial submissions. Add answers with responses.addAnswers and end with responses.complete.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ survey_id: string | number, contact_id?: string | number, channel_id?: string | number, meta_data?: { os?: string, browser?: string, time_zone?: string, browser_language?: string, date_time?: string } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ id?: string | number | null, state?: string | null, start_time?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "surveysparrow.api.responses.submit",
+      "shortPath": "responses.submit",
+      "description": "Store a finished response and start the workflows of the survey, such as webhooks, survey rules, integrations and notifications.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ survey_id: string | number, contact_id?: string | number, channel_id?: string | number, variables?: Record<string, JsonValue>, meta_data?: { os?: string, browser?: string, time_zone?: string, browser_language?: string, date_time?: string, tags?: string[], ip?: string, device_type?: string, language?: string }, answers: { question_id: string | number, parent_question_id?: string | number, answer: string, other_txt?: string, matrix_txt?: string[], matrix_int?: string[], region_code?: string, time?: string, time_zone?: string }[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ id?: string | number | null, state?: string | null, time_taken?: number | string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "surveysparrow.api.responses.update",
+      "shortPath": "responses.update",
+      "description": "Change the answers of a stored response. SurveySparrow doesn't say what happens to answers you leave out, so they may be lost. Read the response first and send every answer.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number",
+            "description": "ID of the response"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ survey_id: string | number, contact_id?: string | number, answers: { question_id: string | number, parent_question_id?: string | number, answer: string, other_txt?: string, matrix_txt?: string[], matrix_int?: string[], region_code?: string, time?: string, time_zone?: string }[], variables?: Record<string, JsonValue> }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "Record<string, JsonValue> | JsonValue[] | null"
+      }
+    },
+    {
+      "path": "surveysparrow.api.reviews.get",
+      "shortPath": "reviews.get",
+      "description": "Get one review.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Id of Review"
+          },
+          {
+            "key": "app_platform_id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | number | null, rating?: number | string | null, review_title?: string | null, review_content?: string | null, review_date?: string | null, reviewer_name?: string | null, reviewer_photo_url?: string | null, app_platform_id?: string | number | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "surveysparrow.api.reviews.getLocation",
+      "shortPath": "reviews.getLocation",
+      "description": "Get one connected review page.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Id of AppPlatform"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | number | null, data_fetch_address?: string | null, location?: string | null, is_active?: boolean | null, platform_id?: string | number | null, created_at?: string | null, updated_at?: string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "surveysparrow.api.reviews.getPlatform",
+      "shortPath": "reviews.getPlatform",
+      "description": "Get one review site.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Id of Platform"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | number | null, label?: string | null, type?: string | null, logo_url?: string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "surveysparrow.api.reviews.list",
+      "shortPath": "reviews.list",
+      "description": "List the reviews of one connected page. Filter by rating or date. For more, raise page while has_next_page is true.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "app_platform_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Id of AppPlatform"
+          },
+          {
+            "key": "rating.lte",
+            "optional": true,
+            "type": "number",
+            "description": "Rating greater than filer is optional"
+          },
+          {
+            "key": "rating.gte",
+            "optional": true,
+            "type": "number",
+            "description": "Rating less than filter is optional"
+          },
+          {
+            "key": "review_date.lte",
+            "optional": true,
+            "type": "string | string",
+            "description": "less than filter is optional"
+          },
+          {
+            "key": "review_date.gte",
+            "optional": true,
+            "type": "string | string",
+            "description": "greater than filer is optional"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Number of records you would like in a request"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Page of results"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "has_next_page",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | number | null, rating?: number | string | null, review_title?: string | null, review_content?: string | null, review_date?: string | null, reviewer_name?: string | null, reviewer_photo_url?: string | null, app_platform_id?: string | number | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "surveysparrow.api.reviews.listLocations",
+      "shortPath": "reviews.listLocations",
+      "description": "List the review pages connected to the account. reviews.list takes their IDs as app_platform_id. For more, raise page while has_next_page is true.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Page of results"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Number of records you would like in a request"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "has_next_page",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | number | null, data_fetch_address?: string | null, location?: string | null, is_active?: boolean | null, platform_id?: string | number | null, created_at?: string | null, updated_at?: string | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "surveysparrow.api.reviews.listPlatforms",
+      "shortPath": "reviews.listPlatforms",
+      "description": "List the review sites SurveySparrow supports. For more, raise page while has_next_page is true.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Number of records you would like in a request"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Page of results"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "has_next_page",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | number | null, label?: string | null, type?: string | null, logo_url?: string | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "surveysparrow.api.roles.list",
+      "shortPath": "roles.list",
+      "description": "List user roles with their IDs. For more, raise page while has_next_page is true.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Number of records you would like in a request"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Page of results"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | number | null, name?: string | null, label?: string | null, description?: string | null, account_id?: string | number | null, created_at?: string | null, updated_at?: string | null, deleted_at?: string | null }[]"
+          },
+          {
+            "key": "has_next_page",
+            "optional": true,
+            "type": "boolean | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "surveysparrow.api.sections.create",
+      "shortPath": "sections.create",
+      "description": "Add sections to a survey, with or without questions.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ survey_id: string | number, sections: { name?: string, description?: string, position?: number, properties?: { label?: string, section_randomise?: boolean, single_page_view?: boolean, skip_section?: boolean, section_intro?: same | separate, required?: boolean }, display_logic?: { logics?: { join_condition?: and | or, type: param, comparator: isPassed | isNotPassed | startsWith | endsWith | contains | equalsString | doesNotContain | notEqualTo | lessThanForParam | greaterThanForParam, variable_id?: string | number, value?: string }[] }, questions?: { text: string, description?: string, type: FileInput | TextInput | OpinionScale | MultiChoice | BipolarMatrix | CameraInput | Consent | ConstantSum | ContactForm | DateTime | Dropdown | EmailInput | GroupRating | Matrix | Message | NumberInput | PhoneNumber | RankOrder | Rating | Signature | Slider | URLInput | YesNo | GroupRank | AudioInput | PaymentQuestion | NPSFeedback | CESFeedback | CSATFeedback, required?: boolean, randomized?: boolean, tags?: string[], multiple_answers?: boolean, choices?: { text: string, score?: number }[], hasScore?: boolean, other?: boolean, all_of_the_above?: boolean, none_of_the_above?: boolean, other_text?: { text?: string, score?: number }, all_of_the_above_text?: { text?: string }, none_of_the_above_text?: { text?: string, score?: number }, properties?: { data?: { min?: string, max?: string, mid?: string, step?: 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12, audio_transcription?: boolean, analyze_sentiment?: boolean, is_ranking_enabled?: boolean, can_randomise_features_list?: boolean, can_repeat_feature?: boolean, wait?: 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 | 15, type?: SINGLE_LINE | MULTI_LINE | UNLIMITED | EXACT | RANGE | DATETIME | DATE_ONLY | SLIDER | TEXT | DROP_DOWN | MULTIPLE_ANSWER | RATING | SINGLE_ANSWER | TEXT_INPUT, currency?: INR | USD | EUR | GBP | AUD | CAD | CHF | NOK | SEK | DKK | MXN | NZD | BRL | SGD | RON | CZK, amount?: number, expression_id?: string | number, variable_id?: string | number, discount?: { active?: JsonValue, discount_coupons?: JsonValue }, icon_array_name?: RATING_STAR | RATING_CROWN | RATING_LIGHTNING | RATING_SMILEY | RATING_THUMBSUP | RATING_USER, rating_scale?: number, slider_type?: smileySlider | lineSlider | trafficLightSlider | thermometerSlider | gaugeSlider, show_progress?: boolean, show_total?: boolean, total_sum?: number, consent_text?: string, show_terms_and_condition?: boolean, symbol?: string, symbol_position?: PREFIX | SUFFIX, segments?: number, decimals?: 0 | 1 | 2, stack_fields?: boolean, maximum_number_of_files?: number, draw_signature?: boolean, type_signature?: boolean, upload_signature?: boolean, date_format?: MMDDYYYY | DDMMYYYY | YYYYMMDD, time_format?: TWENTY_FOUR_HOUR | TWELVE_HOUR, show_calendar?: boolean, yes_text?: string, no_text?: string, icon_shape?: YES_NO_ICON_TICK_CROSS | YES_NO_ICON_THUMBS, start?: 0 | 1, reverse_scale?: boolean, fileTypes?: JsonValue[], table_layout?: CONTENT_WIDTH | FULL_WIDTH, minLimit?: number, maxLimit?: number, exactChoices?: number, include_feedback_by_rating?: boolean, promoter?: string, passive?: string, detractor?: string, low_effort?: string, neutral?: string, high_effort?: string, satisfied?: string, dissatisfied?: string, translate_answers?: boolean }, recode?: { enabled?: boolean, value?: string, label?: { yes?: JsonValue, no?: JsonValue } } }, column?: { name: string, choices?: JsonValue[] }[], row?: { left_text: string, right_text?: string, required?: boolean, row_type?: string | number | email | date | dropdown | PhoneNumber, choices?: JsonValue[] }[], display_logic?: { logics?: { join_condition?: JsonValue, type: string | number | boolean | null | JsonValue[] | Record<string, JsonValue>, comparator: string | number | boolean | null | JsonValue[] | Record<string, JsonValue>, variable_id?: JsonValue, value?: JsonValue }[] } }[] }[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "Record<string, JsonValue> | JsonValue[] | null"
+      }
+    },
+    {
+      "path": "surveysparrow.api.sections.remove",
+      "shortPath": "sections.remove",
+      "description": "Delete a section of a survey.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "section_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Id of Section"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ survey_id: string | number }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "surveysparrow.api.sections.update",
+      "shortPath": "sections.update",
+      "description": "Change the name, position or settings of a section. SurveySparrow doesn't say what happens to fields you leave out, so read the section first and check it afterwards.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "section_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Id of Section"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ survey_id: string | number, section: { name?: string, description?: string, position?: number, properties?: { label?: string, section_randomise?: boolean, single_page_view?: boolean, skip_section?: boolean, section_intro?: same | separate, required?: boolean }, display_logic?: { logics?: { join_condition?: and | or, type: param, comparator: isPassed | isNotPassed | startsWith | endsWith | contains | equalsString | doesNotContain | notEqualTo | lessThanForParam | greaterThanForParam, variable_id?: string | number, value?: string }[] } } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "Record<string, JsonValue> | JsonValue[] | null"
+      }
+    },
+    {
+      "path": "surveysparrow.api.surveys.clone",
+      "shortPath": "surveys.clone",
+      "description": "Copy a survey. Nothing is sent.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Id of Survey"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ survey_type?: Conversational | ClassicForm | NPS | NPSChat | CES | CESChat | CSAT | CSATChat | Employee360, name?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ id?: string | number | null, name?: string | null, archived?: boolean | null, survey_type?: string | null, created_at?: string | null, updated_at?: string | null, survey_folder_id?: string | number | null, survey_folder_name?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "surveysparrow.api.surveys.create",
+      "shortPath": "surveys.create",
+      "description": "Create an empty survey that everyone in the account can see. Add questions with questions.create, then send it with channels.create.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ name: string, survey_type: ClassicForm | NPS | NPSChat | Conversational | CES | CESChat | CSAT | CSATChat, survey_folder_id?: string | number, theme_id?: string | number, primary_language?: string, welcome_screen_button_text?: string, welcome_text?: string, welcome_description?: string, thankyou_json?: { preAdded?: boolean, message?: string, description?: string, redirect_url?: string, branding?: boolean }[], settings?: { survey_randomize?: boolean, submission_per_user?: { active: boolean, limit?: number, limit_reset?: { never: boolean, frequency?: day | week | month | year, value?: number } }, throttling?: { active: boolean, times?: number, days?: number }, track_ip?: boolean, track_location?: boolean, edit_response?: boolean, copy_of_response?: boolean, partial_submission?: boolean, auto_submission?: boolean, response_limit?: number, cut_off_date?: string, dynamic_cut_off?: { enabled: boolean, period?: days | weeks | months | years | hours, value?: number }, enable_offline_support?: boolean, password?: string, disable_scroll_back?: boolean, disable_contact_tracking?: boolean } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ id?: string | number | null, name?: string | null, archived?: boolean | null, survey_type?: string | null, created_at?: string | null, updated_at?: string | null, survey_folder_id?: string | number | null, survey_folder_name?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "surveysparrow.api.surveys.get",
+      "shortPath": "surveys.get",
+      "description": "Get one survey with its settings.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Id of Survey"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | number | null, name?: string | null, archived?: boolean | null, survey_type?: string | null, created_at?: string | null, updated_at?: string | null, survey_folder_id?: string | number | null, survey_folder_name?: string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "surveysparrow.api.surveys.list",
+      "shortPath": "surveys.list",
+      "description": "List surveys. Filter by type, folder, archived or date. For more, raise page while has_next_page is true.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "survey_type",
+            "optional": true,
+            "type": "Conversational | ClassicForm | Kiosk | OfflineApp | NPS | NPSChat | CES | CESChat | CSAT | CSATChat | Employee360",
+            "description": "Type of survey"
+          },
+          {
+            "key": "archived",
+            "optional": true,
+            "type": "boolean",
+            "description": "Is the survey archived"
+          },
+          {
+            "key": "survey_folder_id",
+            "optional": true,
+            "type": "string | number",
+            "description": "Survey folder Id of the survey"
+          },
+          {
+            "key": "created_date.gte",
+            "optional": true,
+            "type": "string | string",
+            "description": "Survey created date greater than or equal to"
+          },
+          {
+            "key": "created_date.lte",
+            "optional": true,
+            "type": "string | string",
+            "description": "Survey created date less than or equal to"
+          },
+          {
+            "key": "updated_date.gte",
+            "optional": true,
+            "type": "string | string",
+            "description": "Survey updated date greater than or equal to"
+          },
+          {
+            "key": "updated_date.lte",
+            "optional": true,
+            "type": "string | string",
+            "description": "Survey updated date less than or equal to"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Number of records you would like in a request"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Page of results"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "has_next_page",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | number | null, name?: string | null, archived?: boolean | null, survey_type?: string | null, created_at?: string | null, updated_at?: string | null, survey_folder_id?: string | number | null, survey_folder_name?: string | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "surveysparrow.api.surveys.update",
+      "shortPath": "surveys.update",
+      "description": "Change the name, theme, welcome text or thank-you pages of a survey. People who open it see the change at once. The thank-you list you send replaces the old one.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ name?: string, theme_id?: string | number, welcome_text?: string, thankyou_json?: { preAdded?: boolean, message?: string, description?: string, redirect_url?: string, branding?: boolean }[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | number | null, name?: string | null, archived?: boolean | null, survey_type?: string | null, created_at?: string | null, updated_at?: string | null, survey_folder_id?: string | number | null, survey_folder_name?: string | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "surveysparrow.api.surveys.updateSettings",
+      "shortPath": "surveys.updateSettings",
+      "description": "Change how a live survey works, such as response limits, the closing date or who can answer again, or archive it.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ archived?: boolean, settings?: { survey_randomize?: boolean, submission_per_user?: { active: boolean, limit?: number, limit_reset?: { never: boolean, frequency?: day | week | month | year, value?: number } }, throttling?: { active: boolean, times?: number, days?: number }, track_ip?: boolean, track_location?: boolean, edit_response?: boolean, copy_of_response?: boolean, partial_submission?: boolean, auto_submission?: boolean, response_limit?: number, cut_off_date?: string, dynamic_cut_off?: { enabled: boolean, period?: days | weeks | months | years | hours, value?: number }, enable_offline_support?: boolean, password?: string, disable_scroll_back?: boolean, disable_contact_tracking?: boolean } }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | number | null, name?: string | null, archived?: boolean | null, survey_type?: string | null, created_at?: string | null, updated_at?: string | null, survey_folder_id?: string | number | null, survey_folder_name?: string | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "surveysparrow.api.targets.list",
+      "shortPath": "targets.list",
+      "description": "List the SMS senders of the account. For more, raise page while has_next_page is true.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Number of records you would like in a request"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Page of results"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ targets?: (string | null)[] | null, page?: number | string | null, count?: number | string | null, has_next_page?: boolean | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "surveysparrow.api.teams.create",
+      "shortPath": "teams.create",
+      "description": "Create a team and put users in it, which gives them what the team can open.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ name: string, type?: SURVEY | TICKET, user_id?: (string | number)[], enable_round_robin?: boolean }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ id?: string | number | null, name?: string | null, description?: string | null, type?: string | null, account_id?: string | number | null, business_hour_id?: string | number | null, round_robin_enabled?: boolean | null, created_at?: string | null, updated_at?: string | null, deleted_at?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "surveysparrow.api.teams.list",
+      "shortPath": "teams.list",
+      "description": "List teams. For more, raise page while has_next_page is true.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Number of records you would like in a request"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Page of results"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "SURVEY | TICKET",
+            "description": "Type of team"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | number | null, name?: string | null, description?: string | null, type?: string | null, account_id?: string | number | null, business_hour_id?: string | number | null, round_robin_enabled?: boolean | null, created_at?: string | null, updated_at?: string | null, deleted_at?: string | null }[]"
+          },
+          {
+            "key": "has_next_page",
+            "optional": true,
+            "type": "boolean | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "surveysparrow.api.ticketFields.get",
+      "shortPath": "ticketFields.get",
+      "description": "Get one ticket field.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Ticket field ID"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | number | null, name?: string | null, description?: string | null, internal_name?: string | null, type?: string | null, is_default?: boolean | null, mandatory?: boolean | null, options?: (string | null)[] | null, created_at?: string | null, updated_at?: string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "surveysparrow.api.ticketFields.list",
+      "shortPath": "ticketFields.list",
+      "description": "List ticket fields with their options, such as the numbers of each status and priority. For more, raise page while has_next_page is true.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "created_date.gte",
+            "optional": true,
+            "type": "string | string",
+            "description": "Ticket field created date greater than or equal to. Should be in the format YYYY-MM-DDTHH:MM:SS"
+          },
+          {
+            "key": "created_date.lte",
+            "optional": true,
+            "type": "string | string",
+            "description": "Ticket field created date less than or equal to. Should be in the format YYYY-MM-DDTHH:MM:SS"
+          },
+          {
+            "key": "updated_date.gte",
+            "optional": true,
+            "type": "string | string",
+            "description": "Ticket field updated date greater than or equal to. Should be in the format YYYY-MM-DDTHH:MM:SS"
+          },
+          {
+            "key": "updated_date.lte",
+            "optional": true,
+            "type": "string | string",
+            "description": "Ticket field updated date less than or equal to. Should be in the format YYYY-MM-DDTHH:MM:SS"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Record limit per request; default is 50, maximum is 100."
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Page of results"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | number | null, name?: string | null, description?: string | null, internal_name?: string | null, type?: string | null, is_default?: boolean | null, mandatory?: boolean | null, options?: (string | null)[] | null, created_at?: string | null, updated_at?: string | null }[]"
+          },
+          {
+            "key": "has_next_page",
+            "optional": true,
+            "type": "boolean | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "surveysparrow.api.tickets.addNote",
+      "shortPath": "tickets.addNote",
+      "description": "Add a private note to a ticket. The requester does not see it. An @email isn't accepted here, because it mentions a contact, who may be told.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Ticket ID."
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "string",
+            "description": "Text of the note. It may hold b, i, u, a and br tags."
+          },
+          {
+            "key": "attachments",
+            "optional": true,
+            "type": "(string | { url: string, filename?: string, contentType?: string } | { base64: string, filename?: string, contentType?: string })[]",
+            "description": "Files: pdf, png, jpeg, mp3, csv or wav, up to 15 MB."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ id?: string | number | null, body?: string | null, ticket_id?: string | number | null, private?: boolean | null, agent_id?: string | number | null, requester_id?: string | number | null, created_at?: string | null, attachments?: { id?: string | number | null, name?: string | null, url?: string | null, type?: string | null }[] | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "surveysparrow.api.tickets.changeRequester",
+      "shortPath": "tickets.changeRequester",
+      "description": "Move a ticket to another requester, who then gets its updates.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Ticket ID"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ requester_id?: string | number, email?: string, phone?: string, mobile?: string, unique_id?: string | number }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ id?: string | number | null, requester?: Record<string, JsonValue> | null, subject?: string | null, description?: string | null, description_html?: string | null, priority?: Record<string, JsonValue> | null, status?: Record<string, JsonValue> | null, template_id?: string | number | null, custom_fields?: Record<string, JsonValue> | null, source?: Record<string, JsonValue> | null, agent?: Record<string, JsonValue> | null, team?: Record<string, JsonValue> | null, created_at?: string | null, updated_at?: string | null, deleted_at?: string | null, first_response_due?: string | null, resolution_due?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "surveysparrow.api.tickets.create",
+      "shortPath": "tickets.create",
+      "description": "Create a ticket. Name the requester by contact ID, email or phone. An @email in the description mentions that contact, who may be told. The account's automations may message the contact.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "requester_id",
+            "optional": true,
+            "type": "number",
+            "description": "Ticket requester's contact id"
+          },
+          {
+            "key": "email",
+            "optional": true,
+            "type": "string",
+            "description": "Ticket requester's contact email"
+          },
+          {
+            "key": "phone",
+            "optional": true,
+            "type": "string",
+            "description": "Ticket requester's contact phone"
+          },
+          {
+            "key": "mobile",
+            "optional": true,
+            "type": "string",
+            "description": "Ticket requester's contact mobile"
+          },
+          {
+            "key": "unique_id",
+            "optional": true,
+            "type": "string",
+            "description": "Ticket requester's contact unique id. Used to map the requester when the account keys contacts by unique id."
+          },
+          {
+            "key": "subject",
+            "optional": false,
+            "type": "string",
+            "description": "Ticket subject"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string",
+            "description": "Ticket description. Supports mentioning contacts using @email format."
+          },
+          {
+            "key": "priority",
+            "optional": false,
+            "type": "number",
+            "description": "Ticket priority"
+          },
+          {
+            "key": "status",
+            "optional": false,
+            "type": "number",
+            "description": "Ticket status"
+          },
+          {
+            "key": "template_id",
+            "optional": true,
+            "type": "number",
+            "description": "Ticket template id"
+          },
+          {
+            "key": "parent_ticket_id",
+            "optional": true,
+            "type": "number",
+            "description": "The ID of the parent ticket to which this ticket is related"
+          },
+          {
+            "key": "child_ticket_ids",
+            "optional": true,
+            "type": "number[]",
+            "description": "An array of ticket IDs representing the child tickets associated with this ticket"
+          },
+          {
+            "key": "source",
+            "optional": true,
+            "type": "number",
+            "description": "Ticket source"
+          },
+          {
+            "key": "submission_id",
+            "optional": true,
+            "type": "number",
+            "description": "Response ID"
+          },
+          {
+            "key": "nps_submission_id",
+            "optional": true,
+            "type": "number",
+            "description": "NPS Response ID"
+          },
+          {
+            "key": "assignee_id",
+            "optional": true,
+            "type": "number",
+            "description": "Ticket agent's user id"
+          },
+          {
+            "key": "team_id",
+            "optional": true,
+            "type": "number",
+            "description": "Ticket team's id"
+          },
+          {
+            "key": "custom_fields",
+            "optional": true,
+            "type": "Record<string, JsonValue>"
+          },
+          {
+            "key": "attachments",
+            "optional": true,
+            "type": "(string | { url: string, filename?: string, contentType?: string } | { base64: string, filename?: string, contentType?: string })[]",
+            "description": "Files for the ticket, up to 5 of 15 MB."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ id?: string | number | null, requester?: Record<string, JsonValue> | null, subject?: string | null, description?: string | null, description_html?: string | null, priority?: Record<string, JsonValue> | null, status?: Record<string, JsonValue> | null, template_id?: string | number | null, custom_fields?: Record<string, JsonValue> | null, source?: Record<string, JsonValue> | null, agent?: Record<string, JsonValue> | null, team?: Record<string, JsonValue> | null, created_at?: string | null, updated_at?: string | null, deleted_at?: string | null, first_response_due?: string | null, resolution_due?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "surveysparrow.api.tickets.createMany",
+      "shortPath": "tickets.createMany",
+      "description": "Create several tickets at once. An @email in a description mentions that contact, who may be told. Runs in the background: check tickets.getBatch with the returned token. If the reply has no token, the job still runs but can't be followed. The account's automations may message the contact.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ requester_id?: string | number, email?: string, phone?: string, mobile?: string, unique_id?: string | number, subject: string, description?: string, priority: number, status: number, source?: number, submission_id?: string | number, nps_submission_id?: string | number, assignee_id?: string | number, team_id?: string | number, custom_fields?: Record<string, JsonValue> }[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "token",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "surveysparrow.api.tickets.get",
+      "shortPath": "tickets.get",
+      "description": "Get one ticket.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Ticket ID"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | number | null, requester?: Record<string, JsonValue> | null, subject?: string | null, description?: string | null, description_html?: string | null, priority?: Record<string, JsonValue> | null, status?: Record<string, JsonValue> | null, template_id?: string | number | null, custom_fields?: Record<string, JsonValue> | null, source?: Record<string, JsonValue> | null, agent?: Record<string, JsonValue> | null, team?: Record<string, JsonValue> | null, created_at?: string | null, updated_at?: string | null, deleted_at?: string | null, first_response_due?: string | null, resolution_due?: string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "surveysparrow.api.tickets.getBatch",
+      "shortPath": "tickets.getBatch",
+      "description": "See how a batch of new tickets went.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "token",
+            "optional": false,
+            "type": "string | number",
+            "description": "Token to get the batch ticket creation status"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ status?: string | null, result?: Record<string, JsonValue> | null, message?: string | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "surveysparrow.api.tickets.list",
+      "shortPath": "tickets.list",
+      "description": "List tickets. Filter by requester, agent, team, priority, status or date. For more, raise page while has_next_page is true.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Record limit per request; default is 50, maximum is 100."
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Page of results"
+          },
+          {
+            "key": "requester_id",
+            "optional": true,
+            "type": "string | number",
+            "description": "Ticket requester's contact id"
+          },
+          {
+            "key": "assignee_id",
+            "optional": true,
+            "type": "string | number",
+            "description": "Ticket agent's user id"
+          },
+          {
+            "key": "team_id",
+            "optional": true,
+            "type": "string | number",
+            "description": "Ticket team's id"
+          },
+          {
+            "key": "priority",
+            "optional": true,
+            "type": "number",
+            "description": "Ticket priority"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "number",
+            "description": "Ticket status"
+          },
+          {
+            "key": "created_date.gte",
+            "optional": true,
+            "type": "string | string",
+            "description": "Ticket created date greater than or equal to. Should be in the format YYYY-MM-DDTHH:MM:SS"
+          },
+          {
+            "key": "created_date.lte",
+            "optional": true,
+            "type": "string | string",
+            "description": "Ticket created date less than or equal to. Should be in the format YYYY-MM-DDTHH:MM:SS"
+          },
+          {
+            "key": "updated_date.gte",
+            "optional": true,
+            "type": "string | string",
+            "description": "Ticket updated date greater than or equal to. Should be in the format YYYY-MM-DDTHH:MM:SS"
+          },
+          {
+            "key": "updated_date.lte",
+            "optional": true,
+            "type": "string | string",
+            "description": "Ticket updated date less than or equal to. Should be in the format YYYY-MM-DDTHH:MM:SS"
+          },
+          {
+            "key": "trash",
+            "optional": true,
+            "type": "true | false | null",
+            "description": "Filter tickets based on trash status. 'true' returns only trashed tickets; 'false', 'null', or an empty value returns only active tickets."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | number | null, requester?: Record<string, JsonValue> | null, subject?: string | null, description?: string | null, description_html?: string | null, priority?: Record<string, JsonValue> | null, status?: Record<string, JsonValue> | null, template_id?: string | number | null, custom_fields?: Record<string, JsonValue> | null, source?: Record<string, JsonValue> | null, agent?: Record<string, JsonValue> | null, team?: Record<string, JsonValue> | null, created_at?: string | null, updated_at?: string | null, deleted_at?: string | null, first_response_due?: string | null, resolution_due?: string | null }[]"
+          },
+          {
+            "key": "has_next_page",
+            "optional": true,
+            "type": "boolean | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "surveysparrow.api.tickets.listComments",
+      "shortPath": "tickets.listComments",
+      "description": "List the comments of a ticket, private notes included. For more, raise page while has_next_page is true.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Ticket ID"
+          },
+          {
+            "key": "private",
+            "optional": true,
+            "type": "boolean",
+            "description": "Comment visibility; true for private, false for public visibility."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Record limit per request; default is 50, maximum is 100."
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Page of results"
+          },
+          {
+            "key": "created_date.gte",
+            "optional": true,
+            "type": "string | string",
+            "description": "Comment created date greater than or equal to. Should be in the format YYYY-MM-DDTHH:MM:SS"
+          },
+          {
+            "key": "created_date.lte",
+            "optional": true,
+            "type": "string | string",
+            "description": "Comment created date less than or equal to. Should be in the format YYYY-MM-DDTHH:MM:SS"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | number | null, body?: string | null, ticket_id?: string | number | null, private?: boolean | null, agent_id?: string | number | null, requester_id?: string | number | null, created_at?: string | null, attachments?: { id?: string | number | null, name?: string | null, url?: string | null, type?: string | null }[] | null }[]"
+          },
+          {
+            "key": "has_next_page",
+            "optional": true,
+            "type": "boolean | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "surveysparrow.api.tickets.remove",
+      "shortPath": "tickets.remove",
+      "description": "Delete a ticket.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Ticket ID"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "surveysparrow.api.tickets.reply",
+      "shortPath": "tickets.reply",
+      "description": "Add a public comment to a ticket. The requester can see it and may get it by email.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Ticket ID."
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "string",
+            "description": "Text of the comment. It may hold b, i, u, a and br tags. An @email mentions that contact."
+          },
+          {
+            "key": "attachments",
+            "optional": true,
+            "type": "(string | { url: string, filename?: string, contentType?: string } | { base64: string, filename?: string, contentType?: string })[]",
+            "description": "Files: pdf, png, jpeg, mp3, csv or wav, up to 15 MB."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ id?: string | number | null, body?: string | null, ticket_id?: string | number | null, private?: boolean | null, agent_id?: string | number | null, requester_id?: string | number | null, created_at?: string | null, attachments?: { id?: string | number | null, name?: string | null, url?: string | null, type?: string | null }[] | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "surveysparrow.api.tickets.update",
+      "shortPath": "tickets.update",
+      "description": "Change the priority, status, agent, team, links or custom fields of a ticket. The child tickets you send replace the old ones, and an empty list removes them all. SurveySparrow doesn't say what happens to fields you leave out, so read the ticket first and check it afterwards. The account's automations may message the contact.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Ticket ID"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ priority?: number, status?: number, assignee_id?: string | number, team_id?: string | number, parent_ticket_id?: string | number | null, child_ticket_ids?: number[], custom_fields?: Record<string, JsonValue> }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ id?: string | number | null, requester?: Record<string, JsonValue> | null, subject?: string | null, description?: string | null, description_html?: string | null, priority?: Record<string, JsonValue> | null, status?: Record<string, JsonValue> | null, template_id?: string | number | null, custom_fields?: Record<string, JsonValue> | null, source?: Record<string, JsonValue> | null, agent?: Record<string, JsonValue> | null, team?: Record<string, JsonValue> | null, created_at?: string | null, updated_at?: string | null, deleted_at?: string | null, first_response_due?: string | null, resolution_due?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "surveysparrow.api.ticketTemplates.list",
+      "shortPath": "ticketTemplates.list",
+      "description": "List ticket templates. For more, raise page while has_next_page is true.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Page of results"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | number | null, name?: string | null, description?: string | null, created_at?: string | null, updated_at?: string | null, deleted_at?: string | null, fields?: { id?: string | number | null, name?: string | null, position?: number | string | null }[] | null }[]"
+          },
+          {
+            "key": "has_next_page",
+            "optional": true,
+            "type": "boolean | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "surveysparrow.api.translations.create",
+      "shortPath": "translations.create",
+      "description": "Add languages to a survey, with or without Google Translate.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ survey_id: string | number, language_codes: string[], google_translate?: boolean }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ languageCreated?: { translateByGoogle?: boolean | null, isCustomLanguage?: boolean | null, code?: string | null }[] | null, languageSkipped?: { code?: string | null, message?: string | null }[] | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "surveysparrow.api.translations.export",
+      "shortPath": "translations.export",
+      "description": "Get an Excel file with the texts of a survey in one language. The download link works for 60 seconds.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "survey_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Survey ID"
+          },
+          {
+            "key": "language_code",
+            "optional": false,
+            "type": "string",
+            "description": "Language code"
+          },
+          {
+            "key": "include_labels",
+            "optional": true,
+            "type": "boolean",
+            "description": "Include labels in the file"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ translationFile?: string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "surveysparrow.api.translations.remove",
+      "shortPath": "translations.remove",
+      "description": "Delete a language of a survey with all its translated texts.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ language_code: string, survey_id: string | number }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ message?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "surveysparrow.api.translations.update",
+      "shortPath": "translations.update",
+      "description": "Replace all texts of a language with those of an Excel file from translations.export, or let Google Translate fill it. People who open the survey see the new texts at once.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "survey_id",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "language_code",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "google_translate",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "file",
+            "optional": true,
+            "type": "string | { url: string, filename?: string, contentType?: string } | { base64: string, filename?: string, contentType?: string }",
+            "description": "Excel file with the texts."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ message?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "surveysparrow.api.users.changeRole",
+      "shortPath": "users.changeRole",
+      "description": "Give a user another role. The role decides what they can see and do.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ role_id: number }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ id?: string | number | null, name?: string | null, email?: string | null, phone?: string | null, admin?: boolean | null, owner?: boolean | null, agency_owner?: boolean | null, verified?: boolean | null, role_id?: string | number | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "surveysparrow.api.users.create",
+      "shortPath": "users.create",
+      "description": "Give someone access to the account, with the role you choose. They may get an invitation by email.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ name: string, email: string, role_id: string | number }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "Record<string, JsonValue> | JsonValue[] | null"
+      }
+    },
+    {
+      "path": "surveysparrow.api.users.get",
+      "shortPath": "users.get",
+      "description": "Get one user.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | number | null, name?: string | null, email?: string | null, phone?: string | null, admin?: boolean | null, owner?: boolean | null, agency_owner?: boolean | null, verified?: boolean | null, role_id?: string | number | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "surveysparrow.api.users.list",
+      "shortPath": "users.list",
+      "description": "List the users of the account. For more, raise page while has_next_page is true.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "number of records to be fetched"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Page of the contacts"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | number | null, name?: string | null, email?: string | null, phone?: string | null, admin?: boolean | null, owner?: boolean | null, agency_owner?: boolean | null, verified?: boolean | null, role_id?: string | number | null }[]"
+          },
+          {
+            "key": "has_next_page",
+            "optional": true,
+            "type": "boolean | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "surveysparrow.api.users.remove",
+      "shortPath": "users.remove",
+      "description": "Remove a user from the account.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "surveysparrow.api.users.rename",
+      "shortPath": "users.rename",
+      "description": "Change the name of a user.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ name: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ id?: string | number | null, name?: string | null, email?: string | null, phone?: string | null, admin?: boolean | null, owner?: boolean | null, agency_owner?: boolean | null, verified?: boolean | null, role_id?: string | number | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "surveysparrow.api.variables.create",
+      "shortPath": "variables.create",
+      "description": "Add a custom variable to a survey.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ survey_id: string | number, label: string, name: string, description?: string, type: STRING | NUMBER | DATE }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ id?: string | number | null, label?: string | null, name?: string | null, description?: string | null, type?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "surveysparrow.api.variables.createMany",
+      "shortPath": "variables.createMany",
+      "description": "Add several custom variables to a survey.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ survey_id: string | number, variables: { label: string, name: string, description?: string, type: STRING | NUMBER | DATE }[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | number | null, label?: string | null, name?: string | null, description?: string | null, type?: string | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "surveysparrow.api.variables.list",
+      "shortPath": "variables.list",
+      "description": "List the custom variables of a survey. For more, raise page while has_next_page is true.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "survey_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Id of Survey"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Number of records you would like in a request"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Page of results"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | number | null, label?: string | null, name?: string | null, description?: string | null, type?: string | null }[]"
+          },
+          {
+            "key": "has_next_page",
+            "optional": true,
+            "type": "boolean | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "surveysparrow.api.variables.remove",
+      "shortPath": "variables.remove",
+      "description": "Delete a custom variable of a survey.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "variable_id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "surveysparrow.api.webhooks.create",
+      "shortPath": "webhooks.create",
+      "description": "Send the responses of a survey to an address from now on. They are not signed, so put a secret in a header that only you know.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ survey_id: number, name?: string, description?: string, url: string, http_method: POST | GET | PATCH | PUT | DELETE, headers?: { key: string, value: string }[], payload?: Record<string, JsonValue>, include_partial_submission?: boolean, event_type?: string, object_type?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ id?: string | number | null, name?: string | null, url?: string | null, eventType?: string | null, description?: string | null, objectType?: string | null, httpMethod?: string | null, headers?: { key?: string | null, value?: string | null }[] | null, properties?: { payload?: string | null, includePartialSubmission?: boolean | null } | null, disabled?: boolean | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "surveysparrow.api.webhooks.list",
+      "shortPath": "webhooks.list",
+      "description": "List webhooks. Header values are masked, and of the address only the host is shown. For more, raise page while has_next_page is true.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Maximum results per page"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Page number in pagination"
+          },
+          {
+            "key": "survey_id",
+            "optional": true,
+            "type": "string | number",
+            "description": "Id of Survey"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "has_next_page",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | number | null, name?: string | null, url?: string | null, eventType?: string | null, description?: string | null, objectType?: string | null, httpMethod?: string | null, headers?: { key?: string | null, value?: string | null }[] | null, properties?: { payload?: string | null, includePartialSubmission?: boolean | null } | null, disabled?: boolean | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "surveysparrow.api.webhooks.remove",
+      "shortPath": "webhooks.remove",
+      "description": "Delete a webhook.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "Record<string, JsonValue>"
+      }
+    },
+    {
+      "path": "surveysparrow.api.webhooks.update",
+      "shortPath": "webhooks.update",
+      "description": "Change the address, headers or body of a webhook.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ name?: string, description?: string, url?: string, http_method?: POST | GET | PATCH | PUT | DELETE, headers?: { key: string, value: string }[], payload?: Record<string, JsonValue>, include_partial_submission?: boolean }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ id?: string | number | null, name?: string | null, url?: string | null, eventType?: string | null, description?: string | null, objectType?: string | null, httpMethod?: string | null, headers?: { key?: string | null, value?: string | null }[] | null, properties?: { payload?: string | null, includePartialSubmission?: boolean | null } | null, disabled?: boolean | null } | null"
+          }
+        ]
+      }
+    }
+  ],
+  "webhooks": [],
+  "db": []
+}

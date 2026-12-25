@@ -1,0 +1,102 @@
+---
+title: "Dotdigital webhooks"
+sidebarTitle: "Webhooks"
+description: "Dotdigital incoming webhooks in Corsair: the event paths to subscribe to, the payload each event carries, and the response data."
+robots: "noindex"
+---
+
+The Dotdigital plugin handles incoming webhooks. Point your provider’s subscription URL at your Corsair HTTP handler (see [Overview](/plugins/dotdigital/overview) for setup context and the exact URL shape).
+
+<Info>
+**New to Corsair?** See [webhooks](/concepts/webhooks) and [hooks](/concepts/hooks).
+</Info>
+
+## Webhook map
+
+- `chat`
+  - [`channelChanged`](/plugins/dotdigital/webhooks/chat#channel-changed) (`chat.channelChanged`)
+  - [`closed`](/plugins/dotdigital/webhooks/chat#closed) (`chat.closed`)
+  - [`created`](/plugins/dotdigital/webhooks/chat#created) (`chat.created`)
+  - [`deleted`](/plugins/dotdigital/webhooks/chat#deleted) (`chat.deleted`)
+  - [`messageDelivered`](/plugins/dotdigital/webhooks/chat#message-delivered) (`chat.messageDelivered`)
+  - [`messageRead`](/plugins/dotdigital/webhooks/chat#message-read) (`chat.messageRead`)
+  - [`messageSent`](/plugins/dotdigital/webhooks/chat#message-sent) (`chat.messageSent`)
+  - [`participantAdded`](/plugins/dotdigital/webhooks/chat#participant-added) (`chat.participantAdded`)
+  - [`participantRemoved`](/plugins/dotdigital/webhooks/chat#participant-removed) (`chat.participantRemoved`)
+  - [`statusChanged`](/plugins/dotdigital/webhooks/chat#status-changed) (`chat.statusChanged`)
+  - [`teamChanged`](/plugins/dotdigital/webhooks/chat#team-changed) (`chat.teamChanged`)
+  - [`updated`](/plugins/dotdigital/webhooks/chat#updated) (`chat.updated`)
+- `conversation`
+  - [`created`](/plugins/dotdigital/webhooks/conversation#created) (`conversation.created`)
+  - [`deleted`](/plugins/dotdigital/webhooks/conversation#deleted) (`conversation.deleted`)
+  - [`messageDelivered`](/plugins/dotdigital/webhooks/conversation#message-delivered) (`conversation.messageDelivered`)
+  - [`messageRead`](/plugins/dotdigital/webhooks/conversation#message-read) (`conversation.messageRead`)
+  - [`messageSent`](/plugins/dotdigital/webhooks/conversation#message-sent) (`conversation.messageSent`)
+  - [`participantAdded`](/plugins/dotdigital/webhooks/conversation#participant-added) (`conversation.participantAdded`)
+  - [`participantRemoved`](/plugins/dotdigital/webhooks/conversation#participant-removed) (`conversation.participantRemoved`)
+  - [`participantUpdated`](/plugins/dotdigital/webhooks/conversation#participant-updated) (`conversation.participantUpdated`)
+  - [`restored`](/plugins/dotdigital/webhooks/conversation#restored) (`conversation.restored`)
+  - [`updated`](/plugins/dotdigital/webhooks/conversation#updated) (`conversation.updated`)
+- `message`
+  - [`complaintReceived`](/plugins/dotdigital/webhooks/message#complaint-received) (`message.complaintReceived`)
+  - [`delivered`](/plugins/dotdigital/webhooks/message#delivered) (`message.delivered`)
+  - [`expired`](/plugins/dotdigital/webhooks/message#expired) (`message.expired`)
+  - [`failed`](/plugins/dotdigital/webhooks/message#failed) (`message.failed`)
+  - [`linkClicked`](/plugins/dotdigital/webhooks/message#link-clicked) (`message.linkClicked`)
+  - [`read`](/plugins/dotdigital/webhooks/message#read) (`message.read`)
+  - [`received`](/plugins/dotdigital/webhooks/message#received) (`message.received`)
+  - [`requested`](/plugins/dotdigital/webhooks/message#requested) (`message.requested`)
+  - [`sent`](/plugins/dotdigital/webhooks/message#sent) (`message.sent`)
+- `presence`
+  - [`available`](/plugins/dotdigital/webhooks/presence#available) (`presence.available`)
+  - [`away`](/plugins/dotdigital/webhooks/presence#away) (`presence.away`)
+  - [`offline`](/plugins/dotdigital/webhooks/presence#offline) (`presence.offline`)
+- `profile`
+  - [`created`](/plugins/dotdigital/webhooks/profile#created) (`profile.created`)
+  - [`deleted`](/plugins/dotdigital/webhooks/profile#deleted) (`profile.deleted`)
+  - [`devicesChanged`](/plugins/dotdigital/webhooks/profile#devices-changed) (`profile.devicesChanged`)
+  - [`facebookOptedIn`](/plugins/dotdigital/webhooks/profile#facebook-opted-in) (`profile.facebookOptedIn`)
+  - [`restored`](/plugins/dotdigital/webhooks/profile#restored) (`profile.restored`)
+  - [`updated`](/plugins/dotdigital/webhooks/profile#updated) (`profile.updated`)
+- `session`
+  - [`started`](/plugins/dotdigital/webhooks/session#started) (`session.started`)
+
+## HTTP handler setup
+
+```ts app/api/webhook/route.ts
+import { processWebhook } from "corsair";
+import { corsair } from "@/server/corsair";
+
+export async function POST(request: Request) {
+    const headers = Object.fromEntries(request.headers);
+    // With multiTenancy, give each tenant its own URL (/api/webhook?tenantId=acme):
+    // the query says whose account, secret and hooks handle the delivery.
+    const query = Object.fromEntries(new URL(request.url).searchParams);
+    // The raw text, not request.json(): signatures are checked over the exact bytes sent.
+    const body = await request.text();
+    const result = await processWebhook(corsair, headers, body, query);
+    if (!result.plugin) {
+        return Response.json({ success: false }, { status: 404 });
+    }
+    // Preserve explicit refusals such as 401. A refusal without a status defaults to 400.
+    const status =
+        result.response?.success === false ? (result.response.statusCode ?? 400) : 200;
+    return Response.json(result.response ?? { success: true }, {
+        status,
+        headers: result.responseHeaders,
+    });
+}
+```
+
+## Events
+
+Dotdigital has 41 webhook events, too many for one page, so they are on the pages below, by group. The map above links every event to its reference.
+
+| Group | Events | Reference |
+|-------|-------:|-----------|
+| Chat | 12 | [Chat](/plugins/dotdigital/webhooks/chat) |
+| Conversation | 10 | [Conversation](/plugins/dotdigital/webhooks/conversation) |
+| Message | 9 | [Message](/plugins/dotdigital/webhooks/message) |
+| Presence | 3 | [Presence](/plugins/dotdigital/webhooks/presence) |
+| Profile | 6 | [Profile](/plugins/dotdigital/webhooks/profile) |
+| Session | 1 | [Session](/plugins/dotdigital/webhooks/session) |

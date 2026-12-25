@@ -1,0 +1,454 @@
+displayName: VideoAsk
+domain: videoask.com
+description: Build and update videoasks, read responses, transcripts and metrics, and manage contacts, tags, brands and webhooks in VideoAsk.
+category: marketing
+docsUrl: https://developers.videoask.com/
+recommendedAuth: oauth_2
+authInstructions:
+  oauth_2: In VideoAsk, open Organization Settings, then Developer Apps, and register an app with the callback URL shown here. Copy its client ID and client secret.
+  managed: Managed sign-in requires a Corsair app registration and a Hub provider for videoask. Until both are enabled, use your own OAuth app.
+overviewNote: 'Register an app in VideoAsk under **Organization Settings > Developer Apps**, with the callback URL Corsair shows you. Save its client ID and client secret,
+  then sign in. The `offline_access` scope lets Corsair renew the sign-in.
+
+
+  Start with `forms.list` or `forms.search`, then `responses.list` with a `form_id` and `responses.get` with a `contact_id` for the answers and transcripts. If you belong to
+  several organizations, take an ID from `organizations.list` and pass it as `organization_id`.
+
+
+  VideoAsk limits two reads: `responses.get` to 50 calls in 5 minutes and `questions.listAnswers` to 10 calls an hour.
+
+
+  `questions.createFromFile`, `questions.replaceMedia` and `brands.uploadImage` take a public file link or base64 and do VideoAsk''s two-step upload for you.
+
+
+  VideoAsk does not sign its webhooks, so Corsair does not accept them as verified events. `webhooks.save` can still point one at your own server.'
+examples:
+  read:
+    path: forms.list
+    title: List videoasks, newest first
+    args:
+      limit: 20
+      offset: 0
+      organization_id: 5209e520-0abd-488e-85c9-5383456e1aee
+  write:
+    path: organizations.updateDefaults
+    title: Set the brand, language, colors and font that new videoasks start with
+    args:
+      organization_id: 5209e520-0abd-488e-85c9-5383456e1aee
+      body:
+        form_settings:
+          primary_color: '#379CFB'
+          locale: es-ES
+apiExamples:
+  forms.list:
+    args:
+      limit: 20
+      offset: 0
+      organization_id: 5209e520-0abd-488e-85c9-5383456e1aee
+  organizations.inviteMember:
+    args:
+      organization_id: 5209e520-0abd-488e-85c9-5383456e1aee
+      body:
+        email: hello@videoask.com
+        role: member
+        permissions:
+          default: read/write
+          folders: {}
+  organizations.updateDefaults:
+    args:
+      organization_id: 5209e520-0abd-488e-85c9-5383456e1aee
+      body:
+        form_settings:
+          primary_color: '#379CFB'
+          locale: es-ES
+  organizations.setWorkingHours:
+    args:
+      organization_id: 5209e520-0abd-488e-85c9-5383456e1aee
+      body:
+        working_hours_enabled: true
+        working_start_time: 09:00
+        working_end_time: '17:00'
+        working_days:
+        - monday
+        - tuesday
+        - wednesday
+        - thursday
+        - friday
+        working_timezone: America/New_York
+        vacation_mode_enabled: false
+        vacation_start_date: null
+        vacation_end_date: null
+        vacation_timezone: null
+  organizations.updateNotifications:
+    args:
+      organization_id: 5209e520-0abd-488e-85c9-5383456e1aee
+      body:
+        form_responses:
+          ignore_humans: true
+  forms.search:
+    args:
+      search: cute cats
+      limit: 100
+      organization_id: 5209e520-0abd-488e-85c9-5383456e1aee
+  forms.get:
+    args:
+      form_id: 0b9c5d2e-6c1f-4f0e-9a55-1f7a2f0d7c11
+      organization_id: 5209e520-0abd-488e-85c9-5383456e1aee
+  forms.getMetrics:
+    args:
+      form_id: 0b9c5d2e-6c1f-4f0e-9a55-1f7a2f0d7c11
+      interval: weekly
+      since: '2020-06-01'
+      until: '2020-08-31'
+      organization_id: 5209e520-0abd-488e-85c9-5383456e1aee
+  forms.create:
+    args:
+      body:
+        title: My VideoAsk
+        show_contact_name: false
+        show_contact_email: false
+        show_contact_phone_number: false
+        show_consent: false
+        requires_contact_name: false
+        requires_contact_email: false
+        requires_contact_phone_number: false
+        requires_consent: false
+      organization_id: 5209e520-0abd-488e-85c9-5383456e1aee
+  forms.duplicate:
+    args:
+      form_id: 0b9c5d2e-6c1f-4f0e-9a55-1f7a2f0d7c11
+      body:
+        folder_id: f6c4001e-dad9-44ea-8920-7b1b053f15dc
+      organization_id: 5209e520-0abd-488e-85c9-5383456e1aee
+  forms.move:
+    args:
+      form_id: 0b9c5d2e-6c1f-4f0e-9a55-1f7a2f0d7c11
+      body:
+        new_organization_id: 6b398199-1a19-4abd-90f0-4d0fb81c3bd6
+      organization_id: 5209e520-0abd-488e-85c9-5383456e1aee
+  forms.restore:
+    args:
+      form_id: 0b9c5d2e-6c1f-4f0e-9a55-1f7a2f0d7c11
+      body:
+        folder_id: null
+      organization_id: 5209e520-0abd-488e-85c9-5383456e1aee
+  forms.update:
+    args:
+      form_id: 0b9c5d2e-6c1f-4f0e-9a55-1f7a2f0d7c11
+      body:
+        title: My new title
+        metadata:
+          primary_color: '#5C66D6'
+          show_form_title: true
+      organization_id: 5209e520-0abd-488e-85c9-5383456e1aee
+  forms.setVariables:
+    args:
+      form_id: 0b9c5d2e-6c1f-4f0e-9a55-1f7a2f0d7c11
+      body:
+        variables:
+        - key: plan
+      organization_id: 5209e520-0abd-488e-85c9-5383456e1aee
+  forms.setNotifications:
+    args:
+      form_id: 0b9c5d2e-6c1f-4f0e-9a55-1f7a2f0d7c11
+      body:
+        notifications:
+          send_contact_message_emails: false
+      organization_id: 5209e520-0abd-488e-85c9-5383456e1aee
+  forms.setSharing:
+    args:
+      form_id: 0b9c5d2e-6c1f-4f0e-9a55-1f7a2f0d7c11
+      body:
+        are_answers_public: true
+        are_messages_public: true
+      organization_id: 5209e520-0abd-488e-85c9-5383456e1aee
+  forms.setPassword:
+    args:
+      form_id: 0b9c5d2e-6c1f-4f0e-9a55-1f7a2f0d7c11
+      body:
+        is_password_protected: true
+        password: OpenSesame1337!
+      organization_id: 5209e520-0abd-488e-85c9-5383456e1aee
+  forms.scheduleClose:
+    args:
+      form_id: 0b9c5d2e-6c1f-4f0e-9a55-1f7a2f0d7c11
+      body:
+        expired_at: '2022-08-25T20:34:15+00:00'
+        metadata:
+          schedule_close_date_message: Goodbye, world!
+          expired_at_timezone: America/New_York
+      organization_id: 5209e520-0abd-488e-85c9-5383456e1aee
+  forms.delete:
+    args:
+      form_id: 0b9c5d2e-6c1f-4f0e-9a55-1f7a2f0d7c11
+      organization_id: 5209e520-0abd-488e-85c9-5383456e1aee
+  questions.get:
+    args:
+      question_id: 7c1d1a57-3f1b-4c57-8d0a-0b1f0a9d1e22
+      organization_id: 5209e520-0abd-488e-85c9-5383456e1aee
+  questions.create:
+    args:
+      body:
+        form_id: form_id
+        media_type: video
+        media_url: https://media3.giphy.com/media/du50vJjfVwziQkzqCs/giphy.mp4
+        thumbnail_url: https://media3.giphy.com/media/du50vJjfVwziQkzqCs/giphy-preview.gif
+        allowed_answer_media_types:
+        - video
+        - audio
+        - text
+      organization_id: 5209e520-0abd-488e-85c9-5383456e1aee
+  questions.duplicate:
+    args:
+      question_id: 7c1d1a57-3f1b-4c57-8d0a-0b1f0a9d1e22
+      organization_id: 5209e520-0abd-488e-85c9-5383456e1aee
+  questions.trim:
+    args:
+      question_id: 7c1d1a57-3f1b-4c57-8d0a-0b1f0a9d1e22
+      body:
+        start_time: 0
+        end_time: 3000
+      organization_id: 5209e520-0abd-488e-85c9-5383456e1aee
+  questions.update:
+    args:
+      question_id: 7c1d1a57-3f1b-4c57-8d0a-0b1f0a9d1e22
+      body:
+        title: Example title
+        metadata:
+          text: What brings you here?
+      organization_id: 5209e520-0abd-488e-85c9-5383456e1aee
+  questions.setPollOptions:
+    args:
+      question_id: 7c1d1a57-3f1b-4c57-8d0a-0b1f0a9d1e22
+      body:
+        poll_options:
+        - id: 0b9c5d2e-6c1f-4f0e-9a55-1f7a2f0d7c11
+          option_id: 0b9c5d2e-6c1f-4f0e-9a55-1f7a2f0d7c11
+          content: Option 1
+        - content: Option 2
+      organization_id: 5209e520-0abd-488e-85c9-5383456e1aee
+  questions.setLogic:
+    args:
+      question_id: 7c1d1a57-3f1b-4c57-8d0a-0b1f0a9d1e22
+      body:
+        logic_actions:
+        - action: jump
+          details:
+            to:
+              type: url
+              value: https://www.typeform.com/
+          condition:
+            op: always
+            vars: []
+      organization_id: 5209e520-0abd-488e-85c9-5383456e1aee
+  questions.setPayment:
+    args:
+      question_id: 7c1d1a57-3f1b-4c57-8d0a-0b1f0a9d1e22
+      body:
+        metadata:
+          currency: usd
+          amount: 50
+      organization_id: 5209e520-0abd-488e-85c9-5383456e1aee
+  questions.listAnswers:
+    args:
+      question_id: 7c1d1a57-3f1b-4c57-8d0a-0b1f0a9d1e22
+      limit: 20
+      offset: 0
+      organization_id: 5209e520-0abd-488e-85c9-5383456e1aee
+  questions.getInsights:
+    args:
+      question_id: 7c1d1a57-3f1b-4c57-8d0a-0b1f0a9d1e22
+      organization_id: 5209e520-0abd-488e-85c9-5383456e1aee
+  questions.delete:
+    args:
+      question_id: 7c1d1a57-3f1b-4c57-8d0a-0b1f0a9d1e22
+      organization_id: 5209e520-0abd-488e-85c9-5383456e1aee
+  responses.list:
+    args:
+      form_id: 0b9c5d2e-6c1f-4f0e-9a55-1f7a2f0d7c11
+      exclude_humans: true
+      limit: 100
+      only_unread: false
+      message_status: without_reply
+      score_gt: 10
+      tag: e6426810-be55-40ed-8b03-7136f90859bb
+      created_at_start_date: '2022-12-01'
+      order_by: -latest_interaction
+      organization_id: 5209e520-0abd-488e-85c9-5383456e1aee
+  responses.get:
+    args:
+      form_id: 0b9c5d2e-6c1f-4f0e-9a55-1f7a2f0d7c11
+      contact_id: 988d67e0-1d24-4dcd-8456-6218cefb0c46
+      include_answers: true
+      include_messages: true
+      organization_id: 5209e520-0abd-488e-85c9-5383456e1aee
+  responses.setRead:
+    args:
+      contact_id: 988d67e0-1d24-4dcd-8456-6218cefb0c46
+      body:
+        read: false
+      organization_id: 5209e520-0abd-488e-85c9-5383456e1aee
+  responses.delete:
+    args:
+      contact_id: 988d67e0-1d24-4dcd-8456-6218cefb0c46
+      form_id: 0b9c5d2e-6c1f-4f0e-9a55-1f7a2f0d7c11
+      organization_id: 5209e520-0abd-488e-85c9-5383456e1aee
+  contacts.create:
+    args:
+      body:
+        name: Johnny Rose
+        email: jr@gmail.com
+        phone_number: '+13038675309'
+      organization_id: 5209e520-0abd-488e-85c9-5383456e1aee
+  contacts.update:
+    args:
+      respondent_id: 1f0f4c0a-93ac-4f0e-8f43-1c6b3b0a2f10
+      body:
+        name: Johnny Rose
+        email: jr@gmail.com
+        phone_number: '+13038675309'
+      organization_id: 5209e520-0abd-488e-85c9-5383456e1aee
+  contacts.delete:
+    args:
+      respondent_id: 1f0f4c0a-93ac-4f0e-8f43-1c6b3b0a2f10
+      organization_id: 5209e520-0abd-488e-85c9-5383456e1aee
+  media.get:
+    args:
+      media_id: 99178ec1-309d-4bab-8580-28c7bcd1b55a
+      organization_id: 5209e520-0abd-488e-85c9-5383456e1aee
+  media.updateCaptions:
+    args:
+      media_id: 99178ec1-309d-4bab-8580-28c7bcd1b55a
+      body:
+        caption_data: 'WEBVTT
+
+
+          key-0
+
+          00:00:00.700 --> 00:00:02.000
+
+          Hey, this is Maeve from Acme'
+      organization_id: 5209e520-0abd-488e-85c9-5383456e1aee
+  tags.list:
+    args:
+      limit: 20
+      offset: 0
+      title: lead
+      organization_id: 5209e520-0abd-488e-85c9-5383456e1aee
+  tags.create:
+    args:
+      body:
+        title: My tag
+      organization_id: 5209e520-0abd-488e-85c9-5383456e1aee
+  tags.update:
+    args:
+      tag_id: e6426810-be55-40ed-8b03-7136f90859bb
+      body:
+        title: My tag
+      organization_id: 5209e520-0abd-488e-85c9-5383456e1aee
+  tags.delete:
+    args:
+      tag_id: e6426810-be55-40ed-8b03-7136f90859bb
+      organization_id: 5209e520-0abd-488e-85c9-5383456e1aee
+  tags.addToResponse:
+    args:
+      contact_id: 988d67e0-1d24-4dcd-8456-6218cefb0c46
+      tag_id: e6426810-be55-40ed-8b03-7136f90859bb
+      organization_id: 5209e520-0abd-488e-85c9-5383456e1aee
+  tags.removeFromResponse:
+    args:
+      contact_id: 988d67e0-1d24-4dcd-8456-6218cefb0c46
+      tag_id: e6426810-be55-40ed-8b03-7136f90859bb
+      organization_id: 5209e520-0abd-488e-85c9-5383456e1aee
+  folders.create:
+    args:
+      body:
+        name: Marketing Campaign
+      organization_id: 5209e520-0abd-488e-85c9-5383456e1aee
+  folders.update:
+    args:
+      folder_id: f6c4001e-dad9-44ea-8920-7b1b053f15dc
+      body:
+        name: Marketing II
+      organization_id: 5209e520-0abd-488e-85c9-5383456e1aee
+  folders.delete:
+    args:
+      folder_id: f6c4001e-dad9-44ea-8920-7b1b053f15dc
+      organization_id: 5209e520-0abd-488e-85c9-5383456e1aee
+  languages.create:
+    args:
+      body:
+        name: My Custom Language
+        base_language: en-US
+        values:
+          form-page.actions.video-type: video
+      organization_id: 5209e520-0abd-488e-85c9-5383456e1aee
+  brands.list:
+    args:
+      limit: 20
+      offset: 0
+      organization_id: 5209e520-0abd-488e-85c9-5383456e1aee
+  brands.get:
+    args:
+      branding_id: 6b398199-1a19-4abd-90f0-4d0fb81c3bd6
+      organization_id: 5209e520-0abd-488e-85c9-5383456e1aee
+  brands.create:
+    args:
+      body:
+        name: Acme
+        branding_url: https://acme.example
+        logo: 99178ec1-309d-4bab-8580-28c7bcd1b55a
+      organization_id: 5209e520-0abd-488e-85c9-5383456e1aee
+  brands.update:
+    args:
+      branding_id: 6b398199-1a19-4abd-90f0-4d0fb81c3bd6
+      body:
+        name: Acme
+      organization_id: 5209e520-0abd-488e-85c9-5383456e1aee
+  brands.setDomain:
+    args:
+      branding_id: 6b398199-1a19-4abd-90f0-4d0fb81c3bd6
+      body:
+        custom_domain: https://ask.brand.example
+      organization_id: 5209e520-0abd-488e-85c9-5383456e1aee
+  webhooks.list:
+    args:
+      form_id: 0b9c5d2e-6c1f-4f0e-9a55-1f7a2f0d7c11
+      organization_id: 5209e520-0abd-488e-85c9-5383456e1aee
+  webhooks.get:
+    args:
+      form_id: 0b9c5d2e-6c1f-4f0e-9a55-1f7a2f0d7c11
+      tag: crm
+      organization_id: 5209e520-0abd-488e-85c9-5383456e1aee
+  webhooks.save:
+    args:
+      form_id: 0b9c5d2e-6c1f-4f0e-9a55-1f7a2f0d7c11
+      tag: crm
+      body:
+        url: https://example.org/hook
+        event_types:
+        - form_response
+        - form_response_transcribed
+        headers:
+          secret: open-sesame
+      organization_id: 5209e520-0abd-488e-85c9-5383456e1aee
+  webhooks.delete:
+    args:
+      form_id: 0b9c5d2e-6c1f-4f0e-9a55-1f7a2f0d7c11
+      tag: crm
+      organization_id: 5209e520-0abd-488e-85c9-5383456e1aee
+  questions.createFromFile:
+    args:
+      form_id: 0b9c5d2e-6c1f-4f0e-9a55-1f7a2f0d7c11
+      file: https://example.org/intro.mp4
+      allowed_answer_media_types:
+      - video
+      - audio
+      - text
+  questions.replaceMedia:
+    args:
+      question_id: 7c1d1a57-3f1b-4c57-8d0a-0b1f0a9d1e22
+      file: https://example.org/intro.mp4
+  brands.uploadImage:
+    args:
+      file: https://example.org/logo.png

@@ -1,0 +1,141 @@
+---
+title: "Matrix API: Me"
+sidebarTitle: "Me"
+description: "Matrix API reference for Me: 4 `matrix.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Matrix API reference](/plugins/matrix/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`me.get`
+
+Read which account and session the access token belongs to.
+
+**Risk:** `read`
+
+```ts
+await corsair.matrix.api.me.get({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `string` | Yes | — |
+| `device_id` | `string \| null` | No | — |
+| `is_guest` | `boolean \| null` | No | — |
+
+
+
+---
+
+## listContacts
+
+`me.listContacts`
+
+List the email addresses and phone numbers of your account.
+
+**Risk:** `read`
+
+```ts
+await corsair.matrix.api.me.listContacts({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `threepids` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="threepids full type">
+
+```text
+{
+  medium?: string | null,
+  address?: string | null,
+  validated_at?: number | null,
+  added_at?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## removeContact
+
+`me.removeContact`
+
+Remove an email address or phone number from your account. It can no longer be used to recover the account.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.matrix.api.me.removeContact({ medium: 'email', address: 'example@example.org' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id_server` | `string` | No | Identity server it was shared with. The homeserver finds it if left out. |
+| `medium` | `email \| msisdn` | Yes | email for an email address, msisdn for a phone number |
+| `address` | `string` | Yes | The email address, or the phone number with country code and no plus |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id_server_unbind_result` | `string \| null` | No | — |
+
+
+
+---
+
+## unbindContact
+
+`me.unbindContact`
+
+Stop people finding you by an email address or phone number. It stays on your account.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.matrix.api.me.unbindContact({ medium: 'email', address: 'example@example.org' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id_server` | `string` | No | Identity server it was shared with. The homeserver finds it if left out. |
+| `medium` | `email \| msisdn` | Yes | email for an email address, msisdn for a phone number |
+| `address` | `string` | Yes | The email address, or the phone number with country code and no plus |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id_server_unbind_result` | `string \| null` | No | — |
+
+
+
+---
+

@@ -578,7 +578,7 @@ const IssueBaseSchema = z.object({
 	state: WorkflowStateSchema,
 	team: TeamSchema,
 	assignee: UserSchema.optional().nullable(),
-	creator: UserSchema,
+	creator: UserSchema.optional().nullable(),
 	project: ProjectSchema.optional().nullable(),
 	cycle: CycleSchema.optional().nullable(),
 	labels: z.array(LabelSchema),
@@ -684,7 +684,7 @@ const IssueListGetBaseSchema = z.object({
 	state: MinimalWorkflowStateSchema,
 	team: MinimalTeamSchema,
 	assignee: MinimalUserSchema.optional().nullable(),
-	creator: MinimalUserSchema,
+	creator: MinimalUserSchema.optional().nullable(),
 	project: z
 		.object({
 			id: z.string(),
@@ -997,7 +997,7 @@ const PartialIssueSchema = z.object({
 	state: MinimalWorkflowStateSchema.optional(),
 	team: MinimalTeamSchema.optional(),
 	assignee: MinimalUserSchema.optional().nullable(),
-	creator: MinimalUserSchema.optional(),
+	creator: MinimalUserSchema.optional().nullable(),
 	createdAt: z.coerce.date().nullable().optional(),
 	updatedAt: z.coerce.date().nullable().optional(),
 });

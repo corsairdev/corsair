@@ -173,7 +173,7 @@ it('rejects malformed base64 and sends a Blob when a MIME parameter includes /js
 	const args = { packageName: 'com.example.app', editId: 'edit-1' };
 	await expect(
 		execute('edits.bundles.upload', ctx, { ...args, file: { base64: 'A' } }),
-	).rejects.toThrow('Invalid input');
+	).rejects.toThrow('not valid base64');
 	await execute('edits.bundles.upload', ctx, {
 		...args,
 		file: {

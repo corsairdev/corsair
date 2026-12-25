@@ -1,0 +1,390 @@
+---
+title: "OpenSearch API: Ism"
+sidebarTitle: "Ism"
+description: "OpenSearch API reference for Ism: 11 `opensearch.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [OpenSearch API reference](/plugins/opensearch/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addPolicy
+
+`ism.addPolicy`
+
+Adds a policy to an index.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.opensearch.api.ism.addPolicy({
+	body: { policy_id: 'sample' },
+	index: 'movies',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `index` | `string \| number \| string \| (string \| number \| string)[]` | Yes | — |
+| `type` | `string` | No | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  policy_id: string | number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `Record<string, JsonValue> \| JsonValue[] \| null`
+
+
+---
+
+## changePolicy
+
+`ism.changePolicy`
+
+Updates the managed index policy to a new policy.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.opensearch.api.ism.changePolicy({
+	body: { policy_id: 'sample' },
+	index: 'movies',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `index` | `string \| number \| string \| (string \| number \| string)[]` | Yes | — |
+| `type` | `string` | No | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  policy_id: string | number,
+  state?: string,
+  include?: JsonValue[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `Record<string, JsonValue> \| JsonValue[] \| null`
+
+
+---
+
+## deletePolicy
+
+`ism.deletePolicy`
+
+Deletes a policy.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.opensearch.api.ism.deletePolicy({ policy_id: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `policy_id` | `string \| number` | Yes | — |
+| `refresh` | `string \| number \| boolean \| (string \| number \| boolean)[]` | No | — |
+
+
+
+**Output:** `Record<string, JsonValue> \| JsonValue[] \| null`
+
+
+---
+
+## existsPolicy
+
+`ism.existsPolicy`
+
+Checks for the existence of a policy.
+
+**Risk:** `read`
+
+```ts
+await corsair.opensearch.api.ism.existsPolicy({ policy_id: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `policy_id` | `string \| number` | Yes | — |
+
+
+
+**Output:** `boolean`
+
+
+---
+
+## explainPolicy
+
+`ism.explainPolicy`
+
+Retrieves the currently applied policy on the specified indexes.
+
+**Risk:** `read`
+
+```ts
+await corsair.opensearch.api.ism.explainPolicy({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `index` | `string \| number \| string \| (string \| number \| string)[]` | No | — |
+| `cluster_manager_timeout` | `string` | No | — |
+| `from` | `string \| number` | No | — |
+| `local` | `boolean` | No | — |
+| `queryString` | `string` | No | — |
+| `show_policy` | `boolean` | No | — |
+| `size` | `string \| number` | No | — |
+| `sortField` | `string` | No | — |
+| `sortOrder` | `string` | No | — |
+| `type` | `string` | No | — |
+| `validate_action` | `boolean` | No | — |
+| `body` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  filter?: Record<string, JsonValue>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `Record<string, JsonValue>`
+
+
+---
+
+## getPolicies
+
+`ism.getPolicies`
+
+Retrieves the policies.
+
+**Risk:** `read`
+
+```ts
+await corsair.opensearch.api.ism.getPolicies({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `from` | `string \| number` | No | — |
+| `queryString` | `string` | No | — |
+| `size` | `string \| number` | No | — |
+| `sortField` | `string` | No | — |
+| `sortOrder` | `string` | No | — |
+
+
+
+**Output:** `Record<string, JsonValue>`
+
+
+---
+
+## getPolicy
+
+`ism.getPolicy`
+
+Retrieves a specific policy.
+
+**Risk:** `read`
+
+```ts
+await corsair.opensearch.api.ism.getPolicy({ policy_id: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `policy_id` | `string \| number` | Yes | — |
+
+
+
+**Output:** `Record<string, JsonValue>`
+
+
+---
+
+## putPolicy
+
+`ism.putPolicy`
+
+Save a policy. Supply the original error_notification and notification action destinations again because reads remove credentials and webhook URLs.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.opensearch.api.ism.putPolicy({
+	policy_id: 'sample',
+	body: {
+		policy: {
+			default_state: 'active',
+			description: 'Track active indexes',
+			states: [{
+				name: 'active',
+				actions: [],
+				transitions: [],
+			}],
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `policy_id` | `string \| number` | Yes | — |
+| `if_primary_term` | `string \| number` | No | — |
+| `if_seq_no` | `string \| number` | No | — |
+| `refresh` | `string \| number \| boolean \| (string \| number \| boolean)[]` | No | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  policy: Record<string, JsonValue>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `Record<string, JsonValue> \| JsonValue[] \| null`
+
+
+---
+
+## refreshSearchAnalyzers
+
+`ism.refreshSearchAnalyzers`
+
+Refreshes search analyzers in real time.
+
+**Risk:** `write`
+
+```ts
+await corsair.opensearch.api.ism.refreshSearchAnalyzers({ index: 'movies' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `index` | `string \| number \| string \| (string \| number \| string)[]` | Yes | — |
+
+
+
+**Output:** `Record<string, JsonValue> \| JsonValue[] \| null`
+
+
+---
+
+## removePolicy
+
+`ism.removePolicy`
+
+Removes a policy from an index.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.opensearch.api.ism.removePolicy({ index: 'movies' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `index` | `string \| number \| string \| (string \| number \| string)[]` | Yes | — |
+| `type` | `string` | No | — |
+
+
+
+**Output:** `Record<string, JsonValue> \| JsonValue[] \| null`
+
+
+---
+
+## retryIndex
+
+`ism.retryIndex`
+
+Retries the failed action for an index.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.opensearch.api.ism.retryIndex({ index: 'movies' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `index` | `string \| number \| string \| (string \| number \| string)[]` | Yes | — |
+| `cluster_manager_timeout` | `string` | No | — |
+| `type` | `string` | No | — |
+| `body` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  state?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `Record<string, JsonValue> \| JsonValue[] \| null`
+
+
+---
+

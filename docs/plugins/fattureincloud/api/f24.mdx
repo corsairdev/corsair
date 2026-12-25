@@ -1,0 +1,455 @@
+---
+title: "Fatture in Cloud API: F24"
+sidebarTitle: "F24"
+description: "Fatture in Cloud API reference for F24: 7 `fattureincloud.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Fatture in Cloud API reference](/plugins/fattureincloud/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`f24.create`
+
+Record an F24 tax payment in the account. No money moves.
+
+**Risk:** `write`
+
+```ts
+await corsair.fattureincloud.api.f24.create({
+	company_id: '12345',
+	body: {
+		data: {
+			amount: 840.36,
+			description: 'PAGAMENTO IVA 2021',
+			due_date: '2021-12-31',
+			status: 'paid',
+			payment_account: { id: 111 },
+			attachment_token: 'b19c01da9b1688fb73d0d9e8ad',
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  data?: {
+    id?: number | string | null,
+    due_date?: string | null,
+    status?: paid | not_paid | reversed,
+    payment_account?: {
+      id?: number | string | null,
+      name?: string | null,
+      type?: standard | bank,
+      iban?: string | null,
+      sia?: string | null,
+      cuc?: string | null,
+      virtual?: boolean | null
+    } | null | null,
+    amount?: number | null,
+    attachment_url?: string | null,
+    attachment_token?: string | null,
+    description?: string | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  due_date?: string | null,
+  status?: string | null,
+  payment_account?: {
+    id?: number | string | null,
+    name?: string | null,
+    type?: string | null,
+    iban?: string | null,
+    sia?: string | null,
+    cuc?: string | null,
+    virtual?: boolean | null
+  } | null | null,
+  amount?: number | string | null,
+  attachment_url?: string | null,
+  description?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`f24.delete`
+
+Delete an F24 tax payment.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.fattureincloud.api.f24.delete({ company_id: '12345', document_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number \| string` | Yes | — |
+| `document_id` | `number \| string` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## deleteAttachment
+
+`f24.deleteAttachment`
+
+Delete the file attached to an F24 tax payment.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.fattureincloud.api.f24.deleteAttachment({ company_id: '12345', document_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number \| string` | Yes | — |
+| `document_id` | `number \| string` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`f24.get`
+
+Read one F24 tax payment.
+
+**Risk:** `read`
+
+```ts
+await corsair.fattureincloud.api.f24.get({ company_id: '12345', document_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number \| string` | Yes | — |
+| `document_id` | `number \| string` | Yes | — |
+| `fields` | `string` | No | — |
+| `fieldset` | `basic \| detailed \| fic_view` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  due_date?: string | null,
+  status?: string | null,
+  payment_account?: {
+    id?: number | string | null,
+    name?: string | null,
+    type?: string | null,
+    iban?: string | null,
+    sia?: string | null,
+    cuc?: string | null,
+    virtual?: boolean | null
+  } | null | null,
+  amount?: number | string | null,
+  attachment_url?: string | null,
+  description?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`f24.list`
+
+List F24 tax payments. Raise page up to last_page.
+
+**Risk:** `read`
+
+```ts
+await corsair.fattureincloud.api.f24.list({ company_id: '12345', page: 1, per_page: 5 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number \| string` | Yes | — |
+| `fields` | `string` | No | — |
+| `fieldset` | `basic \| detailed \| fic_view` | No | — |
+| `sort` | `string` | No | — |
+| `page` | `number` | No | — |
+| `per_page` | `number` | No | — |
+| `q` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `current_page` | `number \| string \| null` | No | — |
+| `first_page_url` | `string \| null` | No | — |
+| `from` | `number \| string \| null` | No | — |
+| `last_page` | `number \| string \| null` | No | — |
+| `last_page_url` | `string \| null` | No | — |
+| `next_page_url` | `string \| null` | No | — |
+| `path` | `string \| null` | No | — |
+| `per_page` | `number \| string \| null` | No | — |
+| `prev_page_url` | `string \| null` | No | — |
+| `to` | `number \| string \| null` | No | — |
+| `total` | `number \| string \| null` | No | — |
+| `data` | `object[] \| null` | Yes | — |
+| `aggregated_data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  due_date?: string | null,
+  status?: string | null,
+  payment_account?: {
+    id?: number | string | null,
+    name?: string | null,
+    type?: string | null,
+    iban?: string | null,
+    sia?: string | null,
+    cuc?: string | null,
+    virtual?: boolean | null
+  } | null | null,
+  amount?: number | string | null,
+  attachment_url?: string | null,
+  description?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="aggregated_data full type">
+
+```text
+{
+  amount?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`f24.update`
+
+Edit an F24 tax payment. Read it first and send the whole record: Fatture in Cloud does not say what happens to fields you leave out.
+
+**Risk:** `write`
+
+```ts
+await corsair.fattureincloud.api.f24.update({
+	company_id: '12345',
+	document_id: 1,
+	body: {
+		data: {
+			amount: 840.36,
+			description: 'PAGAMENTO IVA 2021',
+			due_date: '2021-12-31',
+			status: 'paid',
+			payment_account: { id: 111 },
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number \| string` | Yes | — |
+| `document_id` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  data?: {
+    id?: number | string | null,
+    due_date?: string | null,
+    status?: paid | not_paid | reversed,
+    payment_account?: {
+      id?: number | string | null,
+      name?: string | null,
+      type?: standard | bank,
+      iban?: string | null,
+      sia?: string | null,
+      cuc?: string | null,
+      virtual?: boolean | null
+    } | null | null,
+    amount?: number | null,
+    attachment_url?: string | null,
+    attachment_token?: string | null,
+    description?: string | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  due_date?: string | null,
+  status?: string | null,
+  payment_account?: {
+    id?: number | string | null,
+    name?: string | null,
+    type?: string | null,
+    iban?: string | null,
+    sia?: string | null,
+    cuc?: string | null,
+    virtual?: boolean | null
+  } | null | null,
+  amount?: number | string | null,
+  attachment_url?: string | null,
+  description?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## uploadAttachment
+
+`f24.uploadAttachment`
+
+Upload a file up to 25 MB (PNG, JPG, GIF, PDF, ZIP, XLS, XLSX, DOC or DOCX). It is attached once you pass the returned attachment_token to f24.create or f24.update.
+
+**Risk:** `write`
+
+```ts
+await corsair.fattureincloud.api.f24.uploadAttachment({ company_id: 12345, file: 'https://example.org/receipt.pdf' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `number \| string` | Yes | — |
+| `file` | `string \| object` | Yes | A file: a public URL to it, or &#123;url, filename?, contentType?&#125;, or &#123;base64, filename?, contentType?&#125; for a small one. |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  attachment_token: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

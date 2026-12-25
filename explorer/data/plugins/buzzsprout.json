@@ -1,0 +1,2634 @@
+{
+  "id": "buzzsprout",
+  "displayName": "Buzzsprout",
+  "description": "Prepare private podcast episodes, attach media, publish, edit transcripts and review download statistics in Buzzsprout.",
+  "npmPackageName": "@corsair-dev/buzzsprout",
+  "authTypes": ["api_key", "oauth_2"],
+  "recommendedAuth": "api_key",
+  "counts": {
+    "api": 59,
+    "webhooks": 0,
+    "db": 0
+  },
+  "category": "entertainment",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": ["api_key", "webhook_signature"]
+    },
+    {
+      "authType": "oauth_2",
+      "integrationFields": ["client_id", "client_secret", "redirect_url"],
+      "accountFields": [
+        "access_token",
+        "refresh_token",
+        "expires_at",
+        "scope",
+        "webhook_signature"
+      ]
+    }
+  ],
+  "connect": {
+    "fields": {
+      "api_key": {
+        "required": true,
+        "label": "API token from Profile → API"
+      }
+    },
+    "check": {
+      "op": "podcasts.list",
+      "args": {}
+    }
+  },
+  "api": [
+    {
+      "path": "buzzsprout.api.affiliations.assign",
+      "shortPath": "affiliations.assign",
+      "description": "Add to episode credits or sponsor links in RSS.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "podcast_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "episode_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "brand_affiliation_id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "buzzsprout.api.affiliations.create",
+      "shortPath": "affiliations.create",
+      "description": "Create brand affiliation.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "podcast_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "headline",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "url",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "artwork",
+            "optional": true,
+            "type": "string | { url: string, filename?: string, contentType?: string } | { base64: string, filename?: string, contentType?: string }",
+            "description": "A file: a public URL to it, or {url, filename?, contentType?}, or {base64, filename?, contentType?} for a small one."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "buzzsprout.api.affiliations.delete",
+      "shortPath": "affiliations.delete",
+      "description": "Delete the brand affiliation and remove its sponsor link from every episode.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "podcast_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "buzzsprout.api.affiliations.get",
+      "shortPath": "affiliations.get",
+      "description": "Read one brand affiliation.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "podcast_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "buzzsprout.api.affiliations.list",
+      "shortPath": "affiliations.list",
+      "description": "List brand affiliations.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "podcast_id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id: string | number }[]"
+      }
+    },
+    {
+      "path": "buzzsprout.api.affiliations.unassign",
+      "shortPath": "affiliations.unassign",
+      "description": "Remove from the episode without deleting the record.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "podcast_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "episode_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "buzzsprout.api.affiliations.update",
+      "shortPath": "affiliations.update",
+      "description": "Edit brand affiliation.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "podcast_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "headline",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "url",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "artwork",
+            "optional": true,
+            "type": "string | { url: string, filename?: string, contentType?: string } | { base64: string, filename?: string, contentType?: string }",
+            "description": "A file: a public URL to it, or {url, filename?, contentType?}, or {base64, filename?, contentType?} for a small one."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "buzzsprout.api.chapters.list",
+      "shortPath": "chapters.list",
+      "description": "List non-ad chapters.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "podcast_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "episode_id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id: string | number }[]"
+      }
+    },
+    {
+      "path": "buzzsprout.api.chapters.replace",
+      "shortPath": "chapters.replace",
+      "description": "Remove and recreate all non-ad chapters, losing images and changing IDs.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "podcast_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "episode_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "chapters",
+            "optional": false,
+            "type": "{ id?: string | number, title: string, start_time: number | string, url?: string | null, link?: string | null }[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id: string | number }[]"
+      }
+    },
+    {
+      "path": "buzzsprout.api.contributors.assign",
+      "shortPath": "contributors.assign",
+      "description": "Credit the contributor on this episode. Remove the credit with contributors.unassign.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "podcast_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "episode_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "contributor_id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "buzzsprout.api.contributors.create",
+      "shortPath": "contributors.create",
+      "description": "Create contributor.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "podcast_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "role",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "bio",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "url",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "headshot_file",
+            "optional": true,
+            "type": "string | { url: string, filename?: string, contentType?: string } | { base64: string, filename?: string, contentType?: string }",
+            "description": "A file: a public URL to it, or {url, filename?, contentType?}, or {base64, filename?, contentType?} for a small one."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "buzzsprout.api.contributors.delete",
+      "shortPath": "contributors.delete",
+      "description": "Delete the contributor and remove their credit from every episode.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "podcast_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "buzzsprout.api.contributors.get",
+      "shortPath": "contributors.get",
+      "description": "Read one contributor.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "podcast_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "buzzsprout.api.contributors.list",
+      "shortPath": "contributors.list",
+      "description": "List contributors.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "podcast_id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id: string | number }[]"
+      }
+    },
+    {
+      "path": "buzzsprout.api.contributors.unassign",
+      "shortPath": "contributors.unassign",
+      "description": "Remove from the episode without deleting the record.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "podcast_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "episode_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "buzzsprout.api.contributors.update",
+      "shortPath": "contributors.update",
+      "description": "Edit contributor.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "podcast_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "role",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "bio",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "url",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "headshot_file",
+            "optional": true,
+            "type": "string | { url: string, filename?: string, contentType?: string } | { base64: string, filename?: string, contentType?: string }",
+            "description": "A file: a public URL to it, or {url, filename?, contentType?}, or {base64, filename?, contentType?} for a small one."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "buzzsprout.api.episodes.createDraft",
+      "shortPath": "episodes.createDraft",
+      "description": "Create a private episode without media.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "podcast_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "title",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "artist",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "tags",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "custom_url",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "summary",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "artwork_url",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "season_number",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "episode_number",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "episode_type",
+            "optional": true,
+            "type": "full | trailer | bonus | null"
+          },
+          {
+            "key": "explicit",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "artwork_file",
+            "optional": true,
+            "type": "string | { url: string, filename?: string, contentType?: string } | { base64: string, filename?: string, contentType?: string }",
+            "description": "A file: a public URL to it, or {url, filename?, contentType?}, or {base64, filename?, contentType?} for a small one."
+          },
+          {
+            "key": "video_thumbnail_file",
+            "optional": true,
+            "type": "string | { url: string, filename?: string, contentType?: string } | { base64: string, filename?: string, contentType?: string }",
+            "description": "A file: a public URL to it, or {url, filename?, contentType?}, or {base64, filename?, contentType?} for a small one."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "duration",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "audio_url",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "artwork_url",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "media_type",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "video_thumbnail_url",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "summary",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "artist",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "tags",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "published_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "guid",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "episode_number",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "season_number",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "episode_type",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "total_downloads",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "explicit",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "private",
+            "optional": true,
+            "type": "boolean | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "buzzsprout.api.episodes.get",
+      "shortPath": "episodes.get",
+      "description": "Check episode metadata and processing duration.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "podcast_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "duration",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "audio_url",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "artwork_url",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "media_type",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "video_thumbnail_url",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "summary",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "artist",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "tags",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "published_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "guid",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "episode_number",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "season_number",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "episode_type",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "total_downloads",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "explicit",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "private",
+            "optional": true,
+            "type": "boolean | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "buzzsprout.api.episodes.list",
+      "shortPath": "episodes.list",
+      "description": "List podcast episodes.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "podcast_id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id: string | number, title?: string | null, duration?: number | string | null, audio_url?: string | null, artwork_url?: string | null, media_type?: string | null, video_thumbnail_url?: string | null, description?: string | null, summary?: string | null, artist?: string | null, tags?: string | null, published_at?: string | null, guid?: string | null, episode_number?: number | string | null, season_number?: number | string | null, episode_type?: string | null, total_downloads?: number | string | null, explicit?: boolean | null, private?: boolean | null }[]"
+      }
+    },
+    {
+      "path": "buzzsprout.api.episodes.setPublication",
+      "shortPath": "episodes.setPublication",
+      "description": "Publish immediately, schedule for published_at or make private.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "podcast_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "private",
+            "optional": false,
+            "type": "boolean"
+          },
+          {
+            "key": "published_at",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "duration",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "audio_url",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "artwork_url",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "media_type",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "video_thumbnail_url",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "summary",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "artist",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "tags",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "published_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "guid",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "episode_number",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "season_number",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "episode_type",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "total_downloads",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "explicit",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "private",
+            "optional": true,
+            "type": "boolean | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "buzzsprout.api.episodes.update",
+      "shortPath": "episodes.update",
+      "description": "Edit episode metadata or artwork without changing publication.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "podcast_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "artist",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "tags",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "custom_url",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "summary",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "artwork_url",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "season_number",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "episode_number",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "episode_type",
+            "optional": true,
+            "type": "full | trailer | bonus | null"
+          },
+          {
+            "key": "explicit",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "artwork_file",
+            "optional": true,
+            "type": "string | { url: string, filename?: string, contentType?: string } | { base64: string, filename?: string, contentType?: string }",
+            "description": "A file: a public URL to it, or {url, filename?, contentType?}, or {base64, filename?, contentType?} for a small one."
+          },
+          {
+            "key": "video_thumbnail_file",
+            "optional": true,
+            "type": "string | { url: string, filename?: string, contentType?: string } | { base64: string, filename?: string, contentType?: string }",
+            "description": "A file: a public URL to it, or {url, filename?, contentType?}, or {base64, filename?, contentType?} for a small one."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "duration",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "audio_url",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "artwork_url",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "media_type",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "video_thumbnail_url",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "summary",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "artist",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "tags",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "published_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "guid",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "episode_number",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "season_number",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "episode_type",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "total_downloads",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "explicit",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "private",
+            "optional": true,
+            "type": "boolean | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "buzzsprout.api.fanMail.block",
+      "shortPath": "fanMail.block",
+      "description": "Block the sender. There is no API undo.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "podcast_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "buzzsprout.api.fanMail.getAndRead",
+      "shortPath": "fanMail.getAndRead",
+      "description": "Fetch a message and mark the thread as read.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "podcast_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "buzzsprout.api.fanMail.list",
+      "shortPath": "fanMail.list",
+      "description": "List unblocked fan mail.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "podcast_id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id: string | number }[]"
+      }
+    },
+    {
+      "path": "buzzsprout.api.fanMail.markRead",
+      "shortPath": "fanMail.markRead",
+      "description": "Mark the thread read.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "podcast_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "buzzsprout.api.fanMail.setPublished",
+      "shortPath": "fanMail.setPublished",
+      "description": "Publish or unpublish a listener message.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "podcast_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "published",
+            "optional": false,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "buzzsprout.api.feedVerifications.create",
+      "shortPath": "feedVerifications.create",
+      "description": "Create or replace the feed verification value.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "podcast_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "value",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "expires_at",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "buzzsprout.api.feedVerifications.delete",
+      "shortPath": "feedVerifications.delete",
+      "description": "Delete the feed verification.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "podcast_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "buzzsprout.api.feedVerifications.list",
+      "shortPath": "feedVerifications.list",
+      "description": "List feed verifications.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "podcast_id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id: string | number }[]"
+      }
+    },
+    {
+      "path": "buzzsprout.api.feedVerifications.update",
+      "shortPath": "feedVerifications.update",
+      "description": "Edit feed verification.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "podcast_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "value",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "expires_at",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "buzzsprout.api.insertionPoints.create",
+      "shortPath": "insertionPoints.create",
+      "description": "Create insertion point.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "podcast_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "episode_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "seconds",
+            "optional": true,
+            "type": "number | string"
+          },
+          {
+            "key": "timestamp",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "eligible",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "buzzsprout.api.insertionPoints.delete",
+      "shortPath": "insertionPoints.delete",
+      "description": "Delete the insertion point.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "podcast_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "episode_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "buzzsprout.api.insertionPoints.list",
+      "shortPath": "insertionPoints.list",
+      "description": "List insertion points.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "podcast_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "episode_id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id: string | number }[]"
+      }
+    },
+    {
+      "path": "buzzsprout.api.insertionPoints.update",
+      "shortPath": "insertionPoints.update",
+      "description": "Update the mid-roll time or eligibility. Omitting eligible sets it back to true.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "podcast_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "episode_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "seconds",
+            "optional": true,
+            "type": "number | string"
+          },
+          {
+            "key": "timestamp",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "eligible",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "buzzsprout.api.listings.list",
+      "shortPath": "listings.list",
+      "description": "List available directories and submission status.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "podcast_id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id: string | number | null, status: string }[]"
+      }
+    },
+    {
+      "path": "buzzsprout.api.listings.submitAll",
+      "shortPath": "listings.submitAll",
+      "description": "Submit to all remaining eligible directories. Submission accepts Amazon Music and iHeartRadio terms where applicable. Confirm the podcaster agrees. Check listings.list for completion.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "podcast_id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id: string | number | null, status: string }[]"
+      }
+    },
+    {
+      "path": "buzzsprout.api.podcasts.get",
+      "shortPath": "podcasts.get",
+      "description": "Get a podcast and its feed address.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "buzzsprout.api.podcasts.list",
+      "shortPath": "podcasts.list",
+      "description": "List all accessible podcasts.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id: string | number }[]"
+      }
+    },
+    {
+      "path": "buzzsprout.api.podcasts.update",
+      "shortPath": "podcasts.update",
+      "description": "Edit show metadata as an admin or owner.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "author",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "keywords",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "language",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "timezone",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "website_address",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "contact_email",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "category",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "category2",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "category3",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "artwork_url",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "explicit",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "buzzsprout.api.podrolls.create",
+      "shortPath": "podrolls.create",
+      "description": "Create podroll.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "podcast_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "guid",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "feed_url",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "position",
+            "optional": true,
+            "type": "number | string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "buzzsprout.api.podrolls.delete",
+      "shortPath": "podrolls.delete",
+      "description": "Delete the podroll.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "podcast_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "buzzsprout.api.podrolls.list",
+      "shortPath": "podrolls.list",
+      "description": "List podrolls.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "podcast_id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id: string | number }[]"
+      }
+    },
+    {
+      "path": "buzzsprout.api.podrolls.update",
+      "shortPath": "podrolls.update",
+      "description": "Edit podroll.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "podcast_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "guid",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "feed_url",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "position",
+            "optional": true,
+            "type": "number | string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "buzzsprout.api.soundbites.delete",
+      "shortPath": "soundbites.delete",
+      "description": "Delete the soundbite.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "podcast_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "episode_id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "buzzsprout.api.soundbites.get",
+      "shortPath": "soundbites.get",
+      "description": "Check rendering progress.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "podcast_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "episode_id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "buzzsprout.api.soundbites.render",
+      "shortPath": "soundbites.render",
+      "description": "Replace the episode clip and start rendering. Check soundbites.get.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "podcast_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "episode_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "start_time",
+            "optional": true,
+            "type": "number | string"
+          },
+          {
+            "key": "duration",
+            "optional": true,
+            "type": "number | string"
+          },
+          {
+            "key": "aspect_ratio",
+            "optional": true,
+            "type": "square | portrait | landscape"
+          },
+          {
+            "key": "artwork",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "background_color",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "text_color",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "wave_color",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "text_line_1",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "text_line_2",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "buzzsprout.api.stats.daily",
+      "shortPath": "stats.daily",
+      "description": "Count downloads by episode for the local date.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "podcast_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "date",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ episode_id: string | number, total: number | string }[]"
+      }
+    },
+    {
+      "path": "buzzsprout.api.stats.episode",
+      "shortPath": "stats.episode",
+      "description": "List episode downloads for a local date.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "podcast_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "episode_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "date",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number | string"
+          },
+          {
+            "key": "per_page",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "episodes",
+            "optional": false,
+            "type": "{ id: string | number, downloads?: { app?: string | null, device?: string | null, device_type?: string | null, country_code?: string | null, region?: string | null, city?: string | null, continent?: string | null, media_type?: string | null }[] | null }[]"
+          },
+          {
+            "key": "pagination",
+            "optional": false,
+            "type": "{ page?: number | string | null, per_page?: number | string | null, next_page?: number | string | null, has_more: boolean }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "buzzsprout.api.team.invite",
+      "shortPath": "team.invite",
+      "description": "Grant podcast access and send an invitation or notification.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "podcast_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "email",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "role",
+            "optional": true,
+            "type": "editor | admin"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "buzzsprout.api.team.list",
+      "shortPath": "team.list",
+      "description": "List team entries with an API token.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "podcast_id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id: string | number }[]"
+      }
+    },
+    {
+      "path": "buzzsprout.api.team.remove",
+      "shortPath": "team.remove",
+      "description": "Remove podcast access by entry ID.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "podcast_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "buzzsprout.api.team.update",
+      "shortPath": "team.update",
+      "description": "Change a team role by entry ID.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "podcast_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "role",
+            "optional": false,
+            "type": "editor | admin"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "buzzsprout.api.transcripts.delete",
+      "shortPath": "transcripts.delete",
+      "description": "Delete the custom transcript.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "podcast_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "episode_id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "buzzsprout.api.transcripts.get",
+      "shortPath": "transcripts.get",
+      "description": "Get the public transcript and its download URL.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "podcast_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "episode_id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "published",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "download_url",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "buzzsprout.api.transcripts.getSegments",
+      "shortPath": "transcripts.getSegments",
+      "description": "Read high-fidelity transcript segments.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "podcast_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "episode_id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ end_time?: number | string | null, start_time: number | string, body: string, speaker?: string | null, type?: string | null }[]"
+      }
+    },
+    {
+      "path": "buzzsprout.api.transcripts.replaceSegments",
+      "shortPath": "transcripts.replaceSegments",
+      "description": "Replace the complete high-fidelity transcript. Convert legacy types first.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "podcast_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "episode_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "segments",
+            "optional": false,
+            "type": "{ start_time: number, end_time?: number, body: string, speaker?: string, type?: text | punc }[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ end_time?: number | string | null, start_time: number | string, body: string, speaker?: string | null, type?: string | null }[]"
+      }
+    },
+    {
+      "path": "buzzsprout.api.transcripts.upload",
+      "shortPath": "transcripts.upload",
+      "description": "Publish or replace the custom transcript.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "podcast_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "episode_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "transcript_file",
+            "optional": false,
+            "type": "string | { url: string, filename?: string, contentType?: string } | { base64: string, filename?: string, contentType?: string }",
+            "description": "A file: a public URL to it, or {url, filename?, contentType?}, or {base64, filename?, contentType?} for a small one."
+          },
+          {
+            "key": "transcript_format",
+            "optional": false,
+            "type": "srt | json"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "published",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "download_url",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "buzzsprout.api.uploads.abort",
+      "shortPath": "uploads.abort",
+      "description": "Abort an unfinished upload.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "podcast_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "episode_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "upload_id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "buzzsprout.api.uploads.attach",
+      "shortPath": "uploads.attach",
+      "description": "Replace media and start encoding. Overage charges may apply. Check episodes.get after a failure and use uploads.abort with the recovery ID only for unfinished uploads.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "podcast_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "episode_id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "file",
+            "optional": false,
+            "type": "string | { url: string, filename?: string, contentType?: string } | { base64: string, filename?: string, contentType?: string }",
+            "description": "A file: a public URL to it, or {url, filename?, contentType?}, or {base64, filename?, contentType?} for a small one."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "duration",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "audio_url",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "artwork_url",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "media_type",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "video_thumbnail_url",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "summary",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "artist",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "tags",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "published_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "guid",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "episode_number",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "season_number",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "episode_type",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "total_downloads",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "explicit",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "private",
+            "optional": true,
+            "type": "boolean | null"
+          }
+        ]
+      }
+    }
+  ],
+  "webhooks": [],
+  "db": []
+}

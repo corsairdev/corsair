@@ -1,0 +1,1434 @@
+---
+title: "Pipefy API: Automations"
+sidebarTitle: "Automations"
+description: "Pipefy API reference for Automations: 14 `pipefy.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Pipefy API reference](/plugins/pipefy/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`automations.create`
+
+Create an automation. Once active it moves cards, sends emails or calls addresses by itself. Problems are named in error_details.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pipefy.api.automations.create({ action_id: 'abc123', event_id: 'abc123', name: 'Example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `action_id` | `string \| number` | Yes | The automation's action ID Valid options: - create_card - create_connected_card - distribute_assignments - move_parent_card - move_multiple_cards - move_single_card - schedule_create_card - update_card_field - send_email_template - send_http_request |
+| `event_id` | `string \| number` | Yes | The automation's event ID Valid options: - all_children_in_phase - card_created - card_moved - card_left_phase - field_updated - scheduler - sla_based |
+| `action_params` | `object` | No | The automation's action parameters |
+| `action_repo_id` | `string \| number` | No | The action repo ID |
+| `active` | `boolean` | No | Whether the automation is active |
+| `condition` | `object` | No | The automation condition |
+| `event_params` | `object` | No | The automation's event parameters |
+| `event_repo_id` | `string \| number` | No | The event repo ID |
+| `name` | `string` | Yes | The automation name |
+| `responseSchema` | `JsonValue` | No | The JSON schema of the reply an HTTP request action expects. |
+| `schedulerCron` | `object` | No | The schedule information on a crontab format |
+| `scheduler_frequency` | `string` | No | The automation frequency Valid options: - hourly - daily - weekly - monthly |
+| `searchFor` | `object[]` | No | The parameters to select itens in a recurring automation |
+
+<AccordionGroup>
+<Accordion title="action_params full type">
+
+```text
+{
+  aiBehaviorParams?: {
+    actionsAttributes?: JsonValue[],
+    capabilitiesAttributes?: JsonValue[],
+    dataSourceIds?: (string | number)[],
+    instruction?: string,
+    referencedFieldIds?: (string | number)[]
+  },
+  aiParams?: {
+    fieldIds?: (string | number)[],
+    mcpServerConfig?: {
+      serverIds?: (string | number)[],
+      toolsFilters?: JsonValue[]
+    },
+    skillsIds?: (string | number)[],
+    value?: string
+  },
+  authenticationAddTo?: HEADERS | QUERY_PARAMS,
+  authenticationKey?: string,
+  authenticationType?: api_key | authorization | no_auth | oauth2,
+  authenticationValue?: string,
+  body?: string,
+  card_id?: string,
+  email_template_id?: string | number,
+  field_map?: {
+    fieldId?: string,
+    inputMode?: string,
+    value?: string
+  }[],
+  fields_map_order?: string[],
+  headers?: string,
+  httpMethod?: POST | PUT | PATCH | DELETE | GET,
+  oauth2Uuid?: string,
+  slaParams?: {
+    monday?: {
+      enabled?: boolean,
+      endHour?: string,
+      startHour?: string
+    },
+    tuesday?: {
+      enabled?: boolean,
+      endHour?: string,
+      startHour?: string
+    },
+    wednesday?: {
+      enabled?: boolean,
+      endHour?: string,
+      startHour?: string
+    },
+    thursday?: {
+      enabled?: boolean,
+      endHour?: string,
+      startHour?: string
+    },
+    friday?: {
+      enabled?: boolean,
+      endHour?: string,
+      startHour?: string
+    },
+    saturday?: {
+      enabled?: boolean,
+      endHour?: string,
+      startHour?: string
+    },
+    sunday?: {
+      enabled?: boolean,
+      endHour?: string,
+      startHour?: string
+    },
+    timezone?: string,
+    holidays?: {
+      date?: string,
+      description?: string,
+      recurrence?: string
+    }[]
+  },
+  strategy?: ROUND_ROBIN | RANDOM,
+  taskParams?: {
+    recipients?: string,
+    title?: string
+  },
+  to_phase_id?: string | number,
+  url?: string
+}
+```
+</Accordion>
+
+<Accordion title="condition full type">
+
+```text
+{
+  expressions?: {
+    field_address?: string,
+    id?: string | number,
+    operation?: string,
+    structure_id?: string | number,
+    value?: string
+  }[],
+  expressions_structure?: string[][]
+}
+```
+</Accordion>
+
+<Accordion title="event_params full type">
+
+```text
+{
+  kindOfSla?: string,
+  fromPhaseId?: string | number,
+  inPhaseId?: string | number,
+  to_phase_id?: string | number,
+  triggerAutomationId?: string | number,
+  triggerFieldIds?: (string | number)[]
+}
+```
+</Accordion>
+
+<Accordion title="schedulerCron full type">
+
+```text
+{
+  dayOfMonth?: string,
+  dayOfWeek?: string,
+  hour?: string,
+  minute?: string,
+  month?: string
+}
+```
+</Accordion>
+
+<Accordion title="searchFor full type">
+
+```text
+{
+  field?: string,
+  id?: string | number,
+  operation?: string,
+  value?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `automation` | `object` | Yes | — |
+| `error_details` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="automation full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  active?: boolean | number | string | null,
+  actionEnabled?: boolean | number | string | null,
+  disabledReason?: string | number | null,
+  event_id?: string | number | null,
+  action_id?: string | number | null,
+  event_repo?: {
+    id?: string | number | null,
+    name?: string | number | null
+  } | null,
+  event_params?: {
+    fromPhaseId?: string | number | null,
+    inPhaseId?: string | number | null,
+    to_phase_id?: string | number | null,
+    kindOfSla?: string | number | null,
+    triggerAutomationId?: string | number | null,
+    triggerFieldIds?: (string | number)[] | null
+  } | null,
+  condition?: {
+    id?: string | number | null,
+    expressions?: {
+      id?: string | number | null,
+      structure_id?: string | number | null,
+      field_address?: string | number | null,
+      operation?: string | number | null,
+      value?: string | number | null
+    }[] | null,
+    expressions_structure?: JsonValue | null
+  } | null
+}
+```
+</Accordion>
+
+<Accordion title="error_details full type">
+
+```text
+{
+  object_name?: string | number | null,
+  object_key?: string | number | null,
+  messages?: (string | number)[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`automations.delete`
+
+Delete an automation.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pipefy.api.automations.delete({ id: 'abc123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | The id. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| number \| string` | Yes | — |
+
+
+
+---
+
+## exportJobs
+
+`automations.exportJobs`
+
+Start exporting the automation runs of an organization. automations.getJobsExport gives the file.
+
+**Risk:** `write`
+
+```ts
+await corsair.pipefy.api.automations.exportJobs({ organizationId: '123456789', filter: 'last_month' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organizationId` | `string \| number` | Yes | The id of the organization, from organizations.list. |
+| `filter` | `last_3_months \| last_month \| current_month` | Yes | The filter. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `automationJobsExport` | `object` | Yes | — |
+| `errorDetails` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="automationJobsExport full type">
+
+```text
+{
+  id?: string | number | null,
+  status?: string | number | null,
+  fileUrl?: string | number | null
+}
+```
+</Accordion>
+
+<Accordion title="errorDetails full type">
+
+```text
+{
+  object_name?: string | number | null,
+  object_key?: string | number | null,
+  messages?: (string | number)[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`automations.get`
+
+Get one automation with its trigger, condition and action.
+
+**Risk:** `read`
+
+```ts
+await corsair.pipefy.api.automations.get({ id: 'abc123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | The automation ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `uuid` | `string \| number \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `url` | `string \| number \| null` | No | — |
+| `active` | `boolean \| number \| string \| null` | No | — |
+| `actionEnabled` | `boolean \| number \| string \| null` | No | — |
+| `disabledReason` | `string \| number \| null` | No | — |
+| `event_id` | `string \| number \| null` | No | — |
+| `action_id` | `string \| number \| null` | No | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `updatedAt` | `string \| number \| null` | No | — |
+| `event_repo` | `object \| null` | No | — |
+| `action_repo_v2` | `object \| null` | No | — |
+| `scheduler_frequency` | `string \| number \| null` | No | — |
+| `schedulerCron` | `object \| null` | No | — |
+| `searchFor` | `object[] \| null` | No | — |
+| `responseSchema` | `JsonValue \| null` | No | — |
+| `event_params` | `object \| null` | No | — |
+| `action_params` | `object \| null` | No | — |
+| `condition` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="event_repo full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="action_repo_v2 full type">
+
+```text
+{
+  __typename?: string | number | null,
+  id?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="schedulerCron full type">
+
+```text
+{
+  minute?: string | number | null,
+  hour?: string | number | null,
+  dayOfMonth?: string | number | null,
+  month?: string | number | null,
+  dayOfWeek?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="searchFor full type">
+
+```text
+{
+  id?: string | number | null,
+  field?: string | number | null,
+  operation?: string | number | null,
+  value?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="event_params full type">
+
+```text
+{
+  fromPhaseId?: string | number | null,
+  inPhaseId?: string | number | null,
+  to_phase_id?: string | number | null,
+  kindOfSla?: string | number | null,
+  triggerAutomationId?: string | number | null,
+  triggerFieldIds?: (string | number)[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="action_params full type">
+
+```text
+{
+  to_phase_id?: string | number | null,
+  card_id?: string | number | null,
+  email_template_id?: string | number | null,
+  url?: string | number | null,
+  httpMethod?: string | number | null,
+  headers?: string | number | null,
+  body?: string | number | null,
+  authenticationType?: string | number | null,
+  authenticationAddTo?: string | number | null,
+  hasAuthenticationValue?: boolean | number | string | null,
+  strategy?: string | number | null,
+  field_map?: {
+    fieldId?: string | number | null,
+    inputMode?: string | number | null,
+    value?: string | number | null
+  }[] | null,
+  fields_map_order?: (string | number)[] | null,
+  taskParams?: {
+    recipients?: string | number | null,
+    title?: string | number | null
+  } | null,
+  aiParams?: {
+    value?: string | number | null,
+    fieldIds?: (string | number)[] | null,
+    skillsIds?: (string | number)[] | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="condition full type">
+
+```text
+{
+  id?: string | number | null,
+  expressions?: {
+    id?: string | number | null,
+    structure_id?: string | number | null,
+    field_address?: string | number | null,
+    operation?: string | number | null,
+    value?: string | number | null
+  }[] | null,
+  expressions_structure?: JsonValue | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getJobsExport
+
+`automations.getJobsExport`
+
+Get an export of automation runs, with fileUrl once it is ready.
+
+**Risk:** `read`
+
+```ts
+await corsair.pipefy.api.automations.getJobsExport({ id: 'the-id-returned-by-mutation' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | The export ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `status` | `string \| number \| null` | No | — |
+| `fileUrl` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## getSimulation
+
+`automations.getSimulation`
+
+Get the result of automations.simulate.
+
+**Risk:** `read`
+
+```ts
+await corsair.pipefy.api.automations.getSimulation({ simulationId: 'the-id-returned-by-mutation' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `simulationId` | `string \| number` | Yes | The simulation ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| number` | Yes | — |
+| `simulationResult` | `JsonValue \| null` | No | — |
+| `details` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="details full type">
+
+```text
+{
+  errorType?: string | number | null,
+  message?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getUsage
+
+`automations.getUsage`
+
+See how many automation runs an organization used in a period of up to 3 months, by automation.
+
+**Risk:** `read`
+
+```ts
+await corsair.pipefy.api.automations.getUsage({
+	filterDate: { from: '2026-12-01T10:00:00Z', to: '2026-12-01T10:00:00Z' },
+	organizationUuid: 'example',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filterDate` | `object` | Yes | Filter the usage by date. The maximum interval is 3 months. |
+| `filters` | `object` | No | Filters the usage. Acceptable values can be checked in FilterParams |
+| `organizationUuid` | `string` | Yes | Organization UUID |
+| `search` | `string` | No | Search by agent name |
+| `sort` | `object` | No | Sort by field. Acceptable fields can be checked in SortBy |
+
+<AccordionGroup>
+<Accordion title="filterDate full type">
+
+```text
+{
+  from: string,
+  to: string
+}
+```
+</Accordion>
+
+<Accordion title="filters full type">
+
+```text
+{
+  action?: string[],
+  event?: string[],
+  pipes?: string[],
+  status?: string[],
+  tagsUuids?: string[]
+}
+```
+</Accordion>
+
+<Accordion title="sort full type">
+
+```text
+{
+  by?: action | action_repo_name | automation_id | createdBy | event | event_repo_name | name | status | usage,
+  order?: asc | desc
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `usage` | `number \| string` | Yes | — |
+| `automations` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="automations full type">
+
+```text
+{
+  nodes?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    usage?: number | string | null,
+    status?: string | number | null,
+    action?: string | number | null,
+    event?: string | number | null,
+    createdAt?: string | number | null,
+    updatedAt?: string | number | null,
+    actionRepo?: {
+      uuid?: string | number | null,
+      name?: string | number | null
+    } | null,
+    eventRepo?: {
+      uuid?: string | number | null,
+      name?: string | number | null
+    } | null
+  }[] | null,
+  totalCount?: number | string | null,
+  pageInfo?: {
+    endCursor?: string | number | null,
+    hasNextPage?: boolean | number | string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`automations.list`
+
+List the automations of an organization, or of one pipe with repoId.
+
+**Risk:** `read`
+
+```ts
+await corsair.pipefy.api.automations.list({ organizationId: 'abc123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `after` | `string` | No | Returns the elements in the list that come after the specified cursor. |
+| `first` | `number` | No | Returns the first _n_ elements from the list. |
+| `actionId` | `string \| number` | No | Filter automations by action id |
+| `active` | `boolean` | No | Filter automations by active or inactive |
+| `organizationId` | `string \| number` | Yes | Organization ID to search automations |
+| `repoId` | `string \| number` | No | Filter automations by given repo ID |
+| `search` | `string` | No | Filter automations by name |
+| `sort` | `object` | No | Sort for automations |
+
+<AccordionGroup>
+<Accordion title="sort full type">
+
+```text
+{
+  by?: created_at | name,
+  order?: asc | desc
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `nodes` | `object[]` | Yes | — |
+| `totalCount` | `number \| string \| null` | No | — |
+| `pageInfo` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="nodes full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  active?: boolean | number | string | null,
+  actionEnabled?: boolean | number | string | null,
+  disabledReason?: string | number | null,
+  event_id?: string | number | null,
+  action_id?: string | number | null,
+  event_repo?: {
+    id?: string | number | null,
+    name?: string | number | null
+  } | null,
+  event_params?: {
+    fromPhaseId?: string | number | null,
+    inPhaseId?: string | number | null,
+    to_phase_id?: string | number | null,
+    kindOfSla?: string | number | null,
+    triggerAutomationId?: string | number | null,
+    triggerFieldIds?: (string | number)[] | null
+  } | null,
+  condition?: {
+    id?: string | number | null,
+    expressions?: {
+      id?: string | number | null,
+      structure_id?: string | number | null,
+      field_address?: string | number | null,
+      operation?: string | number | null,
+      value?: string | number | null
+    }[] | null,
+    expressions_structure?: JsonValue | null
+  } | null
+}[]
+```
+</Accordion>
+
+<Accordion title="pageInfo full type">
+
+```text
+{
+  endCursor?: string | number | null,
+  hasNextPage?: boolean | number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listActions
+
+`automations.listActions`
+
+List the actions an automation can take in a pipe, with the parameters each accepts.
+
+**Risk:** `read`
+
+```ts
+await corsair.pipefy.api.automations.listActions({ repoId: 'abc123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `repoId` | `string \| number` | Yes | Automation actions enabled for this Repo |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: string | number | null,
+  enabled?: boolean | number | string | null,
+  acceptedParameters?: JsonValue | null,
+  disabledReason?: string | number | null,
+  eventsBlacklist?: JsonValue | null,
+  triggerEvents?: JsonValue | null,
+  initiallyHidden?: boolean | number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listEvents
+
+`automations.listEvents`
+
+List the events that can start an automation, with the parameters each accepts.
+
+**Risk:** `read`
+
+```ts
+await corsair.pipefy.api.automations.listEvents({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: string | number | null,
+  acceptedParameters?: JsonValue | null,
+  actionsBlacklist?: JsonValue | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listRuns
+
+`automations.listRuns`
+
+List the runs of one automation, with what went wrong in the failed ones.
+
+**Risk:** `read`
+
+```ts
+await corsair.pipefy.api.automations.listRuns({ automationId: 'abc123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `after` | `string` | No | Returns the elements in the list that come after the specified cursor. |
+| `first` | `number` | No | Returns the first _n_ elements from the list. |
+| `automationId` | `string \| number` | Yes | The automation ID |
+| `searchTerm` | `string` | No | The text to search (at least 3 characters) |
+| `status` | `processing \| failed \| success` | No | The automation log status |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `nodes` | `object[]` | Yes | — |
+| `totalCount` | `number \| string \| null` | No | — |
+| `pageInfo` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="nodes full type">
+
+```text
+{
+  uuid?: string | number | null,
+  automationId?: string | number | null,
+  automationName?: string | number | null,
+  cardId?: string | number | null,
+  cardTitle?: string | number | null,
+  datetime?: string | number | null,
+  status?: string | number | null,
+  details?: {
+    errorType?: string | number | null,
+    message?: string | number | null
+  } | null
+}[]
+```
+</Accordion>
+
+<Accordion title="pageInfo full type">
+
+```text
+{
+  endCursor?: string | number | null,
+  hasNextPage?: boolean | number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listRunsOfPipe
+
+`automations.listRunsOfPipe`
+
+List the automation runs of a pipe, with what went wrong in the failed ones.
+
+**Risk:** `read`
+
+```ts
+await corsair.pipefy.api.automations.listRunsOfPipe({ repoId: 'abc123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `after` | `string` | No | Returns the elements in the list that come after the specified cursor. |
+| `first` | `number` | No | Returns the first _n_ elements from the list. |
+| `repoId` | `string \| number` | Yes | The repo ID |
+| `searchTerm` | `string` | No | The text to search (at least 3 characters) |
+| `status` | `processing \| failed \| success` | No | The automation log status |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `nodes` | `object[]` | Yes | — |
+| `totalCount` | `number \| string \| null` | No | — |
+| `pageInfo` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="nodes full type">
+
+```text
+{
+  uuid?: string | number | null,
+  automationId?: string | number | null,
+  automationName?: string | number | null,
+  cardId?: string | number | null,
+  cardTitle?: string | number | null,
+  datetime?: string | number | null,
+  status?: string | number | null,
+  details?: {
+    errorType?: string | number | null,
+    message?: string | number | null
+  } | null
+}[]
+```
+</Accordion>
+
+<Accordion title="pageInfo full type">
+
+```text
+{
+  endCursor?: string | number | null,
+  hasNextPage?: boolean | number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## simulate
+
+`automations.simulate`
+
+Try out an automation on a sample card. An AI action uses AI credits. automations.getSimulation gives the result.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pipefy.api.automations.simulate({ action_id: 'generate_with_ai' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `action_id` | `generate_with_ai` | Yes | The automation simulation action ID |
+| `event_id` | `card_moved \| field_updated \| card_created \| scheduler \| sla_based \| card_left_phase \| card_inbox_received_email \| all_children_in_phase \| http_response_received \| manually_triggered` | No | The automation simulation event ID |
+| `action_params` | `object` | No | The automation's action parameters |
+| `action_repo_id` | `string \| number` | No | The action repo ID |
+| `active` | `boolean` | No | Whether the automation is active |
+| `condition` | `object` | No | The automation condition |
+| `event_params` | `object` | No | The automation's event parameters |
+| `event_repo_id` | `string \| number` | No | The event repo ID |
+| `name` | `string` | No | The automation name |
+| `responseSchema` | `JsonValue` | No | The JSON schema of the reply an HTTP request action expects. |
+| `sampleCardId` | `string \| number` | No | The sample card ID |
+| `schedulerCron` | `object` | No | The schedule information on a crontab format |
+| `scheduler_frequency` | `string` | No | The automation frequency Valid options: - hourly - daily - weekly - monthly |
+| `searchFor` | `object[]` | No | The parameters to select itens in a recurring automation |
+
+<AccordionGroup>
+<Accordion title="action_params full type">
+
+```text
+{
+  aiBehaviorParams?: {
+    actionsAttributes?: JsonValue[],
+    capabilitiesAttributes?: JsonValue[],
+    dataSourceIds?: (string | number)[],
+    instruction?: string,
+    referencedFieldIds?: (string | number)[]
+  },
+  aiParams?: {
+    fieldIds?: (string | number)[],
+    mcpServerConfig?: {
+      serverIds?: (string | number)[],
+      toolsFilters?: JsonValue[]
+    },
+    skillsIds?: (string | number)[],
+    value?: string
+  },
+  authenticationAddTo?: HEADERS | QUERY_PARAMS,
+  authenticationKey?: string,
+  authenticationType?: api_key | authorization | no_auth | oauth2,
+  authenticationValue?: string,
+  body?: string,
+  card_id?: string,
+  email_template_id?: string | number,
+  field_map?: {
+    fieldId?: string,
+    inputMode?: string,
+    value?: string
+  }[],
+  fields_map_order?: string[],
+  headers?: string,
+  httpMethod?: POST | PUT | PATCH | DELETE | GET,
+  oauth2Uuid?: string,
+  slaParams?: {
+    monday?: {
+      enabled?: boolean,
+      endHour?: string,
+      startHour?: string
+    },
+    tuesday?: {
+      enabled?: boolean,
+      endHour?: string,
+      startHour?: string
+    },
+    wednesday?: {
+      enabled?: boolean,
+      endHour?: string,
+      startHour?: string
+    },
+    thursday?: {
+      enabled?: boolean,
+      endHour?: string,
+      startHour?: string
+    },
+    friday?: {
+      enabled?: boolean,
+      endHour?: string,
+      startHour?: string
+    },
+    saturday?: {
+      enabled?: boolean,
+      endHour?: string,
+      startHour?: string
+    },
+    sunday?: {
+      enabled?: boolean,
+      endHour?: string,
+      startHour?: string
+    },
+    timezone?: string,
+    holidays?: {
+      date?: string,
+      description?: string,
+      recurrence?: string
+    }[]
+  },
+  strategy?: ROUND_ROBIN | RANDOM,
+  taskParams?: {
+    recipients?: string,
+    title?: string
+  },
+  to_phase_id?: string | number,
+  url?: string
+}
+```
+</Accordion>
+
+<Accordion title="condition full type">
+
+```text
+{
+  expressions?: {
+    field_address?: string,
+    id?: string | number,
+    operation?: string,
+    structure_id?: string | number,
+    value?: string
+  }[],
+  expressions_structure?: string[][]
+}
+```
+</Accordion>
+
+<Accordion title="event_params full type">
+
+```text
+{
+  kindOfSla?: string,
+  fromPhaseId?: string | number,
+  inPhaseId?: string | number,
+  to_phase_id?: string | number,
+  triggerAutomationId?: string | number,
+  triggerFieldIds?: (string | number)[]
+}
+```
+</Accordion>
+
+<Accordion title="schedulerCron full type">
+
+```text
+{
+  dayOfMonth?: string,
+  dayOfWeek?: string,
+  hour?: string,
+  minute?: string,
+  month?: string
+}
+```
+</Accordion>
+
+<Accordion title="searchFor full type">
+
+```text
+{
+  field?: string,
+  id?: string | number,
+  operation?: string,
+  value?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `simulationId` | `string \| number` | Yes | — |
+
+
+
+---
+
+## update
+
+`automations.update`
+
+Change an automation, or turn it on or off with active.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pipefy.api.automations.update({ id: 'abc123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | The id. |
+| `active` | `boolean` | No | Whether the automation is active |
+| `action_id` | `string \| number` | No | The automation's action ID Valid options: - create_card - create_connected_card - move_parent_card - move_multiple_cards - move_single_card - schedule_create_card - update_card_field - send_http_request |
+| `action_params` | `object` | No | The automation's action parameters |
+| `action_repo_id` | `string \| number` | No | The action repo ID |
+| `condition` | `object` | No | The automation condition |
+| `event_id` | `string \| number` | No | The automation's event ID Valid options: - all_children_in_phase - card_created - card_moved - field_updated - scheduler - sla_based |
+| `event_params` | `object` | No | The automation's event parameters |
+| `event_repo_id` | `string \| number` | No | The event repo ID |
+| `name` | `string` | No | The automation name |
+| `responseSchema` | `JsonValue` | No | The JSON schema of the reply an HTTP request action expects. |
+| `schedulerCron` | `object` | No | The schedule information on a crontab format |
+| `scheduler_frequency` | `string` | No | The automation frequency Valid options: - hourly - daily - weekly - monthly |
+| `searchFor` | `object[]` | No | The parameters to select itens in a recurring automation |
+
+<AccordionGroup>
+<Accordion title="action_params full type">
+
+```text
+{
+  aiBehaviorParams?: {
+    actionsAttributes?: JsonValue[],
+    capabilitiesAttributes?: JsonValue[],
+    dataSourceIds?: (string | number)[],
+    instruction?: string,
+    referencedFieldIds?: (string | number)[]
+  },
+  aiParams?: {
+    fieldIds?: (string | number)[],
+    mcpServerConfig?: {
+      serverIds?: (string | number)[],
+      toolsFilters?: JsonValue[]
+    },
+    skillsIds?: (string | number)[],
+    value?: string
+  },
+  authenticationAddTo?: HEADERS | QUERY_PARAMS,
+  authenticationKey?: string,
+  authenticationType?: api_key | authorization | no_auth | oauth2,
+  authenticationValue?: string,
+  body?: string,
+  card_id?: string,
+  email_template_id?: string | number,
+  field_map?: {
+    fieldId?: string,
+    inputMode?: string,
+    value?: string
+  }[],
+  fields_map_order?: string[],
+  headers?: string,
+  httpMethod?: POST | PUT | PATCH | DELETE | GET,
+  oauth2Uuid?: string,
+  slaParams?: {
+    monday?: {
+      enabled?: boolean,
+      endHour?: string,
+      startHour?: string
+    },
+    tuesday?: {
+      enabled?: boolean,
+      endHour?: string,
+      startHour?: string
+    },
+    wednesday?: {
+      enabled?: boolean,
+      endHour?: string,
+      startHour?: string
+    },
+    thursday?: {
+      enabled?: boolean,
+      endHour?: string,
+      startHour?: string
+    },
+    friday?: {
+      enabled?: boolean,
+      endHour?: string,
+      startHour?: string
+    },
+    saturday?: {
+      enabled?: boolean,
+      endHour?: string,
+      startHour?: string
+    },
+    sunday?: {
+      enabled?: boolean,
+      endHour?: string,
+      startHour?: string
+    },
+    timezone?: string,
+    holidays?: {
+      date?: string,
+      description?: string,
+      recurrence?: string
+    }[]
+  },
+  strategy?: ROUND_ROBIN | RANDOM,
+  taskParams?: {
+    recipients?: string,
+    title?: string
+  },
+  to_phase_id?: string | number,
+  url?: string
+}
+```
+</Accordion>
+
+<Accordion title="condition full type">
+
+```text
+{
+  expressions?: {
+    field_address?: string,
+    id?: string | number,
+    operation?: string,
+    structure_id?: string | number,
+    value?: string
+  }[],
+  expressions_structure?: string[][]
+}
+```
+</Accordion>
+
+<Accordion title="event_params full type">
+
+```text
+{
+  kindOfSla?: string,
+  fromPhaseId?: string | number,
+  inPhaseId?: string | number,
+  to_phase_id?: string | number,
+  triggerAutomationId?: string | number,
+  triggerFieldIds?: (string | number)[]
+}
+```
+</Accordion>
+
+<Accordion title="schedulerCron full type">
+
+```text
+{
+  dayOfMonth?: string,
+  dayOfWeek?: string,
+  hour?: string,
+  minute?: string,
+  month?: string
+}
+```
+</Accordion>
+
+<Accordion title="searchFor full type">
+
+```text
+{
+  field?: string,
+  id?: string | number,
+  operation?: string,
+  value?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `automation` | `object` | Yes | — |
+| `error_details` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="automation full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  active?: boolean | number | string | null,
+  actionEnabled?: boolean | number | string | null,
+  disabledReason?: string | number | null,
+  event_id?: string | number | null,
+  action_id?: string | number | null,
+  event_repo?: {
+    id?: string | number | null,
+    name?: string | number | null
+  } | null,
+  event_params?: {
+    fromPhaseId?: string | number | null,
+    inPhaseId?: string | number | null,
+    to_phase_id?: string | number | null,
+    kindOfSla?: string | number | null,
+    triggerAutomationId?: string | number | null,
+    triggerFieldIds?: (string | number)[] | null
+  } | null,
+  condition?: {
+    id?: string | number | null,
+    expressions?: {
+      id?: string | number | null,
+      structure_id?: string | number | null,
+      field_address?: string | number | null,
+      operation?: string | number | null,
+      value?: string | number | null
+    }[] | null,
+    expressions_structure?: JsonValue | null
+  } | null
+}
+```
+</Accordion>
+
+<Accordion title="error_details full type">
+
+```text
+{
+  object_name?: string | number | null,
+  object_key?: string | number | null,
+  messages?: (string | number)[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

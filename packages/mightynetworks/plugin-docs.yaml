@@ -1,0 +1,651 @@
+displayName: Mighty Networks
+domain: onmighty.com
+description: Manage members, spaces, posts, events, courses, plans and badges of a Mighty Networks community.
+category: chat
+docsUrl: https://docs.onmighty.com/admin-api
+recommendedAuth: api_key
+connect:
+  fields:
+    api_key:
+      required: true
+      label: Admin API key
+    network:
+      required: true
+      label: Network address
+      host_of:
+      - .mn.co
+      example: my-community
+  check:
+    op: me.get
+    paid: true
+overviewNote: 'Create the key in your Network under Admin, Settings, API Keys. It needs the Momentum plan or higher, and it acts as the host who made it. The key of the separate
+  GraphQL API (Integrations, Mighty API) does not work here. Enter your community''s address, such as `your-name.mn.co`. If you use your own domain, enter the `mn.co` name
+  or the number of the Network.
+
+
+  Start with members.findByEmail to turn an email address into a member ID, and spaces.list, plans.list or tags.list for the other IDs. Lists return up to 100 records a page:
+  raise `page` while `links.next` is set.
+
+
+  Every call uses the Network''s Mighty Credits, the balance it shares with Cohost and Mighty''s other APIs.
+
+
+  Webhooks: in Admin, Integrations, Webhooks, add the address Corsair shows and make up a long random API key for it. Store the same value as the webhook secret. Mighty sends
+  it with each event, which is how Corsair knows the event is real. Events carry IDs, so read the record for the details.'
+examples:
+  read:
+    path: me.get
+    title: Read the person and the Network this key belongs to
+    args: {}
+  write:
+    path: members.updateName
+    title: Change a member's first or last name
+    args:
+      id: 1234
+      body:
+        first_name: Jane
+        last_name: Smith
+apiExamples:
+  members.list:
+    args:
+      page: 1
+      per_page: 50
+  members.get:
+    args:
+      id: 1234
+  members.findByEmail:
+    args:
+      email: user@example.com
+  members.create:
+    args:
+      body:
+        email: user@example.com
+        first_name: John
+        last_name: Doe
+        role: contributor
+        send_welcome_email: false
+  members.updateName:
+    args:
+      id: 1234
+      body:
+        first_name: Jane
+        last_name: Smith
+  members.setRole:
+    args:
+      id: 1234
+      body:
+        role: moderator
+  members.setEmail:
+    args:
+      id: 1234
+      body:
+        email: newemail@example.com
+  members.deleteAccount:
+    args:
+      id: 1234
+  members.remove:
+    args:
+      id: 1234
+      cancel_plans: false
+  members.sendPasswordReset:
+    args:
+      member_id: 1234
+  members.listSpaces:
+    args:
+      member_id: 1234
+      page: 1
+      per_page: 50
+  members.listPlans:
+    args:
+      member_id: 1234
+      page: 1
+      per_page: 50
+  memberTags.list:
+    args:
+      member_id: 1234
+      page: 1
+      per_page: 50
+  memberTags.get:
+    args:
+      member_id: 1234
+      tag_id: 1234
+  memberTags.add:
+    args:
+      member_id: 1234
+      body:
+        tag_id: 77
+  memberTags.remove:
+    args:
+      member_id: 1234
+      tag_id: 1234
+  memberBadges.list:
+    args:
+      member_id: 1234
+      page: 1
+      per_page: 50
+  memberBadges.get:
+    args:
+      member_id: 1234
+      badge_id: 1234
+  memberBadges.add:
+    args:
+      member_id: 1234
+      body:
+        badge_id: 88
+  memberBadges.remove:
+    args:
+      member_id: 1234
+      badge_id: 1234
+  spaces.list:
+    args:
+      page: 1
+      per_page: 50
+  spaces.get:
+    args:
+      id: 1234
+  spaces.create:
+    args:
+      body:
+        name: Watercolours
+  spaces.rename:
+    args:
+      id: 1234
+      body:
+        name: Watercolours and ink
+  spaces.moveToCollection:
+    args:
+      id: 1234
+      body:
+        collection_id: 55
+  spaces.delete:
+    args:
+      id: 1234
+  spaceMembers.list:
+    args:
+      space_id: 1234
+      page: 1
+      per_page: 50
+  spaceMembers.get:
+    args:
+      space_id: 1234
+      user_id: 1234
+  spaceMembers.add:
+    args:
+      space_id: 1234
+      user_id: 1234
+  spaceMembers.setRole:
+    args:
+      space_id: 1234
+      user_id: 1234
+      body:
+        role: moderator
+  spaceMembers.remove:
+    args:
+      space_id: 1234
+      user_id: 1234
+  spaceMembers.banFromNetwork:
+    args:
+      space_id: 1234
+      user_id: 1234
+      body:
+        ban_reason: Spam
+  collections.list:
+    args:
+      page: 1
+      per_page: 50
+  collections.get:
+    args:
+      id: 1234
+  collections.create:
+    args:
+      body:
+        name: Classes
+        description: Everything we teach
+  collections.update:
+    args:
+      id: 1234
+      body:
+        name: Classes
+        description: Everything we teach
+  collections.setVisibility:
+    args:
+      id: 1234
+      body:
+        visible_to_members: true
+  collections.reorderSpaces:
+    args:
+      id: 1234
+      page: 1
+      per_page: 50
+      body:
+        spaces:
+        - space_id: 11
+          position: 1
+        - space_id: 12
+          position: 2
+  collections.delete:
+    args:
+      id: 1234
+  posts.list:
+    args:
+      page: 1
+      per_page: 50
+  posts.get:
+    args:
+      id: 1234
+  posts.create:
+    args:
+      body:
+        space_id: 11
+        title: Open studio on Friday
+        description: <p>Bring your sketchbook.</p>
+        post_type: article
+      notify: false
+  posts.update:
+    args:
+      id: 1234
+      body:
+        title: Open studio on Saturday
+  posts.updateAndNotify:
+    args:
+      id: 1234
+      body:
+        title: Open studio moves to Saturday
+  posts.delete:
+    args:
+      id: 1234
+  posts.mute:
+    args:
+      post_id: 1234
+      user_id: 1234
+  posts.unmute:
+    args:
+      post_id: 1234
+      user_id: 1234
+  comments.list:
+    args:
+      post_id: 1234
+      page: 1
+      per_page: 50
+  comments.get:
+    args:
+      post_id: 1234
+      id: 1234
+  comments.create:
+    args:
+      post_id: 1234
+      body:
+        text: See you there!
+  comments.delete:
+    args:
+      post_id: 1234
+      id: 1234
+  postReactions.list:
+    args:
+      post_id: 1234
+      page: 1
+      per_page: 50
+  postReactions.add:
+    args:
+      post_id: 1234
+      body:
+        emoji: 🎨
+  postReactions.remove:
+    args:
+      post_id: 1234
+  commentReactions.list:
+    args:
+      comment_id: 1234
+      page: 1
+      per_page: 50
+  commentReactions.add:
+    args:
+      comment_id: 1234
+      body:
+        emoji: 🎨
+  commentReactions.remove:
+    args:
+      comment_id: 1234
+  polls.list:
+    args:
+      page: 1
+      per_page: 50
+  polls.get:
+    args:
+      id: 1234
+  polls.create:
+    args:
+      body:
+        space_id: 11
+        title: Which day suits you?
+        poll_type: multiple_choice
+        choices:
+        - Friday
+        - Saturday
+        notify: false
+  polls.update:
+    args:
+      id: 1234
+      body:
+        title: Which day suits you best?
+  polls.delete:
+    args:
+      id: 1234
+  events.list:
+    args:
+      page: 1
+      per_page: 50
+  events.get:
+    args:
+      id: 1234
+  events.create:
+    args:
+      body:
+        title: Open studio
+        starts_at: '2027-01-15T17:00:00Z'
+        ends_at: '2027-01-15T19:00:00Z'
+        event_type: online_meeting
+        space_id: 11
+        time_zone: Europe/Berlin
+        frequency: weekly
+        by_days: FR
+        recurrence_count: 4
+  events.update:
+    args:
+      id: 1234
+      body:
+        starts_at: '2027-01-16T17:00:00Z'
+        ends_at: '2027-01-16T19:00:00Z'
+  events.updateDetails:
+    args:
+      id: 1234
+      body:
+        title: Winter open studio
+  events.delete:
+    args:
+      id: 1234
+  rsvps.list:
+    args:
+      event_id: 1234
+      page: 1
+      per_page: 50
+      instance_at: '2027-01-15T17:00:00Z'
+  rsvps.get:
+    args:
+      event_id: 1234
+      id: 1234
+  rsvps.set:
+    args:
+      event_id: 1234
+      body:
+        member_id: 1234
+        status: 'yes'
+  rsvps.update:
+    args:
+      event_id: 1234
+      id: 1234
+      body:
+        status: maybe
+  rsvps.delete:
+    args:
+      event_id: 1234
+      id: 1234
+  courseworks.list:
+    args:
+      space_id: 1234
+      page: 1
+      per_page: 50
+  courseworks.get:
+    args:
+      space_id: 1234
+      id: 1234
+  courseworks.createDraft:
+    args:
+      space_id: 1234
+      body:
+        type: lesson
+        title: Mixing greens
+        description: <p>Start with yellow.</p>
+        parent_id: 301
+  courseworks.create:
+    args:
+      space_id: 1234
+      body:
+        type: lesson
+        title: Mixing greens
+        description: <p>Start with yellow.</p>
+        parent_id: 301
+        status: posted
+  courseworks.update:
+    args:
+      space_id: 1234
+      id: 1234
+      body:
+        title: Mixing warm greens
+  courseworks.updateSettings:
+    args:
+      space_id: 1234
+      id: 1234
+      body:
+        status: posted
+        completion_criteria: button
+  courseworks.delete:
+    args:
+      space_id: 1234
+      id: 1234
+  plans.list:
+    args:
+      page: 1
+      per_page: 50
+  plans.get:
+    args:
+      id: 1234
+  plans.archive:
+    args:
+      id: 1234
+  planMembers.list:
+    args:
+      plan_id: 1234
+      page: 1
+      per_page: 50
+  planMembers.get:
+    args:
+      plan_id: 1234
+      member_id: 1234
+  planMembers.add:
+    args:
+      plan_id: 1234
+      user_id: 1234
+  planMembers.remove:
+    args:
+      plan_id: 1234
+      id: 1234
+  planInvites.list:
+    args:
+      plan_id: 1234
+      page: 1
+      per_page: 50
+  planInvites.get:
+    args:
+      plan_id: 1234
+      id: 1234
+  planInvites.send:
+    args:
+      plan_id: 1234
+      email: claude@example.com
+      message: Join us
+  planInvites.resend:
+    args:
+      plan_id: 1234
+      id: 1234
+  planInvites.revoke:
+    args:
+      plan_id: 1234
+      id: 1234
+  subscriptions.list:
+    args:
+      page: 1
+      per_page: 50
+  subscriptions.get:
+    args:
+      id: 1234
+  subscriptions.cancel:
+    args:
+      id: 1234
+      when: end_of_billing_cycle
+  purchases.list:
+    args:
+      page: 1
+      per_page: 50
+  purchases.get:
+    args:
+      id: 1234
+  purchases.revoke:
+    args:
+      id: 1234
+      immediate: false
+  invites.list:
+    args:
+      page: 1
+      per_page: 50
+  invites.send:
+    args:
+      body:
+        recipient_email: claude@example.com
+        recipient_first_name: Claude
+        recipient_last_name: Monet
+  invites.update:
+    args:
+      id: 1234
+      body:
+        recipient_email: monet@example.com
+  invites.delete:
+    args:
+      id: 1234
+  tags.list:
+    args:
+      page: 1
+      per_page: 50
+  tags.get:
+    args:
+      id: 1234
+  tags.create:
+    args:
+      body:
+        title: Founding member
+        color: '#336699'
+  tags.update:
+    args:
+      id: 1234
+      body:
+        title: Founding members
+  tags.delete:
+    args:
+      id: 1234
+  badges.list:
+    args:
+      page: 1
+      per_page: 50
+  badges.get:
+    args:
+      id: 1234
+  badges.create:
+    args:
+      body:
+        title: Mentor
+        description: Helps newcomers
+        color: '#336699'
+        avatar_id: 900
+  badges.update:
+    args:
+      id: 1234
+      body:
+        title: Mentors
+  badges.delete:
+    args:
+      id: 1234
+  profileFields.list:
+    args:
+      page: 1
+      per_page: 50
+  profileFields.get:
+    args:
+      id: 1234
+  profileFields.create:
+    args:
+      body:
+        title: Favorite Color
+        response_type: dropdown_single_select
+        privacy: public
+        response_by: individual_member
+        options:
+        - Red
+        - Blue
+  profileFields.update:
+    args:
+      id: 1234
+      body:
+        title: Favourite colour
+  profileFields.setVisibility:
+    args:
+      id: 1234
+      body:
+        status: visible
+        notify_all_members: false
+  profileFields.delete:
+    args:
+      id: 1234
+  profileFieldOptions.list:
+    args:
+      custom_field_id: 1234
+      page: 1
+      per_page: 50
+  profileFieldOptions.get:
+    args:
+      custom_field_id: 1234
+      id: 1234
+  profileFieldOptions.create:
+    args:
+      custom_field_id: 1234
+      body:
+        title: Green
+  profileFieldOptions.update:
+    args:
+      custom_field_id: 1234
+      id: 1234
+      body:
+        title: Dark green
+  profileFieldOptions.delete:
+    args:
+      custom_field_id: 1234
+      id: 1234
+  profileAnswers.list:
+    args:
+      custom_field_id: 1234
+      member_id: 1234
+      page: 1
+      per_page: 50
+  profileAnswers.get:
+    args:
+      custom_field_id: 1234
+      member_id: 1234
+      id: 1234
+  profileAnswers.set:
+    args:
+      custom_field_id: 1234
+      member_id: 1234
+      body:
+        segment_ids:
+        - 77
+  profileAnswers.delete:
+    args:
+      custom_field_id: 1234
+      member_id: 1234
+  abuseReports.list:
+    args:
+      page: 1
+      per_page: 50
+  assets.upload:
+    args:
+      file: https://example.org/badge.png
+      asset_style: avatar

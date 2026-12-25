@@ -34,9 +34,9 @@ pnpm add @corsair-dev/googleplay
 | `basePlans.offers.list` | `googleplay.api.basePlans.offers.list` | `read` | Lists all offers under a given subscription. |
 | `basePlans.offers.patch` | `googleplay.api.basePlans.offers.patch` | `write` | Updates an existing subscription offer. |
 | `edits.apks.list` | `googleplay.api.edits.apks.list` | `read` | Lists all current APKs of the app and edit. |
-| `edits.apks.upload` | `googleplay.api.edits.apks.upload` | `write` | Uploads an APK and adds to the current edit. |
+| `edits.apks.upload` | `googleplay.api.edits.apks.upload` | `write` | Uploads an APK and adds to the current edit. If the call times out, read edits.apks.list before sending the file again: the upload may have finished. |
 | `edits.bundles.list` | `googleplay.api.edits.bundles.list` | `read` | Lists all current Android App Bundles of the app and edit. |
-| `edits.bundles.upload` | `googleplay.api.edits.bundles.upload` | `write` | Uploads a new Android App Bundle to this edit. If you are using the Google API client libraries, please increase the timeout of the http request before calling this endpoint (a timeout of 2 minutes is recommended). See [Timeouts and Errors](https://developers.google.com/api-client-library/java/google-api-java-client/errors) for an example in java. |
+| `edits.bundles.upload` | `googleplay.api.edits.bundles.upload` | `write` | Uploads a new Android App Bundle to this edit. Google asks callers to allow 2 minutes for a large bundle. If the call times out, read edits.bundles.list before sending the file again: the upload may have finished. |
 | `edits.commit` | `googleplay.api.edits.commit` | `destructive` | Commits an app edit. |
 | `edits.countryAvailability.get` | `googleplay.api.edits.countryAvailability.get` | `read` | Gets country availability. |
 | `edits.create` | `googleplay.api.edits.create` | `write` | Creates a new edit for an app. |

@@ -1,0 +1,1334 @@
+---
+title: "Big Cartel webhooks"
+sidebarTitle: "Webhooks"
+description: "Big Cartel incoming webhooks in Corsair: the event paths to subscribe to, the payload each event carries, and the response data."
+robots: "noindex"
+---
+
+The Big Cartel plugin handles incoming webhooks. Point your provider’s subscription URL at your Corsair HTTP handler (see [Overview](/plugins/bigcartel/overview) for setup context and the exact URL shape).
+
+<Info>
+**New to Corsair?** See [webhooks](/concepts/webhooks) and [hooks](/concepts/hooks).
+</Info>
+
+## Webhook map
+
+- `account`
+  - `deauthorized` (`account.deauthorized`)
+  - `planDowngraded` (`account.planDowngraded`)
+  - `planUpgraded` (`account.planUpgraded`)
+  - `updated` (`account.updated`)
+- `carts`
+  - `abandoned` (`carts.abandoned`)
+  - `updated` (`carts.updated`)
+- `orders`
+  - `created` (`orders.created`)
+  - `updated` (`orders.updated`)
+- `products`
+  - `created` (`products.created`)
+  - `deleted` (`products.deleted`)
+  - `updated` (`products.updated`)
+- `shipments`
+  - `created` (`shipments.created`)
+  - `deleted` (`shipments.deleted`)
+  - `updated` (`shipments.updated`)
+
+## HTTP handler setup
+
+```ts app/api/webhook/route.ts
+import { processWebhook } from "corsair";
+import { corsair } from "@/server/corsair";
+
+export async function POST(request: Request) {
+    const headers = Object.fromEntries(request.headers);
+    // With multiTenancy, give each tenant its own URL (/api/webhook?tenantId=acme):
+    // the query says whose account, secret and hooks handle the delivery.
+    const query = Object.fromEntries(new URL(request.url).searchParams);
+    // The raw text, not request.json(): signatures are checked over the exact bytes sent.
+    const body = await request.text();
+    const result = await processWebhook(corsair, headers, body, query);
+    if (!result.plugin) {
+        return Response.json({ success: false }, { status: 404 });
+    }
+    // Preserve explicit refusals such as 401. A refusal without a status defaults to 400.
+    const status =
+        result.response?.success === false ? (result.response.statusCode ?? 400) : 200;
+    return Response.json(result.response ?? { success: true }, {
+        status,
+        headers: result.responseHeaders,
+    });
+}
+```
+
+## Events
+
+## Account
+
+### Deauthorized
+
+`account.deauthorized`
+
+Big Cartel account.deauthorized with shop and resource IDs.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string \| number` | Yes | — |
+| `type` | `account.deauthorized \| account.updated \| account.plan.upgraded \| account.plan.downgraded \| cart.abandoned \| cart.updated \| order.created \| order.updated \| product.created \| product.updated \| product.deleted \| shipment.created \| shipment.updated \| shipment.deleted` | Yes | — |
+| `payload` | `string \| number \| object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="payload full type">
+
+```text
+string | number | {
+  data: {
+    id?: string | number,
+    order_id?: string | number,
+    attributes?: {
+      order_id?: string | number,
+      updated_at?: string | null
+    } | null,
+    relationships?: {
+      order?: {
+        data: {
+          id: string | number
+        }
+      } | null
+    } | null
+  }
+} | {
+  id?: string | number,
+  order_id?: string | number,
+  attributes?: {
+    order_id?: string | number,
+    updated_at?: string | null
+  } | null,
+  relationships?: {
+    order?: {
+      data: {
+        id: string | number
+      }
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  account_id: string | number,
+  type: account.deauthorized | account.updated | account.plan.upgraded | account.plan.downgraded | cart.abandoned | cart.updated | order.created | order.updated | product.created | product.updated | product.deleted | shipment.created | shipment.updated | shipment.deleted,
+  resourceId: string | number,
+  orderId?: string | number,
+  updatedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+bigcartel({
+    webhookHooks: {
+        account: {
+            deauthorized: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Plan Downgraded
+
+`account.planDowngraded`
+
+Big Cartel account.plan.downgraded with shop and resource IDs.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string \| number` | Yes | — |
+| `type` | `account.deauthorized \| account.updated \| account.plan.upgraded \| account.plan.downgraded \| cart.abandoned \| cart.updated \| order.created \| order.updated \| product.created \| product.updated \| product.deleted \| shipment.created \| shipment.updated \| shipment.deleted` | Yes | — |
+| `payload` | `string \| number \| object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="payload full type">
+
+```text
+string | number | {
+  data: {
+    id?: string | number,
+    order_id?: string | number,
+    attributes?: {
+      order_id?: string | number,
+      updated_at?: string | null
+    } | null,
+    relationships?: {
+      order?: {
+        data: {
+          id: string | number
+        }
+      } | null
+    } | null
+  }
+} | {
+  id?: string | number,
+  order_id?: string | number,
+  attributes?: {
+    order_id?: string | number,
+    updated_at?: string | null
+  } | null,
+  relationships?: {
+    order?: {
+      data: {
+        id: string | number
+      }
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  account_id: string | number,
+  type: account.deauthorized | account.updated | account.plan.upgraded | account.plan.downgraded | cart.abandoned | cart.updated | order.created | order.updated | product.created | product.updated | product.deleted | shipment.created | shipment.updated | shipment.deleted,
+  resourceId: string | number,
+  orderId?: string | number,
+  updatedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+bigcartel({
+    webhookHooks: {
+        account: {
+            planDowngraded: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Plan Upgraded
+
+`account.planUpgraded`
+
+Big Cartel account.plan.upgraded with shop and resource IDs.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string \| number` | Yes | — |
+| `type` | `account.deauthorized \| account.updated \| account.plan.upgraded \| account.plan.downgraded \| cart.abandoned \| cart.updated \| order.created \| order.updated \| product.created \| product.updated \| product.deleted \| shipment.created \| shipment.updated \| shipment.deleted` | Yes | — |
+| `payload` | `string \| number \| object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="payload full type">
+
+```text
+string | number | {
+  data: {
+    id?: string | number,
+    order_id?: string | number,
+    attributes?: {
+      order_id?: string | number,
+      updated_at?: string | null
+    } | null,
+    relationships?: {
+      order?: {
+        data: {
+          id: string | number
+        }
+      } | null
+    } | null
+  }
+} | {
+  id?: string | number,
+  order_id?: string | number,
+  attributes?: {
+    order_id?: string | number,
+    updated_at?: string | null
+  } | null,
+  relationships?: {
+    order?: {
+      data: {
+        id: string | number
+      }
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  account_id: string | number,
+  type: account.deauthorized | account.updated | account.plan.upgraded | account.plan.downgraded | cart.abandoned | cart.updated | order.created | order.updated | product.created | product.updated | product.deleted | shipment.created | shipment.updated | shipment.deleted,
+  resourceId: string | number,
+  orderId?: string | number,
+  updatedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+bigcartel({
+    webhookHooks: {
+        account: {
+            planUpgraded: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Updated
+
+`account.updated`
+
+Big Cartel account.updated with shop and resource IDs.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string \| number` | Yes | — |
+| `type` | `account.deauthorized \| account.updated \| account.plan.upgraded \| account.plan.downgraded \| cart.abandoned \| cart.updated \| order.created \| order.updated \| product.created \| product.updated \| product.deleted \| shipment.created \| shipment.updated \| shipment.deleted` | Yes | — |
+| `payload` | `string \| number \| object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="payload full type">
+
+```text
+string | number | {
+  data: {
+    id?: string | number,
+    order_id?: string | number,
+    attributes?: {
+      order_id?: string | number,
+      updated_at?: string | null
+    } | null,
+    relationships?: {
+      order?: {
+        data: {
+          id: string | number
+        }
+      } | null
+    } | null
+  }
+} | {
+  id?: string | number,
+  order_id?: string | number,
+  attributes?: {
+    order_id?: string | number,
+    updated_at?: string | null
+  } | null,
+  relationships?: {
+    order?: {
+      data: {
+        id: string | number
+      }
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  account_id: string | number,
+  type: account.deauthorized | account.updated | account.plan.upgraded | account.plan.downgraded | cart.abandoned | cart.updated | order.created | order.updated | product.created | product.updated | product.deleted | shipment.created | shipment.updated | shipment.deleted,
+  resourceId: string | number,
+  orderId?: string | number,
+  updatedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+bigcartel({
+    webhookHooks: {
+        account: {
+            updated: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Carts
+
+### Abandoned
+
+`carts.abandoned`
+
+Big Cartel cart.abandoned with shop and resource IDs.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string \| number` | Yes | — |
+| `type` | `account.deauthorized \| account.updated \| account.plan.upgraded \| account.plan.downgraded \| cart.abandoned \| cart.updated \| order.created \| order.updated \| product.created \| product.updated \| product.deleted \| shipment.created \| shipment.updated \| shipment.deleted` | Yes | — |
+| `payload` | `string \| number \| object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="payload full type">
+
+```text
+string | number | {
+  data: {
+    id?: string | number,
+    order_id?: string | number,
+    attributes?: {
+      order_id?: string | number,
+      updated_at?: string | null
+    } | null,
+    relationships?: {
+      order?: {
+        data: {
+          id: string | number
+        }
+      } | null
+    } | null
+  }
+} | {
+  id?: string | number,
+  order_id?: string | number,
+  attributes?: {
+    order_id?: string | number,
+    updated_at?: string | null
+  } | null,
+  relationships?: {
+    order?: {
+      data: {
+        id: string | number
+      }
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  account_id: string | number,
+  type: account.deauthorized | account.updated | account.plan.upgraded | account.plan.downgraded | cart.abandoned | cart.updated | order.created | order.updated | product.created | product.updated | product.deleted | shipment.created | shipment.updated | shipment.deleted,
+  resourceId: string | number,
+  orderId?: string | number,
+  updatedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+bigcartel({
+    webhookHooks: {
+        carts: {
+            abandoned: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Updated
+
+`carts.updated`
+
+Big Cartel cart.updated with shop and resource IDs.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string \| number` | Yes | — |
+| `type` | `account.deauthorized \| account.updated \| account.plan.upgraded \| account.plan.downgraded \| cart.abandoned \| cart.updated \| order.created \| order.updated \| product.created \| product.updated \| product.deleted \| shipment.created \| shipment.updated \| shipment.deleted` | Yes | — |
+| `payload` | `string \| number \| object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="payload full type">
+
+```text
+string | number | {
+  data: {
+    id?: string | number,
+    order_id?: string | number,
+    attributes?: {
+      order_id?: string | number,
+      updated_at?: string | null
+    } | null,
+    relationships?: {
+      order?: {
+        data: {
+          id: string | number
+        }
+      } | null
+    } | null
+  }
+} | {
+  id?: string | number,
+  order_id?: string | number,
+  attributes?: {
+    order_id?: string | number,
+    updated_at?: string | null
+  } | null,
+  relationships?: {
+    order?: {
+      data: {
+        id: string | number
+      }
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  account_id: string | number,
+  type: account.deauthorized | account.updated | account.plan.upgraded | account.plan.downgraded | cart.abandoned | cart.updated | order.created | order.updated | product.created | product.updated | product.deleted | shipment.created | shipment.updated | shipment.deleted,
+  resourceId: string | number,
+  orderId?: string | number,
+  updatedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+bigcartel({
+    webhookHooks: {
+        carts: {
+            updated: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Orders
+
+### Created
+
+`orders.created`
+
+Big Cartel order.created with shop and resource IDs.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string \| number` | Yes | — |
+| `type` | `account.deauthorized \| account.updated \| account.plan.upgraded \| account.plan.downgraded \| cart.abandoned \| cart.updated \| order.created \| order.updated \| product.created \| product.updated \| product.deleted \| shipment.created \| shipment.updated \| shipment.deleted` | Yes | — |
+| `payload` | `string \| number \| object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="payload full type">
+
+```text
+string | number | {
+  data: {
+    id?: string | number,
+    order_id?: string | number,
+    attributes?: {
+      order_id?: string | number,
+      updated_at?: string | null
+    } | null,
+    relationships?: {
+      order?: {
+        data: {
+          id: string | number
+        }
+      } | null
+    } | null
+  }
+} | {
+  id?: string | number,
+  order_id?: string | number,
+  attributes?: {
+    order_id?: string | number,
+    updated_at?: string | null
+  } | null,
+  relationships?: {
+    order?: {
+      data: {
+        id: string | number
+      }
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  account_id: string | number,
+  type: account.deauthorized | account.updated | account.plan.upgraded | account.plan.downgraded | cart.abandoned | cart.updated | order.created | order.updated | product.created | product.updated | product.deleted | shipment.created | shipment.updated | shipment.deleted,
+  resourceId: string | number,
+  orderId?: string | number,
+  updatedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+bigcartel({
+    webhookHooks: {
+        orders: {
+            created: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Updated
+
+`orders.updated`
+
+Big Cartel order.updated with shop and resource IDs.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string \| number` | Yes | — |
+| `type` | `account.deauthorized \| account.updated \| account.plan.upgraded \| account.plan.downgraded \| cart.abandoned \| cart.updated \| order.created \| order.updated \| product.created \| product.updated \| product.deleted \| shipment.created \| shipment.updated \| shipment.deleted` | Yes | — |
+| `payload` | `string \| number \| object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="payload full type">
+
+```text
+string | number | {
+  data: {
+    id?: string | number,
+    order_id?: string | number,
+    attributes?: {
+      order_id?: string | number,
+      updated_at?: string | null
+    } | null,
+    relationships?: {
+      order?: {
+        data: {
+          id: string | number
+        }
+      } | null
+    } | null
+  }
+} | {
+  id?: string | number,
+  order_id?: string | number,
+  attributes?: {
+    order_id?: string | number,
+    updated_at?: string | null
+  } | null,
+  relationships?: {
+    order?: {
+      data: {
+        id: string | number
+      }
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  account_id: string | number,
+  type: account.deauthorized | account.updated | account.plan.upgraded | account.plan.downgraded | cart.abandoned | cart.updated | order.created | order.updated | product.created | product.updated | product.deleted | shipment.created | shipment.updated | shipment.deleted,
+  resourceId: string | number,
+  orderId?: string | number,
+  updatedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+bigcartel({
+    webhookHooks: {
+        orders: {
+            updated: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Products
+
+### Created
+
+`products.created`
+
+Big Cartel product.created with shop and resource IDs.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string \| number` | Yes | — |
+| `type` | `account.deauthorized \| account.updated \| account.plan.upgraded \| account.plan.downgraded \| cart.abandoned \| cart.updated \| order.created \| order.updated \| product.created \| product.updated \| product.deleted \| shipment.created \| shipment.updated \| shipment.deleted` | Yes | — |
+| `payload` | `string \| number \| object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="payload full type">
+
+```text
+string | number | {
+  data: {
+    id?: string | number,
+    order_id?: string | number,
+    attributes?: {
+      order_id?: string | number,
+      updated_at?: string | null
+    } | null,
+    relationships?: {
+      order?: {
+        data: {
+          id: string | number
+        }
+      } | null
+    } | null
+  }
+} | {
+  id?: string | number,
+  order_id?: string | number,
+  attributes?: {
+    order_id?: string | number,
+    updated_at?: string | null
+  } | null,
+  relationships?: {
+    order?: {
+      data: {
+        id: string | number
+      }
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  account_id: string | number,
+  type: account.deauthorized | account.updated | account.plan.upgraded | account.plan.downgraded | cart.abandoned | cart.updated | order.created | order.updated | product.created | product.updated | product.deleted | shipment.created | shipment.updated | shipment.deleted,
+  resourceId: string | number,
+  orderId?: string | number,
+  updatedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+bigcartel({
+    webhookHooks: {
+        products: {
+            created: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Deleted
+
+`products.deleted`
+
+Big Cartel product.deleted with shop and resource IDs.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string \| number` | Yes | — |
+| `type` | `account.deauthorized \| account.updated \| account.plan.upgraded \| account.plan.downgraded \| cart.abandoned \| cart.updated \| order.created \| order.updated \| product.created \| product.updated \| product.deleted \| shipment.created \| shipment.updated \| shipment.deleted` | Yes | — |
+| `payload` | `string \| number \| object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="payload full type">
+
+```text
+string | number | {
+  data: {
+    id?: string | number,
+    order_id?: string | number,
+    attributes?: {
+      order_id?: string | number,
+      updated_at?: string | null
+    } | null,
+    relationships?: {
+      order?: {
+        data: {
+          id: string | number
+        }
+      } | null
+    } | null
+  }
+} | {
+  id?: string | number,
+  order_id?: string | number,
+  attributes?: {
+    order_id?: string | number,
+    updated_at?: string | null
+  } | null,
+  relationships?: {
+    order?: {
+      data: {
+        id: string | number
+      }
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  account_id: string | number,
+  type: account.deauthorized | account.updated | account.plan.upgraded | account.plan.downgraded | cart.abandoned | cart.updated | order.created | order.updated | product.created | product.updated | product.deleted | shipment.created | shipment.updated | shipment.deleted,
+  resourceId: string | number,
+  orderId?: string | number,
+  updatedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+bigcartel({
+    webhookHooks: {
+        products: {
+            deleted: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Updated
+
+`products.updated`
+
+Big Cartel product.updated with shop and resource IDs.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string \| number` | Yes | — |
+| `type` | `account.deauthorized \| account.updated \| account.plan.upgraded \| account.plan.downgraded \| cart.abandoned \| cart.updated \| order.created \| order.updated \| product.created \| product.updated \| product.deleted \| shipment.created \| shipment.updated \| shipment.deleted` | Yes | — |
+| `payload` | `string \| number \| object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="payload full type">
+
+```text
+string | number | {
+  data: {
+    id?: string | number,
+    order_id?: string | number,
+    attributes?: {
+      order_id?: string | number,
+      updated_at?: string | null
+    } | null,
+    relationships?: {
+      order?: {
+        data: {
+          id: string | number
+        }
+      } | null
+    } | null
+  }
+} | {
+  id?: string | number,
+  order_id?: string | number,
+  attributes?: {
+    order_id?: string | number,
+    updated_at?: string | null
+  } | null,
+  relationships?: {
+    order?: {
+      data: {
+        id: string | number
+      }
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  account_id: string | number,
+  type: account.deauthorized | account.updated | account.plan.upgraded | account.plan.downgraded | cart.abandoned | cart.updated | order.created | order.updated | product.created | product.updated | product.deleted | shipment.created | shipment.updated | shipment.deleted,
+  resourceId: string | number,
+  orderId?: string | number,
+  updatedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+bigcartel({
+    webhookHooks: {
+        products: {
+            updated: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Shipments
+
+### Created
+
+`shipments.created`
+
+Big Cartel shipment.created with shop and resource IDs.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string \| number` | Yes | — |
+| `type` | `account.deauthorized \| account.updated \| account.plan.upgraded \| account.plan.downgraded \| cart.abandoned \| cart.updated \| order.created \| order.updated \| product.created \| product.updated \| product.deleted \| shipment.created \| shipment.updated \| shipment.deleted` | Yes | — |
+| `payload` | `string \| number \| object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="payload full type">
+
+```text
+string | number | {
+  data: {
+    id?: string | number,
+    order_id?: string | number,
+    attributes?: {
+      order_id?: string | number,
+      updated_at?: string | null
+    } | null,
+    relationships?: {
+      order?: {
+        data: {
+          id: string | number
+        }
+      } | null
+    } | null
+  }
+} | {
+  id?: string | number,
+  order_id?: string | number,
+  attributes?: {
+    order_id?: string | number,
+    updated_at?: string | null
+  } | null,
+  relationships?: {
+    order?: {
+      data: {
+        id: string | number
+      }
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  account_id: string | number,
+  type: account.deauthorized | account.updated | account.plan.upgraded | account.plan.downgraded | cart.abandoned | cart.updated | order.created | order.updated | product.created | product.updated | product.deleted | shipment.created | shipment.updated | shipment.deleted,
+  resourceId: string | number,
+  orderId?: string | number,
+  updatedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+bigcartel({
+    webhookHooks: {
+        shipments: {
+            created: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Deleted
+
+`shipments.deleted`
+
+Big Cartel shipment.deleted with shop and resource IDs.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string \| number` | Yes | — |
+| `type` | `account.deauthorized \| account.updated \| account.plan.upgraded \| account.plan.downgraded \| cart.abandoned \| cart.updated \| order.created \| order.updated \| product.created \| product.updated \| product.deleted \| shipment.created \| shipment.updated \| shipment.deleted` | Yes | — |
+| `payload` | `string \| number \| object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="payload full type">
+
+```text
+string | number | {
+  data: {
+    id?: string | number,
+    order_id?: string | number,
+    attributes?: {
+      order_id?: string | number,
+      updated_at?: string | null
+    } | null,
+    relationships?: {
+      order?: {
+        data: {
+          id: string | number
+        }
+      } | null
+    } | null
+  }
+} | {
+  id?: string | number,
+  order_id?: string | number,
+  attributes?: {
+    order_id?: string | number,
+    updated_at?: string | null
+  } | null,
+  relationships?: {
+    order?: {
+      data: {
+        id: string | number
+      }
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  account_id: string | number,
+  type: account.deauthorized | account.updated | account.plan.upgraded | account.plan.downgraded | cart.abandoned | cart.updated | order.created | order.updated | product.created | product.updated | product.deleted | shipment.created | shipment.updated | shipment.deleted,
+  resourceId: string | number,
+  orderId?: string | number,
+  updatedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+bigcartel({
+    webhookHooks: {
+        shipments: {
+            deleted: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Updated
+
+`shipments.updated`
+
+Big Cartel shipment.updated with shop and resource IDs.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string \| number` | Yes | — |
+| `type` | `account.deauthorized \| account.updated \| account.plan.upgraded \| account.plan.downgraded \| cart.abandoned \| cart.updated \| order.created \| order.updated \| product.created \| product.updated \| product.deleted \| shipment.created \| shipment.updated \| shipment.deleted` | Yes | — |
+| `payload` | `string \| number \| object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="payload full type">
+
+```text
+string | number | {
+  data: {
+    id?: string | number,
+    order_id?: string | number,
+    attributes?: {
+      order_id?: string | number,
+      updated_at?: string | null
+    } | null,
+    relationships?: {
+      order?: {
+        data: {
+          id: string | number
+        }
+      } | null
+    } | null
+  }
+} | {
+  id?: string | number,
+  order_id?: string | number,
+  attributes?: {
+    order_id?: string | number,
+    updated_at?: string | null
+  } | null,
+  relationships?: {
+    order?: {
+      data: {
+        id: string | number
+      }
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  account_id: string | number,
+  type: account.deauthorized | account.updated | account.plan.upgraded | account.plan.downgraded | cart.abandoned | cart.updated | order.created | order.updated | product.created | product.updated | product.deleted | shipment.created | shipment.updated | shipment.deleted,
+  resourceId: string | number,
+  orderId?: string | number,
+  updatedAt?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+bigcartel({
+    webhookHooks: {
+        shipments: {
+            updated: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+

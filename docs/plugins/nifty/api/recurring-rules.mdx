@@ -1,0 +1,500 @@
+---
+title: "Nifty API: Recurring Rules"
+sidebarTitle: "Recurring Rules"
+description: "Nifty API reference for Recurring Rules: 5 `nifty.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Nifty API reference](/plugins/nifty/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`recurringRules.create`
+
+Repeat a task: on dates, when it is completed, or when it gets a status. Nifty then creates tasks by itself.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.nifty.api.recurringRules.create({ type: 'date', sourceTaskId: '5MM8V0rW', cron: '0 9 * * 1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `date \| status \| completion` | Yes | What makes this rule fire. date, a cron or schedule timetable. status, the anchored task moving into triggerStatusId. completion, the anchored task being completed. Set once when the rule is created; it cannot be changed afterwards. |
+| `sourceTaskId` | `string \| number` | Yes | The task this rule is anchored to. Required when the rule is created, and server-managed afterwards: each time the rule spawns, the engine repoints it at the newly created task, and it becomes null once end has passed: so a read can return a different task than you sent, or none. |
+| `cron` | `string \| null` | No | Standard 5-field cron for date rules: minute, hour, day-of-month, month, day-of-week (no seconds field). It must resolve to a SINGLE minute and a SINGLE hour: ranges, lists and steps in those two positions are rejected. Occurrences are computed in the timezone reported by tzIana. |
+| `schedule` | `Record<string, JsonValue> \| null` | No | Recurrence timetable for date rules, as an alternative to cron. Send one or the other: if both are present, cron wins and schedule is ignored. |
+| `cloneFields` | `(description \| embedUrl \| startAt \| dueAt \| labels \| fields \| subtasks)[] \| null` | No | Restricts what each spawned task copies from the anchored task. Omit it (or send null) and everything is copied: this is an allowlist, not a set of extras. Allowed entries: description, embedUrl, startAt, dueAt, labels, fields (custom-field values), subtasks. |
+| `dateOffsets` | `object[] \| null` | No | Shifts dates on each spawned task, relative to the date it is spawned on: [&#123; "type": "dueAt", "offset": 3 &#125;] gives every new task a due date 3 days out. offset is a whole number of days and may be negative. |
+| `end` | `string \| null` | No | When the recurrence stops (ISO 8601 timestamp). It must fall after the next occurrence. Once passed, the rule stops spawning: nextRecurrenceAt and sourceTaskId are both cleared. |
+| `weekParity` | `off \| skipEvenWeeks \| skipOddWeeks` | No | Thins a date recurrence out to every other ISO week. off (the default) fires every matching week; skipEvenWeeks fires only in odd ISO weeks; skipOddWeeks fires only in even ones. |
+| `recurOnDateOnly` | `boolean` | No | For date rules: when true the rule fires strictly on its timetable, instead of also spawning early if the anchored task is completed ahead of schedule. |
+| `triggerStatusId` | `string \| number \| null` | No | For status rules: the status whose arrival fires the rule: the next task is spawned when the anchored task moves into it. Required on a status rule and rejected on any other type. Set once when the rule is created. |
+| `idempotencyKey` | `string` | No | Repeats of a call with the same key within 10 minutes do the work once. |
+
+<AccordionGroup>
+<Accordion title="dateOffsets full type">
+
+```text
+{
+  type: dueAt | startAt,
+  offset: number
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `createdAt` | `string \| number \| null` | No | — |
+| `updatedAt` | `string \| number \| null` | No | — |
+| `createdByActorId` | `string \| number \| null` | No | — |
+| `updatedByActorId` | `string \| number \| null` | No | — |
+| `createdByActorType` | `string \| number \| null` | No | — |
+| `updatedByActorType` | `string \| number \| null` | No | — |
+| `type` | `string \| number \| null` | No | — |
+| `cron` | `string \| number \| null` | No | — |
+| `schedule` | `Record<string, JsonValue> \| JsonValue[] \| string \| number \| null` | No | — |
+| `cloneFields` | `(string \| number)[] \| JsonValue[] \| Record<string, JsonValue> \| string \| number \| null` | No | — |
+| `dateOffsets` | `object[] \| JsonValue[] \| Record<string, JsonValue> \| string \| number \| null` | No | — |
+| `end` | `string \| number \| null` | No | — |
+| `weekParity` | `string \| number \| null` | No | — |
+| `recurOnDateOnly` | `boolean \| number \| string \| null` | No | — |
+| `triggerStatusId` | `string \| number \| null` | No | — |
+| `onComplete` | `boolean \| number \| string \| null` | No | — |
+| `sourceTaskId` | `string \| number \| null` | No | — |
+| `nextRecurrenceAt` | `string \| number \| null` | No | — |
+| `targetStatusId` | `string \| number \| null` | No | — |
+| `tzIana` | `string \| number \| null` | No | — |
+| `tzOffset` | `number \| string \| null` | No | — |
+| `sourceTask` | `object \| null` | No | — |
+| `targetStatus` | `object \| null` | No | — |
+| `createdByActor` | `object \| null` | No | — |
+| `updatedByActor` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="dateOffsets full type">
+
+```text
+{
+  type?: string | number | null,
+  offset?: number | string | null
+}[] | JsonValue[] | Record<string, JsonValue> | string | number | null
+```
+</Accordion>
+
+<Accordion title="sourceTask full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="targetStatus full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="createdByActor full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="updatedByActor full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`recurringRules.delete`
+
+Delete a recurring rule for good. The task no longer repeats.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.nifty.api.recurringRules.delete({ id: 'KfS0ha8P' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Id of the Recurring Rule. |
+| `idempotencyKey` | `string` | No | Repeats of a call with the same key within 10 minutes do the work once. |
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`recurringRules.get`
+
+Get one recurring rule.
+
+**Risk:** `read`
+
+```ts
+await corsair.nifty.api.recurringRules.get({ id: 'KfS0ha8P' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Id of the Recurring Rule. |
+| `expand` | `(sourceTask \| targetStatus)[]` | No | Related records to return inline instead of only their ids. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `createdAt` | `string \| number \| null` | No | — |
+| `updatedAt` | `string \| number \| null` | No | — |
+| `createdByActorId` | `string \| number \| null` | No | — |
+| `updatedByActorId` | `string \| number \| null` | No | — |
+| `createdByActorType` | `string \| number \| null` | No | — |
+| `updatedByActorType` | `string \| number \| null` | No | — |
+| `type` | `string \| number \| null` | No | — |
+| `cron` | `string \| number \| null` | No | — |
+| `schedule` | `Record<string, JsonValue> \| JsonValue[] \| string \| number \| null` | No | — |
+| `cloneFields` | `(string \| number)[] \| JsonValue[] \| Record<string, JsonValue> \| string \| number \| null` | No | — |
+| `dateOffsets` | `object[] \| JsonValue[] \| Record<string, JsonValue> \| string \| number \| null` | No | — |
+| `end` | `string \| number \| null` | No | — |
+| `weekParity` | `string \| number \| null` | No | — |
+| `recurOnDateOnly` | `boolean \| number \| string \| null` | No | — |
+| `triggerStatusId` | `string \| number \| null` | No | — |
+| `onComplete` | `boolean \| number \| string \| null` | No | — |
+| `sourceTaskId` | `string \| number \| null` | No | — |
+| `nextRecurrenceAt` | `string \| number \| null` | No | — |
+| `targetStatusId` | `string \| number \| null` | No | — |
+| `tzIana` | `string \| number \| null` | No | — |
+| `tzOffset` | `number \| string \| null` | No | — |
+| `sourceTask` | `object \| null` | No | — |
+| `targetStatus` | `object \| null` | No | — |
+| `createdByActor` | `object \| null` | No | — |
+| `updatedByActor` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="dateOffsets full type">
+
+```text
+{
+  type?: string | number | null,
+  offset?: number | string | null
+}[] | JsonValue[] | Record<string, JsonValue> | string | number | null
+```
+</Accordion>
+
+<Accordion title="sourceTask full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="targetStatus full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="createdByActor full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="updatedByActor full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`recurringRules.list`
+
+List the rules that repeat tasks.
+
+**Risk:** `read`
+
+```ts
+await corsair.nifty.api.recurringRules.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string \| number` | No | Restrict the list to one project. Omit to list recurringRules across every project you can access. |
+| `sort` | `nextRecurrenceAt \| createdAt \| -nextRecurrenceAt \| -createdAt` | No | Field to sort by. Put - in front for the opposite order. Default: createdAt. |
+| `cursor` | `string` | No | nextCursor of the page before. |
+| `limit` | `number` | No | Rows per page, 1 to 200. Default: 50. |
+| `includeTotal` | `boolean` | No | Count all matching rows too, in total. |
+| `expand` | `(sourceTask \| targetStatus)[]` | No | Related records to return inline instead of only their ids. |
+| `type` | `date \| status \| completion \| checkIn` | No | — |
+| `typeIn` | `(date \| status \| completion \| checkIn)[]` | No | One or more of these. |
+| `sourceTaskId` | `string \| number` | No | — |
+| `sourceTaskIdIn` | `string[]` | No | One or more of these. |
+| `nextRecurrenceAtFrom` | `string` | No | At or after this. |
+| `nextRecurrenceAtTo` | `string` | No | At or before this. |
+| `createdAtFrom` | `string` | No | At or after this. |
+| `createdAtTo` | `string` | No | At or before this. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `total` | `number \| string \| null` | No | — |
+| `limit` | `number \| string \| null` | No | — |
+| `hasMore` | `boolean \| number \| string \| null` | No | — |
+| `nextCursor` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  createdAt?: string | number | null,
+  updatedAt?: string | number | null,
+  createdByActorId?: string | number | null,
+  updatedByActorId?: string | number | null,
+  createdByActorType?: string | number | null,
+  updatedByActorType?: string | number | null,
+  type?: string | number | null,
+  cron?: string | number | null,
+  schedule?: Record<string, JsonValue> | JsonValue[] | string | number | null,
+  cloneFields?: (string | number)[] | JsonValue[] | Record<string, JsonValue> | string | number | null,
+  dateOffsets?: {
+    type?: string | number | null,
+    offset?: number | string | null
+  }[] | JsonValue[] | Record<string, JsonValue> | string | number | null,
+  end?: string | number | null,
+  weekParity?: string | number | null,
+  recurOnDateOnly?: boolean | number | string | null,
+  triggerStatusId?: string | number | null,
+  onComplete?: boolean | number | string | null,
+  sourceTaskId?: string | number | null,
+  nextRecurrenceAt?: string | number | null,
+  targetStatusId?: string | number | null,
+  tzIana?: string | number | null,
+  tzOffset?: number | string | null,
+  sourceTask?: {
+    id?: string | number | null,
+    name?: string | number | null
+  } | null,
+  targetStatus?: {
+    id?: string | number | null,
+    name?: string | number | null
+  } | null,
+  createdByActor?: {
+    id?: string | number | null,
+    name?: string | number | null
+  } | null,
+  updatedByActor?: {
+    id?: string | number | null,
+    name?: string | number | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`recurringRules.update`
+
+Change when and how a task repeats. Only what you send changes.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.nifty.api.recurringRules.update({ id: 'KfS0ha8P', end: '2026-06-14T12:00:00.000Z' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Id of the Recurring Rule. |
+| `cron` | `string \| null` | No | Standard 5-field cron for date rules: minute, hour, day-of-month, month, day-of-week (no seconds field). It must resolve to a SINGLE minute and a SINGLE hour: ranges, lists and steps in those two positions are rejected. Occurrences are computed in the timezone reported by tzIana. |
+| `schedule` | `Record<string, JsonValue> \| null` | No | Recurrence timetable for date rules, as an alternative to cron. Send one or the other: if both are present, cron wins and schedule is ignored. |
+| `cloneFields` | `(description \| embedUrl \| startAt \| dueAt \| labels \| fields \| subtasks)[] \| null` | No | Restricts what each spawned task copies from the anchored task. Omit it (or send null) and everything is copied: this is an allowlist, not a set of extras. Allowed entries: description, embedUrl, startAt, dueAt, labels, fields (custom-field values), subtasks. |
+| `dateOffsets` | `object[] \| null` | No | Shifts dates on each spawned task, relative to the date it is spawned on: [&#123; "type": "dueAt", "offset": 3 &#125;] gives every new task a due date 3 days out. offset is a whole number of days and may be negative. |
+| `end` | `string \| null` | No | When the recurrence stops (ISO 8601 timestamp). It must fall after the next occurrence. Once passed, the rule stops spawning: nextRecurrenceAt and sourceTaskId are both cleared. |
+| `weekParity` | `off \| skipEvenWeeks \| skipOddWeeks` | No | Thins a date recurrence out to every other ISO week. off (the default) fires every matching week; skipEvenWeeks fires only in odd ISO weeks; skipOddWeeks fires only in even ones. |
+| `recurOnDateOnly` | `boolean` | No | For date rules: when true the rule fires strictly on its timetable, instead of also spawning early if the anchored task is completed ahead of schedule. |
+| `expectedUpdatedAt` | `string` | No | Optional concurrency guard: the updatedAt you last read. If the resource has changed since, the update is rejected with 409 instead of overwriting the other writer. Re-read, re-derive your change from the current values, and retry with the fresh updatedAt. |
+| `idempotencyKey` | `string` | No | Repeats of a call with the same key within 10 minutes do the work once. |
+
+<AccordionGroup>
+<Accordion title="dateOffsets full type">
+
+```text
+{
+  type: dueAt | startAt,
+  offset: number
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `createdAt` | `string \| number \| null` | No | — |
+| `updatedAt` | `string \| number \| null` | No | — |
+| `createdByActorId` | `string \| number \| null` | No | — |
+| `updatedByActorId` | `string \| number \| null` | No | — |
+| `createdByActorType` | `string \| number \| null` | No | — |
+| `updatedByActorType` | `string \| number \| null` | No | — |
+| `type` | `string \| number \| null` | No | — |
+| `cron` | `string \| number \| null` | No | — |
+| `schedule` | `Record<string, JsonValue> \| JsonValue[] \| string \| number \| null` | No | — |
+| `cloneFields` | `(string \| number)[] \| JsonValue[] \| Record<string, JsonValue> \| string \| number \| null` | No | — |
+| `dateOffsets` | `object[] \| JsonValue[] \| Record<string, JsonValue> \| string \| number \| null` | No | — |
+| `end` | `string \| number \| null` | No | — |
+| `weekParity` | `string \| number \| null` | No | — |
+| `recurOnDateOnly` | `boolean \| number \| string \| null` | No | — |
+| `triggerStatusId` | `string \| number \| null` | No | — |
+| `onComplete` | `boolean \| number \| string \| null` | No | — |
+| `sourceTaskId` | `string \| number \| null` | No | — |
+| `nextRecurrenceAt` | `string \| number \| null` | No | — |
+| `targetStatusId` | `string \| number \| null` | No | — |
+| `tzIana` | `string \| number \| null` | No | — |
+| `tzOffset` | `number \| string \| null` | No | — |
+| `sourceTask` | `object \| null` | No | — |
+| `targetStatus` | `object \| null` | No | — |
+| `createdByActor` | `object \| null` | No | — |
+| `updatedByActor` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="dateOffsets full type">
+
+```text
+{
+  type?: string | number | null,
+  offset?: number | string | null
+}[] | JsonValue[] | Record<string, JsonValue> | string | number | null
+```
+</Accordion>
+
+<Accordion title="sourceTask full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="targetStatus full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="createdByActor full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="updatedByActor full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

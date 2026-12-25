@@ -1,0 +1,747 @@
+---
+title: "Fourthwall API: Orders"
+sidebarTitle: "Orders"
+description: "Fourthwall API reference for Orders: 5 `fourthwall.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Fourthwall API reference](/plugins/fourthwall/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`orders.get`
+
+Read one order with its items, amounts and shipping.
+
+**Risk:** `read`
+
+```ts
+await corsair.fourthwall.api.orders.get({ orderId: '00aa4abd-5778-4199-8161-0b49b2f212e5' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orderId` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `shopId` | `number \| string \| null` | No | — |
+| `friendlyId` | `number \| string \| null` | No | — |
+| `checkoutId` | `number \| string \| null` | No | — |
+| `promotionId` | `number \| string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `email` | `string \| null` | No | — |
+| `emailMarketingOptIn` | `boolean \| null` | No | — |
+| `username` | `string \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `amounts` | `object \| null` | No | — |
+| `billing` | `object \| null` | No | — |
+| `shipping` | `object \| null` | No | — |
+| `offers` | `object[] \| null` | No | — |
+| `source` | `object \| null` | No | — |
+| `trackingParams` | `object \| null` | No | — |
+| `metadata` | `Record<string, string> \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="amounts full type">
+
+```text
+{
+  subtotal?: {
+    value?: number | string | null,
+    currency?: string | null
+  } | null,
+  shipping?: {
+    value?: number | string | null,
+    currency?: string | null
+  } | null,
+  tax?: {
+    value?: number | string | null,
+    currency?: string | null
+  } | null,
+  donation?: {
+    value?: number | string | null,
+    currency?: string | null
+  } | null,
+  discount?: {
+    value?: number | string | null,
+    currency?: string | null
+  } | null,
+  giftCards?: {
+    code?: string | null,
+    amountUsed?: {
+      value?: number | string | null,
+      currency?: string | null
+    } | null
+  }[] | null,
+  total?: {
+    value?: number | string | null,
+    currency?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="billing full type">
+
+```text
+{
+  address?: {
+    name?: string | null,
+    address1?: string | null,
+    address2?: string | null,
+    city?: string | null,
+    state?: string | null,
+    country?: string | null,
+    zip?: string | null,
+    phone?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="shipping full type">
+
+```text
+{
+  address?: {
+    name?: string | null,
+    address1?: string | null,
+    address2?: string | null,
+    city?: string | null,
+    state?: string | null,
+    country?: string | null,
+    zip?: string | null,
+    phone?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="offers full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | null,
+  slug?: string | null,
+  description?: string | null,
+  primaryImage?: {
+    id?: number | string | null,
+    url?: string | null,
+    width?: number | string | null,
+    height?: number | string | null,
+    transformedUrl?: string | null
+  } | null,
+  variant?: {
+    id?: number | string | null,
+    name?: string | null,
+    sku?: string | null,
+    unitPrice?: {
+      value?: number | string | null,
+      currency?: string | null
+    } | null,
+    unitCost?: {
+      value?: number | string | null,
+      currency?: string | null
+    } | null,
+    compareAtPrice?: {
+      value?: number | string | null,
+      currency?: string | null
+    } | null,
+    attributes?: {
+      description?: string | null,
+      color?: {
+        name?: string | null,
+        swatch?: string | null
+      } | null,
+      size?: {
+        name?: string | null
+      } | null
+    } | null,
+    quantity?: number | string | null,
+    price?: {
+      value?: number | string | null,
+      currency?: string | null
+    } | null,
+    cost?: {
+      value?: number | string | null,
+      currency?: string | null
+    } | null,
+    weight?: {
+      value?: number | string | null,
+      unit?: string | null
+    } | null,
+    dimensions?: {
+      length?: number | string | null,
+      width?: number | string | null,
+      height?: number | string | null,
+      unit?: string | null
+    } | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="source full type">
+
+```text
+{
+  type?: string | null,
+  giftId?: number | string | null
+} | {
+  type?: string | null
+} | {
+  type?: string | null
+} | {
+  type?: string | null,
+  giftPurchaseId?: number | string | null,
+  giftId?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="trackingParams full type">
+
+```text
+{
+  fbc?: string | null,
+  fbp?: string | null,
+  utm_source?: string | null,
+  utm_medium?: string | null,
+  utm_campaign?: string | null,
+  utm_content?: string | null,
+  utm_term?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getByFriendlyId
+
+`orders.getByFriendlyId`
+
+Read an order by the short ID the buyer sees.
+
+**Risk:** `read`
+
+```ts
+await corsair.fourthwall.api.orders.getByFriendlyId({ friendlyId: 'D3XZFWPP' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `friendlyId` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `shopId` | `number \| string \| null` | No | — |
+| `friendlyId` | `number \| string \| null` | No | — |
+| `checkoutId` | `number \| string \| null` | No | — |
+| `promotionId` | `number \| string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `email` | `string \| null` | No | — |
+| `emailMarketingOptIn` | `boolean \| null` | No | — |
+| `username` | `string \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `amounts` | `object \| null` | No | — |
+| `billing` | `object \| null` | No | — |
+| `shipping` | `object \| null` | No | — |
+| `offers` | `object[] \| null` | No | — |
+| `source` | `object \| null` | No | — |
+| `trackingParams` | `object \| null` | No | — |
+| `metadata` | `Record<string, string> \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="amounts full type">
+
+```text
+{
+  subtotal?: {
+    value?: number | string | null,
+    currency?: string | null
+  } | null,
+  shipping?: {
+    value?: number | string | null,
+    currency?: string | null
+  } | null,
+  tax?: {
+    value?: number | string | null,
+    currency?: string | null
+  } | null,
+  donation?: {
+    value?: number | string | null,
+    currency?: string | null
+  } | null,
+  discount?: {
+    value?: number | string | null,
+    currency?: string | null
+  } | null,
+  giftCards?: {
+    code?: string | null,
+    amountUsed?: {
+      value?: number | string | null,
+      currency?: string | null
+    } | null
+  }[] | null,
+  total?: {
+    value?: number | string | null,
+    currency?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="billing full type">
+
+```text
+{
+  address?: {
+    name?: string | null,
+    address1?: string | null,
+    address2?: string | null,
+    city?: string | null,
+    state?: string | null,
+    country?: string | null,
+    zip?: string | null,
+    phone?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="shipping full type">
+
+```text
+{
+  address?: {
+    name?: string | null,
+    address1?: string | null,
+    address2?: string | null,
+    city?: string | null,
+    state?: string | null,
+    country?: string | null,
+    zip?: string | null,
+    phone?: string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="offers full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | null,
+  slug?: string | null,
+  description?: string | null,
+  primaryImage?: {
+    id?: number | string | null,
+    url?: string | null,
+    width?: number | string | null,
+    height?: number | string | null,
+    transformedUrl?: string | null
+  } | null,
+  variant?: {
+    id?: number | string | null,
+    name?: string | null,
+    sku?: string | null,
+    unitPrice?: {
+      value?: number | string | null,
+      currency?: string | null
+    } | null,
+    unitCost?: {
+      value?: number | string | null,
+      currency?: string | null
+    } | null,
+    compareAtPrice?: {
+      value?: number | string | null,
+      currency?: string | null
+    } | null,
+    attributes?: {
+      description?: string | null,
+      color?: {
+        name?: string | null,
+        swatch?: string | null
+      } | null,
+      size?: {
+        name?: string | null
+      } | null
+    } | null,
+    quantity?: number | string | null,
+    price?: {
+      value?: number | string | null,
+      currency?: string | null
+    } | null,
+    cost?: {
+      value?: number | string | null,
+      currency?: string | null
+    } | null,
+    weight?: {
+      value?: number | string | null,
+      unit?: string | null
+    } | null,
+    dimensions?: {
+      length?: number | string | null,
+      width?: number | string | null,
+      height?: number | string | null,
+      unit?: string | null
+    } | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="source full type">
+
+```text
+{
+  type?: string | null,
+  giftId?: number | string | null
+} | {
+  type?: string | null
+} | {
+  type?: string | null
+} | {
+  type?: string | null,
+  giftPurchaseId?: number | string | null,
+  giftId?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="trackingParams full type">
+
+```text
+{
+  fbc?: string | null,
+  fbp?: string | null,
+  utm_source?: string | null,
+  utm_medium?: string | null,
+  utm_campaign?: string | null,
+  utm_content?: string | null,
+  utm_term?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`orders.list`
+
+List orders, filtered by status, email or date. The first page is 0. Raise page until it reaches totalPages.
+
+**Risk:** `read`
+
+```ts
+await corsair.fourthwall.api.orders.list({
+	page: 0,
+	size: 5,
+	email: 'supporter@fourthwall.com',
+	createdAfter: '2020-08-13T09:05:36.939Z',
+	createdBefore: '2020-08-13T09:05:36.939Z',
+	updatedAfter: '2020-08-13T09:05:36.939Z',
+	updatedBefore: '2020-08-13T09:05:36.939Z',
+	status: ['CONFIRMED', 'SHIPPED'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | — |
+| `size` | `number` | No | — |
+| `email` | `string` | No | — |
+| `createdAfter` | `string` | No | — |
+| `createdBefore` | `string` | No | — |
+| `updatedAfter` | `string` | No | — |
+| `updatedBefore` | `string` | No | — |
+| `status` | `(CONFIRMED \| PARTIALLY_IN_PRODUCTION \| IN_PRODUCTION \| PARTIALLY_SHIPPED \| SHIPPED \| PARTIALLY_DELIVERED \| DELIVERED \| CANCELLED \| COMPLETED)[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object[]` | Yes | — |
+| `total` | `number \| string \| null` | No | — |
+| `page` | `number \| string \| null` | No | — |
+| `size` | `number \| string \| null` | No | — |
+| `totalPages` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  id?: number | string | null,
+  shopId?: number | string | null,
+  friendlyId?: number | string | null,
+  checkoutId?: number | string | null,
+  promotionId?: number | string | null,
+  status?: string | null,
+  email?: string | null,
+  emailMarketingOptIn?: boolean | null,
+  username?: string | null,
+  message?: string | null,
+  amounts?: {
+    subtotal?: {
+      value?: number | string | null,
+      currency?: string | null
+    } | null,
+    shipping?: {
+      value?: number | string | null,
+      currency?: string | null
+    } | null,
+    tax?: {
+      value?: number | string | null,
+      currency?: string | null
+    } | null,
+    donation?: {
+      value?: number | string | null,
+      currency?: string | null
+    } | null,
+    discount?: {
+      value?: number | string | null,
+      currency?: string | null
+    } | null,
+    giftCards?: {
+      code?: string | null,
+      amountUsed?: {
+        value?: number | string | null,
+        currency?: string | null
+      } | null
+    }[] | null,
+    total?: {
+      value?: number | string | null,
+      currency?: string | null
+    } | null
+  } | null,
+  billing?: {
+    address?: {
+      name?: string | null,
+      address1?: string | null,
+      address2?: string | null,
+      city?: string | null,
+      state?: string | null,
+      country?: string | null,
+      zip?: string | null,
+      phone?: string | null
+    } | null
+  } | null,
+  shipping?: {
+    address?: {
+      name?: string | null,
+      address1?: string | null,
+      address2?: string | null,
+      city?: string | null,
+      state?: string | null,
+      country?: string | null,
+      zip?: string | null,
+      phone?: string | null
+    } | null
+  } | null,
+  offers?: {
+    id?: number | string | null,
+    name?: string | null,
+    slug?: string | null,
+    description?: string | null,
+    primaryImage?: {
+      id?: number | string | null,
+      url?: string | null,
+      width?: number | string | null,
+      height?: number | string | null,
+      transformedUrl?: string | null
+    } | null,
+    variant?: {
+      id?: number | string | null,
+      name?: string | null,
+      sku?: string | null,
+      unitPrice?: {
+        value?: number | string | null,
+        currency?: string | null
+      } | null,
+      unitCost?: {
+        value?: number | string | null,
+        currency?: string | null
+      } | null,
+      compareAtPrice?: {
+        value?: number | string | null,
+        currency?: string | null
+      } | null,
+      attributes?: {
+        description?: string | null,
+        color?: {
+          name?: string | null,
+          swatch?: string | null
+        } | null,
+        size?: {
+          name?: string | null
+        } | null
+      } | null,
+      quantity?: number | string | null,
+      price?: {
+        value?: number | string | null,
+        currency?: string | null
+      } | null,
+      cost?: {
+        value?: number | string | null,
+        currency?: string | null
+      } | null,
+      weight?: {
+        value?: number | string | null,
+        unit?: string | null
+      } | null,
+      dimensions?: {
+        length?: number | string | null,
+        width?: number | string | null,
+        height?: number | string | null,
+        unit?: string | null
+      } | null
+    } | null
+  }[] | null,
+  source?: {
+    type?: string | null,
+    giftId?: number | string | null
+  } | {
+    type?: string | null
+  } | {
+    type?: string | null
+  } | {
+    type?: string | null,
+    giftPurchaseId?: number | string | null,
+    giftId?: number | string | null
+  } | null,
+  trackingParams?: {
+    fbc?: string | null,
+    fbp?: string | null,
+    utm_source?: string | null,
+    utm_medium?: string | null,
+    utm_campaign?: string | null,
+    utm_content?: string | null,
+    utm_term?: string | null
+  } | null,
+  metadata?: Record<string, string> | null,
+  createdAt?: string | null,
+  updatedAt?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## markDownloaded
+
+`orders.markDownloaded`
+
+Mark the files of a digital order as downloaded. If the order has no file and you give defaultFileUrl, the buyer gets that file.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.fourthwall.api.orders.markDownloaded({
+	orderId: '00aa4abd-5778-4199-8161-0b49b2f212e5',
+	body: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orderId` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  defaultFileUrl?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+
+## markDownloadedByFriendlyId
+
+`orders.markDownloadedByFriendlyId`
+
+Mark the files of a digital order as downloaded, by the short ID the buyer sees. If it has no file and you give defaultFileUrl, the buyer gets that file.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.fourthwall.api.orders.markDownloadedByFriendlyId({
+	friendlyId: 'D3XZFWPP',
+	body: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `friendlyId` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  defaultFileUrl?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+

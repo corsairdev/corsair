@@ -1,0 +1,162 @@
+---
+title: "Apache Superset API: Time Limits"
+sidebarTitle: "Time Limits"
+description: "Apache Superset API reference for Time Limits: 4 `superset.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Apache Superset API reference](/plugins/superset/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## acknowledge
+
+`timeLimits.acknowledge`
+
+Acknowledge the time range limits notice
+
+**Risk:** `write`
+
+```ts
+await corsair.superset.api.timeLimits.acknowledge({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `Record<string, JsonValue> \| null`
+
+
+---
+
+## chartRanges
+
+`timeLimits.chartRanges`
+
+Get the time ranges of chart data requests, without running them
+
+**Risk:** `read`
+
+```ts
+await corsair.superset.api.timeLimits.chartRanges({
+	body: {
+		charts: [1],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  charts: JsonValue[],
+  levels?: {
+    dashboard?: JsonValue | null,
+    datasets?: Record<string, JsonValue>[],
+    global?: JsonValue | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `Record<string, JsonValue>` | Yes | — |
+| `etag` | `string` | No | — |
+
+
+
+---
+
+## check
+
+`timeLimits.check`
+
+Check time ranges against time range limits
+
+**Risk:** `read`
+
+```ts
+await corsair.superset.api.timeLimits.check({
+	body: {
+		levels: [{ source: 'global' }],
+		ranges: [{ key: 'sales', time_range: 'sales' }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  levels: {
+    policy?: JsonValue | null,
+    source: global | dataset | dashboard
+  }[],
+  on_dashboard?: boolean,
+  ranges: {
+    key: string,
+    time_range: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `Record<string, JsonValue>` | Yes | — |
+| `etag` | `string` | No | — |
+
+
+
+---
+
+## list
+
+`timeLimits.list`
+
+Get the global time range limits
+
+**Risk:** `read`
+
+```ts
+await corsair.superset.api.timeLimits.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `JsonValue` | Yes | — |
+
+
+
+---
+

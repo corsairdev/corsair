@@ -1,0 +1,377 @@
+---
+title: "OnePageCRM API: Attachments"
+sidebarTitle: "Attachments"
+description: "OnePageCRM API reference for Attachments: 6 `onepagecrm.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [OnePageCRM API reference](/plugins/onepagecrm/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addLink
+
+`attachments.addLink`
+
+Attaches a link to a Google Drive, Dropbox or Evernote file to a note, call, meeting or deal. attachments.upload adds a file itself.
+
+**Risk:** `write`
+
+```ts
+await corsair.onepagecrm.api.attachments.addLink({
+	body: { reference_type: 'note' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  reference_id?: string | number,
+  reference_type: deal | note | call | meeting,
+  contact_id?: string | number,
+  name?: string,
+  link_type?: dropbox | google_drive | evernote | null,
+  external_url?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `number \| string \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `timestamp` | `number \| string \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  attachment?: {
+    id?: number | string | null,
+    filename?: string | null,
+    custom_filename?: string | null,
+    pinned?: boolean | null,
+    pinned_at?: string | null,
+    size?: number | string | null,
+    storage_provider?: string | null,
+    url?: string | null,
+    url_expires_at?: string | null,
+    thumbnail?: {
+      url?: string | null
+    } | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`attachments.delete`
+
+Deletes an attachment from the note, call, meeting or deal it was uploaded to. The file stops being returned by the API immediately; the stored copy is retained rather than purged straight away.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.onepagecrm.api.attachments.delete({ attachment_id: '1201' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `attachment_id` | `string \| number` | Yes | Attachment ID |
+
+
+
+**Output:** `null`
+
+
+---
+
+## pin
+
+`attachments.pin`
+
+Pins an attachment so it surfaces on the profile of the contact it belongs to, rather than only on the note, call, meeting or deal it was uploaded to. Pinned files are listed by GET /contacts/&#123;contact_id&#125;/pinned_attachments.
+
+**Risk:** `write`
+
+```ts
+await corsair.onepagecrm.api.attachments.pin({ attachment_id: '1201' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `attachment_id` | `string \| number` | Yes | Attachment ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `number \| string \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `timestamp` | `number \| string \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  filename?: string | null,
+  custom_filename?: string | null,
+  pinned?: boolean | null,
+  pinned_at?: string | null,
+  size?: number | string | null,
+  storage_provider?: string | null,
+  url?: string | null,
+  url_expires_at?: string | null,
+  thumbnail?: {
+    url?: string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## rename
+
+`attachments.rename`
+
+Renames an attachment.
+
+**Risk:** `write`
+
+```ts
+await corsair.onepagecrm.api.attachments.rename({
+	attachment_id: '1201',
+	body: {
+		attachment: { custom_filename: 'another_mario.jpg' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `attachment_id` | `string \| number` | Yes | Attachment ID |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  attachment?: {
+    custom_filename: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `number \| string \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `timestamp` | `number \| string \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  filename?: string | null,
+  custom_filename?: string | null,
+  pinned?: boolean | null,
+  pinned_at?: string | null,
+  size?: number | string | null,
+  storage_provider?: string | null,
+  url?: string | null,
+  url_expires_at?: string | null,
+  thumbnail?: {
+    url?: string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## unpin
+
+`attachments.unpin`
+
+Unpins an attachment, so it no longer surfaces on its contact's profile and appears only against the note, call, meeting or deal it was uploaded to. The file itself is not deleted.
+
+**Risk:** `write`
+
+```ts
+await corsair.onepagecrm.api.attachments.unpin({ attachment_id: '1201' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `attachment_id` | `string \| number` | Yes | Attachment ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `number \| string \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `timestamp` | `number \| string \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  filename?: string | null,
+  custom_filename?: string | null,
+  pinned?: boolean | null,
+  pinned_at?: string | null,
+  size?: number | string | null,
+  storage_provider?: string | null,
+  url?: string | null,
+  url_expires_at?: string | null,
+  thumbnail?: {
+    url?: string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## upload
+
+`attachments.upload`
+
+Uploads a file of up to 10 MB and attaches it to a note, call, meeting or deal.
+
+**Risk:** `write`
+
+```ts
+await corsair.onepagecrm.api.attachments.upload({
+	contact_id: '5aad9b039007ba18c9ebad13',
+	reference_type: 'note',
+	reference_id: '5afc1b69d556730b580596cb',
+	file: 'https://example.com/plan.pdf',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contact_id` | `string \| number` | Yes | — |
+| `reference_type` | `deal \| note \| call \| meeting` | Yes | — |
+| `reference_id` | `string \| number` | Yes | — |
+| `file` | `string \| object` | Yes | A file: a public URL to it, or &#123;url, filename?, contentType?&#125;, or &#123;base64, filename?, contentType?&#125; for a small one. |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `number \| string \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `timestamp` | `number \| string \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  attachment?: {
+    id?: number | string | null,
+    filename?: string | null,
+    custom_filename?: string | null,
+    pinned?: boolean | null,
+    pinned_at?: string | null,
+    size?: number | string | null,
+    storage_provider?: string | null,
+    url?: string | null,
+    url_expires_at?: string | null,
+    thumbnail?: {
+      url?: string | null
+    } | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

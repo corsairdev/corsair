@@ -1,0 +1,163 @@
+---
+title: "Cisco Meraki plugin"
+sidebarTitle: "Overview"
+description: "List organizations, networks, devices and clients. Manage wireless, switching and appliance settings in Meraki Dashboard."
+---
+
+Use **Cisco Meraki** through Corsair: one client, typed API calls.
+
+In Dashboard, enable API access under Organization &gt; Settings. Open My profile, generate an API key and copy it here. Use the global meraki.com cloud. Start with organizations.list and pass its id to organizations.listNetworks. For paginated results, pass next as startingAfter. Review network changes before approval. Configuration changes can disconnect devices.
+
+OAuth works on meraki.com with a registered application at https://integrate.cisco.com. Use your own client. Corsair has not registered a hosted app.
+
+See the [Cisco Meraki API reference](https://developer.cisco.com/meraki/api-v1/).
+
+**What you get:**
+
+- 403 typed API operations
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/meraki better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/meraki better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/meraki better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/meraki better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { meraki } from '@corsair-dev/meraki';
+
+export const corsair = createCorsair({
+	plugins: [
+		meraki({
+			authType: 'api_key',
+		}),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="API Key (Recommended)">
+
+Before the first authenticated call, store the Cisco Meraki credentials for the selected tenant and account. Supply `api_key`. With Hub, enter the values together on the connect page. Keep secrets out of shell arguments. See [API key auth](/concepts/api-key).
+
+```ts
+meraki({
+	authType: 'api_key',
+})
+```
+
+More: [API Key](/concepts/api-key)
+
+</Tab>
+<Tab title="Managed OAuth">
+
+No setup required. Corsair hosts the OAuth app for **Cisco Meraki** — your tenants connect through Hub when they sign in.
+
+```ts
+meraki({
+	authType: 'managed',
+})
+```
+
+More: [Managed OAuth](/concepts/auth#managed)
+
+</Tab>
+<Tab title="OAuth 2.0">
+
+Open [hub.corsair.dev](https://hub.corsair.dev/dashboard), navigate to your project, and enter the **client ID** and **client secret** from your Cisco Meraki OAuth app.
+
+```ts
+meraki({
+	authType: 'oauth_2',
+})
+```
+
+More: [OAuth 2.0](/concepts/oauth)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'meraki',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**List the organizations that the user has privileges on.**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.meraki.api.organizations.list({});
+```
+
+
+**`appliance.createNetworkDevicesRedundancySwap`**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.meraki.api.appliance.createNetworkDevicesRedundancySwap({ networkId: '123' });
+```
+
+
+See the full list on the [API](/plugins/meraki/api) page.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/meraki/api">
+    Every `meraki.api.*` operation with input and output types.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>

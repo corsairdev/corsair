@@ -27,7 +27,7 @@ await corsair.wix.api.restaurants.bulkDeleteModifiers({});
 |------|------|----------|-------------|
 | `siteId` | `string` | No | — |
 | `accountId` | `string` | No | — |
-| `ids` | `string[]` | Yes | — |
+| `ids` | `string[]` | Yes | Item Modifier GUIDs |
 
 
 
@@ -35,17 +35,21 @@ await corsair.wix.api.restaurants.bulkDeleteModifiers({});
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `results` | `object[]` | No | — |
-| `bulkActionMetadata` | `object` | No | — |
+| `results` | `object[] \| null` | No | — |
+| `bulkActionMetadata` | `object \| null` | No | — |
 
 <AccordionGroup>
 <Accordion title="results full type">
 
 ```text
 {
-  id?: string,
-  revision?: string
-}[]
+  itemMetadata?: {
+    id?: string | number | null,
+    originalIndex?: number | string | null,
+    success?: boolean | null,
+    error?: JsonValue | null
+  } | null
+}[] | null
 ```
 </Accordion>
 
@@ -53,10 +57,10 @@ await corsair.wix.api.restaurants.bulkDeleteModifiers({});
 
 ```text
 {
-  totalSuccesses?: number,
-  totalFailures?: number,
-  undetailedFailures?: number
-}
+  totalSuccesses?: number | string | null,
+  totalFailures?: number | string | null,
+  undetailedFailures?: number | string | null
+} | null
 ```
 </Accordion>
 </AccordionGroup>
@@ -83,7 +87,7 @@ await corsair.wix.api.restaurants.bulkDeleteNotificationRecipients({});
 |------|------|----------|-------------|
 | `siteId` | `string` | No | — |
 | `accountId` | `string` | No | — |
-| `ids` | `string[]` | Yes | — |
+| `recipientIds` | `string[]` | Yes | IDs of recipients to delete |
 
 
 
@@ -91,17 +95,21 @@ await corsair.wix.api.restaurants.bulkDeleteNotificationRecipients({});
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `results` | `object[]` | No | — |
-| `bulkActionMetadata` | `object` | No | — |
+| `results` | `object[] \| null` | No | — |
+| `bulkActionMetadata` | `object \| null` | No | — |
 
 <AccordionGroup>
 <Accordion title="results full type">
 
 ```text
 {
-  id?: string,
-  revision?: string
-}[]
+  itemMetadata?: {
+    id?: string | number | null,
+    originalIndex?: number | string | null,
+    success?: boolean | null,
+    error?: JsonValue | null
+  } | null
+}[] | null
 ```
 </Accordion>
 
@@ -109,10 +117,10 @@ await corsair.wix.api.restaurants.bulkDeleteNotificationRecipients({});
 
 ```text
 {
-  totalSuccesses?: number,
-  totalFailures?: number,
-  undetailedFailures?: number
-}
+  totalSuccesses?: number | string | null,
+  totalFailures?: number | string | null,
+  undetailedFailures?: number | string | null
+} | null
 ```
 </Accordion>
 </AccordionGroup>
@@ -139,7 +147,7 @@ await corsair.wix.api.restaurants.bulkDeleteVariants({});
 |------|------|----------|-------------|
 | `siteId` | `string` | No | — |
 | `accountId` | `string` | No | — |
-| `ids` | `string[]` | Yes | — |
+| `ids` | `string[]` | Yes | Item variant GUIDs |
 
 
 
@@ -147,17 +155,21 @@ await corsair.wix.api.restaurants.bulkDeleteVariants({});
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `results` | `object[]` | No | — |
-| `bulkActionMetadata` | `object` | No | — |
+| `results` | `object[] \| null` | No | — |
+| `bulkActionMetadata` | `object \| null` | No | — |
 
 <AccordionGroup>
 <Accordion title="results full type">
 
 ```text
 {
-  id?: string,
-  revision?: string
-}[]
+  itemMetadata?: {
+    id?: string | number | null,
+    originalIndex?: number | string | null,
+    success?: boolean | null,
+    error?: JsonValue | null
+  } | null
+}[] | null
 ```
 </Accordion>
 
@@ -165,10 +177,10 @@ await corsair.wix.api.restaurants.bulkDeleteVariants({});
 
 ```text
 {
-  totalSuccesses?: number,
-  totalFailures?: number,
-  undetailedFailures?: number
-}
+  totalSuccesses?: number | string | null,
+  totalFailures?: number | string | null,
+  undetailedFailures?: number | string | null
+} | null
 ```
 </Accordion>
 </AccordionGroup>
@@ -195,7 +207,54 @@ await corsair.wix.api.restaurants.calculateFirstAvailableSlots({});
 |------|------|----------|-------------|
 | `siteId` | `string` | No | — |
 | `accountId` | `string` | No | — |
-| `menuIds` | `string[]` | Yes | — |
+| `operationId` | `string` | Yes | — |
+| `cursorPaging` | `object` | No | — |
+| `deliveryAddress` | `object` | No | Physical address |
+| `onlyOnlineOrderingEnabled` | `boolean` | No | Whether to retrieve time slots only for menus that have online ordering enabled. Default: 'false' |
+
+<AccordionGroup>
+<Accordion title="cursorPaging full type">
+
+```text
+{
+  limit?: number,
+  cursor?: string
+}
+```
+</Accordion>
+
+<Accordion title="deliveryAddress full type">
+
+```text
+{
+  streetAddress?: {
+    number?: string,
+    name?: string,
+    apt?: string,
+    formattedAddressLine?: string
+  },
+  addressLine?: string,
+  country?: string,
+  subdivision?: string,
+  city?: string,
+  postalCode?: string,
+  addressLine2?: string,
+  formattedAddress?: string,
+  hint?: string,
+  geocode?: {
+    latitude?: number,
+    longitude?: number
+  },
+  countryFullname?: string,
+  subdivisionFullname?: string,
+  subdivisions?: {
+    code?: string,
+    name?: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
 
 
 
@@ -203,16 +262,35 @@ await corsair.wix.api.restaurants.calculateFirstAvailableSlots({});
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `slots` | `object[]` | No | — |
+| `timeSlotsPerMenu` | `object[] \| null` | No | — |
+| `cursorPagingMetadata` | `object \| null` | No | — |
 
 <AccordionGroup>
-<Accordion title="slots full type">
+<Accordion title="timeSlotsPerMenu full type">
 
 ```text
 {
-  id?: string,
-  revision?: string
-}[]
+  menuId?: string | number | null,
+  timeslotsPerFulfillmentType?: {
+    timeSlot?: JsonValue | null,
+    fulfillmentInfo?: JsonValue[] | null,
+    fulfilmentType?: string | number | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="cursorPagingMetadata full type">
+
+```text
+{
+  count?: number | string | null,
+  cursors?: {
+    next?: string | number | null,
+    prev?: string | number | null
+  } | null,
+  hasNext?: boolean | null
+} | null
 ```
 </Accordion>
 </AccordionGroup>
@@ -293,8 +371,21 @@ await corsair.wix.api.restaurants.listCatalogs({});
 |------|------|----------|-------------|
 | `siteId` | `string` | No | — |
 | `accountId` | `string` | No | — |
-| `limit` | `number` | No | — |
-| `offset` | `number` | No | — |
+| `menuIds` | `string[]` | No | Menu GUIDs |
+| `onlyVisible` | `boolean` | No | Filters by visibility: 'true' returns visible menus, 'false' returns hidden menus |
+| `paging` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="paging full type">
+
+```text
+{
+  limit?: number,
+  cursor?: string
+}
+```
+</Accordion>
+</AccordionGroup>
 
 
 
@@ -302,17 +393,32 @@ await corsair.wix.api.restaurants.listCatalogs({});
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `catalogs` | `object[]` | No | — |
-| `pagingMetadata` | `object` | No | — |
+| `menus` | `object[] \| null` | No | — |
+| `pagingMetadata` | `object \| null` | No | — |
 
 <AccordionGroup>
-<Accordion title="catalogs full type">
+<Accordion title="menus full type">
 
 ```text
 {
-  id?: string,
-  revision?: string
-}[]
+  id?: string | number | null,
+  revision?: string | number | null,
+  createdDate?: string | number | null,
+  updatedDate?: string | number | null,
+  name?: string | number | null,
+  description?: string | number | null,
+  visible?: boolean | null,
+  sectionIds?: (string | number)[] | null,
+  extendedFields?: {
+    namespaces?: JsonValue | null
+  } | null,
+  urlQueryParam?: string | number | null,
+  seoData?: {
+    tags?: JsonValue[] | null,
+    settings?: JsonValue | null
+  } | null,
+  businessLocationId?: string | number | null
+}[] | null
 ```
 </Accordion>
 
@@ -320,11 +426,13 @@ await corsair.wix.api.restaurants.listCatalogs({});
 
 ```text
 {
-  count?: number,
-  offset?: number,
-  total?: number,
-  tooManyToCount?: boolean
-}
+  count?: number | string | null,
+  cursors?: {
+    next?: string | number | null,
+    prev?: string | number | null
+  } | null,
+  hasNext?: boolean | null
+} | null
 ```
 </Accordion>
 </AccordionGroup>

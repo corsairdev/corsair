@@ -27,8 +27,8 @@ await corsair.wix.api.community.bulkUpdateReviewModerationStatus({});
 |------|------|----------|-------------|
 | `siteId` | `string` | No | — |
 | `accountId` | `string` | No | — |
-| `filter` | `Record<string, JsonValue>` | No | — |
-| `moderationStatus` | `string` | Yes | — |
+| `filter` | `Record<string, JsonValue>` | Yes | — |
+| `status` | `string` | No | One of: UNKNOWN, APPROVED, REJECTED |
 
 
 
@@ -36,31 +36,7 @@ await corsair.wix.api.community.bulkUpdateReviewModerationStatus({});
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `results` | `object[]` | No | — |
-| `bulkActionMetadata` | `object` | No | — |
-
-<AccordionGroup>
-<Accordion title="results full type">
-
-```text
-{
-  id?: string,
-  revision?: string
-}[]
-```
-</Accordion>
-
-<Accordion title="bulkActionMetadata full type">
-
-```text
-{
-  totalSuccesses?: number,
-  totalFailures?: number,
-  undetailedFailures?: number
-}
-```
-</Accordion>
-</AccordionGroup>
+| `jobId` | `string \| number \| null` | No | — |
 
 
 
@@ -84,7 +60,27 @@ await corsair.wix.api.community.checkContent({});
 |------|------|----------|-------------|
 | `siteId` | `string` | No | — |
 | `accountId` | `string` | No | — |
-| `text` | `string` | Yes | — |
+| `content` | `object` | No | Content that can be moderated |
+| `namespace` | `string` | No | Namespace value |
+
+<AccordionGroup>
+<Accordion title="content full type">
+
+```text
+{
+  richContent?: {
+    nodes?: {
+    }[]
+  },
+  plainText?: string,
+  attributes?: {
+    name?: string,
+    value?: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
 
 
 
@@ -92,7 +88,21 @@ await corsair.wix.api.community.checkContent({});
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `verdict` | `string` | No | — |
+| `violations` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="violations full type">
+
+```text
+{
+  ruleId?: string | number | null,
+  action?: {
+    type?: string | number | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
 
 
 
@@ -143,7 +153,7 @@ await corsair.wix.api.community.deleteQuestionEntry({});
 |------|------|----------|-------------|
 | `siteId` | `string` | No | — |
 | `accountId` | `string` | No | — |
-| `questionId` | `string` | Yes | — |
+| `questionEntryId` | `string` | Yes | — |
 
 
 
@@ -170,8 +180,8 @@ await corsair.wix.api.community.listGroupRequests({});
 |------|------|----------|-------------|
 | `siteId` | `string` | No | — |
 | `accountId` | `string` | No | — |
-| `limit` | `number` | No | — |
-| `offset` | `number` | No | — |
+| `limit` | `number` | No | Number of items to load. Maximum '100' |
+| `offset` | `number` | No | Number of items to skip in the current sort order |
 
 
 
@@ -179,40 +189,48 @@ await corsair.wix.api.community.listGroupRequests({});
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `groupRequests` | `object[]` | No | — |
-| `requests` | `object[]` | No | — |
-| `pagingMetadata` | `object` | No | — |
+| `groupRequests` | `object[] \| null` | No | — |
+| `metadata` | `object \| null` | No | — |
 
 <AccordionGroup>
 <Accordion title="groupRequests full type">
 
 ```text
 {
-  id?: string,
-  status?: string
-}[]
+  id?: string | number | null,
+  group?: {
+    id?: string | number | null,
+    slug?: string | number | null,
+    privacyStatus?: string | number | null,
+    name?: string | number | null,
+    description?: string | number | null,
+    teaser?: string | number | null,
+    memberTitle?: string | number | null,
+    coverImage?: JsonValue | null,
+    settings?: JsonValue | null,
+    membersCount?: number | string | null,
+    ownerId?: string | number | null,
+    createdDate?: string | number | null,
+    updatedDate?: string | number | null,
+    lastActivityDate?: string | number | null
+  } | null,
+  status?: string | number | null,
+  requestDetails?: {
+    rejectionReason?: string | number | null
+  } | null
+}[] | null
 ```
 </Accordion>
 
-<Accordion title="requests full type">
+<Accordion title="metadata full type">
 
 ```text
 {
-  id?: string,
-  revision?: string
-}[]
-```
-</Accordion>
-
-<Accordion title="pagingMetadata full type">
-
-```text
-{
-  count?: number,
-  offset?: number,
-  total?: number,
-  tooManyToCount?: boolean
-}
+  count?: number | string | null,
+  offset?: number | string | null,
+  total?: number | string | null,
+  tooManyToCount?: boolean | null
+} | null
 ```
 </Accordion>
 </AccordionGroup>
@@ -242,6 +260,7 @@ await corsair.wix.api.community.queryGroupRequests({});
 | `filter` | `Record<string, JsonValue>` | No | — |
 | `sort` | `object[]` | No | — |
 | `paging` | `object` | No | — |
+| `cursorPaging` | `object` | No | Instead of `paging`, for lists whose reply has `cursors`. For the next page, send the reply's `cursors.next` as `cursor`, without `filter` and `sort`. |
 | `limit` | `number` | No | — |
 | `offset` | `number` | No | — |
 | `fields` | `string[]` | No | — |
@@ -268,6 +287,16 @@ await corsair.wix.api.community.queryGroupRequests({});
 }
 ```
 </Accordion>
+
+<Accordion title="cursorPaging full type">
+
+```text
+{
+  limit?: number,
+  cursor?: string
+}
+```
+</Accordion>
 </AccordionGroup>
 
 
@@ -276,40 +305,48 @@ await corsair.wix.api.community.queryGroupRequests({});
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `groupRequests` | `object[]` | No | — |
-| `requests` | `object[]` | No | — |
-| `pagingMetadata` | `object` | No | — |
+| `groupRequests` | `object[] \| null` | No | — |
+| `metadata` | `object \| null` | No | — |
 
 <AccordionGroup>
 <Accordion title="groupRequests full type">
 
 ```text
 {
-  id?: string,
-  status?: string
-}[]
+  id?: string | number | null,
+  group?: {
+    id?: string | number | null,
+    slug?: string | number | null,
+    privacyStatus?: string | number | null,
+    name?: string | number | null,
+    description?: string | number | null,
+    teaser?: string | number | null,
+    memberTitle?: string | number | null,
+    coverImage?: JsonValue | null,
+    settings?: JsonValue | null,
+    membersCount?: number | string | null,
+    ownerId?: string | number | null,
+    createdDate?: string | number | null,
+    updatedDate?: string | number | null,
+    lastActivityDate?: string | number | null
+  } | null,
+  status?: string | number | null,
+  requestDetails?: {
+    rejectionReason?: string | number | null
+  } | null
+}[] | null
 ```
 </Accordion>
 
-<Accordion title="requests full type">
+<Accordion title="metadata full type">
 
 ```text
 {
-  id?: string,
-  revision?: string
-}[]
-```
-</Accordion>
-
-<Accordion title="pagingMetadata full type">
-
-```text
-{
-  count?: number,
-  offset?: number,
-  total?: number,
-  tooManyToCount?: boolean
-}
+  count?: number | string | null,
+  offset?: number | string | null,
+  total?: number | string | null,
+  tooManyToCount?: boolean | null
+} | null
 ```
 </Accordion>
 </AccordionGroup>
@@ -339,6 +376,7 @@ await corsair.wix.api.community.queryModerationRules({});
 | `filter` | `Record<string, JsonValue>` | No | — |
 | `sort` | `object[]` | No | — |
 | `paging` | `object` | No | — |
+| `cursorPaging` | `object` | No | Instead of `paging`, for lists whose reply has `cursors`. For the next page, send the reply's `cursors.next` as `cursor`, without `filter` and `sort`. |
 | `limit` | `number` | No | — |
 | `offset` | `number` | No | — |
 | `fields` | `string[]` | No | — |
@@ -362,6 +400,16 @@ await corsair.wix.api.community.queryModerationRules({});
 {
   limit?: number,
   offset?: number
+}
+```
+</Accordion>
+
+<Accordion title="cursorPaging full type">
+
+```text
+{
+  limit?: number,
+  cursor?: string
 }
 ```
 </Accordion>
@@ -424,15 +472,52 @@ await corsair.wix.api.community.updateModerationRule({});
 |------|------|----------|-------------|
 | `siteId` | `string` | No | — |
 | `accountId` | `string` | No | — |
-| `ruleId` | `string` | Yes | — |
-| `revision` | `string` | No | — |
-| `rule` | `object` | No | — |
+| `rule` | `object` | Yes | — |
 
 <AccordionGroup>
 <Accordion title="rule full type">
 
 ```text
 {
+  id: string,
+  revision: string,
+  namespace?: string,
+  name?: string,
+  audience?: {
+    newMembersOptions?: {
+      durationInHours?: number
+    },
+    type?: string
+  },
+  trigger?: {
+    patternsOptions?: {
+      words?: string[],
+      expressions?: string[]
+    },
+    contentFeaturesOptions?: {
+      videos?: boolean,
+      images?: boolean,
+      links?: boolean,
+      attachments?: boolean
+    },
+    attributeOptions?: {
+      name?: string,
+      values?: string[]
+    },
+    type?: string
+  },
+  exemptions?: {
+    memberGroups?: string[],
+    memberIds?: string[]
+  },
+  action?: {
+    type?: string
+  },
+  enabled?: boolean,
+  extendedFields?: {
+    namespaces?: {
+    }
+  }
 }
 ```
 </Accordion>
@@ -444,8 +529,44 @@ await corsair.wix.api.community.updateModerationRule({});
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string` | No | — |
-| `revision` | `string` | No | — |
+| `rule` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="rule full type">
+
+```text
+{
+  id?: string | number | null,
+  revision?: string | number | null,
+  createdDate?: string | number | null,
+  updatedDate?: string | number | null,
+  namespace?: string | number | null,
+  name?: string | number | null,
+  audience?: {
+    newMembersOptions?: JsonValue | null,
+    type?: string | number | null
+  } | null,
+  trigger?: {
+    patternsOptions?: JsonValue | null,
+    contentFeaturesOptions?: JsonValue | null,
+    attributeOptions?: JsonValue | null,
+    type?: string | number | null
+  } | null,
+  exemptions?: {
+    memberGroups?: (string | number)[] | null,
+    memberIds?: (string | number)[] | null
+  } | null,
+  action?: {
+    type?: string | number | null
+  } | null,
+  enabled?: boolean | null,
+  extendedFields?: {
+    namespaces?: JsonValue | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
 
 
 
@@ -469,8 +590,20 @@ await corsair.wix.api.community.updateQuestionEntryLabels({});
 |------|------|----------|-------------|
 | `siteId` | `string` | No | — |
 | `accountId` | `string` | No | — |
-| `questionId` | `string` | Yes | — |
-| `labels` | `string[]` | Yes | — |
+| `questionEntryId` | `string` | Yes | — |
+| `labels` | `object[]` | No | Labels to assign to the question entry |
+
+<AccordionGroup>
+<Accordion title="labels full type">
+
+```text
+{
+  title?: string,
+  sortOrder?: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
 
 
 
@@ -478,7 +611,36 @@ await corsair.wix.api.community.updateQuestionEntryLabels({});
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string` | No | — |
+| `questionEntry` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="questionEntry full type">
+
+```text
+{
+  draftjs?: string | number | null,
+  richContent?: JsonValue | null,
+  plainText?: string | number | null,
+  id?: string | number | null,
+  revision?: string | number | null,
+  createdDate?: string | number | null,
+  updatedDate?: string | number | null,
+  question?: string | number | null,
+  labels?: {
+    title?: string | number | null,
+    sortOrder?: number | string | null
+  }[] | null,
+  sortOrder?: number | string | null,
+  categoryId?: string | number | null,
+  slug?: string | number | null,
+  shareLink?: string | number | null,
+  extendedFields?: {
+    namespaces?: JsonValue | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
 
 
 
@@ -503,7 +665,7 @@ await corsair.wix.api.community.updateReviewModerationStatus({});
 | `siteId` | `string` | No | — |
 | `accountId` | `string` | No | — |
 | `reviewId` | `string` | Yes | — |
-| `moderationStatus` | `string` | Yes | — |
+| `status` | `string` | No | One of: UNKNOWN_MODERATION_STATUS, APPROVED, REJECTED |
 
 
 
@@ -511,7 +673,53 @@ await corsair.wix.api.community.updateReviewModerationStatus({});
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string` | No | — |
+| `review` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="review full type">
+
+```text
+{
+  namespace?: string | number | null,
+  entityId?: string | number | null,
+  id?: string | number | null,
+  content?: {
+    title?: string | number | null,
+    body?: string | number | null,
+    media?: JsonValue[] | null,
+    rating?: number | string | null
+  } | null,
+  createdDate?: string | number | null,
+  updatedDate?: string | number | null,
+  author?: {
+    contactId?: string | number | null,
+    authorName?: string | number | null
+  } | null,
+  reply?: {
+    message?: string | number | null,
+    createdDate?: string | number | null,
+    updatedDate?: string | number | null
+  } | null,
+  foundHelpful?: number | string | null,
+  foundUnhelpful?: number | string | null,
+  helpfulness?: number | string | null,
+  moderation?: {
+    moderationStatus?: string | number | null,
+    manuallyChanged?: boolean | null
+  } | null,
+  revision?: string | number | null,
+  verified?: boolean | null,
+  origin?: {
+    type?: string | number | null,
+    appId?: string | number | null
+  } | null,
+  reviewDate?: string | number | null,
+  relevanceScore?: number | string | null,
+  publishCount?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
 
 
 

@@ -1,0 +1,149 @@
+---
+title: "OpenSearch plugin"
+sidebarTitle: "Overview"
+description: "Search OpenSearch indexes and manage documents, bulk operations, snapshots, pipelines and cluster settings."
+---
+
+Use **OpenSearch** through Corsair: one client, typed API calls.
+
+Use the REST endpoint of a secured OpenSearch cluster, including its port and proxy prefix. Browser links under /app, /_dashboards or /_plugins/_dashboards are trimmed. If Dashboards has a separate host or port, use the cluster address. Bare names use HTTPS. Only loopback accepts HTTP. Credentials are never forwarded to redirects.
+
+OpenSearch 1.0 and newer support the core document API. The connection check uses GET / and requires cluster:monitor/main. Use a cluster with authentication required. API keys cannot call Security endpoints. Use Basic or JWT with the appropriate role for those. Supply a Basic username with a password, choose Bearer for JWT, or use a scoped [API key](https://docs.opensearch.org/latest/security/access-control/api-keys/) on 3.7 or newer. Grant read access only to needed indexes. Authorize writes, snapshot administration and cluster management separately. Additional APIs require their matching cluster version and plugins. AWS managed domains support Basic when fine-grained access control uses the internal user database and the access policy permits unsigned requests. IAM master users, policies requiring SigV4 and OpenSearch Serverless are unsupported.
+
+Provide body as a JSON object. For bulk use one action, meta and optional document per item. For multi-search pair each header with a body. Pass index as a string or supported list. Use from and size for short pages, then sort and search_after, or return the scroll ID with search.scroll. Use _seq_no and _primary_term from a document as if_seq_no and if_primary_term on the next change.
+
+Check errors and each item in a bulk response. Do not repeat a whole batch after partial completion. Verify task, index and document state before retrying an interrupted write. Requests and responses are limited to 128 MiB. Preserve a newly created API key securely because it is returned only once.
+
+[REST reference](https://docs.opensearch.org/latest/api-reference/) · [Bulk operations](https://docs.opensearch.org/latest/api-reference/document-apis/bulk/)
+
+**What you get:**
+
+- 395 typed API operations
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/opensearch better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/opensearch better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/opensearch better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/opensearch better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { opensearch } from '@corsair-dev/opensearch';
+
+export const corsair = createCorsair({
+	plugins: [
+		opensearch({
+			authType: 'api_key',
+		}),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="API Key (Recommended)">
+
+Before the first authenticated call, store the OpenSearch credentials for the selected tenant and account. Supply `api_key`, `server_url`. With Hub, enter the values together on the connect page. Keep secrets out of shell arguments. See [API key auth](/concepts/api-key).
+
+```ts
+opensearch({
+	authType: 'api_key',
+})
+```
+
+More: [API Key](/concepts/api-key)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'opensearch',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**Find movies by title**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.opensearch.api.search.query({
+	index: 'movies',
+	body: {
+		query: {
+			match: { title: 'matrix' },
+		},
+		size: 10,
+	},
+});
+```
+
+
+**`asynchronousSearch.delete`**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.opensearch.api.asynchronousSearch.delete({ id: '1' });
+```
+
+
+See the full list on the [API](/plugins/opensearch/api) page.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/opensearch/api">
+    Every `opensearch.api.*` operation with input and output types.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>

@@ -1,0 +1,229 @@
+---
+title: "GoCanvas API: Company Webhooks"
+sidebarTitle: "Company Webhooks"
+description: "GoCanvas API reference for Company Webhooks: 5 `gocanvas.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [GoCanvas API reference](/plugins/gocanvas/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`companyWebhooks.create`
+
+Send events that cover every form of the account to an https address, with the answers people gave. GoCanvas does not sign what it sends. Only account admins can.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.gocanvas.api.companyWebhooks.create({
+	body: { event_type: 'submission_create', format: 'json', push_url: 'https://example.org/notify' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  event_type: dispatch_create | submission_create | submission_edit | workflow_handoff_create | submission_custom_status_change,
+  format: json | xml,
+  push_url: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `event_type` | `string \| null` | No | — |
+| `format` | `string \| null` | No | — |
+| `form_id` | `number \| string \| null` | No | — |
+| `push_url` | `string \| null` | No | — |
+| `push_tag` | `string \| null` | No | — |
+| `source` | `string \| null` | No | — |
+
+
+
+---
+
+## delete
+
+`companyWebhooks.delete`
+
+Delete a webhook that cover every form of the account, so its address stops getting events. GoCanvas hides it, unless hard_delete is true.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.gocanvas.api.companyWebhooks.delete({ webhook_id: 1, hard_delete: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhook_id` | `number \| string` | Yes | — |
+| `hard_delete` | `boolean` | No | Delete it permanently. Without it GoCanvas hides the record and keeps its data. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## get
+
+`companyWebhooks.get`
+
+Read one webhook that cover every form of the account.
+
+**Risk:** `read`
+
+```ts
+await corsair.gocanvas.api.companyWebhooks.get({ webhook_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhook_id` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `event_type` | `string \| null` | No | — |
+| `format` | `string \| null` | No | — |
+| `form_id` | `number \| string \| null` | No | — |
+| `push_url` | `string \| null` | No | — |
+| `push_tag` | `string \| null` | No | — |
+| `source` | `string \| null` | No | — |
+
+
+
+---
+
+## list
+
+`companyWebhooks.list`
+
+List the webhooks that cover every form of the account. Only account admins can. Up to 100 a page.
+
+**Risk:** `read`
+
+```ts
+await corsair.gocanvas.api.companyWebhooks.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | The next page while page is below pages. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `page` | `number` | No | — |
+| `pages` | `number` | No | — |
+| `total` | `number` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: number | string | null,
+  type?: string | null,
+  event_type?: string | null,
+  format?: string | null,
+  form_id?: number | string | null,
+  push_url?: string | null,
+  push_tag?: string | null,
+  source?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`companyWebhooks.update`
+
+Change the event, the format or the address of a webhook that cover every form of the account.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.gocanvas.api.companyWebhooks.update({
+	webhook_id: 1,
+	body: { push_url: 'https://example.org/notify-v2' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhook_id` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  event_type?: dispatch_create | submission_create | submission_edit | workflow_handoff_create | submission_custom_status_change,
+  format?: json | xml,
+  push_url?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | — |
+
+
+
+---
+

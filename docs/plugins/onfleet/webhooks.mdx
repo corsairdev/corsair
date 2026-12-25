@@ -1,0 +1,2526 @@
+---
+title: "Onfleet webhooks"
+sidebarTitle: "Webhooks"
+description: "Onfleet incoming webhooks in Corsair: the event paths to subscribe to, the payload each event carries, and the response data."
+robots: "noindex"
+---
+
+The Onfleet plugin handles incoming webhooks. Point your provider’s subscription URL at your Corsair HTTP handler (see [Overview](/plugins/onfleet/overview) for setup context and the exact URL shape).
+
+<Info>
+**New to Corsair?** See [webhooks](/concepts/webhooks) and [hooks](/concepts/hooks).
+</Info>
+
+## Webhook map
+
+- `dispatch`
+  - `completed` (`dispatch.completed`)
+- `optimization`
+  - `completed` (`optimization.completed`)
+- `routePlan`
+  - `assigned` (`routePlan.assigned`)
+  - `completed` (`routePlan.completed`)
+  - `created` (`routePlan.created`)
+  - `delayed` (`routePlan.delayed`)
+  - `started` (`routePlan.started`)
+  - `unassigned` (`routePlan.unassigned`)
+  - `updated` (`routePlan.updated`)
+- `sms`
+  - `optedOut` (`sms.optedOut`)
+  - `received` (`sms.received`)
+- `task`
+  - `approaching` (`task.approaching`)
+  - `arrivalPredicted` (`task.arrivalPredicted`)
+  - `arrived` (`task.arrived`)
+  - `assigned` (`task.assigned`)
+  - `cloned` (`task.cloned`)
+  - `completed` (`task.completed`)
+  - `created` (`task.created`)
+  - `delayed` (`task.delayed`)
+  - `delayPredicted` (`task.delayPredicted`)
+  - `deleted` (`task.deleted`)
+  - `failed` (`task.failed`)
+  - `started` (`task.started`)
+  - `unassigned` (`task.unassigned`)
+  - `updated` (`task.updated`)
+- `taskBatch`
+  - `completed` (`taskBatch.completed`)
+- `worker`
+  - `created` (`worker.created`)
+  - `deleted` (`worker.deleted`)
+  - `dutyChanged` (`worker.dutyChanged`)
+  - `updated` (`worker.updated`)
+
+## HTTP handler setup
+
+```ts app/api/webhook/route.ts
+import { processWebhook } from "corsair";
+import { corsair } from "@/server/corsair";
+
+export async function POST(request: Request) {
+    const headers = Object.fromEntries(request.headers);
+    // With multiTenancy, give each tenant its own URL (/api/webhook?tenantId=acme):
+    // the query says whose account, secret and hooks handle the delivery.
+    const query = Object.fromEntries(new URL(request.url).searchParams);
+    // The raw text, not request.json(): signatures are checked over the exact bytes sent.
+    const body = await request.text();
+    const result = await processWebhook(corsair, headers, body, query);
+    if (!result.plugin) {
+        return Response.json({ success: false }, { status: 404 });
+    }
+    // Preserve explicit refusals such as 401. A refusal without a status defaults to 400.
+    const status =
+        result.response?.success === false ? (result.response.statusCode ?? 400) : 200;
+    return Response.json(result.response ?? { success: true }, {
+        status,
+        headers: result.responseHeaders,
+    });
+}
+```
+
+## Events
+
+## Dispatch
+
+### Completed
+
+`dispatch.completed`
+
+A run of teams.dispatch finished.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `autoDispatchJobCompleted` | Yes | — |
+| `time` | `number \| null` | Yes | — |
+| `taskId` | `string \| null` | Yes | — |
+| `shortId` | `string \| null` | Yes | — |
+| `workerId` | `string \| null` | Yes | — |
+| `adminId` | `string \| null` | Yes | — |
+| `routePlanId` | `string \| null` | Yes | — |
+| `dispatchId` | `string \| null` | Yes | — |
+| `jobId` | `string \| null` | Yes | — |
+| `taskIds` | `string[]` | No | — |
+| `onDuty` | `boolean` | No | — |
+| `etaSeconds` | `number \| null` | Yes | — |
+| `distance` | `number \| null` | Yes | — |
+| `delay` | `number \| null` | Yes | — |
+| `predictedArrivalTime` | `number \| null` | Yes | — |
+| `tasksCreated` | `number \| null` | Yes | — |
+| `tasksErrored` | `number \| null` | Yes | — |
+| `status` | `string \| null` | Yes | — |
+| `recipientId` | `string \| null` | Yes | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: taskStarted | taskEta | taskArrival | taskCompleted | taskFailed | workerDuty | taskCreated | taskUpdated | taskDeleted | taskAssigned | taskUnassigned | taskDelayed | taskCloned | smsRecipientResponseMissed | workerCreated | workerDeleted | SMSRecipientOptOut | autoDispatchJobCompleted | taskBatchCreateJobCompleted | routeOptimizationJobCompleted | routePlanCreated | routePlanStarted | routePlanCompleted | workerUpdated | routePlanUpdated | routePlanUnassigned | routePlanAssigned | routePlanDelayed | predictedTaskDelay | taskPredictedEta,
+  time: number | null,
+  taskId: string | null,
+  shortId: string | null,
+  workerId: string | null,
+  adminId: string | null,
+  routePlanId: string | null,
+  dispatchId: string | null,
+  jobId: string | null,
+  taskIds?: string[],
+  onDuty?: boolean,
+  etaSeconds: number | null,
+  distance: number | null,
+  delay: number | null,
+  predictedArrivalTime: number | null,
+  tasksCreated: number | null,
+  tasksErrored: number | null,
+  status: string | null,
+  recipientId: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+onfleet({
+    webhookHooks: {
+        dispatch: {
+            completed: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Optimization
+
+### Completed
+
+`optimization.completed`
+
+A route optimization finished calculating.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `routeOptimizationJobCompleted` | Yes | — |
+| `time` | `number \| null` | Yes | — |
+| `taskId` | `string \| null` | Yes | — |
+| `shortId` | `string \| null` | Yes | — |
+| `workerId` | `string \| null` | Yes | — |
+| `adminId` | `string \| null` | Yes | — |
+| `routePlanId` | `string \| null` | Yes | — |
+| `dispatchId` | `string \| null` | Yes | — |
+| `jobId` | `string \| null` | Yes | — |
+| `taskIds` | `string[]` | No | — |
+| `onDuty` | `boolean` | No | — |
+| `etaSeconds` | `number \| null` | Yes | — |
+| `distance` | `number \| null` | Yes | — |
+| `delay` | `number \| null` | Yes | — |
+| `predictedArrivalTime` | `number \| null` | Yes | — |
+| `tasksCreated` | `number \| null` | Yes | — |
+| `tasksErrored` | `number \| null` | Yes | — |
+| `status` | `string \| null` | Yes | — |
+| `recipientId` | `string \| null` | Yes | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: taskStarted | taskEta | taskArrival | taskCompleted | taskFailed | workerDuty | taskCreated | taskUpdated | taskDeleted | taskAssigned | taskUnassigned | taskDelayed | taskCloned | smsRecipientResponseMissed | workerCreated | workerDeleted | SMSRecipientOptOut | autoDispatchJobCompleted | taskBatchCreateJobCompleted | routeOptimizationJobCompleted | routePlanCreated | routePlanStarted | routePlanCompleted | workerUpdated | routePlanUpdated | routePlanUnassigned | routePlanAssigned | routePlanDelayed | predictedTaskDelay | taskPredictedEta,
+  time: number | null,
+  taskId: string | null,
+  shortId: string | null,
+  workerId: string | null,
+  adminId: string | null,
+  routePlanId: string | null,
+  dispatchId: string | null,
+  jobId: string | null,
+  taskIds?: string[],
+  onDuty?: boolean,
+  etaSeconds: number | null,
+  distance: number | null,
+  delay: number | null,
+  predictedArrivalTime: number | null,
+  tasksCreated: number | null,
+  tasksErrored: number | null,
+  status: string | null,
+  recipientId: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+onfleet({
+    webhookHooks: {
+        optimization: {
+            completed: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Route Plan
+
+### Assigned
+
+`routePlan.assigned`
+
+A route plan went to a driver.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `routePlanAssigned` | Yes | — |
+| `time` | `number \| null` | Yes | — |
+| `taskId` | `string \| null` | Yes | — |
+| `shortId` | `string \| null` | Yes | — |
+| `workerId` | `string \| null` | Yes | — |
+| `adminId` | `string \| null` | Yes | — |
+| `routePlanId` | `string \| null` | Yes | — |
+| `dispatchId` | `string \| null` | Yes | — |
+| `jobId` | `string \| null` | Yes | — |
+| `taskIds` | `string[]` | No | — |
+| `onDuty` | `boolean` | No | — |
+| `etaSeconds` | `number \| null` | Yes | — |
+| `distance` | `number \| null` | Yes | — |
+| `delay` | `number \| null` | Yes | — |
+| `predictedArrivalTime` | `number \| null` | Yes | — |
+| `tasksCreated` | `number \| null` | Yes | — |
+| `tasksErrored` | `number \| null` | Yes | — |
+| `status` | `string \| null` | Yes | — |
+| `recipientId` | `string \| null` | Yes | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: taskStarted | taskEta | taskArrival | taskCompleted | taskFailed | workerDuty | taskCreated | taskUpdated | taskDeleted | taskAssigned | taskUnassigned | taskDelayed | taskCloned | smsRecipientResponseMissed | workerCreated | workerDeleted | SMSRecipientOptOut | autoDispatchJobCompleted | taskBatchCreateJobCompleted | routeOptimizationJobCompleted | routePlanCreated | routePlanStarted | routePlanCompleted | workerUpdated | routePlanUpdated | routePlanUnassigned | routePlanAssigned | routePlanDelayed | predictedTaskDelay | taskPredictedEta,
+  time: number | null,
+  taskId: string | null,
+  shortId: string | null,
+  workerId: string | null,
+  adminId: string | null,
+  routePlanId: string | null,
+  dispatchId: string | null,
+  jobId: string | null,
+  taskIds?: string[],
+  onDuty?: boolean,
+  etaSeconds: number | null,
+  distance: number | null,
+  delay: number | null,
+  predictedArrivalTime: number | null,
+  tasksCreated: number | null,
+  tasksErrored: number | null,
+  status: string | null,
+  recipientId: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+onfleet({
+    webhookHooks: {
+        routePlan: {
+            assigned: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Completed
+
+`routePlan.completed`
+
+A route plan was completed.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `routePlanCompleted` | Yes | — |
+| `time` | `number \| null` | Yes | — |
+| `taskId` | `string \| null` | Yes | — |
+| `shortId` | `string \| null` | Yes | — |
+| `workerId` | `string \| null` | Yes | — |
+| `adminId` | `string \| null` | Yes | — |
+| `routePlanId` | `string \| null` | Yes | — |
+| `dispatchId` | `string \| null` | Yes | — |
+| `jobId` | `string \| null` | Yes | — |
+| `taskIds` | `string[]` | No | — |
+| `onDuty` | `boolean` | No | — |
+| `etaSeconds` | `number \| null` | Yes | — |
+| `distance` | `number \| null` | Yes | — |
+| `delay` | `number \| null` | Yes | — |
+| `predictedArrivalTime` | `number \| null` | Yes | — |
+| `tasksCreated` | `number \| null` | Yes | — |
+| `tasksErrored` | `number \| null` | Yes | — |
+| `status` | `string \| null` | Yes | — |
+| `recipientId` | `string \| null` | Yes | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: taskStarted | taskEta | taskArrival | taskCompleted | taskFailed | workerDuty | taskCreated | taskUpdated | taskDeleted | taskAssigned | taskUnassigned | taskDelayed | taskCloned | smsRecipientResponseMissed | workerCreated | workerDeleted | SMSRecipientOptOut | autoDispatchJobCompleted | taskBatchCreateJobCompleted | routeOptimizationJobCompleted | routePlanCreated | routePlanStarted | routePlanCompleted | workerUpdated | routePlanUpdated | routePlanUnassigned | routePlanAssigned | routePlanDelayed | predictedTaskDelay | taskPredictedEta,
+  time: number | null,
+  taskId: string | null,
+  shortId: string | null,
+  workerId: string | null,
+  adminId: string | null,
+  routePlanId: string | null,
+  dispatchId: string | null,
+  jobId: string | null,
+  taskIds?: string[],
+  onDuty?: boolean,
+  etaSeconds: number | null,
+  distance: number | null,
+  delay: number | null,
+  predictedArrivalTime: number | null,
+  tasksCreated: number | null,
+  tasksErrored: number | null,
+  status: string | null,
+  recipientId: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+onfleet({
+    webhookHooks: {
+        routePlan: {
+            completed: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Created
+
+`routePlan.created`
+
+A route plan was created.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `routePlanCreated` | Yes | — |
+| `time` | `number \| null` | Yes | — |
+| `taskId` | `string \| null` | Yes | — |
+| `shortId` | `string \| null` | Yes | — |
+| `workerId` | `string \| null` | Yes | — |
+| `adminId` | `string \| null` | Yes | — |
+| `routePlanId` | `string \| null` | Yes | — |
+| `dispatchId` | `string \| null` | Yes | — |
+| `jobId` | `string \| null` | Yes | — |
+| `taskIds` | `string[]` | No | — |
+| `onDuty` | `boolean` | No | — |
+| `etaSeconds` | `number \| null` | Yes | — |
+| `distance` | `number \| null` | Yes | — |
+| `delay` | `number \| null` | Yes | — |
+| `predictedArrivalTime` | `number \| null` | Yes | — |
+| `tasksCreated` | `number \| null` | Yes | — |
+| `tasksErrored` | `number \| null` | Yes | — |
+| `status` | `string \| null` | Yes | — |
+| `recipientId` | `string \| null` | Yes | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: taskStarted | taskEta | taskArrival | taskCompleted | taskFailed | workerDuty | taskCreated | taskUpdated | taskDeleted | taskAssigned | taskUnassigned | taskDelayed | taskCloned | smsRecipientResponseMissed | workerCreated | workerDeleted | SMSRecipientOptOut | autoDispatchJobCompleted | taskBatchCreateJobCompleted | routeOptimizationJobCompleted | routePlanCreated | routePlanStarted | routePlanCompleted | workerUpdated | routePlanUpdated | routePlanUnassigned | routePlanAssigned | routePlanDelayed | predictedTaskDelay | taskPredictedEta,
+  time: number | null,
+  taskId: string | null,
+  shortId: string | null,
+  workerId: string | null,
+  adminId: string | null,
+  routePlanId: string | null,
+  dispatchId: string | null,
+  jobId: string | null,
+  taskIds?: string[],
+  onDuty?: boolean,
+  etaSeconds: number | null,
+  distance: number | null,
+  delay: number | null,
+  predictedArrivalTime: number | null,
+  tasksCreated: number | null,
+  tasksErrored: number | null,
+  status: string | null,
+  recipientId: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+onfleet({
+    webhookHooks: {
+        routePlan: {
+            created: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Delayed
+
+`routePlan.delayed`
+
+A route plan is late.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `routePlanDelayed` | Yes | — |
+| `time` | `number \| null` | Yes | — |
+| `taskId` | `string \| null` | Yes | — |
+| `shortId` | `string \| null` | Yes | — |
+| `workerId` | `string \| null` | Yes | — |
+| `adminId` | `string \| null` | Yes | — |
+| `routePlanId` | `string \| null` | Yes | — |
+| `dispatchId` | `string \| null` | Yes | — |
+| `jobId` | `string \| null` | Yes | — |
+| `taskIds` | `string[]` | No | — |
+| `onDuty` | `boolean` | No | — |
+| `etaSeconds` | `number \| null` | Yes | — |
+| `distance` | `number \| null` | Yes | — |
+| `delay` | `number \| null` | Yes | — |
+| `predictedArrivalTime` | `number \| null` | Yes | — |
+| `tasksCreated` | `number \| null` | Yes | — |
+| `tasksErrored` | `number \| null` | Yes | — |
+| `status` | `string \| null` | Yes | — |
+| `recipientId` | `string \| null` | Yes | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: taskStarted | taskEta | taskArrival | taskCompleted | taskFailed | workerDuty | taskCreated | taskUpdated | taskDeleted | taskAssigned | taskUnassigned | taskDelayed | taskCloned | smsRecipientResponseMissed | workerCreated | workerDeleted | SMSRecipientOptOut | autoDispatchJobCompleted | taskBatchCreateJobCompleted | routeOptimizationJobCompleted | routePlanCreated | routePlanStarted | routePlanCompleted | workerUpdated | routePlanUpdated | routePlanUnassigned | routePlanAssigned | routePlanDelayed | predictedTaskDelay | taskPredictedEta,
+  time: number | null,
+  taskId: string | null,
+  shortId: string | null,
+  workerId: string | null,
+  adminId: string | null,
+  routePlanId: string | null,
+  dispatchId: string | null,
+  jobId: string | null,
+  taskIds?: string[],
+  onDuty?: boolean,
+  etaSeconds: number | null,
+  distance: number | null,
+  delay: number | null,
+  predictedArrivalTime: number | null,
+  tasksCreated: number | null,
+  tasksErrored: number | null,
+  status: string | null,
+  recipientId: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+onfleet({
+    webhookHooks: {
+        routePlan: {
+            delayed: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Started
+
+`routePlan.started`
+
+A driver started a route plan.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `routePlanStarted` | Yes | — |
+| `time` | `number \| null` | Yes | — |
+| `taskId` | `string \| null` | Yes | — |
+| `shortId` | `string \| null` | Yes | — |
+| `workerId` | `string \| null` | Yes | — |
+| `adminId` | `string \| null` | Yes | — |
+| `routePlanId` | `string \| null` | Yes | — |
+| `dispatchId` | `string \| null` | Yes | — |
+| `jobId` | `string \| null` | Yes | — |
+| `taskIds` | `string[]` | No | — |
+| `onDuty` | `boolean` | No | — |
+| `etaSeconds` | `number \| null` | Yes | — |
+| `distance` | `number \| null` | Yes | — |
+| `delay` | `number \| null` | Yes | — |
+| `predictedArrivalTime` | `number \| null` | Yes | — |
+| `tasksCreated` | `number \| null` | Yes | — |
+| `tasksErrored` | `number \| null` | Yes | — |
+| `status` | `string \| null` | Yes | — |
+| `recipientId` | `string \| null` | Yes | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: taskStarted | taskEta | taskArrival | taskCompleted | taskFailed | workerDuty | taskCreated | taskUpdated | taskDeleted | taskAssigned | taskUnassigned | taskDelayed | taskCloned | smsRecipientResponseMissed | workerCreated | workerDeleted | SMSRecipientOptOut | autoDispatchJobCompleted | taskBatchCreateJobCompleted | routeOptimizationJobCompleted | routePlanCreated | routePlanStarted | routePlanCompleted | workerUpdated | routePlanUpdated | routePlanUnassigned | routePlanAssigned | routePlanDelayed | predictedTaskDelay | taskPredictedEta,
+  time: number | null,
+  taskId: string | null,
+  shortId: string | null,
+  workerId: string | null,
+  adminId: string | null,
+  routePlanId: string | null,
+  dispatchId: string | null,
+  jobId: string | null,
+  taskIds?: string[],
+  onDuty?: boolean,
+  etaSeconds: number | null,
+  distance: number | null,
+  delay: number | null,
+  predictedArrivalTime: number | null,
+  tasksCreated: number | null,
+  tasksErrored: number | null,
+  status: string | null,
+  recipientId: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+onfleet({
+    webhookHooks: {
+        routePlan: {
+            started: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Unassigned
+
+`routePlan.unassigned`
+
+A route plan was taken from its driver.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `routePlanUnassigned` | Yes | — |
+| `time` | `number \| null` | Yes | — |
+| `taskId` | `string \| null` | Yes | — |
+| `shortId` | `string \| null` | Yes | — |
+| `workerId` | `string \| null` | Yes | — |
+| `adminId` | `string \| null` | Yes | — |
+| `routePlanId` | `string \| null` | Yes | — |
+| `dispatchId` | `string \| null` | Yes | — |
+| `jobId` | `string \| null` | Yes | — |
+| `taskIds` | `string[]` | No | — |
+| `onDuty` | `boolean` | No | — |
+| `etaSeconds` | `number \| null` | Yes | — |
+| `distance` | `number \| null` | Yes | — |
+| `delay` | `number \| null` | Yes | — |
+| `predictedArrivalTime` | `number \| null` | Yes | — |
+| `tasksCreated` | `number \| null` | Yes | — |
+| `tasksErrored` | `number \| null` | Yes | — |
+| `status` | `string \| null` | Yes | — |
+| `recipientId` | `string \| null` | Yes | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: taskStarted | taskEta | taskArrival | taskCompleted | taskFailed | workerDuty | taskCreated | taskUpdated | taskDeleted | taskAssigned | taskUnassigned | taskDelayed | taskCloned | smsRecipientResponseMissed | workerCreated | workerDeleted | SMSRecipientOptOut | autoDispatchJobCompleted | taskBatchCreateJobCompleted | routeOptimizationJobCompleted | routePlanCreated | routePlanStarted | routePlanCompleted | workerUpdated | routePlanUpdated | routePlanUnassigned | routePlanAssigned | routePlanDelayed | predictedTaskDelay | taskPredictedEta,
+  time: number | null,
+  taskId: string | null,
+  shortId: string | null,
+  workerId: string | null,
+  adminId: string | null,
+  routePlanId: string | null,
+  dispatchId: string | null,
+  jobId: string | null,
+  taskIds?: string[],
+  onDuty?: boolean,
+  etaSeconds: number | null,
+  distance: number | null,
+  delay: number | null,
+  predictedArrivalTime: number | null,
+  tasksCreated: number | null,
+  tasksErrored: number | null,
+  status: string | null,
+  recipientId: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+onfleet({
+    webhookHooks: {
+        routePlan: {
+            unassigned: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Updated
+
+`routePlan.updated`
+
+A route plan changed.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `routePlanUpdated` | Yes | — |
+| `time` | `number \| null` | Yes | — |
+| `taskId` | `string \| null` | Yes | — |
+| `shortId` | `string \| null` | Yes | — |
+| `workerId` | `string \| null` | Yes | — |
+| `adminId` | `string \| null` | Yes | — |
+| `routePlanId` | `string \| null` | Yes | — |
+| `dispatchId` | `string \| null` | Yes | — |
+| `jobId` | `string \| null` | Yes | — |
+| `taskIds` | `string[]` | No | — |
+| `onDuty` | `boolean` | No | — |
+| `etaSeconds` | `number \| null` | Yes | — |
+| `distance` | `number \| null` | Yes | — |
+| `delay` | `number \| null` | Yes | — |
+| `predictedArrivalTime` | `number \| null` | Yes | — |
+| `tasksCreated` | `number \| null` | Yes | — |
+| `tasksErrored` | `number \| null` | Yes | — |
+| `status` | `string \| null` | Yes | — |
+| `recipientId` | `string \| null` | Yes | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: taskStarted | taskEta | taskArrival | taskCompleted | taskFailed | workerDuty | taskCreated | taskUpdated | taskDeleted | taskAssigned | taskUnassigned | taskDelayed | taskCloned | smsRecipientResponseMissed | workerCreated | workerDeleted | SMSRecipientOptOut | autoDispatchJobCompleted | taskBatchCreateJobCompleted | routeOptimizationJobCompleted | routePlanCreated | routePlanStarted | routePlanCompleted | workerUpdated | routePlanUpdated | routePlanUnassigned | routePlanAssigned | routePlanDelayed | predictedTaskDelay | taskPredictedEta,
+  time: number | null,
+  taskId: string | null,
+  shortId: string | null,
+  workerId: string | null,
+  adminId: string | null,
+  routePlanId: string | null,
+  dispatchId: string | null,
+  jobId: string | null,
+  taskIds?: string[],
+  onDuty?: boolean,
+  etaSeconds: number | null,
+  distance: number | null,
+  delay: number | null,
+  predictedArrivalTime: number | null,
+  tasksCreated: number | null,
+  tasksErrored: number | null,
+  status: string | null,
+  recipientId: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+onfleet({
+    webhookHooks: {
+        routePlan: {
+            updated: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Sms
+
+### Opted Out
+
+`sms.optedOut`
+
+A recipient answered STOP and gets no more text messages. recipients.get with recipientId says who.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `SMSRecipientOptOut` | Yes | — |
+| `time` | `number \| null` | Yes | — |
+| `taskId` | `string \| null` | Yes | — |
+| `shortId` | `string \| null` | Yes | — |
+| `workerId` | `string \| null` | Yes | — |
+| `adminId` | `string \| null` | Yes | — |
+| `routePlanId` | `string \| null` | Yes | — |
+| `dispatchId` | `string \| null` | Yes | — |
+| `jobId` | `string \| null` | Yes | — |
+| `taskIds` | `string[]` | No | — |
+| `onDuty` | `boolean` | No | — |
+| `etaSeconds` | `number \| null` | Yes | — |
+| `distance` | `number \| null` | Yes | — |
+| `delay` | `number \| null` | Yes | — |
+| `predictedArrivalTime` | `number \| null` | Yes | — |
+| `tasksCreated` | `number \| null` | Yes | — |
+| `tasksErrored` | `number \| null` | Yes | — |
+| `status` | `string \| null` | Yes | — |
+| `recipientId` | `string \| null` | Yes | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: taskStarted | taskEta | taskArrival | taskCompleted | taskFailed | workerDuty | taskCreated | taskUpdated | taskDeleted | taskAssigned | taskUnassigned | taskDelayed | taskCloned | smsRecipientResponseMissed | workerCreated | workerDeleted | SMSRecipientOptOut | autoDispatchJobCompleted | taskBatchCreateJobCompleted | routeOptimizationJobCompleted | routePlanCreated | routePlanStarted | routePlanCompleted | workerUpdated | routePlanUpdated | routePlanUnassigned | routePlanAssigned | routePlanDelayed | predictedTaskDelay | taskPredictedEta,
+  time: number | null,
+  taskId: string | null,
+  shortId: string | null,
+  workerId: string | null,
+  adminId: string | null,
+  routePlanId: string | null,
+  dispatchId: string | null,
+  jobId: string | null,
+  taskIds?: string[],
+  onDuty?: boolean,
+  etaSeconds: number | null,
+  distance: number | null,
+  delay: number | null,
+  predictedArrivalTime: number | null,
+  tasksCreated: number | null,
+  tasksErrored: number | null,
+  status: string | null,
+  recipientId: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+onfleet({
+    webhookHooks: {
+        sms: {
+            optedOut: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Received
+
+`sms.received`
+
+A recipient answered a text message and Onfleet could not pass it on. The event has only the time, not the number or the text.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `smsRecipientResponseMissed` | Yes | — |
+| `time` | `number \| null` | Yes | — |
+| `taskId` | `string \| null` | Yes | — |
+| `shortId` | `string \| null` | Yes | — |
+| `workerId` | `string \| null` | Yes | — |
+| `adminId` | `string \| null` | Yes | — |
+| `routePlanId` | `string \| null` | Yes | — |
+| `dispatchId` | `string \| null` | Yes | — |
+| `jobId` | `string \| null` | Yes | — |
+| `taskIds` | `string[]` | No | — |
+| `onDuty` | `boolean` | No | — |
+| `etaSeconds` | `number \| null` | Yes | — |
+| `distance` | `number \| null` | Yes | — |
+| `delay` | `number \| null` | Yes | — |
+| `predictedArrivalTime` | `number \| null` | Yes | — |
+| `tasksCreated` | `number \| null` | Yes | — |
+| `tasksErrored` | `number \| null` | Yes | — |
+| `status` | `string \| null` | Yes | — |
+| `recipientId` | `string \| null` | Yes | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: taskStarted | taskEta | taskArrival | taskCompleted | taskFailed | workerDuty | taskCreated | taskUpdated | taskDeleted | taskAssigned | taskUnassigned | taskDelayed | taskCloned | smsRecipientResponseMissed | workerCreated | workerDeleted | SMSRecipientOptOut | autoDispatchJobCompleted | taskBatchCreateJobCompleted | routeOptimizationJobCompleted | routePlanCreated | routePlanStarted | routePlanCompleted | workerUpdated | routePlanUpdated | routePlanUnassigned | routePlanAssigned | routePlanDelayed | predictedTaskDelay | taskPredictedEta,
+  time: number | null,
+  taskId: string | null,
+  shortId: string | null,
+  workerId: string | null,
+  adminId: string | null,
+  routePlanId: string | null,
+  dispatchId: string | null,
+  jobId: string | null,
+  taskIds?: string[],
+  onDuty?: boolean,
+  etaSeconds: number | null,
+  distance: number | null,
+  delay: number | null,
+  predictedArrivalTime: number | null,
+  tasksCreated: number | null,
+  tasksErrored: number | null,
+  status: string | null,
+  recipientId: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+onfleet({
+    webhookHooks: {
+        sms: {
+            received: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Task
+
+### Approaching
+
+`task.approaching`
+
+The driver is within the time you set as threshold. etaSeconds says how far.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `taskEta` | Yes | — |
+| `time` | `number \| null` | Yes | — |
+| `taskId` | `string \| null` | Yes | — |
+| `shortId` | `string \| null` | Yes | — |
+| `workerId` | `string \| null` | Yes | — |
+| `adminId` | `string \| null` | Yes | — |
+| `routePlanId` | `string \| null` | Yes | — |
+| `dispatchId` | `string \| null` | Yes | — |
+| `jobId` | `string \| null` | Yes | — |
+| `taskIds` | `string[]` | No | — |
+| `onDuty` | `boolean` | No | — |
+| `etaSeconds` | `number \| null` | Yes | — |
+| `distance` | `number \| null` | Yes | — |
+| `delay` | `number \| null` | Yes | — |
+| `predictedArrivalTime` | `number \| null` | Yes | — |
+| `tasksCreated` | `number \| null` | Yes | — |
+| `tasksErrored` | `number \| null` | Yes | — |
+| `status` | `string \| null` | Yes | — |
+| `recipientId` | `string \| null` | Yes | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: taskStarted | taskEta | taskArrival | taskCompleted | taskFailed | workerDuty | taskCreated | taskUpdated | taskDeleted | taskAssigned | taskUnassigned | taskDelayed | taskCloned | smsRecipientResponseMissed | workerCreated | workerDeleted | SMSRecipientOptOut | autoDispatchJobCompleted | taskBatchCreateJobCompleted | routeOptimizationJobCompleted | routePlanCreated | routePlanStarted | routePlanCompleted | workerUpdated | routePlanUpdated | routePlanUnassigned | routePlanAssigned | routePlanDelayed | predictedTaskDelay | taskPredictedEta,
+  time: number | null,
+  taskId: string | null,
+  shortId: string | null,
+  workerId: string | null,
+  adminId: string | null,
+  routePlanId: string | null,
+  dispatchId: string | null,
+  jobId: string | null,
+  taskIds?: string[],
+  onDuty?: boolean,
+  etaSeconds: number | null,
+  distance: number | null,
+  delay: number | null,
+  predictedArrivalTime: number | null,
+  tasksCreated: number | null,
+  tasksErrored: number | null,
+  status: string | null,
+  recipientId: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+onfleet({
+    webhookHooks: {
+        task: {
+            approaching: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Arrival Predicted
+
+`task.arrivalPredicted`
+
+A new expected arrival time for a task. predictedArrivalTime is in milliseconds.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `taskPredictedEta` | Yes | — |
+| `time` | `number \| null` | Yes | — |
+| `taskId` | `string \| null` | Yes | — |
+| `shortId` | `string \| null` | Yes | — |
+| `workerId` | `string \| null` | Yes | — |
+| `adminId` | `string \| null` | Yes | — |
+| `routePlanId` | `string \| null` | Yes | — |
+| `dispatchId` | `string \| null` | Yes | — |
+| `jobId` | `string \| null` | Yes | — |
+| `taskIds` | `string[]` | No | — |
+| `onDuty` | `boolean` | No | — |
+| `etaSeconds` | `number \| null` | Yes | — |
+| `distance` | `number \| null` | Yes | — |
+| `delay` | `number \| null` | Yes | — |
+| `predictedArrivalTime` | `number \| null` | Yes | — |
+| `tasksCreated` | `number \| null` | Yes | — |
+| `tasksErrored` | `number \| null` | Yes | — |
+| `status` | `string \| null` | Yes | — |
+| `recipientId` | `string \| null` | Yes | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: taskStarted | taskEta | taskArrival | taskCompleted | taskFailed | workerDuty | taskCreated | taskUpdated | taskDeleted | taskAssigned | taskUnassigned | taskDelayed | taskCloned | smsRecipientResponseMissed | workerCreated | workerDeleted | SMSRecipientOptOut | autoDispatchJobCompleted | taskBatchCreateJobCompleted | routeOptimizationJobCompleted | routePlanCreated | routePlanStarted | routePlanCompleted | workerUpdated | routePlanUpdated | routePlanUnassigned | routePlanAssigned | routePlanDelayed | predictedTaskDelay | taskPredictedEta,
+  time: number | null,
+  taskId: string | null,
+  shortId: string | null,
+  workerId: string | null,
+  adminId: string | null,
+  routePlanId: string | null,
+  dispatchId: string | null,
+  jobId: string | null,
+  taskIds?: string[],
+  onDuty?: boolean,
+  etaSeconds: number | null,
+  distance: number | null,
+  delay: number | null,
+  predictedArrivalTime: number | null,
+  tasksCreated: number | null,
+  tasksErrored: number | null,
+  status: string | null,
+  recipientId: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+onfleet({
+    webhookHooks: {
+        task: {
+            arrivalPredicted: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Arrived
+
+`task.arrived`
+
+The driver is within the distance you set as threshold. distance is in metres.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `taskArrival` | Yes | — |
+| `time` | `number \| null` | Yes | — |
+| `taskId` | `string \| null` | Yes | — |
+| `shortId` | `string \| null` | Yes | — |
+| `workerId` | `string \| null` | Yes | — |
+| `adminId` | `string \| null` | Yes | — |
+| `routePlanId` | `string \| null` | Yes | — |
+| `dispatchId` | `string \| null` | Yes | — |
+| `jobId` | `string \| null` | Yes | — |
+| `taskIds` | `string[]` | No | — |
+| `onDuty` | `boolean` | No | — |
+| `etaSeconds` | `number \| null` | Yes | — |
+| `distance` | `number \| null` | Yes | — |
+| `delay` | `number \| null` | Yes | — |
+| `predictedArrivalTime` | `number \| null` | Yes | — |
+| `tasksCreated` | `number \| null` | Yes | — |
+| `tasksErrored` | `number \| null` | Yes | — |
+| `status` | `string \| null` | Yes | — |
+| `recipientId` | `string \| null` | Yes | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: taskStarted | taskEta | taskArrival | taskCompleted | taskFailed | workerDuty | taskCreated | taskUpdated | taskDeleted | taskAssigned | taskUnassigned | taskDelayed | taskCloned | smsRecipientResponseMissed | workerCreated | workerDeleted | SMSRecipientOptOut | autoDispatchJobCompleted | taskBatchCreateJobCompleted | routeOptimizationJobCompleted | routePlanCreated | routePlanStarted | routePlanCompleted | workerUpdated | routePlanUpdated | routePlanUnassigned | routePlanAssigned | routePlanDelayed | predictedTaskDelay | taskPredictedEta,
+  time: number | null,
+  taskId: string | null,
+  shortId: string | null,
+  workerId: string | null,
+  adminId: string | null,
+  routePlanId: string | null,
+  dispatchId: string | null,
+  jobId: string | null,
+  taskIds?: string[],
+  onDuty?: boolean,
+  etaSeconds: number | null,
+  distance: number | null,
+  delay: number | null,
+  predictedArrivalTime: number | null,
+  tasksCreated: number | null,
+  tasksErrored: number | null,
+  status: string | null,
+  recipientId: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+onfleet({
+    webhookHooks: {
+        task: {
+            arrived: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Assigned
+
+`task.assigned`
+
+A task moved to a driver or team, by itself or with its route plan. A task that is assigned while it is created sends no event.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `taskAssigned` | Yes | — |
+| `time` | `number \| null` | Yes | — |
+| `taskId` | `string \| null` | Yes | — |
+| `shortId` | `string \| null` | Yes | — |
+| `workerId` | `string \| null` | Yes | — |
+| `adminId` | `string \| null` | Yes | — |
+| `routePlanId` | `string \| null` | Yes | — |
+| `dispatchId` | `string \| null` | Yes | — |
+| `jobId` | `string \| null` | Yes | — |
+| `taskIds` | `string[]` | No | — |
+| `onDuty` | `boolean` | No | — |
+| `etaSeconds` | `number \| null` | Yes | — |
+| `distance` | `number \| null` | Yes | — |
+| `delay` | `number \| null` | Yes | — |
+| `predictedArrivalTime` | `number \| null` | Yes | — |
+| `tasksCreated` | `number \| null` | Yes | — |
+| `tasksErrored` | `number \| null` | Yes | — |
+| `status` | `string \| null` | Yes | — |
+| `recipientId` | `string \| null` | Yes | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: taskStarted | taskEta | taskArrival | taskCompleted | taskFailed | workerDuty | taskCreated | taskUpdated | taskDeleted | taskAssigned | taskUnassigned | taskDelayed | taskCloned | smsRecipientResponseMissed | workerCreated | workerDeleted | SMSRecipientOptOut | autoDispatchJobCompleted | taskBatchCreateJobCompleted | routeOptimizationJobCompleted | routePlanCreated | routePlanStarted | routePlanCompleted | workerUpdated | routePlanUpdated | routePlanUnassigned | routePlanAssigned | routePlanDelayed | predictedTaskDelay | taskPredictedEta,
+  time: number | null,
+  taskId: string | null,
+  shortId: string | null,
+  workerId: string | null,
+  adminId: string | null,
+  routePlanId: string | null,
+  dispatchId: string | null,
+  jobId: string | null,
+  taskIds?: string[],
+  onDuty?: boolean,
+  etaSeconds: number | null,
+  distance: number | null,
+  delay: number | null,
+  predictedArrivalTime: number | null,
+  tasksCreated: number | null,
+  tasksErrored: number | null,
+  status: string | null,
+  recipientId: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+onfleet({
+    webhookHooks: {
+        task: {
+            assigned: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Cloned
+
+`task.cloned`
+
+A task was copied.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `taskCloned` | Yes | — |
+| `time` | `number \| null` | Yes | — |
+| `taskId` | `string \| null` | Yes | — |
+| `shortId` | `string \| null` | Yes | — |
+| `workerId` | `string \| null` | Yes | — |
+| `adminId` | `string \| null` | Yes | — |
+| `routePlanId` | `string \| null` | Yes | — |
+| `dispatchId` | `string \| null` | Yes | — |
+| `jobId` | `string \| null` | Yes | — |
+| `taskIds` | `string[]` | No | — |
+| `onDuty` | `boolean` | No | — |
+| `etaSeconds` | `number \| null` | Yes | — |
+| `distance` | `number \| null` | Yes | — |
+| `delay` | `number \| null` | Yes | — |
+| `predictedArrivalTime` | `number \| null` | Yes | — |
+| `tasksCreated` | `number \| null` | Yes | — |
+| `tasksErrored` | `number \| null` | Yes | — |
+| `status` | `string \| null` | Yes | — |
+| `recipientId` | `string \| null` | Yes | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: taskStarted | taskEta | taskArrival | taskCompleted | taskFailed | workerDuty | taskCreated | taskUpdated | taskDeleted | taskAssigned | taskUnassigned | taskDelayed | taskCloned | smsRecipientResponseMissed | workerCreated | workerDeleted | SMSRecipientOptOut | autoDispatchJobCompleted | taskBatchCreateJobCompleted | routeOptimizationJobCompleted | routePlanCreated | routePlanStarted | routePlanCompleted | workerUpdated | routePlanUpdated | routePlanUnassigned | routePlanAssigned | routePlanDelayed | predictedTaskDelay | taskPredictedEta,
+  time: number | null,
+  taskId: string | null,
+  shortId: string | null,
+  workerId: string | null,
+  adminId: string | null,
+  routePlanId: string | null,
+  dispatchId: string | null,
+  jobId: string | null,
+  taskIds?: string[],
+  onDuty?: boolean,
+  etaSeconds: number | null,
+  distance: number | null,
+  delay: number | null,
+  predictedArrivalTime: number | null,
+  tasksCreated: number | null,
+  tasksErrored: number | null,
+  status: string | null,
+  recipientId: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+onfleet({
+    webhookHooks: {
+        task: {
+            cloned: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Completed
+
+`task.completed`
+
+A task was completed successfully.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `taskCompleted` | Yes | — |
+| `time` | `number \| null` | Yes | — |
+| `taskId` | `string \| null` | Yes | — |
+| `shortId` | `string \| null` | Yes | — |
+| `workerId` | `string \| null` | Yes | — |
+| `adminId` | `string \| null` | Yes | — |
+| `routePlanId` | `string \| null` | Yes | — |
+| `dispatchId` | `string \| null` | Yes | — |
+| `jobId` | `string \| null` | Yes | — |
+| `taskIds` | `string[]` | No | — |
+| `onDuty` | `boolean` | No | — |
+| `etaSeconds` | `number \| null` | Yes | — |
+| `distance` | `number \| null` | Yes | — |
+| `delay` | `number \| null` | Yes | — |
+| `predictedArrivalTime` | `number \| null` | Yes | — |
+| `tasksCreated` | `number \| null` | Yes | — |
+| `tasksErrored` | `number \| null` | Yes | — |
+| `status` | `string \| null` | Yes | — |
+| `recipientId` | `string \| null` | Yes | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: taskStarted | taskEta | taskArrival | taskCompleted | taskFailed | workerDuty | taskCreated | taskUpdated | taskDeleted | taskAssigned | taskUnassigned | taskDelayed | taskCloned | smsRecipientResponseMissed | workerCreated | workerDeleted | SMSRecipientOptOut | autoDispatchJobCompleted | taskBatchCreateJobCompleted | routeOptimizationJobCompleted | routePlanCreated | routePlanStarted | routePlanCompleted | workerUpdated | routePlanUpdated | routePlanUnassigned | routePlanAssigned | routePlanDelayed | predictedTaskDelay | taskPredictedEta,
+  time: number | null,
+  taskId: string | null,
+  shortId: string | null,
+  workerId: string | null,
+  adminId: string | null,
+  routePlanId: string | null,
+  dispatchId: string | null,
+  jobId: string | null,
+  taskIds?: string[],
+  onDuty?: boolean,
+  etaSeconds: number | null,
+  distance: number | null,
+  delay: number | null,
+  predictedArrivalTime: number | null,
+  tasksCreated: number | null,
+  tasksErrored: number | null,
+  status: string | null,
+  recipientId: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+onfleet({
+    webhookHooks: {
+        task: {
+            completed: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Created
+
+`task.created`
+
+A task was created. Tasks from a file import in the dashboard or from tasks.createBatch send no event.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `taskCreated` | Yes | — |
+| `time` | `number \| null` | Yes | — |
+| `taskId` | `string \| null` | Yes | — |
+| `shortId` | `string \| null` | Yes | — |
+| `workerId` | `string \| null` | Yes | — |
+| `adminId` | `string \| null` | Yes | — |
+| `routePlanId` | `string \| null` | Yes | — |
+| `dispatchId` | `string \| null` | Yes | — |
+| `jobId` | `string \| null` | Yes | — |
+| `taskIds` | `string[]` | No | — |
+| `onDuty` | `boolean` | No | — |
+| `etaSeconds` | `number \| null` | Yes | — |
+| `distance` | `number \| null` | Yes | — |
+| `delay` | `number \| null` | Yes | — |
+| `predictedArrivalTime` | `number \| null` | Yes | — |
+| `tasksCreated` | `number \| null` | Yes | — |
+| `tasksErrored` | `number \| null` | Yes | — |
+| `status` | `string \| null` | Yes | — |
+| `recipientId` | `string \| null` | Yes | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: taskStarted | taskEta | taskArrival | taskCompleted | taskFailed | workerDuty | taskCreated | taskUpdated | taskDeleted | taskAssigned | taskUnassigned | taskDelayed | taskCloned | smsRecipientResponseMissed | workerCreated | workerDeleted | SMSRecipientOptOut | autoDispatchJobCompleted | taskBatchCreateJobCompleted | routeOptimizationJobCompleted | routePlanCreated | routePlanStarted | routePlanCompleted | workerUpdated | routePlanUpdated | routePlanUnassigned | routePlanAssigned | routePlanDelayed | predictedTaskDelay | taskPredictedEta,
+  time: number | null,
+  taskId: string | null,
+  shortId: string | null,
+  workerId: string | null,
+  adminId: string | null,
+  routePlanId: string | null,
+  dispatchId: string | null,
+  jobId: string | null,
+  taskIds?: string[],
+  onDuty?: boolean,
+  etaSeconds: number | null,
+  distance: number | null,
+  delay: number | null,
+  predictedArrivalTime: number | null,
+  tasksCreated: number | null,
+  tasksErrored: number | null,
+  status: string | null,
+  recipientId: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+onfleet({
+    webhookHooks: {
+        task: {
+            created: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Delayed
+
+`task.delayed`
+
+An active task is late by at least the time you set as threshold. delay is in seconds.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `taskDelayed` | Yes | — |
+| `time` | `number \| null` | Yes | — |
+| `taskId` | `string \| null` | Yes | — |
+| `shortId` | `string \| null` | Yes | — |
+| `workerId` | `string \| null` | Yes | — |
+| `adminId` | `string \| null` | Yes | — |
+| `routePlanId` | `string \| null` | Yes | — |
+| `dispatchId` | `string \| null` | Yes | — |
+| `jobId` | `string \| null` | Yes | — |
+| `taskIds` | `string[]` | No | — |
+| `onDuty` | `boolean` | No | — |
+| `etaSeconds` | `number \| null` | Yes | — |
+| `distance` | `number \| null` | Yes | — |
+| `delay` | `number \| null` | Yes | — |
+| `predictedArrivalTime` | `number \| null` | Yes | — |
+| `tasksCreated` | `number \| null` | Yes | — |
+| `tasksErrored` | `number \| null` | Yes | — |
+| `status` | `string \| null` | Yes | — |
+| `recipientId` | `string \| null` | Yes | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: taskStarted | taskEta | taskArrival | taskCompleted | taskFailed | workerDuty | taskCreated | taskUpdated | taskDeleted | taskAssigned | taskUnassigned | taskDelayed | taskCloned | smsRecipientResponseMissed | workerCreated | workerDeleted | SMSRecipientOptOut | autoDispatchJobCompleted | taskBatchCreateJobCompleted | routeOptimizationJobCompleted | routePlanCreated | routePlanStarted | routePlanCompleted | workerUpdated | routePlanUpdated | routePlanUnassigned | routePlanAssigned | routePlanDelayed | predictedTaskDelay | taskPredictedEta,
+  time: number | null,
+  taskId: string | null,
+  shortId: string | null,
+  workerId: string | null,
+  adminId: string | null,
+  routePlanId: string | null,
+  dispatchId: string | null,
+  jobId: string | null,
+  taskIds?: string[],
+  onDuty?: boolean,
+  etaSeconds: number | null,
+  distance: number | null,
+  delay: number | null,
+  predictedArrivalTime: number | null,
+  tasksCreated: number | null,
+  tasksErrored: number | null,
+  status: string | null,
+  recipientId: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+onfleet({
+    webhookHooks: {
+        task: {
+            delayed: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Delay Predicted
+
+`task.delayPredicted`
+
+An assigned task is expected to be late by at least the time you set as threshold.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `predictedTaskDelay` | Yes | — |
+| `time` | `number \| null` | Yes | — |
+| `taskId` | `string \| null` | Yes | — |
+| `shortId` | `string \| null` | Yes | — |
+| `workerId` | `string \| null` | Yes | — |
+| `adminId` | `string \| null` | Yes | — |
+| `routePlanId` | `string \| null` | Yes | — |
+| `dispatchId` | `string \| null` | Yes | — |
+| `jobId` | `string \| null` | Yes | — |
+| `taskIds` | `string[]` | No | — |
+| `onDuty` | `boolean` | No | — |
+| `etaSeconds` | `number \| null` | Yes | — |
+| `distance` | `number \| null` | Yes | — |
+| `delay` | `number \| null` | Yes | — |
+| `predictedArrivalTime` | `number \| null` | Yes | — |
+| `tasksCreated` | `number \| null` | Yes | — |
+| `tasksErrored` | `number \| null` | Yes | — |
+| `status` | `string \| null` | Yes | — |
+| `recipientId` | `string \| null` | Yes | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: taskStarted | taskEta | taskArrival | taskCompleted | taskFailed | workerDuty | taskCreated | taskUpdated | taskDeleted | taskAssigned | taskUnassigned | taskDelayed | taskCloned | smsRecipientResponseMissed | workerCreated | workerDeleted | SMSRecipientOptOut | autoDispatchJobCompleted | taskBatchCreateJobCompleted | routeOptimizationJobCompleted | routePlanCreated | routePlanStarted | routePlanCompleted | workerUpdated | routePlanUpdated | routePlanUnassigned | routePlanAssigned | routePlanDelayed | predictedTaskDelay | taskPredictedEta,
+  time: number | null,
+  taskId: string | null,
+  shortId: string | null,
+  workerId: string | null,
+  adminId: string | null,
+  routePlanId: string | null,
+  dispatchId: string | null,
+  jobId: string | null,
+  taskIds?: string[],
+  onDuty?: boolean,
+  etaSeconds: number | null,
+  distance: number | null,
+  delay: number | null,
+  predictedArrivalTime: number | null,
+  tasksCreated: number | null,
+  tasksErrored: number | null,
+  status: string | null,
+  recipientId: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+onfleet({
+    webhookHooks: {
+        task: {
+            delayPredicted: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Deleted
+
+`task.deleted`
+
+A task was deleted.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `taskDeleted` | Yes | — |
+| `time` | `number \| null` | Yes | — |
+| `taskId` | `string \| null` | Yes | — |
+| `shortId` | `string \| null` | Yes | — |
+| `workerId` | `string \| null` | Yes | — |
+| `adminId` | `string \| null` | Yes | — |
+| `routePlanId` | `string \| null` | Yes | — |
+| `dispatchId` | `string \| null` | Yes | — |
+| `jobId` | `string \| null` | Yes | — |
+| `taskIds` | `string[]` | No | — |
+| `onDuty` | `boolean` | No | — |
+| `etaSeconds` | `number \| null` | Yes | — |
+| `distance` | `number \| null` | Yes | — |
+| `delay` | `number \| null` | Yes | — |
+| `predictedArrivalTime` | `number \| null` | Yes | — |
+| `tasksCreated` | `number \| null` | Yes | — |
+| `tasksErrored` | `number \| null` | Yes | — |
+| `status` | `string \| null` | Yes | — |
+| `recipientId` | `string \| null` | Yes | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: taskStarted | taskEta | taskArrival | taskCompleted | taskFailed | workerDuty | taskCreated | taskUpdated | taskDeleted | taskAssigned | taskUnassigned | taskDelayed | taskCloned | smsRecipientResponseMissed | workerCreated | workerDeleted | SMSRecipientOptOut | autoDispatchJobCompleted | taskBatchCreateJobCompleted | routeOptimizationJobCompleted | routePlanCreated | routePlanStarted | routePlanCompleted | workerUpdated | routePlanUpdated | routePlanUnassigned | routePlanAssigned | routePlanDelayed | predictedTaskDelay | taskPredictedEta,
+  time: number | null,
+  taskId: string | null,
+  shortId: string | null,
+  workerId: string | null,
+  adminId: string | null,
+  routePlanId: string | null,
+  dispatchId: string | null,
+  jobId: string | null,
+  taskIds?: string[],
+  onDuty?: boolean,
+  etaSeconds: number | null,
+  distance: number | null,
+  delay: number | null,
+  predictedArrivalTime: number | null,
+  tasksCreated: number | null,
+  tasksErrored: number | null,
+  status: string | null,
+  recipientId: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+onfleet({
+    webhookHooks: {
+        task: {
+            deleted: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Failed
+
+`task.failed`
+
+A task was completed as failed.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `taskFailed` | Yes | — |
+| `time` | `number \| null` | Yes | — |
+| `taskId` | `string \| null` | Yes | — |
+| `shortId` | `string \| null` | Yes | — |
+| `workerId` | `string \| null` | Yes | — |
+| `adminId` | `string \| null` | Yes | — |
+| `routePlanId` | `string \| null` | Yes | — |
+| `dispatchId` | `string \| null` | Yes | — |
+| `jobId` | `string \| null` | Yes | — |
+| `taskIds` | `string[]` | No | — |
+| `onDuty` | `boolean` | No | — |
+| `etaSeconds` | `number \| null` | Yes | — |
+| `distance` | `number \| null` | Yes | — |
+| `delay` | `number \| null` | Yes | — |
+| `predictedArrivalTime` | `number \| null` | Yes | — |
+| `tasksCreated` | `number \| null` | Yes | — |
+| `tasksErrored` | `number \| null` | Yes | — |
+| `status` | `string \| null` | Yes | — |
+| `recipientId` | `string \| null` | Yes | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: taskStarted | taskEta | taskArrival | taskCompleted | taskFailed | workerDuty | taskCreated | taskUpdated | taskDeleted | taskAssigned | taskUnassigned | taskDelayed | taskCloned | smsRecipientResponseMissed | workerCreated | workerDeleted | SMSRecipientOptOut | autoDispatchJobCompleted | taskBatchCreateJobCompleted | routeOptimizationJobCompleted | routePlanCreated | routePlanStarted | routePlanCompleted | workerUpdated | routePlanUpdated | routePlanUnassigned | routePlanAssigned | routePlanDelayed | predictedTaskDelay | taskPredictedEta,
+  time: number | null,
+  taskId: string | null,
+  shortId: string | null,
+  workerId: string | null,
+  adminId: string | null,
+  routePlanId: string | null,
+  dispatchId: string | null,
+  jobId: string | null,
+  taskIds?: string[],
+  onDuty?: boolean,
+  etaSeconds: number | null,
+  distance: number | null,
+  delay: number | null,
+  predictedArrivalTime: number | null,
+  tasksCreated: number | null,
+  tasksErrored: number | null,
+  status: string | null,
+  recipientId: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+onfleet({
+    webhookHooks: {
+        task: {
+            failed: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Started
+
+`task.started`
+
+A driver started a task.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `taskStarted` | Yes | — |
+| `time` | `number \| null` | Yes | — |
+| `taskId` | `string \| null` | Yes | — |
+| `shortId` | `string \| null` | Yes | — |
+| `workerId` | `string \| null` | Yes | — |
+| `adminId` | `string \| null` | Yes | — |
+| `routePlanId` | `string \| null` | Yes | — |
+| `dispatchId` | `string \| null` | Yes | — |
+| `jobId` | `string \| null` | Yes | — |
+| `taskIds` | `string[]` | No | — |
+| `onDuty` | `boolean` | No | — |
+| `etaSeconds` | `number \| null` | Yes | — |
+| `distance` | `number \| null` | Yes | — |
+| `delay` | `number \| null` | Yes | — |
+| `predictedArrivalTime` | `number \| null` | Yes | — |
+| `tasksCreated` | `number \| null` | Yes | — |
+| `tasksErrored` | `number \| null` | Yes | — |
+| `status` | `string \| null` | Yes | — |
+| `recipientId` | `string \| null` | Yes | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: taskStarted | taskEta | taskArrival | taskCompleted | taskFailed | workerDuty | taskCreated | taskUpdated | taskDeleted | taskAssigned | taskUnassigned | taskDelayed | taskCloned | smsRecipientResponseMissed | workerCreated | workerDeleted | SMSRecipientOptOut | autoDispatchJobCompleted | taskBatchCreateJobCompleted | routeOptimizationJobCompleted | routePlanCreated | routePlanStarted | routePlanCompleted | workerUpdated | routePlanUpdated | routePlanUnassigned | routePlanAssigned | routePlanDelayed | predictedTaskDelay | taskPredictedEta,
+  time: number | null,
+  taskId: string | null,
+  shortId: string | null,
+  workerId: string | null,
+  adminId: string | null,
+  routePlanId: string | null,
+  dispatchId: string | null,
+  jobId: string | null,
+  taskIds?: string[],
+  onDuty?: boolean,
+  etaSeconds: number | null,
+  distance: number | null,
+  delay: number | null,
+  predictedArrivalTime: number | null,
+  tasksCreated: number | null,
+  tasksErrored: number | null,
+  status: string | null,
+  recipientId: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+onfleet({
+    webhookHooks: {
+        task: {
+            started: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Unassigned
+
+`task.unassigned`
+
+A task was taken from its driver.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `taskUnassigned` | Yes | — |
+| `time` | `number \| null` | Yes | — |
+| `taskId` | `string \| null` | Yes | — |
+| `shortId` | `string \| null` | Yes | — |
+| `workerId` | `string \| null` | Yes | — |
+| `adminId` | `string \| null` | Yes | — |
+| `routePlanId` | `string \| null` | Yes | — |
+| `dispatchId` | `string \| null` | Yes | — |
+| `jobId` | `string \| null` | Yes | — |
+| `taskIds` | `string[]` | No | — |
+| `onDuty` | `boolean` | No | — |
+| `etaSeconds` | `number \| null` | Yes | — |
+| `distance` | `number \| null` | Yes | — |
+| `delay` | `number \| null` | Yes | — |
+| `predictedArrivalTime` | `number \| null` | Yes | — |
+| `tasksCreated` | `number \| null` | Yes | — |
+| `tasksErrored` | `number \| null` | Yes | — |
+| `status` | `string \| null` | Yes | — |
+| `recipientId` | `string \| null` | Yes | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: taskStarted | taskEta | taskArrival | taskCompleted | taskFailed | workerDuty | taskCreated | taskUpdated | taskDeleted | taskAssigned | taskUnassigned | taskDelayed | taskCloned | smsRecipientResponseMissed | workerCreated | workerDeleted | SMSRecipientOptOut | autoDispatchJobCompleted | taskBatchCreateJobCompleted | routeOptimizationJobCompleted | routePlanCreated | routePlanStarted | routePlanCompleted | workerUpdated | routePlanUpdated | routePlanUnassigned | routePlanAssigned | routePlanDelayed | predictedTaskDelay | taskPredictedEta,
+  time: number | null,
+  taskId: string | null,
+  shortId: string | null,
+  workerId: string | null,
+  adminId: string | null,
+  routePlanId: string | null,
+  dispatchId: string | null,
+  jobId: string | null,
+  taskIds?: string[],
+  onDuty?: boolean,
+  etaSeconds: number | null,
+  distance: number | null,
+  delay: number | null,
+  predictedArrivalTime: number | null,
+  tasksCreated: number | null,
+  tasksErrored: number | null,
+  status: string | null,
+  recipientId: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+onfleet({
+    webhookHooks: {
+        task: {
+            unassigned: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Updated
+
+`task.updated`
+
+A task changed, or its photos, signature or recipient feedback came in.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `taskUpdated` | Yes | — |
+| `time` | `number \| null` | Yes | — |
+| `taskId` | `string \| null` | Yes | — |
+| `shortId` | `string \| null` | Yes | — |
+| `workerId` | `string \| null` | Yes | — |
+| `adminId` | `string \| null` | Yes | — |
+| `routePlanId` | `string \| null` | Yes | — |
+| `dispatchId` | `string \| null` | Yes | — |
+| `jobId` | `string \| null` | Yes | — |
+| `taskIds` | `string[]` | No | — |
+| `onDuty` | `boolean` | No | — |
+| `etaSeconds` | `number \| null` | Yes | — |
+| `distance` | `number \| null` | Yes | — |
+| `delay` | `number \| null` | Yes | — |
+| `predictedArrivalTime` | `number \| null` | Yes | — |
+| `tasksCreated` | `number \| null` | Yes | — |
+| `tasksErrored` | `number \| null` | Yes | — |
+| `status` | `string \| null` | Yes | — |
+| `recipientId` | `string \| null` | Yes | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: taskStarted | taskEta | taskArrival | taskCompleted | taskFailed | workerDuty | taskCreated | taskUpdated | taskDeleted | taskAssigned | taskUnassigned | taskDelayed | taskCloned | smsRecipientResponseMissed | workerCreated | workerDeleted | SMSRecipientOptOut | autoDispatchJobCompleted | taskBatchCreateJobCompleted | routeOptimizationJobCompleted | routePlanCreated | routePlanStarted | routePlanCompleted | workerUpdated | routePlanUpdated | routePlanUnassigned | routePlanAssigned | routePlanDelayed | predictedTaskDelay | taskPredictedEta,
+  time: number | null,
+  taskId: string | null,
+  shortId: string | null,
+  workerId: string | null,
+  adminId: string | null,
+  routePlanId: string | null,
+  dispatchId: string | null,
+  jobId: string | null,
+  taskIds?: string[],
+  onDuty?: boolean,
+  etaSeconds: number | null,
+  distance: number | null,
+  delay: number | null,
+  predictedArrivalTime: number | null,
+  tasksCreated: number | null,
+  tasksErrored: number | null,
+  status: string | null,
+  recipientId: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+onfleet({
+    webhookHooks: {
+        task: {
+            updated: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Task Batch
+
+### Completed
+
+`taskBatch.completed`
+
+A run of tasks.createBatch finished. Says how many tasks were made and failed.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `taskBatchCreateJobCompleted` | Yes | — |
+| `time` | `number \| null` | Yes | — |
+| `taskId` | `string \| null` | Yes | — |
+| `shortId` | `string \| null` | Yes | — |
+| `workerId` | `string \| null` | Yes | — |
+| `adminId` | `string \| null` | Yes | — |
+| `routePlanId` | `string \| null` | Yes | — |
+| `dispatchId` | `string \| null` | Yes | — |
+| `jobId` | `string \| null` | Yes | — |
+| `taskIds` | `string[]` | No | — |
+| `onDuty` | `boolean` | No | — |
+| `etaSeconds` | `number \| null` | Yes | — |
+| `distance` | `number \| null` | Yes | — |
+| `delay` | `number \| null` | Yes | — |
+| `predictedArrivalTime` | `number \| null` | Yes | — |
+| `tasksCreated` | `number \| null` | Yes | — |
+| `tasksErrored` | `number \| null` | Yes | — |
+| `status` | `string \| null` | Yes | — |
+| `recipientId` | `string \| null` | Yes | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: taskStarted | taskEta | taskArrival | taskCompleted | taskFailed | workerDuty | taskCreated | taskUpdated | taskDeleted | taskAssigned | taskUnassigned | taskDelayed | taskCloned | smsRecipientResponseMissed | workerCreated | workerDeleted | SMSRecipientOptOut | autoDispatchJobCompleted | taskBatchCreateJobCompleted | routeOptimizationJobCompleted | routePlanCreated | routePlanStarted | routePlanCompleted | workerUpdated | routePlanUpdated | routePlanUnassigned | routePlanAssigned | routePlanDelayed | predictedTaskDelay | taskPredictedEta,
+  time: number | null,
+  taskId: string | null,
+  shortId: string | null,
+  workerId: string | null,
+  adminId: string | null,
+  routePlanId: string | null,
+  dispatchId: string | null,
+  jobId: string | null,
+  taskIds?: string[],
+  onDuty?: boolean,
+  etaSeconds: number | null,
+  distance: number | null,
+  delay: number | null,
+  predictedArrivalTime: number | null,
+  tasksCreated: number | null,
+  tasksErrored: number | null,
+  status: string | null,
+  recipientId: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+onfleet({
+    webhookHooks: {
+        taskBatch: {
+            completed: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Worker
+
+### Created
+
+`worker.created`
+
+A driver was added.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `workerCreated` | Yes | — |
+| `time` | `number \| null` | Yes | — |
+| `taskId` | `string \| null` | Yes | — |
+| `shortId` | `string \| null` | Yes | — |
+| `workerId` | `string \| null` | Yes | — |
+| `adminId` | `string \| null` | Yes | — |
+| `routePlanId` | `string \| null` | Yes | — |
+| `dispatchId` | `string \| null` | Yes | — |
+| `jobId` | `string \| null` | Yes | — |
+| `taskIds` | `string[]` | No | — |
+| `onDuty` | `boolean` | No | — |
+| `etaSeconds` | `number \| null` | Yes | — |
+| `distance` | `number \| null` | Yes | — |
+| `delay` | `number \| null` | Yes | — |
+| `predictedArrivalTime` | `number \| null` | Yes | — |
+| `tasksCreated` | `number \| null` | Yes | — |
+| `tasksErrored` | `number \| null` | Yes | — |
+| `status` | `string \| null` | Yes | — |
+| `recipientId` | `string \| null` | Yes | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: taskStarted | taskEta | taskArrival | taskCompleted | taskFailed | workerDuty | taskCreated | taskUpdated | taskDeleted | taskAssigned | taskUnassigned | taskDelayed | taskCloned | smsRecipientResponseMissed | workerCreated | workerDeleted | SMSRecipientOptOut | autoDispatchJobCompleted | taskBatchCreateJobCompleted | routeOptimizationJobCompleted | routePlanCreated | routePlanStarted | routePlanCompleted | workerUpdated | routePlanUpdated | routePlanUnassigned | routePlanAssigned | routePlanDelayed | predictedTaskDelay | taskPredictedEta,
+  time: number | null,
+  taskId: string | null,
+  shortId: string | null,
+  workerId: string | null,
+  adminId: string | null,
+  routePlanId: string | null,
+  dispatchId: string | null,
+  jobId: string | null,
+  taskIds?: string[],
+  onDuty?: boolean,
+  etaSeconds: number | null,
+  distance: number | null,
+  delay: number | null,
+  predictedArrivalTime: number | null,
+  tasksCreated: number | null,
+  tasksErrored: number | null,
+  status: string | null,
+  recipientId: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+onfleet({
+    webhookHooks: {
+        worker: {
+            created: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Deleted
+
+`worker.deleted`
+
+A driver was removed.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `workerDeleted` | Yes | — |
+| `time` | `number \| null` | Yes | — |
+| `taskId` | `string \| null` | Yes | — |
+| `shortId` | `string \| null` | Yes | — |
+| `workerId` | `string \| null` | Yes | — |
+| `adminId` | `string \| null` | Yes | — |
+| `routePlanId` | `string \| null` | Yes | — |
+| `dispatchId` | `string \| null` | Yes | — |
+| `jobId` | `string \| null` | Yes | — |
+| `taskIds` | `string[]` | No | — |
+| `onDuty` | `boolean` | No | — |
+| `etaSeconds` | `number \| null` | Yes | — |
+| `distance` | `number \| null` | Yes | — |
+| `delay` | `number \| null` | Yes | — |
+| `predictedArrivalTime` | `number \| null` | Yes | — |
+| `tasksCreated` | `number \| null` | Yes | — |
+| `tasksErrored` | `number \| null` | Yes | — |
+| `status` | `string \| null` | Yes | — |
+| `recipientId` | `string \| null` | Yes | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: taskStarted | taskEta | taskArrival | taskCompleted | taskFailed | workerDuty | taskCreated | taskUpdated | taskDeleted | taskAssigned | taskUnassigned | taskDelayed | taskCloned | smsRecipientResponseMissed | workerCreated | workerDeleted | SMSRecipientOptOut | autoDispatchJobCompleted | taskBatchCreateJobCompleted | routeOptimizationJobCompleted | routePlanCreated | routePlanStarted | routePlanCompleted | workerUpdated | routePlanUpdated | routePlanUnassigned | routePlanAssigned | routePlanDelayed | predictedTaskDelay | taskPredictedEta,
+  time: number | null,
+  taskId: string | null,
+  shortId: string | null,
+  workerId: string | null,
+  adminId: string | null,
+  routePlanId: string | null,
+  dispatchId: string | null,
+  jobId: string | null,
+  taskIds?: string[],
+  onDuty?: boolean,
+  etaSeconds: number | null,
+  distance: number | null,
+  delay: number | null,
+  predictedArrivalTime: number | null,
+  tasksCreated: number | null,
+  tasksErrored: number | null,
+  status: string | null,
+  recipientId: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+onfleet({
+    webhookHooks: {
+        worker: {
+            deleted: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Duty Changed
+
+`worker.dutyChanged`
+
+A driver went on or off duty.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `workerDuty` | Yes | — |
+| `time` | `number \| null` | Yes | — |
+| `taskId` | `string \| null` | Yes | — |
+| `shortId` | `string \| null` | Yes | — |
+| `workerId` | `string \| null` | Yes | — |
+| `adminId` | `string \| null` | Yes | — |
+| `routePlanId` | `string \| null` | Yes | — |
+| `dispatchId` | `string \| null` | Yes | — |
+| `jobId` | `string \| null` | Yes | — |
+| `taskIds` | `string[]` | No | — |
+| `onDuty` | `boolean` | No | — |
+| `etaSeconds` | `number \| null` | Yes | — |
+| `distance` | `number \| null` | Yes | — |
+| `delay` | `number \| null` | Yes | — |
+| `predictedArrivalTime` | `number \| null` | Yes | — |
+| `tasksCreated` | `number \| null` | Yes | — |
+| `tasksErrored` | `number \| null` | Yes | — |
+| `status` | `string \| null` | Yes | — |
+| `recipientId` | `string \| null` | Yes | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: taskStarted | taskEta | taskArrival | taskCompleted | taskFailed | workerDuty | taskCreated | taskUpdated | taskDeleted | taskAssigned | taskUnassigned | taskDelayed | taskCloned | smsRecipientResponseMissed | workerCreated | workerDeleted | SMSRecipientOptOut | autoDispatchJobCompleted | taskBatchCreateJobCompleted | routeOptimizationJobCompleted | routePlanCreated | routePlanStarted | routePlanCompleted | workerUpdated | routePlanUpdated | routePlanUnassigned | routePlanAssigned | routePlanDelayed | predictedTaskDelay | taskPredictedEta,
+  time: number | null,
+  taskId: string | null,
+  shortId: string | null,
+  workerId: string | null,
+  adminId: string | null,
+  routePlanId: string | null,
+  dispatchId: string | null,
+  jobId: string | null,
+  taskIds?: string[],
+  onDuty?: boolean,
+  etaSeconds: number | null,
+  distance: number | null,
+  delay: number | null,
+  predictedArrivalTime: number | null,
+  tasksCreated: number | null,
+  tasksErrored: number | null,
+  status: string | null,
+  recipientId: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+onfleet({
+    webhookHooks: {
+        worker: {
+            dutyChanged: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Updated
+
+`worker.updated`
+
+The details of a driver changed.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `workerUpdated` | Yes | — |
+| `time` | `number \| null` | Yes | — |
+| `taskId` | `string \| null` | Yes | — |
+| `shortId` | `string \| null` | Yes | — |
+| `workerId` | `string \| null` | Yes | — |
+| `adminId` | `string \| null` | Yes | — |
+| `routePlanId` | `string \| null` | Yes | — |
+| `dispatchId` | `string \| null` | Yes | — |
+| `jobId` | `string \| null` | Yes | — |
+| `taskIds` | `string[]` | No | — |
+| `onDuty` | `boolean` | No | — |
+| `etaSeconds` | `number \| null` | Yes | — |
+| `distance` | `number \| null` | Yes | — |
+| `delay` | `number \| null` | Yes | — |
+| `predictedArrivalTime` | `number \| null` | Yes | — |
+| `tasksCreated` | `number \| null` | Yes | — |
+| `tasksErrored` | `number \| null` | Yes | — |
+| `status` | `string \| null` | Yes | — |
+| `recipientId` | `string \| null` | Yes | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: taskStarted | taskEta | taskArrival | taskCompleted | taskFailed | workerDuty | taskCreated | taskUpdated | taskDeleted | taskAssigned | taskUnassigned | taskDelayed | taskCloned | smsRecipientResponseMissed | workerCreated | workerDeleted | SMSRecipientOptOut | autoDispatchJobCompleted | taskBatchCreateJobCompleted | routeOptimizationJobCompleted | routePlanCreated | routePlanStarted | routePlanCompleted | workerUpdated | routePlanUpdated | routePlanUnassigned | routePlanAssigned | routePlanDelayed | predictedTaskDelay | taskPredictedEta,
+  time: number | null,
+  taskId: string | null,
+  shortId: string | null,
+  workerId: string | null,
+  adminId: string | null,
+  routePlanId: string | null,
+  dispatchId: string | null,
+  jobId: string | null,
+  taskIds?: string[],
+  onDuty?: boolean,
+  etaSeconds: number | null,
+  distance: number | null,
+  delay: number | null,
+  predictedArrivalTime: number | null,
+  tasksCreated: number | null,
+  tasksErrored: number | null,
+  status: string | null,
+  recipientId: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+onfleet({
+    webhookHooks: {
+        worker: {
+            updated: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+

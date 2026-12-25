@@ -1,0 +1,218 @@
+---
+title: "BookStack API: Content Permissions"
+sidebarTitle: "Content Permissions"
+description: "BookStack API reference for Content Permissions: 2 `bookstack.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [BookStack API reference](/plugins/bookstack/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`contentPermissions.get`
+
+Read the configured content-level permissions for the item of the given type and ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.bookstack.api.contentPermissions.get({ contentType: 'page', contentId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentType` | `book \| chapter \| page \| bookshelf` | Yes | — |
+| `contentId` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `object \| null` | No | — |
+| `role_permissions` | `object[]` | Yes | — |
+| `fallback_permissions` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="owner full type">
+
+```text
+{
+  id?: string | number,
+  name?: string | null,
+  slug?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="role_permissions full type">
+
+```text
+{
+  view?: boolean,
+  create?: boolean,
+  update?: boolean,
+  delete?: boolean,
+  role_id: string | number,
+  role?: {
+    id?: string | number,
+    display_name?: string | null
+  } | null
+}[]
+```
+</Accordion>
+
+<Accordion title="fallback_permissions full type">
+
+```text
+{
+  view?: boolean,
+  create?: boolean,
+  update?: boolean,
+  delete?: boolean,
+  inheriting?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`contentPermissions.update`
+
+Update the configured content-level permission overrides for the item of the given type and ID. The supplied role list replaces existing overrides.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.bookstack.api.contentPermissions.update({
+	contentType: 'page',
+	contentId: 1,
+	owner_id: 1,
+	role_permissions: [{
+		role_id: 2,
+		view: true,
+		create: true,
+		update: true,
+		delete: false,
+	}, {
+		role_id: 3,
+		view: false,
+		create: false,
+		update: false,
+		delete: false,
+	}],
+	fallback_permissions: {
+		inheriting: false,
+		view: true,
+		create: true,
+		update: false,
+		delete: false,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentType` | `book \| chapter \| page \| bookshelf` | Yes | — |
+| `contentId` | `string \| number` | Yes | — |
+| `owner_id` | `string \| number` | No | — |
+| `role_permissions` | `object[]` | No | — |
+| `fallback_permissions` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="role_permissions full type">
+
+```text
+{
+  role_id: string | number,
+  view: boolean,
+  create: boolean,
+  update: boolean,
+  delete: boolean
+}[]
+```
+</Accordion>
+
+<Accordion title="fallback_permissions full type">
+
+```text
+{
+  inheriting: boolean,
+  view?: boolean,
+  create?: boolean,
+  update?: boolean,
+  delete?: boolean
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner` | `object \| null` | No | — |
+| `role_permissions` | `object[]` | Yes | — |
+| `fallback_permissions` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="owner full type">
+
+```text
+{
+  id?: string | number,
+  name?: string | null,
+  slug?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="role_permissions full type">
+
+```text
+{
+  view?: boolean,
+  create?: boolean,
+  update?: boolean,
+  delete?: boolean,
+  role_id: string | number,
+  role?: {
+    id?: string | number,
+    display_name?: string | null
+  } | null
+}[]
+```
+</Accordion>
+
+<Accordion title="fallback_permissions full type">
+
+```text
+{
+  view?: boolean,
+  create?: boolean,
+  update?: boolean,
+  delete?: boolean,
+  inheriting?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

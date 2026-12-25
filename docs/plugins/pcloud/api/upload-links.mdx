@@ -1,0 +1,295 @@
+---
+title: "pCloud API: Upload Links"
+sidebarTitle: "Upload Links"
+description: "pCloud API reference for Upload Links: 8 `pcloud.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [pCloud API reference](/plugins/pcloud/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## copy
+
+`uploadLinks.copy`
+
+Send a file to an upload link.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pcloud.api.uploadLinks.copy({ code: 'linkCode', fileid: 123 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `string` | Yes | — |
+| `fileid` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `0` | Yes | — |
+
+
+
+---
+
+## create
+
+`uploadLinks.create`
+
+Allow other people to upload files into a folder. Save the link now.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pcloud.api.uploadLinks.create({ folderid: 0, comment: 'Submissions' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `folderid` | `string \| number` | Yes | — |
+| `comment` | `string` | Yes | — |
+| `expire` | `string` | No | — |
+| `maxfiles` | `number \| string` | No | — |
+| `maxspace` | `number \| string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `0` | Yes | — |
+| `uploadlinkid` | `string \| number` | Yes | — |
+| `code` | `string \| null` | No | — |
+
+
+
+---
+
+## delete
+
+`uploadLinks.delete`
+
+Revoke upload access.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pcloud.api.uploadLinks.delete({ uploadlinkid: 17 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uploadlinkid` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `0` | Yes | — |
+
+
+
+---
+
+## inspect
+
+`uploadLinks.inspect`
+
+Inspect an upload link by code.
+
+**Risk:** `read`
+
+```ts
+await corsair.pcloud.api.uploadLinks.inspect({ code: 'linkCode' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `0` | Yes | — |
+
+
+
+---
+
+## list
+
+`uploadLinks.list`
+
+List existing links and codes for your account. Anyone with a valid link may use it.
+
+**Risk:** `read`
+
+```ts
+await corsair.pcloud.api.uploadLinks.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `0` | Yes | — |
+| `uploadlinks` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="uploadlinks full type">
+
+```text
+{
+  uploadlinkid: string | number,
+  link?: string | null,
+  code?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## progress
+
+`uploadLinks.progress`
+
+Check upload link progress.
+
+**Risk:** `read`
+
+```ts
+await corsair.pcloud.api.uploadLinks.progress({ code: 'linkCode', progresshash: 'guide' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `string` | Yes | — |
+| `progresshash` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `0` | Yes | — |
+
+
+
+---
+
+## update
+
+`uploadLinks.update`
+
+Change upload limits or expiration.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pcloud.api.uploadLinks.update({ uploadlinkid: 17, maxfiles: 3 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uploadlinkid` | `string \| number` | Yes | — |
+| `maxfiles` | `number \| string` | No | — |
+| `maxspace` | `number \| string` | No | — |
+| `expire` | `string` | No | — |
+| `deleteexpire` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `0` | Yes | — |
+
+
+
+---
+
+## upload
+
+`uploadLinks.upload`
+
+Send files to an upload link.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pcloud.api.uploadLinks.upload({
+	code: 'linkCode',
+	files: [{ filename: 'guide.pdf', base64: 'SGk=' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `string` | Yes | — |
+| `files` | `object[]` | Yes | — |
+| `progresshash` | `string` | No | — |
+| `nopartial` | `boolean` | No | — |
+
+<AccordionGroup>
+<Accordion title="files full type">
+
+```text
+(string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+})[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `0` | Yes | — |
+
+
+
+---
+

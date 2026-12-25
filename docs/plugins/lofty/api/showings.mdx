@@ -1,0 +1,547 @@
+---
+title: "Lofty API: Showings"
+sidebarTitle: "Showings"
+description: "Lofty API reference for Showings: 7 `lofty.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Lofty API reference](/plugins/lofty/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addFeedback
+
+`showings.addFeedback`
+
+Adds feedback to a showing this application created. Feedback can't be edited later.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.lofty.api.showings.addFeedback({
+	showingId: 987654321,
+	body: { authorType: 'buyer_agent' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `showingId` | `string \| number` | Yes | Showing id. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  authorType?: buyer_agent | lead | listing_agent | partner,
+  authorName?: string,
+  content?: string,
+  payload?: Record<string, any>,
+  externalId?: string | number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  showingId?: number | string | null,
+  authorType?: string | null,
+  authorName?: string | null,
+  content?: string | null,
+  payload?: Record<string, any> | null,
+  source?: string | null,
+  externalId?: number | string | null,
+  createdAt?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## cancel
+
+`showings.cancel`
+
+Sets the showing's status to cancelled. Equivalent to PATCH with status=cancelled. Only showings created by the calling partner can be cancelled.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.lofty.api.showings.cancel({ showingId: 987654321 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `showingId` | `string \| number` | Yes | Showing id. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  leadId?: number | string | null,
+  type?: string | null,
+  status?: string | null,
+  startAt?: string | null,
+  endAt?: string | null,
+  note?: string | null,
+  source?: string | null,
+  externalId?: number | string | null,
+  privateLead?: boolean | null,
+  listing?: {
+    listingId?: number | string | null,
+    external?: boolean | null,
+    address?: string | null,
+    streetAddress?: string | null,
+    mlsOrgId?: number | string | null,
+    price?: number | string | null,
+    beds?: number | string | null,
+    baths?: number | string | null,
+    sqft?: number | string | null,
+    listingUrl?: string | null,
+    picture?: string | null,
+    sold?: boolean | null
+  } | null,
+  buyerAgent?: {
+    id?: number | string | null,
+    firstName?: string | null,
+    lastName?: string | null
+  } | null,
+  listingAgent?: {
+    id?: number | string | null,
+    firstName?: string | null,
+    lastName?: string | null
+  } | null,
+  lead?: {
+    id?: number | string | null,
+    firstName?: string | null,
+    lastName?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`showings.create`
+
+Books a showing of a property for a lead. The people on the showing can see it at once. Send the same externalId again to avoid a second booking.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.lofty.api.showings.create({
+	body: {
+		leadId: 563172647619608,
+		listing: {},
+		startAt: '2026-11-01T10:00:00-07:00',
+		endAt: '2026-11-01T10:30:00-07:00',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  leadId: string | number,
+  listing: {
+    listingId?: string | number,
+    mlsOrgId?: string | number,
+    mlsListingId?: string | number,
+    address?: string
+  },
+  startAt: string,
+  endAt: string,
+  status?: requested | scheduled | in_progress | completed | denied | expired | cancelled,
+  note?: string,
+  externalId?: string | number,
+  timeZone?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  created?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`showings.get`
+
+Returns one showing with its listing, agents and lead. You must manage the showing's lead (20017 PERMISSION_DENIED).
+
+**Risk:** `read`
+
+```ts
+await corsair.lofty.api.showings.get({ showingId: 987654321 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `showingId` | `string \| number` | Yes | Showing id. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  leadId?: number | string | null,
+  type?: string | null,
+  status?: string | null,
+  startAt?: string | null,
+  endAt?: string | null,
+  note?: string | null,
+  source?: string | null,
+  externalId?: number | string | null,
+  privateLead?: boolean | null,
+  listing?: {
+    listingId?: number | string | null,
+    external?: boolean | null,
+    address?: string | null,
+    streetAddress?: string | null,
+    mlsOrgId?: number | string | null,
+    price?: number | string | null,
+    beds?: number | string | null,
+    baths?: number | string | null,
+    sqft?: number | string | null,
+    listingUrl?: string | null,
+    picture?: string | null,
+    sold?: boolean | null
+  } | null,
+  buyerAgent?: {
+    id?: number | string | null,
+    firstName?: string | null,
+    lastName?: string | null
+  } | null,
+  listingAgent?: {
+    id?: number | string | null,
+    firstName?: string | null,
+    lastName?: string | null
+  } | null,
+  lead?: {
+    id?: number | string | null,
+    firstName?: string | null,
+    lastName?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`showings.list`
+
+Returns a page of showings visible to you - showings you booked plus showings on listings where you is the listing contact - optionally filtered by lead, status, start-time range or the partner's externalId. Ordered by start time, newest first.
+
+**Risk:** `read`
+
+```ts
+await corsair.lofty.api.showings.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `leadId` | `string \| number` | No | Restrict to one lead. |
+| `externalId` | `string \| number` | No | Restrict to the showing the calling partner created under this externalId. |
+| `status` | `requested \| scheduled \| in_progress \| completed \| denied \| expired \| cancelled` | No | Restrict to one status. |
+| `startAt` | `string` | No | Only showings starting at or after this time, ISO 8601 with offset. |
+| `endAt` | `string` | No | Only showings starting at or before this time, ISO 8601 with offset. |
+| `includeShowingRequests` | `boolean` | No | Also list the showing requests the lead raised on the agent's website (type showing_request, read-only). |
+| `page` | `string` | No | Page number, starting at 0. |
+| `pageSize` | `string` | No | Page size, 1-100. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  showings?: {
+    id?: number | string | null,
+    leadId?: number | string | null,
+    type?: string | null,
+    status?: string | null,
+    startAt?: string | null,
+    endAt?: string | null,
+    note?: string | null,
+    source?: string | null,
+    externalId?: number | string | null,
+    privateLead?: boolean | null,
+    listing?: {
+      listingId?: number | string | null,
+      external?: boolean | null,
+      address?: string | null,
+      streetAddress?: string | null,
+      mlsOrgId?: number | string | null,
+      price?: number | string | null,
+      beds?: number | string | null,
+      baths?: number | string | null,
+      sqft?: number | string | null,
+      listingUrl?: string | null,
+      picture?: string | null,
+      sold?: boolean | null
+    } | null,
+    buyerAgent?: {
+      id?: number | string | null,
+      firstName?: string | null,
+      lastName?: string | null
+    } | null,
+    listingAgent?: {
+      id?: number | string | null,
+      firstName?: string | null,
+      lastName?: string | null
+    } | null,
+    lead?: {
+      id?: number | string | null,
+      firstName?: string | null,
+      lastName?: string | null
+    } | null
+  }[] | null,
+  page?: number | string | null,
+  pageSize?: number | string | null,
+  total?: number | string | null,
+  hasMore?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listFeedback
+
+`showings.listFeedback`
+
+Returns every feedback entry on the showing, oldest first, including entries added inside Lofty. You must manage the showing's lead (20017 PERMISSION_DENIED).
+
+**Risk:** `read`
+
+```ts
+await corsair.lofty.api.showings.listFeedback({ showingId: 987654321 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `showingId` | `string \| number` | Yes | Showing id. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  showingId?: number | string | null,
+  authorType?: string | null,
+  authorName?: string | null,
+  content?: string | null,
+  payload?: Record<string, any> | null,
+  source?: string | null,
+  externalId?: number | string | null,
+  createdAt?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`showings.update`
+
+Reschedules a showing this application created, or changes its status or note.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.lofty.api.showings.update({
+	showingId: 987654321,
+	body: { startAt: '2026-11-01T11:00:00-07:00' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `showingId` | `string \| number` | Yes | Showing id. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  startAt?: string,
+  endAt?: string,
+  status?: requested | scheduled | in_progress | completed | denied | expired | cancelled,
+  note?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  leadId?: number | string | null,
+  type?: string | null,
+  status?: string | null,
+  startAt?: string | null,
+  endAt?: string | null,
+  note?: string | null,
+  source?: string | null,
+  externalId?: number | string | null,
+  privateLead?: boolean | null,
+  listing?: {
+    listingId?: number | string | null,
+    external?: boolean | null,
+    address?: string | null,
+    streetAddress?: string | null,
+    mlsOrgId?: number | string | null,
+    price?: number | string | null,
+    beds?: number | string | null,
+    baths?: number | string | null,
+    sqft?: number | string | null,
+    listingUrl?: string | null,
+    picture?: string | null,
+    sold?: boolean | null
+  } | null,
+  buyerAgent?: {
+    id?: number | string | null,
+    firstName?: string | null,
+    lastName?: string | null
+  } | null,
+  listingAgent?: {
+    id?: number | string | null,
+    firstName?: string | null,
+    lastName?: string | null
+  } | null,
+  lead?: {
+    id?: number | string | null,
+    firstName?: string | null,
+    lastName?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

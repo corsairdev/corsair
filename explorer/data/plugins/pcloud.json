@@ -1,0 +1,4489 @@
+{
+  "id": "pcloud",
+  "displayName": "pCloud",
+  "description": "Browse pCloud files, transfer media, manage shared folders, organize collections and restore revisions or trash.",
+  "npmPackageName": "@corsair-dev/pcloud",
+  "authTypes": ["api_key", "oauth_2"],
+  "recommendedAuth": "api_key",
+  "counts": {
+    "api": 101,
+    "webhooks": 0,
+    "db": 0
+  },
+  "category": "files",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": ["api_key", "webhook_signature", "hostname"]
+    },
+    {
+      "authType": "oauth_2",
+      "integrationFields": ["client_id", "client_secret", "redirect_url"],
+      "accountFields": [
+        "access_token",
+        "refresh_token",
+        "expires_at",
+        "scope",
+        "webhook_signature",
+        "hostname"
+      ]
+    }
+  ],
+  "connect": {
+    "fields": {
+      "api_key": {
+        "required": true,
+        "label": "Existing OAuth bearer token from your pCloud app"
+      },
+      "hostname": {
+        "required": true,
+        "label": "API hostname returned by OAuth",
+        "example": "api.pcloud.com"
+      }
+    },
+    "check": {
+      "op": "account.get",
+      "args": {}
+    }
+  },
+  "api": [
+    {
+      "path": "pcloud.api.account.get",
+      "shortPath": "account.get",
+      "description": "Read account identity and storage usage.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "0"
+          },
+          {
+            "key": "userid",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "pcloud.api.account.getIp",
+      "shortPath": "account.getIp",
+      "description": "Return the calling IP address.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "0"
+          }
+        ]
+      }
+    },
+    {
+      "path": "pcloud.api.account.getNearestServer",
+      "shortPath": "account.getNearestServer",
+      "description": "Find the nearest API server.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "0"
+          }
+        ]
+      }
+    },
+    {
+      "path": "pcloud.api.account.getServer",
+      "shortPath": "account.getServer",
+      "description": "Describe the current server.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "0"
+          }
+        ]
+      }
+    },
+    {
+      "path": "pcloud.api.account.languages",
+      "shortPath": "account.languages",
+      "description": "List supported languages.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "0"
+          },
+          {
+            "key": "languages",
+            "optional": false,
+            "type": "Record<string, string>"
+          }
+        ]
+      }
+    },
+    {
+      "path": "pcloud.api.account.setLanguage",
+      "shortPath": "account.setLanguage",
+      "description": "Set the account language.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "language",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "0"
+          }
+        ]
+      }
+    },
+    {
+      "path": "pcloud.api.archives.download",
+      "shortPath": "archives.download",
+      "description": "Download a ZIP. Use fileids for specific files, folderids for whole folders or folderid for all contents of one folder. Folder ID 0 includes the whole account.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "folderid",
+            "optional": true,
+            "type": "string | number"
+          },
+          {
+            "key": "folderids",
+            "optional": true,
+            "type": "(string | number)[]"
+          },
+          {
+            "key": "fileids",
+            "optional": true,
+            "type": "(string | number)[]"
+          },
+          {
+            "key": "excludefolderids",
+            "optional": true,
+            "type": "(string | number)[]"
+          },
+          {
+            "key": "excludefileids",
+            "optional": true,
+            "type": "(string | number)[]"
+          },
+          {
+            "key": "filename",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "timeoffset",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "contentBase64",
+            "optional": true,
+            "type": "string",
+            "description": "The file, base64-encoded. Missing when the file came back as text or contentOmitted is set."
+          },
+          {
+            "key": "text",
+            "optional": true,
+            "type": "string",
+            "description": "The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8."
+          },
+          {
+            "key": "contentType",
+            "optional": false,
+            "type": "string",
+            "description": "Media type of the file, for example application/pdf."
+          },
+          {
+            "key": "byteLength",
+            "optional": false,
+            "type": "number",
+            "description": "Size of the file in bytes."
+          },
+          {
+            "key": "filename",
+            "optional": true,
+            "type": "string",
+            "description": "The file name, when known."
+          },
+          {
+            "key": "contentOmitted",
+            "optional": true,
+            "type": "not_requested | over_limit",
+            "description": "Set when the content was left out: the caller did not ask for it, or the file was over the limit."
+          },
+          {
+            "key": "fileId",
+            "optional": true,
+            "type": "string",
+            "description": "Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a file id (fil_…): pass it to another app wherever that app takes a file URL, or read its text a page at a time with corsair.files.api files.text."
+          },
+          {
+            "key": "sourceUrl",
+            "optional": true,
+            "type": "string",
+            "description": "The app's own short-lived link to this file, when it gives one. Anyone holding it can download the file until sourceUrlExpiresAt."
+          },
+          {
+            "key": "sourceUrlExpiresAt",
+            "optional": true,
+            "type": "string",
+            "description": "When sourceUrl stops working (ISO 8601), when the app says. Missing when the app gives no time."
+          }
+        ]
+      }
+    },
+    {
+      "path": "pcloud.api.archives.extract",
+      "shortPath": "archives.extract",
+      "description": "Extract files. Overwrite replaces conflicting files. If unfinished, send hostname and progresshash to archives.extractionProgress.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "fileid",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "tofolderid",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "overwrite",
+            "optional": true,
+            "type": "rename | skip | overwrite"
+          },
+          {
+            "key": "password",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "nooutput",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "0"
+          },
+          {
+            "key": "finished",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "hostname",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "progresshash",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "lines",
+            "optional": true,
+            "type": "number | string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "pcloud.api.archives.extractionProgress",
+      "shortPath": "archives.extractionProgress",
+      "description": "Pass hostname, progresshash and optionally lines from archives.extract to check the same server.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "hostname",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "progresshash",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "lines",
+            "optional": true,
+            "type": "number | string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "0"
+          }
+        ]
+      }
+    },
+    {
+      "path": "pcloud.api.archives.getLink",
+      "shortPath": "archives.getLink",
+      "description": "Get a temporary ZIP link. Use fileids for specific files, folderids for whole folders or folderid for all contents of one folder. Folder ID 0 includes the whole account.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "folderid",
+            "optional": true,
+            "type": "string | number"
+          },
+          {
+            "key": "folderids",
+            "optional": true,
+            "type": "(string | number)[]"
+          },
+          {
+            "key": "fileids",
+            "optional": true,
+            "type": "(string | number)[]"
+          },
+          {
+            "key": "excludefolderids",
+            "optional": true,
+            "type": "(string | number)[]"
+          },
+          {
+            "key": "excludefileids",
+            "optional": true,
+            "type": "(string | number)[]"
+          },
+          {
+            "key": "filename",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "timeoffset",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "maxspeed",
+            "optional": true,
+            "type": "number | string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "0"
+          },
+          {
+            "key": "hosts",
+            "optional": false,
+            "type": "string[]"
+          },
+          {
+            "key": "path",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "pcloud.api.archives.progress",
+      "shortPath": "archives.progress",
+      "description": "Check ZIP creation progress.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "progresshash",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "0"
+          }
+        ]
+      }
+    },
+    {
+      "path": "pcloud.api.archives.save",
+      "shortPath": "archives.save",
+      "description": "Save a ZIP, potentially replacing the destination file. Use fileids for specific files, folderids for whole folders or folderid for all contents of one folder. Folder ID 0 includes the whole account.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "folderid",
+            "optional": true,
+            "type": "string | number"
+          },
+          {
+            "key": "folderids",
+            "optional": true,
+            "type": "(string | number)[]"
+          },
+          {
+            "key": "fileids",
+            "optional": true,
+            "type": "(string | number)[]"
+          },
+          {
+            "key": "excludefolderids",
+            "optional": true,
+            "type": "(string | number)[]"
+          },
+          {
+            "key": "excludefileids",
+            "optional": true,
+            "type": "(string | number)[]"
+          },
+          {
+            "key": "tofolderid",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "toname",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "progresshash",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "0"
+          },
+          {
+            "key": "metadata",
+            "optional": false,
+            "type": "{ name?: string | null, folderid?: string | number | null, fileid?: string | number | null, isfolder?: boolean | null, size?: number | string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "pcloud.api.changes.history",
+      "shortPath": "changes.history",
+      "description": "Read the history of a file.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "fileid",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "0"
+          },
+          {
+            "key": "entries",
+            "optional": false,
+            "type": "{ event: string, diffid?: string | number | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "pcloud.api.changes.list",
+      "shortPath": "changes.list",
+      "description": "List file changes. Pass the returned diffid to continue.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "diffid",
+            "optional": true,
+            "type": "string | number"
+          },
+          {
+            "key": "after",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "last",
+            "optional": true,
+            "type": "number | string"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number | string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "0"
+          },
+          {
+            "key": "entries",
+            "optional": false,
+            "type": "{ event: string, diffid?: string | number | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "pcloud.api.collections.addFiles",
+      "shortPath": "collections.addFiles",
+      "description": "Add files. Inspect linkresult for failed file IDs.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "collectionid",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "fileids",
+            "optional": false,
+            "type": "(string | number)[]"
+          },
+          {
+            "key": "noitems",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "0"
+          },
+          {
+            "key": "linkresult",
+            "optional": true,
+            "type": "false | { fileid: string | number, result: number | string }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "pcloud.api.collections.create",
+      "shortPath": "collections.create",
+      "description": "Create a collection. Check linkresult for per-file outcomes.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "fileids",
+            "optional": true,
+            "type": "(string | number)[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "0"
+          },
+          {
+            "key": "collection",
+            "optional": false,
+            "type": "{ id?: string | number | null, name?: string | null } | { id?: string | number | null, name?: string | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "pcloud.api.collections.delete",
+      "shortPath": "collections.delete",
+      "description": "Delete a collection.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "collectionid",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "0"
+          }
+        ]
+      }
+    },
+    {
+      "path": "pcloud.api.collections.get",
+      "shortPath": "collections.get",
+      "description": "Get a collection and a page of its items.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "collectionid",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number | string"
+          },
+          {
+            "key": "pagesize",
+            "optional": true,
+            "type": "number | string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "0"
+          },
+          {
+            "key": "collection",
+            "optional": false,
+            "type": "{ id?: string | number | null, name?: string | null } | { id?: string | number | null, name?: string | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "pcloud.api.collections.list",
+      "shortPath": "collections.list",
+      "description": "List media collections.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "type",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "showfiles",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "pagesize",
+            "optional": true,
+            "type": "number | string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "0"
+          },
+          {
+            "key": "collections",
+            "optional": false,
+            "type": "{ id: string | number }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "pcloud.api.collections.move",
+      "shortPath": "collections.move",
+      "description": "Move an item within a collection.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "collectionid",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "item",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "fileid",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "position",
+            "optional": false,
+            "type": "number | string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "0"
+          }
+        ]
+      }
+    },
+    {
+      "path": "pcloud.api.collections.removeFiles",
+      "shortPath": "collections.removeFiles",
+      "description": "Remove files from a collection.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "collectionid",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "fileids",
+            "optional": false,
+            "type": "(string | number)[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "0"
+          },
+          {
+            "key": "collection",
+            "optional": false,
+            "type": "{ id?: string | number | null, name?: string | null } | { id?: string | number | null, name?: string | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "pcloud.api.collections.rename",
+      "shortPath": "collections.rename",
+      "description": "Rename a collection.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "collectionid",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "0"
+          },
+          {
+            "key": "collection",
+            "optional": false,
+            "type": "{ id?: string | number | null, name?: string | null } | { id?: string | number | null, name?: string | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "pcloud.api.files.checksum",
+      "shortPath": "files.checksum",
+      "description": "Read the file checksums.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "fileid",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "0"
+          },
+          {
+            "key": "metadata",
+            "optional": false,
+            "type": "{ name?: string | null, folderid?: string | number | null, fileid?: string | number | null, isfolder?: boolean | null, size?: number | string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "pcloud.api.files.copy",
+      "shortPath": "files.copy",
+      "description": "Copy a file without overwriting the destination.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "fileid",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "tofolderid",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "toname",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "mtime",
+            "optional": true,
+            "type": "number | string"
+          },
+          {
+            "key": "ctime",
+            "optional": true,
+            "type": "number | string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "0"
+          },
+          {
+            "key": "metadata",
+            "optional": false,
+            "type": "{ name?: string | null, folderid?: string | number | null, fileid?: string | number | null, isfolder?: boolean | null, size?: number | string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "pcloud.api.files.delete",
+      "shortPath": "files.delete",
+      "description": "Delete a file.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "fileid",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "0"
+          },
+          {
+            "key": "metadata",
+            "optional": false,
+            "type": "{ name?: string | null, folderid?: string | number | null, fileid?: string | number | null, isfolder?: boolean | null, size?: number | string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "pcloud.api.files.download",
+      "shortPath": "files.download",
+      "description": "Download a file from the returned content server.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "fileid",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "revisionid",
+            "optional": true,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "contentBase64",
+            "optional": true,
+            "type": "string",
+            "description": "The file, base64-encoded. Missing when the file came back as text or contentOmitted is set."
+          },
+          {
+            "key": "text",
+            "optional": true,
+            "type": "string",
+            "description": "The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8."
+          },
+          {
+            "key": "contentType",
+            "optional": false,
+            "type": "string",
+            "description": "Media type of the file, for example application/pdf."
+          },
+          {
+            "key": "byteLength",
+            "optional": false,
+            "type": "number",
+            "description": "Size of the file in bytes."
+          },
+          {
+            "key": "filename",
+            "optional": true,
+            "type": "string",
+            "description": "The file name, when known."
+          },
+          {
+            "key": "contentOmitted",
+            "optional": true,
+            "type": "not_requested | over_limit",
+            "description": "Set when the content was left out: the caller did not ask for it, or the file was over the limit."
+          },
+          {
+            "key": "fileId",
+            "optional": true,
+            "type": "string",
+            "description": "Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a file id (fil_…): pass it to another app wherever that app takes a file URL, or read its text a page at a time with corsair.files.api files.text."
+          },
+          {
+            "key": "sourceUrl",
+            "optional": true,
+            "type": "string",
+            "description": "The app's own short-lived link to this file, when it gives one. Anyone holding it can download the file until sourceUrlExpiresAt."
+          },
+          {
+            "key": "sourceUrlExpiresAt",
+            "optional": true,
+            "type": "string",
+            "description": "When sourceUrl stops working (ISO 8601), when the app says. Missing when the app gives no time."
+          }
+        ]
+      }
+    },
+    {
+      "path": "pcloud.api.files.get",
+      "shortPath": "files.get",
+      "description": "Read file metadata.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "fileid",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "0"
+          },
+          {
+            "key": "metadata",
+            "optional": false,
+            "type": "{ name?: string | null, folderid?: string | number | null, fileid?: string | number | null, isfolder?: boolean | null, size?: number | string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "pcloud.api.files.importAsync",
+      "shortPath": "files.importAsync",
+      "description": "Start a remote import. Check files.progress before retrying.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "url",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "folderid",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "progresshash",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "target",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "0"
+          }
+        ]
+      }
+    },
+    {
+      "path": "pcloud.api.files.importUrl",
+      "shortPath": "files.importUrl",
+      "description": "Fetch a remote URL into your folder. Can replace existing content.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "url",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "folderid",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "target",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "progresshash",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "0"
+          }
+        ]
+      }
+    },
+    {
+      "path": "pcloud.api.files.move",
+      "shortPath": "files.move",
+      "description": "Move and optionally rename a file. Can overwrite a matching file.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "fileid",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "tofolderid",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "toname",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "0"
+          },
+          {
+            "key": "metadata",
+            "optional": false,
+            "type": "{ name?: string | null, folderid?: string | number | null, fileid?: string | number | null, isfolder?: boolean | null, size?: number | string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "pcloud.api.files.progress",
+      "shortPath": "files.progress",
+      "description": "Use the same API hostname and progresshash as the upload. Defaults to your account region.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "hostname",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "progresshash",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "0"
+          }
+        ]
+      }
+    },
+    {
+      "path": "pcloud.api.files.rename",
+      "shortPath": "files.rename",
+      "description": "Rename a file. A conflicting name can replace another file.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "fileid",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "toname",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "0"
+          },
+          {
+            "key": "metadata",
+            "optional": false,
+            "type": "{ name?: string | null, folderid?: string | number | null, fileid?: string | number | null, isfolder?: boolean | null, size?: number | string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "pcloud.api.files.replace",
+      "shortPath": "files.replace",
+      "description": "Upload files and overwrite matching names.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "folderid",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "files",
+            "optional": false,
+            "type": "(string | { url: string, filename?: string, contentType?: string } | { base64: string, filename?: string, contentType?: string })[]"
+          },
+          {
+            "key": "progresshash",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "mtime",
+            "optional": true,
+            "type": "number | string"
+          },
+          {
+            "key": "ctime",
+            "optional": true,
+            "type": "number | string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "0"
+          },
+          {
+            "key": "metadata",
+            "optional": false,
+            "type": "{ name?: string | null, folderid?: string | number | null, fileid?: string | number | null, isfolder?: boolean | null, size?: number | string | null }[]"
+          },
+          {
+            "key": "fileids",
+            "optional": true,
+            "type": "(string | number)[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "pcloud.api.files.upload",
+      "shortPath": "files.upload",
+      "description": "Upload files, renaming collisions.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "folderid",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "files",
+            "optional": false,
+            "type": "(string | { url: string, filename?: string, contentType?: string } | { base64: string, filename?: string, contentType?: string })[]"
+          },
+          {
+            "key": "progresshash",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "mtime",
+            "optional": true,
+            "type": "number | string"
+          },
+          {
+            "key": "ctime",
+            "optional": true,
+            "type": "number | string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "0"
+          },
+          {
+            "key": "metadata",
+            "optional": false,
+            "type": "{ name?: string | null, folderid?: string | number | null, fileid?: string | number | null, isfolder?: boolean | null, size?: number | string | null }[]"
+          },
+          {
+            "key": "fileids",
+            "optional": true,
+            "type": "(string | number)[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "pcloud.api.folders.copy",
+      "shortPath": "folders.copy",
+      "description": "Copy a folder without overwriting existing files.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "folderid",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "tofolderid",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "skipexisting",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "copycontentonly",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "0"
+          },
+          {
+            "key": "metadata",
+            "optional": false,
+            "type": "{ name?: string | null, folderid?: string | number | null, fileid?: string | number | null, isfolder?: boolean | null, size?: number | string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "pcloud.api.folders.create",
+      "shortPath": "folders.create",
+      "description": "Create a child folder.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "folderid",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "0"
+          },
+          {
+            "key": "metadata",
+            "optional": false,
+            "type": "{ name?: string | null, folderid?: string | number | null, fileid?: string | number | null, isfolder?: boolean | null, size?: number | string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "pcloud.api.folders.delete",
+      "shortPath": "folders.delete",
+      "description": "Delete an empty folder.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "folderid",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "0"
+          },
+          {
+            "key": "metadata",
+            "optional": false,
+            "type": "{ name?: string | null, folderid?: string | number | null, fileid?: string | number | null, isfolder?: boolean | null, size?: number | string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "pcloud.api.folders.deleteTree",
+      "shortPath": "folders.deleteTree",
+      "description": "Delete the entire directory and all its contents.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "folderid",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "0"
+          }
+        ]
+      }
+    },
+    {
+      "path": "pcloud.api.folders.ensure",
+      "shortPath": "folders.ensure",
+      "description": "Create a folder if missing.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "folderid",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "0"
+          },
+          {
+            "key": "metadata",
+            "optional": false,
+            "type": "{ name?: string | null, folderid?: string | number | null, fileid?: string | number | null, isfolder?: boolean | null, size?: number | string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "pcloud.api.folders.list",
+      "shortPath": "folders.list",
+      "description": "List immediate contents or the full folder tree.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "folderid",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "recursive",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "nofiles",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "noshares",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "showdeleted",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "0"
+          },
+          {
+            "key": "metadata",
+            "optional": false,
+            "type": "{ name?: string | null, folderid?: string | number | null, fileid?: string | number | null, isfolder?: boolean | null, size?: number | string | null, contents: { name?: string | null, folderid?: string | number | null, fileid?: string | number | null, isfolder?: boolean | null, size?: number | string | null }[] }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "pcloud.api.folders.move",
+      "shortPath": "folders.move",
+      "description": "Move a folder, potentially changing inherited access.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "folderid",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "tofolderid",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "toname",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "0"
+          },
+          {
+            "key": "metadata",
+            "optional": false,
+            "type": "{ name?: string | null, folderid?: string | number | null, fileid?: string | number | null, isfolder?: boolean | null, size?: number | string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "pcloud.api.folders.rename",
+      "shortPath": "folders.rename",
+      "description": "Rename a folder in place.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "folderid",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "toname",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "0"
+          },
+          {
+            "key": "metadata",
+            "optional": false,
+            "type": "{ name?: string | null, folderid?: string | number | null, fileid?: string | number | null, isfolder?: boolean | null, size?: number | string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "pcloud.api.media.audioLink",
+      "shortPath": "media.audioLink",
+      "description": "Get temporary links for audio.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "fileid",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "abitrate",
+            "optional": true,
+            "type": "number | string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "0"
+          },
+          {
+            "key": "hosts",
+            "optional": false,
+            "type": "string[]"
+          },
+          {
+            "key": "path",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "pcloud.api.media.downloadText",
+      "shortPath": "media.downloadText",
+      "description": "Download a text file with optional character conversion.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "fileid",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "fromencoding",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "toencoding",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "contentBase64",
+            "optional": true,
+            "type": "string",
+            "description": "The file, base64-encoded. Missing when the file came back as text or contentOmitted is set."
+          },
+          {
+            "key": "text",
+            "optional": true,
+            "type": "string",
+            "description": "The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8."
+          },
+          {
+            "key": "contentType",
+            "optional": false,
+            "type": "string",
+            "description": "Media type of the file, for example application/pdf."
+          },
+          {
+            "key": "byteLength",
+            "optional": false,
+            "type": "number",
+            "description": "Size of the file in bytes."
+          },
+          {
+            "key": "filename",
+            "optional": true,
+            "type": "string",
+            "description": "The file name, when known."
+          },
+          {
+            "key": "contentOmitted",
+            "optional": true,
+            "type": "not_requested | over_limit",
+            "description": "Set when the content was left out: the caller did not ask for it, or the file was over the limit."
+          },
+          {
+            "key": "fileId",
+            "optional": true,
+            "type": "string",
+            "description": "Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a file id (fil_…): pass it to another app wherever that app takes a file URL, or read its text a page at a time with corsair.files.api files.text."
+          },
+          {
+            "key": "sourceUrl",
+            "optional": true,
+            "type": "string",
+            "description": "The app's own short-lived link to this file, when it gives one. Anyone holding it can download the file until sourceUrlExpiresAt."
+          },
+          {
+            "key": "sourceUrlExpiresAt",
+            "optional": true,
+            "type": "string",
+            "description": "When sourceUrl stops working (ISO 8601), when the app says. Missing when the app gives no time."
+          }
+        ]
+      }
+    },
+    {
+      "path": "pcloud.api.media.fileLink",
+      "shortPath": "media.fileLink",
+      "description": "Get temporary links for file.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "fileid",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "forcedownload",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "contenttype",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "maxspeed",
+            "optional": true,
+            "type": "number | string"
+          },
+          {
+            "key": "skipfilename",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "0"
+          },
+          {
+            "key": "hosts",
+            "optional": false,
+            "type": "string[]"
+          },
+          {
+            "key": "path",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "pcloud.api.media.playlistLink",
+      "shortPath": "media.playlistLink",
+      "description": "Get temporary links for HLS playlist.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "fileid",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "abitrate",
+            "optional": true,
+            "type": "number | string"
+          },
+          {
+            "key": "vbitrate",
+            "optional": true,
+            "type": "number | string"
+          },
+          {
+            "key": "resolution",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "0"
+          },
+          {
+            "key": "hosts",
+            "optional": false,
+            "type": "string[]"
+          },
+          {
+            "key": "path",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "pcloud.api.media.videoLink",
+      "shortPath": "media.videoLink",
+      "description": "Get temporary links for video.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "fileid",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "abitrate",
+            "optional": true,
+            "type": "number | string"
+          },
+          {
+            "key": "vbitrate",
+            "optional": true,
+            "type": "number | string"
+          },
+          {
+            "key": "resolution",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "fixedbitrate",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "0"
+          },
+          {
+            "key": "hosts",
+            "optional": false,
+            "type": "string[]"
+          },
+          {
+            "key": "path",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "pcloud.api.media.videoVariants",
+      "shortPath": "media.videoVariants",
+      "description": "Get temporary links for video variants.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "fileid",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "0"
+          },
+          {
+            "key": "variants",
+            "optional": false,
+            "type": "{ path?: string | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "pcloud.api.publicLinks.audioLink",
+      "shortPath": "publicLinks.audioLink",
+      "description": "Get a public audio stream.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "code",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "fileid",
+            "optional": true,
+            "type": "string | number"
+          },
+          {
+            "key": "abitrate",
+            "optional": true,
+            "type": "number | string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "0"
+          },
+          {
+            "key": "hosts",
+            "optional": false,
+            "type": "string[]"
+          },
+          {
+            "key": "path",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "pcloud.api.publicLinks.copy",
+      "shortPath": "publicLinks.copy",
+      "description": "Copy a shared file into your account without overwriting.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "code",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "fileid",
+            "optional": true,
+            "type": "string | number"
+          },
+          {
+            "key": "tofolderid",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "toname",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "0"
+          },
+          {
+            "key": "metadata",
+            "optional": false,
+            "type": "{ name?: string | null, folderid?: string | number | null, fileid?: string | number | null, isfolder?: boolean | null, size?: number | string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "pcloud.api.publicLinks.createCollection",
+      "shortPath": "publicLinks.createCollection",
+      "description": "Make the collection accessible by public link. Save the URL now.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "collectionid",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "expire",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "maxdownloads",
+            "optional": true,
+            "type": "number | string"
+          },
+          {
+            "key": "maxtraffic",
+            "optional": true,
+            "type": "number | string"
+          },
+          {
+            "key": "shortlink",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "0"
+          },
+          {
+            "key": "linkid",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "link",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "code",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "pcloud.api.publicLinks.createFile",
+      "shortPath": "publicLinks.createFile",
+      "description": "Make the file accessible by public link. Save the URL now.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "fileid",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "expire",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "maxdownloads",
+            "optional": true,
+            "type": "number | string"
+          },
+          {
+            "key": "maxtraffic",
+            "optional": true,
+            "type": "number | string"
+          },
+          {
+            "key": "shortlink",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "linkpassword",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "0"
+          },
+          {
+            "key": "linkid",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "link",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "code",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "pcloud.api.publicLinks.createFolder",
+      "shortPath": "publicLinks.createFolder",
+      "description": "Make the folder accessible by public link. Save the URL now.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "folderid",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "expire",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "maxdownloads",
+            "optional": true,
+            "type": "number | string"
+          },
+          {
+            "key": "maxtraffic",
+            "optional": true,
+            "type": "number | string"
+          },
+          {
+            "key": "shortlink",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "linkpassword",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "0"
+          },
+          {
+            "key": "linkid",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "link",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "code",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "pcloud.api.publicLinks.createTree",
+      "shortPath": "publicLinks.createTree",
+      "description": "Publish a named selection by public link. Use fileids for specific files, folderids for whole folders or folderid for all contents of one folder. Folder ID 0 includes the whole account.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "folderid",
+            "optional": true,
+            "type": "string | number"
+          },
+          {
+            "key": "folderids",
+            "optional": true,
+            "type": "(string | number)[]"
+          },
+          {
+            "key": "fileids",
+            "optional": true,
+            "type": "(string | number)[]"
+          },
+          {
+            "key": "excludefolderids",
+            "optional": true,
+            "type": "(string | number)[]"
+          },
+          {
+            "key": "excludefileids",
+            "optional": true,
+            "type": "(string | number)[]"
+          },
+          {
+            "key": "expire",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "maxdownloads",
+            "optional": true,
+            "type": "number | string"
+          },
+          {
+            "key": "maxtraffic",
+            "optional": true,
+            "type": "number | string"
+          },
+          {
+            "key": "shortlink",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "linkpassword",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "0"
+          },
+          {
+            "key": "linkid",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "link",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "code",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "pcloud.api.publicLinks.delete",
+      "shortPath": "publicLinks.delete",
+      "description": "Revoke public access.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "linkid",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "0"
+          }
+        ]
+      }
+    },
+    {
+      "path": "pcloud.api.publicLinks.download",
+      "shortPath": "publicLinks.download",
+      "description": "Download a public file using its link code.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "code",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "fileid",
+            "optional": true,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "contentBase64",
+            "optional": true,
+            "type": "string",
+            "description": "The file, base64-encoded. Missing when the file came back as text or contentOmitted is set."
+          },
+          {
+            "key": "text",
+            "optional": true,
+            "type": "string",
+            "description": "The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8."
+          },
+          {
+            "key": "contentType",
+            "optional": false,
+            "type": "string",
+            "description": "Media type of the file, for example application/pdf."
+          },
+          {
+            "key": "byteLength",
+            "optional": false,
+            "type": "number",
+            "description": "Size of the file in bytes."
+          },
+          {
+            "key": "filename",
+            "optional": true,
+            "type": "string",
+            "description": "The file name, when known."
+          },
+          {
+            "key": "contentOmitted",
+            "optional": true,
+            "type": "not_requested | over_limit",
+            "description": "Set when the content was left out: the caller did not ask for it, or the file was over the limit."
+          },
+          {
+            "key": "fileId",
+            "optional": true,
+            "type": "string",
+            "description": "Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a file id (fil_…): pass it to another app wherever that app takes a file URL, or read its text a page at a time with corsair.files.api files.text."
+          },
+          {
+            "key": "sourceUrl",
+            "optional": true,
+            "type": "string",
+            "description": "The app's own short-lived link to this file, when it gives one. Anyone holding it can download the file until sourceUrlExpiresAt."
+          },
+          {
+            "key": "sourceUrlExpiresAt",
+            "optional": true,
+            "type": "string",
+            "description": "When sourceUrl stops working (ISO 8601), when the app says. Missing when the app gives no time."
+          }
+        ]
+      }
+    },
+    {
+      "path": "pcloud.api.publicLinks.downloadText",
+      "shortPath": "publicLinks.downloadText",
+      "description": "Download text from a public file.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "code",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "fileid",
+            "optional": true,
+            "type": "string | number"
+          },
+          {
+            "key": "fromencoding",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "toencoding",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "contentBase64",
+            "optional": true,
+            "type": "string",
+            "description": "The file, base64-encoded. Missing when the file came back as text or contentOmitted is set."
+          },
+          {
+            "key": "text",
+            "optional": true,
+            "type": "string",
+            "description": "The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8."
+          },
+          {
+            "key": "contentType",
+            "optional": false,
+            "type": "string",
+            "description": "Media type of the file, for example application/pdf."
+          },
+          {
+            "key": "byteLength",
+            "optional": false,
+            "type": "number",
+            "description": "Size of the file in bytes."
+          },
+          {
+            "key": "filename",
+            "optional": true,
+            "type": "string",
+            "description": "The file name, when known."
+          },
+          {
+            "key": "contentOmitted",
+            "optional": true,
+            "type": "not_requested | over_limit",
+            "description": "Set when the content was left out: the caller did not ask for it, or the file was over the limit."
+          },
+          {
+            "key": "fileId",
+            "optional": true,
+            "type": "string",
+            "description": "Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a file id (fil_…): pass it to another app wherever that app takes a file URL, or read its text a page at a time with corsair.files.api files.text."
+          },
+          {
+            "key": "sourceUrl",
+            "optional": true,
+            "type": "string",
+            "description": "The app's own short-lived link to this file, when it gives one. Anyone holding it can download the file until sourceUrlExpiresAt."
+          },
+          {
+            "key": "sourceUrlExpiresAt",
+            "optional": true,
+            "type": "string",
+            "description": "When sourceUrl stops working (ISO 8601), when the app says. Missing when the app gives no time."
+          }
+        ]
+      }
+    },
+    {
+      "path": "pcloud.api.publicLinks.downloadThumbnail",
+      "shortPath": "publicLinks.downloadThumbnail",
+      "description": "Download a thumbnail at the requested size.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "code",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "fileid",
+            "optional": true,
+            "type": "string | number"
+          },
+          {
+            "key": "size",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "crop",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "contentBase64",
+            "optional": true,
+            "type": "string",
+            "description": "The file, base64-encoded. Missing when the file came back as text or contentOmitted is set."
+          },
+          {
+            "key": "text",
+            "optional": true,
+            "type": "string",
+            "description": "The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8."
+          },
+          {
+            "key": "contentType",
+            "optional": false,
+            "type": "string",
+            "description": "Media type of the file, for example application/pdf."
+          },
+          {
+            "key": "byteLength",
+            "optional": false,
+            "type": "number",
+            "description": "Size of the file in bytes."
+          },
+          {
+            "key": "filename",
+            "optional": true,
+            "type": "string",
+            "description": "The file name, when known."
+          },
+          {
+            "key": "contentOmitted",
+            "optional": true,
+            "type": "not_requested | over_limit",
+            "description": "Set when the content was left out: the caller did not ask for it, or the file was over the limit."
+          },
+          {
+            "key": "fileId",
+            "optional": true,
+            "type": "string",
+            "description": "Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a file id (fil_…): pass it to another app wherever that app takes a file URL, or read its text a page at a time with corsair.files.api files.text."
+          },
+          {
+            "key": "sourceUrl",
+            "optional": true,
+            "type": "string",
+            "description": "The app's own short-lived link to this file, when it gives one. Anyone holding it can download the file until sourceUrlExpiresAt."
+          },
+          {
+            "key": "sourceUrlExpiresAt",
+            "optional": true,
+            "type": "string",
+            "description": "When sourceUrl stops working (ISO 8601), when the app says. Missing when the app gives no time."
+          }
+        ]
+      }
+    },
+    {
+      "path": "pcloud.api.publicLinks.downloadZip",
+      "shortPath": "publicLinks.downloadZip",
+      "description": "Download a public folder as ZIP.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "code",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "folderid",
+            "optional": true,
+            "type": "string | number"
+          },
+          {
+            "key": "folderids",
+            "optional": true,
+            "type": "(string | number)[]"
+          },
+          {
+            "key": "fileids",
+            "optional": true,
+            "type": "(string | number)[]"
+          },
+          {
+            "key": "filename",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "contentBase64",
+            "optional": true,
+            "type": "string",
+            "description": "The file, base64-encoded. Missing when the file came back as text or contentOmitted is set."
+          },
+          {
+            "key": "text",
+            "optional": true,
+            "type": "string",
+            "description": "The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8."
+          },
+          {
+            "key": "contentType",
+            "optional": false,
+            "type": "string",
+            "description": "Media type of the file, for example application/pdf."
+          },
+          {
+            "key": "byteLength",
+            "optional": false,
+            "type": "number",
+            "description": "Size of the file in bytes."
+          },
+          {
+            "key": "filename",
+            "optional": true,
+            "type": "string",
+            "description": "The file name, when known."
+          },
+          {
+            "key": "contentOmitted",
+            "optional": true,
+            "type": "not_requested | over_limit",
+            "description": "Set when the content was left out: the caller did not ask for it, or the file was over the limit."
+          },
+          {
+            "key": "fileId",
+            "optional": true,
+            "type": "string",
+            "description": "Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a file id (fil_…): pass it to another app wherever that app takes a file URL, or read its text a page at a time with corsair.files.api files.text."
+          },
+          {
+            "key": "sourceUrl",
+            "optional": true,
+            "type": "string",
+            "description": "The app's own short-lived link to this file, when it gives one. Anyone holding it can download the file until sourceUrlExpiresAt."
+          },
+          {
+            "key": "sourceUrlExpiresAt",
+            "optional": true,
+            "type": "string",
+            "description": "When sourceUrl stops working (ISO 8601), when the app says. Missing when the app gives no time."
+          }
+        ]
+      }
+    },
+    {
+      "path": "pcloud.api.publicLinks.inspect",
+      "shortPath": "publicLinks.inspect",
+      "description": "Read public link metadata with the code from the shared URL.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "code",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "0"
+          }
+        ]
+      }
+    },
+    {
+      "path": "pcloud.api.publicLinks.list",
+      "shortPath": "publicLinks.list",
+      "description": "List existing links and codes for your account. Anyone with a valid link may use it.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "0"
+          },
+          {
+            "key": "publinks",
+            "optional": false,
+            "type": "{ linkid: string | number, link?: string | null, code?: string | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "pcloud.api.publicLinks.listShort",
+      "shortPath": "publicLinks.listShort",
+      "description": "List existing links and codes for your account. Anyone with a valid link may use it.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "0"
+          },
+          {
+            "key": "publinks",
+            "optional": false,
+            "type": "{ linkid: string | number, link?: string | null, code?: string | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "pcloud.api.publicLinks.saveThumbnail",
+      "shortPath": "publicLinks.saveThumbnail",
+      "description": "Save a thumbnail without overwriting.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "code",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "fileid",
+            "optional": true,
+            "type": "string | number"
+          },
+          {
+            "key": "size",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "crop",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "tofolderid",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "toname",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "0"
+          },
+          {
+            "key": "metadata",
+            "optional": false,
+            "type": "{ name?: string | null, folderid?: string | number | null, fileid?: string | number | null, isfolder?: boolean | null, size?: number | string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "pcloud.api.publicLinks.saveZip",
+      "shortPath": "publicLinks.saveZip",
+      "description": "Save a public archive to your account. Can replace files.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "code",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "tofolderid",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "toname",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "folderid",
+            "optional": true,
+            "type": "string | number"
+          },
+          {
+            "key": "folderids",
+            "optional": true,
+            "type": "(string | number)[]"
+          },
+          {
+            "key": "fileids",
+            "optional": true,
+            "type": "(string | number)[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "0"
+          }
+        ]
+      }
+    },
+    {
+      "path": "pcloud.api.publicLinks.thumbnailLink",
+      "shortPath": "publicLinks.thumbnailLink",
+      "description": "Get a temporary thumbnail link.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "code",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "fileid",
+            "optional": true,
+            "type": "string | number"
+          },
+          {
+            "key": "size",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "crop",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "0"
+          },
+          {
+            "key": "hosts",
+            "optional": false,
+            "type": "string[]"
+          },
+          {
+            "key": "path",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "pcloud.api.publicLinks.thumbnailLinks",
+      "shortPath": "publicLinks.thumbnailLinks",
+      "description": "Get thumbnail links and individual result codes.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "code",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "fileids",
+            "optional": false,
+            "type": "(string | number)[]"
+          },
+          {
+            "key": "size",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "crop",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "0"
+          },
+          {
+            "key": "thumbs",
+            "optional": false,
+            "type": "{ result: number | string }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "pcloud.api.publicLinks.update",
+      "shortPath": "publicLinks.update",
+      "description": "Change public link limits, password or expiry.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "linkid",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "shortlink",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "deleteshortlink",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "expire",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "deleteexpire",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "maxtraffic",
+            "optional": true,
+            "type": "number | string"
+          },
+          {
+            "key": "maxdownloads",
+            "optional": true,
+            "type": "number | string"
+          },
+          {
+            "key": "linkpassword",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "0"
+          }
+        ]
+      }
+    },
+    {
+      "path": "pcloud.api.publicLinks.videoVariants",
+      "shortPath": "publicLinks.videoVariants",
+      "description": "Get public video variants.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "code",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "fileid",
+            "optional": true,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "0"
+          },
+          {
+            "key": "variants",
+            "optional": false,
+            "type": "{ path?: string | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "pcloud.api.publicLinks.zipLink",
+      "shortPath": "publicLinks.zipLink",
+      "description": "Request a temporary public ZIP link.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "code",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "folderid",
+            "optional": true,
+            "type": "string | number"
+          },
+          {
+            "key": "folderids",
+            "optional": true,
+            "type": "(string | number)[]"
+          },
+          {
+            "key": "fileids",
+            "optional": true,
+            "type": "(string | number)[]"
+          },
+          {
+            "key": "filename",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "0"
+          },
+          {
+            "key": "hosts",
+            "optional": false,
+            "type": "string[]"
+          },
+          {
+            "key": "path",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "pcloud.api.revisions.list",
+      "shortPath": "revisions.list",
+      "description": "List file revisions.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "fileid",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "0"
+          },
+          {
+            "key": "revisions",
+            "optional": false,
+            "type": "{ revisionid: string | number }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "pcloud.api.revisions.revert",
+      "shortPath": "revisions.revert",
+      "description": "Replace the live file with a previous revision.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "fileid",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "revisionid",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "0"
+          },
+          {
+            "key": "metadata",
+            "optional": false,
+            "type": "{ name?: string | null, folderid?: string | number | null, fileid?: string | number | null, isfolder?: boolean | null, size?: number | string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "pcloud.api.shares.accept",
+      "shortPath": "shares.accept",
+      "description": "Accept a share. The always flag also accepts future requests.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "sharerequestid",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "folderid",
+            "optional": true,
+            "type": "string | number"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "always",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "0"
+          }
+        ]
+      }
+    },
+    {
+      "path": "pcloud.api.shares.cancel",
+      "shortPath": "shares.cancel",
+      "description": "Cancel a pending share request.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "sharerequestid",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "0"
+          }
+        ]
+      }
+    },
+    {
+      "path": "pcloud.api.shares.decline",
+      "shortPath": "shares.decline",
+      "description": "Decline a share and optionally block the sender.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "sharerequestid",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "block",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "0"
+          }
+        ]
+      }
+    },
+    {
+      "path": "pcloud.api.shares.getRequest",
+      "shortPath": "shares.getRequest",
+      "description": "Inspect an invitation with the code from the email.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "code",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "0"
+          }
+        ]
+      }
+    },
+    {
+      "path": "pcloud.api.shares.invite",
+      "shortPath": "shares.invite",
+      "description": "Invite another user with a permissions bitmask.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "folderid",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "mail",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "permissions",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "0"
+          }
+        ]
+      }
+    },
+    {
+      "path": "pcloud.api.shares.list",
+      "shortPath": "shares.list",
+      "description": "List incoming and outgoing shares and requests.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "noincoming",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "nooutgoing",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "0"
+          },
+          {
+            "key": "shares",
+            "optional": false,
+            "type": "{ incoming?: JsonValue[], outgoing?: JsonValue[] }"
+          },
+          {
+            "key": "requests",
+            "optional": false,
+            "type": "{ incoming?: JsonValue[], outgoing?: JsonValue[] }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "pcloud.api.shares.remove",
+      "shortPath": "shares.remove",
+      "description": "Remove an existing share.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "shareid",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "0"
+          }
+        ]
+      }
+    },
+    {
+      "path": "pcloud.api.shares.update",
+      "shortPath": "shares.update",
+      "description": "Change a share permission bitmask.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "shareid",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "permissions",
+            "optional": false,
+            "type": "number | string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "0"
+          }
+        ]
+      }
+    },
+    {
+      "path": "pcloud.api.support.send",
+      "shortPath": "support.send",
+      "description": "Send a message to pCloud support.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "mail",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "reason",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "message",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "0"
+          }
+        ]
+      }
+    },
+    {
+      "path": "pcloud.api.thumbnails.download",
+      "shortPath": "thumbnails.download",
+      "description": "Download a thumbnail at the requested size.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "fileid",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "size",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "crop",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "contentBase64",
+            "optional": true,
+            "type": "string",
+            "description": "The file, base64-encoded. Missing when the file came back as text or contentOmitted is set."
+          },
+          {
+            "key": "text",
+            "optional": true,
+            "type": "string",
+            "description": "The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8."
+          },
+          {
+            "key": "contentType",
+            "optional": false,
+            "type": "string",
+            "description": "Media type of the file, for example application/pdf."
+          },
+          {
+            "key": "byteLength",
+            "optional": false,
+            "type": "number",
+            "description": "Size of the file in bytes."
+          },
+          {
+            "key": "filename",
+            "optional": true,
+            "type": "string",
+            "description": "The file name, when known."
+          },
+          {
+            "key": "contentOmitted",
+            "optional": true,
+            "type": "not_requested | over_limit",
+            "description": "Set when the content was left out: the caller did not ask for it, or the file was over the limit."
+          },
+          {
+            "key": "fileId",
+            "optional": true,
+            "type": "string",
+            "description": "Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a file id (fil_…): pass it to another app wherever that app takes a file URL, or read its text a page at a time with corsair.files.api files.text."
+          },
+          {
+            "key": "sourceUrl",
+            "optional": true,
+            "type": "string",
+            "description": "The app's own short-lived link to this file, when it gives one. Anyone holding it can download the file until sourceUrlExpiresAt."
+          },
+          {
+            "key": "sourceUrlExpiresAt",
+            "optional": true,
+            "type": "string",
+            "description": "When sourceUrl stops working (ISO 8601), when the app says. Missing when the app gives no time."
+          }
+        ]
+      }
+    },
+    {
+      "path": "pcloud.api.thumbnails.getLink",
+      "shortPath": "thumbnails.getLink",
+      "description": "Get a temporary thumbnail link.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "fileid",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "size",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "crop",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "0"
+          },
+          {
+            "key": "hosts",
+            "optional": false,
+            "type": "string[]"
+          },
+          {
+            "key": "path",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "pcloud.api.thumbnails.getLinks",
+      "shortPath": "thumbnails.getLinks",
+      "description": "Get thumbnail links and individual result codes.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "fileids",
+            "optional": false,
+            "type": "(string | number)[]"
+          },
+          {
+            "key": "size",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "crop",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "0"
+          },
+          {
+            "key": "thumbs",
+            "optional": false,
+            "type": "{ result: number | string }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "pcloud.api.thumbnails.save",
+      "shortPath": "thumbnails.save",
+      "description": "Save a thumbnail without overwriting.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "fileid",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "size",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "crop",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "tofolderid",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "toname",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "0"
+          },
+          {
+            "key": "metadata",
+            "optional": false,
+            "type": "{ name?: string | null, folderid?: string | number | null, fileid?: string | number | null, isfolder?: boolean | null, size?: number | string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "pcloud.api.transfers.progress",
+      "shortPath": "transfers.progress",
+      "description": "Check transfer progress.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "progresshash",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "0"
+          }
+        ]
+      }
+    },
+    {
+      "path": "pcloud.api.transfers.send",
+      "shortPath": "transfers.send",
+      "description": "Upload files and email transfer links to the listed recipients.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "sendermail",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "receivermails",
+            "optional": false,
+            "type": "string[]"
+          },
+          {
+            "key": "files",
+            "optional": false,
+            "type": "(string | { url: string, filename?: string, contentType?: string } | { base64: string, filename?: string, contentType?: string })[]"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "progresshash",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "0"
+          }
+        ]
+      }
+    },
+    {
+      "path": "pcloud.api.trash.list",
+      "shortPath": "trash.list",
+      "description": "Browse deleted items.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "folderid",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "recursive",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "nofiles",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "0"
+          },
+          {
+            "key": "metadata",
+            "optional": false,
+            "type": "{ name?: string | null, folderid?: string | number | null, fileid?: string | number | null, isfolder?: boolean | null, size?: number | string | null, contents: { name?: string | null, folderid?: string | number | null, fileid?: string | number | null, isfolder?: boolean | null, size?: number | string | null }[] }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "pcloud.api.trash.previewFile",
+      "shortPath": "trash.previewFile",
+      "description": "Preview the destination of a restored file.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "fileid",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "0"
+          },
+          {
+            "key": "metadata",
+            "optional": false,
+            "type": "{ name?: string | null, folderid?: string | number | null, fileid?: string | number | null, isfolder?: boolean | null, size?: number | string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "pcloud.api.trash.previewFolder",
+      "shortPath": "trash.previewFolder",
+      "description": "Preview the destination of a restored folder.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "folderid",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "0"
+          },
+          {
+            "key": "metadata",
+            "optional": false,
+            "type": "{ name?: string | null, folderid?: string | number | null, fileid?: string | number | null, isfolder?: boolean | null, size?: number | string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "pcloud.api.trash.purgeFile",
+      "shortPath": "trash.purgeFile",
+      "description": "Permanently delete the file from trash.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "fileid",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "0"
+          }
+        ]
+      }
+    },
+    {
+      "path": "pcloud.api.trash.purgeFolder",
+      "shortPath": "trash.purgeFolder",
+      "description": "Permanently delete the folder from trash. Folder ID 0 empties the entire trash.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "folderid",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "0"
+          }
+        ]
+      }
+    },
+    {
+      "path": "pcloud.api.trash.restoreFile",
+      "shortPath": "trash.restoreFile",
+      "description": "Restore the file into live storage.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "fileid",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "restoreto",
+            "optional": true,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "0"
+          }
+        ]
+      }
+    },
+    {
+      "path": "pcloud.api.trash.restoreFolder",
+      "shortPath": "trash.restoreFolder",
+      "description": "Restore the folder into live storage.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "folderid",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "restoreto",
+            "optional": true,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "0"
+          }
+        ]
+      }
+    },
+    {
+      "path": "pcloud.api.uploadLinks.copy",
+      "shortPath": "uploadLinks.copy",
+      "description": "Send a file to an upload link.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "code",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "fileid",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "0"
+          }
+        ]
+      }
+    },
+    {
+      "path": "pcloud.api.uploadLinks.create",
+      "shortPath": "uploadLinks.create",
+      "description": "Allow other people to upload files into a folder. Save the link now.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "folderid",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "comment",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "expire",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "maxfiles",
+            "optional": true,
+            "type": "number | string"
+          },
+          {
+            "key": "maxspace",
+            "optional": true,
+            "type": "number | string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "0"
+          },
+          {
+            "key": "uploadlinkid",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "code",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "pcloud.api.uploadLinks.delete",
+      "shortPath": "uploadLinks.delete",
+      "description": "Revoke upload access.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "uploadlinkid",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "0"
+          }
+        ]
+      }
+    },
+    {
+      "path": "pcloud.api.uploadLinks.inspect",
+      "shortPath": "uploadLinks.inspect",
+      "description": "Inspect an upload link by code.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "code",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "0"
+          }
+        ]
+      }
+    },
+    {
+      "path": "pcloud.api.uploadLinks.list",
+      "shortPath": "uploadLinks.list",
+      "description": "List existing links and codes for your account. Anyone with a valid link may use it.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "0"
+          },
+          {
+            "key": "uploadlinks",
+            "optional": false,
+            "type": "{ uploadlinkid: string | number, link?: string | null, code?: string | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "pcloud.api.uploadLinks.progress",
+      "shortPath": "uploadLinks.progress",
+      "description": "Check upload link progress.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "code",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "progresshash",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "0"
+          }
+        ]
+      }
+    },
+    {
+      "path": "pcloud.api.uploadLinks.update",
+      "shortPath": "uploadLinks.update",
+      "description": "Change upload limits or expiration.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "uploadlinkid",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "maxfiles",
+            "optional": true,
+            "type": "number | string"
+          },
+          {
+            "key": "maxspace",
+            "optional": true,
+            "type": "number | string"
+          },
+          {
+            "key": "expire",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "deleteexpire",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "0"
+          }
+        ]
+      }
+    },
+    {
+      "path": "pcloud.api.uploadLinks.upload",
+      "shortPath": "uploadLinks.upload",
+      "description": "Send files to an upload link.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "code",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "files",
+            "optional": false,
+            "type": "(string | { url: string, filename?: string, contentType?: string } | { base64: string, filename?: string, contentType?: string })[]"
+          },
+          {
+            "key": "progresshash",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "nopartial",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "result",
+            "optional": false,
+            "type": "0"
+          }
+        ]
+      }
+    }
+  ],
+  "webhooks": [],
+  "db": []
+}

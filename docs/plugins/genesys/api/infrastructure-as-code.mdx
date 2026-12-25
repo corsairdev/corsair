@@ -1,0 +1,245 @@
+---
+title: "Genesys API: Infrastructure As Code"
+sidebarTitle: "Infrastructure As Code"
+description: "Genesys API reference for Infrastructure As Code: 5 `genesys.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Genesys API reference](/plugins/genesys/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createJob
+
+`infrastructureAsCode.createJob`
+
+Create a Job. Create and submit a job for remote execution or see job planning results. HTTP 202 means accepted. Check status before retrying. Scope: infrastructureascode.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.genesys.api.infrastructureAsCode.createJob({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  dryRun?: boolean | null,
+  acceleratorId: string,
+  parameters?: Record<string, JsonValue>[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  dryRun?: boolean | null,
+  acceleratorId?: string | null,
+  dateSubmitted?: string | null,
+  submittedBy?: Record<string, JsonValue> | null,
+  status?: string | null,
+  errorInfo?: Record<string, JsonValue> | null,
+  results?: string | null,
+  rollbackResults?: string | null,
+  selfUri?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getAccelerator
+
+`infrastructureAsCode.getAccelerator`
+
+Get information about an accelerator. Get the complete metadata specification for an accelerator, including requirements and parameters. Scope: infrastructureascode.
+
+**Risk:** `read`
+
+```ts
+await corsair.genesys.api.infrastructureAsCode.getAccelerator({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `acceleratorId` | `string` | Yes | — |
+| `preferredLanguage` | `ar \| cs \| da \| de \| en-US \| es \| fi \| fr \| it \| iw \| ko \| ja \| nl \| no \| pl \| pt-BR \| pt-PT \| sv \| th \| tr \| zh-CN \| zh-TW` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `origin` | `string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `classification` | `string \| null` | No | — |
+| `tags` | `string[] \| null` | No | — |
+| `permissions` | `string[] \| null` | No | — |
+| `products` | `string[] \| null` | No | — |
+| `documentation` | `Record<string, JsonValue>[] \| null` | No | — |
+| `presentation` | `Record<string, JsonValue>[] \| null` | No | — |
+| `results` | `Record<string, JsonValue> \| null` | No | MetadataResults |
+| `selfUri` | `string \| null` | No | — |
+
+
+
+---
+
+## getJob
+
+`infrastructureAsCode.getJob`
+
+Get job status and results. Get the execution status of a submitted job, optionally including results and error details. HTTP 202 means accepted. Check status before retrying. Scope: infrastructureascode.
+
+**Risk:** `read`
+
+```ts
+await corsair.genesys.api.infrastructureAsCode.getJob({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `jobId` | `string` | Yes | — |
+| `details` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `dryRun` | `boolean \| null` | No | — |
+| `acceleratorId` | `string \| null` | No | — |
+| `dateSubmitted` | `string \| null` | No | — |
+| `submittedBy` | `Record<string, JsonValue> \| null` | No | UserReference |
+| `status` | `string \| null` | No | — |
+| `errorInfo` | `Record<string, JsonValue> \| null` | No | ErrorInfo |
+| `results` | `string \| null` | No | — |
+| `rollbackResults` | `string \| null` | No | — |
+| `selfUri` | `string \| null` | No | — |
+
+
+
+---
+
+## listAccelerators
+
+`infrastructureAsCode.listAccelerators`
+
+Get a list of available accelerators. Search for accelerators that can be run. Scope: infrastructureascode.
+
+**Risk:** `read`
+
+```ts
+await corsair.genesys.api.infrastructureAsCode.listAccelerators({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pageSize` | `number` | No | — |
+| `pageNumber` | `number` | No | — |
+| `sortBy` | `string` | No | — |
+| `sortOrder` | `asc \| desc` | No | — |
+| `name` | `string` | No | — |
+| `description` | `string` | No | — |
+| `origin` | `community \| partner \| genesys` | No | — |
+| `type` | `module \| accelerator \| blueprint` | No | — |
+| `classification` | `string` | No | — |
+| `tags` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entities` | `Record<string, JsonValue>[]` | Yes | — |
+| `pageSize` | `number \| null` | No | — |
+| `pageNumber` | `number \| null` | No | — |
+| `total` | `number \| null` | No | — |
+| `firstUri` | `string \| null` | No | — |
+| `selfUri` | `string \| null` | No | — |
+| `nextUri` | `string \| null` | No | — |
+| `previousUri` | `string \| null` | No | — |
+| `lastUri` | `string \| null` | No | — |
+| `pageCount` | `number \| null` | No | — |
+
+
+
+---
+
+## listJobs
+
+`infrastructureAsCode.listJobs`
+
+Get job history. Get a history of submitted jobs, optionally including error messages. Scope: infrastructureascode.
+
+**Risk:** `read`
+
+```ts
+await corsair.genesys.api.infrastructureAsCode.listJobs({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `maxResults` | `number` | No | — |
+| `includeErrors` | `boolean` | No | — |
+| `sortBy` | `id \| dateSubmitted \| submittedBy \| acceleratorId \| status` | No | — |
+| `sortOrder` | `asc \| desc` | No | — |
+| `acceleratorId` | `string` | No | — |
+| `submittedBy` | `string` | No | — |
+| `status` | `Created \| Queued \| Running \| Complete \| Failed \| Incomplete` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `dryRun` | `boolean \| null` | No | — |
+| `acceleratorId` | `string \| null` | No | — |
+| `dateSubmitted` | `string \| null` | No | — |
+| `submittedBy` | `Record<string, JsonValue> \| null` | No | UserReference |
+| `status` | `string \| null` | No | — |
+| `errorInfo` | `Record<string, JsonValue> \| null` | No | ErrorInfo |
+| `results` | `string \| null` | No | — |
+| `rollbackResults` | `string \| null` | No | — |
+| `selfUri` | `string \| null` | No | — |
+
+
+
+---
+

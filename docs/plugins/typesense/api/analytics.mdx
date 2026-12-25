@@ -1,0 +1,525 @@
+---
+title: "Typesense API: Analytics"
+sidebarTitle: "Analytics"
+description: "Typesense API reference for Analytics: 9 `typesense.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Typesense API reference](/plugins/typesense/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createEvent
+
+`analytics.createEvent`
+
+Record a click, conversion or visit for a user.
+
+**Risk:** `write`
+
+```ts
+await corsair.typesense.api.analytics.createEvent({
+	body: {
+		name: 'product-clicks',
+		event_type: 'click',
+		data: { user_id: 'u1', doc_id: '124' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string,
+  event_type: string,
+  data: {
+    user_id?: string | number,
+    doc_id?: string | number,
+    doc_ids?: string[],
+    q?: string,
+    analytics_tag?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean \| null` | No | — |
+
+
+
+---
+
+## createRules
+
+`analytics.createRules`
+
+Create analytics rules. They write counts into the collection you name. For a list, the reply has one entry per rule: check each for an error, because a refused one doesn't fail the call.
+
+**Risk:** `write`
+
+```ts
+await corsair.typesense.api.analytics.createRules({
+	body: {
+		name: 'popular-searches',
+		type: 'popular_queries',
+		collection: 'products',
+		event_type: 'search',
+		params: { destination_collection: 'popular', limit: 1000 },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object \| object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string,
+  type: popular_queries | nohits_queries | counter | log,
+  collection: string,
+  event_type: string,
+  rule_tag?: string,
+  params?: {
+    destination_collection?: string,
+    limit?: number,
+    capture_search_requests?: boolean,
+    meta_fields?: string[],
+    expand_query?: boolean,
+    counter_field?: string,
+    weight?: number
+  }
+} | {
+  name: string,
+  type: popular_queries | nohits_queries | counter | log,
+  collection: string,
+  event_type: string,
+  rule_tag?: string,
+  params?: {
+    destination_collection?: string,
+    limit?: number,
+    capture_search_requests?: boolean,
+    meta_fields?: string[],
+    expand_query?: boolean,
+    counter_field?: string,
+    weight?: number
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object \| object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  name?: string | null,
+  type?: string | null,
+  collection?: string | null,
+  event_type?: string | null,
+  rule_tag?: string | null,
+  params?: {
+    destination_collection?: string | null,
+    limit?: number | string | null,
+    capture_search_requests?: boolean | null,
+    meta_fields?: (string | null)[] | null,
+    expand_query?: boolean | null,
+    counter_field?: string | null,
+    weight?: number | string | null
+  } | null
+} | (
+  {
+    name?: string | null,
+    type?: string | null,
+    collection?: string | null,
+    event_type?: string | null,
+    rule_tag?: string | null,
+    params?: {
+      destination_collection?: string | null,
+      limit?: number | string | null,
+      capture_search_requests?: boolean | null,
+      meta_fields?: (string | null)[] | null,
+      expand_query?: boolean | null,
+      counter_field?: string | null,
+      weight?: number | string | null
+    } | null
+  } | {
+    error?: string | null
+  }
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## flush
+
+`analytics.flush`
+
+Save the analytics data that waits in memory now.
+
+**Risk:** `write`
+
+```ts
+await corsair.typesense.api.analytics.flush({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean \| null` | No | — |
+
+
+
+---
+
+## getRule
+
+`analytics.getRule`
+
+Get one analytics rule.
+
+**Risk:** `read`
+
+```ts
+await corsair.typesense.api.analytics.getRule({ ruleName: 'popular-searches' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ruleName` | `string \| number` | Yes | The name of the analytics rule to retrieve |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `collection` | `string \| null` | No | — |
+| `event_type` | `string \| null` | No | — |
+| `rule_tag` | `string \| null` | No | — |
+| `params` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="params full type">
+
+```text
+{
+  destination_collection?: string | null,
+  limit?: number | string | null,
+  capture_search_requests?: boolean | null,
+  meta_fields?: (string | null)[] | null,
+  expand_query?: boolean | null,
+  counter_field?: string | null,
+  weight?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getStatus
+
+`analytics.getStatus`
+
+See how much analytics data waits to be saved.
+
+**Risk:** `read`
+
+```ts
+await corsair.typesense.api.analytics.getStatus({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `popular_prefix_queries` | `number \| string \| null` | No | — |
+| `nohits_prefix_queries` | `number \| string \| null` | No | — |
+| `log_prefix_queries` | `number \| string \| null` | No | — |
+| `query_log_events` | `number \| string \| null` | No | — |
+| `query_counter_events` | `number \| string \| null` | No | — |
+| `doc_log_events` | `number \| string \| null` | No | — |
+| `doc_counter_events` | `number \| string \| null` | No | — |
+
+
+
+---
+
+## listEvents
+
+`analytics.listEvents`
+
+List the latest events of one user for an analytics rule.
+
+**Risk:** `read`
+
+```ts
+await corsair.typesense.api.analytics.listEvents({ user_id: 'u1', name: 'product-clicks', n: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `string \| number` | Yes | — |
+| `name` | `string` | Yes | Analytics rule name |
+| `n` | `number` | Yes | Number of events to return (max 1000) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `events` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="events full type">
+
+```text
+{
+  name?: string | null,
+  event_type?: string | null,
+  collection?: string | null,
+  timestamp?: number | string | null,
+  user_id?: string | number | null,
+  doc_id?: string | number | null,
+  doc_ids?: (string | null)[] | null,
+  query?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listRules
+
+`analytics.listRules`
+
+List analytics rules, which count popular and empty searches.
+
+**Risk:** `read`
+
+```ts
+await corsair.typesense.api.analytics.listRules({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `rule_tag` | `string` | No | Filter rules by rule_tag |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  name?: string | null,
+  type?: string | null,
+  collection?: string | null,
+  event_type?: string | null,
+  rule_tag?: string | null,
+  params?: {
+    destination_collection?: string | null,
+    limit?: number | string | null,
+    capture_search_requests?: boolean | null,
+    meta_fields?: (string | null)[] | null,
+    expand_query?: boolean | null,
+    counter_field?: string | null,
+    weight?: number | string | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## removeRule
+
+`analytics.removeRule`
+
+Delete an analytics rule.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.typesense.api.analytics.removeRule({ ruleName: 'popular-searches' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ruleName` | `string \| number` | Yes | The name of the analytics rule to delete |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `collection` | `string \| null` | No | — |
+| `event_type` | `string \| null` | No | — |
+| `rule_tag` | `string \| null` | No | — |
+| `params` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="params full type">
+
+```text
+{
+  destination_collection?: string | null,
+  limit?: number | string | null,
+  capture_search_requests?: boolean | null,
+  meta_fields?: (string | null)[] | null,
+  expand_query?: boolean | null,
+  counter_field?: string | null,
+  weight?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## saveRule
+
+`analytics.saveRule`
+
+Create an analytics rule or replace it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.typesense.api.analytics.saveRule({
+	ruleName: 'popular-searches',
+	body: {
+		type: 'popular_queries',
+		collection: 'products',
+		event_type: 'search',
+		params: { destination_collection: 'popular', limit: 1000 },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ruleName` | `string \| number` | Yes | The name of the analytics rule to upsert |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name?: string,
+  type?: popular_queries | nohits_queries | counter | log,
+  collection?: string,
+  event_type?: string,
+  rule_tag?: string,
+  params?: {
+    destination_collection?: string,
+    limit?: number,
+    capture_search_requests?: boolean,
+    meta_fields?: string[],
+    expand_query?: boolean,
+    counter_field?: string,
+    weight?: number
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `collection` | `string \| null` | No | — |
+| `event_type` | `string \| null` | No | — |
+| `rule_tag` | `string \| null` | No | — |
+| `params` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="params full type">
+
+```text
+{
+  destination_collection?: string | null,
+  limit?: number | string | null,
+  capture_search_requests?: boolean | null,
+  meta_fields?: (string | null)[] | null,
+  expand_query?: boolean | null,
+  counter_field?: string | null,
+  weight?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

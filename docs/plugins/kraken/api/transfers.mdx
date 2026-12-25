@@ -1,0 +1,105 @@
+---
+title: "Kraken API: Transfers"
+sidebarTitle: "Transfers"
+description: "Kraken API reference for Transfers: 1 `kraken.api.*` operation with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Kraken API reference](/plugins/kraken/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createAccountTransfer
+
+`transfers.createAccountTransfer`
+
+Move funds between your Kraken accounts. Reuse idempotencyKey only for a retry of the same transfer.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.kraken.api.transfers.createAccountTransfer({
+	idempotencyKey: '06620135-9f63-41c4-a263-517c676eb69f',
+	from: { account_id: 'ABCD 1234 EFGH 5678' },
+	to: { account_id: 'IJKL 0987 MNOP 6543' },
+	amount: {
+		asset_amount: {
+			asset: { class: 'currency', name: 'USDC' },
+			amount: '0.01',
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idempotencyKey` | `string` | No | — |
+| `from` | `object` | Yes | — |
+| `to` | `object` | Yes | — |
+| `amount` | `object` | Yes | — |
+| `note` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="from full type">
+
+```text
+{
+  account_id: string | number,
+  wallet?: {
+    type: default | derivatives_multi_collateral
+  } | null
+}
+```
+</Accordion>
+
+<Accordion title="to full type">
+
+```text
+{
+  account_id: string | number,
+  wallet?: {
+    type: default | derivatives_multi_collateral
+  } | null
+}
+```
+</Accordion>
+
+<Accordion title="amount full type">
+
+```text
+{
+  asset_amount: {
+    asset: {
+      class?: string,
+      name: string
+    },
+    amount: string
+  },
+  rebase_multiplier?: rebased | base_tokens
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object \| Record<string, JsonValue> \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  transfer_id?: string | number | null,
+  approval_request_id?: string | number | null,
+  status?: string | null
+} | Record<string, JsonValue> | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

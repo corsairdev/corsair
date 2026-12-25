@@ -1,0 +1,454 @@
+---
+title: "Krisp API reference"
+sidebarTitle: "API"
+description: "API reference for the Krisp plugin in Corsair: every `krisp.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Account
+
+### get
+
+`account.get`
+
+Get the person this API key belongs to, with their team and workspace ids.
+
+**Risk:** `read`
+
+```ts
+await corsair.krisp.api.account.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fields` | `string` | No | Comma-separated fields to return (id always included). Invalid names: 400. Selectable: email, first_name, last_name, avatar, team_id, workspace_id. Omitted: all. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `email` | `string \| number \| null` | No | — |
+| `first_name` | `string \| number \| null` | No | — |
+| `last_name` | `string \| number \| null` | No | — |
+| `avatar` | `string \| number \| null` | No | — |
+| `team_id` | `string \| number \| null` | No | — |
+| `workspace_id` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## Action Items
+
+### list
+
+`actionItems.list`
+
+List action items from meetings this key can see, with who has them and which meeting they came from. Pass next_cursor back as cursor for the next page.
+
+**Risk:** `read`
+
+```ts
+await corsair.krisp.api.actionItems.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `completed` | `boolean` | No | true: only completed items. false: only incomplete. Omit for all. |
+| `assigned_to_me` | `boolean` | No | true: only items assigned to the key holder's login or calendar email. On someone else's meeting, only items the key holder was notified about. |
+| `limit` | `number` | No | — |
+| `cursor` | `string` | No | Pagination cursor from a previous response |
+| `fields` | `string` | No | Comma-separated fields to return (id always included). Invalid names: 400. Selectable: title, completed, assignee, due_date, meeting_id, meeting_title, meeting_started_at. Omitted: all. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `action_items` | `object[]` | Yes | — |
+| `next_cursor` | `string \| number \| null` | No | — |
+| `total` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="action_items full type">
+
+```text
+{
+  id?: string | number | null,
+  title?: string | number | null,
+  completed?: boolean | number | string | null,
+  assignee?: {
+    email?: string | number | null,
+    first_name?: string | number | null,
+    last_name?: string | number | null,
+    status?: string | number | null,
+    photo?: string | number | null
+  } | null,
+  due_date?: string | number | null,
+  meeting_id?: string | number | null,
+  meeting_title?: string | number | null,
+  meeting_started_at?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Meetings
+
+### get
+
+`meetings.get`
+
+Get one meeting. Set fields to "title,transcript,notes" to include the transcript and the AI notes, which are left out by default.
+
+**Risk:** `read`
+
+```ts
+await corsair.krisp.api.meetings.get({ id: '019a4988d3f4755ea05e0ad1c5a1eaea', fields: 'title,transcript,notes' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Meeting ID, from meetings.list |
+| `fields` | `string` | No | Comma-separated fields to return (id is always included). Omitted: all metadata fields except the heavy opt-in fields below. Selectable: title, started_at, duration, status, meeting_type, source, language, participants, tags, ownership, owner, transcript, notes. owner, transcript and notes are only fetched/returned when explicitly selected. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `title` | `string \| number \| null` | No | — |
+| `started_at` | `string \| number \| null` | No | — |
+| `duration` | `number \| string \| null` | No | — |
+| `status` | `string \| number \| null` | No | — |
+| `source` | `string \| number \| null` | No | — |
+| `participants` | `object[] \| null` | No | — |
+| `tags` | `(string \| number)[] \| null` | No | — |
+| `ownership` | `string \| number \| null` | No | — |
+| `owner` | `object \| null` | No | — |
+| `meeting_type` | `string \| number \| null` | No | — |
+| `language` | `string \| number \| null` | No | — |
+| `transcript` | `object \| null` | No | — |
+| `notes` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="participants full type">
+
+```text
+{
+  email?: string | number | null,
+  first_name?: string | number | null,
+  last_name?: string | number | null,
+  status?: string | number | null,
+  photo?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="owner full type">
+
+```text
+{
+  email?: string | number | null,
+  first_name?: string | number | null,
+  last_name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="transcript full type">
+
+```text
+{
+  language?: string | number | null,
+  speakers?: Record<string, {
+    email?: string | number | null,
+    first_name?: string | number | null,
+    last_name?: string | number | null,
+    status?: string | number | null,
+    photo?: string | number | null
+  }> | null,
+  segments?: {
+    speaker?: number | string | null,
+    text?: string | number | null,
+    start?: number | string | null,
+    end?: number | string | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="notes full type">
+
+```text
+{
+  blocks?: {
+    type?: string | number | null,
+    text?: string | number | null,
+    completed?: boolean | number | string | null,
+    assignee?: JsonValue | null,
+    due_date?: string | number | null,
+    children?: JsonValue[] | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`meetings.list`
+
+Search and list meetings this key can see, newest first. The q text is looked for in titles, notes and participants, not in transcripts. Pass next_cursor back as cursor for the next page.
+
+**Risk:** `read`
+
+```ts
+await corsair.krisp.api.meetings.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | Number of meetings to return per page |
+| `cursor` | `string` | No | Pagination cursor from a previous response's next_cursor field |
+| `ownership` | `all \| mine \| shared \| team` | No | all, owned + shared (+ team meetings with Team (read) access). mine, only meetings you own. shared, only meetings shared with you. team, your team members' meetings shared with the team, the workspace, or anyone with the link; the key needs Team (read) access. |
+| `owner` | `string` | No | Only with ownership=team: the email of a member of your team, to list only that member's team meetings. An email that isn't a member of your team returns 400. |
+| `sort_by` | `date \| duration \| last_modified` | No | Sort field. date: created date. duration. last_modified: last updated. |
+| `order` | `newest \| oldest` | No | Sort direction |
+| `q` | `string` | No | Full-text search across meeting titles, notes, and participants (transcript text is not searched) |
+| `from` | `string` | No | Only meetings at or after this ISO 8601 datetime |
+| `to` | `string` | No | Only meetings at or before this ISO 8601 datetime |
+| `tags` | `string` | No | Comma-separated tag IDs to filter by from tags.list |
+| `fields` | `string` | No | Invalid names return 400. Omitted: the default set is returned: title, started_at, duration, status, source, tags, ownership. participants and owner are selectable but not returned by default: request them explicitly (e.g. fields=participants,owner). owner is &#123; email, first_name, last_name &#125; of the meeting's owner, or null when unknown. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meetings` | `object[]` | Yes | — |
+| `next_cursor` | `string \| number \| null` | No | — |
+| `total` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="meetings full type">
+
+```text
+{
+  id?: string | number | null,
+  title?: string | number | null,
+  started_at?: string | number | null,
+  duration?: number | string | null,
+  status?: string | number | null,
+  source?: string | number | null,
+  participants?: {
+    email?: string | number | null,
+    first_name?: string | number | null,
+    last_name?: string | number | null,
+    status?: string | number | null,
+    photo?: string | number | null
+  }[] | null,
+  tags?: (string | number)[] | null,
+  ownership?: string | number | null,
+  owner?: {
+    email?: string | number | null,
+    first_name?: string | number | null,
+    last_name?: string | number | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Recordings
+
+### createUpload
+
+`recordings.createUpload`
+
+Start an import and get a private upload address for one recording of up to 1 GB. Send the file there with an HTTP PUT before it expires, then follow recordings.getImportStatus. Start one import at a time.
+
+**Risk:** `write`
+
+```ts
+await corsair.krisp.api.recordings.createUpload({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `title` | `string` | No | Optional meeting title |
+| `language` | `string` | No | Transcription language code, or auto to detect |
+| `size` | `number` | No | Declared file size in bytes (must be ≤ 1 GB). If provided, it is checked up front against your remaining storage and rejected with 403 when it will not fit (the real size is re-checked on the server regardless). |
+| `duration` | `number` | No | Advisory only; the meeting duration is derived from the transcription. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `import_id` | `string \| number` | Yes | — |
+| `url` | `string \| number` | Yes | — |
+| `expires_at` | `string \| number \| null` | No | — |
+
+
+
+---
+
+### getImportStatus
+
+`recordings.getImportStatus`
+
+See how an import is going: uploading, processing, ready or failed. When it is ready, meeting_id opens it with meetings.get.
+
+**Risk:** `read`
+
+```ts
+await corsair.krisp.api.recordings.getImportStatus({ import_id: '019a4988d3f4755ea05e0ad1c5a1eaea' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `import_id` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `import_id` | `string \| number` | Yes | — |
+| `status` | `string \| number` | Yes | — |
+| `meeting_id` | `string \| number \| null` | No | — |
+| `error` | `string \| number \| null` | No | — |
+
+
+
+---
+
+### import
+
+`recordings.import`
+
+Send a recording to Krisp for transcription, from a file or its public address. Follow the import with recordings.getImportStatus until its meeting is ready.
+
+**Risk:** `write`
+
+```ts
+await corsair.krisp.api.recordings.import({ file: 'https://example.org/call.mp3' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `title` | `string` | No | Optional meeting title |
+| `language` | `string` | No | Transcription language code, or auto to detect |
+| `duration` | `number` | No | Advisory only; the meeting duration is derived from the transcription. |
+| `file` | `string \| object` | Yes | The audio or video file, up to 100 MB. |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `import_id` | `string \| number` | Yes | — |
+
+
+
+---
+
+## Tags
+
+### list
+
+`tags.list`
+
+List up to 100 meeting tags. Their ids filter meetings.list.
+
+**Risk:** `read`
+
+```ts
+await corsair.krisp.api.tags.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `q` | `string` | No | Filter tags by name (prefix match) |
+| `fields` | `string` | No | Comma-separated fields to return (id always included). Invalid names: 400. Selectable: name, color, created_at. Omitted: all. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  color?: string | number | null,
+  created_at?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

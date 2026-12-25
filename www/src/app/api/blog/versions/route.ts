@@ -1,0 +1,38 @@
+import { and, desc, eq, sql } from 'drizzle-orm';
+
+import { db } from '@/db';
+import { blogPostVersion } from '@/db/blog-schema';
+import { mayPublish, postFromVersion, toPostInput } from '@/lib/blog-publish';
+
+/**
+ * The texts a post had before, newest first. Each comes as it was published,
+ * with the moment another one took its place.
+ */
+export async function GET(request: Request) {
+	if (!mayPublish(request)) {
+		return Response.json({ message: 'Not allowed' }, { status: 401 });
+	}
+
+	const slug = new URL(request.url).searchParams.get('slug') ?? '';
+	const { id, post, savedAt } = blogPostVersion;
+	const kept = await db
+		.select({ id, post, replacedAt: savedAt })
+		.from(blogPostVersion)
+		.where(
+			and(
+				eq(blogPostVersion.slug, slug),
+				// The posts that came from Sanity also keep their Sanity record, which
+				// is not a row of blog_post.
+				sql`${post} ? 'updated_at'`,
+			),
+		)
+		.orderBy(desc(id))
+		.limit(50);
+
+	return Response.json({
+		versions: kept.map((version) => ({
+			...version,
+			post: toPostInput(postFromVersion(version.post)),
+		})),
+	});
+}

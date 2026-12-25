@@ -1,0 +1,278 @@
+---
+title: "Onfleet API: Task Templates"
+sidebarTitle: "Task Templates"
+description: "Onfleet API reference for Task Templates: 5 `onfleet.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Onfleet API reference](/plugins/onfleet/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`taskTemplates.create`
+
+Create a task template from custom fields. Use its id as customFieldGroup in tasks.create.
+
+**Risk:** `write`
+
+```ts
+await corsair.onfleet.api.taskTemplates.create({
+	name: 'test templates 2',
+	contextSaveConditions: [{ fieldName: 'pickupTask', comparison: 'equal_to', targetValue: true }],
+	fields: ['test'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `contextSaveConditions` | `object[]` | Yes | Which tasks the template is for: one condition on pickupTask, or an empty list for all |
+| `fields` | `string[]` | Yes | Keys of custom fields |
+
+<AccordionGroup>
+<Accordion title="contextSaveConditions full type">
+
+```text
+{
+  fieldName: pickupTask,
+  comparison: equal_to,
+  targetValue: boolean
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number \| null` | Yes | — |
+| `name` | `string \| number \| null` | No | — |
+| `contextSaveConditions` | `object[] \| null` | No | — |
+| `fields` | `(string \| number)[] \| null` | No | — |
+| `deletedAt` | `JsonValue \| null` | No | — |
+| `isDefault` | `boolean \| number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="contextSaveConditions full type">
+
+```text
+{
+  fieldName?: string | number | null,
+  comparison?: string | number | null,
+  targetValue?: boolean | number | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`taskTemplates.delete`
+
+Delete a task template.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.onfleet.api.taskTemplates.delete({ id: 'kc8SS1tzuZ~jqjlebKGrUmpe' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Id |
+
+
+
+**Output:** `null`
+
+
+---
+
+## list
+
+`taskTemplates.list`
+
+List task templates, sets of custom fields for tasks. Needs an Enterprise plan.
+
+**Risk:** `read`
+
+```ts
+await corsair.onfleet.api.taskTemplates.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  contextSaveConditions?: {
+    fieldName?: string | number | null,
+    comparison?: string | number | null,
+    targetValue?: boolean | number | string | null
+  }[] | null,
+  fields?: (string | number)[] | null,
+  deletedAt?: JsonValue | null,
+  isDefault?: boolean | number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listFields
+
+`taskTemplates.listFields`
+
+List the custom fields a template can use, for pickups, dropoffs or both.
+
+**Risk:** `read`
+
+```ts
+await corsair.onfleet.api.taskTemplates.listFields({
+	conditions: [{ fieldName: 'pickupTask', comparison: 'equal_to', targetValue: true }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `conditions` | `object[]` | Yes | Which tasks the template is for: one condition on pickupTask, or an empty list for all |
+
+<AccordionGroup>
+<Accordion title="conditions full type">
+
+```text
+{
+  fieldName: pickupTask,
+  comparison: equal_to,
+  targetValue: boolean
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  asArray?: boolean | number | string | null,
+  contexts?: {
+    conditions?: {
+      comparison?: string | number | null,
+      fieldName?: string | number | null,
+      targetValue?: boolean | number | string | null
+    }[] | null,
+    isRequired?: boolean | number | string | null,
+    name?: string | number | null
+  }[] | null,
+  deletedAt?: JsonValue | null,
+  description?: string | number | null,
+  editability?: (string | number)[] | null,
+  fieldRules?: JsonValue[] | null,
+  key?: string | number | null,
+  name?: string | number | null,
+  type?: string | number | null,
+  visibility?: (string | number)[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`taskTemplates.update`
+
+Change a task template. fields replaces the whole list.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.onfleet.api.taskTemplates.update({
+	id: 'kc8SS1tzuZ~jqjlebKGrUmpe',
+	fields: ['newTest', 'c1'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Id |
+| `name` | `string` | No | — |
+| `contextSaveConditions` | `object[]` | No | Which tasks the template is for: one condition on pickupTask, or an empty list for all |
+| `fields` | `string[]` | Yes | All keys of custom fields. A key you leave out is removed |
+
+<AccordionGroup>
+<Accordion title="contextSaveConditions full type">
+
+```text
+{
+  fieldName: pickupTask,
+  comparison: equal_to,
+  targetValue: boolean
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number \| null` | Yes | — |
+| `name` | `string \| number \| null` | No | — |
+| `contextSaveConditions` | `object[] \| null` | No | — |
+| `fields` | `(string \| number)[] \| null` | No | — |
+| `deletedAt` | `JsonValue \| null` | No | — |
+| `isDefault` | `boolean \| number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="contextSaveConditions full type">
+
+```text
+{
+  fieldName?: string | number | null,
+  comparison?: string | number | null,
+  targetValue?: boolean | number | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

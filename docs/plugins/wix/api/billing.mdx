@@ -27,7 +27,7 @@ await corsair.wix.api.billing.bulkDeleteBillableItems({});
 |------|------|----------|-------------|
 | `siteId` | `string` | No | — |
 | `accountId` | `string` | No | — |
-| `ids` | `string[]` | Yes | — |
+| `billableItemIds` | `string[]` | Yes | Billable item GUIDs to delete |
 
 
 
@@ -35,17 +35,21 @@ await corsair.wix.api.billing.bulkDeleteBillableItems({});
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `results` | `object[]` | No | — |
-| `bulkActionMetadata` | `object` | No | — |
+| `results` | `object[] \| null` | No | — |
+| `bulkActionMetadata` | `object \| null` | No | — |
 
 <AccordionGroup>
 <Accordion title="results full type">
 
 ```text
 {
-  id?: string,
-  revision?: string
-}[]
+  itemMetadata?: {
+    id?: string | number | null,
+    originalIndex?: number | string | null,
+    success?: boolean | null,
+    error?: JsonValue | null
+  } | null
+}[] | null
 ```
 </Accordion>
 
@@ -53,10 +57,10 @@ await corsair.wix.api.billing.bulkDeleteBillableItems({});
 
 ```text
 {
-  totalSuccesses?: number,
-  totalFailures?: number,
-  undetailedFailures?: number
-}
+  totalSuccesses?: number | string | null,
+  totalFailures?: number | string | null,
+  undetailedFailures?: number | string | null
+} | null
 ```
 </Accordion>
 </AccordionGroup>
@@ -83,15 +87,34 @@ await corsair.wix.api.billing.bulkUpdateBillableItems({});
 |------|------|----------|-------------|
 | `siteId` | `string` | No | — |
 | `accountId` | `string` | No | — |
-| `updates` | `object[]` | Yes | — |
+| `billableItems` | `object[]` | Yes | Billable items to update |
+| `returnEntity` | `boolean` | No | Return updated billable items in the response |
 
 <AccordionGroup>
-<Accordion title="updates full type">
+<Accordion title="billableItems full type">
 
 ```text
 {
-  id?: string,
-  revision?: string
+  billableItem: {
+    name?: string,
+    description?: string,
+    price?: string,
+    taxGroupId?: string,
+    image?: {
+      id?: string,
+      url?: string,
+      altText?: string
+    },
+    extendedFields?: {
+      namespaces?: {
+      }
+    },
+    tags?: {
+      privateTags?: {
+      },
+      tags?: JsonValue
+    }
+  }
 }[]
 ```
 </Accordion>
@@ -103,17 +126,34 @@ await corsair.wix.api.billing.bulkUpdateBillableItems({});
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `results` | `object[]` | No | — |
-| `bulkActionMetadata` | `object` | No | — |
+| `results` | `object[] \| null` | No | — |
+| `bulkActionMetadata` | `object \| null` | No | — |
 
 <AccordionGroup>
 <Accordion title="results full type">
 
 ```text
 {
-  id?: string,
-  revision?: string
-}[]
+  itemMetadata?: {
+    id?: string | number | null,
+    originalIndex?: number | string | null,
+    success?: boolean | null,
+    error?: JsonValue | null
+  } | null,
+  item?: {
+    id?: string | number | null,
+    revision?: string | number | null,
+    createdDate?: string | number | null,
+    updatedDate?: string | number | null,
+    name?: string | number | null,
+    description?: string | number | null,
+    price?: string | number | null,
+    taxGroupId?: string | number | null,
+    image?: JsonValue | null,
+    extendedFields?: JsonValue | null,
+    tags?: JsonValue | null
+  } | null
+}[] | null
 ```
 </Accordion>
 
@@ -121,10 +161,10 @@ await corsair.wix.api.billing.bulkUpdateBillableItems({});
 
 ```text
 {
-  totalSuccesses?: number,
-  totalFailures?: number,
-  undetailedFailures?: number
-}
+  totalSuccesses?: number | string | null,
+  totalFailures?: number | string | null,
+  undetailedFailures?: number | string | null
+} | null
 ```
 </Accordion>
 </AccordionGroup>
@@ -151,15 +191,17 @@ await corsair.wix.api.billing.createTaxRegion({});
 |------|------|----------|-------------|
 | `siteId` | `string` | No | — |
 | `accountId` | `string` | No | — |
-| `country` | `string` | Yes | — |
-| `subdivision` | `string` | No | — |
-| `taxCalculator` | `object` | No | — |
+| `taxRegion` | `object` | Yes | A tax region uses a location to define a specific tax treatment |
 
 <AccordionGroup>
-<Accordion title="taxCalculator full type">
+<Accordion title="taxRegion full type">
 
 ```text
 {
+  country: string,
+  subdivision?: string,
+  appId: string,
+  taxIncludedInPrice?: boolean
 }
 ```
 </Accordion>
@@ -171,7 +213,25 @@ await corsair.wix.api.billing.createTaxRegion({});
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string` | No | — |
+| `taxRegion` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="taxRegion full type">
+
+```text
+{
+  id?: string | number | null,
+  country?: string | number | null,
+  subdivision?: string | number | null,
+  appId?: string | number | null,
+  taxIncludedInPrice?: boolean | null,
+  revision?: string | number | null,
+  createdDate?: string | number | null,
+  updatedDate?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
 
 
 
@@ -195,7 +255,7 @@ await corsair.wix.api.billing.deleteReceiptPreset({});
 |------|------|----------|-------------|
 | `siteId` | `string` | No | — |
 | `accountId` | `string` | No | — |
-| `presetId` | `string` | Yes | — |
+| `receiptPresetId` | `string` | Yes | — |
 
 
 
@@ -229,17 +289,19 @@ await corsair.wix.api.billing.listDefaultTaxGroups({});
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `taxGroups` | `object[]` | No | — |
+| `taxGroups` | `object[] \| null` | No | — |
 
 <AccordionGroup>
 <Accordion title="taxGroups full type">
 
 ```text
 {
-  id?: string,
-  name?: string,
-  revision?: string
-}[]
+  id?: string | number | null,
+  name?: string | number | null,
+  revision?: string | number | null,
+  createdDate?: string | number | null,
+  updatedDate?: string | number | null
+}[] | null
 ```
 </Accordion>
 </AccordionGroup>
@@ -266,7 +328,7 @@ await corsair.wix.api.billing.listDefaultTaxGroupsByAppIds({});
 |------|------|----------|-------------|
 | `siteId` | `string` | No | — |
 | `accountId` | `string` | No | — |
-| `appIds` | `string[]` | Yes | — |
+| `appIds` | `string[]` | Yes | App GUIDs to retrieve default tax groups for |
 
 
 
@@ -274,17 +336,39 @@ await corsair.wix.api.billing.listDefaultTaxGroupsByAppIds({});
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `taxGroups` | `object[]` | No | — |
+| `results` | `object[] \| null` | No | — |
+| `bulkActionMetadata` | `object \| null` | No | — |
 
 <AccordionGroup>
-<Accordion title="taxGroups full type">
+<Accordion title="results full type">
 
 ```text
 {
-  id?: string,
-  name?: string,
-  revision?: string
-}[]
+  taxGroupMetadata?: {
+    id?: string | number | null,
+    originalIndex?: number | string | null,
+    success?: boolean | null,
+    error?: JsonValue | null
+  } | null,
+  taxGroup?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    revision?: string | number | null,
+    createdDate?: string | number | null,
+    updatedDate?: string | number | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="bulkActionMetadata full type">
+
+```text
+{
+  totalSuccesses?: number | string | null,
+  totalFailures?: number | string | null,
+  undetailedFailures?: number | string | null
+} | null
 ```
 </Accordion>
 </AccordionGroup>
@@ -311,8 +395,6 @@ await corsair.wix.api.billing.listManualTaxMappings({});
 |------|------|----------|-------------|
 | `siteId` | `string` | No | — |
 | `accountId` | `string` | No | — |
-| `limit` | `number` | No | — |
-| `offset` | `number` | No | — |
 
 
 
@@ -320,29 +402,34 @@ await corsair.wix.api.billing.listManualTaxMappings({});
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `manualTaxMappings` | `object[]` | No | — |
-| `mappings` | `object[]` | No | — |
-| `pagingMetadata` | `object` | No | — |
+| `manualTaxMappings` | `object[] \| null` | No | — |
+| `pagingMetadata` | `object \| null` | No | — |
 
 <AccordionGroup>
 <Accordion title="manualTaxMappings full type">
 
 ```text
 {
-  id?: string,
-  taxGroupId?: string,
-  taxRate?: string
-}[]
-```
-</Accordion>
-
-<Accordion title="mappings full type">
-
-```text
-{
-  id?: string,
-  revision?: string
-}[]
+  id?: string | number | null,
+  revision?: string | number | null,
+  createdDate?: string | number | null,
+  updatedDate?: string | number | null,
+  taxGroupId?: string | number | null,
+  taxRegionId?: string | number | null,
+  taxRate?: string | number | null,
+  description?: string | number | null,
+  taxType?: string | number | null,
+  taxName?: string | number | null,
+  jurisdiction?: string | number | null,
+  jurisdictionType?: string | number | null,
+  exemptRates?: {
+    taxExemptGroupId?: string | number | null,
+    taxRate?: string | number | null
+  }[] | null,
+  extendedFields?: {
+    namespaces?: JsonValue | null
+  } | null
+}[] | null
 ```
 </Accordion>
 
@@ -350,11 +437,13 @@ await corsair.wix.api.billing.listManualTaxMappings({});
 
 ```text
 {
-  count?: number,
-  offset?: number,
-  total?: number,
-  tooManyToCount?: boolean
-}
+  count?: number | string | null,
+  cursors?: {
+    next?: string | number | null,
+    prev?: string | number | null
+  } | null,
+  hasNext?: boolean | null
+} | null
 ```
 </Accordion>
 </AccordionGroup>
@@ -384,6 +473,7 @@ await corsair.wix.api.billing.queryManualTaxMappings({});
 | `filter` | `Record<string, JsonValue>` | No | — |
 | `sort` | `object[]` | No | — |
 | `paging` | `object` | No | — |
+| `cursorPaging` | `object` | No | Instead of `paging`, for lists whose reply has `cursors`. For the next page, send the reply's `cursors.next` as `cursor`, without `filter` and `sort`. |
 | `limit` | `number` | No | — |
 | `offset` | `number` | No | — |
 | `fields` | `string[]` | No | — |
@@ -410,6 +500,16 @@ await corsair.wix.api.billing.queryManualTaxMappings({});
 }
 ```
 </Accordion>
+
+<Accordion title="cursorPaging full type">
+
+```text
+{
+  limit?: number,
+  cursor?: string
+}
+```
+</Accordion>
 </AccordionGroup>
 
 
@@ -418,29 +518,34 @@ await corsair.wix.api.billing.queryManualTaxMappings({});
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `manualTaxMappings` | `object[]` | No | — |
-| `mappings` | `object[]` | No | — |
-| `pagingMetadata` | `object` | No | — |
+| `manualTaxMappings` | `object[] \| null` | No | — |
+| `pagingMetadata` | `object \| null` | No | — |
 
 <AccordionGroup>
 <Accordion title="manualTaxMappings full type">
 
 ```text
 {
-  id?: string,
-  taxGroupId?: string,
-  taxRate?: string
-}[]
-```
-</Accordion>
-
-<Accordion title="mappings full type">
-
-```text
-{
-  id?: string,
-  revision?: string
-}[]
+  id?: string | number | null,
+  revision?: string | number | null,
+  createdDate?: string | number | null,
+  updatedDate?: string | number | null,
+  taxGroupId?: string | number | null,
+  taxRegionId?: string | number | null,
+  taxRate?: string | number | null,
+  description?: string | number | null,
+  taxType?: string | number | null,
+  taxName?: string | number | null,
+  jurisdiction?: string | number | null,
+  jurisdictionType?: string | number | null,
+  exemptRates?: {
+    taxExemptGroupId?: string | number | null,
+    taxRate?: string | number | null
+  }[] | null,
+  extendedFields?: {
+    namespaces?: JsonValue | null
+  } | null
+}[] | null
 ```
 </Accordion>
 
@@ -448,11 +553,13 @@ await corsair.wix.api.billing.queryManualTaxMappings({});
 
 ```text
 {
-  count?: number,
-  offset?: number,
-  total?: number,
-  tooManyToCount?: boolean
-}
+  count?: number | string | null,
+  cursors?: {
+    next?: string | number | null,
+    prev?: string | number | null
+  } | null,
+  hasNext?: boolean | null
+} | null
 ```
 </Accordion>
 </AccordionGroup>
@@ -482,6 +589,7 @@ await corsair.wix.api.billing.queryTaxGroups({});
 | `filter` | `Record<string, JsonValue>` | No | — |
 | `sort` | `object[]` | No | — |
 | `paging` | `object` | No | — |
+| `cursorPaging` | `object` | No | Instead of `paging`, for lists whose reply has `cursors`. For the next page, send the reply's `cursors.next` as `cursor`, without `filter` and `sort`. |
 | `limit` | `number` | No | — |
 | `offset` | `number` | No | — |
 | `fields` | `string[]` | No | — |
@@ -508,6 +616,16 @@ await corsair.wix.api.billing.queryTaxGroups({});
 }
 ```
 </Accordion>
+
+<Accordion title="cursorPaging full type">
+
+```text
+{
+  limit?: number,
+  cursor?: string
+}
+```
+</Accordion>
 </AccordionGroup>
 
 
@@ -516,18 +634,20 @@ await corsair.wix.api.billing.queryTaxGroups({});
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `taxGroups` | `object[]` | No | — |
-| `pagingMetadata` | `object` | No | — |
+| `taxGroups` | `object[] \| null` | No | — |
+| `pagingMetadata` | `object \| null` | No | — |
 
 <AccordionGroup>
 <Accordion title="taxGroups full type">
 
 ```text
 {
-  id?: string,
-  name?: string,
-  revision?: string
-}[]
+  id?: string | number | null,
+  name?: string | number | null,
+  revision?: string | number | null,
+  createdDate?: string | number | null,
+  updatedDate?: string | number | null
+}[] | null
 ```
 </Accordion>
 
@@ -535,11 +655,13 @@ await corsair.wix.api.billing.queryTaxGroups({});
 
 ```text
 {
-  count?: number,
-  offset?: number,
-  total?: number,
-  tooManyToCount?: boolean
-}
+  count?: number | string | null,
+  cursors?: {
+    next?: string | number | null,
+    prev?: string | number | null
+  } | null,
+  hasNext?: boolean | null
+} | null
 ```
 </Accordion>
 </AccordionGroup>
@@ -566,7 +688,7 @@ await corsair.wix.api.billing.setDefaultReceiptPreset({});
 |------|------|----------|-------------|
 | `siteId` | `string` | No | — |
 | `accountId` | `string` | No | — |
-| `presetId` | `string` | Yes | — |
+| `receiptPresetId` | `string` | Yes | — |
 
 
 
@@ -574,7 +696,41 @@ await corsair.wix.api.billing.setDefaultReceiptPreset({});
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string` | No | — |
+| `receiptPreset` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="receiptPreset full type">
+
+```text
+{
+  id?: string | number | null,
+  revision?: string | number | null,
+  createdDate?: string | number | null,
+  updatedDate?: string | number | null,
+  name?: string | number | null,
+  displaySettings?: {
+    businessDisplayOptions?: JsonValue | null,
+    customerDisplayOptions?: JsonValue | null,
+    itemsDisplayOptions?: JsonValue | null,
+    totalsDisplayOptions?: JsonValue | null
+  } | null,
+  customFields?: {
+    headerCustomFields?: JsonValue[] | null,
+    businessCustomFields?: JsonValue[] | null,
+    customerCustomFields?: JsonValue[] | null,
+    footerCustomFields?: JsonValue[] | null
+  } | null,
+  default?: boolean | null,
+  displayValues?: {
+    titleOverride?: string | number | null
+  } | null,
+  extendedFields?: {
+    namespaces?: JsonValue | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
 
 
 
@@ -598,15 +754,58 @@ await corsair.wix.api.billing.updateReceiptPreset({});
 |------|------|----------|-------------|
 | `siteId` | `string` | No | — |
 | `accountId` | `string` | No | — |
-| `presetId` | `string` | Yes | — |
-| `revision` | `string` | No | — |
-| `preset` | `object` | No | — |
+| `receiptPreset` | `object` | Yes | A Receipt preset is a set of customizable receipt configurations that control the information, design, and branding of receipts to align with a site's |
 
 <AccordionGroup>
-<Accordion title="preset full type">
+<Accordion title="receiptPreset full type">
 
 ```text
 {
+  id: string,
+  revision: string,
+  name?: string,
+  displaySettings?: {
+    businessDisplayOptions?: {
+      showBusinessEmail?: boolean,
+      showBusinessPhoneNumber?: boolean,
+      showBusinessAddress?: boolean
+    },
+    customerDisplayOptions?: {
+      showCustomerEmail?: boolean,
+      showCustomerPhoneNumber?: boolean,
+      showCustomerShippingAddress?: boolean,
+      showCustomerBillingAddress?: boolean,
+      showCustomerVatId?: boolean,
+      showCustomerCompanyName?: boolean
+    },
+    itemsDisplayOptions?: {
+      showItemsDescription?: boolean,
+      showTax?: boolean
+    },
+    totalsDisplayOptions?: {
+      showTaxBreakdown?: boolean,
+      showItemSubtotalPerTaxBreakdown?: boolean
+    }
+  },
+  customFields?: {
+    headerCustomFields?: {
+      title?: string,
+      value?: string
+    }[],
+    businessCustomFields?: JsonValue[],
+    customerCustomFields?: JsonValue[],
+    footerCustomFields?: {
+      title?: string,
+      value?: string
+    }[]
+  },
+  displayValues?: {
+    titleOverride?: string
+  },
+  extendedFields?: {
+    namespaces?: {
+    }
+  }
 }
 ```
 </Accordion>
@@ -618,8 +817,41 @@ await corsair.wix.api.billing.updateReceiptPreset({});
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `string` | No | — |
-| `revision` | `string` | No | — |
+| `receiptPreset` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="receiptPreset full type">
+
+```text
+{
+  id?: string | number | null,
+  revision?: string | number | null,
+  createdDate?: string | number | null,
+  updatedDate?: string | number | null,
+  name?: string | number | null,
+  displaySettings?: {
+    businessDisplayOptions?: JsonValue | null,
+    customerDisplayOptions?: JsonValue | null,
+    itemsDisplayOptions?: JsonValue | null,
+    totalsDisplayOptions?: JsonValue | null
+  } | null,
+  customFields?: {
+    headerCustomFields?: JsonValue[] | null,
+    businessCustomFields?: JsonValue[] | null,
+    customerCustomFields?: JsonValue[] | null,
+    footerCustomFields?: JsonValue[] | null
+  } | null,
+  default?: boolean | null,
+  displayValues?: {
+    titleOverride?: string | number | null
+  } | null,
+  extendedFields?: {
+    namespaces?: JsonValue | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
 
 
 

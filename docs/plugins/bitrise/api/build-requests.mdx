@@ -1,0 +1,114 @@
+---
+title: "Bitrise API: Build Requests"
+sidebarTitle: "Build Requests"
+description: "Bitrise API reference for Build Requests: 2 `bitrise.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Bitrise API reference](/plugins/bitrise/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## list
+
+`buildRequests.list`
+
+List the open build requests for an app.
+
+**Risk:** `read`
+
+```ts
+await corsair.bitrise.api.buildRequests.list({ 'app-slug': 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app-slug` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  slug?: string | null,
+  created_at?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`buildRequests.update`
+
+Approve or reject a build request. Approval can start a billable build.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.bitrise.api.buildRequests.update({
+	'app-slug': 'sample',
+	'build-request-slug': 'sample',
+	body: { is_approved: false },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app-slug` | `string \| number` | Yes | — |
+| `build-request-slug` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  is_approved: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  build_params?: Record<string, JsonValue> | null,
+  created_at?: string | null,
+  pull_request_url?: string | null,
+  slug?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

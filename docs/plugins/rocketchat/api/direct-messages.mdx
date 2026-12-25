@@ -1,0 +1,707 @@
+---
+title: "Rocket.Chat API: Direct Messages"
+sidebarTitle: "Direct Messages"
+description: "Rocket.Chat API reference for Direct Messages: 14 `rocketchat.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Rocket.Chat API reference](/plugins/rocketchat/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## blockUser
+
+`directMessages.blockUser`
+
+Block or unblock the other person in a direct message room, so they can't write there.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.rocketchat.api.directMessages.blockUser({ roomId: 'ByehQjC44FwMeiLbX', block: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `roomId` | `string` | Yes | Room ID |
+| `block` | `boolean` | Yes | Set to true to block the other user, or false to unblock them. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+
+
+
+---
+
+## close
+
+`directMessages.close`
+
+Hide a direct message room from your own list.
+
+**Risk:** `write`
+
+```ts
+await corsair.rocketchat.api.directMessages.close({ roomId: 'ByehQjC44FwMeiLbX' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `roomId` | `string` | Yes | Room ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+
+
+
+---
+
+## create
+
+`directMessages.create`
+
+Open a direct message room with one or more people, or get the one you have. It sends no message.
+
+**Risk:** `write`
+
+```ts
+await corsair.rocketchat.api.directMessages.create({ username: 'kim' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `username` | `string` | No | Username of the person. Give this or usernames. |
+| `usernames` | `string` | No | Two or more usernames, separated by commas, for a group of people |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `room` | `object \| null` | No | — |
+| `success` | `boolean` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="room full type">
+
+```text
+{
+  _id?: string | null,
+  t?: string | null,
+  rid?: string | null,
+  usernames?: string[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getCounters
+
+`directMessages.getCounters`
+
+Read the unread and message counts of a direct message room.
+
+**Risk:** `read`
+
+```ts
+await corsair.rocketchat.api.directMessages.getCounters({ roomId: 'ByehQjC44FwMeiLbX' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `roomId` | `string` | Yes | Room ID |
+| `userId` | `string` | No | The user ID to provide counters for. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `joined` | `boolean \| null` | No | — |
+| `members` | `number \| null` | No | — |
+| `unreads` | `number \| null` | No | — |
+| `unreadsFrom` | `string \| null` | No | — |
+| `msgs` | `number \| null` | No | — |
+| `latest` | `string \| null` | No | — |
+| `userMentions` | `number \| null` | No | — |
+| `success` | `boolean` | Yes | — |
+
+
+
+---
+
+## getHistory
+
+`directMessages.getHistory`
+
+Read the messages of a direct message room between two times.
+
+**Risk:** `read`
+
+```ts
+await corsair.rocketchat.api.directMessages.getHistory({ roomId: 'ByehQjC44FwMeiLbX' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `roomId` | `string` | Yes | Room ID |
+| `offset` | `number` | No | How many to skip, from the start |
+| `count` | `number` | No | How many to return. The workspace can set a limit. |
+| `sort` | `Record<string, 1 \| -1>` | No | Fields to sort by. 1 is ascending, -1 is descending. |
+| `latest` | `string \| string` | No | End of the time range, in ISO 8601 |
+| `oldest` | `string \| string` | No | Start of the time range, in ISO 8601 |
+| `inclusive` | `string` | No | Include messages sent exactly at latest and oldest |
+| `showThreadMessages` | `boolean` | No | Choose to display thread message in the message history. |
+| `unreads` | `boolean` | No | Also count unread messages |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `messages` | `object[] \| null` | No | — |
+| `success` | `boolean` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="messages full type">
+
+```text
+{
+  _id?: string | null,
+  rid?: string | null,
+  msg?: string | null,
+  ts?: string | null,
+  u?: {
+    _id?: string | null,
+    username?: string | null
+  } | null,
+  _updatedAt?: string | null,
+  t?: string | null,
+  groupable?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`directMessages.list`
+
+List your direct message rooms.
+
+**Risk:** `read`
+
+```ts
+await corsair.rocketchat.api.directMessages.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `offset` | `number` | No | How many to skip, from the start |
+| `count` | `number` | No | How many to return. The workspace can set a limit. |
+| `sort` | `Record<string, 1 \| -1>` | No | Fields to sort by. 1 is ascending, -1 is descending. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ims` | `object[] \| null` | No | — |
+| `offset` | `number \| null` | No | — |
+| `count` | `number \| null` | No | — |
+| `total` | `number \| null` | No | — |
+| `success` | `boolean` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="ims full type">
+
+```text
+{
+  _id?: string | null,
+  t?: string | null,
+  usernames?: string[] | null,
+  usersCount?: number | null,
+  msgs?: number | null,
+  ts?: string | null,
+  uids?: string[] | null,
+  encrypted?: boolean | null,
+  default?: boolean | null,
+  ro?: boolean | null,
+  sysMes?: boolean | null,
+  _updatedAt?: string | null,
+  _USERNAMES?: string[] | null,
+  e2eKeyId?: string | null,
+  lastMessage?: {
+    rid?: string | null,
+    msg?: string | null,
+    ts?: string | null,
+    u?: {
+      _id?: string | null,
+      username?: string | null,
+      name?: string | null
+    } | null,
+    md?: JsonValue | null,
+    mentions?: JsonValue | null,
+    channels?: Record<string, JsonValue>[] | null,
+    urls?: JsonValue | null,
+    _updatedAt?: string | null,
+    _id?: string | null
+  } | null,
+  lm?: string | null,
+  topic?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listEveryone
+
+`directMessages.listEveryone`
+
+List the direct message rooms of the whole workspace. It needs an admin permission.
+
+**Risk:** `read`
+
+```ts
+await corsair.rocketchat.api.directMessages.listEveryone({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `offset` | `number` | No | How many to skip, from the start |
+| `count` | `number` | No | How many to return. The workspace can set a limit. |
+| `sort` | `Record<string, 1 \| -1>` | No | Fields to sort by. 1 is ascending, -1 is descending. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ims` | `object[] \| null` | No | — |
+| `offset` | `number \| null` | No | — |
+| `count` | `number \| null` | No | — |
+| `total` | `number \| null` | No | — |
+| `success` | `boolean` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="ims full type">
+
+```text
+{
+  _id?: string | null,
+  t?: string | null,
+  usernames?: string[] | null,
+  usersCount?: number | null,
+  msgs?: number | null,
+  ts?: string | null,
+  uids?: string[] | null,
+  default?: boolean | null,
+  ro?: boolean | null,
+  sysMes?: boolean | null,
+  _updatedAt?: string | null,
+  _USERNAMES?: string[] | null,
+  lastMessage?: {
+    rid?: string | null,
+    msg?: string | null,
+    ts?: string | null,
+    u?: {
+      _id?: string | null,
+      username?: string | null,
+      name?: string | null
+    } | null,
+    md?: JsonValue | null,
+    mentions?: JsonValue | null,
+    channels?: Record<string, JsonValue>[] | null,
+    urls?: JsonValue | null,
+    _updatedAt?: string | null,
+    _id?: string | null
+  } | null,
+  lm?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listFiles
+
+`directMessages.listFiles`
+
+List the files shared in a direct message room.
+
+**Risk:** `read`
+
+```ts
+await corsair.rocketchat.api.directMessages.listFiles({ username: 'kim' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `offset` | `number` | No | How many to skip, from the start |
+| `count` | `number` | No | How many to return. The workspace can set a limit. |
+| `sort` | `Record<string, 1 \| -1>` | No | Fields to sort by. 1 is ascending, -1 is descending. |
+| `typeGroup` | `string` | No | Kind of file: all, image, video, audio, text or application |
+| `name` | `string` | No | The name of the file to search for. |
+| `roomId` | `string` | No | Room ID |
+| `username` | `string` | No | The username of the user in the DM. Give this or roomId. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `files` | `object[] \| null` | No | — |
+| `count` | `number \| null` | No | — |
+| `offset` | `number \| null` | No | — |
+| `total` | `number \| null` | No | — |
+| `success` | `boolean` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="files full type">
+
+```text
+{
+  _id?: string | null,
+  name?: string | null,
+  size?: number | null,
+  type?: string | null,
+  rid?: string | null,
+  userId?: string | null,
+  store?: string | null,
+  _updatedAt?: string | null,
+  complete?: boolean | null,
+  etag?: string | null,
+  path?: string | null,
+  progress?: number | null,
+  uploadedAt?: string | null,
+  uploading?: boolean | null,
+  url?: string | null,
+  typeGroup?: string | null,
+  user?: {
+    _id?: string | null,
+    username?: string | null,
+    name?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listMembers
+
+`directMessages.listMembers`
+
+List who is in a direct message room.
+
+**Risk:** `read`
+
+```ts
+await corsair.rocketchat.api.directMessages.listMembers({ username: 'kim' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `offset` | `number` | No | How many to skip, from the start |
+| `count` | `number` | No | How many to return. The workspace can set a limit. |
+| `sort` | `Record<string, 1 \| -1>` | No | Fields to sort by. 1 is ascending, -1 is descending. |
+| `roomId` | `string` | No | Room ID |
+| `username` | `string` | No | The username of the user in the DM. Give this or roomId. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `members` | `object[] \| null` | No | — |
+| `count` | `number \| null` | No | — |
+| `offset` | `number \| null` | No | — |
+| `total` | `number \| null` | No | — |
+| `success` | `boolean` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="members full type">
+
+```text
+{
+  _id?: string | null,
+  username?: string | null,
+  status?: string | null,
+  name?: string | null,
+  utcOffset?: number | null,
+  statusText?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listMessages
+
+`directMessages.listMessages`
+
+List the messages of a direct message room.
+
+**Risk:** `read`
+
+```ts
+await corsair.rocketchat.api.directMessages.listMessages({ username: 'kim', count: 20 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `offset` | `number` | No | How many to skip, from the start |
+| `count` | `number` | No | How many to return. The workspace can set a limit. |
+| `roomId` | `string` | No | Room ID |
+| `username` | `string` | No | The username of the user in the DM. Give this or roomId. |
+| `mentionIds` | `string` | No | Only messages that mention these user IDs, separated by commas |
+| `starredIds` | `string` | No | Only messages starred by these user IDs, separated by commas |
+| `pinned` | `string` | No | Only pinned messages |
+| `sort` | `Record<string, 1 \| -1>` | No | Fields to sort by. 1 is ascending, -1 is descending. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `messages` | `object[] \| null` | No | — |
+| `count` | `number \| null` | No | — |
+| `offset` | `number \| null` | No | — |
+| `total` | `number \| null` | No | — |
+| `success` | `boolean` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="messages full type">
+
+```text
+{
+  rid?: string | null,
+  msg?: string | null,
+  ts?: string | null,
+  u?: {
+    _id?: string | null,
+    username?: string | null,
+    name?: string | null
+  } | null,
+  md?: JsonValue | null,
+  mentions?: JsonValue | null,
+  channels?: Record<string, JsonValue>[] | null,
+  urls?: JsonValue | null,
+  _updatedAt?: string | null,
+  _id?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listOthersMessages
+
+`directMessages.listOthersMessages`
+
+List the messages of a direct message room you are not in. An admin has to turn this on.
+
+**Risk:** `read`
+
+```ts
+await corsair.rocketchat.api.directMessages.listOthersMessages({ roomId: 'ByehQjC44FwMeiLbX' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `roomId` | `string` | Yes | Room ID |
+| `offset` | `number` | No | How many to skip, from the start |
+| `count` | `number` | No | How many to return. The workspace can set a limit. |
+| `sort` | `Record<string, 1 \| -1>` | No | Fields to sort by. 1 is ascending, -1 is descending. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `messages` | `object[] \| null` | No | — |
+| `success` | `boolean` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="messages full type">
+
+```text
+{
+  _id?: string | null,
+  rid?: string | null,
+  msg?: string | null,
+  ts?: string | null,
+  u?: {
+    _id?: string | null,
+    username?: string | null
+  } | null,
+  _updatedAt?: string | null,
+  t?: string | null,
+  groupable?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## open
+
+`directMessages.open`
+
+Show a direct message room in your own list again.
+
+**Risk:** `write`
+
+```ts
+await corsair.rocketchat.api.directMessages.open({ roomId: '5fRTXMt7DMJbpPJfhrbAXPnMktTFbNpwtJ' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `roomId` | `string` | Yes | Room ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+
+
+
+---
+
+## remove
+
+`directMessages.remove`
+
+Delete a direct message room with all its messages, for everyone in it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.rocketchat.api.directMessages.remove({ roomId: 'hdy9972092873h8s7s0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `roomId` | `string` | No | Room ID. Give this or username. |
+| `username` | `string` | No | Username of the other person |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+
+
+
+---
+
+## setTopic
+
+`directMessages.setTopic`
+
+Set the topic of a direct message room. A notice shows in the room, and an empty text clears it.
+
+**Risk:** `write`
+
+```ts
+await corsair.rocketchat.api.directMessages.setTopic({ roomId: 'ByehQjC44FwMeiLbX', topic: 'Discuss all of the testing' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `roomId` | `string` | Yes | Room ID |
+| `topic` | `string` | Yes | The topic of the DM. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `topic` | `string \| null` | No | — |
+| `success` | `boolean` | Yes | — |
+
+
+
+---
+

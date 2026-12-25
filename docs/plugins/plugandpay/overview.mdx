@@ -1,0 +1,154 @@
+---
+title: "Plug&Pay plugin"
+sidebarTitle: "Overview"
+description: "Look up Plug&Pay orders, subscriptions and customers. Refund or cancel them, and manage products, prices, checkouts, promotions and rules."
+---
+
+Use **Plug&Pay** through Corsair: one client, typed API calls, and incoming webhooks.
+
+1. In Plug&Pay, open **[Settings &gt; Developers](https://admin.plugandpay.com/settings#developers)** and create an access token.
+2. Paste it here. The token doesn't expire, and it can do everything the API offers.
+
+Lists return 25 records unless you set `limit`. Raise `page` until `meta.last_page`. Orders and subscriptions come back short. Name what else you need in `include`, for example `billing,items,payment`.
+
+Amounts are text such as `"121.00"`. Send either `amount` (without tax) or `amount_with_tax`, never both. Prices set on a checkout win over the product's own prices.
+
+Texts on products and checkouts, comments, tags and copies of products don't ask for approval. Prices, orders, payments, subscriptions, promotions and anything that opens or closes a checkout do.
+
+**Webhooks.** Corsair can add the rules for you, one per event. To do it by hand, open **Settings &gt; Rules &gt; Add rule**, choose a trigger and **Webhook V2**, and enter the URL from Corsair. Then copy the webhook key from **Settings &gt; Developers** and save it as the webhook secret. A webhook only names the order or subscription, so read it with `orders.get` or `subscriptions.get`.
+
+[API reference](https://docs.plugandpay.nl/)
+
+**What you get:**
+
+- 83 typed API operations
+- 15 incoming webhook event types
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/plugandpay better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/plugandpay better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/plugandpay better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/plugandpay better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { plugandpay } from '@corsair-dev/plugandpay';
+
+export const corsair = createCorsair({
+	plugins: [
+		plugandpay({
+			authType: 'api_key',
+		}),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="API Key (Recommended)">
+
+Before the first authenticated call, store the Plug&Pay credentials for the selected tenant and account. Supply `api_key`. With Hub, enter the values together on the connect page. Keep secrets out of shell arguments. See [API key auth](/concepts/api-key).
+
+```ts
+plugandpay({
+	authType: 'api_key',
+})
+```
+
+More: [API Key](/concepts/api-key)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'plugandpay',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**Find unpaid orders**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.plugandpay.api.orders.list({ payment_status: 'open', include: 'billing,items', limit: 10 });
+```
+
+
+**Leave a note on an order**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.plugandpay.api.orders.addComment({ id: 1234, value: 'Customer called about the invoice' });
+```
+
+
+See the full list on the [API](/plugins/plugandpay/api) page.
+
+## Webhooks
+
+This plugin registers **15** webhook event types. Configure the provider to POST to your Corsair HTTP handler, then use `webhookHooks` on the plugin factory.
+
+See [Webhooks](/plugins/plugandpay/webhooks) for every event path and payload shape, and [Webhooks concept](/concepts/webhooks) for routing.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/plugandpay/api">
+    Every `plugandpay.api.*` operation with input and output types.
+  </Card>
+  <Card title="Webhooks" href="/plugins/plugandpay/webhooks">
+    Event paths, payloads, and `webhookHooks` examples.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>

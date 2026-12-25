@@ -1,0 +1,296 @@
+---
+title: "Workiz API: Custom Fields"
+sidebarTitle: "Custom Fields"
+description: "Workiz API reference for Custom Fields: 5 `workiz.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Workiz API reference](/plugins/workiz/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`customFields.create`
+
+Creates a new Custom Field and returns the created Custom Field. Requires the Custom Fields add-on.
+
+**Risk:** `write`
+
+```ts
+await corsair.workiz.api.customFields.create({
+	body: { entityType: 'JOB', name: 'Custom Field 1', type: 'Text' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  entityType: JOB | CLIENT,
+  name: string,
+  type: Text | Number | Date | Drop Down | Checkbox | Large Text | File Upload,
+  groupId?: string | number,
+  jobTypes?: string[],
+  options?: string[],
+  position?: number,
+  required?: boolean,
+  requiredClose?: boolean,
+  searchable?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `entityType` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `groupId` | `number \| string \| null` | No | — |
+| `jobTypes` | `object[] \| null` | No | — |
+| `options` | `string[] \| null` | No | — |
+| `position` | `number \| string \| null` | No | — |
+| `required` | `boolean \| null` | No | — |
+| `requiredClose` | `boolean \| null` | No | — |
+| `searchable` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="jobTypes full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`customFields.delete`
+
+Deletes a Custom Field by its ID. Requires the Custom Fields add-on.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.workiz.api.customFields.delete({ id: 'CF-eYLPK7198xVp6Z8q' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | The custom field ID (prefix CF-). |
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`customFields.get`
+
+Retrieves a single Custom Field by its ID. Requires the Custom Fields add-on.
+
+**Risk:** `read`
+
+```ts
+await corsair.workiz.api.customFields.get({ id: 'CF-eYLPK7198xVp6Z8q' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | The custom field ID (prefix CF-). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `entityType` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `groupId` | `number \| string \| null` | No | — |
+| `jobTypes` | `object[] \| null` | No | — |
+| `options` | `string[] \| null` | No | — |
+| `position` | `number \| string \| null` | No | — |
+| `required` | `boolean \| null` | No | — |
+| `requiredClose` | `boolean \| null` | No | — |
+| `searchable` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="jobTypes full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`customFields.list`
+
+Retrieves a paginated list of Custom Fields, optionally filtered by entity type. Requires the Custom Fields add-on.
+
+**Risk:** `read`
+
+```ts
+await corsair.workiz.api.customFields.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pageSize` | `number` | No | Number of records to return per page. |
+| `page` | `number` | No | The page index. |
+| `entityType` | `JOB \| CLIENT` | No | Filter results by the entity the custom field belongs to. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pageSize` | `number \| string \| null` | No | — |
+| `page` | `number \| string \| null` | No | — |
+| `totalResults` | `number \| string \| null` | No | — |
+| `hasMore` | `boolean \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  entityType?: string | null,
+  name?: string | null,
+  type?: string | null,
+  groupId?: number | string | null,
+  jobTypes?: {
+    id?: number | string | null,
+    name?: string | null
+  }[] | null,
+  options?: string[] | null,
+  position?: number | string | null,
+  required?: boolean | null,
+  requiredClose?: boolean | null,
+  searchable?: boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`customFields.update`
+
+Updates an existing Custom Field and returns the updated object. Requires the Custom Fields add-on.
+
+**Risk:** `write`
+
+```ts
+await corsair.workiz.api.customFields.update({
+	id: 'CF-eYLPK7198xVp6Z8q',
+	body: { name: 'Custom Field 1' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | The custom field ID (prefix CF-). |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name?: string,
+  groupId?: string | number,
+  jobTypes?: string[],
+  options?: string[],
+  position?: number,
+  required?: boolean,
+  requiredClose?: boolean,
+  searchable?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `entityType` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `groupId` | `number \| string \| null` | No | — |
+| `jobTypes` | `object[] \| null` | No | — |
+| `options` | `string[] \| null` | No | — |
+| `position` | `number \| string \| null` | No | — |
+| `required` | `boolean \| null` | No | — |
+| `requiredClose` | `boolean \| null` | No | — |
+| `searchable` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="jobTypes full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,1737 @@
+---
+title: "Pipefy API: Cards"
+sidebarTitle: "Cards"
+description: "Pipefy API reference for Cards: 20 `pipefy.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Pipefy API reference](/plugins/pipefy/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## connect
+
+`cards.connect`
+
+Connect two cards as parent and child, through a pipe relation or a connection field. This can start the automations of the pipe, which may message people.
+
+**Risk:** `write`
+
+```ts
+await corsair.pipefy.api.cards.connect({
+	childId: 'abc123',
+	parentId: 'abc123',
+	sourceId: 'abc123',
+	sourceType: 'example',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `childId` | `string \| number` | Yes | The child-card ID |
+| `parentId` | `string \| number` | Yes | The parent-card ID |
+| `sourceId` | `string \| number` | Yes | The connection ID or the field internal ID |
+| `sourceType` | `string` | Yes | The connection sorce Valid options: - PipeRelation - Field |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cardRelation` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="cardRelation full type">
+
+```text
+{
+  id?: string | number | null,
+  parentId?: string | number | null,
+  childId?: string | number | null,
+  sourceId?: string | number | null,
+  sourceType?: string | number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`cards.create`
+
+Create a card in a pipe, with values for its start form fields. This starts the automations and webhooks of the pipe. The automations of the pipe may message people.
+
+**Risk:** `write`
+
+```ts
+await corsair.pipefy.api.cards.create({ pipe_id: 'abc123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `assignee_ids` | `(string \| number)[]` | No | The assignee IDs |
+| `attachments` | `string[]` | No | Paths of files sent with files.upload. |
+| `cardType` | `card \| request \| row` | No | The card type. |
+| `due_date` | `string` | No | The due date, in ISO 8601. |
+| `fields_attributes` | `object[]` | No | The field values, each with a field_id and its field_value. |
+| `label_ids` | `(string \| number)[]` | No | The label ID |
+| `parent_ids` | `(string \| number)[]` | No | Ids of the parent cards. |
+| `phase_id` | `string \| number` | No | The id of the phase, from pipes.get. |
+| `pipe_id` | `string \| number` | Yes | The id of the pipe. |
+| `throughConnectors` | `object` | No | The connection field that leads to this pipe or database, when it is opened from another one. |
+| `title` | `string` | No | The title. |
+
+<AccordionGroup>
+<Accordion title="fields_attributes full type">
+
+```text
+{
+  field_id: string | number,
+  field_value?: (string | number | boolean)[],
+  generated_by_ai?: boolean
+}[]
+```
+</Accordion>
+
+<Accordion title="throughConnectors full type">
+
+```text
+{
+  fieldId?: string | number,
+  fieldUuid?: string,
+  nextConnectorField?: JsonValue
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `card` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="card full type">
+
+```text
+{
+  id?: string | number | null,
+  uuid?: string | number | null,
+  title?: string | number | null,
+  url?: string | number | null,
+  due_date?: string | number | null,
+  updated_at?: string | number | null,
+  current_phase?: {
+    id?: string | number | null,
+    name?: string | number | null
+  } | null,
+  assignees?: {
+    id?: string | number | null,
+    uuid?: string | number | null,
+    name?: string | number | null,
+    email?: string | number | null
+  }[] | null,
+  labels?: {
+    id?: string | number | null,
+    name?: string | number | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`cards.delete`
+
+Delete a card. It stays in cards.listDeleted for 15 days.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pipefy.api.cards.delete({ id: 'abc123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | The id. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| number \| string` | Yes | — |
+
+
+
+---
+
+## duplicate
+
+`cards.duplicate`
+
+Copy a card. The copy holds the title and start form values, or all values with fullCopy. This can start the automations of the pipe, which may message people.
+
+**Risk:** `write`
+
+```ts
+await corsair.pipefy.api.cards.duplicate({ cardId: 'abc123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cardId` | `string \| number` | Yes | The id of the card. |
+| `fullCopy` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `card` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="card full type">
+
+```text
+{
+  id?: string | number | null,
+  title?: string | number | null,
+  current_phase?: {
+    id?: string | number | null,
+    name?: string | number | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## find
+
+`cards.find`
+
+Find the cards of a pipe where a field holds one exact value.
+
+**Risk:** `read`
+
+```ts
+await corsair.pipefy.api.cards.find({
+	pipeId: 'abc123',
+	search: { fieldId: 'abc123', fieldValue: 'example' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `after` | `string` | No | Returns the elements in the list that come after the specified cursor. |
+| `first` | `number` | No | Returns the first _n_ elements from the list. |
+| `pipeId` | `string \| number` | Yes | The pipe ID |
+| `search` | `object` | Yes | Arguments to be used to find cards |
+
+<AccordionGroup>
+<Accordion title="search full type">
+
+```text
+{
+  fieldId: string,
+  fieldValue: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `nodes` | `object[]` | Yes | — |
+| `totalCount` | `number \| string \| null` | No | — |
+| `pageInfo` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="nodes full type">
+
+```text
+{
+  id?: string | number | null,
+  uuid?: string | number | null,
+  title?: string | number | null,
+  url?: string | number | null,
+  done?: boolean | number | string | null,
+  late?: boolean | number | string | null,
+  expired?: boolean | number | string | null,
+  overdue?: boolean | number | string | null,
+  due_date?: string | number | null,
+  createdAt?: string | number | null,
+  updated_at?: string | number | null,
+  finished_at?: string | number | null,
+  current_phase?: {
+    id?: string | number | null,
+    name?: string | number | null
+  } | null,
+  assignees?: {
+    id?: string | number | null,
+    uuid?: string | number | null,
+    name?: string | number | null,
+    email?: string | number | null
+  }[] | null,
+  labels?: {
+    id?: string | number | null,
+    name?: string | number | null
+  }[] | null,
+  fields?: {
+    name?: string | number | null,
+    value?: string | number | null,
+    field?: {
+      id?: string | number | null,
+      internal_id?: string | number | null
+    } | null
+  }[] | null
+}[]
+```
+</Accordion>
+
+<Accordion title="pageInfo full type">
+
+```text
+{
+  endCursor?: string | number | null,
+  hasNextPage?: boolean | number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`cards.get`
+
+Get one card with its field values, comments, attachments, phase history and connected cards.
+
+**Risk:** `read`
+
+```ts
+await corsair.pipefy.api.cards.get({ id: 'abc123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | The card ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `uuid` | `string \| number \| null` | No | — |
+| `suid` | `string \| number \| null` | No | — |
+| `title` | `string \| number \| null` | No | — |
+| `url` | `string \| number \| null` | No | — |
+| `done` | `boolean \| number \| string \| null` | No | — |
+| `late` | `boolean \| number \| string \| null` | No | — |
+| `expired` | `boolean \| number \| string \| null` | No | — |
+| `overdue` | `boolean \| number \| string \| null` | No | — |
+| `due_date` | `string \| number \| null` | No | — |
+| `createdAt` | `string \| number \| null` | No | — |
+| `updated_at` | `string \| number \| null` | No | — |
+| `finished_at` | `string \| number \| null` | No | — |
+| `started_current_phase_at` | `string \| number \| null` | No | — |
+| `current_phase_age` | `number \| string \| null` | No | — |
+| `comments_count` | `number \| string \| null` | No | — |
+| `attachments_count` | `number \| string \| null` | No | — |
+| `checklist_items_count` | `number \| string \| null` | No | — |
+| `checklist_items_checked_count` | `number \| string \| null` | No | — |
+| `creatorEmail` | `string \| number \| null` | No | — |
+| `emailMessagingAddress` | `string \| number \| null` | No | — |
+| `pipe` | `object \| null` | No | — |
+| `current_phase` | `object \| null` | No | — |
+| `createdBy` | `object \| null` | No | — |
+| `assignees` | `object[] \| null` | No | — |
+| `labels` | `object[] \| null` | No | — |
+| `fields` | `object[] \| null` | No | — |
+| `comments` | `object[] \| null` | No | — |
+| `attachments` | `object[] \| null` | No | — |
+| `phases_history` | `object[] \| null` | No | — |
+| `child_relations` | `object[] \| null` | No | — |
+| `parent_relations` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="pipe full type">
+
+```text
+{
+  id?: string | number | null,
+  uuid?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="current_phase full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="createdBy full type">
+
+```text
+{
+  id?: string | number | null,
+  uuid?: string | number | null,
+  name?: string | number | null,
+  email?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="assignees full type">
+
+```text
+{
+  id?: string | number | null,
+  uuid?: string | number | null,
+  name?: string | number | null,
+  email?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="labels full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  color?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="fields full type">
+
+```text
+{
+  name?: string | number | null,
+  value?: string | number | null,
+  array_value?: (string | number)[] | null,
+  datetime_value?: string | number | null,
+  float_value?: number | string | null,
+  filled_at?: string | number | null,
+  updated_at?: string | number | null,
+  field?: {
+    id?: string | number | null,
+    internal_id?: string | number | null,
+    label?: string | number | null,
+    type?: string | number | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="comments full type">
+
+```text
+{
+  id?: string | number | null,
+  text?: string | number | null,
+  author_name?: string | number | null,
+  created_at?: string | number | null,
+  author?: {
+    id?: string | number | null,
+    name?: string | number | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="attachments full type">
+
+```text
+{
+  path?: string | number | null,
+  url?: string | number | null,
+  createdAt?: string | number | null,
+  field?: {
+    id?: string | number | null,
+    label?: string | number | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="phases_history full type">
+
+```text
+{
+  phase?: {
+    id?: string | number | null,
+    name?: string | number | null
+  } | null,
+  firstTimeIn?: string | number | null,
+  lastTimeIn?: string | number | null,
+  lastTimeOut?: string | number | null,
+  duration?: number | string | null,
+  became_late?: boolean | number | string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="child_relations full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  source_type?: string | number | null,
+  pipe?: {
+    id?: string | number | null,
+    name?: string | number | null
+  } | null,
+  cards?: {
+    id?: string | number | null,
+    title?: string | number | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="parent_relations full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  source_type?: string | number | null,
+  pipe?: {
+    id?: string | number | null,
+    name?: string | number | null
+  } | null,
+  cards?: {
+    id?: string | number | null,
+    title?: string | number | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getRequest
+
+`cards.getRequest`
+
+Get a card the way the person who asked for it sees it. It works for guests who cannot open the pipe.
+
+**Risk:** `read`
+
+```ts
+await corsair.pipefy.api.cards.getRequest({ id: 'abc123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Card ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `uuid` | `string \| number \| null` | No | — |
+| `title` | `string \| number \| null` | No | — |
+| `createdAt` | `string \| number \| null` | No | — |
+| `emailMessagingAddress` | `string \| number \| null` | No | — |
+| `createdBy` | `object \| null` | No | — |
+| `currentPhase` | `object \| null` | No | — |
+| `repo` | `object \| null` | No | — |
+| `fieldValues` | `object[] \| null` | No | — |
+| `phasesHistory` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="createdBy full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="currentPhase full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="repo full type">
+
+```text
+{
+  id?: string | number | null,
+  uuid?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="fieldValues full type">
+
+```text
+{
+  value?: string | number | null,
+  array_value?: (string | number)[] | null,
+  field?: {
+    id?: string | number | null,
+    label?: string | number | null,
+    type?: string | number | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="phasesHistory full type">
+
+```text
+{
+  createdAt?: string | number | null,
+  duration?: number | string | null,
+  phase?: {
+    id?: string | number | null,
+    name?: string | number | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## import
+
+`cards.import`
+
+Create cards from the rows of an xlsx file. This starts the automations of the pipe for each card. Follow it with cards.listImports.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pipefy.api.cards.import({ pipeId: 'abc123', url: 'https://example.org/page' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `assigneesColumn` | `string` | No | The spreadsheet column with the card assignees email |
+| `currentPhaseColumn` | `string` | No | The spreadsheet column with the card phase |
+| `dueDateColumn` | `string` | No | The spreadsheet column with the card due date |
+| `fieldValuesColumns` | `object[]` | No | Array with the field ID and its spreadsheet column with the value |
+| `labelsColumn` | `string` | No | The spreadsheet column with the card label ID |
+| `pipeId` | `string \| number` | Yes | The id of the pipe. |
+| `url` | `string` | Yes | The address. |
+
+<AccordionGroup>
+<Accordion title="fieldValuesColumns full type">
+
+```text
+{
+  column?: string,
+  fieldId?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cardsImportation` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="cardsImportation full type">
+
+```text
+{
+  id?: string | number | null,
+  status?: string | number | null,
+  importedCards?: number | string | null,
+  url?: string | number | null,
+  createdAt?: string | number | null,
+  createdBy?: {
+    id?: string | number | null,
+    name?: string | number | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`cards.list`
+
+List the cards of a pipe with their phase, people, labels and field values. search narrows by title, assignee or label.
+
+**Risk:** `read`
+
+```ts
+await corsair.pipefy.api.cards.list({ pipe_id: 'abc123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `after` | `string` | No | Returns the elements in the list that come after the specified cursor. |
+| `first` | `number` | No | Returns the first _n_ elements from the list. |
+| `pipe_id` | `string \| number` | Yes | The pipe ID |
+| `search` | `object` | No | Arguments that can be used to filter the search |
+| `pipeRelationId` | `string \| number` | No | The pipe relation being used to list these cards for authorization purposes |
+| `throughConnectors` | `object` | No | Through connectors |
+
+<AccordionGroup>
+<Accordion title="search full type">
+
+```text
+{
+  assignee_ids?: (string | number)[],
+  ignore_ids?: (string | number)[],
+  label_ids?: (string | number)[],
+  title?: string,
+  search_strategy?: union | intersection,
+  inbox_emails_read?: boolean,
+  include_done?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="throughConnectors full type">
+
+```text
+{
+  fieldId?: string | number,
+  fieldUuid?: string,
+  nextConnectorField?: JsonValue
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `nodes` | `object[]` | Yes | — |
+| `totalCount` | `number \| string \| null` | No | — |
+| `pageInfo` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="nodes full type">
+
+```text
+{
+  id?: string | number | null,
+  uuid?: string | number | null,
+  title?: string | number | null,
+  url?: string | number | null,
+  done?: boolean | number | string | null,
+  late?: boolean | number | string | null,
+  expired?: boolean | number | string | null,
+  overdue?: boolean | number | string | null,
+  due_date?: string | number | null,
+  createdAt?: string | number | null,
+  updated_at?: string | number | null,
+  finished_at?: string | number | null,
+  current_phase?: {
+    id?: string | number | null,
+    name?: string | number | null
+  } | null,
+  assignees?: {
+    id?: string | number | null,
+    uuid?: string | number | null,
+    name?: string | number | null,
+    email?: string | number | null
+  }[] | null,
+  labels?: {
+    id?: string | number | null,
+    name?: string | number | null
+  }[] | null,
+  fields?: {
+    name?: string | number | null,
+    value?: string | number | null,
+    field?: {
+      id?: string | number | null,
+      internal_id?: string | number | null
+    } | null
+  }[] | null
+}[]
+```
+</Accordion>
+
+<Accordion title="pageInfo full type">
+
+```text
+{
+  endCursor?: string | number | null,
+  hasNextPage?: boolean | number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listActivities
+
+`cards.listActivities`
+
+List what happened to a card: the phases it went through and the emails it received.
+
+**Risk:** `read`
+
+```ts
+await corsair.pipefy.api.cards.listActivities({ cardUuid: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cardUuid` | `string` | Yes | The uuid of the card, from cards.get. |
+| `order` | `asc \| desc` | No | The order. |
+| `first` | `number` | No | How many to return, 50 at most. |
+| `after` | `string` | No | The endCursor of the previous page. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `nodes` | `object[]` | Yes | — |
+| `pageInfo` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="nodes full type">
+
+```text
+{
+  __typename?: string | number | null,
+  timestamp?: string | number | null,
+  kind?: string | number | null,
+  target?: string | number | null,
+  direction?: string | number | null,
+  inboxEmailId?: string | number | null,
+  shortBody?: string | number | null,
+  address?: string | number | null,
+  attachmentsCount?: number | string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="pageInfo full type">
+
+```text
+{
+  endCursor?: string | number | null,
+  hasNextPage?: boolean | number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listAll
+
+`cards.listAll`
+
+List the cards of a pipe by the value of a field, such as updated_at greater than a date, with AND and OR.
+
+**Risk:** `read`
+
+```ts
+await corsair.pipefy.api.cards.listAll({ pipeId: 'abc123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `after` | `string` | No | Returns the elements in the list that come after the specified cursor. |
+| `first` | `number` | No | Returns the first _n_ elements from the list. |
+| `filter` | `object` | No | Search filter |
+| `pipeId` | `string \| number` | Yes | The pipe ID |
+
+<AccordionGroup>
+<Accordion title="filter full type">
+
+```text
+{
+  field?: string,
+  operator?: equal | gt | gte | lt | lte,
+  value?: string,
+  AND?: JsonValue[],
+  OR?: JsonValue[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `nodes` | `object[]` | Yes | — |
+| `totalCount` | `number \| string \| null` | No | — |
+| `pageInfo` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="nodes full type">
+
+```text
+{
+  id?: string | number | null,
+  uuid?: string | number | null,
+  title?: string | number | null,
+  url?: string | number | null,
+  done?: boolean | number | string | null,
+  late?: boolean | number | string | null,
+  expired?: boolean | number | string | null,
+  overdue?: boolean | number | string | null,
+  due_date?: string | number | null,
+  createdAt?: string | number | null,
+  updated_at?: string | number | null,
+  finished_at?: string | number | null,
+  current_phase?: {
+    id?: string | number | null,
+    name?: string | number | null
+  } | null,
+  assignees?: {
+    id?: string | number | null,
+    uuid?: string | number | null,
+    name?: string | number | null,
+    email?: string | number | null
+  }[] | null,
+  labels?: {
+    id?: string | number | null,
+    name?: string | number | null
+  }[] | null,
+  fields?: {
+    name?: string | number | null,
+    value?: string | number | null,
+    field?: {
+      id?: string | number | null,
+      internal_id?: string | number | null
+    } | null
+  }[] | null
+}[]
+```
+</Accordion>
+
+<Accordion title="pageInfo full type">
+
+```text
+{
+  endCursor?: string | number | null,
+  hasNextPage?: boolean | number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listDeleted
+
+`cards.listDeleted`
+
+List the cards deleted from a pipe in the last 15 days. After that they are gone.
+
+**Risk:** `read`
+
+```ts
+await corsair.pipefy.api.cards.listDeleted({ pipeId: 'abc123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pipeId` | `string \| number` | Yes | The id of the pipe. |
+| `first` | `number` | No | How many to return, 50 at most. |
+| `after` | `string` | No | The endCursor of the previous page. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `nodes` | `object[]` | Yes | — |
+| `pageInfo` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="nodes full type">
+
+```text
+{
+  id?: string | number | null,
+  title?: string | number | null,
+  deletedAt?: string | number | null,
+  expirationDate?: string | number | null,
+  createdAt?: string | number | null,
+  createdBy?: {
+    id?: string | number | null,
+    name?: string | number | null
+  } | null,
+  phaseName?: string | number | null
+}[]
+```
+</Accordion>
+
+<Accordion title="pageInfo full type">
+
+```text
+{
+  endCursor?: string | number | null,
+  hasNextPage?: boolean | number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listImports
+
+`cards.listImports`
+
+List the card imports of a pipe with their status and how many cards came in.
+
+**Risk:** `read`
+
+```ts
+await corsair.pipefy.api.cards.listImports({ pipeId: 'abc123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pipeId` | `string \| number` | Yes | The pipe ID |
+| `status` | `string[]` | No | Filter importation by status, which can be either "enqueued", "importing", "failed" or "imported" |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: string | number | null,
+  status?: string | number | null,
+  importedCards?: number | string | null,
+  url?: string | number | null,
+  createdAt?: string | number | null,
+  createdBy?: {
+    id?: string | number | null,
+    name?: string | number | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listInPhase
+
+`cards.listInPhase`
+
+List the cards of one phase.
+
+**Risk:** `read`
+
+```ts
+await corsair.pipefy.api.cards.listInPhase({ phaseId: 'abc123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `phaseId` | `string \| number` | Yes | The id of the phase, from pipes.get. |
+| `first` | `number` | No | How many to return, 50 at most. |
+| `after` | `string` | No | The endCursor of the previous page. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `cards_count` | `number \| string \| null` | No | — |
+| `cards` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="cards full type">
+
+```text
+{
+  nodes?: {
+    id?: string | number | null,
+    uuid?: string | number | null,
+    title?: string | number | null,
+    url?: string | number | null,
+    done?: boolean | number | string | null,
+    late?: boolean | number | string | null,
+    expired?: boolean | number | string | null,
+    overdue?: boolean | number | string | null,
+    due_date?: string | number | null,
+    createdAt?: string | number | null,
+    updated_at?: string | number | null,
+    finished_at?: string | number | null,
+    current_phase?: {
+      id?: string | number | null,
+      name?: string | number | null
+    } | null,
+    assignees?: {
+      id?: string | number | null,
+      uuid?: string | number | null,
+      name?: string | number | null,
+      email?: string | number | null
+    }[] | null,
+    labels?: {
+      id?: string | number | null,
+      name?: string | number | null
+    }[] | null,
+    fields?: {
+      name?: string | number | null,
+      value?: string | number | null,
+      field?: {
+        id?: JsonValue | null,
+        internal_id?: JsonValue | null
+      } | null
+    }[] | null
+  }[] | null,
+  totalCount?: number | string | null,
+  pageInfo?: {
+    endCursor?: string | number | null,
+    hasNextPage?: boolean | number | string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## move
+
+`cards.move`
+
+Move a card to another phase. The required fields of its phase must be filled in. This starts the automations and webhooks of the pipe. The automations of the pipe may message people.
+
+**Risk:** `write`
+
+```ts
+await corsair.pipefy.api.cards.move({ card_id: 'abc123', destination_phase_id: 'abc123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `card_id` | `string \| number` | Yes | The id of the card. |
+| `destination_phase_id` | `string \| number` | Yes | The phase ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `card` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="card full type">
+
+```text
+{
+  id?: string | number | null,
+  uuid?: string | number | null,
+  title?: string | number | null,
+  url?: string | number | null,
+  due_date?: string | number | null,
+  updated_at?: string | number | null,
+  current_phase?: {
+    id?: string | number | null,
+    name?: string | number | null
+  } | null,
+  assignees?: {
+    id?: string | number | null,
+    uuid?: string | number | null,
+    name?: string | number | null,
+    email?: string | number | null
+  }[] | null,
+  labels?: {
+    id?: string | number | null,
+    name?: string | number | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## query
+
+`cards.query`
+
+Search the cards of a pipe, or the records of a database, by text and by conditions on attributes and fields.
+
+**Risk:** `read`
+
+```ts
+await corsair.pipefy.api.cards.query({ repoId: '301234567' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `repoId` | `string \| number` | Yes | The id of the pipe or database. |
+| `phaseId` | `string \| number` | No | The id of the phase, from pipes.get. |
+| `searchTerm` | `string` | No | Text to look for. |
+| `where` | `object` | No | — |
+| `orderBy` | `object[]` | No | — |
+| `first` | `number` | No | How many to return, 50 at most. |
+| `after` | `string` | No | The endCursor of the previous page. |
+
+<AccordionGroup>
+<Accordion title="where full type">
+
+```text
+{
+  and?: JsonValue[],
+  or?: JsonValue[],
+  attribute?: string,
+  field?: string,
+  eq?: string | number | boolean,
+  neq?: string | number | boolean,
+  lt?: string | number | boolean,
+  gt?: string | number | boolean,
+  lte?: string | number | boolean,
+  gte?: string | number | boolean,
+  like?: string | number | boolean,
+  nlike?: string | number | boolean,
+  ilike?: string | number | boolean,
+  nilike?: string | number | boolean,
+  in?: (string | number | boolean)[],
+  nin?: (string | number | boolean)[],
+  between?: (string | number | boolean)[],
+  nbetween?: (string | number | boolean)[],
+  contains?: (string | number | boolean)[],
+  ncontains?: (string | number | boolean)[]
+}
+```
+</Accordion>
+
+<Accordion title="orderBy full type">
+
+```text
+{
+  attribute?: string,
+  field?: string,
+  direction?: ASC | DESC
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `totalCount` | `number \| string \| null` | No | — |
+| `pageInfo` | `object \| null` | No | — |
+| `nodes` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="pageInfo full type">
+
+```text
+{
+  endCursor?: string | number | null,
+  hasNextPage?: boolean | number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="nodes full type">
+
+```text
+{
+  id?: string | number | null,
+  uuid?: string | number | null,
+  title?: string | number | null,
+  createdAt?: string | number | null,
+  updatedAt?: string | number | null,
+  finishedAt?: string | number | null,
+  dueDate?: string | number | null,
+  currentPhase?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    done?: boolean | number | string | null
+  } | null,
+  assignees?: {
+    id?: string | number | null,
+    name?: string | number | null
+  }[] | null,
+  labels?: {
+    id?: string | number | null,
+    name?: string | number | null
+  }[] | null,
+  createdBy?: {
+    id?: string | number | null,
+    name?: string | number | null
+  } | null,
+  fields?: {
+    name?: string | number | null,
+    value?: string | number | null,
+    field?: {
+      id?: string | number | null,
+      uuid?: string | number | null
+    } | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## search
+
+`cards.search`
+
+Search the cards of several pipes at once with a filter, in pages. When wait is true Pipefy is still preparing the result, so ask again.
+
+**Risk:** `read`
+
+```ts
+await corsair.pipefy.api.cards.search({
+	organizationId: '300000000',
+	pipeIds: ['301234567'],
+	pagination: { page: 1, perPage: 50 },
+	sortBy: { field: 'title', direction: 'asc' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organizationId` | `string \| number` | Yes | The id of the organization, from organizations.list. |
+| `pipeIds` | `(number \| string)[]` | Yes | The ids of the pipes, as numbers. |
+| `pagination` | `object` | Yes | — |
+| `sortBy` | `object` | Yes | — |
+| `filter` | `object` | No | The filter. |
+| `partialPipeAccess` | `boolean` | No | — |
+
+<AccordionGroup>
+<Accordion title="pagination full type">
+
+```text
+{
+  page: number,
+  perPage: number
+}
+```
+</Accordion>
+
+<Accordion title="sortBy full type">
+
+```text
+{
+  direction?: asc | desc,
+  field?: string
+}
+```
+</Accordion>
+
+<Accordion title="filter full type">
+
+```text
+{
+  groups?: JsonValue[],
+  id?: number,
+  lastId?: number,
+  operator?: and | or,
+  queries?: {
+    id?: number,
+    type?: email | number | string | group_select | select | date | boolean,
+    field: string,
+    label?: string,
+    operator?: eq | not_eq | contains | not_contains | gt | gte | lt | lte | exists | not_exists | unknown | period,
+    value?: string | number | boolean | (string | number | boolean)[]
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| string` | Yes | — |
+| `next_page` | `number \| string \| null` | No | — |
+| `previous_page` | `number \| string \| null` | No | — |
+| `wait` | `boolean \| number \| string \| null` | No | — |
+| `cards` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="cards full type">
+
+```text
+{
+  id?: string | number | null,
+  title?: string | number | null,
+  current_phase?: {
+    id?: string | number | null,
+    name?: string | number | null
+  } | null,
+  pipe?: {
+    id?: string | number | null,
+    name?: string | number | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`cards.update`
+
+Change the title, due date, assignees or labels of a card. Assignees and labels replace the ones that are there. This can start the automations of the pipe, which may message people.
+
+**Risk:** `write`
+
+```ts
+await corsair.pipefy.api.cards.update({ id: 'abc123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `assignee_ids` | `(string \| number)[]` | No | The assignee IDs |
+| `due_date` | `string` | No | The due date, in ISO 8601. |
+| `id` | `string \| number` | Yes | The id. |
+| `label_ids` | `(string \| number)[]` | No | The label ID |
+| `title` | `string` | No | The title. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `card` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="card full type">
+
+```text
+{
+  id?: string | number | null,
+  uuid?: string | number | null,
+  title?: string | number | null,
+  url?: string | number | null,
+  due_date?: string | number | null,
+  updated_at?: string | number | null,
+  current_phase?: {
+    id?: string | number | null,
+    name?: string | number | null
+  } | null,
+  assignees?: {
+    id?: string | number | null,
+    uuid?: string | number | null,
+    name?: string | number | null,
+    email?: string | number | null
+  }[] | null,
+  labels?: {
+    id?: string | number | null,
+    name?: string | number | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateField
+
+`cards.updateField`
+
+Set one field of a card. The new value replaces the old one. This can start the automations of the pipe, which may message people.
+
+**Risk:** `write`
+
+```ts
+await corsair.pipefy.api.cards.updateField({
+	card_id: 'abc123',
+	field_id: 'abc123',
+	new_value: ['example'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `card_id` | `string \| number` | Yes | The id of the card. |
+| `field_id` | `string \| number` | Yes | The field ID |
+| `new_value` | `(string \| number \| boolean)[]` | Yes | The new value. Several values for a list, checklist, assignee or attachment field. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| number \| string` | Yes | — |
+| `card` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="card full type">
+
+```text
+{
+  id?: string | number | null,
+  uuid?: string | number | null,
+  title?: string | number | null,
+  url?: string | number | null,
+  due_date?: string | number | null,
+  updated_at?: string | number | null,
+  current_phase?: {
+    id?: string | number | null,
+    name?: string | number | null
+  } | null,
+  assignees?: {
+    id?: string | number | null,
+    uuid?: string | number | null,
+    name?: string | number | null,
+    email?: string | number | null
+  }[] | null,
+  labels?: {
+    id?: string | number | null,
+    name?: string | number | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateFields
+
+`cards.updateFields`
+
+Set up to 30 fields of a card or a database record, or add and remove single values. Values that were not accepted are named in userErrors. This can start automations, which may message people.
+
+**Risk:** `write`
+
+```ts
+await corsair.pipefy.api.cards.updateFields({
+	nodeId: 'abc123',
+	values: [{
+		fieldId: 'abc123',
+		value: ['example'],
+		operation: 'ADD',
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `nodeId` | `string \| number` | Yes | The card or table record ID that will be updated. |
+| `values` | `object[]` | Yes | Array of fields that you want to update with the value and operation. Limit of 30 fields per call. |
+
+<AccordionGroup>
+<Accordion title="values full type">
+
+```text
+{
+  fieldId: string | number,
+  value?: (string | number | boolean)[],
+  operation?: ADD | REMOVE | REPLACE
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| number \| string` | Yes | — |
+| `userErrors` | `object[] \| null` | No | — |
+| `updatedNode` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="userErrors full type">
+
+```text
+{
+  field?: (string | number)[] | null,
+  message?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="updatedNode full type">
+
+```text
+{
+  id?: string | number | null,
+  title?: string | number | null,
+  updated_at?: string | number | null,
+  fields?: {
+    name?: string | number | null,
+    value?: string | number | null,
+    field?: {
+      id?: string | number | null
+    } | null
+  }[] | null,
+  record_fields?: {
+    name?: string | number | null,
+    value?: string | number | null,
+    field?: {
+      id?: string | number | null
+    } | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,389 @@
+displayName: Cloze
+domain: cloze.com
+description: Keep people, companies and deals up to date in Cloze, log calls, notes and to-dos on their timelines, and read team activity.
+category: crm
+readmeAuthLine: In Cloze, choose More, then Settings. Open API Access under Accounts and Services and copy your API key.
+recommendedAuth: api_key
+connect:
+  fields:
+    api_key:
+      required: true
+      label: API key
+  check:
+    op: account.getProfile
+overviewNote: 'In Cloze, choose More, then Settings. Open API Access under Accounts and Services and copy your API key.
+
+
+  Start with `account.getProfile`, then `people.find` with `freeformquery`. Records are found by email address, phone number, `syncKey`
+  or `portableId`, so an email is enough for `people.get`.
+
+
+  Stages, segments, steps and custom fields differ per account. Read them first with the `account` calls. Projects are deals, properties
+  or anything else your team tracks.
+
+
+  `find` returns pages with `pagenumber` and `pagesize`. For every change since last time, use `listChanges` and pass its `cursor` back.
+
+
+  Updating a person does not share them with the team. `share` does. `startCampaign` starts a campaign by its id. If your account starts
+  campaigns from a stage or a next step, a plain update of that field starts them too.
+
+
+  Reading the body of an email needs the "Unredacted Content" permission when you sign in with your own application. Ask support@cloze.com
+  to register one.
+
+
+  Webhook events are not offered, because Cloze does not sign them.
+
+
+  [API reference](https://api.cloze.com/api-docs/)'
+authInstructions:
+  managed: Managed sign-in requires a Corsair app registration and a Hub provider for cloze. Until both are enabled, use your own OAuth
+    app.
+examples:
+  read:
+    path: account.getProfile
+    title: Returns the connected user and their settings.
+    args: {}
+apiExamples:
+  account.getProfile:
+    args: {}
+  account.listCustomFields:
+    args: {}
+  account.listPeopleStages:
+    args: {}
+  account.listProjectStages:
+    args: {}
+  account.listPeopleSegments:
+    args: {}
+  account.listProjectSegments:
+    args: {}
+  account.listSteps:
+    args: {}
+  account.listViews:
+    args: {}
+  account.listKeywords:
+    args: {}
+  account.listRecipientLists:
+    args: {}
+  people.find:
+    args: {}
+  people.get:
+    args:
+      id: '1201'
+  people.getMany:
+    args:
+      body:
+        uniqueids:
+        - ana@example.com
+  people.listChanges:
+    args: {}
+  people.listTimeline:
+    args:
+      body:
+        id: '1201'
+  people.create:
+    args:
+      body:
+        name: Lucy Gregorian
+        headline: Senior VP at Lucid Marketing
+        stage: lead
+        segment: customer
+        emails:
+        - value: lucyg@lucidmarketing.com
+          work: true
+        customFields:
+        - id: lead-source
+          type: keywords
+          value: hubspot
+  people.update:
+    args:
+      body:
+        name: Lucy Gregorian
+        headline: Senior VP at Lucid Marketing
+        stage: lead
+        segment: customer
+        emails:
+        - value: lucyg@lucidmarketing.com
+          work: true
+        customFields:
+        - id: lead-source
+          type: keywords
+          value: hubspot
+  people.submitForm:
+    args:
+      body:
+        name: Lucy Gregorian
+        headline: Senior VP at Lucid Marketing
+        stage: lead
+        segment: customer
+        email: lucyg@lucidmarketing.com
+        customFields:
+        - id: lead-source
+          type: keywords
+          value: hubspot
+  people.delete:
+    args:
+      id: '1201'
+  companies.find:
+    args: {}
+  companies.get:
+    args:
+      id: '1201'
+  companies.getMany:
+    args:
+      body:
+        uniqueids:
+        - example.com
+  companies.listChanges:
+    args: {}
+  companies.listTimeline:
+    args:
+      body:
+        id: '1201'
+  companies.create:
+    args:
+      body:
+        name: IncFire Studios
+        description: Marketing videos made awesome!
+        stage: lead
+        segment: customer
+        domains:
+        - incfire.com
+        customFields:
+        - id: lead-source
+          type: keywords
+          value: comdex2018
+  companies.update:
+    args:
+      body:
+        name: IncFire Studios
+        description: Marketing videos made awesome!
+        stage: lead
+        segment: customer
+        domains:
+        - incfire.com
+        customFields:
+        - id: lead-source
+          type: keywords
+          value: comdex2018
+  companies.delete:
+    args:
+      id: '1201'
+  projects.find:
+    args: {}
+  projects.get:
+    args:
+      id: '1201'
+  projects.getMany:
+    args:
+      body:
+        uniqueids:
+        - c3luY0tleQ
+  projects.listChanges:
+    args: {}
+  projects.listTimeline:
+    args:
+      body:
+        id: '1201'
+  projects.findSimilar:
+    args:
+      body:
+        id: '1201'
+  projects.getHistogram:
+    args:
+      field: value
+      step: 3
+  projects.create:
+    args:
+      body:
+        name: Meadow Brook Renovation
+        summary: Located at 33 Meadow Brook Lane
+        stage: future
+        segment: project
+        createdDate: '2018-04-10'
+        customFields:
+        - id: value
+          type: currency
+          value: 15000
+        appLinks:
+        - source: na16.salesforce.com
+          uniqueid: 006j000000Pkp1d
+          label: Salesforce Opportunity
+          url: https://na16.salesforce.com/006j000000Pkp1d
+  projects.update:
+    args:
+      body:
+        name: Meadow Brook Renovation
+        summary: Located at 33 Meadow Brook Lane
+        stage: future
+        segment: project
+        createdDate: '2018-04-10'
+        customFields:
+        - id: value
+          type: currency
+          value: 15000
+        appLinks:
+        - source: na16.salesforce.com
+          uniqueid: 006j000000Pkp1d
+          label: Salesforce Opportunity
+          url: https://na16.salesforce.com/006j000000Pkp1d
+  projects.delete:
+    args:
+      id: '1201'
+  timeline.createTodo:
+    args:
+      body:
+        subject: Call Ana about the quote
+  timeline.logCommunication:
+    args:
+      body:
+        date: '2018-11-20T11:45:13Z'
+        style: call
+        from: +1 650-555-1212
+        subject: Call with Dana Varenos
+        recipients:
+        - value: +1 781-555-1212
+        outcome: connected
+        duration: 12
+  timeline.addContent:
+    args:
+      body:
+        date: '2018-11-20T11:45:13Z'
+        style: note
+        from: dave@incfire.com
+        uniqueid: abc123456789
+        source: example.org
+        subject: Met with dana to discuss the contract
+        body: We discussed the pricing terms in detail
+  messages.getMany:
+    args:
+      body:
+        messages:
+        - key: bWVzc2FnZTE
+  messages.getBody:
+    args:
+      body:
+        key: bWVzc2FnZTE
+  messages.listOpens:
+    args: {}
+  team.listMembers:
+    args: {}
+  team.listRoles:
+    args: {}
+  team.listNodes:
+    args: {}
+  team.updateMember:
+    args:
+      body:
+        key: ana@example.com
+        role: Agent
+  analytics.queryMyActivity:
+    args:
+      body:
+        queries:
+          advisorqtr:
+            max: 30
+            scale: quarter
+            tag: advisor
+            measures:
+            - sentmails
+            - rcvdstandard
+            - meetings
+            - inbcalls
+            - outbcalls
+  analytics.queryTeamActivity:
+    args:
+      body:
+        queries:
+          advisorqtr:
+            max: 30
+            scale: quarter
+            tag: advisor
+            measures:
+            - sentmails
+            - rcvdstandard
+            - meetings
+            - inbcalls
+            - outbcalls
+  analytics.refreshTeamActivity:
+    args: {}
+  analytics.queryProjects:
+    args:
+      body:
+        queries:
+          dealsqtr:
+            mode: pipeline
+            always: in-period
+            scale: quarter
+            relative: 0
+            metrics:
+            - stage
+            - segment
+            - nextstep
+            - meta_value
+            - project_start
+            - project_end
+  analytics.queryLeads:
+    args:
+      body: {}
+  analytics.queryFunnel:
+    args:
+      body:
+        queries: {}
+  webhookSubscriptions.list:
+    args: {}
+  webhookSubscriptions.create:
+    args:
+      body:
+        event: person.audit.change
+        target_url: https://mycallback/cloze/hook/person.audit.change
+        scope: local
+        filters:
+        - person:
+            first: Tom
+          changes:
+            stage:
+              after: done
+  webhookSubscriptions.delete:
+    args:
+      body:
+        event: person.audit.change
+        uniqueid: iwpEBI9YmItIaXXXXXqARvJd8umaeduzRiu7-RD_LrOZvKymhvhgkTcVMwfuzxnrlg9O2dXVk4nWNh08AETg\
+  people.submitFormToAccounts:
+    args:
+      body:
+        name: Ana Ruiz
+        email: ana@example.com
+        routes:
+        - account: lead-desk
+  people.share:
+    args:
+      body:
+        name: Abby Vine
+        syncKey: c3luY0tleQ
+        node: /USA/West
+  people.startCampaign:
+    args:
+      body:
+        name: Abby Vine
+        syncKey: c3luY0tleQ
+        campaignId: spring-tour
+  companies.share:
+    args:
+      body:
+        name: Abby Vine
+        syncKey: c3luY0tleQ
+        node: /USA/West
+  projects.share:
+    args:
+      body:
+        name: Abby Vine
+        syncKey: c3luY0tleQ
+        node: /USA/West
+  projects.startCampaign:
+    args:
+      body:
+        name: Abby Vine
+        syncKey: c3luY0tleQ
+        campaignId: spring-tour

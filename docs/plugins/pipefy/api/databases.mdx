@@ -1,0 +1,703 @@
+---
+title: "Pipefy API: Databases"
+sidebarTitle: "Databases"
+description: "Pipefy API reference for Databases: 12 `pipefy.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Pipefy API reference](/plugins/pipefy/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`databases.create`
+
+Create a database. members.invite adds people. databases.setAccess lets people of the organization in.
+
+**Risk:** `write`
+
+```ts
+await corsair.pipefy.api.databases.create({ name: 'Example', organization_id: 'abc123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | The table name |
+| `organization_id` | `string \| number` | Yes | The id of the organization, from organizations.list. |
+| `description` | `string` | No | The table description |
+| `labels` | `object[]` | No | Array of inputs to create table's labels |
+| `color` | `blue \| cyan \| gray \| green \| indigo \| lime \| pink \| purple \| orange \| red \| sky \| yellow` | No | The color. |
+| `icon` | `string` | No | The icon name, such as rocket or cart. |
+
+<AccordionGroup>
+<Accordion title="labels full type">
+
+```text
+{
+  color?: string,
+  name: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `table` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="table full type">
+
+```text
+{
+  id?: string | number | null,
+  uuid?: string | number | null,
+  name?: string | number | null,
+  url?: string | number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createField
+
+`databases.createField`
+
+Add a field to a database.
+
+**Risk:** `write`
+
+```ts
+await corsair.pipefy.api.databases.createField({ label: 'example', table_id: 'abc123', type: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `label` | `string` | Yes | The field title |
+| `table_id` | `string \| number` | Yes | The id of the database. |
+| `type` | `string` | Yes | The field type Valid options: - assignee_select - attachment - checklist_horizontal - checklist_vertical - cnpj - connector - cpf - currency - date - datetime - due_date - email - id - label_select - long_text - number - phone - radio_horizontal -… |
+| `allChildrenMustBeDoneToFinishParent` | `boolean` | No | Connection Field: Whether all children must be done to finish the parent |
+| `canConnectExisting` | `boolean` | No | Connection Field: Whether can connect with existing items |
+| `canConnectMultiples` | `boolean` | No | Connection Field: Whether is possible to connect with multiple items |
+| `canCreateNewConnected` | `boolean` | No | Connection Field: Whether is possible to create new connected items |
+| `childMustExistToFinishParent` | `boolean` | No | Connection Field: Whether a child must exist to finish the parent |
+| `connectedRepoId` | `string \| number` | No | Connection Field: The Repo ID |
+| `custom_validation` | `string` | No | The regex used to validate the field's value |
+| `description` | `string` | No | The field description |
+| `help` | `string` | No | The field help text |
+| `minimal_view` | `boolean` | No | Whether the field is minimal |
+| `options` | `string[]` | No | The choices of a select, radio or checklist field. |
+| `required` | `boolean` | No | Whether the field is required |
+| `unique` | `boolean` | No | Whether the field value must be unique |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `table_field` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="table_field full type">
+
+```text
+{
+  id?: string | number | null,
+  internal_id?: string | number | null,
+  uuid?: string | number | null,
+  label?: string | number | null,
+  type?: string | number | null,
+  required?: boolean | number | string | null,
+  unique?: boolean | number | string | null,
+  description?: string | number | null,
+  help?: string | number | null,
+  options?: (string | number)[] | null,
+  index?: number | string | null,
+  is_multiple?: boolean | number | string | null,
+  custom_validation?: string | number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`databases.delete`
+
+Delete a database with its records.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.pipefy.api.databases.delete({ id: 'abc123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | The id. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| number \| string` | Yes | — |
+
+
+
+---
+
+## deleteField
+
+`databases.deleteField`
+
+Delete a field from a database, with the values records hold in it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pipefy.api.databases.deleteField({ id: 'abc123', table_id: 'abc123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | The id. |
+| `table_id` | `string \| number` | Yes | The id of the database. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| number \| string` | Yes | — |
+
+
+
+---
+
+## get
+
+`databases.get`
+
+Get one database with its fields, labels and statuses.
+
+**Risk:** `read`
+
+```ts
+await corsair.pipefy.api.databases.get({ id: 'abc123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | The table ID |
+| `throughConnectors` | `object` | No | Through Connectors |
+
+<AccordionGroup>
+<Accordion title="throughConnectors full type">
+
+```text
+{
+  fieldUuid?: string,
+  nextConnectorField?: JsonValue
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `internal_id` | `string \| number \| null` | No | — |
+| `uuid` | `string \| number \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+| `url` | `string \| number \| null` | No | — |
+| `icon` | `string \| number \| null` | No | — |
+| `color` | `string \| number \| null` | No | — |
+| `noun` | `string \| number \| null` | No | — |
+| `public` | `boolean \| number \| string \| null` | No | — |
+| `authorization` | `string \| number \| null` | No | — |
+| `table_records_count` | `number \| string \| null` | No | — |
+| `title_field` | `object \| null` | No | — |
+| `statuses` | `object[] \| null` | No | — |
+| `labels` | `object[] \| null` | No | — |
+| `table_fields` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="title_field full type">
+
+```text
+{
+  id?: string | number | null,
+  label?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="statuses full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="labels full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  color?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="table_fields full type">
+
+```text
+{
+  id?: string | number | null,
+  internal_id?: string | number | null,
+  uuid?: string | number | null,
+  label?: string | number | null,
+  type?: string | number | null,
+  required?: boolean | number | string | null,
+  unique?: boolean | number | string | null,
+  description?: string | number | null,
+  help?: string | number | null,
+  options?: (string | number)[] | null,
+  index?: number | string | null,
+  is_multiple?: boolean | number | string | null,
+  custom_validation?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`databases.list`
+
+Get several databases by id.
+
+**Risk:** `read`
+
+```ts
+await corsair.pipefy.api.databases.list({
+	ids: ['abc123'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ids` | `(string \| number)[]` | Yes | The tables IDs |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: string | number | null,
+  internal_id?: string | number | null,
+  uuid?: string | number | null,
+  name?: string | number | null,
+  description?: string | number | null,
+  url?: string | number | null,
+  authorization?: string | number | null,
+  table_records_count?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## search
+
+`databases.search`
+
+List the databases of an organization that this account can see.
+
+**Risk:** `read`
+
+```ts
+await corsair.pipefy.api.databases.search({ organizationId: 'abc123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organizationId` | `string \| number` | Yes | The id of the organization, from organizations.list. |
+| `first` | `number` | No | How many to return, 50 at most. |
+| `after` | `string` | No | The endCursor of the previous page. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `tables` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="tables full type">
+
+```text
+{
+  nodes?: {
+    id?: string | number | null,
+    uuid?: string | number | null,
+    name?: string | number | null,
+    description?: string | number | null,
+    table_records_count?: number | string | null
+  }[] | null,
+  totalCount?: number | string | null,
+  pageInfo?: {
+    endCursor?: string | number | null,
+    hasNextPage?: boolean | number | string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## setAccess
+
+`databases.setAccess`
+
+Choose what the people of the organization may do in a database: read, or read and write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pipefy.api.databases.setAccess({ id: 'abc123', authorization: 'read' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | The id. |
+| `authorization` | `read \| write` | Yes | read or write. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `table` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="table full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  authorization?: string | number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## setFieldOrder
+
+`databases.setFieldOrder`
+
+Set the order of the fields of a database.
+
+**Risk:** `write`
+
+```ts
+await corsair.pipefy.api.databases.setFieldOrder({
+	field_ids: ['abc123'],
+	table_id: 'abc123',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `field_ids` | `(string \| number)[]` | Yes | The fields ID in order |
+| `table_id` | `string \| number` | Yes | The id of the database. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `table_fields` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="table_fields full type">
+
+```text
+{
+  id?: string | number | null,
+  label?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## setPublicForm
+
+`databases.setPublicForm`
+
+Open or close the public form of a database, change how it looks, or make the database public.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pipefy.api.databases.setPublicForm({ id: 'abc123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | The id. |
+| `public` | `boolean` | No | Whether the table is public |
+| `public_form` | `boolean` | No | Whether the public form is active |
+| `publicFormSettings` | `object` | No | Public form settings |
+
+<AccordionGroup>
+<Accordion title="publicFormSettings full type">
+
+```text
+{
+  afterSubmitMessage?: string,
+  backgroundColor?: string,
+  backgroundImage?: string,
+  brandColor?: string,
+  title?: string,
+  logo?: string,
+  description?: string,
+  submitButtonText?: string,
+  displayPipefyLogo?: boolean,
+  showSubmitAnotherResponseButton?: boolean,
+  submitterEmailCollectionEnabled?: boolean,
+  submitterEmailCollectionMethod?: required | optional | from_existing_email_field,
+  submitterEmailFieldId?: string | number,
+  reuseLastSubmissionResponse?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `table` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="table full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  public?: boolean | number | string | null,
+  publicForm?: {
+    active?: boolean | number | string | null,
+    url?: string | number | null,
+    title?: string | number | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`databases.update`
+
+Change the name, look or title field of a database.
+
+**Risk:** `write`
+
+```ts
+await corsair.pipefy.api.databases.update({ id: 'abc123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | The id. |
+| `create_record_button_label` | `string` | No | The create record button text |
+| `description` | `string` | No | The table description |
+| `icon` | `string` | No | The icon name, such as rocket or cart. |
+| `color` | `blue \| cyan \| gray \| green \| indigo \| lime \| pink \| purple \| orange \| red \| sky \| yellow` | No | The color. |
+| `name` | `string` | No | The table name |
+| `noun` | `string` | No | Noun for database registries |
+| `summary_attributes` | `string[]` | No | Array with fields ID |
+| `title_field_id` | `string \| number` | No | The title field ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `table` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="table full type">
+
+```text
+{
+  id?: string | number | null,
+  uuid?: string | number | null,
+  name?: string | number | null,
+  url?: string | number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateField
+
+`databases.updateField`
+
+Change a field of a database. Pipefy wants the label every time.
+
+**Risk:** `write`
+
+```ts
+await corsair.pipefy.api.databases.updateField({ id: 'abc123', label: 'example', table_id: 'abc123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `allChildrenMustBeDoneToFinishParent` | `boolean` | No | Connection Field: Whether all children must be done to finish the parent |
+| `canConnectExisting` | `boolean` | No | Connection Field: Whether can connect with existing items |
+| `canConnectMultiples` | `boolean` | No | Connection Field: Whether is possible to connect with multiple items |
+| `canCreateNewConnected` | `boolean` | No | Connection Field: Whether is possible to create new connected items |
+| `childMustExistToFinishParent` | `boolean` | No | Connection Field: Whether a child must exist to finish the parent |
+| `custom_validation` | `string` | No | The regex used to validate the field's value |
+| `description` | `string` | No | The field description |
+| `help` | `string` | No | The field help text |
+| `id` | `string \| number` | Yes | The id. |
+| `label` | `string` | Yes | The field title |
+| `minimal_view` | `boolean` | No | Whether the field is minimal |
+| `options` | `string[]` | No | The choices of a select, radio or checklist field. |
+| `required` | `boolean` | No | Whether the field is required |
+| `table_id` | `string \| number` | Yes | The id of the database. |
+| `unique` | `boolean` | No | Whether the field value must be unique |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `table_field` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="table_field full type">
+
+```text
+{
+  id?: string | number | null,
+  internal_id?: string | number | null,
+  uuid?: string | number | null,
+  label?: string | number | null,
+  type?: string | number | null,
+  required?: boolean | number | string | null,
+  unique?: boolean | number | string | null,
+  description?: string | number | null,
+  help?: string | number | null,
+  options?: (string | number)[] | null,
+  index?: number | string | null,
+  is_multiple?: boolean | number | string | null,
+  custom_validation?: string | number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

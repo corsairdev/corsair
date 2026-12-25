@@ -1,0 +1,290 @@
+---
+title: "Govee API reference"
+sidebarTitle: "API"
+description: "API reference for the Govee plugin in Corsair: every `govee.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Devices
+
+### control
+
+`devices.control`
+
+Change a device or group immediately. Copy type and instance from devices.list and use a supported value. Confirm the target and read state before retrying.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.govee.api.devices.control({
+	sku: 'H605C',
+	device: '64:09:C5:32:37:36:2D:13',
+	capability: { type: 'devices.capabilities.on_off', instance: 'powerSwitch', value: 0 },
+	requestId: 'uuid',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sku` | `string` | Yes | — |
+| `device` | `string` | Yes | — |
+| `requestId` | `string` | No | — |
+| `capability` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="capability full type">
+
+```text
+{
+  type: string,
+  instance: string,
+  value: string | number | boolean | Record<string, JsonValue> | JsonValue[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `200` | Yes | — |
+
+
+
+---
+
+### getState
+
+`devices.getState`
+
+Read the latest reported state of a device. Check the online capability before acting on cached values.
+
+**Risk:** `read`
+
+```ts
+await corsair.govee.api.devices.getState({ sku: 'H7143', device: '52:8B:D4:AD:FC:45:5D:FE', requestId: 'uuid' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sku` | `string` | Yes | — |
+| `device` | `string` | Yes | — |
+| `requestId` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `200` | Yes | — |
+| `payload` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="payload full type">
+
+```text
+{
+  sku: string,
+  device: string,
+  deviceName?: string | null,
+  type?: string | null,
+  capabilities: {
+    type: string,
+    instance: string,
+    parameters?: {
+      dataType?: string,
+      options?: JsonValue[]
+    } | null,
+    state?: {
+      value: JsonValue
+    } | null
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`devices.list`
+
+List devices and existing groups. Use sku and device to read status. Each capability lists supported options, values or ranges.
+
+**Risk:** `read`
+
+```ts
+await corsair.govee.api.devices.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `200` | Yes | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  sku: string,
+  device: string,
+  deviceName?: string | null,
+  type?: string | null,
+  capabilities: {
+    type: string,
+    instance: string,
+    parameters?: {
+      dataType?: string,
+      options?: JsonValue[]
+    } | null,
+    state?: {
+      value: JsonValue
+    } | null
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Scenes
+
+### listDiy
+
+`scenes.listDiy`
+
+Read custom scenes and their numeric diyScene values.
+
+**Risk:** `read`
+
+```ts
+await corsair.govee.api.scenes.listDiy({ sku: 'H618E', device: '8C:2E:9C:04:A0:03:82:D1', requestId: 'uuid' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sku` | `string` | Yes | — |
+| `device` | `string` | Yes | — |
+| `requestId` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `200` | Yes | — |
+| `payload` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="payload full type">
+
+```text
+{
+  sku: string,
+  device: string,
+  deviceName?: string | null,
+  type?: string | null,
+  capabilities: {
+    type: string,
+    instance: string,
+    parameters?: {
+      dataType?: string,
+      options?: JsonValue[]
+    } | null,
+    state?: {
+      value: JsonValue
+    } | null
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### listDynamic
+
+`scenes.listDynamic`
+
+List dynamic scene options. Use the returned value object in a lightScene control.
+
+**Risk:** `read`
+
+```ts
+await corsair.govee.api.scenes.listDynamic({ sku: 'H6057', device: '2F:56:C1:9A:7C:E8:5B:19', requestId: 'uuid' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sku` | `string` | Yes | — |
+| `device` | `string` | Yes | — |
+| `requestId` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code` | `200` | Yes | — |
+| `payload` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="payload full type">
+
+```text
+{
+  sku: string,
+  device: string,
+  deviceName?: string | null,
+  type?: string | null,
+  capabilities: {
+    type: string,
+    instance: string,
+    parameters?: {
+      dataType?: string,
+      options?: JsonValue[]
+    } | null,
+    state?: {
+      value: JsonValue
+    } | null
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,208 @@
+---
+title: "TeamUp API: Fees"
+sidebarTitle: "Fees"
+description: "TeamUp API reference for Fees: 2 `teamup.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [TeamUp API reference](/plugins/teamup/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## calculate
+
+`fees.calculate`
+
+Work out the fees on one payment.
+
+**Risk:** `read`
+
+```ts
+await corsair.teamup.api.fees.calculate({
+	body: { purchase_type: 'event' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `provider_id` | `number \| string` | No | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  pre_tax_price?: string,
+  post_tax_price?: string,
+  purchase_type: event | course | membership | recurring_membership | store | gift_card | joining_fee
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pre_tax_price` | `object \| null` | No | — |
+| `post_tax_price` | `object \| null` | No | — |
+| `fee_line_items` | `object[] \| null` | No | — |
+| `rounding_amount` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="pre_tax_price full type">
+
+```text
+{
+  decimal?: number | string | null,
+  string?: string | null,
+  iso_currency_code?: string | null,
+  currency_symbol?: string | null,
+  currency_symbol_position?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="post_tax_price full type">
+
+```text
+{
+  decimal?: number | string | null,
+  string?: string | null,
+  iso_currency_code?: string | null,
+  currency_symbol?: string | null,
+  currency_symbol_position?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="fee_line_items full type">
+
+```text
+{
+  amount?: {
+    decimal?: number | string | null,
+    string?: string | null,
+    iso_currency_code?: string | null,
+    currency_symbol?: string | null,
+    currency_symbol_position?: string | null
+  } | null,
+  description?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="rounding_amount full type">
+
+```text
+{
+  decimal?: number | string | null,
+  string?: string | null,
+  iso_currency_code?: string | null,
+  currency_symbol?: string | null,
+  currency_symbol_position?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## calculateMany
+
+`fees.calculateMany`
+
+Work out the fees on several payments.
+
+**Risk:** `read`
+
+```ts
+await corsair.teamup.api.fees.calculateMany({
+	body: {
+		items: [{ purchase_type: 'event' }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `provider_id` | `number \| string` | No | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  items: {
+    pre_tax_price?: string,
+    post_tax_price?: string,
+    purchase_type: event | course | membership | recurring_membership | store | gift_card | joining_fee
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  pre_tax_price?: {
+    decimal?: number | string | null,
+    string?: string | null,
+    iso_currency_code?: string | null,
+    currency_symbol?: string | null,
+    currency_symbol_position?: string | null
+  } | null,
+  post_tax_price?: {
+    decimal?: number | string | null,
+    string?: string | null,
+    iso_currency_code?: string | null,
+    currency_symbol?: string | null,
+    currency_symbol_position?: string | null
+  } | null,
+  fee_line_items?: {
+    amount?: {
+      decimal?: number | string | null,
+      string?: string | null,
+      iso_currency_code?: string | null,
+      currency_symbol?: string | null,
+      currency_symbol_position?: string | null
+    } | null,
+    description?: string | null
+  }[] | null,
+  rounding_amount?: {
+    decimal?: number | string | null,
+    string?: string | null,
+    iso_currency_code?: string | null,
+    currency_symbol?: string | null,
+    currency_symbol_position?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

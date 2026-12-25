@@ -1,0 +1,286 @@
+---
+title: "Fourthwall API: Post Tags"
+sidebarTitle: "Post Tags"
+description: "Fourthwall API reference for Post Tags: 6 `fourthwall.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Fourthwall API reference](/plugins/fourthwall/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`postTags.create`
+
+Create a post tag.
+
+**Risk:** `write`
+
+```ts
+await corsair.fourthwall.api.postTags.create({
+	body: { name: 'Acme' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string,
+  postsIds?: number[],
+  thumbnailResourceId?: number | string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+
+
+
+---
+
+## delete
+
+`postTags.delete`
+
+Delete a post tag and remove it from its posts.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.fourthwall.api.postTags.delete({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`postTags.get`
+
+Read one post tag.
+
+**Risk:** `read`
+
+```ts
+await corsair.fourthwall.api.postTags.get({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `postsIds` | `(number \| string)[] \| null` | No | — |
+| `thumbnail` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="thumbnail full type">
+
+```text
+{
+  url?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`postTags.list`
+
+List the tags of membership posts. Raise page to read more.
+
+**Risk:** `read`
+
+```ts
+await corsair.fourthwall.api.postTags.list({ page: 1, limit: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | — |
+| `limit` | `number` | No | — |
+| `field` | `string` | No | — |
+| `name` | `string` | No | — |
+| `ids` | `number[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tags` | `object[] \| null` | No | — |
+| `pagination` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="tags full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | null,
+  postsCount?: number | string | null,
+  thumbnail?: {
+    url?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  pages?: number | string | null,
+  limit?: number | string | null,
+  page?: number | string | null,
+  total?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## setPosts
+
+`postTags.setPosts`
+
+Set which posts have a tag. Send the full list: Fourthwall does not say what happens to posts you leave out.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.fourthwall.api.postTags.setPosts({
+	id: 1,
+	body: {
+		postsIds: [101, 102],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  postsIds?: number[],
+  thumbnailResource?: {
+    type: New,
+    id: number | string
+  } | {
+    type: Remove
+  } | {
+    type: Keep
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+
+## update
+
+`postTags.update`
+
+Rename a post tag.
+
+**Risk:** `write`
+
+```ts
+await corsair.fourthwall.api.postTags.update({
+	id: 1,
+	body: { name: 'Acme' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string,
+  thumbnailResource?: {
+    type: New,
+    id: number | string
+  } | {
+    type: Remove
+  } | {
+    type: Keep
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+

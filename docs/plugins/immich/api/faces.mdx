@@ -1,0 +1,241 @@
+---
+title: "Immich API: Faces"
+sidebarTitle: "Faces"
+description: "Immich API reference for Faces: 4 `immich.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Immich API reference](/plugins/immich/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`faces.create`
+
+Mark a face in a photo by hand and give it to a person.
+
+**Risk:** `write`
+
+```ts
+await corsair.immich.api.faces.create({
+	assetId: '3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12',
+	height: 25,
+	imageHeight: 25,
+	imageWidth: 25,
+	personId: '3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12',
+	width: 25,
+	x: 25,
+	y: 25,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `assetId` | `string \| number` | Yes | Asset ID |
+| `height` | `number` | Yes | Face bounding box height |
+| `imageHeight` | `number` | Yes | Image height in pixels |
+| `imageWidth` | `number` | Yes | Image width in pixels |
+| `personId` | `string \| number` | Yes | Person ID |
+| `userId` | `string \| number` | No | User ID |
+| `width` | `number` | Yes | Face bounding box width |
+| `x` | `number` | Yes | Face bounding box X coordinate |
+| `y` | `number` | Yes | Face bounding box Y coordinate |
+
+
+
+**Output:** `null`
+
+
+---
+
+## delete
+
+`faces.delete`
+
+Remove a face from a photo. With force false it is hidden and stays in the database, with force true it is deleted for good.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.immich.api.faces.delete({ id: '3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12', force: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `force` | `boolean` | Yes | true deletes the face for good, false only hides it. |
+
+
+
+**Output:** `null`
+
+
+---
+
+## list
+
+`faces.list`
+
+List the faces found in one asset, with where they are and whose they are.
+
+**Risk:** `read`
+
+```ts
+await corsair.immich.api.faces.list({ id: '3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Id of the photo or video, from search.metadata. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  boundingBoxX1?: number | string | null,
+  boundingBoxX2?: number | string | null,
+  boundingBoxY1?: number | string | null,
+  boundingBoxY2?: number | string | null,
+  id?: string | number | null,
+  imageHeight?: number | string | null,
+  imageWidth?: number | string | null,
+  person?: {
+    birthDate?: string | number | null,
+    color?: string | number | null,
+    id?: string | number | null,
+    isFavorite?: boolean | number | string | null,
+    isHidden?: boolean | number | string | null,
+    name?: string | number | null,
+    otherPeople?: {
+      birthDate?: string | number | null,
+      name?: string | number | null,
+      role?: string | number | null,
+      sharedById?: string | number | null
+    }[] | null,
+    sharedBy?: {
+      avatarColor?: string | number | null,
+      email?: string | number | null,
+      id?: string | number | null,
+      name?: string | number | null,
+      profileChangedAt?: string | number | null,
+      profileImagePath?: string | number | null,
+      role?: string | number | null
+    }[] | null,
+    sharedWith?: {
+      avatarColor?: string | number | null,
+      email?: string | number | null,
+      id?: string | number | null,
+      name?: string | number | null,
+      profileChangedAt?: string | number | null,
+      profileImagePath?: string | number | null,
+      role?: string | number | null
+    }[] | null,
+    thumbnailPath?: string | number | null,
+    updatedAt?: string | number | null
+  } | null,
+  sourceType?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## reassign
+
+`faces.reassign`
+
+Give the face named by id to the person named by personId.
+
+**Risk:** `write`
+
+```ts
+await corsair.immich.api.faces.reassign({ personId: '3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12', id: '3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `personId` | `string \| number` | Yes | Id of the person who gets the face, from people.list. |
+| `id` | `string \| number` | Yes | Face ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `birthDate` | `string \| number \| null` | No | — |
+| `color` | `string \| number \| null` | No | — |
+| `id` | `string \| number` | Yes | — |
+| `isFavorite` | `boolean \| number \| string \| null` | No | — |
+| `isHidden` | `boolean \| number \| string \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `otherPeople` | `object[] \| null` | No | — |
+| `sharedBy` | `object[] \| null` | No | — |
+| `sharedWith` | `object[] \| null` | No | — |
+| `thumbnailPath` | `string \| number \| null` | No | — |
+| `updatedAt` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="otherPeople full type">
+
+```text
+{
+  birthDate?: string | number | null,
+  name?: string | number | null,
+  role?: string | number | null,
+  sharedById?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="sharedBy full type">
+
+```text
+{
+  avatarColor?: string | number | null,
+  email?: string | number | null,
+  id?: string | number | null,
+  name?: string | number | null,
+  profileChangedAt?: string | number | null,
+  profileImagePath?: string | number | null,
+  role?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="sharedWith full type">
+
+```text
+{
+  avatarColor?: string | number | null,
+  email?: string | number | null,
+  id?: string | number | null,
+  name?: string | number | null,
+  profileChangedAt?: string | number | null,
+  profileImagePath?: string | number | null,
+  role?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

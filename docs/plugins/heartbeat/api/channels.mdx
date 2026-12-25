@@ -1,0 +1,216 @@
+---
+title: "Heartbeat API: Channels"
+sidebarTitle: "Channels"
+description: "Heartbeat API reference for Channels: 5 `heartbeat.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Heartbeat API reference](/plugins/heartbeat/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`channels.create`
+
+Open a thread or chat channel. A private one is shared with the members and groups you invite. The reply has no ID, so find it with channels.list.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.heartbeat.api.channels.create({
+	body: {
+		name: 'Sourdough',
+		description: 'Starters',
+		isPrivate: true,
+		channelCategoryID: 'e6ccb009-ad46-4b09-a6e9-1412d9ff0601',
+		invitedGroups: ['9e455d01-82d8-41a4-a176-fa4d9462e08b'],
+		channelType: 'POSTS',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string,
+  description?: string,
+  isPrivate: boolean,
+  channelCategoryID: string | number,
+  invitedUsers?: string[],
+  invitedGroups?: string[],
+  isReadOnly?: boolean,
+  channelType?: POSTS | CHAT
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+
+## list
+
+`channels.list`
+
+List channels: thread, chat and voice.
+
+**Risk:** `read`
+
+```ts
+await corsair.heartbeat.api.channels.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | null,
+  emoji?: string | null,
+  type?: string | null,
+  isDraft?: boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## remove
+
+`channels.remove`
+
+Delete a channel and what is in it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.heartbeat.api.channels.remove({ channelID: '9e455d01-82d8-41a4-a176-fa4d9462e08b' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `channelID` | `string \| number` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## update
+
+`channels.update`
+
+Change a channel, including who can see it and who can post. restrictedTo replaces the list of members and groups, and null opens the channel to everyone.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.heartbeat.api.channels.update({
+	channelID: '9e455d01-82d8-41a4-a176-fa4d9462e08b',
+	body: {
+		restrictedTo: {
+			invitedUsers: [],
+			invitedGroups: ['e6ccb009-ad46-4b09-a6e9-1412d9ff0601'],
+		},
+		isReadOnly: true,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `channelID` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name?: string,
+  description?: string,
+  restrictedTo?: {
+    invitedUsers?: string[],
+    invitedGroups?: string[]
+  } | null,
+  isReadOnly?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+
+## updateDetails
+
+`channels.updateDetails`
+
+Rename a channel or edit its description.
+
+**Risk:** `write`
+
+```ts
+await corsair.heartbeat.api.channels.updateDetails({
+	channelID: '9e455d01-82d8-41a4-a176-fa4d9462e08b',
+	body: { name: 'Sourdough talk' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `channelID` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name?: string,
+  description?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+

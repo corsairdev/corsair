@@ -1,4 +1,5 @@
 import type { RequiredPluginEndpointSchemas } from 'corsair/core';
+import { FileInputSchema } from 'corsair/http';
 import { z } from 'zod';
 import type { Shape } from './discovery';
 import { discovery, operationIds } from './discovery';
@@ -32,6 +33,11 @@ function build(shape: Shape, direction: Direction): z.ZodType {
 	}
 	if (input && shape.enum?.length) return z.enum(shape.enum);
 	switch (shape.type) {
+		// Our own shape, not Discovery's: the bytes of an upload, as a link or base64.
+		case 'file':
+			return shape.description
+				? FileInputSchema.describe(shape.description)
+				: FileInputSchema;
 		case 'boolean':
 			return z.boolean();
 		case 'string': {

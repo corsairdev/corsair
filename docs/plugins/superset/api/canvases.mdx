@@ -1,0 +1,706 @@
+---
+title: "Apache Superset API: Canvases"
+sidebarTitle: "Canvases"
+description: "Apache Superset API reference for Canvases: 18 `superset.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Apache Superset API reference](/plugins/superset/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## changes
+
+`canvases.changes`
+
+Get a canvas' definition changes since a revision
+
+**Risk:** `read`
+
+```ts
+await corsair.superset.api.canvases.changes({ id_or_uuid: 'eb28eed1-8687-41ad-92ae-3e9674265670', since: 0 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id_or_uuid` | `number \| string` | Yes | — |
+| `since` | `number` | Yes | — |
+
+
+
+**Output:** `Record<string, JsonValue> \| JsonValue[]`
+
+
+---
+
+## create
+
+`canvases.create`
+
+Create a canvas
+
+**Risk:** `write`
+
+```ts
+await corsair.superset.api.canvases.create({
+	body: { title: 'sales' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  certification_details?: string | null,
+  certified_by?: string | null,
+  css?: string | null,
+  definition?: Record<string, JsonValue> | null,
+  description?: string | null,
+  external_url?: string | null,
+  is_managed_externally?: boolean | null,
+  slug?: string | null,
+  theme_id?: number | string | null,
+  title: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `Record<string, JsonValue> \| JsonValue[] \| null`
+
+
+---
+
+## createWithAccess
+
+`canvases.createWithAccess`
+
+Create a canvas including access, publication or replacement settings.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.superset.api.canvases.createWithAccess({
+	body: { title: 'sales' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  certification_details?: string | null,
+  certified_by?: string | null,
+  css?: string | null,
+  definition?: Record<string, JsonValue> | null,
+  description?: string | null,
+  editors?: (number | string)[],
+  external_url?: string | null,
+  is_managed_externally?: boolean | null,
+  slug?: string | null,
+  theme_id?: number | string | null,
+  title: string,
+  viewers?: (number | string)[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `Record<string, JsonValue> \| JsonValue[] \| null`
+
+
+---
+
+## data
+
+`canvases.data`
+
+Get a placement's data
+
+**Risk:** `read`
+
+```ts
+await corsair.superset.api.canvases.data({
+	id_or_uuid: 'eb28eed1-8687-41ad-92ae-3e9674265670',
+	placement_id: 'sales',
+	body: {
+		runtime_filters: [1],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id_or_uuid` | `number \| string` | Yes | — |
+| `placement_id` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  runtime_filters?: JsonValue[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `Record<string, JsonValue>` | Yes | — |
+| `etag` | `string` | No | — |
+
+
+
+---
+
+## definition
+
+`canvases.definition`
+
+Get a canvas' definition
+
+**Risk:** `read`
+
+```ts
+await corsair.superset.api.canvases.definition({ id_or_uuid: 'eb28eed1-8687-41ad-92ae-3e9674265670' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id_or_uuid` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `Record<string, JsonValue>` | Yes | — |
+| `etag` | `string` | No | — |
+
+
+
+---
+
+## delete
+
+`canvases.delete`
+
+Delete a canvas
+
+**Risk:** `destructive`
+
+```ts
+await corsair.superset.api.canvases.delete({ pk: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pk` | `number \| string` | Yes | — |
+
+
+
+**Output:** `Record<string, JsonValue> \| JsonValue[] \| null`
+
+
+---
+
+## deleteMany
+
+`canvases.deleteMany`
+
+Delete canvases
+
+**Risk:** `destructive`
+
+```ts
+await corsair.superset.api.canvases.deleteMany({
+	q: [1],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `q` | `(number \| string)[]` | Yes | — |
+
+
+
+**Output:** `Record<string, JsonValue> \| JsonValue[] \| null`
+
+
+---
+
+## fromDashboard
+
+`canvases.fromDashboard`
+
+Create a canvas showing what a dashboard shows
+
+**Risk:** `write`
+
+```ts
+await corsair.superset.api.canvases.fromDashboard({
+	id_or_slug: 'sales',
+	body: { title: 'sales' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id_or_slug` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  slug?: string | null,
+  title?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `Record<string, JsonValue> \| JsonValue[] \| null`
+
+
+---
+
+## get
+
+`canvases.get`
+
+Get a record from canvases
+
+**Risk:** `read`
+
+```ts
+await corsair.superset.api.canvases.get({ pk: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pk` | `number \| string` | Yes | — |
+| `q` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="q full type">
+
+```text
+{
+  columns?: string[],
+  keys?: (show_columns | description_columns | label_columns | show_title | none)[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `Record<string, JsonValue>` | Yes | — |
+| `etag` | `string` | No | — |
+
+
+
+---
+
+## info
+
+`canvases.info`
+
+Read the metadata for canvases
+
+**Risk:** `read`
+
+```ts
+await corsair.superset.api.canvases.info({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `q` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="q full type">
+
+```text
+{
+  add_columns?: Record<string, JsonValue>,
+  edit_columns?: Record<string, JsonValue>,
+  keys?: (add_columns | edit_columns | filters | permissions | add_title | edit_title | none)[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `Record<string, JsonValue>`
+
+
+---
+
+## list
+
+`canvases.list`
+
+List canvases
+
+**Risk:** `read`
+
+```ts
+await corsair.superset.api.canvases.list({
+	q: { page: 0, page_size: 20 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `q` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="q full type">
+
+```text
+{
+  columns?: string[],
+  filters?: {
+    col: string,
+    opr: string,
+    value: JsonValue
+  }[],
+  keys?: (list_columns | order_columns | label_columns | description_columns | list_title | none)[],
+  order_column?: string,
+  order_direction?: asc | desc,
+  page?: number,
+  page_size?: number,
+  select_columns?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `JsonValue[]` | Yes | — |
+| `count` | `number \| string \| null` | No | — |
+| `ids` | `(number \| string)[] \| null` | No | — |
+| `etag` | `string` | No | — |
+
+
+
+---
+
+## related
+
+`canvases.related`
+
+Get related fields data
+
+**Risk:** `read`
+
+```ts
+await corsair.superset.api.canvases.related({
+	column_name: 'owners',
+	q: { page: 0, page_size: 20 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `column_name` | `number \| string` | Yes | — |
+| `q` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="q full type">
+
+```text
+{
+  filter?: string,
+  include_ids?: (number | string)[],
+  page?: number,
+  page_size?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `JsonValue[]` | Yes | — |
+| `count` | `number \| string \| null` | No | — |
+| `ids` | `(number \| string)[] \| null` | No | — |
+| `etag` | `string` | No | — |
+
+
+
+---
+
+## restoreVersion
+
+`canvases.restoreVersion`
+
+Make an earlier version the canvas' latest one
+
+**Risk:** `destructive`
+
+```ts
+await corsair.superset.api.canvases.restoreVersion({ uuid_str: 'eb28eed1-8687-41ad-92ae-3e9674265670', version_uuid_str: 'eb28eed1-8687-41ad-92ae-3e9674265670' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid_str` | `number \| string` | Yes | — |
+| `version_uuid_str` | `number \| string` | Yes | — |
+
+
+
+**Output:** `Record<string, JsonValue> \| JsonValue[] \| null`
+
+
+---
+
+## schema
+
+`canvases.schema`
+
+Get the canvas definition schema and widget behavior
+
+**Risk:** `read`
+
+```ts
+await corsair.superset.api.canvases.schema({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `Record<string, JsonValue> \| JsonValue[]`
+
+
+---
+
+## update
+
+`canvases.update`
+
+Update canvas title, description or styles
+
+**Risk:** `write`
+
+```ts
+await corsair.superset.api.canvases.update({
+	pk: 1,
+	body: { description: 'sales' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pk` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  certification_details?: string | null,
+  certified_by?: string | null,
+  css?: string | null,
+  description?: string | null,
+  external_url?: string | null,
+  is_managed_externally?: boolean | null,
+  slug?: string | null,
+  theme_id?: number | string | null,
+  title?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `Record<string, JsonValue> \| JsonValue[] \| null`
+
+
+---
+
+## updateWithAccess
+
+`canvases.updateWithAccess`
+
+Update canvas title, description or styles including access, publication or replacement settings.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.superset.api.canvases.updateWithAccess({
+	pk: 1,
+	body: { description: 'sales' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pk` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  certification_details?: string | null,
+  certified_by?: string | null,
+  css?: string | null,
+  description?: string | null,
+  editors?: (number | string)[],
+  external_url?: string | null,
+  is_managed_externally?: boolean | null,
+  slug?: string | null,
+  theme_id?: number | string | null,
+  title?: string,
+  viewers?: (number | string)[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `Record<string, JsonValue> \| JsonValue[] \| null`
+
+
+---
+
+## version
+
+`canvases.version`
+
+Read-only snapshot of a canvas at a given version
+
+**Risk:** `read`
+
+```ts
+await corsair.superset.api.canvases.version({ uuid_str: 'eb28eed1-8687-41ad-92ae-3e9674265670', version_uuid_str: 'eb28eed1-8687-41ad-92ae-3e9674265670' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid_str` | `number \| string` | Yes | — |
+| `version_uuid_str` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `Record<string, JsonValue>` | Yes | — |
+| `etag` | `string` | No | — |
+
+
+
+---
+
+## versions
+
+`canvases.versions`
+
+List the saved versions of a canvas
+
+**Risk:** `read`
+
+```ts
+await corsair.superset.api.canvases.versions({ uuid_str: 'eb28eed1-8687-41ad-92ae-3e9674265670' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid_str` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `JsonValue[]` | Yes | — |
+| `count` | `number \| string \| null` | No | — |
+| `ids` | `(number \| string)[] \| null` | No | — |
+| `etag` | `string` | No | — |
+
+
+
+---
+

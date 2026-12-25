@@ -1,0 +1,186 @@
+---
+title: "bol Retailer API plugin"
+sidebarTitle: "Overview"
+description: "Manage bol offers, orders, shipments, returns and invoices. Follow asynchronous jobs and signed seller notifications."
+---
+
+Use **bol Retailer API** through Corsair: one client, typed API calls, and incoming webhooks.
+
+In your bol seller account, add a technical contact in API settings and create client credentials for this connection. Enter the client ID and its secret. Connect checks access by requesting one offer. Enable offer read access and the permissions for the resources you use. Approved intermediaries can use their own registered OAuth app with the exact HTTPS callback and the offline_access scope to renew access for all selected operations.
+
+Start with orders.list, then use orders.get for the order item IDs. Request shippingLabels.getDeliveryOptions before buying a label. A processStatusId means bol accepted a job. Follow it with processes.get and check the resulting entityId before repeating a shipment, return, cancellation or label purchase. Use page for numbered lists. For offers, pass page.nextCursor back as cursor and keep the other filters unchanged.
+
+For signed webhooks, allow retailer-info.read, subscriptions.read and subscriptions.manage. The receiver checks the raw body against bol's RSA public keys and the signed retailer ID. Refresh its configuration when bol rotates keys. For direct delivery, store a JSON string containing retailerId from retailers.get with retailerId set to current and signatureKeys from subscriptions.getKeys in webhook_signature. Deduplicate by retailerId, event.resource, event.resourceId, event.type and timestamp.
+
+See the [Retailer API guide](https://api.bol.com/retailer/public/Retailer-API/index.html) and [event types](https://api.bol.com/retailer/public/Retailer-API/v11/functional/subscriptions-api/supported-event-types.html).
+
+**What you get:**
+
+- 86 typed API operations
+- 7 incoming webhook event types
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/bolcom better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/bolcom better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/bolcom better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/bolcom better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { bolcom } from '@corsair-dev/bolcom';
+
+export const corsair = createCorsair({
+	plugins: [
+		bolcom({
+			authType: 'api_key',
+		}),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="API Key (Recommended)">
+
+Before the first authenticated call, store the bol Retailer API credentials for the selected tenant and account. Supply `api_key`, `client_id`. With Hub, enter the values together on the connect page. Keep secrets out of shell arguments. See [API key auth](/concepts/api-key).
+
+```ts
+bolcom({
+	authType: 'api_key',
+})
+```
+
+More: [API Key](/concepts/api-key)
+
+</Tab>
+<Tab title="Managed OAuth">
+
+No setup required. Corsair hosts the OAuth app for **bol Retailer API** — your tenants connect through Hub when they sign in.
+
+```ts
+bolcom({
+	authType: 'managed',
+})
+```
+
+More: [Managed OAuth](/concepts/auth#managed)
+
+</Tab>
+<Tab title="OAuth 2.0">
+
+Open [hub.corsair.dev](https://hub.corsair.dev/dashboard), navigate to your project, and enter the **client ID** and **client secret** from your bol Retailer API OAuth app.
+
+```ts
+bolcom({
+	authType: 'oauth_2',
+})
+```
+
+More: [OAuth 2.0](/concepts/oauth)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'bolcom',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**List the first page of offers**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.bolcom.api.offers.list({ pageSize: 10 });
+```
+
+
+**`content.submit`**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.bolcom.api.content.submit({
+	body: {
+		language: 'nl',
+		attributes: [{
+			id: 'EAN',
+			values: [{ value: '0000007740404' }],
+		}, {
+			id: 'Width',
+			values: [{ value: '14.5' }],
+		}],
+	},
+});
+```
+
+
+See the full list on the [API](/plugins/bolcom/api) page.
+
+## Webhooks
+
+This plugin registers **7** webhook event types. Configure the provider to POST to your Corsair HTTP handler, then use `webhookHooks` on the plugin factory.
+
+See [Webhooks](/plugins/bolcom/webhooks) for every event path and payload shape, and [Webhooks concept](/concepts/webhooks) for routing.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/bolcom/api">
+    Every `bolcom.api.*` operation with input and output types.
+  </Card>
+  <Card title="Webhooks" href="/plugins/bolcom/webhooks">
+    Event paths, payloads, and `webhookHooks` examples.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>

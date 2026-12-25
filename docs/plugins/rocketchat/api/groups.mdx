@@ -1,0 +1,1537 @@
+---
+title: "Rocket.Chat API: Groups"
+sidebarTitle: "Groups"
+description: "Rocket.Chat API reference for Groups: 31 `rocketchat.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Rocket.Chat API reference](/plugins/rocketchat/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addEveryone
+
+`groups.addEveryone`
+
+Add every user of the workspace to a private group.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.rocketchat.api.groups.addEveryone({ roomId: 'ByehQjC44FwMeiLbX', activeUsersOnly: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `roomId` | `string` | Yes | Room ID |
+| `activeUsersOnly` | `boolean` | No | Add only active users to the room. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+| `group` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="group full type">
+
+```text
+{
+  _id?: string | null,
+  name?: string | null,
+  t?: string | null,
+  usernames?: string[] | null,
+  msgs?: number | null,
+  u?: {
+    _id?: string | null,
+    username?: string | null
+  } | null,
+  ts?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## addLeader
+
+`groups.addLeader`
+
+Make a member the leader of a private group.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.rocketchat.api.groups.addLeader({ roomId: 'ByehQjC44FwMeiLbX', userId: 'oCHkav5Zf6vmpu2W2' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `roomId` | `string` | Yes | Room ID |
+| `userId` | `string` | Yes | User ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+
+
+
+---
+
+## addModerator
+
+`groups.addModerator`
+
+Make a member a moderator of a private group, and of the team if it is its main room.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.rocketchat.api.groups.addModerator({ roomId: 'ByehQjC44FwMeiLbX', userId: 'nSYqWzZ4GsKTX4dyK' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `roomId` | `string` | Yes | Room ID |
+| `userId` | `string` | Yes | User ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+
+
+
+---
+
+## addOwner
+
+`groups.addOwner`
+
+Make a member an owner of a private group. In the main room of a team they own the team too.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.rocketchat.api.groups.addOwner({ roomId: 'ByehQjC44FwMeiLbX', userId: 'nSYqWzZ4GsKTX4dyK' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `roomId` | `string` | Yes | Room ID |
+| `userId` | `string` | Yes | User ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+
+
+
+---
+
+## archive
+
+`groups.archive`
+
+Archive a private group. Nobody can post until it is unarchived.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.rocketchat.api.groups.archive({ roomId: 'ByehQjC44FwMeiLbX' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `roomId` | `string` | Yes | Room ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+
+
+
+---
+
+## convertToTeam
+
+`groups.convertToTeam`
+
+Turn a private group into a team. Its members become team members.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.rocketchat.api.groups.convertToTeam({ roomId: 'JZ8Y2dLfYhsg323Rf' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `roomId` | `string` | Yes | Room ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `team` | `object \| null` | No | — |
+| `success` | `boolean` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="team full type">
+
+```text
+{
+  _id?: string | null,
+  name?: string | null,
+  type?: number | null,
+  createdAt?: string | null,
+  createdBy?: {
+    _id?: string | null,
+    username?: string | null
+  } | null,
+  _updatedAt?: string | null,
+  roomId?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`groups.create`
+
+Create a private group with you as its owner. Add people with groups.invite.
+
+**Risk:** `write`
+
+```ts
+await corsair.rocketchat.api.groups.create({
+	name: 'launch-plan',
+	extraData: { topic: 'Launch' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | The name of the new private group. |
+| `readOnly` | `boolean` | No | Only owners and moderators can post |
+| `customFields` | `Record<string, JsonValue>` | No | Custom fields by name, as defined in the workspace settings |
+| `extraData` | `object` | No | More settings, such as the topic |
+
+<AccordionGroup>
+<Accordion title="extraData full type">
+
+```text
+{
+  broadcast?: boolean,
+  encrypted?: boolean,
+  xmppFederated?: boolean,
+  topic?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `group` | `object \| null` | No | — |
+| `skippedMembers` | `string[] \| null` | No | — |
+| `success` | `boolean` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="group full type">
+
+```text
+{
+  _id?: string | null,
+  name?: string | null,
+  t?: string | null,
+  msgs?: number | null,
+  u?: {
+    _id?: string | null,
+    username?: string | null
+  } | null,
+  ts?: string | null,
+  ro?: boolean | null,
+  sysMes?: boolean | null,
+  _updatedAt?: string | null,
+  usersCount?: number | null,
+  abacAttributes?: {
+    key?: string | null,
+    values?: JsonValue | null
+  }[] | null,
+  xmppFederation?: {
+    version?: number | null,
+    role?: string | null,
+    muc?: string | null,
+    origin?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`groups.get`
+
+Read one private group by ID or name.
+
+**Risk:** `read`
+
+```ts
+await corsair.rocketchat.api.groups.get({ roomId: 'ByehQjC44FwMeiLbX' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `roomId` | `string` | No | Room ID. Give this or roomName. |
+| `roomName` | `string` | No | Room name. Give this or roomId. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `group` | `object \| null` | No | — |
+| `success` | `boolean` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="group full type">
+
+```text
+{
+  _id?: string | null,
+  name?: string | null,
+  fname?: string | null,
+  t?: string | null,
+  msgs?: number | null,
+  usersCount?: number | null,
+  u?: {
+    _id?: string | null,
+    username?: string | null
+  } | null,
+  customFields?: JsonValue | null,
+  broadcast?: boolean | null,
+  encrypted?: boolean | null,
+  ts?: string | null,
+  ro?: boolean | null,
+  default?: boolean | null,
+  sysMes?: boolean | null,
+  _updatedAt?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getCounters
+
+`groups.getCounters`
+
+Read the unread and message counts of a private group.
+
+**Risk:** `read`
+
+```ts
+await corsair.rocketchat.api.groups.getCounters({ roomId: 'ByehQjC44FwMeiLbX' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `roomId` | `string` | No | Room ID. Give this or roomName. |
+| `roomName` | `string` | No | Room name. Give this or roomId. |
+| `userId` | `string` | No | Counters for provided user ID (you need to have the view-room-administration permission for calling user). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `joined` | `boolean \| null` | No | — |
+| `members` | `number \| null` | No | — |
+| `unreads` | `number \| null` | No | — |
+| `unreadsFrom` | `string \| null` | No | — |
+| `msgs` | `number \| null` | No | — |
+| `latest` | `string \| null` | No | — |
+| `userMentions` | `number \| null` | No | — |
+| `success` | `boolean` | Yes | — |
+
+
+
+---
+
+## getHistory
+
+`groups.getHistory`
+
+Read the messages of a private group between two times, newest first.
+
+**Risk:** `read`
+
+```ts
+await corsair.rocketchat.api.groups.getHistory({ roomId: 'ByehQjC44FwMeiLbX' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `roomId` | `string` | Yes | Room ID |
+| `latest` | `string \| string` | No | End of the time range, in ISO 8601 |
+| `oldest` | `string \| string` | No | Start of the time range, in ISO 8601 |
+| `inclusive` | `boolean` | No | Include messages sent exactly at latest and oldest |
+| `unreads` | `boolean` | No | Also count unread messages |
+| `offset` | `number` | No | How many to skip, from the start |
+| `count` | `number` | No | How many to return. The workspace can set a limit. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `messages` | `object[] \| null` | No | — |
+| `success` | `boolean` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="messages full type">
+
+```text
+{
+  _id?: string | null,
+  rid?: string | null,
+  msg?: string | null,
+  ts?: string | null,
+  u?: {
+    _id?: string | null,
+    username?: string | null
+  } | null,
+  _updatedAt?: string | null,
+  t?: string | null,
+  groupable?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## invite
+
+`groups.invite`
+
+Add people to a private group. They can then read it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.rocketchat.api.groups.invite({ roomId: 'ByehQjC44FwMeiLbX', userId: 'nSYqWzZ4GsKTX4dyK' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `roomId` | `string` | No | Room ID. Give this or roomName. |
+| `roomName` | `string` | No | Room name. Give this or roomId. |
+| `userId` | `string` | No | User ID |
+| `username` | `string` | No | Username, instead of userId |
+| `userIds` | `string[]` | No | User IDs, to add several people |
+| `usernames` | `string[]` | No | Usernames, to add several people |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `group` | `object \| null` | No | — |
+| `success` | `boolean` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="group full type">
+
+```text
+{
+  _id?: string | null,
+  ts?: string | null,
+  t?: string | null,
+  name?: string | null,
+  usernames?: string[] | null,
+  u?: {
+    _id?: string | null,
+    username?: string | null
+  } | null,
+  msgs?: number | null,
+  _updatedAt?: string | null,
+  lm?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## leave
+
+`groups.leave`
+
+Leave a private group. You need a new invite to come back.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.rocketchat.api.groups.leave({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `roomId` | `string` | No | Room ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `group` | `object \| null` | No | — |
+| `success` | `boolean` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="group full type">
+
+```text
+{
+  _id?: string | null,
+  name?: string | null,
+  t?: string | null,
+  usernames?: string[] | null,
+  msgs?: number | null,
+  u?: {
+    _id?: string | null,
+    username?: string | null
+  } | null,
+  ts?: string | null,
+  ro?: boolean | null,
+  sysMes?: boolean | null,
+  _updatedAt?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`groups.list`
+
+List the private groups you are in.
+
+**Risk:** `read`
+
+```ts
+await corsair.rocketchat.api.groups.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `offset` | `number` | No | How many to skip, from the start |
+| `count` | `number` | No | How many to return. The workspace can set a limit. |
+| `sort` | `Record<string, 1 \| -1>` | No | Fields to sort by. 1 is ascending, -1 is descending. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groups` | `object[] \| null` | No | — |
+| `offset` | `number \| null` | No | — |
+| `count` | `number \| null` | No | — |
+| `total` | `number \| null` | No | — |
+| `success` | `boolean` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="groups full type">
+
+```text
+{
+  _id?: string | null,
+  name?: string | null,
+  t?: string | null,
+  msgs?: number | null,
+  u?: {
+    _id?: string | null,
+    username?: string | null
+  } | null,
+  ts?: string | null,
+  ro?: boolean | null,
+  sysMes?: boolean | null,
+  _updatedAt?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listAll
+
+`groups.listAll`
+
+List every private group of the workspace. It needs an admin permission.
+
+**Risk:** `read`
+
+```ts
+await corsair.rocketchat.api.groups.listAll({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `offset` | `number` | No | How many to skip, from the start |
+| `count` | `number` | No | How many to return. The workspace can set a limit. |
+| `sort` | `Record<string, 1 \| -1>` | No | Fields to sort by. 1 is ascending, -1 is descending. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groups` | `object[] \| null` | No | — |
+| `offset` | `number \| null` | No | — |
+| `count` | `number \| null` | No | — |
+| `total` | `number \| null` | No | — |
+| `success` | `boolean` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="groups full type">
+
+```text
+{
+  _id?: string | null,
+  name?: string | null,
+  fname?: string | null,
+  t?: string | null,
+  msgs?: number | null,
+  u?: {
+    _id?: string | null,
+    username?: string | null
+  } | null,
+  customFields?: JsonValue | null,
+  ts?: string | null,
+  ro?: boolean | null,
+  sysMes?: boolean | null,
+  _updatedAt?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listFiles
+
+`groups.listFiles`
+
+List the files shared in a private group.
+
+**Risk:** `read`
+
+```ts
+await corsair.rocketchat.api.groups.listFiles({ roomId: 'ByehQjC44FwMeiLbX' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `roomName` | `string` | No | Room name. Give this or roomId. |
+| `roomId` | `string` | No | Room ID. Give this or roomName. |
+| `offset` | `number` | No | How many to skip, from the start |
+| `count` | `number` | No | How many to return. The workspace can set a limit. |
+| `sort` | `Record<string, 1 \| -1>` | No | Fields to sort by. 1 is ascending, -1 is descending. |
+| `typeGroup` | `string` | No | Kind of file: all, image, video, audio, text or application |
+| `name` | `string` | No | The name of the file to search for. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `files` | `object[] \| null` | No | — |
+| `count` | `number \| null` | No | — |
+| `offset` | `number \| null` | No | — |
+| `total` | `number \| null` | No | — |
+| `success` | `boolean` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="files full type">
+
+```text
+{
+  _id?: string | null,
+  name?: string | null,
+  size?: number | null,
+  type?: string | null,
+  rid?: string | null,
+  description?: string | null,
+  store?: string | null,
+  complete?: boolean | null,
+  uploading?: boolean | null,
+  extension?: string | null,
+  progress?: number | null,
+  user?: {
+    _id?: string | null,
+    username?: string | null,
+    name?: string | null
+  } | null,
+  _updatedAt?: string | null,
+  instanceId?: string | null,
+  etag?: string | null,
+  path?: string | null,
+  uploadedAt?: string | null,
+  url?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listIntegrations
+
+`groups.listIntegrations`
+
+List the integrations of a private group. Their tokens are left out. Keys in an address show as ***.
+
+**Risk:** `read`
+
+```ts
+await corsair.rocketchat.api.groups.listIntegrations({ roomId: 'ByehQjC44FwMeiLbX' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `roomId` | `string` | Yes | Room ID |
+| `offset` | `number` | No | How many to skip, from the start |
+| `count` | `number` | No | How many to return. The workspace can set a limit. |
+| `sort` | `Record<string, 1 \| -1>` | No | Fields to sort by. 1 is ascending, -1 is descending. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `integrations` | `object[] \| null` | No | — |
+| `success` | `boolean` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="integrations full type">
+
+```text
+{
+  _id?: string | null,
+  enabled?: boolean | null,
+  username?: string | null,
+  alias?: string | null,
+  avatar?: string | null,
+  name?: string | null,
+  triggerWords?: string[] | null,
+  urls?: JsonValue | null,
+  script?: string | null,
+  scriptEnabled?: boolean | null,
+  impersonateUser?: boolean | null,
+  scriptCompiled?: string | null,
+  scriptError?: JsonValue | null,
+  type?: string | null,
+  userId?: string | null,
+  channel?: string[] | null,
+  _createdAt?: string | null,
+  _createdBy?: {
+    username?: string | null,
+    _id?: string | null
+  } | null,
+  _updatedAt?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listMembers
+
+`groups.listMembers`
+
+List the members of a private group.
+
+**Risk:** `read`
+
+```ts
+await corsair.rocketchat.api.groups.listMembers({ roomId: 'ByehQjC44FwMeiLbX' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `roomId` | `string` | No | Room ID. Give this or roomName. |
+| `roomName` | `string` | No | Room name. Give this or roomId. |
+| `sort` | `Record<string, 1 \| -1>` | No | Fields to sort by. 1 is ascending, -1 is descending. |
+| `count` | `number` | No | How many to return. The workspace can set a limit. |
+| `offset` | `number` | No | How many to skip, from the start |
+| `status` | `string[]` | No | Only members who are online, away, busy or offline |
+| `filter` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `members` | `object[] \| null` | No | — |
+| `count` | `number \| null` | No | — |
+| `offset` | `number \| null` | No | — |
+| `total` | `number \| null` | No | — |
+| `success` | `boolean` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="members full type">
+
+```text
+{
+  _id?: string | null,
+  status?: string | null,
+  name?: string | null,
+  utcOffset?: number | null,
+  username?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listMessages
+
+`groups.listMessages`
+
+List the messages of a private group, with filters for mentions, stars and pins.
+
+**Risk:** `read`
+
+```ts
+await corsair.rocketchat.api.groups.listMessages({ roomId: 'ByehQjC44FwMeiLbX' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `roomId` | `string` | No | Room ID. Give this or roomName. |
+| `roomName` | `string` | No | Room name. Give this or roomId. |
+| `sort` | `Record<string, 1 \| -1>` | No | Fields to sort by. 1 is ascending, -1 is descending. |
+| `offset` | `number` | No | How many to skip, from the start |
+| `count` | `number` | No | How many to return. The workspace can set a limit. |
+| `mentionIds` | `string` | No | Only messages that mention these user IDs, separated by commas |
+| `starredIds` | `string` | No | Only messages starred by these user IDs, separated by commas |
+| `pinned` | `boolean` | No | Only pinned messages |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `messages` | `object[] \| null` | No | — |
+| `count` | `number \| null` | No | — |
+| `offset` | `number \| null` | No | — |
+| `total` | `number \| null` | No | — |
+| `success` | `boolean` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="messages full type">
+
+```text
+{
+  _id?: string | null,
+  rid?: string | null,
+  msg?: string | null,
+  ts?: string | null,
+  u?: {
+    _id?: string | null,
+    username?: string | null,
+    name?: string | null
+  } | null,
+  _updatedAt?: string | null,
+  reactions?: JsonValue | null,
+  mentions?: JsonValue | null,
+  channels?: Record<string, JsonValue>[] | null,
+  starred?: Record<string, JsonValue>[] | {
+    _id?: string | null
+  } | null,
+  t?: string | null,
+  groupable?: boolean | null,
+  attachments?: JsonValue | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## remove
+
+`groups.remove`
+
+Delete a private group with all its messages and files. It can't be undone.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.rocketchat.api.groups.remove({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `roomId` | `string` | No | Room ID. Give this or roomName. |
+| `roomName` | `string` | No | Room name. Give this or roomId. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+
+
+
+---
+
+## removeLeader
+
+`groups.removeLeader`
+
+Take the leader role in a private group away from a member.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.rocketchat.api.groups.removeLeader({ roomId: 'ByehQjC44FwMeiLbX', userId: 'oCHkav5Zf6vmpu2W2' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `roomId` | `string` | Yes | Room ID |
+| `userId` | `string` | Yes | User ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+
+
+
+---
+
+## removeMember
+
+`groups.removeMember`
+
+Remove someone from a private group. In the main room of a team they leave the team too.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.rocketchat.api.groups.removeMember({ roomId: 'ByehQjC44FwMeiLbX', userId: 'nSYqWzZ4GsKTX4dyK' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `roomId` | `string` | Yes | Room ID |
+| `userId` | `string` | Yes | User ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `group` | `object \| null` | No | — |
+| `success` | `boolean` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="group full type">
+
+```text
+{
+  _id?: string | null,
+  name?: string | null,
+  t?: string | null,
+  usernames?: string[] | null,
+  msgs?: number | null,
+  u?: {
+    _id?: string | null,
+    username?: string | null
+  } | null,
+  ts?: string | null,
+  ro?: boolean | null,
+  sysMes?: boolean | null,
+  _updatedAt?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## removeModerator
+
+`groups.removeModerator`
+
+Take the moderator role in a private group away from a member, and in the team if it is its main room.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.rocketchat.api.groups.removeModerator({ roomId: 'ByehQjC44FwMeiLbX', userId: 'oCHkav5Zf6vmpu2W2' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `roomId` | `string` | Yes | Room ID |
+| `userId` | `string` | Yes | User ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+
+
+
+---
+
+## removeOwner
+
+`groups.removeOwner`
+
+Take the owner role in a private group away from a member. The last owner can't be removed.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.rocketchat.api.groups.removeOwner({ roomId: 'ByehQjC44FwMeiLbX', userId: 'oCHkav5Zf6vmpu2W2' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `roomId` | `string` | Yes | Room ID |
+| `userId` | `string` | Yes | User ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+
+
+
+---
+
+## rename
+
+`groups.rename`
+
+Rename a private group. A notice shows in the room, and webhooks move to the new name.
+
+**Risk:** `write`
+
+```ts
+await corsair.rocketchat.api.groups.rename({ roomId: 'ByehQjC44FwMeiLbX', name: 'new-name' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `roomId` | `string` | Yes | Room ID |
+| `name` | `string` | Yes | The new name of the private group. It can not be the same as another or the existing name. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `group` | `object \| null` | No | — |
+| `success` | `boolean` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="group full type">
+
+```text
+{
+  _id?: string | null,
+  name?: string | null,
+  t?: string | null,
+  usernames?: string[] | null,
+  msgs?: number | null,
+  u?: {
+    _id?: string | null,
+    username?: string | null
+  } | null,
+  ts?: string | null,
+  ro?: boolean | null,
+  sysMes?: boolean | null,
+  _updatedAt?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## setAnnouncement
+
+`groups.setAnnouncement`
+
+Set the announcement every member sees at the top of a private group.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.rocketchat.api.groups.setAnnouncement({ roomId: 'ByehQjC44FwMeiLbX', announcement: 'Test announcement' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `roomId` | `string` | Yes | Room ID |
+| `announcement` | `string` | Yes | The announcement to set for the private group. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `announcement` | `string \| null` | No | — |
+| `success` | `boolean` | Yes | — |
+
+
+
+---
+
+## setCustomFields
+
+`groups.setCustomFields`
+
+Replace all custom fields of a private group. The ones you leave out are removed.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.rocketchat.api.groups.setCustomFields({
+	roomId: 'euzoT67Gx6nXcn66M',
+	customFields: { company: 'sell-and-more' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `roomId` | `string` | Yes | Room ID |
+| `customFields` | `Record<string, JsonValue>` | Yes | Custom fields by name, as defined in the workspace settings |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `group` | `object \| null` | No | — |
+| `success` | `boolean` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="group full type">
+
+```text
+{
+  _id?: string | null,
+  fname?: string | null,
+  _updatedAt?: string | null,
+  name?: string | null,
+  t?: string | null,
+  msgs?: number | null,
+  usersCount?: number | null,
+  u?: {
+    _id?: string | null,
+    username?: string | null,
+    name?: string | null
+  } | null,
+  ts?: string | null,
+  ro?: boolean | null,
+  sidepanel?: {
+    items?: string[] | null
+  } | null,
+  teamId?: string | null,
+  teamMain?: boolean | null,
+  rolePrioritiesCreated?: number | null,
+  lastMessage?: {
+    _id?: string | null,
+    rid?: string | null,
+    msg?: string | null,
+    ts?: string | null,
+    u?: {
+      _id?: string | null,
+      username?: string | null,
+      name?: string | null
+    } | null,
+    _updatedAt?: string | null,
+    urls?: JsonValue | null,
+    mentions?: JsonValue | null,
+    channels?: Record<string, JsonValue>[] | null,
+    md?: JsonValue | null
+  } | null,
+  lm?: string | null,
+  encrypted?: boolean | null,
+  e2eKeyId?: string | null,
+  retention?: {
+    enabled?: boolean | null,
+    overrideGlobal?: boolean | null
+  } | null,
+  announcement?: string | null,
+  announcementDetails?: JsonValue | null,
+  customFields?: JsonValue | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## setDescription
+
+`groups.setDescription`
+
+Set the description of a private group. A notice shows in the room.
+
+**Risk:** `write`
+
+```ts
+await corsair.rocketchat.api.groups.setDescription({ roomId: 'ByehQjC44FwMeiLbX', description: 'Test out everything' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `roomId` | `string` | Yes | Room ID |
+| `description` | `string` | Yes | A description for the private channel. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `description` | `string \| null` | No | — |
+| `success` | `boolean` | Yes | — |
+
+
+
+---
+
+## setReadOnly
+
+`groups.setReadOnly`
+
+Set whether only owners and moderators can post in a private group. A notice shows in the room.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.rocketchat.api.groups.setReadOnly({ roomId: 'ByehQjC44FwMei5LbX', readOnly: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `roomId` | `string` | Yes | Room ID |
+| `readOnly` | `boolean` | Yes | Only owners and moderators can post |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `group` | `object \| null` | No | — |
+| `success` | `boolean` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="group full type">
+
+```text
+{
+  _id?: string | null,
+  name?: string | null,
+  t?: string | null,
+  msgs?: number | null,
+  u?: {
+    _id?: string | null,
+    username?: string | null
+  } | null,
+  ts?: string | null,
+  ro?: boolean | null,
+  sysMes?: boolean | null,
+  _updatedAt?: string | null,
+  usernames?: string[] | null,
+  joinCodeRequired?: boolean | null,
+  muted?: string[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## setTopic
+
+`groups.setTopic`
+
+Set the topic of a private group. A notice shows in the room.
+
+**Risk:** `write`
+
+```ts
+await corsair.rocketchat.api.groups.setTopic({ roomId: 'ByehQjC44FwMeiLbX', topic: 'Discuss all of the testing' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `roomId` | `string` | Yes | Room ID |
+| `topic` | `string` | Yes | The group's topic. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `topic` | `string \| null` | No | — |
+| `success` | `boolean` | Yes | — |
+
+
+
+---
+
+## setType
+
+`groups.setType`
+
+Make a private group public (c) or private (p). A notice shows in the room.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.rocketchat.api.groups.setType({ roomId: 'ByehQjC44FwMeiLbX', type: 'c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `roomId` | `string` | Yes | Room ID |
+| `type` | `string` | Yes | The group type. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `group` | `object \| null` | No | — |
+| `success` | `boolean` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="group full type">
+
+```text
+{
+  _id?: string | null,
+  name?: string | null,
+  t?: string | null,
+  msgs?: number | null,
+  u?: {
+    _id?: string | null,
+    username?: string | null
+  } | null,
+  ts?: string | null,
+  ro?: boolean | null,
+  sysMes?: boolean | null,
+  _updatedAt?: string | null,
+  usernames?: string[] | null,
+  joinCodeRequired?: boolean | null,
+  muted?: string[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## unarchive
+
+`groups.unarchive`
+
+Unarchive a private group, so its members can post again.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.rocketchat.api.groups.unarchive({ roomId: 'ByehQjC44FwMeiLbX' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `roomId` | `string` | Yes | Room ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+
+
+
+---
+

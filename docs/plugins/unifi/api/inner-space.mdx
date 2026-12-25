@@ -1,0 +1,284 @@
+---
+title: "UniFi API: Inner Space"
+sidebarTitle: "Inner Space"
+description: "UniFi API reference for Inner Space: 6 `unifi.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [UniFi API reference](/plugins/unifi/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## downloadPlanAssetFile
+
+`innerSpace.downloadPlanAssetFile`
+
+Download plan asset file.
+
+**Risk:** `read`
+
+```ts
+await corsair.unifi.api.innerSpace.downloadPlanAssetFile({ consoleId: '123', planId: '48cc3c26-f830-4eea-934a-cb66030ee1bc', filename: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `consoleId` | `string \| number` | Yes | — |
+| `planId` | `string \| number` | Yes | — |
+| `filename` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a file id (fil_…): pass it to another app wherever that app takes a file URL, or read its text a page at a time with corsair.files.api files.text. |
+| `sourceUrl` | `string` | No | The app's own short-lived link to this file, when it gives one. Anyone holding it can download the file until sourceUrlExpiresAt. |
+| `sourceUrlExpiresAt` | `string` | No | When sourceUrl stops working (ISO 8601), when the app says. Missing when the app gives no time. |
+
+
+
+---
+
+## getProjectDataForIntegration
+
+`innerSpace.getProjectDataForIntegration`
+
+Get project data for integration.
+
+**Risk:** `read`
+
+```ts
+await corsair.unifi.api.innerSpace.getProjectDataForIntegration({ consoleId: '123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `consoleId` | `string \| number` | Yes | — |
+| `mode` | `3D \| 2D` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  shapes?: JsonValue[] | null,
+  plans?: JsonValue[] | null,
+  products?: JsonValue[] | null,
+  wallTypes?: JsonValue[] | null,
+  attenuationObjectTypes?: JsonValue[] | null,
+  project?: {
+    id?: string | number | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listAccessPoints
+
+`innerSpace.listAccessPoints`
+
+List access points.
+
+**Risk:** `read`
+
+```ts
+await corsair.unifi.api.innerSpace.listAccessPoints({ consoleId: '123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `consoleId` | `string \| number` | Yes | — |
+| `siteId` | `string \| number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `access_points` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="access_points full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | null,
+  model?: string | null,
+  mac?: string | null,
+  serial?: string | null,
+  status?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listFloorPlans
+
+`innerSpace.listFloorPlans`
+
+List floor plans.
+
+**Risk:** `read`
+
+```ts
+await corsair.unifi.api.innerSpace.listFloorPlans({ consoleId: '123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `consoleId` | `string \| number` | Yes | — |
+| `siteId` | `string \| number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `floor_plans` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="floor_plans full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listSwitches
+
+`innerSpace.listSwitches`
+
+List switches.
+
+**Risk:** `read`
+
+```ts
+await corsair.unifi.api.innerSpace.listSwitches({ consoleId: '123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `consoleId` | `string \| number` | Yes | — |
+| `siteId` | `string \| number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `switches` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="switches full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | null,
+  model?: string | null,
+  type?: string | null,
+  mac?: string | null,
+  serial?: string | null,
+  status?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listUnplacedDeviceInventory
+
+`innerSpace.listUnplacedDeviceInventory`
+
+List unplaced device inventory.
+
+**Risk:** `read`
+
+```ts
+await corsair.unifi.api.innerSpace.listUnplacedDeviceInventory({ consoleId: '123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `consoleId` | `string \| number` | Yes | — |
+| `siteId` | `string \| number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `devices` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="devices full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | null,
+  model?: string | null,
+  mac?: string | null,
+  serial?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

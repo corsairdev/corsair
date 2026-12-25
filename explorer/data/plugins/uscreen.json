@@ -1,0 +1,2961 @@
+{
+  "id": "uscreen",
+  "displayName": "Uscreen",
+  "description": "Manage customers, access, subscriptions, groups and videos of a Uscreen store, and see what people watch.",
+  "npmPackageName": "@corsair-dev/uscreen",
+  "authTypes": ["api_key"],
+  "defaultAuthType": "api_key",
+  "recommendedAuth": "api_key",
+  "counts": {
+    "api": 36,
+    "webhooks": 0,
+    "db": 0
+  },
+  "docsUrl": "https://help.uscreen.tv/developers/",
+  "category": "entertainment",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": ["api_key", "webhook_signature"]
+    }
+  ],
+  "connect": {
+    "fields": {
+      "api_key": {
+        "required": true,
+        "label": "Publisher API key"
+      }
+    },
+    "check": {
+      "op": "offers.list"
+    }
+  },
+  "api": [
+    {
+      "path": "uscreen.api.accesses.get",
+      "shortPath": "accesses.get",
+      "description": "Read one access of a customer.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "customer_id",
+            "optional": false,
+            "type": "number | string",
+            "description": "The ID or the email address of the customer."
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number | string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "canceled_at",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "origin",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "perform_action_at",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "product_id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "product_type",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "with_manual_billing",
+            "optional": true,
+            "type": "boolean | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "uscreen.api.accesses.grant",
+      "shortPath": "accesses.grant",
+      "description": "Give a customer access to a product without a payment through Uscreen's checkout. The store's automations may email them unless skip_automations is true.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "customer_id",
+            "optional": false,
+            "type": "number | string",
+            "description": "The ID or the email address of the customer."
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ product_id: number | string, product_type: program | recurring | rent | freebie | fixed_price, perform_action_at?: number | string | string, with_manual_billing?: boolean, skip_automations?: boolean }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "canceled_at",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "origin",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "perform_action_at",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "product_id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "product_type",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "with_manual_billing",
+            "optional": true,
+            "type": "boolean | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "uscreen.api.accesses.list",
+      "shortPath": "accesses.list",
+      "description": "List what a customer can watch: subscriptions, rentals, bought and free products. Pass nextPage as page for more, until it is missing.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "customer_id",
+            "optional": false,
+            "type": "number | string",
+            "description": "The ID or the email address of the customer."
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Page number"
+          },
+          {
+            "key": "from",
+            "optional": true,
+            "type": "string",
+            "description": "Starting date and time for the filter range, formatted in RFC 3339. Example: 2023-01-01T00:00:00Z"
+          },
+          {
+            "key": "to",
+            "optional": true,
+            "type": "string",
+            "description": "Ending date and time for the filter range, formatted in RFC 3339. Example: 2023-01-01T00:00:00Z"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "items",
+            "optional": false,
+            "type": "{ canceled_at?: number | string | null, created_at?: number | string | null, id?: number | string | null, origin?: string | null, perform_action_at?: number | string | null, product_id?: number | string | null, product_type?: string | null, with_manual_billing?: boolean | null }[]"
+          },
+          {
+            "key": "nextPage",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "total",
+            "optional": true,
+            "type": "number | string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "uscreen.api.accesses.revoke",
+      "shortPath": "accesses.revoke",
+      "description": "Take an access away from a customer at once.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "customer_id",
+            "optional": false,
+            "type": "number | string",
+            "description": "The ID or the email address of the customer."
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number | string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "uscreen.api.analytics.getWatchTime",
+      "shortPath": "analytics.getWatchTime",
+      "description": "Add up the seconds watched, for a customer, a video or the whole store.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "user_id",
+            "optional": true,
+            "type": "number | string",
+            "description": "User ID or Email"
+          },
+          {
+            "key": "content_id",
+            "optional": true,
+            "type": "number | string",
+            "description": "Video, Collection or Live Event ID"
+          },
+          {
+            "key": "from",
+            "optional": true,
+            "type": "string",
+            "description": "Starting date and time for the filter range, formatted in RFC 3339. Example: 2023-01-01T00:00:00Z. Must be within last 12 months. Default: 12 months ago"
+          },
+          {
+            "key": "to",
+            "optional": true,
+            "type": "string",
+            "description": "Ending date and time for the filter range, formatted in RFC 3339. Example: 2023-01-01T00:00:00Z. Default: current time"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "total_watch_time",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "uscreen.api.analytics.listViews",
+      "shortPath": "analytics.listViews",
+      "description": "List single views: who watched what, when, for how long and on which device. It covers the last six months unless you send from, and at most twelve. Pass nextPage as page for more, until it is missing. Uscreen allows 20 of these calls a minute.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Page number"
+          },
+          {
+            "key": "per_page",
+            "optional": true,
+            "type": "number",
+            "description": "Number of results per page (default 10, max 100)"
+          },
+          {
+            "key": "user_id",
+            "optional": true,
+            "type": "number | string",
+            "description": "User ID or Email"
+          },
+          {
+            "key": "content_id",
+            "optional": true,
+            "type": "number | string",
+            "description": "Video, Collection or Live Event ID"
+          },
+          {
+            "key": "from",
+            "optional": true,
+            "type": "string",
+            "description": "Starting date and time for the filter range, formatted in RFC 3339. Example: 2023-01-01T00:00:00Z. Must be within last 12 months. Default: 6 months ago. Stores that used the 12-month default before December 2026 keep it. Pass `from` to control the range"
+          },
+          {
+            "key": "to",
+            "optional": true,
+            "type": "string",
+            "description": "Ending date and time for the filter range, formatted in RFC 3339. Example: 2023-01-01T00:00:00Z. Default: current time"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "items",
+            "optional": true,
+            "type": "{ content_title?: string | null, content_id?: number | string | null, content_type?: string | null, video_id?: number | string | null, author_id?: number | string | null, author_name?: string | null, user_id?: number | string | null, user_name?: string | null, country_code?: string | null, duration?: number | string | null, browser?: string | null, os?: string | null, platform?: string | null, view_start?: number | string | null, view_end?: number | string | null }[]"
+          },
+          {
+            "key": "nextPage",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "total",
+            "optional": true,
+            "type": "number | string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "uscreen.api.analytics.summarize",
+      "shortPath": "analytics.summarize",
+      "description": "Count views and seconds watched for each customer and video in a period. It covers the last six months unless you send from. Pass nextPage as page for more, until it is missing.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Page number"
+          },
+          {
+            "key": "per_page",
+            "optional": true,
+            "type": "number",
+            "description": "Number of results per page (default 50, max 100)"
+          },
+          {
+            "key": "from",
+            "optional": true,
+            "type": "string",
+            "description": "Starting date and time for the filter range, formatted in RFC 3339. Example: 2023-01-01T00:00:00Z. Must be within last 12 months. Default: 6 months ago. Stores that used the 12-month default before December 2026 keep it. Pass `from` to control the range"
+          },
+          {
+            "key": "to",
+            "optional": true,
+            "type": "string",
+            "description": "Ending date and time for the filter range, formatted in RFC 3339. Example: 2023-01-01T00:00:00Z. Default: current time"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "nextPage",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "total",
+            "optional": true,
+            "type": "number | string"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ user_id?: number | string | null, video_id?: number | string | null, view_count?: number | string | null, total_watch_time?: number | string | null }[]"
+          },
+          {
+            "key": "period",
+            "optional": true,
+            "type": "{ from?: string | null, to?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "uscreen.api.contents.get",
+      "shortPath": "contents.get",
+      "description": "Read one video, collection or live event.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number | string",
+            "description": "Content ID (same as program ID)"
+          },
+          {
+            "key": "include",
+            "optional": true,
+            "type": "author",
+            "description": "Comma-separated list of relationship paths to include in the response. Available relationships: author."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "author",
+            "optional": true,
+            "type": "{ id?: number | string | null, title?: string | null, description?: string | null, image?: string | null, permalink?: string | null } | null"
+          },
+          {
+            "key": "blocked_countries",
+            "optional": true,
+            "type": "string[] | null"
+          },
+          {
+            "key": "categories",
+            "optional": true,
+            "type": "{ id?: number | string | null, title?: string | null, public?: boolean | null, permalink?: string | null, legacy_id?: number | string | null }[] | null"
+          },
+          {
+            "key": "content_type",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "downloadable",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "duration",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "event_launch_date",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "event_state",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "featured_category_image_url",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "free",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "main_poster_url",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "meta_description",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "meta_title",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "part_of_subscription",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "permalink",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "preregistration_screen_text",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "price_cents",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "published_at",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "release_at",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "release_stage",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "rental_period",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "rental_price_cents",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "secondary_poster_url",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "short_description",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "square_poster_url",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "subscription_plans",
+            "optional": true,
+            "type": "{ created_at?: number | string | null, description?: string | null, id?: number | string | null, main_image_url?: string | null, price_cents?: number | string | null, price_mode?: string | null, private?: boolean | null, rental_period?: string | null, rental_price_cents?: number | string | null, rental_price_mode?: string | null, title?: string | null, type?: string | null, url?: string | null }[] | null"
+          },
+          {
+            "key": "tags",
+            "optional": true,
+            "type": "string[] | null"
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "trailer_id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "video_count",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "legacy_id",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "uscreen.api.contents.list",
+      "shortPath": "contents.list",
+      "description": "List videos, collections and live events with their release stage and price. Pass nextPage as page for more, until it is missing.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Page number"
+          },
+          {
+            "key": "include",
+            "optional": true,
+            "type": "author",
+            "description": "Comma-separated list of relationship paths to include in the response. Available relationships: author."
+          },
+          {
+            "key": "from",
+            "optional": true,
+            "type": "string",
+            "description": "Starting date and time for the filter range, formatted in RFC 3339. Example: 2023-01-01T00:00:00Z"
+          },
+          {
+            "key": "to",
+            "optional": true,
+            "type": "string",
+            "description": "Ending date and time for the filter range, formatted in RFC 3339. Example: 2023-01-01T00:00:00Z"
+          },
+          {
+            "key": "content_type",
+            "optional": true,
+            "type": "collection | live_event | video",
+            "description": "Filter results by content type (enum)"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "items",
+            "optional": false,
+            "type": "{ author?: { id?: number | string | null, title?: string | null, description?: string | null, image?: string | null, permalink?: string | null } | null, blocked_countries?: string[] | null, categories?: { id?: number | string | null, title?: string | null, public?: boolean | null, permalink?: string | null, legacy_id?: number | string | null }[] | null, content_type?: string | null, created_at?: number | string | null, description?: string | null, downloadable?: boolean | null, duration?: number | string | null, event_launch_date?: number | string | null, event_state?: string | null, featured_category_image_url?: string | null, free?: boolean | null, id?: number | string | null, main_poster_url?: string | null, meta_description?: string | null, meta_title?: string | null, part_of_subscription?: boolean | null, permalink?: string | null, preregistration_screen_text?: string | null, price_cents?: number | string | null, published_at?: number | string | null, release_at?: number | string | null, release_stage?: string | null, rental_period?: string | null, rental_price_cents?: number | string | null, secondary_poster_url?: string | null, short_description?: string | null, square_poster_url?: string | null, subscription_plans?: { created_at?: number | string | null, description?: string | null, id?: number | string | null, main_image_url?: string | null, price_cents?: number | string | null, price_mode?: string | null, private?: boolean | null, rental_period?: string | null, rental_price_cents?: number | string | null, rental_price_mode?: string | null, title?: string | null, type?: string | null, url?: string | null }[] | null, tags?: string[] | null, title?: string | null, trailer_id?: number | string | null, video_count?: number | string | null, legacy_id?: number | string | null }[]"
+          },
+          {
+            "key": "nextPage",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "total",
+            "optional": true,
+            "type": "number | string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "uscreen.api.contents.publish",
+      "shortPath": "contents.publish",
+      "description": "Publish a video, collection or live event, so that people see it now. For a live event, event_launch_datetime sets when it starts, and people can register.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "content_id",
+            "optional": false,
+            "type": "number | string",
+            "description": "Content ID"
+          },
+          {
+            "key": "event_launch_datetime",
+            "optional": true,
+            "type": "string",
+            "description": "**Live events only.** The date and time when the live event is scheduled to launch, formatted in RFC 3339. Must be in the future. Example: 2025-06-01T12:00:00Z. Similar to what `scheduled` offers for videos and collections."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "author",
+            "optional": true,
+            "type": "{ id?: number | string | null, title?: string | null, description?: string | null, image?: string | null, permalink?: string | null } | null"
+          },
+          {
+            "key": "blocked_countries",
+            "optional": true,
+            "type": "string[] | null"
+          },
+          {
+            "key": "categories",
+            "optional": true,
+            "type": "{ id?: number | string | null, title?: string | null, public?: boolean | null, permalink?: string | null, legacy_id?: number | string | null }[] | null"
+          },
+          {
+            "key": "content_type",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "downloadable",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "duration",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "event_launch_date",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "event_state",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "featured_category_image_url",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "free",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "main_poster_url",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "meta_description",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "meta_title",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "part_of_subscription",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "permalink",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "preregistration_screen_text",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "price_cents",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "published_at",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "release_at",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "release_stage",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "rental_period",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "rental_price_cents",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "secondary_poster_url",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "short_description",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "square_poster_url",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "subscription_plans",
+            "optional": true,
+            "type": "{ created_at?: number | string | null, description?: string | null, id?: number | string | null, main_image_url?: string | null, price_cents?: number | string | null, price_mode?: string | null, private?: boolean | null, rental_period?: string | null, rental_price_cents?: number | string | null, rental_price_mode?: string | null, title?: string | null, type?: string | null, url?: string | null }[] | null"
+          },
+          {
+            "key": "tags",
+            "optional": true,
+            "type": "string[] | null"
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "trailer_id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "video_count",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "legacy_id",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "uscreen.api.contents.schedule",
+      "shortPath": "contents.schedule",
+      "description": "Publish a video or collection by itself at a later time. When it is public now, it is hidden until then, and you have to send schedule_published as true. For live events use contents.publish.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "content_id",
+            "optional": false,
+            "type": "number | string",
+            "description": "Content ID"
+          },
+          {
+            "key": "scheduled_datetime",
+            "optional": false,
+            "type": "string",
+            "description": "The date and time to publish the content, formatted in RFC 3339. Must be in the future. Example: 2025-06-01T12:00:00Z"
+          },
+          {
+            "key": "schedule_published",
+            "optional": true,
+            "type": "boolean",
+            "description": "Set to true to allow scheduling content that is currently published. The content will be unpublished and scheduled for the new date."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "author",
+            "optional": true,
+            "type": "{ id?: number | string | null, title?: string | null, description?: string | null, image?: string | null, permalink?: string | null } | null"
+          },
+          {
+            "key": "blocked_countries",
+            "optional": true,
+            "type": "string[] | null"
+          },
+          {
+            "key": "categories",
+            "optional": true,
+            "type": "{ id?: number | string | null, title?: string | null, public?: boolean | null, permalink?: string | null, legacy_id?: number | string | null }[] | null"
+          },
+          {
+            "key": "content_type",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "downloadable",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "duration",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "event_launch_date",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "event_state",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "featured_category_image_url",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "free",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "main_poster_url",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "meta_description",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "meta_title",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "part_of_subscription",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "permalink",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "preregistration_screen_text",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "price_cents",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "published_at",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "release_at",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "release_stage",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "rental_period",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "rental_price_cents",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "secondary_poster_url",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "short_description",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "square_poster_url",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "subscription_plans",
+            "optional": true,
+            "type": "{ created_at?: number | string | null, description?: string | null, id?: number | string | null, main_image_url?: string | null, price_cents?: number | string | null, price_mode?: string | null, private?: boolean | null, rental_period?: string | null, rental_price_cents?: number | string | null, rental_price_mode?: string | null, title?: string | null, type?: string | null, url?: string | null }[] | null"
+          },
+          {
+            "key": "tags",
+            "optional": true,
+            "type": "string[] | null"
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "trailer_id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "video_count",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "legacy_id",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "uscreen.api.contents.unpublish",
+      "shortPath": "contents.unpublish",
+      "description": "Hide a video, collection or live event from everyone.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "content_id",
+            "optional": false,
+            "type": "number | string",
+            "description": "Content ID"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "author",
+            "optional": true,
+            "type": "{ id?: number | string | null, title?: string | null, description?: string | null, image?: string | null, permalink?: string | null } | null"
+          },
+          {
+            "key": "blocked_countries",
+            "optional": true,
+            "type": "string[] | null"
+          },
+          {
+            "key": "categories",
+            "optional": true,
+            "type": "{ id?: number | string | null, title?: string | null, public?: boolean | null, permalink?: string | null, legacy_id?: number | string | null }[] | null"
+          },
+          {
+            "key": "content_type",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "downloadable",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "duration",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "event_launch_date",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "event_state",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "featured_category_image_url",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "free",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "main_poster_url",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "meta_description",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "meta_title",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "part_of_subscription",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "permalink",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "preregistration_screen_text",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "price_cents",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "published_at",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "release_at",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "release_stage",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "rental_period",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "rental_price_cents",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "secondary_poster_url",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "short_description",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "square_poster_url",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "subscription_plans",
+            "optional": true,
+            "type": "{ created_at?: number | string | null, description?: string | null, id?: number | string | null, main_image_url?: string | null, price_cents?: number | string | null, price_mode?: string | null, private?: boolean | null, rental_period?: string | null, rental_price_cents?: number | string | null, rental_price_mode?: string | null, title?: string | null, type?: string | null, url?: string | null }[] | null"
+          },
+          {
+            "key": "tags",
+            "optional": true,
+            "type": "string[] | null"
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "trailer_id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "video_count",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "legacy_id",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "uscreen.api.customers.create",
+      "shortPath": "customers.create",
+      "description": "Add a customer. Uscreen emails them an invitation unless skip_invite is true, and signs them up for news emails unless you send false for the two opted_in fields. Someone who is already a lead is updated.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ email: string, name: string, password?: string, payment_user_id?: number | string, skip_invite?: boolean, field_1?: string, field_2?: string, field_3?: string, opted_in_for_news_and_updates?: boolean, opted_in_for_community_updates?: boolean, legacy_id?: number | string, tags?: string[], unsubscribed_topic_ids?: (number | string)[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "email",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "subscriber",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "avatar_url",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "referrer",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "custom_fields",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          },
+          {
+            "key": "utm_params",
+            "optional": true,
+            "type": "{ utm_source?: string | null, utm_medium?: string | null, utm_term?: string | null, utm_content?: string | null, utm_campaign?: string | null } | null"
+          },
+          {
+            "key": "opted_in_for_news_and_updates",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "opted_in_for_community_updates",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "origin",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "legacy_id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "tags",
+            "optional": true,
+            "type": "string[] | null"
+          },
+          {
+            "key": "subscribed_topic_ids",
+            "optional": true,
+            "type": "(number | string)[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "uscreen.api.customers.createSignInLink",
+      "shortPath": "customers.createSignInLink",
+      "description": "Make a link that signs its holder in as this customer. Give it to that customer only.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "customer_id",
+            "optional": false,
+            "type": "number | string",
+            "description": "The ID or the email address of the customer."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "url",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "uscreen.api.customers.get",
+      "shortPath": "customers.get",
+      "description": "Read one customer by ID or email address.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number | string",
+            "description": "The ID or the email address."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "email",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "subscriber",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "avatar_url",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "referrer",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "custom_fields",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          },
+          {
+            "key": "utm_params",
+            "optional": true,
+            "type": "{ utm_source?: string | null, utm_medium?: string | null, utm_term?: string | null, utm_content?: string | null, utm_campaign?: string | null } | null"
+          },
+          {
+            "key": "opted_in_for_news_and_updates",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "opted_in_for_community_updates",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "origin",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "legacy_id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "tags",
+            "optional": true,
+            "type": "string[] | null"
+          },
+          {
+            "key": "subscribed_topic_ids",
+            "optional": true,
+            "type": "(number | string)[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "uscreen.api.customers.list",
+      "shortPath": "customers.list",
+      "description": "List the customers of the store with their tags and whether they subscribe, 18 a page. Pass nextPage as page for more, until it is missing.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Page number"
+          },
+          {
+            "key": "from",
+            "optional": true,
+            "type": "string",
+            "description": "Starting date and time for the filter range, formatted in RFC 3339. Example: 2023-01-01T00:00:00Z"
+          },
+          {
+            "key": "to",
+            "optional": true,
+            "type": "string",
+            "description": "Ending date and time for the filter range, formatted in RFC 3339. Example: 2023-01-01T00:00:00Z"
+          },
+          {
+            "key": "date_field",
+            "optional": true,
+            "type": "created_at | updated_at",
+            "description": "Date field to filter by. Available fields: created_at, updated_at. Default: created_at. If not set, created_at is used"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "items",
+            "optional": false,
+            "type": "{ created_at?: number | string | null, email?: string | null, id?: number | string | null, name?: string | null, subscriber?: boolean | null, avatar_url?: string | null, referrer?: string | null, custom_fields?: Record<string, JsonValue> | null, utm_params?: { utm_source?: string | null, utm_medium?: string | null, utm_term?: string | null, utm_content?: string | null, utm_campaign?: string | null } | null, opted_in_for_news_and_updates?: boolean | null, opted_in_for_community_updates?: boolean | null, origin?: string | null, legacy_id?: number | string | null, tags?: string[] | null, subscribed_topic_ids?: (number | string)[] | null }[]"
+          },
+          {
+            "key": "nextPage",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "total",
+            "optional": true,
+            "type": "number | string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "uscreen.api.customers.update",
+      "shortPath": "customers.update",
+      "description": "Change a customer's name, custom fields or tags. Other tags stay. New tags are created, and the store's automations may email people with a tag.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number | string",
+            "description": "The ID or the email address."
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ name?: string, field_1?: string, field_2?: string, field_3?: string, add_tags?: string[], remove_tags?: string[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "email",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "subscriber",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "avatar_url",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "referrer",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "custom_fields",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          },
+          {
+            "key": "utm_params",
+            "optional": true,
+            "type": "{ utm_source?: string | null, utm_medium?: string | null, utm_term?: string | null, utm_content?: string | null, utm_campaign?: string | null } | null"
+          },
+          {
+            "key": "opted_in_for_news_and_updates",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "opted_in_for_community_updates",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "origin",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "legacy_id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "tags",
+            "optional": true,
+            "type": "string[] | null"
+          },
+          {
+            "key": "subscribed_topic_ids",
+            "optional": true,
+            "type": "(number | string)[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "uscreen.api.customers.updateAccount",
+      "shortPath": "customers.updateAccount",
+      "description": "Change what a customer signs in with, their Stripe ID or which emails they get. tags replaces all their tags. unsubscribed_topic_ids only unsubscribes.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number | string",
+            "description": "The ID or the email address."
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ email?: string, password?: string, payment_user_id?: number | string | null, opted_in_for_news_and_updates?: boolean, opted_in_for_community_updates?: boolean, tags?: string[], unsubscribed_topic_ids?: (number | string)[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "email",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "subscriber",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "avatar_url",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "referrer",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "custom_fields",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          },
+          {
+            "key": "utm_params",
+            "optional": true,
+            "type": "{ utm_source?: string | null, utm_medium?: string | null, utm_term?: string | null, utm_content?: string | null, utm_campaign?: string | null } | null"
+          },
+          {
+            "key": "opted_in_for_news_and_updates",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "opted_in_for_community_updates",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "origin",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "legacy_id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "tags",
+            "optional": true,
+            "type": "string[] | null"
+          },
+          {
+            "key": "subscribed_topic_ids",
+            "optional": true,
+            "type": "(number | string)[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "uscreen.api.emailTopics.list",
+      "shortPath": "emailTopics.list",
+      "description": "List the email topics people can unsubscribe from, at most ten.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Page number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "items",
+            "optional": false,
+            "type": "{ id?: number | string | null, title?: string | null, description?: string | null, kind?: string | null, system?: boolean | null }[]"
+          },
+          {
+            "key": "nextPage",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "total",
+            "optional": true,
+            "type": "number | string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "uscreen.api.groupMembers.add",
+      "shortPath": "groupMembers.add",
+      "description": "Add someone to a group, which gives them its plan. A manager can manage the group. The store's automations may email them unless skip_automations is true.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "group_id",
+            "optional": false,
+            "type": "number | string",
+            "description": "Group ID"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ email: string, name: string, role: member | manager, skip_automations?: boolean }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "email",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "role",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "joined_on",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "uscreen.api.groupMembers.list",
+      "shortPath": "groupMembers.list",
+      "description": "List the members of a group. Pass nextPage as page for more, until it is missing.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "group_id",
+            "optional": false,
+            "type": "number | string",
+            "description": "Group ID"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Page number"
+          },
+          {
+            "key": "from",
+            "optional": true,
+            "type": "string",
+            "description": "Starting date and time for the filter range, formatted in RFC 3339. Example: 2023-01-01T00:00:00Z"
+          },
+          {
+            "key": "to",
+            "optional": true,
+            "type": "string",
+            "description": "Ending date and time for the filter range, formatted in RFC 3339. Example: 2023-01-01T00:00:00Z"
+          },
+          {
+            "key": "date_field",
+            "optional": true,
+            "type": "created_at | updated_at",
+            "description": "Date field to filter by. Available fields: created_at, updated_at. Default: created_at. If not set, created_at is used"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "items",
+            "optional": false,
+            "type": "{ id?: number | string | null, email?: string | null, name?: string | null, role?: string | null, joined_on?: number | string | null }[]"
+          },
+          {
+            "key": "nextPage",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "total",
+            "optional": true,
+            "type": "number | string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "uscreen.api.groupMembers.remove",
+      "shortPath": "groupMembers.remove",
+      "description": "Take someone out of a group, so they lose its plan.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "group_id",
+            "optional": false,
+            "type": "number | string",
+            "description": "Group ID"
+          },
+          {
+            "key": "user_id",
+            "optional": false,
+            "type": "number | string",
+            "description": "User ID"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "uscreen.api.groups.create",
+      "shortPath": "groups.create",
+      "description": "Create a group on a plan, billed to an email address. Without number_of_seats it has no limit.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ name: string, billing_email: string, plan_id: number | string, number_of_seats?: number }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "billing_email",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "plan_id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "plan_title",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "number_of_seats",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "used_seats",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "perform_action_at",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "updated_at",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "uscreen.api.groups.delete",
+      "shortPath": "groups.delete",
+      "description": "Delete a group.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number | string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "uscreen.api.groups.list",
+      "shortPath": "groups.list",
+      "description": "List the group subscriptions, with their seats. Groups are a paid add-on of Uscreen. Pass nextPage as page for more, until it is missing.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Page number"
+          },
+          {
+            "key": "from",
+            "optional": true,
+            "type": "string",
+            "description": "Starting date and time for the filter range, formatted in RFC 3339. Example: 2023-01-01T00:00:00Z"
+          },
+          {
+            "key": "to",
+            "optional": true,
+            "type": "string",
+            "description": "Ending date and time for the filter range, formatted in RFC 3339. Example: 2023-01-01T00:00:00Z"
+          },
+          {
+            "key": "date_field",
+            "optional": true,
+            "type": "created_at | updated_at",
+            "description": "Date field to filter by. Available fields: created_at, updated_at. Default: created_at. If not set, created_at is used"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "items",
+            "optional": false,
+            "type": "{ id?: number | string | null, name?: string | null, billing_email?: string | null, plan_id?: number | string | null, plan_title?: string | null, number_of_seats?: number | string | null, used_seats?: number | string | null, status?: string | null, perform_action_at?: number | string | null, created_at?: number | string | null, updated_at?: number | string | null }[]"
+          },
+          {
+            "key": "nextPage",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "total",
+            "optional": true,
+            "type": "number | string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "uscreen.api.invoices.get",
+      "shortPath": "invoices.get",
+      "description": "Read one invoice.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number | string",
+            "description": "Invoice ID"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "amount",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "coupon",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "currency",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "discount",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "gift_amount",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "localized_amount",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "localized_currency",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "localized_discount",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "localized_gift_amount",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "localized_original_price",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "origin",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "original_price",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "paid_at",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "product_id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "product_type",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "taxes",
+            "optional": true,
+            "type": "{ amount?: number | string | null, country_code?: string | null, description?: string | null, display_name?: string | null, inclusive?: boolean | null, jurisdiction?: string | null, percentage?: number | string | null, state?: string | null, tax_type?: string | null }[] | null"
+          },
+          {
+            "key": "trial",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "updated_at",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "user_id",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "uscreen.api.invoices.list",
+      "shortPath": "invoices.list",
+      "description": "List invoices with amounts, discounts and taxes, 30 a page. Amounts are in the smallest unit of the currency, such as cents. Pass nextPage as page for more, until it is missing. total stops at 10,000.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Page number"
+          },
+          {
+            "key": "from",
+            "optional": true,
+            "type": "string",
+            "description": "Starting date and time for the filter range, formatted in RFC 3339. Example: 2023-01-01T00:00:00Z"
+          },
+          {
+            "key": "to",
+            "optional": true,
+            "type": "string",
+            "description": "Ending date and time for the filter range, formatted in RFC 3339. Example: 2023-01-01T00:00:00Z"
+          },
+          {
+            "key": "date_field",
+            "optional": true,
+            "type": "created_at | updated_at",
+            "description": "Date field to filter by. Available fields: created_at, updated_at. Default: created_at. If not set, created_at is used"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "items",
+            "optional": false,
+            "type": "{ amount?: number | string | null, created_at?: number | string | null, coupon?: string | null, currency?: string | null, discount?: number | string | null, gift_amount?: number | string | null, id?: number | string | null, localized_amount?: number | string | null, localized_currency?: string | null, localized_discount?: number | string | null, localized_gift_amount?: number | string | null, localized_original_price?: number | string | null, origin?: string | null, original_price?: number | string | null, paid_at?: number | string | null, product_id?: number | string | null, product_type?: string | null, status?: string | null, taxes?: { amount?: number | string | null, country_code?: string | null, description?: string | null, display_name?: string | null, inclusive?: boolean | null, jurisdiction?: string | null, percentage?: number | string | null, state?: string | null, tax_type?: string | null }[] | null, trial?: boolean | null, updated_at?: number | string | null, user_id?: number | string | null }[]"
+          },
+          {
+            "key": "nextPage",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "total",
+            "optional": true,
+            "type": "number | string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "uscreen.api.offers.get",
+      "shortPath": "offers.get",
+      "description": "Read one offer.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number | string",
+            "description": "Offer ID"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "main_image_url",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "price_cents",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "price_mode",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "private",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "rental_period",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "rental_price_cents",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "rental_price_mode",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "url",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "uscreen.api.offers.list",
+      "shortPath": "offers.list",
+      "description": "List the published plans, bundles and other offers. subscriptions.create and accesses.grant take their IDs. Pass nextPage as page for more, until it is missing.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Page number"
+          },
+          {
+            "key": "from",
+            "optional": true,
+            "type": "string",
+            "description": "Starting date and time for the filter range, formatted in RFC 3339. Example: 2023-01-01T00:00:00Z"
+          },
+          {
+            "key": "to",
+            "optional": true,
+            "type": "string",
+            "description": "Ending date and time for the filter range, formatted in RFC 3339. Example: 2023-01-01T00:00:00Z"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "items",
+            "optional": false,
+            "type": "{ created_at?: number | string | null, description?: string | null, id?: number | string | null, main_image_url?: string | null, price_cents?: number | string | null, price_mode?: string | null, private?: boolean | null, rental_period?: string | null, rental_price_cents?: number | string | null, rental_price_mode?: string | null, title?: string | null, type?: string | null, url?: string | null }[]"
+          },
+          {
+            "key": "nextPage",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "total",
+            "optional": true,
+            "type": "number | string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "uscreen.api.playlistItems.get",
+      "shortPath": "playlistItems.get",
+      "description": "Read one item of a collection.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "content_id",
+            "optional": false,
+            "type": "number | string",
+            "description": "Content ID (same as program ID)"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number | string",
+            "description": "Playlist Item ID"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "chapter_type",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "free",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "uscreen.api.playlistItems.list",
+      "shortPath": "playlistItems.list",
+      "description": "List the videos and files inside a collection.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "content_id",
+            "optional": false,
+            "type": "number | string",
+            "description": "Content ID (same as program ID)"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ chapter_type?: string | null, created_at?: number | string | null, free?: boolean | null, id?: number | string | null, title?: string | null }[]"
+      }
+    },
+    {
+      "path": "uscreen.api.subscriptions.cancel",
+      "shortPath": "subscriptions.cancel",
+      "description": "Cancel the active subscription of a customer. It ends at once, not at the end of the billing period. Subscriptions bought through Apple, Google, Roku or Amazon cannot be canceled here. The result is null when they have none.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "customer_id",
+            "optional": false,
+            "type": "number | string",
+            "description": "The ID or the email address of the customer."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "perform_action_at",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "canceled_at",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "product_id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "product_type",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "with_manual_billing",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "origin",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "platform",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "duration",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "price",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "currency",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "trial",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "trial_period",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "pauses_at",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "resumes_at",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "cover_fees",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "covered_fees",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "uscreen.api.subscriptions.create",
+      "shortPath": "subscriptions.create",
+      "description": "Put a customer on a paid plan. Uscreen can charge them. Someone who never had a trial gets the free trial of the plan, unless you send with_manual_billing true or perform_action_at. The store's automations may email them unless skip_automations is true.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "customer_id",
+            "optional": false,
+            "type": "number | string",
+            "description": "The ID or the email address of the customer."
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ product_id: number | string, with_manual_billing?: boolean, perform_action_at?: number | string, currency?: string, cover_fees?: boolean, skip_automations?: boolean }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "perform_action_at",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "canceled_at",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "product_id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "product_type",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "with_manual_billing",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "origin",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "platform",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "duration",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "price",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "currency",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "trial",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "trial_period",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "pauses_at",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "resumes_at",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "cover_fees",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "covered_fees",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "uscreen.api.subscriptions.get",
+      "shortPath": "subscriptions.get",
+      "description": "Read the active subscription of a customer. The result is null when they have none.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "customer_id",
+            "optional": false,
+            "type": "number | string",
+            "description": "The ID or the email address of the customer."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "perform_action_at",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "canceled_at",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "product_id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "product_type",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "with_manual_billing",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "origin",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "platform",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "duration",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "price",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "currency",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "trial",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "trial_period",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "pauses_at",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "resumes_at",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "cover_fees",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "covered_fees",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "uscreen.api.videos.get",
+      "shortPath": "videos.get",
+      "description": "Read one video.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number | string",
+            "description": "Program ID"
+          },
+          {
+            "key": "include",
+            "optional": true,
+            "type": "author",
+            "description": "Comma-separated list of relationship paths to include in the response. Available relationships: author."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "chapter_ids",
+            "optional": true,
+            "type": "(number | string)[] | null"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "duration",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "filename",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "preview_image_url",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "published_at",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "size",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "source",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "author",
+            "optional": true,
+            "type": "{ id?: number | string | null, title?: string | null, description?: string | null, image?: string | null, permalink?: string | null } | null"
+          },
+          {
+            "key": "legacy_id",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "uscreen.api.videos.list",
+      "shortPath": "videos.list",
+      "description": "List the videos of the store. Pass nextPage as page for more, until it is missing.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Page number"
+          },
+          {
+            "key": "include",
+            "optional": true,
+            "type": "author",
+            "description": "Comma-separated list of relationship paths to include in the response. Available relationships: author."
+          },
+          {
+            "key": "from",
+            "optional": true,
+            "type": "string",
+            "description": "Starting date and time for the filter range, formatted in RFC 3339. Example: 2023-01-01T00:00:00Z"
+          },
+          {
+            "key": "to",
+            "optional": true,
+            "type": "string",
+            "description": "Ending date and time for the filter range, formatted in RFC 3339. Example: 2023-01-01T00:00:00Z"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "items",
+            "optional": false,
+            "type": "{ chapter_ids?: (number | string)[] | null, created_at?: number | string | null, duration?: number | string | null, filename?: string | null, id?: number | string | null, preview_image_url?: string | null, published_at?: number | string | null, size?: number | string | null, source?: string | null, author?: { id?: number | string | null, title?: string | null, description?: string | null, image?: string | null, permalink?: string | null } | null, legacy_id?: number | string | null }[]"
+          },
+          {
+            "key": "nextPage",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "total",
+            "optional": true,
+            "type": "number | string"
+          }
+        ]
+      }
+    }
+  ],
+  "webhooks": [],
+  "db": []
+}

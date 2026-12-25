@@ -1,0 +1,899 @@
+---
+title: "Podbean API reference"
+sidebarTitle: "API"
+description: "API reference for the Podbean plugin in Corsair: every `podbean.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Chapters
+
+### list
+
+`chapters.list`
+
+Get Chapters.
+
+**Risk:** `read`
+
+```ts
+await corsair.podbean.api.chapters.list({ episodeId: 'IWPNG2FB3F' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `episodeId` | `string \| number` | Yes | — |
+
+
+
+**Output:** `object[] \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  title: string,
+  start_time: number | string
+}[] | {
+  chapters: {
+    title: string,
+    start_time: number | string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### replace
+
+`chapters.replace`
+
+Replace all chapters. An empty list removes them all.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.podbean.api.chapters.replace({
+	episodeId: 'IWPNG2FB3F',
+	chapters: [{ title: 'chapter1', start_time: 20 }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `episodeId` | `string \| number` | Yes | — |
+| `chapters` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="chapters full type">
+
+```text
+{
+  title: string,
+  start_time: number | string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `msg` | `string` | Yes | — |
+
+
+
+---
+
+## Embed
+
+### get
+
+`embed.get`
+
+oEmbed.
+
+**Risk:** `read`
+
+```ts
+await corsair.podbean.api.embed.get({ url: 'https://yoursubdomain.podbean.com/e/permalink', format: 'json' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `format` | `json` | No | Defaults to "json". |
+| `url` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `version` | `number \| string` | Yes | — |
+
+
+
+---
+
+## Episodes
+
+### createDraft
+
+`episodes.createDraft`
+
+Save an unpublished episode draft.
+
+**Risk:** `write`
+
+```ts
+await corsair.podbean.api.episodes.createDraft({ title: 'Good day', content: 'Time you enjoy wasting.', media_key: 'tmp2/49755/abc.mp3' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `title` | `string` | Yes | — |
+| `content` | `string` | Yes | — |
+| `logo_key` | `string` | No | — |
+| `media_key` | `string` | No | — |
+| `transcripts_key` | `string` | No | — |
+| `remote_logo_url` | `string` | No | — |
+| `remote_media_url` | `string` | No | — |
+| `remote_transcripts_url` | `string` | No | — |
+| `season_number` | `number \| string` | No | — |
+| `episode_number` | `number \| string` | No | — |
+| `apple_episode_type` | `string` | No | — |
+| `content_explicit` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `episode` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="episode full type">
+
+```text
+{
+  publish_time?: number | string | null,
+  id: string | number,
+  title?: string | null,
+  content?: string | null,
+  status?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### delete
+
+`episodes.delete`
+
+Delete an episode and optionally its media file.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.podbean.api.episodes.delete({ episodeId: 'IWPNG2FB3F' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `episodeId` | `string \| number` | Yes | — |
+| `delete_media_file` | `yes \| no` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `msg` | `string` | Yes | — |
+
+
+
+---
+
+### get
+
+`episodes.get`
+
+Read Episode.
+
+**Risk:** `read`
+
+```ts
+await corsair.podbean.api.episodes.get({ episodeId: 'IWPNG2FB3F' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `episodeId` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `episode` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="episode full type">
+
+```text
+{
+  publish_time?: number | string | null,
+  id: string | number,
+  title?: string | null,
+  content?: string | null,
+  status?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`episodes.list`
+
+Get Episodes.
+
+**Risk:** `read`
+
+```ts
+await corsair.podbean.api.episodes.list({ offset: 0, limit: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `offset` | `number \| string` | No | — |
+| `limit` | `number \| string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `episodes` | `object[]` | Yes | — |
+| `offset` | `number \| string \| null` | No | — |
+| `limit` | `number \| string \| null` | No | — |
+| `count` | `number \| string \| null` | No | — |
+| `has_more` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="episodes full type">
+
+```text
+{
+  publish_time?: number | string | null,
+  id: string | number,
+  title?: string | null,
+  content?: string | null,
+  status?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### publish
+
+`episodes.publish`
+
+Always create a new episode. Use status publish to release it or future with publish_timestamp to schedule it. To publish an existing draft, use episodes.update with its ID.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.podbean.api.episodes.publish({
+	title: 'Good day',
+	content: 'Time you enjoy wasting.',
+	status: 'publish',
+	media_key: 'tmp2/49755/abc.mp3',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `title` | `string` | Yes | — |
+| `content` | `string` | Yes | — |
+| `status` | `publish \| draft \| future` | Yes | — |
+| `logo_key` | `string` | No | — |
+| `media_key` | `string` | No | — |
+| `transcripts_key` | `string` | No | — |
+| `remote_logo_url` | `string` | No | — |
+| `remote_media_url` | `string` | No | — |
+| `remote_transcripts_url` | `string` | No | — |
+| `season_number` | `number \| string` | No | — |
+| `episode_number` | `number \| string` | No | — |
+| `apple_episode_type` | `string` | No | — |
+| `publish_timestamp` | `number \| string` | No | — |
+| `content_explicit` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `episode` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="episode full type">
+
+```text
+{
+  publish_time?: number | string | null,
+  id: string | number,
+  title?: string | null,
+  content?: string | null,
+  status?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### update
+
+`episodes.update`
+
+Change or release an existing episode. Omitting publish_timestamp when publishing resets its publication date to now. Pass the original publish_time from episodes.get to preserve feed order.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.podbean.api.episodes.update({
+	episodeId: 'IWPNG2FB3F',
+	title: 'Good day',
+	content: 'Time you enjoy wasting.',
+	status: 'publish',
+	media_key: 'tmp2/49755/abc.mp3',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `episodeId` | `string \| number` | Yes | — |
+| `title` | `string` | Yes | — |
+| `content` | `string` | Yes | — |
+| `status` | `publish \| draft \| future` | Yes | — |
+| `logo_key` | `string` | No | — |
+| `media_key` | `string` | No | — |
+| `transcripts_key` | `string` | No | — |
+| `remote_media_url` | `string` | No | — |
+| `remote_logo_url` | `string` | No | — |
+| `remote_transcripts_url` | `string` | No | — |
+| `season_number` | `number \| string` | No | — |
+| `episode_number` | `number \| string` | No | — |
+| `apple_episode_type` | `string` | No | — |
+| `publish_timestamp` | `number \| string` | No | — |
+| `content_explicit` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `episode` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="episode full type">
+
+```text
+{
+  publish_time?: number | string | null,
+  id: string | number,
+  title?: string | null,
+  content?: string | null,
+  status?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Files
+
+### upload
+
+`files.upload`
+
+Upload a media file and return its file key for publication.
+
+**Risk:** `write`
+
+```ts
+await corsair.podbean.api.files.upload({
+	file: { filename: 'abc.mp3', base64: 'SGk=', contentType: 'audio/mpeg' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file` | `string \| object` | Yes | A file: a public URL to it, or &#123;url, filename?, contentType?&#125;, or &#123;base64, filename?, contentType?&#125; for a small one. |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file_key` | `string` | Yes | — |
+
+
+
+---
+
+## Podcast
+
+### get
+
+`podcast.get`
+
+Get Podcast.
+
+**Risk:** `read`
+
+```ts
+await corsair.podbean.api.podcast.get({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `podcast` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="podcast full type">
+
+```text
+{
+  title?: string | null,
+  desc?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### update
+
+`podcast.update`
+
+Update Podcast.
+
+**Risk:** `write`
+
+```ts
+await corsair.podbean.api.podcast.update({ title: 'Updated Podcast Title' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `title` | `string` | No | — |
+| `desc` | `string` | No | — |
+| `category_name` | `string` | No | — |
+| `author` | `string` | No | — |
+| `copyright` | `string` | No | — |
+| `logo_key` | `string` | No | — |
+| `remote_logo_url` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `podcast` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="podcast full type">
+
+```text
+{
+  title?: string | null,
+  desc?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Reports
+
+### downloads
+
+`reports.downloads`
+
+Raw data reports for podcast downloads.
+
+**Risk:** `read`
+
+```ts
+await corsair.podbean.api.reports.downloads({ podcast_id: 123, year: 2024 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `podcast_id` | `string \| number` | Yes | — |
+| `year` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `download_urls` | `Record<string, string \| false> \| string[]` | Yes | — |
+
+
+
+---
+
+### engagement
+
+`reports.engagement`
+
+Raw data reports on podcast engagement.
+
+**Risk:** `read`
+
+```ts
+await corsair.podbean.api.reports.engagement({ podcast_id: 123, year: 2024 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `podcast_id` | `string \| number` | Yes | — |
+| `year` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `download_urls` | `Record<string, string \| false> \| string[]` | Yes | — |
+
+
+
+---
+
+## Stats
+
+### countries
+
+`stats.countries`
+
+Country Stats.
+
+**Risk:** `read`
+
+```ts
+await corsair.podbean.api.stats.countries({ start: '2024-12-01', end: '2024-12-31', period: 'd' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `start` | `string` | Yes | — |
+| `end` | `string` | Yes | — |
+| `period` | `d \| m` | Yes | — |
+
+
+
+**Output:** `Record<string, number \| string>`
+
+
+---
+
+### downloads
+
+`stats.downloads`
+
+Download Stats.
+
+**Risk:** `read`
+
+```ts
+await corsair.podbean.api.stats.downloads({ start: '2024-12-01' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `episode_id` | `string \| number` | No | — |
+| `start` | `string` | Yes | — |
+| `end` | `string` | No | — |
+| `period` | `d \| m` | No | — |
+
+
+
+**Output:** `Record<string, number \| string>`
+
+
+---
+
+### engagement
+
+`stats.engagement`
+
+Episode Engagement stats.
+
+**Risk:** `read`
+
+```ts
+await corsair.podbean.api.stats.engagement({ episode_id: 'IWPNG2FB3F', period: 'all_time' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `episode_id` | `string \| number` | Yes | — |
+| `period` | `all_time \| this_month \| last_month` | Yes | — |
+
+
+
+**Output:** `Record<string, number \| string>`
+
+
+---
+
+### networkListeners
+
+`stats.networkListeners`
+
+Daily listener reports on network.
+
+**Risk:** `read`
+
+```ts
+await corsair.podbean.api.stats.networkListeners({ month: '202412' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `month` | `string \| number` | Yes | Calendar month as YYYYMM |
+
+
+
+**Output:** `Record<string, number \| string>`
+
+
+---
+
+### platforms
+
+`stats.platforms`
+
+Platform Stats.
+
+**Risk:** `read`
+
+```ts
+await corsair.podbean.api.stats.platforms({ start: '2024-12-01', end: '2024-12-31', period: 'd' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `start` | `string` | Yes | — |
+| `end` | `string` | Yes | — |
+| `period` | `d \| m` | Yes | — |
+
+
+
+**Output:** `Record<string, number \| string>`
+
+
+---
+
+### podcastListeners
+
+`stats.podcastListeners`
+
+Daily listener reports on podcast.
+
+**Risk:** `read`
+
+```ts
+await corsair.podbean.api.stats.podcastListeners({ month: '202412' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `month` | `string \| number` | Yes | Calendar month as YYYYMM |
+
+
+
+**Output:** `Record<string, number \| string>`
+
+
+---
+
+### retention
+
+`stats.retention`
+
+User Retention.
+
+**Risk:** `read`
+
+```ts
+await corsair.podbean.api.stats.retention({ period: 'w' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `period` | `m \| w` | Yes | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+Record<string, {
+  listeners: number | string,
+  retention: number | string
+}[]>
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+### sources
+
+`stats.sources`
+
+Source Stats.
+
+**Risk:** `read`
+
+```ts
+await corsair.podbean.api.stats.sources({ start: '2024-12-01', end: '2024-12-31', period: 'd' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `start` | `string` | Yes | — |
+| `end` | `string` | Yes | — |
+| `period` | `d \| m` | Yes | — |
+
+
+
+**Output:** `Record<string, number \| string>`
+
+
+---
+
+### summary
+
+`stats.summary`
+
+Request one or more types such as followers, likes, comments or total_episode_length.
+
+**Risk:** `read`
+
+```ts
+await corsair.podbean.api.stats.summary({
+	types: ['followers'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `types` | `(followers \| likes \| comments \| total_episode_length)[]` | Yes | — |
+| `podcast_id` | `string \| number` | No | — |
+
+
+
+**Output:** `Record<string, number \| string>`
+
+
+---
+

@@ -1,0 +1,543 @@
+---
+title: "Apache Superset API: Widgets"
+sidebarTitle: "Widgets"
+description: "Apache Superset API reference for Widgets: 13 `superset.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Apache Superset API reference](/plugins/superset/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## controls
+
+`widgets.controls`
+
+Get the base control schema for a widget type
+
+**Risk:** `read`
+
+```ts
+await corsair.superset.api.widgets.controls({ widget_type: 'sales' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `widget_type` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `Record<string, JsonValue>` | Yes | — |
+| `etag` | `string` | No | — |
+
+
+
+---
+
+## create
+
+`widgets.create`
+
+Create a widget
+
+**Risk:** `write`
+
+```ts
+await corsair.superset.api.widgets.create({
+	body: { name: 'Revenue', widget_type: 'sales' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  description?: string | null,
+  name: string,
+  props?: Record<string, JsonValue>,
+  schema_version?: number | null,
+  widget_type: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `Record<string, JsonValue> \| JsonValue[] \| null`
+
+
+---
+
+## createWithAccess
+
+`widgets.createWithAccess`
+
+Create a widget including access, publication or replacement settings.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.superset.api.widgets.createWithAccess({
+	body: { name: 'Revenue', widget_type: 'sales' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  description?: string | null,
+  editors?: (number | string)[],
+  name: string,
+  props?: Record<string, JsonValue>,
+  schema_version?: number | null,
+  viewers?: (number | string)[],
+  widget_type: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `Record<string, JsonValue> \| JsonValue[] \| null`
+
+
+---
+
+## delete
+
+`widgets.delete`
+
+Delete a widget
+
+**Risk:** `destructive`
+
+```ts
+await corsair.superset.api.widgets.delete({ widget_uuid: 'eb28eed1-8687-41ad-92ae-3e9674265670' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `widget_uuid` | `number \| string` | Yes | — |
+
+
+
+**Output:** `Record<string, JsonValue> \| JsonValue[] \| null`
+
+
+---
+
+## get
+
+`widgets.get`
+
+Get a widget
+
+**Risk:** `read`
+
+```ts
+await corsair.superset.api.widgets.get({ widget_uuid: 'eb28eed1-8687-41ad-92ae-3e9674265670' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `widget_uuid` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `Record<string, JsonValue>` | Yes | — |
+| `etag` | `string` | No | — |
+
+
+
+---
+
+## info
+
+`widgets.info`
+
+Get metadata information about this API resource
+
+**Risk:** `read`
+
+```ts
+await corsair.superset.api.widgets.info({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `q` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="q full type">
+
+```text
+{
+  add_columns?: Record<string, JsonValue>,
+  edit_columns?: Record<string, JsonValue>,
+  keys?: (add_columns | edit_columns | filters | permissions | add_title | edit_title | none)[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `Record<string, JsonValue>`
+
+
+---
+
+## list
+
+`widgets.list`
+
+Get a list of widgets
+
+**Risk:** `read`
+
+```ts
+await corsair.superset.api.widgets.list({
+	q: { page: 0, page_size: 20 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `q` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="q full type">
+
+```text
+{
+  columns?: string[],
+  filters?: {
+    col: string,
+    opr: string,
+    value: JsonValue
+  }[],
+  keys?: (list_columns | order_columns | label_columns | description_columns | list_title | none)[],
+  order_column?: string,
+  order_direction?: asc | desc,
+  page?: number,
+  page_size?: number,
+  select_columns?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `JsonValue[]` | Yes | — |
+| `count` | `number \| string \| null` | No | — |
+| `ids` | `(number \| string)[] \| null` | No | — |
+| `etag` | `string` | No | — |
+
+
+
+---
+
+## related
+
+`widgets.related`
+
+Get related fields data
+
+**Risk:** `read`
+
+```ts
+await corsair.superset.api.widgets.related({
+	column_name: 'owners',
+	q: { page: 0, page_size: 20 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `column_name` | `number \| string` | Yes | — |
+| `q` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="q full type">
+
+```text
+{
+  filter?: string,
+  include_ids?: (number | string)[],
+  page?: number,
+  page_size?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `JsonValue[]` | Yes | — |
+| `count` | `number \| string \| null` | No | — |
+| `ids` | `(number \| string)[] \| null` | No | — |
+| `etag` | `string` | No | — |
+
+
+
+---
+
+## resolveControls
+
+`widgets.resolveControls`
+
+Get the enriched control schema (or requested subtrees)
+
+**Risk:** `read`
+
+```ts
+await corsair.superset.api.widgets.resolveControls({
+	widget_type: 'sales',
+	body: {
+		control_values: {},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `widget_type` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  control_values?: Record<string, JsonValue>,
+  paths?: string[],
+  series?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `Record<string, JsonValue>` | Yes | — |
+| `etag` | `string` | No | — |
+
+
+
+---
+
+## types
+
+`widgets.types`
+
+List widget types that have a schema-driven control panel
+
+**Risk:** `read`
+
+```ts
+await corsair.superset.api.widgets.types({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `JsonValue` | Yes | — |
+
+
+
+---
+
+## update
+
+`widgets.update`
+
+Update a widget
+
+**Risk:** `write`
+
+```ts
+await corsair.superset.api.widgets.update({
+	widget_uuid: 'eb28eed1-8687-41ad-92ae-3e9674265670',
+	body: { description: 'sales' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `widget_uuid` | `number \| string` | Yes | — |
+| `If-Match` | `string` | No | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  description?: string | null,
+  name?: string,
+  props?: Record<string, JsonValue>,
+  schema_version?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `Record<string, JsonValue> \| JsonValue[] \| null`
+
+
+---
+
+## updateWithAccess
+
+`widgets.updateWithAccess`
+
+Update a widget including access, publication or replacement settings.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.superset.api.widgets.updateWithAccess({
+	widget_uuid: 'eb28eed1-8687-41ad-92ae-3e9674265670',
+	body: { description: 'sales' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `widget_uuid` | `number \| string` | Yes | — |
+| `If-Match` | `string` | No | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  description?: string | null,
+  editors?: (number | string)[],
+  name?: string,
+  props?: Record<string, JsonValue>,
+  schema_version?: number,
+  viewers?: (number | string)[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `Record<string, JsonValue> \| JsonValue[] \| null`
+
+
+---
+
+## validate
+
+`widgets.validate`
+
+Validate control values for a widget type
+
+**Risk:** `read`
+
+```ts
+await corsair.superset.api.widgets.validate({
+	widget_type: 'sales',
+	body: {
+		control_values: {},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `widget_type` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  control_values?: Record<string, JsonValue>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `Record<string, JsonValue>` | Yes | — |
+| `etag` | `string` | No | — |
+
+
+
+---
+

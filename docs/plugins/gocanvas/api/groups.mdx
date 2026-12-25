@@ -1,0 +1,584 @@
+---
+title: "GoCanvas API: Groups"
+sidebarTitle: "Groups"
+description: "GoCanvas API reference for Groups: 10 `gocanvas.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [GoCanvas API reference](/plugins/gocanvas/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addUser
+
+`groups.addUser`
+
+Add a user to a group by ID or by email. They get the forms of the group.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.gocanvas.api.groups.addUser({
+	group_id: 1874,
+	body: { login: 'sam@example.org' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `group_id` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  id?: number | string,
+  login?: string,
+  send_notification?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## assignForm
+
+`groups.assignForm`
+
+Assign a form to everyone in a group.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.gocanvas.api.groups.assignForm({
+	group_id: 1874,
+	body: { root_version_id: 80526 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `group_id` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  id?: number | string,
+  root_version_id?: number | string,
+  send_notification?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## create
+
+`groups.create`
+
+Create an empty group in a department. Add people with groups.addUser and forms with groups.assignForm.
+
+**Risk:** `write`
+
+```ts
+await corsair.gocanvas.api.groups.create({
+	body: { name: 'Inspectors', department_id: 21474 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string,
+  description?: string,
+  department_id?: number | string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `department_id` | `number \| string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `members` | `object[] \| null` | No | — |
+| `assigned_forms` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="members full type">
+
+```text
+{
+  id?: number | string | null,
+  type?: string | null,
+  enabled?: boolean | null,
+  login?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="assigned_forms full type">
+
+```text
+{
+  id?: number | string | null,
+  type?: string | null,
+  name?: string | null,
+  description?: JsonValue | null,
+  status?: string | null,
+  version?: number | string | null,
+  root_version_id?: number | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`groups.delete`
+
+Delete a group for good. Its members lose the forms they had through it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.gocanvas.api.groups.delete({ group_id: 1874 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `group_id` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## get
+
+`groups.get`
+
+Read a group with its members and the forms assigned to it.
+
+**Risk:** `read`
+
+```ts
+await corsair.gocanvas.api.groups.get({ group_id: 1873 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `group_id` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `department_id` | `number \| string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `members` | `object[] \| null` | No | — |
+| `assigned_forms` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="members full type">
+
+```text
+{
+  id?: number | string | null,
+  type?: string | null,
+  enabled?: boolean | null,
+  login?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="assigned_forms full type">
+
+```text
+{
+  id?: number | string | null,
+  type?: string | null,
+  name?: string | null,
+  description?: JsonValue | null,
+  status?: string | null,
+  version?: number | string | null,
+  root_version_id?: number | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`groups.list`
+
+List the user groups of a department, or of your default one. Up to 100 a page.
+
+**Risk:** `read`
+
+```ts
+await corsair.gocanvas.api.groups.list({ department_id: 21474 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `department_id` | `number \| string` | No | — |
+| `page` | `number` | No | The next page while page is below pages. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `page` | `number` | No | — |
+| `pages` | `number` | No | — |
+| `total` | `number` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: number | string | null,
+  type?: string | null,
+  department_id?: number | string | null,
+  created_at?: string | null,
+  name?: string | null,
+  description?: string | null,
+  members?: {
+    id?: number | string | null,
+    type?: string | null,
+    enabled?: boolean | null,
+    login?: string | null
+  }[] | null,
+  assigned_forms?: {
+    id?: number | string | null,
+    type?: string | null,
+    name?: string | null,
+    description?: JsonValue | null,
+    status?: string | null,
+    version?: number | string | null,
+    root_version_id?: number | string | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## removeForm
+
+`groups.removeForm`
+
+Take a form away from a group.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.gocanvas.api.groups.removeForm({ group_id: 1874, form_id: 80531 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `group_id` | `number \| string` | Yes | — |
+| `form_id` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## removeUser
+
+`groups.removeUser`
+
+Take a user out of a group. They lose the forms they had through it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.gocanvas.api.groups.removeUser({ group_id: 1874, user_id: 20079 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `group_id` | `number \| string` | Yes | — |
+| `user_id` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## replaceAssignments
+
+`groups.replaceAssignments`
+
+Replace all members or all forms of a group. The list you send replaces the old one, and an empty list removes everyone or every form. A list you leave out stays.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.gocanvas.api.groups.replaceAssignments({
+	group_id: 1873,
+	body: {
+		members: [{ id: 20079 }],
+		assigned_forms: [{ root_version_id: 74915 }],
+		send_notification: true,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `group_id` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  members?: {
+    id?: number | string,
+    login?: string
+  }[],
+  assigned_forms?: {
+    id?: number | string,
+    root_version_id?: number | string
+  }[],
+  send_notification?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `department_id` | `number \| string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `members` | `object[] \| null` | No | — |
+| `assigned_forms` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="members full type">
+
+```text
+{
+  id?: number | string | null,
+  type?: string | null,
+  enabled?: boolean | null,
+  login?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="assigned_forms full type">
+
+```text
+{
+  id?: number | string | null,
+  type?: string | null,
+  name?: string | null,
+  description?: JsonValue | null,
+  status?: string | null,
+  version?: number | string | null,
+  root_version_id?: number | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateDetails
+
+`groups.updateDetails`
+
+Rename a group or change its description.
+
+**Risk:** `write`
+
+```ts
+await corsair.gocanvas.api.groups.updateDetails({
+	group_id: 1873,
+	body: { name: 'Inspectors' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `group_id` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name?: string,
+  description?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `department_id` | `number \| string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `members` | `object[] \| null` | No | — |
+| `assigned_forms` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="members full type">
+
+```text
+{
+  id?: number | string | null,
+  type?: string | null,
+  enabled?: boolean | null,
+  login?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="assigned_forms full type">
+
+```text
+{
+  id?: number | string | null,
+  type?: string | null,
+  name?: string | null,
+  description?: JsonValue | null,
+  status?: string | null,
+  version?: number | string | null,
+  root_version_id?: number | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

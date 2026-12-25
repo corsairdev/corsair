@@ -1,0 +1,277 @@
+---
+title: "GetAccept API: Fields"
+sidebarTitle: "Fields"
+description: "GetAccept API reference for Fields: 4 `getaccept.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [GetAccept API reference](/plugins/getaccept/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`fields.create`
+
+Add a field to a page of a document that is not sent yet. A page is 900 units wide.
+
+**Risk:** `write`
+
+```ts
+await corsair.getaccept.api.fields.create({
+	id: 'xy45za9',
+	body: {
+		page_num: 1,
+		field_type: 'text',
+		field_label: 'Purchase order number',
+		is_collectable: true,
+		is_required: true,
+		recipient_id: 'r3c1p13n',
+		field_top: 520,
+		field_left: 72,
+		field_width: 180,
+		field_height: 24,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  page_id?: number | string | null,
+  page_num?: number | null,
+  field_type: check | dropdown | formatted | initials | link | merge | signature | signature_intials | text,
+  field_label?: string | null,
+  field_value?: string | null,
+  field_options?: string[] | null,
+  is_collectable?: boolean | null,
+  is_editable?: boolean | null,
+  is_required?: boolean | null,
+  recipient_id?: number | string | null,
+  field_top?: number | null,
+  field_left?: number | null,
+  field_width?: number | null,
+  field_height?: number | null,
+  validation_regex?: string | null,
+  validation_warning?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `field_id` | `number \| string \| null` | No | — |
+
+
+
+---
+
+## fill
+
+`fields.fill`
+
+Fill in fields of a document by ID or by name. This works until a recipient has signed, so it can change a document they already have.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.getaccept.api.fields.fill({
+	id: 'xy45za9',
+	body: {
+		editor_fields: [{ value: 'Value' }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  editor_fields: {
+    id?: number | string,
+    value: string,
+    name?: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+
+## getValues
+
+`fields.getValues`
+
+Read what the fields of a document contain.
+
+**Risk:** `read`
+
+```ts
+await corsair.getaccept.api.fields.getValues({ documentId: 'xy45za9' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `documentId` | `number \| string` | Yes | — |
+
+
+
+**Output:** `Record<string, string \| number \| string>[] \| null`
+
+
+---
+
+## list
+
+`fields.list`
+
+List the fields of a document or template.
+
+**Risk:** `read`
+
+```ts
+await corsair.getaccept.api.fields.list({ documentId: 'xy45za9' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `documentId` | `number \| string` | Yes | — |
+| `resolveEditorFields` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fields` | `object[]` | Yes | — |
+| `editor_fields` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="fields full type">
+
+```text
+{
+  field_id?: number | string | null,
+  page_id?: number | string | null,
+  field_type?: string | null,
+  field_label?: string | null,
+  field_value?: string | number | string | null,
+  field_options?: {
+    value?: string | null
+  }[] | null,
+  is_collectable?: boolean | null,
+  is_editable?: boolean | null,
+  is_required?: boolean | null,
+  recipient_id?: number | string | null,
+  recipient_name?: string | null,
+  company_name?: string | null,
+  company_number?: string | null,
+  role_name?: string | null,
+  field_top?: number | string | null,
+  field_left?: number | string | null,
+  field_width?: number | string | null,
+  field_height?: number | string | null,
+  validation_regex?: string | null,
+  validation_warning?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="editor_fields full type">
+
+```text
+{
+  id?: number | string | null,
+  type?: string | null,
+  category?: string | null,
+  merge_key?: string | null,
+  recipient_id?: number | string | null,
+  user_id?: number | string | null,
+  custom_name?: string | null,
+  value?: string | null,
+  input_settings?: {
+    type?: string | null,
+    required?: boolean | null,
+    label?: string | null,
+    options?: string[] | null,
+    min_value?: string | null,
+    max_value?: string | null,
+    help_text?: string | null
+  } | {
+    type?: string | null,
+    required?: boolean | null,
+    label?: string | null,
+    richTextLabel?: string | null,
+    defaultValue?: string | null,
+    placeholder?: string | null,
+    options?: string[] | null,
+    helpText?: string | null,
+    connectedId?: number | string | null,
+    width?: number | string | null,
+    minValue?: string | null,
+    maxValue?: string | null,
+    hide?: boolean | null,
+    minChars?: number | string | null,
+    maxChars?: number | string | null,
+    regex?: {
+      enabled?: boolean | null,
+      pattern?: string | null,
+      description?: string | null
+    } | null,
+    settings?: {
+      startDate?: {
+        type?: string | null,
+        days?: number | string | null,
+        option?: string | null
+      } | null,
+      endDate?: {
+        type?: string | null,
+        days?: number | string | null,
+        option?: string | null
+      } | null
+    } | null
+  } | null,
+  markdown_formatting_options?: string[] | null,
+  hidden_by_answer?: boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

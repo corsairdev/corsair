@@ -1,0 +1,596 @@
+---
+title: "Matrix API: Messages"
+sidebarTitle: "Messages"
+description: "Matrix API reference for Messages: 7 `matrix.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Matrix API reference](/plugins/matrix/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getContext
+
+`messages.getContext`
+
+Read a message with the ones just before and after it.
+
+**Risk:** `read`
+
+```ts
+await corsair.matrix.api.messages.getContext({ roomId: '!636q39766251:example.com', eventId: '$143273582443PhrSn:example.org', limit: 6 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `roomId` | `string` | Yes | Room ID, such as !abc:example.com |
+| `eventId` | `string` | Yes | Event ID of the message |
+| `limit` | `number` | No | How many to return at most |
+| `filter` | `string` | No | Filter as JSON text, such as &#123;"types":["m.room.message"]&#125; |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `start` | `string \| null` | No | — |
+| `end` | `string \| null` | No | — |
+| `events_before` | `object[] \| null` | No | — |
+| `event` | `object \| null` | No | — |
+| `events_after` | `object[] \| null` | No | — |
+| `state` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="events_before full type">
+
+```text
+{
+  event_id?: string | null,
+  type?: string | null,
+  state_key?: string | null,
+  sender?: string | null,
+  origin_server_ts?: number | null,
+  content?: Record<string, JsonValue> | null,
+  sticky?: {
+    duration_ms?: number | null
+  } | null,
+  unsigned?: {
+    redacted_because?: JsonValue | null
+  } | null,
+  room_id?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="event full type">
+
+```text
+{
+  event_id?: string | null,
+  type?: string | null,
+  state_key?: string | null,
+  sender?: string | null,
+  origin_server_ts?: number | null,
+  content?: Record<string, JsonValue> | null,
+  sticky?: {
+    duration_ms?: number | null
+  } | null,
+  unsigned?: {
+    redacted_because?: JsonValue | null
+  } | null,
+  room_id?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="events_after full type">
+
+```text
+{
+  event_id?: string | null,
+  type?: string | null,
+  state_key?: string | null,
+  sender?: string | null,
+  origin_server_ts?: number | null,
+  content?: Record<string, JsonValue> | null,
+  sticky?: {
+    duration_ms?: number | null
+  } | null,
+  unsigned?: {
+    redacted_because?: JsonValue | null
+  } | null,
+  room_id?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="state full type">
+
+```text
+{
+  event_id?: string | null,
+  type?: string | null,
+  state_key?: string | null,
+  sender?: string | null,
+  origin_server_ts?: number | null,
+  content?: Record<string, JsonValue> | null,
+  sticky?: {
+    duration_ms?: number | null
+  } | null,
+  unsigned?: {
+    redacted_because?: JsonValue | null
+  } | null,
+  room_id?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`messages.list`
+
+Read the messages and other events of a room, newest first with dir b. Encrypted messages come back unreadable.
+
+**Risk:** `read`
+
+```ts
+await corsair.matrix.api.messages.list({
+	roomId: '!636q39766251:example.com',
+	dir: 'b',
+	limit: 20,
+	filter: '{"types":["m.room.message"]}',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `roomId` | `string` | Yes | Room ID, such as !abc:example.com |
+| `from` | `string` | No | Where to go on, from the last reply |
+| `to` | `string` | No | Where to stop, as a token from another reply |
+| `dir` | `b \| f` | Yes | f goes forward in time, b goes back |
+| `limit` | `number` | No | How many to return at most |
+| `filter` | `string` | No | Filter as JSON text, such as &#123;"types":["m.room.message"]&#125; |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `start` | `string \| null` | No | — |
+| `end` | `string \| null` | No | — |
+| `chunk` | `object[]` | Yes | — |
+| `state` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="chunk full type">
+
+```text
+{
+  event_id?: string | null,
+  type?: string | null,
+  state_key?: string | null,
+  sender?: string | null,
+  origin_server_ts?: number | null,
+  content?: Record<string, JsonValue> | null,
+  sticky?: {
+    duration_ms?: number | null
+  } | null,
+  unsigned?: {
+    redacted_because?: JsonValue | null
+  } | null,
+  room_id?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="state full type">
+
+```text
+{
+  event_id?: string | null,
+  type?: string | null,
+  state_key?: string | null,
+  sender?: string | null,
+  origin_server_ts?: number | null,
+  content?: Record<string, JsonValue> | null,
+  sticky?: {
+    duration_ms?: number | null
+  } | null,
+  unsigned?: {
+    redacted_because?: JsonValue | null
+  } | null,
+  room_id?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## react
+
+`messages.react`
+
+Add an emoji reaction to a message. Take it back with messages.redact and its event ID.
+
+**Risk:** `write`
+
+```ts
+await corsair.matrix.api.messages.react({
+	roomId: '!636q39766251:example.com',
+	'm.relates_to': { rel_type: 'm.annotation', event_id: '$143273582443PhrSn:example.org', key: '👍' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `roomId` | `string` | Yes | Room ID, such as !abc:example.com |
+| `txnId` | `string` | No | Your own ID for this request. Sent again with the same ID, it is not done twice. Left out, a new one is made. |
+| `sticky_duration_ms` | `number` | No | Send again to people who join within this time, in milliseconds |
+| `m.relates_to` | `object` | Yes | The reaction |
+
+<AccordionGroup>
+<Accordion title="m.relates_to full type">
+
+```text
+{
+  rel_type: m.annotation,
+  event_id: string,
+  key: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_id` | `string` | Yes | — |
+
+
+
+---
+
+## redact
+
+`messages.redact`
+
+Delete the content of a message or other event for everyone. It cannot be brought back. Some servers accept an unknown event ID without an error.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.matrix.api.messages.redact({ roomId: '!636q39766251:example.com', eventId: '$143273582443PhrSn:example.org', reason: 'Indecent material' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `roomId` | `string` | Yes | Room ID, such as !abc:example.com |
+| `eventId` | `string` | Yes | Event ID of the message |
+| `txnId` | `string` | No | Your own ID for this request. Sent again with the same ID, it is not done twice. Left out, a new one is made. |
+| `reason` | `string` | No | Reason. Others in the room can see it. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_id` | `string` | Yes | — |
+
+
+
+---
+
+## report
+
+`messages.report`
+
+Report a message to the people who run your homeserver.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.matrix.api.messages.report({ roomId: '!636q39766251:example.com', eventId: '$143273582443PhrSn:example.org', reason: 'this makes me sad' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `roomId` | `string` | Yes | Room ID, such as !abc:example.com |
+| `eventId` | `string` | Yes | Event ID of the message |
+| `reason` | `string` | No | What is wrong. Server admins read it. |
+
+
+
+**Output:** `Record<string, JsonValue>`
+
+
+---
+
+## search
+
+`messages.search`
+
+Search the text of messages, room names and topics in your rooms. Encrypted rooms are not searched.
+
+**Risk:** `read`
+
+```ts
+await corsair.matrix.api.messages.search({
+	search_categories: {
+		room_events: {
+			keys: ['content.body'],
+			search_term: 'martians and men',
+			order_by: 'recent',
+			groupings: {
+				group_by: [{ key: 'room_id' }],
+			},
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `next_batch` | `string` | No | next_batch from the last reply |
+| `search_categories` | `object` | Yes | What to search. room_events holds the search text and filters. |
+
+<AccordionGroup>
+<Accordion title="search_categories full type">
+
+```text
+{
+  room_events?: {
+    search_term: string,
+    keys?: (content.body | content.name | content.topic)[],
+    filter?: {
+      limit?: number,
+      not_senders?: string[],
+      not_types?: string[],
+      senders?: string[],
+      types?: string[],
+      unread_thread_notifications?: boolean,
+      lazy_load_members?: boolean,
+      include_redundant_members?: boolean,
+      not_rooms?: string[],
+      rooms?: string[],
+      contains_url?: boolean
+    },
+    order_by?: recent | rank,
+    event_context?: {
+      before_limit?: number,
+      after_limit?: number,
+      include_profile?: boolean
+    },
+    include_state?: boolean,
+    groupings?: {
+      group_by?: {
+        key?: room_id | sender
+      }[]
+    }
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `search_categories` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="search_categories full type">
+
+```text
+{
+  room_events?: {
+    count?: number | null,
+    highlights?: string[] | null,
+    results?: {
+      rank?: number | null,
+      result?: {
+        event_id?: string | null,
+        type?: string | null,
+        state_key?: string | null,
+        sender?: string | null,
+        origin_server_ts?: number | null,
+        content?: Record<string, JsonValue> | null,
+        sticky?: {
+          duration_ms?: number | null
+        } | null,
+        unsigned?: {
+          redacted_because?: JsonValue | null
+        } | null,
+        room_id?: string | null
+      } | null,
+      context?: {
+        start?: string | null,
+        end?: string | null,
+        profile_info?: Record<string, JsonValue> | null,
+        events_before?: {
+          event_id?: string | null,
+          type?: string | null,
+          state_key?: string | null,
+          sender?: string | null,
+          origin_server_ts?: number | null,
+          content?: Record<string, JsonValue> | null,
+          sticky?: {
+            duration_ms?: number | null
+          } | null,
+          unsigned?: {
+            redacted_because?: JsonValue | null
+          } | null,
+          room_id?: string | null
+        }[] | null,
+        events_after?: {
+          event_id?: string | null,
+          type?: string | null,
+          state_key?: string | null,
+          sender?: string | null,
+          origin_server_ts?: number | null,
+          content?: Record<string, JsonValue> | null,
+          sticky?: {
+            duration_ms?: number | null
+          } | null,
+          unsigned?: {
+            redacted_because?: JsonValue | null
+          } | null,
+          room_id?: string | null
+        }[] | null
+      } | null
+    }[] | null,
+    state?: Record<string, JsonValue> | null,
+    groups?: Record<string, Record<string, {
+      next_batch?: string | null,
+      order?: number | null,
+      results?: string[] | null
+    } | null> | null> | null,
+    next_batch?: string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## send
+
+`messages.send`
+
+Send a message to a room. It can be a reply, a thread message, an edit or a file. Encrypted rooms are refused.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.matrix.api.messages.send({ roomId: '!636q39766251:example.com', msgtype: 'm.text', body: 'The new version is out.' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `roomId` | `string` | Yes | Room ID, such as !abc:example.com |
+| `txnId` | `string` | No | Your own ID for this request. Sent again with the same ID, it is not done twice. Left out, a new one is made. |
+| `sticky_duration_ms` | `number` | No | Send again to people who join within this time, in milliseconds |
+| `msgtype` | `m.text \| m.notice \| m.emote \| m.image \| m.file \| m.audio \| m.video \| m.location` | Yes | m.text for text, m.notice for a message from a bot, m.emote for an action, or a kind of file |
+| `body` | `string` | Yes | Text of the message. For a file, its caption or name. |
+| `format` | `org.matrix.custom.html` | No | Set this when you give formatted_body |
+| `formatted_body` | `string` | No | The text as HTML |
+| `url` | `string` | No | mxc:// address from media.upload, for a picture, file, audio or video |
+| `filename` | `string` | No | Name of the file, when body is a caption |
+| `info` | `object` | No | Details of the file |
+| `geo_uri` | `string` | No | Place for m.location, such as geo:51.5008,0.1247 |
+| `m.mentions` | `object` | No | People to notify. Without it a name in the text notifies nobody. |
+| `m.relates_to` | `object` | No | What it answers or changes |
+| `m.new_content` | `object` | No | The new message, for an edit |
+
+<AccordionGroup>
+<Accordion title="info full type">
+
+```text
+{
+  mimetype?: string,
+  size?: number,
+  w?: number,
+  h?: number,
+  duration?: number,
+  thumbnail_url?: string
+}
+```
+</Accordion>
+
+<Accordion title="m.mentions full type">
+
+```text
+{
+  user_ids?: string[],
+  room?: boolean
+}
+```
+</Accordion>
+
+<Accordion title="m.relates_to full type">
+
+```text
+{
+  rel_type?: m.thread | m.replace | m.reference,
+  event_id?: string,
+  is_falling_back?: boolean,
+  m.in_reply_to?: {
+    event_id: string
+  }
+}
+```
+</Accordion>
+
+<Accordion title="m.new_content full type">
+
+```text
+{
+  msgtype: m.text | m.notice | m.emote | m.image | m.file | m.audio | m.video | m.location,
+  body: string,
+  format?: org.matrix.custom.html,
+  formatted_body?: string,
+  url?: string,
+  filename?: string,
+  info?: {
+    mimetype?: string,
+    size?: number,
+    w?: number,
+    h?: number,
+    duration?: number,
+    thumbnail_url?: string
+  },
+  geo_uri?: string,
+  m.mentions?: {
+    user_ids?: string[],
+    room?: boolean
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_id` | `string` | Yes | — |
+
+
+
+---
+

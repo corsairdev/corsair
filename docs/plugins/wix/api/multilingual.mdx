@@ -27,7 +27,7 @@ await corsair.wix.api.multilingual.bulkDeleteTranslationContent({});
 |------|------|----------|-------------|
 | `siteId` | `string` | No | — |
 | `accountId` | `string` | No | — |
-| `ids` | `string[]` | Yes | — |
+| `contentIds` | `string[]` | Yes | IDs of the translation content items to delete |
 
 
 
@@ -35,17 +35,21 @@ await corsair.wix.api.multilingual.bulkDeleteTranslationContent({});
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `results` | `object[]` | No | — |
-| `bulkActionMetadata` | `object` | No | — |
+| `results` | `object[] \| null` | No | — |
+| `bulkActionMetadata` | `object \| null` | No | — |
 
 <AccordionGroup>
 <Accordion title="results full type">
 
 ```text
 {
-  id?: string,
-  revision?: string
-}[]
+  itemMetadata?: {
+    id?: string | number | null,
+    originalIndex?: number | string | null,
+    success?: boolean | null,
+    error?: JsonValue | null
+  } | null
+}[] | null
 ```
 </Accordion>
 
@@ -53,10 +57,10 @@ await corsair.wix.api.multilingual.bulkDeleteTranslationContent({});
 
 ```text
 {
-  totalSuccesses?: number,
-  totalFailures?: number,
-  undetailedFailures?: number
-}
+  totalSuccesses?: number | string | null,
+  totalFailures?: number | string | null,
+  undetailedFailures?: number | string | null
+} | null
 ```
 </Accordion>
 </AccordionGroup>
@@ -83,15 +87,36 @@ await corsair.wix.api.multilingual.bulkUpdateTranslationContentByKey({});
 |------|------|----------|-------------|
 | `siteId` | `string` | No | — |
 | `accountId` | `string` | No | — |
-| `items` | `object[]` | Yes | — |
+| `contents` | `object[]` | Yes | Translation content items to update |
+| `forceFieldsTimestampUpdate` | `boolean` | No | If true each field updated in fields map will also update the timestamp fields even if the field value is not changed, otherwise the timestamp fields |
+| `returnEntity` | `boolean` | No | Whether to include the created translation content items in the response |
 
 <AccordionGroup>
-<Accordion title="items full type">
+<Accordion title="contents full type">
 
 ```text
 {
-  id?: string,
-  revision?: string
+  content: {
+    schemaId: string,
+    entityId: string,
+    locale: string,
+    fields?: Record<string, {
+      textValue?: string,
+      richContent?: {
+        nodes?: {
+        }[]
+      },
+      image?: {
+      },
+      video?: {
+      },
+      document?: {
+      },
+      published?: boolean,
+      updatedBy?: string
+    }>,
+    parentEntityId?: string
+  }
 }[]
 ```
 </Accordion>
@@ -103,17 +128,33 @@ await corsair.wix.api.multilingual.bulkUpdateTranslationContentByKey({});
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `results` | `object[]` | No | — |
-| `bulkActionMetadata` | `object` | No | — |
+| `results` | `object[] \| null` | No | — |
+| `bulkActionMetadata` | `object \| null` | No | — |
 
 <AccordionGroup>
 <Accordion title="results full type">
 
 ```text
 {
-  id?: string,
-  revision?: string
-}[]
+  itemMetadata?: {
+    id?: string | number | null,
+    originalIndex?: number | string | null,
+    success?: boolean | null,
+    error?: JsonValue | null
+  } | null,
+  item?: {
+    id?: string | number | null,
+    schemaId?: string | number | null,
+    entityId?: string | number | null,
+    locale?: string | number | null,
+    fields?: Record<string, JsonValue> | null,
+    parentEntityId?: string | number | null,
+    publishStatus?: string | number | null,
+    previewField?: string | number | null,
+    createdDate?: string | number | null,
+    updatedDate?: string | number | null
+  } | null
+}[] | null
 ```
 </Accordion>
 
@@ -121,10 +162,10 @@ await corsair.wix.api.multilingual.bulkUpdateTranslationContentByKey({});
 
 ```text
 {
-  totalSuccesses?: number,
-  totalFailures?: number,
-  undetailedFailures?: number
-}
+  totalSuccesses?: number | string | null,
+  totalFailures?: number | string | null,
+  undetailedFailures?: number | string | null
+} | null
 ```
 </Accordion>
 </AccordionGroup>

@@ -1,0 +1,233 @@
+---
+title: "Rocket.Chat API: Commands"
+sidebarTitle: "Commands"
+description: "Rocket.Chat API reference for Commands: 5 `rocketchat.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Rocket.Chat API reference](/plugins/rocketchat/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`commands.get`
+
+Read one slash command.
+
+**Risk:** `read`
+
+```ts
+await corsair.rocketchat.api.commands.get({ command: 'topic' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `command` | `string` | Yes | The name of the command. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `command` | `object \| null` | No | — |
+| `success` | `boolean` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="command full type">
+
+```text
+{
+  command?: string | null,
+  params?: string | null,
+  description?: string | null,
+  clientOnly?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`commands.list`
+
+List the slash commands.
+
+**Risk:** `read`
+
+```ts
+await corsair.rocketchat.api.commands.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number` | No | How many to return. The workspace can set a limit. |
+| `offset` | `number` | No | How many to skip, from the start |
+| `sort` | `Record<string, 1 \| -1>` | No | Fields to sort by. 1 is ascending, -1 is descending. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `commands` | `object[] \| null` | No | — |
+| `offset` | `number \| null` | No | — |
+| `count` | `number \| null` | No | — |
+| `total` | `number \| null` | No | — |
+| `success` | `boolean` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="commands full type">
+
+```text
+{
+  command?: string | null,
+  clientOnly?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## preview
+
+`commands.preview`
+
+Read the results a slash command offers to choose from, such as pictures.
+
+**Risk:** `read`
+
+```ts
+await corsair.rocketchat.api.commands.preview({ command: 'topic', roomId: 'ByehQjC44FwMeiLbX' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `command` | `string` | Yes | The name of the command to be executed. |
+| `roomId` | `string` | Yes | Room ID |
+| `params` | `string` | No | What comes after the command |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+| `preview` | `JsonValue \| null` | No | — |
+
+
+
+---
+
+## run
+
+`commands.run`
+
+Run a slash command in a room. It does what the command does, such as invite or kick someone.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.rocketchat.api.commands.run({
+	command: 'unmute',
+	roomId: 'ByehQjC44FwMeiLbX',
+	params: '@user123',
+	tmid: 'Hsj2435g4bvrj4bjh',
+	triggerId: 'awovufbukuefzuper',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `command` | `string` | Yes | The name of the command to be executed. |
+| `roomId` | `string` | Yes | Room ID |
+| `params` | `string` | No | What comes after the command |
+| `tmid` | `string` | No | The ID of the thread to run the command. |
+| `triggerId` | `string` | No | ID your client makes up, for commands that open a window |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+| `result` | `JsonValue \| null` | No | — |
+
+
+
+---
+
+## sendPreview
+
+`commands.sendPreview`
+
+Send one result of commands.preview to the room.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.rocketchat.api.commands.sendPreview({
+	command: 'unmute',
+	roomId: 'ByehQjC44FwMeiLbX',
+	tmid: 'Hsj2435g4bvrj4bjh',
+	params: '@user123',
+	triggerId: 'awovufbukuefzuper',
+	previewItem: { id: 'nucobdipokaikazia', type: 'image', value: 'https://dev.null/gif' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `command` | `string` | Yes | The name of the command to be executed. |
+| `roomId` | `string` | Yes | Room ID |
+| `tmid` | `string` | Yes | The ID of the thread to run the command. |
+| `params` | `string` | No | What comes after the command |
+| `triggerId` | `string` | No | ID your client makes up, for commands that open a window |
+| `previewItem` | `object` | Yes | The data of the preview item to be executed by the command |
+
+<AccordionGroup>
+<Accordion title="previewItem full type">
+
+```text
+{
+  id: string,
+  type: image | video | audio | text | other,
+  value: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+
+
+
+---
+

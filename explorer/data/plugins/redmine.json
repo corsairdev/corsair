@@ -1,0 +1,3089 @@
+{
+  "id": "redmine",
+  "displayName": "Redmine",
+  "description": "Manage Redmine issues, projects, wiki pages, attachments, time entries, news and access.",
+  "npmPackageName": "@corsair-dev/redmine",
+  "authTypes": ["api_key", "oauth_2"],
+  "recommendedAuth": "api_key",
+  "counts": {
+    "api": 90,
+    "webhooks": 0,
+    "db": 0
+  },
+  "category": "projects",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": ["api_key", "webhook_signature", "server"]
+    },
+    {
+      "authType": "oauth_2",
+      "integrationFields": ["client_id", "client_secret", "redirect_url"],
+      "accountFields": [
+        "access_token",
+        "refresh_token",
+        "expires_at",
+        "scope",
+        "webhook_signature",
+        "server"
+      ]
+    }
+  ],
+  "connect": {
+    "fields": {
+      "api_key": {
+        "required": true,
+        "label": "API key under My account"
+      },
+      "server": {
+        "label": "Installation URL",
+        "example": "https://tracker.example.org/team",
+        "required": true
+      }
+    },
+    "check": {
+      "op": "account.get",
+      "args": {}
+    }
+  },
+  "api": [
+    {
+      "path": "redmine.api.account.get",
+      "shortPath": "account.get",
+      "description": "Read the connected profile without its API key.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "user",
+            "optional": false,
+            "type": "{ id: string | number, subject?: string | null, name?: string | null, created_on?: string | null, updated_on?: string | null, login?: string | null, firstname?: string | null, lastname?: string | null, mail?: string | null, admin?: boolean | null, last_login_on?: string | null, custom_fields?: { id: string | number, name?: string, value: string | number | boolean | string[] | null, multiple?: boolean }[] | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "redmine.api.account.update",
+      "shortPath": "account.update",
+      "description": "Update your name, language or email preferences.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "user",
+            "optional": false,
+            "type": "{ firstname?: string, lastname?: string, mail?: string, language?: string, mail_notification?: string, custom_fields?: { id: string | number, name?: string, value: string | number | boolean | string[] | null, multiple?: boolean }[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "redmine.api.activities.list",
+      "shortPath": "activities.list",
+      "description": "List time entry activities.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "time_entry_activities",
+            "optional": false,
+            "type": "{ id: string | number, subject?: string | null, name?: string | null }[]"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "total_count",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "redmine.api.attachments.delete",
+      "shortPath": "attachments.delete",
+      "description": "Delete the attachment.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "redmine.api.attachments.download",
+      "shortPath": "attachments.download",
+      "description": "Download the attachment file.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "contentBase64",
+            "optional": true,
+            "type": "string",
+            "description": "The file, base64-encoded. Missing when the file came back as text or contentOmitted is set."
+          },
+          {
+            "key": "text",
+            "optional": true,
+            "type": "string",
+            "description": "The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8."
+          },
+          {
+            "key": "contentType",
+            "optional": false,
+            "type": "string",
+            "description": "Media type of the file, for example application/pdf."
+          },
+          {
+            "key": "byteLength",
+            "optional": false,
+            "type": "number",
+            "description": "Size of the file in bytes."
+          },
+          {
+            "key": "filename",
+            "optional": true,
+            "type": "string",
+            "description": "The file name, when known."
+          },
+          {
+            "key": "contentOmitted",
+            "optional": true,
+            "type": "not_requested | over_limit",
+            "description": "Set when the content was left out: the caller did not ask for it, or the file was over the limit."
+          },
+          {
+            "key": "fileId",
+            "optional": true,
+            "type": "string",
+            "description": "Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a file id (fil_…): pass it to another app wherever that app takes a file URL, or read its text a page at a time with corsair.files.api files.text."
+          },
+          {
+            "key": "sourceUrl",
+            "optional": true,
+            "type": "string",
+            "description": "The app's own short-lived link to this file, when it gives one. Anyone holding it can download the file until sourceUrlExpiresAt."
+          },
+          {
+            "key": "sourceUrlExpiresAt",
+            "optional": true,
+            "type": "string",
+            "description": "When sourceUrl stops working (ISO 8601), when the app says. Missing when the app gives no time."
+          }
+        ]
+      }
+    },
+    {
+      "path": "redmine.api.attachments.get",
+      "shortPath": "attachments.get",
+      "description": "Get attachment details.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "attachment",
+            "optional": false,
+            "type": "{ id: string | number, subject?: string | null, name?: string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "redmine.api.attachments.thumbnail",
+      "shortPath": "attachments.thumbnail",
+      "description": "Download the attachment thumbnail.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "contentBase64",
+            "optional": true,
+            "type": "string",
+            "description": "The file, base64-encoded. Missing when the file came back as text or contentOmitted is set."
+          },
+          {
+            "key": "text",
+            "optional": true,
+            "type": "string",
+            "description": "The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8."
+          },
+          {
+            "key": "contentType",
+            "optional": false,
+            "type": "string",
+            "description": "Media type of the file, for example application/pdf."
+          },
+          {
+            "key": "byteLength",
+            "optional": false,
+            "type": "number",
+            "description": "Size of the file in bytes."
+          },
+          {
+            "key": "filename",
+            "optional": true,
+            "type": "string",
+            "description": "The file name, when known."
+          },
+          {
+            "key": "contentOmitted",
+            "optional": true,
+            "type": "not_requested | over_limit",
+            "description": "Set when the content was left out: the caller did not ask for it, or the file was over the limit."
+          },
+          {
+            "key": "fileId",
+            "optional": true,
+            "type": "string",
+            "description": "Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a file id (fil_…): pass it to another app wherever that app takes a file URL, or read its text a page at a time with corsair.files.api files.text."
+          },
+          {
+            "key": "sourceUrl",
+            "optional": true,
+            "type": "string",
+            "description": "The app's own short-lived link to this file, when it gives one. Anyone holding it can download the file until sourceUrlExpiresAt."
+          },
+          {
+            "key": "sourceUrlExpiresAt",
+            "optional": true,
+            "type": "string",
+            "description": "When sourceUrl stops working (ISO 8601), when the app says. Missing when the app gives no time."
+          }
+        ]
+      }
+    },
+    {
+      "path": "redmine.api.attachments.update",
+      "shortPath": "attachments.update",
+      "description": "Edit attachment metadata.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "attachment",
+            "optional": false,
+            "type": "{ filename?: string, description?: string | null }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "redmine.api.attachments.upload",
+      "shortPath": "attachments.upload",
+      "description": "Upload a file and return the one-time token for attachment.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "file",
+            "optional": false,
+            "type": "string | { url: string, filename?: string, contentType?: string } | { base64: string, filename?: string, contentType?: string }",
+            "description": "A file: a public URL to it, or {url, filename?, contentType?}, or {base64, filename?, contentType?} for a small one."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "upload",
+            "optional": false,
+            "type": "{ id?: string | number, token: string }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "redmine.api.categories.create",
+      "shortPath": "categories.create",
+      "description": "Create issue category.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "projectId",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "issue_category",
+            "optional": false,
+            "type": "{ name: string, assigned_to_id?: string | number | null }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "issue_category",
+            "optional": false,
+            "type": "{ id: string | number, subject?: string | null, name?: string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "redmine.api.categories.delete",
+      "shortPath": "categories.delete",
+      "description": "Delete the issue category.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "redmine.api.categories.get",
+      "shortPath": "categories.get",
+      "description": "Get one issue category.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "include",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "issue_category",
+            "optional": false,
+            "type": "{ id: string | number, subject?: string | null, name?: string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "redmine.api.categories.list",
+      "shortPath": "categories.list",
+      "description": "List issue categories.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "projectId",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "issue_categories",
+            "optional": false,
+            "type": "{ id: string | number, subject?: string | null, name?: string | null }[]"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "total_count",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "redmine.api.categories.update",
+      "shortPath": "categories.update",
+      "description": "Edit issue category.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "issue_category",
+            "optional": false,
+            "type": "{ name?: string, assigned_to_id?: string | number | null }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "redmine.api.customFields.list",
+      "shortPath": "customFields.list",
+      "description": "List custom fields.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "custom_fields",
+            "optional": false,
+            "type": "{ id: string | number, subject?: string | null, name?: string | null }[]"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "total_count",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "redmine.api.documentCategories.list",
+      "shortPath": "documentCategories.list",
+      "description": "List document categories.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "document_categories",
+            "optional": false,
+            "type": "{ id: string | number, subject?: string | null, name?: string | null }[]"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "total_count",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "redmine.api.files.create",
+      "shortPath": "files.create",
+      "description": "Publish an uploaded file to the project and notify members.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "projectId",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "file",
+            "optional": false,
+            "type": "{ token: string, filename: string, description?: string, version_id?: string | number }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "redmine.api.files.list",
+      "shortPath": "files.list",
+      "description": "List project files.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "projectId",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "files",
+            "optional": false,
+            "type": "{ id: string | number, subject?: string | null, name?: string | null }[]"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "total_count",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "redmine.api.groups.addUser",
+      "shortPath": "groups.addUser",
+      "description": "Grant group membership.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "user_id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "redmine.api.groups.create",
+      "shortPath": "groups.create",
+      "description": "Create group.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "group",
+            "optional": false,
+            "type": "{ name: string, user_ids?: (string | number)[], custom_fields?: { id: string | number, name?: string, value: string | number | boolean | string[] | null, multiple?: boolean }[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "group",
+            "optional": false,
+            "type": "{ id: string | number, subject?: string | null, name?: string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "redmine.api.groups.delete",
+      "shortPath": "groups.delete",
+      "description": "Delete the group.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "redmine.api.groups.get",
+      "shortPath": "groups.get",
+      "description": "Get one group.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "include",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "group",
+            "optional": false,
+            "type": "{ id: string | number, subject?: string | null, name?: string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "redmine.api.groups.list",
+      "shortPath": "groups.list",
+      "description": "List groups.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "groups",
+            "optional": false,
+            "type": "{ id: string | number, subject?: string | null, name?: string | null }[]"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "total_count",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "redmine.api.groups.removeUser",
+      "shortPath": "groups.removeUser",
+      "description": "Remove group membership.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "userId",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "redmine.api.groups.update",
+      "shortPath": "groups.update",
+      "description": "Edit group. Supplied access lists replace existing entries.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "group",
+            "optional": false,
+            "type": "{ name?: string, user_ids?: (string | number)[], custom_fields?: { id: string | number, name?: string, value: string | number | boolean | string[] | null, multiple?: boolean }[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "redmine.api.issues.addWatcher",
+      "shortPath": "issues.addWatcher",
+      "description": "Subscribe a watcher to notifications.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "user_id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "redmine.api.issues.create",
+      "shortPath": "issues.create",
+      "description": "Create an issue. Project notifications may reach watchers. Use issues.addWatcher for additional recipients.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "issue",
+            "optional": false,
+            "type": "{ project_id: string | number, subject: string, description?: string | null, tracker_id?: string | number, status_id?: string | number, priority_id?: string | number, category_id?: string | number | null, fixed_version_id?: string | number | null, assigned_to_id?: string | number | null, parent_issue_id?: string | number | null, start_date?: string | null, due_date?: string | null, estimated_hours?: number | string | null, done_ratio?: number | string, custom_fields?: { id: string | number, name?: string, value: string | number | boolean | string[] | null, multiple?: boolean }[], uploads?: { token: string, filename: string, description?: string, content_type?: string }[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "issue",
+            "optional": false,
+            "type": "{ id: string | number, subject?: string | null, name?: string | null, created_on?: string | null, updated_on?: string | null, description?: string | null, custom_fields?: { id: string | number, name?: string, value: string | number | boolean | string[] | null, multiple?: boolean }[] | null, project?: { id?: string | number, name?: string | null } | null, tracker?: { id?: string | number, name?: string | null } | null, status?: { id?: string | number, name?: string | null, is_closed?: boolean | null } | null, priority?: { id?: string | number, name?: string | null } | null, author?: { id?: string | number, name?: string | null } | null, assigned_to?: { id?: string | number, name?: string | null } | null, category?: { id?: string | number, name?: string | null } | null, fixed_version?: { id?: string | number, name?: string | null } | null, parent?: { id?: string | number, name?: string | null } | null, start_date?: string | null, due_date?: string | null, done_ratio?: number | string | null, is_private?: boolean | null, estimated_hours?: number | string | null, spent_hours?: number | string | null, total_estimated_hours?: number | string | null, total_spent_hours?: number | string | null, closed_on?: string | null, attachments?: { id?: string | number, name?: string | null, filename?: string | null, content_type?: string | null, filesize?: number | string | null }[] | null, journals?: { id?: string | number, name?: string | null, created_on?: string | null, updated_on?: string | null, user?: { id?: string | number, name?: string | null } | null, notes?: string | null, private_notes?: boolean | null }[] | null, watchers?: { id?: string | number, name?: string | null }[] | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "redmine.api.issues.delete",
+      "shortPath": "issues.delete",
+      "description": "Delete this issue, its sub-issues and their logged time.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "redmine.api.issues.editDetails",
+      "shortPath": "issues.editDetails",
+      "description": "Edit issue text and custom fields. Redmine may notify existing watchers.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "issue",
+            "optional": false,
+            "type": "{ subject?: string, description?: string | null, custom_fields?: { id: string | number, name?: string, value: string | number | boolean | string[] | null, multiple?: boolean }[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "redmine.api.issues.get",
+      "shortPath": "issues.get",
+      "description": "Get one issue.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "include",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "issue",
+            "optional": false,
+            "type": "{ id: string | number, subject?: string | null, name?: string | null, created_on?: string | null, updated_on?: string | null, description?: string | null, custom_fields?: { id: string | number, name?: string, value: string | number | boolean | string[] | null, multiple?: boolean }[] | null, project?: { id?: string | number, name?: string | null } | null, tracker?: { id?: string | number, name?: string | null } | null, status?: { id?: string | number, name?: string | null, is_closed?: boolean | null } | null, priority?: { id?: string | number, name?: string | null } | null, author?: { id?: string | number, name?: string | null } | null, assigned_to?: { id?: string | number, name?: string | null } | null, category?: { id?: string | number, name?: string | null } | null, fixed_version?: { id?: string | number, name?: string | null } | null, parent?: { id?: string | number, name?: string | null } | null, start_date?: string | null, due_date?: string | null, done_ratio?: number | string | null, is_private?: boolean | null, estimated_hours?: number | string | null, spent_hours?: number | string | null, total_estimated_hours?: number | string | null, total_spent_hours?: number | string | null, closed_on?: string | null, attachments?: { id?: string | number, name?: string | null, filename?: string | null, content_type?: string | null, filesize?: number | string | null }[] | null, journals?: { id?: string | number, name?: string | null, created_on?: string | null, updated_on?: string | null, user?: { id?: string | number, name?: string | null } | null, notes?: string | null, private_notes?: boolean | null }[] | null, watchers?: { id?: string | number, name?: string | null }[] | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "redmine.api.issues.list",
+      "shortPath": "issues.list",
+      "description": "List issues.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number | string"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number | string"
+          },
+          {
+            "key": "project_id",
+            "optional": true,
+            "type": "string | number"
+          },
+          {
+            "key": "subproject_id",
+            "optional": true,
+            "type": "string | number"
+          },
+          {
+            "key": "parent_id",
+            "optional": true,
+            "type": "string | number"
+          },
+          {
+            "key": "tracker_id",
+            "optional": true,
+            "type": "string | number"
+          },
+          {
+            "key": "status_id",
+            "optional": true,
+            "type": "string | number"
+          },
+          {
+            "key": "assigned_to_id",
+            "optional": true,
+            "type": "string | number"
+          },
+          {
+            "key": "author_id",
+            "optional": true,
+            "type": "string | number"
+          },
+          {
+            "key": "issue_id",
+            "optional": true,
+            "type": "string | number"
+          },
+          {
+            "key": "priority_id",
+            "optional": true,
+            "type": "string | number"
+          },
+          {
+            "key": "category_id",
+            "optional": true,
+            "type": "string | number"
+          },
+          {
+            "key": "fixed_version_id",
+            "optional": true,
+            "type": "string | number"
+          },
+          {
+            "key": "subject",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "created_on",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "updated_on",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "query_id",
+            "optional": true,
+            "type": "string | number"
+          },
+          {
+            "key": "include",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "sort",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "custom",
+            "optional": true,
+            "type": "Record<string, string | number>"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "issues",
+            "optional": false,
+            "type": "{ id: string | number, subject?: string | null, name?: string | null, created_on?: string | null, updated_on?: string | null, description?: string | null, custom_fields?: { id: string | number, name?: string, value: string | number | boolean | string[] | null, multiple?: boolean }[] | null, project?: { id?: string | number, name?: string | null } | null, tracker?: { id?: string | number, name?: string | null } | null, status?: { id?: string | number, name?: string | null, is_closed?: boolean | null } | null, priority?: { id?: string | number, name?: string | null } | null, author?: { id?: string | number, name?: string | null } | null, assigned_to?: { id?: string | number, name?: string | null } | null, category?: { id?: string | number, name?: string | null } | null, fixed_version?: { id?: string | number, name?: string | null } | null, parent?: { id?: string | number, name?: string | null } | null, start_date?: string | null, due_date?: string | null, done_ratio?: number | string | null, is_private?: boolean | null, estimated_hours?: number | string | null, spent_hours?: number | string | null, total_estimated_hours?: number | string | null, total_spent_hours?: number | string | null, closed_on?: string | null, attachments?: { id?: string | number, name?: string | null, filename?: string | null, content_type?: string | null, filesize?: number | string | null }[] | null, journals?: { id?: string | number, name?: string | null, created_on?: string | null, updated_on?: string | null, user?: { id?: string | number, name?: string | null } | null, notes?: string | null, private_notes?: boolean | null }[] | null, watchers?: { id?: string | number, name?: string | null }[] | null }[]"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "total_count",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "redmine.api.issues.removeWatcher",
+      "shortPath": "issues.removeWatcher",
+      "description": "Unsubscribe a watcher.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "userId",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "redmine.api.issues.update",
+      "shortPath": "issues.update",
+      "description": "Move an issue, change visibility or add notes. Redmine may notify watchers. Use issues.addWatcher to subscribe someone.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "issue",
+            "optional": false,
+            "type": "{ project_id?: string | number, subject?: string, description?: string | null, tracker_id?: string | number, status_id?: string | number, priority_id?: string | number, category_id?: string | number | null, fixed_version_id?: string | number | null, assigned_to_id?: string | number | null, parent_issue_id?: string | number | null, is_private?: boolean, start_date?: string | null, due_date?: string | null, estimated_hours?: number | string | null, done_ratio?: number | string, custom_fields?: { id: string | number, name?: string, value: string | number | boolean | string[] | null, multiple?: boolean }[], uploads?: { token: string, filename: string, description?: string, content_type?: string }[], notes?: string, private_notes?: boolean }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "redmine.api.journals.update",
+      "shortPath": "journals.update",
+      "description": "Edit an issue note or its visibility.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "journal",
+            "optional": false,
+            "type": "{ notes?: string, private_notes?: boolean }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "redmine.api.memberships.create",
+      "shortPath": "memberships.create",
+      "description": "Create membership.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "projectId",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "membership",
+            "optional": false,
+            "type": "{ user_id: string | number, role_ids: (string | number)[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "membership",
+            "optional": false,
+            "type": "{ id: string | number, subject?: string | null, name?: string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "redmine.api.memberships.delete",
+      "shortPath": "memberships.delete",
+      "description": "Delete the membership.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "redmine.api.memberships.get",
+      "shortPath": "memberships.get",
+      "description": "Get one membership.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "include",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "membership",
+            "optional": false,
+            "type": "{ id: string | number, subject?: string | null, name?: string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "redmine.api.memberships.list",
+      "shortPath": "memberships.list",
+      "description": "List memberships.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "projectId",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number | string"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number | string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "memberships",
+            "optional": false,
+            "type": "{ id: string | number, subject?: string | null, name?: string | null }[]"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "total_count",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "redmine.api.memberships.update",
+      "shortPath": "memberships.update",
+      "description": "Edit membership. Supplied access lists replace existing entries.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "membership",
+            "optional": false,
+            "type": "{ role_ids: (string | number)[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "redmine.api.news.create",
+      "shortPath": "news.create",
+      "description": "Create news. May notify watchers.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "projectId",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "news",
+            "optional": false,
+            "type": "{ title: string, summary?: string | null, description: string, uploads?: { token: string, filename: string, description?: string, content_type?: string }[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "redmine.api.news.delete",
+      "shortPath": "news.delete",
+      "description": "Delete the news.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "redmine.api.news.get",
+      "shortPath": "news.get",
+      "description": "Get one news.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "include",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "news",
+            "optional": false,
+            "type": "{ id: string | number, subject?: string | null, name?: string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "redmine.api.news.list",
+      "shortPath": "news.list",
+      "description": "List news.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "projectId",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number | string"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number | string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "news",
+            "optional": false,
+            "type": "{ id: string | number, subject?: string | null, name?: string | null }[]"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "total_count",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "redmine.api.news.listAll",
+      "shortPath": "news.listAll",
+      "description": "List visible news across projects.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number | string"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number | string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "news",
+            "optional": false,
+            "type": "{ id: string | number, subject?: string | null, name?: string | null }[]"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "total_count",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "redmine.api.news.update",
+      "shortPath": "news.update",
+      "description": "Edit news.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "news",
+            "optional": false,
+            "type": "{ title?: string, summary?: string | null, description?: string, uploads?: { token: string, filename: string, description?: string, content_type?: string }[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "redmine.api.priorities.list",
+      "shortPath": "priorities.list",
+      "description": "List issue priorities.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "issue_priorities",
+            "optional": false,
+            "type": "{ id: string | number, subject?: string | null, name?: string | null }[]"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "total_count",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "redmine.api.projects.archive",
+      "shortPath": "projects.archive",
+      "description": "Archive the project.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "projectId",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "redmine.api.projects.close",
+      "shortPath": "projects.close",
+      "description": "Close the project.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "projectId",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "redmine.api.projects.create",
+      "shortPath": "projects.create",
+      "description": "Create project.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "project",
+            "optional": false,
+            "type": "{ name: string, identifier: string, description?: string | null, homepage?: string | null, is_public?: boolean, parent_id?: string | number | null, inherit_members?: boolean, tracker_ids?: (string | number)[], enabled_module_names?: string[], issue_custom_field_ids?: (string | number)[], custom_fields?: { id: string | number, name?: string, value: string | number | boolean | string[] | null, multiple?: boolean }[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "project",
+            "optional": false,
+            "type": "{ id: string | number, subject?: string | null, name?: string | null, created_on?: string | null, updated_on?: string | null, identifier?: string | null, description?: string | null, homepage?: string | null, status?: number | string | null, is_public?: boolean | null, parent?: { id?: string | number, name?: string | null } | null, custom_fields?: { id: string | number, name?: string, value: string | number | boolean | string[] | null, multiple?: boolean }[] | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "redmine.api.projects.delete",
+      "shortPath": "projects.delete",
+      "description": "Delete the project.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "redmine.api.projects.editDetails",
+      "shortPath": "projects.editDetails",
+      "description": "Edit descriptive fields without moving the record or changing access.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "project",
+            "optional": false,
+            "type": "{ name?: string, description?: string | null }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "redmine.api.projects.get",
+      "shortPath": "projects.get",
+      "description": "Get one project.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "include",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "project",
+            "optional": false,
+            "type": "{ id: string | number, subject?: string | null, name?: string | null, created_on?: string | null, updated_on?: string | null, identifier?: string | null, description?: string | null, homepage?: string | null, status?: number | string | null, is_public?: boolean | null, parent?: { id?: string | number, name?: string | null } | null, custom_fields?: { id: string | number, name?: string, value: string | number | boolean | string[] | null, multiple?: boolean }[] | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "redmine.api.projects.list",
+      "shortPath": "projects.list",
+      "description": "List projects.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number | string"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number | string"
+          },
+          {
+            "key": "include",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "projects",
+            "optional": false,
+            "type": "{ id: string | number, subject?: string | null, name?: string | null, created_on?: string | null, updated_on?: string | null, identifier?: string | null, description?: string | null, homepage?: string | null, status?: number | string | null, is_public?: boolean | null, parent?: { id?: string | number, name?: string | null } | null, custom_fields?: { id: string | number, name?: string, value: string | number | boolean | string[] | null, multiple?: boolean }[] | null }[]"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "total_count",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "redmine.api.projects.reopen",
+      "shortPath": "projects.reopen",
+      "description": "Reopen the project.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "projectId",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "redmine.api.projects.unarchive",
+      "shortPath": "projects.unarchive",
+      "description": "Unarchive the project.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "projectId",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "redmine.api.projects.update",
+      "shortPath": "projects.update",
+      "description": "Edit project. Supplied access lists replace existing entries.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "project",
+            "optional": false,
+            "type": "{ name?: string, identifier?: string, description?: string | null, homepage?: string | null, is_public?: boolean, parent_id?: string | number | null, inherit_members?: boolean, tracker_ids?: (string | number)[], enabled_module_names?: string[], issue_custom_field_ids?: (string | number)[], custom_fields?: { id: string | number, name?: string, value: string | number | boolean | string[] | null, multiple?: boolean }[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "redmine.api.queries.list",
+      "shortPath": "queries.list",
+      "description": "List queries.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number | string"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number | string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "queries",
+            "optional": false,
+            "type": "{ id: string | number, subject?: string | null, name?: string | null }[]"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "total_count",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "redmine.api.relations.create",
+      "shortPath": "relations.create",
+      "description": "Create relation.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "issueId",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "relation",
+            "optional": false,
+            "type": "{ issue_to_id: string | number, relation_type?: string, delay?: number | string | null }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "relation",
+            "optional": false,
+            "type": "{ id: string | number, subject?: string | null, name?: string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "redmine.api.relations.delete",
+      "shortPath": "relations.delete",
+      "description": "Delete the relation.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "redmine.api.relations.get",
+      "shortPath": "relations.get",
+      "description": "Get one relation.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "include",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "relation",
+            "optional": false,
+            "type": "{ id: string | number, subject?: string | null, name?: string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "redmine.api.relations.list",
+      "shortPath": "relations.list",
+      "description": "List relations.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "issueId",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "relations",
+            "optional": false,
+            "type": "{ id: string | number, subject?: string | null, name?: string | null }[]"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "total_count",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "redmine.api.revisions.linkIssue",
+      "shortPath": "revisions.linkIssue",
+      "description": "Link a revision to an issue.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "projectId",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "repositoryId",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "rev",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "issue_id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "redmine.api.revisions.unlinkIssue",
+      "shortPath": "revisions.unlinkIssue",
+      "description": "Remove a revision link.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "projectId",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "repositoryId",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "rev",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "issueId",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "redmine.api.roles.get",
+      "shortPath": "roles.get",
+      "description": "Get a role and its permissions.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "role",
+            "optional": false,
+            "type": "{ id: string | number, subject?: string | null, name?: string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "redmine.api.roles.list",
+      "shortPath": "roles.list",
+      "description": "List roles.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "roles",
+            "optional": false,
+            "type": "{ id: string | number, subject?: string | null, name?: string | null }[]"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "total_count",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "redmine.api.search.all",
+      "shortPath": "search.all",
+      "description": "Search visible content.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "q",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number | string"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number | string"
+          },
+          {
+            "key": "scope",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "all_words",
+            "optional": true,
+            "type": "number | string"
+          },
+          {
+            "key": "titles_only",
+            "optional": true,
+            "type": "number | string"
+          },
+          {
+            "key": "open_issues",
+            "optional": true,
+            "type": "number | string"
+          },
+          {
+            "key": "attachments",
+            "optional": true,
+            "type": "number | string"
+          },
+          {
+            "key": "issues",
+            "optional": true,
+            "type": "number | string"
+          },
+          {
+            "key": "news",
+            "optional": true,
+            "type": "number | string"
+          },
+          {
+            "key": "wiki_pages",
+            "optional": true,
+            "type": "number | string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "results",
+            "optional": false,
+            "type": "{ id: string | number, subject?: string | null, name?: string | null }[]"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "total_count",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "redmine.api.search.project",
+      "shortPath": "search.project",
+      "description": "Search visible content.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "projectId",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "q",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number | string"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number | string"
+          },
+          {
+            "key": "scope",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "all_words",
+            "optional": true,
+            "type": "number | string"
+          },
+          {
+            "key": "titles_only",
+            "optional": true,
+            "type": "number | string"
+          },
+          {
+            "key": "open_issues",
+            "optional": true,
+            "type": "number | string"
+          },
+          {
+            "key": "attachments",
+            "optional": true,
+            "type": "number | string"
+          },
+          {
+            "key": "issues",
+            "optional": true,
+            "type": "number | string"
+          },
+          {
+            "key": "news",
+            "optional": true,
+            "type": "number | string"
+          },
+          {
+            "key": "wiki_pages",
+            "optional": true,
+            "type": "number | string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "results",
+            "optional": false,
+            "type": "{ id: string | number, subject?: string | null, name?: string | null }[]"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "total_count",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "redmine.api.statuses.list",
+      "shortPath": "statuses.list",
+      "description": "List issue statuses.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "issue_statuses",
+            "optional": false,
+            "type": "{ id: string | number, subject?: string | null, name?: string | null }[]"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "total_count",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "redmine.api.timeEntries.create",
+      "shortPath": "timeEntries.create",
+      "description": "Create time entry.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "time_entry",
+            "optional": false,
+            "type": "{ issue_id?: string | number, project_id?: string | number, spent_on?: string, hours: number | string, activity_id?: string | number, comments?: string | null, user_id?: string | number, custom_fields?: { id: string | number, name?: string, value: string | number | boolean | string[] | null, multiple?: boolean }[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "time_entry",
+            "optional": false,
+            "type": "{ id: string | number, subject?: string | null, name?: string | null, created_on?: string | null, updated_on?: string | null, project?: { id?: string | number, name?: string | null } | null, user?: { id?: string | number, name?: string | null } | null, activity?: { id?: string | number, name?: string | null } | null, issue?: { id?: string | number, name?: string | null } | null, hours?: number | string | null, comments?: string | null, spent_on?: string | null, custom_fields?: { id: string | number, name?: string, value: string | number | boolean | string[] | null, multiple?: boolean }[] | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "redmine.api.timeEntries.delete",
+      "shortPath": "timeEntries.delete",
+      "description": "Delete the time entry.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "redmine.api.timeEntries.get",
+      "shortPath": "timeEntries.get",
+      "description": "Get one time entry.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "include",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "time_entry",
+            "optional": false,
+            "type": "{ id: string | number, subject?: string | null, name?: string | null, created_on?: string | null, updated_on?: string | null, project?: { id?: string | number, name?: string | null } | null, user?: { id?: string | number, name?: string | null } | null, activity?: { id?: string | number, name?: string | null } | null, issue?: { id?: string | number, name?: string | null } | null, hours?: number | string | null, comments?: string | null, spent_on?: string | null, custom_fields?: { id: string | number, name?: string, value: string | number | boolean | string[] | null, multiple?: boolean }[] | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "redmine.api.timeEntries.list",
+      "shortPath": "timeEntries.list",
+      "description": "List time entries.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number | string"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number | string"
+          },
+          {
+            "key": "user_id",
+            "optional": true,
+            "type": "string | number"
+          },
+          {
+            "key": "issue_id",
+            "optional": true,
+            "type": "string | number"
+          },
+          {
+            "key": "project_id",
+            "optional": true,
+            "type": "string | number"
+          },
+          {
+            "key": "activity_id",
+            "optional": true,
+            "type": "string | number"
+          },
+          {
+            "key": "spent_on",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "from",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "to",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "time_entries",
+            "optional": false,
+            "type": "{ id: string | number, subject?: string | null, name?: string | null, created_on?: string | null, updated_on?: string | null, project?: { id?: string | number, name?: string | null } | null, user?: { id?: string | number, name?: string | null } | null, activity?: { id?: string | number, name?: string | null } | null, issue?: { id?: string | number, name?: string | null } | null, hours?: number | string | null, comments?: string | null, spent_on?: string | null, custom_fields?: { id: string | number, name?: string, value: string | number | boolean | string[] | null, multiple?: boolean }[] | null }[]"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "total_count",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "redmine.api.timeEntries.update",
+      "shortPath": "timeEntries.update",
+      "description": "Edit time entry.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "time_entry",
+            "optional": false,
+            "type": "{ issue_id?: string | number, project_id?: string | number, spent_on?: string, hours?: number | string, activity_id?: string | number, comments?: string | null, user_id?: string | number, custom_fields?: { id: string | number, name?: string, value: string | number | boolean | string[] | null, multiple?: boolean }[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "redmine.api.trackers.list",
+      "shortPath": "trackers.list",
+      "description": "List trackers.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "trackers",
+            "optional": false,
+            "type": "{ id: string | number, subject?: string | null, name?: string | null }[]"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "total_count",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "redmine.api.users.create",
+      "shortPath": "users.create",
+      "description": "Create user.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "user",
+            "optional": false,
+            "type": "{ login: string, firstname: string, lastname: string, mail: string, password?: string, auth_source_id?: string | number | null, admin?: boolean, status?: number | string, must_change_passwd?: boolean, generate_password?: boolean, language?: string, mail_notification?: string, custom_fields?: { id: string | number, name?: string, value: string | number | boolean | string[] | null, multiple?: boolean }[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "user",
+            "optional": false,
+            "type": "{ id: string | number, subject?: string | null, name?: string | null, created_on?: string | null, updated_on?: string | null, login?: string | null, firstname?: string | null, lastname?: string | null, mail?: string | null, admin?: boolean | null, last_login_on?: string | null, custom_fields?: { id: string | number, name?: string, value: string | number | boolean | string[] | null, multiple?: boolean }[] | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "redmine.api.users.delete",
+      "shortPath": "users.delete",
+      "description": "Delete the user.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "redmine.api.users.get",
+      "shortPath": "users.get",
+      "description": "Get one user.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "include",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "user",
+            "optional": false,
+            "type": "{ id: string | number, subject?: string | null, name?: string | null, created_on?: string | null, updated_on?: string | null, login?: string | null, firstname?: string | null, lastname?: string | null, mail?: string | null, admin?: boolean | null, last_login_on?: string | null, custom_fields?: { id: string | number, name?: string, value: string | number | boolean | string[] | null, multiple?: boolean }[] | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "redmine.api.users.list",
+      "shortPath": "users.list",
+      "description": "List users.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number | string"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number | string"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | number"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "group_id",
+            "optional": true,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "users",
+            "optional": false,
+            "type": "{ id: string | number, subject?: string | null, name?: string | null, created_on?: string | null, updated_on?: string | null, login?: string | null, firstname?: string | null, lastname?: string | null, mail?: string | null, admin?: boolean | null, last_login_on?: string | null, custom_fields?: { id: string | number, name?: string, value: string | number | boolean | string[] | null, multiple?: boolean }[] | null }[]"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "total_count",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "redmine.api.users.update",
+      "shortPath": "users.update",
+      "description": "Edit user.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "user",
+            "optional": false,
+            "type": "{ login?: string, firstname?: string, lastname?: string, mail?: string, password?: string, auth_source_id?: string | number | null, admin?: boolean, status?: number | string, must_change_passwd?: boolean, generate_password?: boolean, language?: string, mail_notification?: string, custom_fields?: { id: string | number, name?: string, value: string | number | boolean | string[] | null, multiple?: boolean }[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "redmine.api.versions.create",
+      "shortPath": "versions.create",
+      "description": "Create version.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "projectId",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "version",
+            "optional": false,
+            "type": "{ name: string, description?: string | null, status?: string, due_date?: string | null, sharing?: string, wiki_page_title?: string | null, custom_fields?: { id: string | number, name?: string, value: string | number | boolean | string[] | null, multiple?: boolean }[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "version",
+            "optional": false,
+            "type": "{ id: string | number, subject?: string | null, name?: string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "redmine.api.versions.delete",
+      "shortPath": "versions.delete",
+      "description": "Delete the version.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "redmine.api.versions.editDetails",
+      "shortPath": "versions.editDetails",
+      "description": "Edit descriptive fields without moving the record or changing access.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "version",
+            "optional": false,
+            "type": "{ name?: string, description?: string | null }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "redmine.api.versions.get",
+      "shortPath": "versions.get",
+      "description": "Get one version.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "include",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "version",
+            "optional": false,
+            "type": "{ id: string | number, subject?: string | null, name?: string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "redmine.api.versions.list",
+      "shortPath": "versions.list",
+      "description": "List versions.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "projectId",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "versions",
+            "optional": false,
+            "type": "{ id: string | number, subject?: string | null, name?: string | null }[]"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "total_count",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "redmine.api.versions.update",
+      "shortPath": "versions.update",
+      "description": "Edit version.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "version",
+            "optional": false,
+            "type": "{ name?: string, description?: string | null, status?: string, due_date?: string | null, sharing?: string, wiki_page_title?: string | null, custom_fields?: { id: string | number, name?: string, value: string | number | boolean | string[] | null, multiple?: boolean }[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "redmine.api.wiki.delete",
+      "shortPath": "wiki.delete",
+      "description": "Delete a wiki page.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "projectId",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "title",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "redmine.api.wiki.get",
+      "shortPath": "wiki.get",
+      "description": "Read the wiki page text.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "projectId",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "title",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "include",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "wiki_page",
+            "optional": false,
+            "type": "{ title: string, text: string, version: number | string }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "redmine.api.wiki.getVersion",
+      "shortPath": "wiki.getVersion",
+      "description": "Read the wiki page text.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "projectId",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "title",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "version",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "include",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "wiki_page",
+            "optional": false,
+            "type": "{ title: string, text: string, version: number | string }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "redmine.api.wiki.list",
+      "shortPath": "wiki.list",
+      "description": "List wiki page titles.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "projectId",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "wiki_pages",
+            "optional": false,
+            "type": "{ title: string }[]"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "total_count",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "redmine.api.wiki.save",
+      "shortPath": "wiki.save",
+      "description": "Create a page or replace its entire text. Include version to detect conflicts.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "projectId",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "title",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "wiki_page",
+            "optional": false,
+            "type": "{ text: string, parent_title?: string | null, comments?: string, version?: number | string, uploads?: { token: string, filename: string, description?: string, content_type?: string }[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null | { wiki_page: { title: string } }"
+      }
+    }
+  ],
+  "webhooks": [],
+  "db": []
+}

@@ -1,0 +1,993 @@
+---
+title: "Dotdigital API: Insight Data"
+sidebarTitle: "Insight Data"
+description: "Dotdigital API reference for Insight Data: 22 `dotdigital.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Dotdigital API reference](/plugins/dotdigital/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createCollection
+
+`insightData.createCollection`
+
+Create an Insight data collection.
+
+**Risk:** `write`
+
+```ts
+await corsair.dotdigital.api.insightData.createCollection({ collectionName: 'Orders', collectionScope: 'account', collectionType: 'cartInsight' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `collectionName` | `string \| number` | Yes | Name of the collection |
+| `collectionScope` | `account \| contact` | Yes | The scope the collection applies to, either account level or contact level |
+| `collectionType` | `cartInsight \| catalog \| consentInsight \| custom \| easyEditorExtensions \| nostoEmailCampaigns \| orders \| productCategories \| webInsight \| wishList` | Yes | Type of data the collection holds; custom must be used when adding custom data |
+
+
+
+**Output:** `null`
+
+
+---
+
+## deleteAccountRecord
+
+`insightData.deleteAccountRecord`
+
+Delete a record from an account collection.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.dotdigital.api.insightData.deleteAccountRecord({ collectionName: 'Orders', recordId: '1024' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `collectionName` | `string \| number` | Yes | Name of the collection |
+| `recordId` | `string \| number` | Yes | Unique ID for the Insight data record |
+
+
+
+**Output:** `null`
+
+
+---
+
+## deleteAccountRecords
+
+`insightData.deleteAccountRecords`
+
+Delete many records from an account collection.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.dotdigital.api.insightData.deleteAccountRecords({
+	collectionName: 'Orders',
+	keys: ['MKS-123', 'ABS-9932-A', 'XXX-unknown'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `collectionName` | `string \| number` | Yes | Name of the collection |
+| `keys` | `string[]` | Yes | The record keys to be deleted. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `summary` | `object \| null` | No | — |
+| `notFound` | `(string \| number \| boolean)[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="summary full type">
+
+```text
+{
+  totalRecords?: number | string | null,
+  totalDeleted?: number | string | null,
+  totalNotFound?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteCollection
+
+`insightData.deleteCollection`
+
+Delete a collection with all its records.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.dotdigital.api.insightData.deleteCollection({ collectionName: 'Orders' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `collectionName` | `string \| number` | Yes | Name of the collection |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `jobId` | `string \| number` | Yes | — |
+
+
+
+---
+
+## deleteContactRecord
+
+`insightData.deleteContactRecord`
+
+Delete one of a contact's records.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.dotdigital.api.insightData.deleteContactRecord({
+	identifier: 'email',
+	value: 'alex@example.org',
+	collectionName: 'Orders',
+	recordId: '1024',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `identifier` | `string \| number` | Yes | email, mobileNumber, contactId or a custom identifier |
+| `value` | `string \| number` | Yes | The value of that identifier |
+| `collectionName` | `string \| number` | Yes | Name of the collection |
+| `recordId` | `string \| number` | Yes | Unique ID for the Insight data record |
+
+
+
+**Output:** `null`
+
+
+---
+
+## deleteContactRecords
+
+`insightData.deleteContactRecords`
+
+Delete many of a contact's records.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.dotdigital.api.insightData.deleteContactRecords({
+	identifier: 'email',
+	value: 'alex@example.org',
+	collectionName: 'Orders',
+	keys: ['MKS-123', 'ABS-9932-A', 'XXX-unknown'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `identifier` | `string \| number` | Yes | email, mobileNumber, contactId or a custom identifier |
+| `value` | `string \| number` | Yes | The value of that identifier |
+| `collectionName` | `string \| number` | Yes | Name of the collection |
+| `keys` | `string[]` | Yes | The record keys to be deleted. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `summary` | `object \| null` | No | — |
+| `notFound` | `(string \| number \| boolean)[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="summary full type">
+
+```text
+{
+  totalRecords?: number | string | null,
+  totalDeleted?: number | string | null,
+  totalNotFound?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## emptyCollection
+
+`insightData.emptyCollection`
+
+Delete every record in a collection.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.dotdigital.api.insightData.emptyCollection({ collectionName: 'Orders' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `collectionName` | `string \| number` | Yes | Name of the collection |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `jobId` | `string \| number` | Yes | — |
+
+
+
+---
+
+## emptyContactRecords
+
+`insightData.emptyContactRecords`
+
+Delete all of a contact's records in a collection.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.dotdigital.api.insightData.emptyContactRecords({ identifier: 'email', value: 'alex@example.org', collectionName: 'Orders' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `identifier` | `string \| number` | Yes | email, mobileNumber, contactId or a custom identifier |
+| `value` | `string \| number` | Yes | The value of that identifier |
+| `collectionName` | `string \| number` | Yes | Name of the collection |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `jobId` | `string \| number` | Yes | — |
+
+
+
+---
+
+## getAccountRecord
+
+`insightData.getAccountRecord`
+
+Get a record from an account collection.
+
+**Risk:** `read`
+
+```ts
+await corsair.dotdigital.api.insightData.getAccountRecord({ collectionName: 'Orders', recordId: '1024' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `collectionName` | `string \| number` | Yes | Name of the collection |
+| `recordId` | `string \| number` | Yes | Unique ID for the Insight data record |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string \| number \| boolean` | Yes | — |
+| `json` | `Record<string, any> \| null` | No | — |
+| `created` | `string \| number \| boolean \| null` | No | — |
+| `updated` | `string \| number \| boolean \| null` | No | — |
+| `ownerContactId` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## getContactRecord
+
+`insightData.getContactRecord`
+
+Get one of a contact's records.
+
+**Risk:** `read`
+
+```ts
+await corsair.dotdigital.api.insightData.getContactRecord({
+	identifier: 'email',
+	value: 'alex@example.org',
+	collectionName: 'Orders',
+	recordId: '1024',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `identifier` | `string \| number` | Yes | email, mobileNumber, contactId or a custom identifier |
+| `value` | `string \| number` | Yes | The value of that identifier |
+| `collectionName` | `string \| number` | Yes | Name of the collection |
+| `recordId` | `string \| number` | Yes | Unique ID for the Insight data record |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `key` | `string \| number \| boolean` | Yes | — |
+| `json` | `Record<string, any> \| null` | No | — |
+| `created` | `string \| number \| boolean \| null` | No | — |
+| `updated` | `string \| number \| boolean \| null` | No | — |
+| `ownerContactId` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## getImport
+
+`insightData.getImport`
+
+Get the progress and faults of an import job.
+
+**Risk:** `read`
+
+```ts
+await corsair.dotdigital.api.insightData.getImport({ importId: 'd7de900d-d337-43f6-b1e1-c8ec73e1a434' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `importId` | `string \| number` | Yes | The import id you want the status for |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `importId` | `string \| number` | Yes | — |
+| `status` | `string \| number \| boolean \| null` | No | — |
+| `collectionName` | `string \| number \| boolean \| null` | No | — |
+| `summary` | `object \| null` | No | — |
+| `failures` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="summary full type">
+
+```text
+{
+  totalRecords?: number | string | null,
+  totalImported?: number | string | null,
+  totalRejected?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="failures full type">
+
+```text
+{
+  collectionOwner?: {
+    ownerType?: string | number | boolean | null,
+    contactIdentity?: {
+      identifier?: string | number | boolean | null,
+      value?: string | number | boolean | null
+    } | null
+  } | null,
+  failureReason?: string | number | boolean | null,
+  details?: (string | number | boolean)[] | null,
+  key?: string | number | boolean | null,
+  json?: Record<string, any> | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getJob
+
+`insightData.getJob`
+
+Get the progress of a job that deletes or empties data.
+
+**Risk:** `read`
+
+```ts
+await corsair.dotdigital.api.insightData.getJob({ jobId: 'd7de900d-d337-43f6-b1e1-c8ec73e1a434' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `jobId` | `string \| number` | Yes | The async job id you want the status for |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `jobId` | `string \| number` | Yes | — |
+| `status` | `string \| number \| boolean \| null` | No | — |
+| `summary` | `object \| null` | No | — |
+| `failures` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="summary full type">
+
+```text
+{
+  totalRecords?: number | string | null,
+  totalProcessed?: number | string | null,
+  totalFailed?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="failures full type">
+
+```text
+{
+  errorCode?: string | number | boolean | null,
+  description?: string | number | boolean | null,
+  details?: {
+    item?: string | number | boolean | null,
+    description?: string | number | boolean | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getSchema
+
+`insightData.getSchema`
+
+Get the schema of a collection.
+
+**Risk:** `read`
+
+```ts
+await corsair.dotdigital.api.insightData.getSchema({ collectionName: 'Orders' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `collectionName` | `string \| number` | Yes | Name of the collection |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `collectionName` | `string \| number \| boolean` | Yes | — |
+| `collectionType` | `string \| number \| boolean \| null` | No | — |
+| `schema` | `Record<string, any> \| Record<string, any>[] \| null` | No | — |
+
+
+
+---
+
+## import
+
+`insightData.import`
+
+Add many records in one job. A record with a key that exists is overwritten. The account's automations may message the customer.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.dotdigital.api.insightData.import({
+	collectionName: 'catalog_myStore',
+	collectionScope: 'account',
+	collectionType: 'catalog',
+	records: [{
+		key: '24938',
+		json: {
+			name: 'Armani Jeans beanie hat',
+			price: 56,
+			url: 'https://mystore.fake.com/product/24938',
+			sku: 'hat-24938-men',
+		},
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `collectionName` | `string` | Yes | Name of the Insight data collection |
+| `collectionScope` | `account \| contact` | Yes | The scope the collection applies to, either account level or contact level |
+| `collectionType` | `cartInsight \| catalog \| consentInsight \| custom \| easyEditorExtensions \| nostoEmailCampaigns \| orders \| productCategories \| webInsight \| wishList` | Yes | Type of data the collection holds; custom denotes your custom data. |
+| `records` | `object[]` | Yes | The Insight data records for the collection |
+
+<AccordionGroup>
+<Accordion title="records full type">
+
+```text
+{
+  contactIdentity?: {
+    identifier: string,
+    value: string | null
+  },
+  key: string | number,
+  json: Record<string, any>
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `importId` | `string \| number` | Yes | — |
+
+
+
+---
+
+## listAccountCollections
+
+`insightData.listAccountCollections`
+
+List collections that belong to the account.
+
+**Risk:** `read`
+
+```ts
+await corsair.dotdigital.api.insightData.listAccountCollections({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  collectionName?: string | number | boolean | null,
+  collectionType?: string | number | boolean | null,
+  collectionScope?: string | number | boolean | null,
+  recordCount?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listAccountRecords
+
+`insightData.listAccountRecords`
+
+List records in an account collection.
+
+**Risk:** `read`
+
+```ts
+await corsair.dotdigital.api.insightData.listAccountRecords({ collectionName: 'Orders' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `collectionName` | `string \| number` | Yes | Name of the collection |
+| `modifiedSince` | `string` | No | Only records modified from this time on, in UTC |
+| `limit` | `number` | No | Maximum number of records to retrieve per page |
+| `marker` | `string` | No | The marker in the next link of the last reply |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_links` | `object \| null` | No | — |
+| `_items` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="_links full type">
+
+```text
+{
+  self?: {
+    marker?: string | number | boolean | null,
+    link?: string | number | boolean | null
+  } | null,
+  first?: {
+    marker?: string | number | boolean | null,
+    link?: string | number | boolean | null
+  } | null,
+  prev?: {
+    marker?: string | number | boolean | null,
+    link?: string | number | boolean | null
+  } | null,
+  next?: {
+    marker?: string | number | boolean | null,
+    link?: string | number | boolean | null
+  } | null,
+  last?: {
+    marker?: string | number | boolean | null,
+    link?: string | number | boolean | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="_items full type">
+
+```text
+{
+  key?: string | number | boolean | null,
+  json?: Record<string, any> | null,
+  created?: string | number | boolean | null,
+  updated?: string | number | boolean | null,
+  ownerContactId?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listAllContactRecords
+
+`insightData.listAllContactRecords`
+
+List the records of all contacts in a contact collection.
+
+**Risk:** `read`
+
+```ts
+await corsair.dotdigital.api.insightData.listAllContactRecords({ collectionName: 'Orders' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `collectionName` | `string \| number` | Yes | Name of the collection |
+| `modifiedSince` | `string` | No | Only records modified from this time on, in UTC |
+| `limit` | `number` | No | Maximum number of records to retrieve per page |
+| `marker` | `string` | No | The marker in the next link of the last reply |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_links` | `object \| null` | No | — |
+| `_items` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="_links full type">
+
+```text
+{
+  self?: {
+    marker?: string | number | boolean | null,
+    link?: string | number | boolean | null
+  } | null,
+  first?: {
+    marker?: string | number | boolean | null,
+    link?: string | number | boolean | null
+  } | null,
+  prev?: {
+    marker?: string | number | boolean | null,
+    link?: string | number | boolean | null
+  } | null,
+  next?: {
+    marker?: string | number | boolean | null,
+    link?: string | number | boolean | null
+  } | null,
+  last?: {
+    marker?: string | number | boolean | null,
+    link?: string | number | boolean | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="_items full type">
+
+```text
+{
+  key?: string | number | boolean | null,
+  json?: Record<string, any> | null,
+  created?: string | number | boolean | null,
+  updated?: string | number | boolean | null,
+  ownerContactId?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listCollections
+
+`insightData.listCollections`
+
+List Insight data collections, such as orders and carts.
+
+**Risk:** `read`
+
+```ts
+await corsair.dotdigital.api.insightData.listCollections({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  collectionName?: string | number | boolean | null,
+  collectionType?: string | number | boolean | null,
+  collectionScope?: string | number | boolean | null,
+  recordCount?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listContactCollections
+
+`insightData.listContactCollections`
+
+List collections that hold data on a contact.
+
+**Risk:** `read`
+
+```ts
+await corsair.dotdigital.api.insightData.listContactCollections({ identifier: 'email', value: 'alex@example.org' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `identifier` | `string \| number` | Yes | email, mobileNumber, contactId or a custom identifier |
+| `value` | `string \| number` | Yes | The value of that identifier |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  collectionName?: string | number | boolean | null,
+  collectionType?: string | number | boolean | null,
+  collectionScope?: string | number | boolean | null,
+  recordCount?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listContactRecords
+
+`insightData.listContactRecords`
+
+List one contact's records in a collection.
+
+**Risk:** `read`
+
+```ts
+await corsair.dotdigital.api.insightData.listContactRecords({ identifier: 'email', value: 'alex@example.org', collectionName: 'Orders' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `identifier` | `string \| number` | Yes | email, mobileNumber, contactId or a custom identifier |
+| `value` | `string \| number` | Yes | The value of that identifier |
+| `collectionName` | `string \| number` | Yes | Name of the collection |
+| `modifiedSince` | `string` | No | Only records modified from this time on, in UTC |
+| `limit` | `number` | No | Maximum number of records to retrieve per page |
+| `marker` | `string` | No | The marker in the next link of the last reply |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_links` | `object \| null` | No | — |
+| `_items` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="_links full type">
+
+```text
+{
+  self?: {
+    marker?: string | number | boolean | null,
+    link?: string | number | boolean | null
+  } | null,
+  first?: {
+    marker?: string | number | boolean | null,
+    link?: string | number | boolean | null
+  } | null,
+  prev?: {
+    marker?: string | number | boolean | null,
+    link?: string | number | boolean | null
+  } | null,
+  next?: {
+    marker?: string | number | boolean | null,
+    link?: string | number | boolean | null
+  } | null,
+  last?: {
+    marker?: string | number | boolean | null,
+    link?: string | number | boolean | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="_items full type">
+
+```text
+{
+  key?: string | number | boolean | null,
+  json?: Record<string, any> | null,
+  created?: string | number | boolean | null,
+  updated?: string | number | boolean | null,
+  ownerContactId?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## saveAccountRecord
+
+`insightData.saveAccountRecord`
+
+Create a record in an account collection, or replace the whole one with this ID. The account's automations may message the customer.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.dotdigital.api.insightData.saveAccountRecord({
+	collectionName: 'Products',
+	recordId: '24938',
+	data: { name: 'Beanie hat', price: 56, sku: 'hat-24938' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `collectionName` | `string \| number` | Yes | Name of the collection |
+| `recordId` | `string \| number` | Yes | Unique ID for the Insight data record |
+| `data` | `Record<string, any>` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## saveContactRecord
+
+`insightData.saveContactRecord`
+
+Create one of a contact's records, or replace the whole one with this ID. The account's automations may message the customer.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.dotdigital.api.insightData.saveContactRecord({
+	identifier: 'email',
+	value: 'alex@example.org',
+	collectionName: 'Orders',
+	recordId: '1024',
+	data: { id: '1024', order_total: 56.5, currency: 'EUR' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `identifier` | `string \| number` | Yes | email, mobileNumber, contactId or a custom identifier |
+| `value` | `string \| number` | Yes | The value of that identifier |
+| `collectionName` | `string \| number` | Yes | Name of the collection |
+| `recordId` | `string \| number` | Yes | Unique ID for the Insight data record |
+| `data` | `Record<string, any>` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+

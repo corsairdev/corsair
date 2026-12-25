@@ -1,0 +1,248 @@
+---
+title: "Kraken API: Futures Markets"
+sidebarTitle: "Futures Markets"
+description: "Kraken API reference for Futures Markets: 5 `kraken.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Kraken API reference](/plugins/kraken/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getHistory
+
+`futuresMarkets.getHistory`
+
+This endpoint returns the most recent 100 trades prior to the specified `lastTime` value up to past 7 days or recent trading engine restart (whichever is sooner).
+
+**Risk:** `read`
+
+```ts
+await corsair.kraken.api.futuresMarkets.getHistory({ symbol: 'PF_XBTUSD' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `symbol` | `string` | Yes | — |
+| `lastTime` | `string` | No | — |
+| `includeMTFData` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `serverTime` | `string \| number \| null` | No | — |
+| `result` | `string \| null` | No | — |
+| `history` | `JsonValue[] \| null` | No | — |
+
+
+
+---
+
+## getOrderbook
+
+`futuresMarkets.getOrderbook`
+
+This endpoint returns the entire non-cumulative order book of currently listed Futures contracts.
+
+**Risk:** `read`
+
+```ts
+await corsair.kraken.api.futuresMarkets.getOrderbook({ symbol: 'PF_XBTUSD' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `symbol` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `serverTime` | `string \| number \| null` | No | — |
+| `result` | `string \| null` | No | — |
+| `orderBook` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="orderBook full type">
+
+```text
+{
+  asks?: JsonValue[] | null,
+  bids?: JsonValue[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getTicker
+
+`futuresMarkets.getTicker`
+
+Get market data for contract or index by symbol.
+
+**Risk:** `read`
+
+```ts
+await corsair.kraken.api.futuresMarkets.getTicker({ symbol: 'PF_BTCUSD' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `symbol` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `serverTime` | `string \| number \| null` | No | — |
+| `result` | `string \| null` | No | — |
+| `ticker` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="ticker full type">
+
+```text
+{
+  symbol?: string | null,
+  last?: string | number | null,
+  lastTime?: string | number | null,
+  lastSize?: string | number | null,
+  tag?: string | null,
+  pair?: string | null,
+  markPrice?: string | number | null,
+  bid?: string | number | null,
+  bidSize?: string | number | null,
+  ask?: string | number | null,
+  askSize?: string | number | null,
+  vol24h?: string | number | null,
+  volumeQuote?: string | number | null,
+  openInterest?: string | number | null,
+  open24h?: string | number | null,
+  high24h?: string | number | null,
+  low24h?: string | number | null,
+  extrinsicValue?: string | number | null,
+  fundingRate?: string | number | null,
+  fundingRatePrediction?: string | number | null,
+  relativeFundingRate?: string | number | null,
+  relativeFundingRatePrediction?: string | number | null,
+  suspended?: boolean | null,
+  indexPrice?: string | number | null,
+  postOnly?: boolean | null,
+  change24h?: string | number | null,
+  greeks?: {
+    iv?: JsonValue | null,
+    delta?: JsonValue | null,
+    gamma?: JsonValue | null,
+    vega?: JsonValue | null,
+    theta?: JsonValue | null,
+    rho?: JsonValue | null
+  } | null,
+  isUnderlyingMarketClosed?: boolean | null
+} | {
+  symbol?: string | null,
+  last?: string | number | null,
+  lastTime?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getTickers
+
+`futuresMarkets.getTickers`
+
+This endpoint returns current market data for all currently listed Futures contracts and indices.
+
+**Risk:** `read`
+
+```ts
+await corsair.kraken.api.futuresMarkets.getTickers({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contractType` | `(futures_inverse \| futures_vanilla \| flexible_futures \| options \| all)[]` | No | — |
+| `symbol` | `string[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `serverTime` | `string \| number \| null` | No | — |
+| `result` | `string \| null` | No | — |
+| `tickers` | `JsonValue[] \| null` | No | — |
+
+
+
+---
+
+## historicalFundingRates
+
+`futuresMarkets.historicalFundingRates`
+
+Returns list of historical funding rates for given market.
+
+**Risk:** `read`
+
+```ts
+await corsair.kraken.api.futuresMarkets.historicalFundingRates({ symbol: 'PF_BTCUSD' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `symbol` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `serverTime` | `string \| number \| null` | No | — |
+| `result` | `string \| null` | No | — |
+| `rates` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="rates full type">
+
+```text
+{
+  fundingRate?: string | number | null,
+  relativeFundingRate?: string | number | null,
+  timestamp?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

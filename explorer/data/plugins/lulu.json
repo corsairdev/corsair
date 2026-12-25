@@ -1,0 +1,1332 @@
+{
+  "id": "lulu",
+  "displayName": "Lulu",
+  "description": "Price, check, order and track printed books with the Lulu Print API.",
+  "npmPackageName": "@corsair-dev/lulu",
+  "authTypes": ["api_key"],
+  "recommendedAuth": "api_key",
+  "counts": {
+    "api": 21,
+    "webhooks": 1,
+    "db": 0
+  },
+  "category": "commerce",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": [
+        "api_key",
+        "webhook_signature",
+        "client_id",
+        "environment"
+      ]
+    }
+  ],
+  "connect": {
+    "fields": {
+      "client_id": {
+        "required": true,
+        "label": "Client key",
+        "placeholder": "Copy the client key from the API Keys page"
+      },
+      "api_key": {
+        "required": true,
+        "label": "Client secret",
+        "placeholder": "Copy the client secret from the same page"
+      },
+      "environment": {
+        "optional": true,
+        "label": "Environment",
+        "placeholder": "Leave empty and Corsair finds it",
+        "example": "sandbox"
+      }
+    },
+    "check": {
+      "op": "webhooks.list",
+      "args": {}
+    }
+  },
+  "api": [
+    {
+      "path": "lulu.api.files.calculateCoverDimensions",
+      "shortPath": "files.calculateCoverDimensions",
+      "description": "Calculate the full cover size (back, spine and front) for a book format and page count.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "pod_package_id",
+            "optional": false,
+            "type": "string",
+            "description": "The book format: Trim.Ink.Quality.Binding.Paper.Finish, for example 0600X0900.BW.STD.PB.060UW444.MXX for a 6x9 inch black-and-white paperback. Lulu stops accepting the old 27-character form without dots on 1 February 2027."
+          },
+          {
+            "key": "interior_page_count",
+            "optional": false,
+            "type": "number"
+          },
+          {
+            "key": "unit",
+            "optional": true,
+            "type": "pt | mm | inch",
+            "description": "Points unless set."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "width",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "height",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "unit",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "lulu.api.files.getCoverValidation",
+      "shortPath": "files.getCoverValidation",
+      "description": "Get the result of a cover check and any errors. NORMALIZED and ERROR are final.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number | string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "source_url",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null",
+            "description": "Empty until Lulu starts the check."
+          },
+          {
+            "key": "page_count",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "errors",
+            "optional": true,
+            "type": "string[] | string | null",
+            "description": "What is wrong with the file."
+          }
+        ]
+      }
+    },
+    {
+      "path": "lulu.api.files.getInteriorValidation",
+      "shortPath": "files.getInteriorValidation",
+      "description": "Get the result of an interior check: page count, errors and the book formats the file fits. VALIDATED, NORMALIZED and ERROR are final.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number | string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "source_url",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null",
+            "description": "Empty until Lulu starts the check."
+          },
+          {
+            "key": "page_count",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "errors",
+            "optional": true,
+            "type": "string[] | string | null",
+            "description": "What is wrong with the file."
+          },
+          {
+            "key": "valid_pod_package_ids",
+            "optional": true,
+            "type": "string[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "lulu.api.files.validateCover",
+      "shortPath": "files.validateCover",
+      "description": "Start checking a cover PDF against a book format and page count without ordering anything. The check runs in the background: read the result with files.getCoverValidation. Lulu allows 6 of these a minute.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "source_url",
+            "optional": false,
+            "type": "string",
+            "description": "A link to the PDF that anyone can open. It must work until Lulu has checked the file."
+          },
+          {
+            "key": "pod_package_id",
+            "optional": false,
+            "type": "string",
+            "description": "The book format: Trim.Ink.Quality.Binding.Paper.Finish, for example 0600X0900.BW.STD.PB.060UW444.MXX for a 6x9 inch black-and-white paperback. Lulu stops accepting the old 27-character form without dots on 1 February 2027."
+          },
+          {
+            "key": "interior_page_count",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "source_url",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null",
+            "description": "Empty until Lulu starts the check."
+          },
+          {
+            "key": "page_count",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "errors",
+            "optional": true,
+            "type": "string[] | string | null",
+            "description": "What is wrong with the file."
+          }
+        ]
+      }
+    },
+    {
+      "path": "lulu.api.files.validateInterior",
+      "shortPath": "files.validateInterior",
+      "description": "Start checking an interior PDF without ordering anything. The check runs in the background: read the result with files.getInteriorValidation. Lulu allows 3 of these a minute.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "source_url",
+            "optional": false,
+            "type": "string",
+            "description": "A link to the PDF that anyone can open. It must work until Lulu has checked the file."
+          },
+          {
+            "key": "pod_package_id",
+            "optional": true,
+            "type": "string",
+            "description": "The book format to check the file against. Without it Lulu checks the file alone and lists the formats it fits."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "source_url",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null",
+            "description": "Empty until Lulu starts the check."
+          },
+          {
+            "key": "page_count",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "errors",
+            "optional": true,
+            "type": "string[] | string | null",
+            "description": "What is wrong with the file."
+          },
+          {
+            "key": "valid_pod_package_ids",
+            "optional": true,
+            "type": "string[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "lulu.api.printJobs.calculateCost",
+      "shortPath": "printJobs.calculateCost",
+      "description": "Price books, shipping, fees and tax for an address without creating a print job.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "line_items",
+            "optional": false,
+            "type": "{ page_count: number, pod_package_id: string, quantity: number }[]"
+          },
+          {
+            "key": "shipping_address",
+            "optional": false,
+            "type": "{ name?: string | null, organization?: string | null, is_business?: boolean, street2?: string | null, phone_number: string, title?: MR | MISS | MRS | MS | DR | null, street1: string, city: string, postcode?: string | null, state_code?: string | null, country_code: string, email?: string | null }"
+          },
+          {
+            "key": "shipping_option",
+            "optional": false,
+            "type": "MAIL | PRIORITY_MAIL | GROUND_HD | GROUND_BUS | GROUND | EXPEDITED | EXPRESS",
+            "description": "MAIL is the slowest and may have no tracking, EXPRESS the fastest. shipping.listOptions shows which ones reach the address."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "currency",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "line_item_costs",
+            "optional": true,
+            "type": "{ tax_rate?: string | number | null, total_cost_excl_tax?: string | number | null, total_cost_incl_tax?: string | number | null, total_tax?: string | number | null, line_item_id?: number | string | null, line_item_external_id?: string | null, quantity?: number | string | null, cost_excl_discounts?: string | number | null, total_cost_excl_discounts?: string | number | null, discounts?: { amount?: string | number | null, description?: string | null }[] | null }[] | null"
+          },
+          {
+            "key": "shipping_cost",
+            "optional": true,
+            "type": "{ tax_rate?: string | number | null, total_cost_excl_tax?: string | number | null, total_cost_incl_tax?: string | number | null, total_tax?: string | number | null } | null"
+          },
+          {
+            "key": "fulfillment_cost",
+            "optional": true,
+            "type": "{ tax_rate?: string | number | null, total_cost_excl_tax?: string | number | null, total_cost_incl_tax?: string | number | null, total_tax?: string | number | null } | null"
+          },
+          {
+            "key": "fees",
+            "optional": true,
+            "type": "{ tax_rate?: string | number | null, total_cost_excl_tax?: string | number | null, total_cost_incl_tax?: string | number | null, total_tax?: string | number | null, currency?: string | null, fee_type?: string | null, sku?: string | null }[] | null"
+          },
+          {
+            "key": "total_cost_excl_tax",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "total_cost_incl_tax",
+            "optional": false,
+            "type": "nonoptional"
+          },
+          {
+            "key": "total_discount_amount",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "total_tax",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "shipping_address",
+            "optional": true,
+            "type": "{ name?: string | null, organization?: string | null, street1?: string | null, street2?: string | null, city?: string | null, postcode?: number | string | null, state_code?: string | null, country_code?: string | null, state?: string | null, country?: string | null, phone_number?: string | null, email?: string | null, warnings?: { type?: string | null, code?: string | null, path?: string | null, message?: string | null }[] | { type?: string | null, code?: string | null, path?: string | null, message?: string | null } | null, suggested_address?: { street1?: string | null, street2?: string | null, city?: string | null, postcode?: number | string | null, state_code?: string | null, country_code?: string | null } | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "lulu.api.printJobs.cancel",
+      "shortPath": "printJobs.cancel",
+      "description": "Cancel a print job for good. It works while the job is unpaid or still in its production delay, not once production has started.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number | string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "changed",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "line_item_statuses",
+            "optional": true,
+            "type": "{ line_item_id?: number | string | null, name?: string | null, messages?: Record<string, any> | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "lulu.api.printJobs.create",
+      "shortPath": "printJobs.create",
+      "description": "Order printed books and ship them to an address. If the Lulu account has a card on file, Lulu charges it and starts printing after production_delay (60 minutes unless set). Without a card, the job waits as UNPAID until someone pays in the Lulu developer portal. Lulu checks the files and shipping level after it accepts the call, so read printJobs.getStatus a few seconds later: REJECTED comes with the reason. To reorder a book, pass the printable_id of an earlier line item instead of files.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "contact_email",
+            "optional": false,
+            "type": "string",
+            "description": "Who Lulu asks about this job: usually the shop owner, not the reader."
+          },
+          {
+            "key": "line_items",
+            "optional": false,
+            "type": "{ title: string, quantity: number, external_id?: string, printable_id?: string, interior?: string | { source_url: string, source_md5_sum?: string, source_md5sum?: string }, cover?: string | { source_url: string, source_md5_sum?: string, source_md5sum?: string }, pod_package_id?: string, printable_normalization?: { interior: { source_url: string, source_md5_sum?: string, source_md5sum?: string }, cover: { source_url: string, source_md5_sum?: string, source_md5sum?: string }, pod_package_id: string, foil_stamp_title_text?: string, foil_stamp_author_text?: string } }[]"
+          },
+          {
+            "key": "shipping_address",
+            "optional": false,
+            "type": "{ name?: string | null, organization?: string | null, is_business?: boolean, street2?: string | null, phone_number?: string | null, title?: MR | MISS | MRS | MS | DR | null, street1: string, city: string, postcode?: string | null, state_code?: string | null, country_code: string, email?: string | null, recipient_tax_id?: string | null }"
+          },
+          {
+            "key": "shipping_level",
+            "optional": false,
+            "type": "MAIL | PRIORITY_MAIL | GROUND_HD | GROUND_BUS | GROUND | EXPEDITED | EXPRESS",
+            "description": "MAIL is the slowest and may have no tracking, EXPRESS the fastest. shipping.listOptions shows which ones reach the address."
+          },
+          {
+            "key": "production_delay",
+            "optional": true,
+            "type": "number",
+            "description": "Minutes before printing starts, 60 to 2880. The job can still be canceled in this time."
+          },
+          {
+            "key": "external_id",
+            "optional": true,
+            "type": "string",
+            "description": "Your own reference, such as an order number."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "external_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "order_id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "contact_email",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "{ name: string, message?: string | null, changed?: string | null, line_item_statuses?: { line_item_id?: number | string | null, name?: string | null, messages?: Record<string, any> | null }[] | null } | null"
+          },
+          {
+            "key": "line_items",
+            "optional": true,
+            "type": "{ id?: number | string | null, external_id?: string | null, title?: string | null, quantity?: number | string | null, page_count?: number | string | null, pod_package_id?: string | null, printable_id?: string | null, printable_normalization?: { pod_package_id?: string | null, interior?: { source_url?: string | null, page_count?: number | string | null, normalized_file?: { file_id?: number | string | null, filename?: string | null } | null } | null, cover?: { source_url?: string | null, page_count?: number | string | null, normalized_file?: { file_id?: number | string | null, filename?: string | null } | null } | null } | null, status?: { name?: string | null, messages?: Record<string, any> | null } | null, tracking_id?: string | null, tracking_urls?: string[] | string | null }[] | null"
+          },
+          {
+            "key": "costs",
+            "optional": true,
+            "type": "{ currency?: string | null, line_item_costs?: { tax_rate?: string | number | null, total_cost_excl_tax?: string | number | null, total_cost_incl_tax?: string | number | null, total_tax?: string | number | null, line_item_id?: number | string | null, line_item_external_id?: string | null, quantity?: number | string | null, cost_excl_discounts?: string | number | null, total_cost_excl_discounts?: string | number | null, discounts?: { amount?: string | number | null, description?: string | null }[] | null }[] | null, shipping_cost?: { tax_rate?: string | number | null, total_cost_excl_tax?: string | number | null, total_cost_incl_tax?: string | number | null, total_tax?: string | number | null } | null, fulfillment_cost?: { tax_rate?: string | number | null, total_cost_excl_tax?: string | number | null, total_cost_incl_tax?: string | number | null, total_tax?: string | number | null } | null, fees?: { tax_rate?: string | number | null, total_cost_excl_tax?: string | number | null, total_cost_incl_tax?: string | number | null, total_tax?: string | number | null, currency?: string | null, fee_type?: string | null, sku?: string | null }[] | null, total_cost_excl_tax?: string | number | null, total_cost_incl_tax?: string | number | null, total_discount_amount?: string | number | null, total_tax?: string | number | null } | null"
+          },
+          {
+            "key": "shipping_address",
+            "optional": true,
+            "type": "{ name?: string | null, organization?: string | null, street1?: string | null, street2?: string | null, city?: string | null, postcode?: number | string | null, state_code?: string | null, country_code?: string | null, state?: string | null, country?: string | null, phone_number?: string | null, email?: string | null, warnings?: { type?: string | null, code?: string | null, path?: string | null, message?: string | null }[] | { type?: string | null, code?: string | null, path?: string | null, message?: string | null } | null, suggested_address?: { street1?: string | null, street2?: string | null, city?: string | null, postcode?: number | string | null, state_code?: string | null, country_code?: string | null } | null } | null"
+          },
+          {
+            "key": "shipping_level",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "estimated_shipping_dates",
+            "optional": true,
+            "type": "{ dispatch_min?: string | null, dispatch_max?: string | null, arrival_min?: string | null, arrival_max?: string | null } | null"
+          },
+          {
+            "key": "production_delay",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "production_due_time",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "parent_job_id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "child_job_ids",
+            "optional": true,
+            "type": "(number | string)[] | null"
+          },
+          {
+            "key": "date_created",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "date_modified",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "tax_country",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "lulu.api.printJobs.get",
+      "shortPath": "printJobs.get",
+      "description": "Get a print job with its books, costs, estimated dates, shipping address, status and tracking links.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number | string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "external_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "order_id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "contact_email",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "{ name: string, message?: string | null, changed?: string | null, line_item_statuses?: { line_item_id?: number | string | null, name?: string | null, messages?: Record<string, any> | null }[] | null } | null"
+          },
+          {
+            "key": "line_items",
+            "optional": true,
+            "type": "{ id?: number | string | null, external_id?: string | null, title?: string | null, quantity?: number | string | null, page_count?: number | string | null, pod_package_id?: string | null, printable_id?: string | null, printable_normalization?: { pod_package_id?: string | null, interior?: { source_url?: string | null, page_count?: number | string | null, normalized_file?: { file_id?: number | string | null, filename?: string | null } | null } | null, cover?: { source_url?: string | null, page_count?: number | string | null, normalized_file?: { file_id?: number | string | null, filename?: string | null } | null } | null } | null, status?: { name?: string | null, messages?: Record<string, any> | null } | null, tracking_id?: string | null, tracking_urls?: string[] | string | null }[] | null"
+          },
+          {
+            "key": "costs",
+            "optional": true,
+            "type": "{ currency?: string | null, line_item_costs?: { tax_rate?: string | number | null, total_cost_excl_tax?: string | number | null, total_cost_incl_tax?: string | number | null, total_tax?: string | number | null, line_item_id?: number | string | null, line_item_external_id?: string | null, quantity?: number | string | null, cost_excl_discounts?: string | number | null, total_cost_excl_discounts?: string | number | null, discounts?: { amount?: string | number | null, description?: string | null }[] | null }[] | null, shipping_cost?: { tax_rate?: string | number | null, total_cost_excl_tax?: string | number | null, total_cost_incl_tax?: string | number | null, total_tax?: string | number | null } | null, fulfillment_cost?: { tax_rate?: string | number | null, total_cost_excl_tax?: string | number | null, total_cost_incl_tax?: string | number | null, total_tax?: string | number | null } | null, fees?: { tax_rate?: string | number | null, total_cost_excl_tax?: string | number | null, total_cost_incl_tax?: string | number | null, total_tax?: string | number | null, currency?: string | null, fee_type?: string | null, sku?: string | null }[] | null, total_cost_excl_tax?: string | number | null, total_cost_incl_tax?: string | number | null, total_discount_amount?: string | number | null, total_tax?: string | number | null } | null"
+          },
+          {
+            "key": "shipping_address",
+            "optional": true,
+            "type": "{ name?: string | null, organization?: string | null, street1?: string | null, street2?: string | null, city?: string | null, postcode?: number | string | null, state_code?: string | null, country_code?: string | null, state?: string | null, country?: string | null, phone_number?: string | null, email?: string | null, warnings?: { type?: string | null, code?: string | null, path?: string | null, message?: string | null }[] | { type?: string | null, code?: string | null, path?: string | null, message?: string | null } | null, suggested_address?: { street1?: string | null, street2?: string | null, city?: string | null, postcode?: number | string | null, state_code?: string | null, country_code?: string | null } | null } | null"
+          },
+          {
+            "key": "shipping_level",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "estimated_shipping_dates",
+            "optional": true,
+            "type": "{ dispatch_min?: string | null, dispatch_max?: string | null, arrival_min?: string | null, arrival_max?: string | null } | null"
+          },
+          {
+            "key": "production_delay",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "production_due_time",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "parent_job_id",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "child_job_ids",
+            "optional": true,
+            "type": "(number | string)[] | null"
+          },
+          {
+            "key": "date_created",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "date_modified",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "tax_country",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "lulu.api.printJobs.getCosts",
+      "shortPath": "printJobs.getCosts",
+      "description": "Get the costs of a print job: books, discounts, shipping, fees and tax.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number | string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "currency",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "line_item_costs",
+            "optional": true,
+            "type": "{ tax_rate?: string | number | null, total_cost_excl_tax?: string | number | null, total_cost_incl_tax?: string | number | null, total_tax?: string | number | null, line_item_id?: number | string | null, line_item_external_id?: string | null, quantity?: number | string | null, cost_excl_discounts?: string | number | null, total_cost_excl_discounts?: string | number | null, discounts?: { amount?: string | number | null, description?: string | null }[] | null }[] | null"
+          },
+          {
+            "key": "shipping_cost",
+            "optional": true,
+            "type": "{ tax_rate?: string | number | null, total_cost_excl_tax?: string | number | null, total_cost_incl_tax?: string | number | null, total_tax?: string | number | null } | null"
+          },
+          {
+            "key": "fulfillment_cost",
+            "optional": true,
+            "type": "{ tax_rate?: string | number | null, total_cost_excl_tax?: string | number | null, total_cost_incl_tax?: string | number | null, total_tax?: string | number | null } | null"
+          },
+          {
+            "key": "fees",
+            "optional": true,
+            "type": "{ tax_rate?: string | number | null, total_cost_excl_tax?: string | number | null, total_cost_incl_tax?: string | number | null, total_tax?: string | number | null, currency?: string | null, fee_type?: string | null, sku?: string | null }[] | null"
+          },
+          {
+            "key": "total_cost_excl_tax",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "total_cost_incl_tax",
+            "optional": false,
+            "type": "nonoptional"
+          },
+          {
+            "key": "total_discount_amount",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "total_tax",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "lulu.api.printJobs.getStatistics",
+      "shortPath": "printJobs.getStatistics",
+      "description": "Count print jobs in each status.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Page to return, from 1."
+          },
+          {
+            "key": "page_size",
+            "optional": true,
+            "type": "number",
+            "description": "Rows per page, 100 unless set."
+          },
+          {
+            "key": "created_after",
+            "optional": true,
+            "type": "string",
+            "description": "ISO 8601 date or time, for example 2026-11-09T09:30:08Z. UTC."
+          },
+          {
+            "key": "created_before",
+            "optional": true,
+            "type": "string",
+            "description": "ISO 8601 date or time, for example 2026-11-09T09:30:08Z. UTC."
+          },
+          {
+            "key": "modified_after",
+            "optional": true,
+            "type": "string",
+            "description": "ISO 8601 date or time, for example 2026-11-09T09:30:08Z. UTC."
+          },
+          {
+            "key": "modified_before",
+            "optional": true,
+            "type": "string",
+            "description": "ISO 8601 date or time, for example 2026-11-09T09:30:08Z. UTC."
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "CREATED | REJECTED | UNPAID | PAYMENT_IN_PROGRESS | PRODUCTION_READY | PRODUCTION_DELAYED | IN_PRODUCTION | ERROR | SHIPPED | DELIVERED | CANCELED"
+          },
+          {
+            "key": "id",
+            "optional": true,
+            "type": "number | string"
+          },
+          {
+            "key": "ordering",
+            "optional": true,
+            "type": "string",
+            "description": "Field to sort by, with a leading - for newest or highest first."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ status: string, count: number }[] | { count?: number | null, next?: string | null, previous?: string | null, results: { status: string, count: number }[] } | { status: string, count: number }"
+      }
+    },
+    {
+      "path": "lulu.api.printJobs.getStatus",
+      "shortPath": "printJobs.getStatus",
+      "description": "Get the current status of a print job: why it was rejected, or the tracking links once it ships.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number | string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "changed",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "line_item_statuses",
+            "optional": true,
+            "type": "{ line_item_id?: number | string | null, name?: string | null, messages?: Record<string, any> | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "lulu.api.printJobs.list",
+      "shortPath": "printJobs.list",
+      "description": "List print jobs. Filter by status, date or order, or search IDs, titles, tracking IDs and shipping addresses.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Page to return, from 1."
+          },
+          {
+            "key": "page_size",
+            "optional": true,
+            "type": "number",
+            "description": "Rows per page, 100 unless set."
+          },
+          {
+            "key": "created_after",
+            "optional": true,
+            "type": "string",
+            "description": "ISO 8601 date or time, for example 2026-11-09T09:30:08Z. UTC."
+          },
+          {
+            "key": "created_before",
+            "optional": true,
+            "type": "string",
+            "description": "ISO 8601 date or time, for example 2026-11-09T09:30:08Z. UTC."
+          },
+          {
+            "key": "modified_after",
+            "optional": true,
+            "type": "string",
+            "description": "ISO 8601 date or time, for example 2026-11-09T09:30:08Z. UTC."
+          },
+          {
+            "key": "modified_before",
+            "optional": true,
+            "type": "string",
+            "description": "ISO 8601 date or time, for example 2026-11-09T09:30:08Z. UTC."
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "CREATED | REJECTED | UNPAID | PAYMENT_IN_PROGRESS | PRODUCTION_READY | PRODUCTION_DELAYED | IN_PRODUCTION | ERROR | SHIPPED | DELIVERED | CANCELED"
+          },
+          {
+            "key": "id",
+            "optional": true,
+            "type": "number | string"
+          },
+          {
+            "key": "ordering",
+            "optional": true,
+            "type": "string",
+            "description": "Field to sort by, with a leading - for newest or highest first."
+          },
+          {
+            "key": "order_id",
+            "optional": true,
+            "type": "number | string"
+          },
+          {
+            "key": "exclude_line_items",
+            "optional": true,
+            "type": "boolean",
+            "description": "Leave out the books of each job for a shorter reply."
+          },
+          {
+            "key": "search",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "count",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "next",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "previous",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "results",
+            "optional": false,
+            "type": "{ id: number | string, external_id?: string | null, order_id?: number | string | null, contact_email?: string | null, status?: { name: string, message?: string | null, changed?: string | null, line_item_statuses?: { line_item_id?: number | string | null, name?: string | null, messages?: Record<string, any> | null }[] | null } | null, line_items?: { id?: number | string | null, external_id?: string | null, title?: string | null, quantity?: number | string | null, page_count?: number | string | null, pod_package_id?: string | null, printable_id?: string | null, printable_normalization?: { pod_package_id?: string | null, interior?: { source_url?: string | null, page_count?: number | string | null, normalized_file?: { file_id?: number | string | null, filename?: string | null } | null } | null, cover?: { source_url?: string | null, page_count?: number | string | null, normalized_file?: { file_id?: number | string | null, filename?: string | null } | null } | null } | null, status?: { name?: string | null, messages?: Record<string, any> | null } | null, tracking_id?: string | null, tracking_urls?: string[] | string | null }[] | null, costs?: { currency?: string | null, line_item_costs?: { tax_rate?: string | number | null, total_cost_excl_tax?: string | number | null, total_cost_incl_tax?: string | number | null, total_tax?: string | number | null, line_item_id?: number | string | null, line_item_external_id?: string | null, quantity?: number | string | null, cost_excl_discounts?: string | number | null, total_cost_excl_discounts?: string | number | null, discounts?: { amount?: string | number | null, description?: string | null }[] | null }[] | null, shipping_cost?: { tax_rate?: string | number | null, total_cost_excl_tax?: string | number | null, total_cost_incl_tax?: string | number | null, total_tax?: string | number | null } | null, fulfillment_cost?: { tax_rate?: string | number | null, total_cost_excl_tax?: string | number | null, total_cost_incl_tax?: string | number | null, total_tax?: string | number | null } | null, fees?: { tax_rate?: string | number | null, total_cost_excl_tax?: string | number | null, total_cost_incl_tax?: string | number | null, total_tax?: string | number | null, currency?: string | null, fee_type?: string | null, sku?: string | null }[] | null, total_cost_excl_tax?: string | number | null, total_cost_incl_tax?: string | number | null, total_discount_amount?: string | number | null, total_tax?: string | number | null } | null, shipping_address?: { name?: string | null, organization?: string | null, street1?: string | null, street2?: string | null, city?: string | null, postcode?: number | string | null, state_code?: string | null, country_code?: string | null, state?: string | null, country?: string | null, phone_number?: string | null, email?: string | null, warnings?: { type?: string | null, code?: string | null, path?: string | null, message?: string | null }[] | { type?: string | null, code?: string | null, path?: string | null, message?: string | null } | null, suggested_address?: { street1?: string | null, street2?: string | null, city?: string | null, postcode?: number | string | null, state_code?: string | null, country_code?: string | null } | null } | null, shipping_level?: string | null, estimated_shipping_dates?: { dispatch_min?: string | null, dispatch_max?: string | null, arrival_min?: string | null, arrival_max?: string | null } | null, production_delay?: number | string | null, production_due_time?: string | null, parent_job_id?: number | string | null, child_job_ids?: (number | string)[] | null, date_created?: string | null, date_modified?: string | null, tax_country?: string | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "lulu.api.shipping.listOptions",
+      "shortPath": "shipping.listOptions",
+      "description": "List the shipping levels available for a basket and an address, with cost and estimated delivery dates.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "line_items",
+            "optional": false,
+            "type": "{ page_count: number, pod_package_id: string, quantity: number }[]"
+          },
+          {
+            "key": "shipping_address",
+            "optional": false,
+            "type": "{ name?: string | null, organization?: string | null, is_business?: boolean, street2?: string | null, phone_number?: string | null, country: string, state?: string | null, city?: string | null, postcode?: string | null, street1?: string | null, is_postbox?: boolean }"
+          },
+          {
+            "key": "currency",
+            "optional": true,
+            "type": "AUD | CAD | EUR | GBP | USD",
+            "description": "USD unless set."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: number | string | null, level: string, cost_excl_tax?: string | number | null, currency?: string | null, min_delivery_date?: string | null, max_delivery_date?: string | null, min_dispatch_date?: string | null, max_dispatch_date?: string | null, total_days_min?: number | string | null, total_days_max?: number | string | null, transit_time?: number | string | null, traceable?: boolean | null, business_only?: boolean | null, home_only?: boolean | null, postbox_ok?: boolean | null }[]"
+      }
+    },
+    {
+      "path": "lulu.api.webhooks.create",
+      "shortPath": "webhooks.create",
+      "description": "Send print job updates to a URL. Each update carries the whole print job, including the shipping address.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "topics",
+            "optional": false,
+            "type": "PRINT_JOB_STATUS_CHANGED[]",
+            "description": "PRINT_JOB_STATUS_CHANGED is the only topic Lulu has."
+          },
+          {
+            "key": "url",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "url",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "topics",
+            "optional": false,
+            "type": "string[]"
+          },
+          {
+            "key": "is_active",
+            "optional": false,
+            "type": "boolean"
+          }
+        ]
+      }
+    },
+    {
+      "path": "lulu.api.webhooks.delete",
+      "shortPath": "webhooks.delete",
+      "description": "Delete a webhook for good.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number | string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "lulu.api.webhooks.get",
+      "shortPath": "webhooks.get",
+      "description": "Get a webhook, including whether Lulu has switched it off after failed deliveries.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number | string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "url",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "topics",
+            "optional": false,
+            "type": "string[]"
+          },
+          {
+            "key": "is_active",
+            "optional": false,
+            "type": "boolean"
+          }
+        ]
+      }
+    },
+    {
+      "path": "lulu.api.webhooks.list",
+      "shortPath": "webhooks.list",
+      "description": "List the webhooks of the Lulu account.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Page to return, from 1."
+          },
+          {
+            "key": "page_size",
+            "optional": true,
+            "type": "number",
+            "description": "Rows per page, 100 unless set."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "count",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "next",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "previous",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "results",
+            "optional": false,
+            "type": "{ id: string, url: string, topics: string[], is_active: boolean }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "lulu.api.webhooks.listSubmissions",
+      "shortPath": "webhooks.listSubmissions",
+      "description": "List webhook deliveries of the last 30 days with their payload, response code and number of attempts.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Page to return, from 1."
+          },
+          {
+            "key": "page_size",
+            "optional": true,
+            "type": "number",
+            "description": "Rows per page, 100 unless set."
+          },
+          {
+            "key": "created_after",
+            "optional": true,
+            "type": "string",
+            "description": "ISO 8601 date or time, for example 2026-11-09T09:30:08Z. UTC."
+          },
+          {
+            "key": "created_before",
+            "optional": true,
+            "type": "string",
+            "description": "ISO 8601 date or time, for example 2026-11-09T09:30:08Z. UTC."
+          },
+          {
+            "key": "is_success",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "response_code",
+            "optional": true,
+            "type": "number | string"
+          },
+          {
+            "key": "webhook_id",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "count",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "next",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "previous",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "results",
+            "optional": false,
+            "type": "{ topic?: string | null, is_success?: boolean | null, response_code?: number | string | null, attempts?: number | string | null, date_created?: string | null, date_modified?: string | null, payload?: any, webhook?: { id: string, url: string, topics: string[], is_active: boolean } | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "lulu.api.webhooks.sendTest",
+      "shortPath": "webhooks.sendTest",
+      "description": "Send a made-up print job update to the URL of a webhook.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "topic",
+            "optional": false,
+            "type": "PRINT_JOB_STATUS_CHANGED"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "string"
+      }
+    },
+    {
+      "path": "lulu.api.webhooks.update",
+      "shortPath": "webhooks.update",
+      "description": "Change the URL or topics of a webhook, or switch it on or off.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "number | string"
+          },
+          {
+            "key": "topics",
+            "optional": true,
+            "type": "PRINT_JOB_STATUS_CHANGED[]",
+            "description": "PRINT_JOB_STATUS_CHANGED is the only topic Lulu has."
+          },
+          {
+            "key": "url",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "is_active",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "url",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "topics",
+            "optional": false,
+            "type": "string[]"
+          },
+          {
+            "key": "is_active",
+            "optional": false,
+            "type": "boolean"
+          }
+        ]
+      }
+    }
+  ],
+  "webhooks": [
+    {
+      "path": "lulu.webhooks.printJobs.statusChanged",
+      "shortPath": "printJobs.statusChanged",
+      "description": "A print job moved to a new status, such as UNPAID, IN_PRODUCTION, SHIPPED or CANCELED.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "topic",
+            "optional": false,
+            "type": "PRINT_JOB_STATUS_CHANGED"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: number | string, external_id: string | null, order_id: number | string | null, status: { name: string, changed?: string | null, message?: string | null }, line_items: { id?: number | string | null, external_id?: string | null, printable_id?: string | null, status?: { name?: string | null } | null, tracking_id?: string | null }[] | null }"
+          }
+        ]
+      },
+      "responseType": "{ topic: PRINT_JOB_STATUS_CHANGED, data: { id: number | string, external_id: string | null, order_id: number | string | null, status: { name: string, changed?: string | null, message?: string | null }, line_items: { id?: number | string | null, external_id?: string | null, printable_id?: string | null, status?: { name?: string | null } | null, tracking_id?: string | null }[] | null } }",
+      "usageExample": "lulu({\n    webhookHooks: {\n        printJobs: {\n            statusChanged: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    }
+  ],
+  "db": []
+}

@@ -1,0 +1,135 @@
+---
+title: "Mautic API: Files"
+sidebarTitle: "Files"
+description: "Mautic API reference for Files: 3 `mautic.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Mautic API reference](/plugins/mautic/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## delete
+
+`files.delete`
+
+Delete a file. Emails and pages that use it lose it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mautic.api.files.delete({ dir: 'images', file: 'logo.png' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dir` | `string \| number` | Yes | media for assets, or images. Subfolders follow a dot, such as images.logos |
+| `file` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| number \| string \| null` | No | — |
+
+
+
+---
+
+## list
+
+`files.list`
+
+List the files in Mautic's media or images folder.
+
+**Risk:** `read`
+
+```ts
+await corsair.mautic.api.files.list({ dir: 'images' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dir` | `string \| number` | Yes | media for assets, or images. Subfolders follow a dot, such as images.logos |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `files` | `Record<string, any> \| any[]` | Yes | — |
+
+
+
+---
+
+## upload
+
+`files.upload`
+
+Upload a file to Mautic's media or images folder. Images are public right away.
+
+**Risk:** `write`
+
+```ts
+await corsair.mautic.api.files.upload({
+	dir: 'images',
+	file: { filename: 'logo.png', contentType: 'image/png', base64: 'aGVsbG8=' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dir` | `string \| number` | Yes | media for assets, or images. Subfolders follow a dot, such as images.logos |
+| `file` | `string \| object` | Yes | A file: a public URL to it, or &#123;url, filename?, contentType?&#125;, or &#123;base64, filename?, contentType?&#125; for a small one. |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+{
+  name?: string | null,
+  link?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

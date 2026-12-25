@@ -1,0 +1,170 @@
+---
+title: "GetAccept API: Salesforce"
+sidebarTitle: "Salesforce"
+description: "GetAccept API reference for Salesforce: 4 `getaccept.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [GetAccept API reference](/plugins/getaccept/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## connect
+
+`salesforce.connect`
+
+Connect a Salesforce account, so document events go there.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.getaccept.api.salesforce.connect({
+	body: { api_base_url: 'https://example.my.salesforce.com' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  api_base_url: string,
+  read_app_policy?: AdminApprovedPreAuthorized | AllSelfAuthorized | unknown
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `api_base_url` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `read_app_policy` | `string \| null` | No | — |
+
+
+
+---
+
+## disconnect
+
+`salesforce.disconnect`
+
+Disconnect a Salesforce account.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.getaccept.api.salesforce.disconnect({ api_base_url: 'https://acme.my.salesforce.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `api_base_url` | `string` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## list
+
+`salesforce.list`
+
+List the Salesforce accounts connected for webhooks.
+
+**Risk:** `read`
+
+```ts
+await corsair.getaccept.api.salesforce.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `connections` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="connections full type">
+
+```text
+{
+  id?: number | string | null,
+  api_base_url?: string | null,
+  created_at?: string | null,
+  read_app_policy?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## test
+
+`salesforce.test`
+
+Check that the connection to a Salesforce account works.
+
+**Risk:** `read`
+
+```ts
+await corsair.getaccept.api.salesforce.test({
+	body: { api_base_url: 'https://example.my.salesforce.com' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  api_base_url: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean \| null` | No | — |
+| `latency_ms` | `number \| string \| null` | No | — |
+| `status_code` | `number \| string \| null` | No | — |
+| `code` | `string \| null` | No | — |
+| `error` | `string \| null` | No | — |
+| `error_description` | `string \| null` | No | — |
+
+
+
+---
+

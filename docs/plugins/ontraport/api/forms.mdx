@@ -1,0 +1,274 @@
+---
+title: "Ontraport API: Forms"
+sidebarTitle: "Forms"
+description: "Ontraport API reference for Forms: 6 `ontraport.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Ontraport API reference](/plugins/ontraport/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`forms.get`
+
+Get a form.
+
+**Risk:** `read`
+
+```ts
+await corsair.ontraport.api.forms.get({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `form_id` | `string \| number \| null` | No | — |
+| `formname` | `string \| number \| boolean \| null` | No | — |
+| `type` | `string \| number \| boolean \| null` | No | — |
+| `tags` | `any \| null` | No | — |
+| `sequences` | `any \| null` | No | — |
+| `campaigns` | `any \| null` | No | — |
+| `redirect` | `any \| null` | No | — |
+| `owner` | `string \| number \| boolean \| null` | No | — |
+| `captcha` | `string \| number \| boolean \| null` | No | — |
+| `notif` | `any \| null` | No | — |
+| `fillouts` | `string \| number \| boolean \| null` | No | — |
+| `json_raw_object` | `string \| number \| boolean \| null` | No | — |
+| `deleted` | `string \| number \| boolean \| null` | No | — |
+| `object_type_id` | `string \| number \| null` | No | — |
+| `responsive` | `string \| number \| boolean \| null` | No | — |
+| `visits` | `string \| number \| boolean \| null` | No | — |
+| `unique_visits` | `string \| number \| boolean \| null` | No | — |
+| `revenue` | `string \| number \| boolean \| null` | No | — |
+| `date` | `string \| number \| boolean \| null` | No | — |
+| `dlm` | `string \| number \| boolean \| null` | No | — |
+
+
+
+---
+
+## getHtml
+
+`forms.getHtml`
+
+Get the HTML of a form.
+
+**Risk:** `read`
+
+```ts
+await corsair.ontraport.api.forms.getHtml({ id: 4 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output:** `string`
+
+
+---
+
+## list
+
+`forms.list`
+
+List forms.
+
+**Risk:** `read`
+
+```ts
+await corsair.ontraport.api.forms.list({ range: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ids` | `string \| (string \| number)[]` | No | Record IDs, as a list or separated by commas |
+| `start` | `number` | No | Records to skip |
+| `range` | `number` | No | Records to return, 50 at most |
+| `sort` | `string` | No | Field to sort by |
+| `sortDir` | `asc \| desc` | No | — |
+| `condition` | `string \| any[]` | No | Conditions, as a list or JSON text, such as [&#123;"field":&#123;"field":"email"&#125;,"op":"=","value":&#123;"value":"alex@example.org"&#125;&#125;] |
+| `search` | `string` | No | Text to look for |
+| `searchNotes` | `boolean` | No | Also search notes. Only with search |
+| `group_id` | `string \| number` | No | Only records of this saved group |
+| `externs` | `string` | No | Related fields to add, such as owner//firstname |
+| `listFields` | `string` | No | Fields to return, separated by commas |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  form_id?: string | number | null,
+  formname?: string | number | boolean | null,
+  type?: string | number | boolean | null,
+  owner?: string | number | boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listBlocks
+
+`forms.listBlocks`
+
+List all form blocks with their IDs, 50 a page.
+
+**Risk:** `read`
+
+```ts
+await corsair.ontraport.api.forms.listBlocks({ page: 0 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | Page number, from 0 |
+
+
+
+**Output:** `Record<string, any> \| any[]`
+
+
+---
+
+## listBlocksByName
+
+`forms.listBlocksByName`
+
+List the block IDs of a form or landing page, by its name.
+
+**Risk:** `read`
+
+```ts
+await corsair.ontraport.api.forms.listBlocksByName({ name: 'myLandingPage' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `block_ids` | `(string \| number)[] \| null` | No | — |
+
+
+
+---
+
+## save
+
+`forms.save`
+
+Create an API form, or change one when id is sent. Submissions can tag people, start automations and email you. An empty list clears a setting.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.ontraport.api.forms.save({
+	name: 'Newsletter Signup',
+	object_type_id: 0,
+	fields: [{ name: 'email', required: true }],
+	settings: {
+		tags: [3],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | No | — |
+| `name` | `string` | No | — |
+| `object_type_id` | `string \| number` | No | — |
+| `fields` | `object[]` | No | — |
+| `settings` | `object` | No | What happens on a submission. Settings you leave out stay as they are |
+
+<AccordionGroup>
+<Accordion title="fields full type">
+
+```text
+{
+  name: string,
+  label?: string,
+  required?: boolean
+}[]
+```
+</Accordion>
+
+<Accordion title="settings full type">
+
+```text
+{
+  redirect?: string,
+  notification_email?: string,
+  tags?: (string | number)[],
+  campaigns?: (string | number)[],
+  owner?: string | number,
+  opt_in_settings?: single | double_optional | double_required
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object \| any[] \| string \| number \| boolean \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  form_id?: string | number | null,
+  name?: string | number | boolean | null,
+  object_type_id?: string | number | null,
+  uid?: string | number | boolean | null,
+  submit_url?: string | number | boolean | null,
+  fields?: {
+    name?: string | number | boolean | null,
+    input_name?: string | number | boolean | null,
+    required?: boolean | number | string | null
+  }[] | null
+} | {
+  id?: string | number | null
+} | any[] | string | number | boolean | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

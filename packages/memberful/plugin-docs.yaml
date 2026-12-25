@@ -1,0 +1,169 @@
+displayName: Memberful
+domain: memberful.com
+description: Look up Memberful members, subscriptions and orders, manage access and renewals, and create coupons.
+category: crm
+readmeAuthLine: Open Settings → Custom applications in Memberful, add an application and copy its API key. The account address
+  is the one ending in .memberful.com, even if you use your own domain.
+recommendedAuth: api_key
+connect:
+  fields:
+    api_key:
+      label: API key
+      required: true
+    account:
+      label: Account address
+      required: true
+      example: https://acme.memberful.com
+      host_of:
+      - .memberful.com
+  check:
+    op: plans.list
+overviewNote: 'Open Settings → Custom applications in Memberful, add an application and copy its API key. The account address
+  is the one ending in .memberful.com, even if you use your own domain.
+
+
+  Memberful''s API names two things differently from its dashboard. A dashboard plan is a `pass` here, and each price under
+  it is a `plan`. A pass decides what a member can open, so check `pass` when you decide who has access.
+
+
+  Amounts are in cents and times are Unix seconds. To read a long list, pass `pageInfo.endCursor` as `after` while `hasNextPage`
+  is true. To find signups or purchases in a period, use activities.list with a type and a `createdAt` range.
+
+
+  members.create adds a member quietly. members.invite can also email them, set a password or give free access.
+
+
+  For events, create a webhook in Settings → Webhooks, click Show secret and save it as `webhook_signature`. Memberful signs
+  the body without a time or an event ID, so read the record again before you act on something important.
+
+
+  [API reference](https://memberful.com/docs/api-reference/memberful-api)'
+examples:
+  read:
+    path: plans.list
+    title: Check the connection
+    args: {}
+apiExamples:
+  members.list:
+    args:
+      first: 10
+      after: MTAw
+      state: ACTIVE
+  members.get:
+    args:
+      id: '1'
+  members.getByEmail:
+    args:
+      email: john.doe@example.com
+  members.create:
+    args:
+      email: john.doe@example.com
+      fullName: John Doe
+      metadata:
+        company: Acme Corporation
+  members.invite:
+    args:
+      email: john.doe@example.com
+      fullName: John Doe
+      sendWelcomeEmail: true
+      unrestrictedAccess: true
+  members.update:
+    args:
+      id: '1'
+      phoneNumber: 555-12345
+      address:
+        city: Portland
+        country: US
+      metadata:
+        company: Acme Corporation
+  members.updateAccess:
+    args:
+      id: '1'
+      unrestrictedAccess: false
+  members.remove:
+    args:
+      id: '1'
+  subscriptions.list:
+    args:
+      first: 50
+  subscriptions.get:
+    args:
+      id: '1'
+  subscriptions.listMembers:
+    args:
+      id: '1'
+      first: 25
+  subscriptions.create:
+    args:
+      memberId: '1'
+      planId: '1'
+      chargeMember: false
+  subscriptions.changeExpiration:
+    args:
+      id: '1'
+      expiresAt: 1796083200
+  subscriptions.setAutoRenew:
+    args:
+      id: '1'
+      autorenew: false
+  subscriptions.addCoupon:
+    args:
+      subscriptionId: '1'
+      couponCode: membersonly
+  subscriptions.remove:
+    args:
+      id: '1'
+  orders.list:
+    args:
+      first: 25
+      createdAt:
+        gte: 1793491200
+        lt: 1796083200
+  orders.get:
+    args:
+      uuid: 4DACB7B0-B728-0130-F9E8-102B343DC979
+  activities.list:
+    args:
+      first: 100
+      type: new_order
+      createdAt:
+        gte: 1793491200
+        lt: 1796083200
+  coupons.list:
+    args:
+      first: 25
+  coupons.create:
+    args:
+      code: membersonly
+      amountOffCents: 20
+      isPercentage: true
+      couponType: limited
+      recurringLimit: 3
+      maximumNumberOfRedemptions: 1
+      limitScope: true
+      planIds:
+      - '1'
+  coupons.createMany:
+    args:
+      discountId: '24'
+      coupons:
+      - code: membersonly1
+      - code: membersonly2
+  coupons.remove:
+    args:
+      code: membersonly
+  plans.list:
+    args: {}
+  plans.get:
+    args:
+      id: '1'
+  passes.list:
+    args: {}
+  passes.get:
+    args:
+      id: '10'
+  downloads.list:
+    args: {}
+  downloads.get:
+    args:
+      id: '5'

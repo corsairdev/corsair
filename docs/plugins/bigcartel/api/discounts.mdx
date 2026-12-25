@@ -1,0 +1,404 @@
+---
+title: "Big Cartel API: Discounts"
+sidebarTitle: "Discounts"
+description: "Big Cartel API reference for Discounts: 5 `bigcartel.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Big Cartel API reference](/plugins/bigcartel/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`discounts.create`
+
+Create a promotion that may automatically change checkout prices.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.bigcartel.api.discounts.create({
+	attributes: {
+		name: 'Free Shipping Discount',
+		code: 'FREESHIPPING',
+		active_at: '2016-12-25T00:00:00.000Z',
+		requirement_type: 'any_order',
+		reward_type: 'free_shipping',
+		application_type: 'category',
+		expiration_type: 'never',
+	},
+	categoryIds: ['1'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `attributes` | `object` | Yes | — |
+| `categoryIds` | `(string \| number)[]` | No | — |
+| `productIds` | `(string \| number)[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="attributes full type">
+
+```text
+{
+  name: string,
+  code: string,
+  active_at: string,
+  expires_at?: string | null,
+  requirement_type: any_order | minimum_cart_total | minimum_cart_quantity,
+  expiration_type: never | on_date | on_limit,
+  reward_type: percent_discount | flat_rate_discount | free_shipping,
+  application_type: all | category | product,
+  percent_discount?: number | null,
+  flat_rate_discount?: string | number | null,
+  use_limit?: number | null,
+  minimum_cart_total?: string | number | null,
+  minimum_cart_quantity?: number | null,
+  automatic?: boolean,
+  single_use_per_email?: boolean,
+  internal_note?: string | null,
+  shipping_region?: everywhere | domestic_only | international_only,
+  includes_free_shipping?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object \| Record<string, JsonValue> \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  links?: Record<string, JsonValue> | null,
+  meta?: {
+    count?: string | number | null
+  } | null,
+  included?: {
+    id: string | number,
+    type: string,
+    attributes?: Record<string, JsonValue> | null
+  }[] | null,
+  data?: {
+    id: string | number,
+    type: string,
+    attributes?: Record<string, JsonValue> | null
+  } | null
+} | Record<string, JsonValue> | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`discounts.delete`
+
+Delete a discount from the shop.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.bigcartel.api.discounts.delete({ discountId: '1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `discountId` | `string \| number` | Yes | — |
+
+
+
+**Output:** `object \| Record<string, JsonValue> \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  links?: Record<string, JsonValue> | null,
+  meta?: {
+    count?: string | number | null
+  } | null,
+  included?: {
+    id: string | number,
+    type: string,
+    attributes?: Record<string, JsonValue> | null
+  }[] | null,
+  data?: {
+    id: string | number,
+    type: string,
+    attributes?: Record<string, JsonValue> | null
+  } | null
+} | Record<string, JsonValue> | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`discounts.get`
+
+Get one discount by ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.bigcartel.api.discounts.get({ discountId: '1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `discountId` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `links` | `Record<string, JsonValue> \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+| `included` | `object[] \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```text
+{
+  count?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="included full type">
+
+```text
+{
+  id: string | number,
+  type: string,
+  attributes?: Record<string, JsonValue> | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  id: string | number,
+  type: string,
+  attributes: {
+    name?: string | null,
+    code?: string | null,
+    reward_type?: string | null,
+    active_at?: string | null,
+    expires_at?: string | null,
+    use_count?: string | number | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`discounts.list`
+
+List shop discounts by active or expired status.
+
+**Risk:** `read`
+
+```ts
+await corsair.bigcartel.api.discounts.list({
+	filter: { status: 'active' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | — |
+| `offset` | `number` | No | — |
+| `filter` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="filter full type">
+
+```text
+{
+  status: active | expired
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `links` | `Record<string, JsonValue> \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+| `included` | `object[] \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```text
+{
+  count?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="included full type">
+
+```text
+{
+  id: string | number,
+  type: string,
+  attributes?: Record<string, JsonValue> | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  id: string | number,
+  type: string,
+  attributes: {
+    name?: string | null,
+    code?: string | null,
+    reward_type?: string | null,
+    active_at?: string | null,
+    expires_at?: string | null,
+    use_count?: string | number | null
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`discounts.update`
+
+Change a promotion and its product or category eligibility.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.bigcartel.api.discounts.update({
+	discountId: '1',
+	attributes: {
+		name: 'Flat Rate Discount',
+		code: 'FLATRATE',
+		active_at: '2023-08-01T00:00:00.000Z',
+		requirement_type: 'minimum_cart_quantity',
+		reward_type: 'flat_rate_discount',
+		application_type: 'all',
+		expiration_type: 'never',
+		flat_rate_discount: '10.0',
+		minimum_cart_quantity: 5,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `discountId` | `string \| number` | Yes | — |
+| `attributes` | `object` | Yes | — |
+| `categoryIds` | `(string \| number)[]` | No | — |
+| `productIds` | `(string \| number)[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="attributes full type">
+
+```text
+{
+  name: string,
+  code: string,
+  active_at?: string,
+  expires_at?: string | null,
+  requirement_type: any_order | minimum_cart_total | minimum_cart_quantity,
+  expiration_type: never | on_date | on_limit,
+  reward_type: percent_discount | flat_rate_discount | free_shipping,
+  application_type: all | category | product,
+  percent_discount?: number | null,
+  flat_rate_discount?: string | number | null,
+  use_limit?: number | null,
+  minimum_cart_total?: string | number | null,
+  minimum_cart_quantity?: number | null,
+  automatic?: boolean,
+  single_use_per_email?: boolean,
+  internal_note?: string | null,
+  shipping_region?: everywhere | domestic_only | international_only,
+  includes_free_shipping?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object \| Record<string, JsonValue> \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  links?: Record<string, JsonValue> | null,
+  meta?: {
+    count?: string | number | null
+  } | null,
+  included?: {
+    id: string | number,
+    type: string,
+    attributes?: Record<string, JsonValue> | null
+  }[] | null,
+  data?: {
+    id: string | number,
+    type: string,
+    attributes?: Record<string, JsonValue> | null
+  } | null
+} | Record<string, JsonValue> | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

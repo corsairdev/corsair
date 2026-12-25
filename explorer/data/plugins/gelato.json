@@ -6,7 +6,7 @@
   "authTypes": ["api_key"],
   "recommendedAuth": "api_key",
   "counts": {
-    "api": 13,
+    "api": 32,
     "webhooks": 0,
     "db": 0
   },
@@ -86,6 +86,57 @@
       }
     },
     {
+      "path": "gelato.api.orders.cancel",
+      "shortPath": "orders.cancel",
+      "description": "Cancel an order and stop its production. Gelato refuses once an item is printed.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": []
+      }
+    },
+    {
+      "path": "gelato.api.orders.checkArtwork",
+      "shortPath": "orders.checkArtwork",
+      "description": "Check whether artwork files can be printed on a product, without creating an order.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ productUid: string, files: { type: default | back, url: string }[], pageCount?: number }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "valid",
+            "optional": false,
+            "type": "boolean"
+          },
+          {
+            "key": "issues",
+            "optional": false,
+            "type": "{ code: string, message?: string | null }[]"
+          }
+        ]
+      }
+    },
+    {
       "path": "gelato.api.orders.createDraft",
       "shortPath": "orders.createDraft",
       "description": "Save an editable draft with public artwork URLs. This does not submit it for production.",
@@ -149,11 +200,61 @@
             "type": "number | string | null"
           },
           {
+            "key": "storeId",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "orderedAt",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "updatedAt",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "refusalReason",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "refusalReasonCode",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "shipment",
+            "optional": true,
+            "type": "{ shipmentMethodUid?: string | null, shipmentMethodName?: string | null, minDeliveryDate?: string | null, maxDeliveryDate?: string | null, fulfillmentCountry?: string | null, packages?: { id?: string | null, orderItemIds?: string[] | null, trackingCode?: string | null, trackingUrl?: string | null }[] | null } | null"
+          },
+          {
             "key": "items",
             "optional": true,
-            "type": "{ id: string, itemReferenceId: string, productUid: string, quantity?: number, fulfillmentStatus?: string | null }[]"
+            "type": "{ id: string, itemReferenceId: string, productUid: string, quantity?: number, fulfillmentStatus?: string | null, storeProductId?: string | null, storeProductVariantId?: string | null, refusalReason?: string | null }[]"
           }
         ]
+      }
+    },
+    {
+      "path": "gelato.api.orders.deleteDraft",
+      "shortPath": "orders.deleteDraft",
+      "description": "Delete a draft. An order that was submitted cannot be deleted, only canceled.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": []
       }
     },
     {
@@ -220,9 +321,145 @@
             "type": "number | string | null"
           },
           {
+            "key": "storeId",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "orderedAt",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "updatedAt",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "refusalReason",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "refusalReasonCode",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "shipment",
+            "optional": true,
+            "type": "{ shipmentMethodUid?: string | null, shipmentMethodName?: string | null, minDeliveryDate?: string | null, maxDeliveryDate?: string | null, fulfillmentCountry?: string | null, packages?: { id?: string | null, orderItemIds?: string[] | null, trackingCode?: string | null, trackingUrl?: string | null }[] | null } | null"
+          },
+          {
             "key": "items",
             "optional": true,
-            "type": "{ id: string, itemReferenceId: string, productUid: string, quantity?: number, fulfillmentStatus?: string | null }[]"
+            "type": "{ id: string, itemReferenceId: string, productUid: string, quantity?: number, fulfillmentStatus?: string | null, storeProductId?: string | null, storeProductVariantId?: string | null, refusalReason?: string | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "gelato.api.orders.getShippingAddress",
+      "shortPath": "orders.getShippingAddress",
+      "description": "Get the delivery address of an order.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "orderId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "firstName",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "lastName",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "companyName",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "addressLine1",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "addressLine2",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "city",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "postCode",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "state",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "country",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "email",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "phone",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "isBusiness",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "federalTaxId",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "stateTaxId",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "registrationStateCode",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "registrationState",
+            "optional": true,
+            "type": "string | null"
           }
         ]
       }
@@ -230,7 +467,7 @@
     {
       "path": "gelato.api.orders.quote",
       "shortPath": "orders.quote",
-      "description": "Quote shipment methods and prices without submitting an order.",
+      "description": "Quote print and shipping prices without submitting an order. A shipping price of null means Gelato cannot send it there now: shipmentMethodUid says why, such as api_out_of_stock.",
       "riskLevel": "read",
       "input": {
         "kind": "object",
@@ -253,7 +490,113 @@
           {
             "key": "quotes",
             "optional": false,
-            "type": "{ id: string, itemReferenceIds: string[], fulfillmentCountry?: string, shipmentMethods: { shipmentMethodUid: string, name: string, type?: string, isBusiness?: boolean, isPrivate?: boolean, price: number, currency: string, minDeliveryDays?: number, maxDeliveryDays?: number }[] }[]"
+            "type": "{ id: string, itemReferenceIds: string[], fulfillmentCountry?: string | null, products?: { itemReferenceId: string, productUid: string, quantity?: number | null, price?: number | null, currency?: string | null }[] | null, shipmentMethods: { shipmentMethodUid: string, name: string, type?: string | null, isBusiness?: boolean, isPrivate?: boolean, price: number | null, currency: string, minDeliveryDays?: number | null, maxDeliveryDays?: number | null }[] }[]"
+          },
+          {
+            "key": "errors",
+            "optional": true,
+            "type": "{}[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "gelato.api.orders.resolve",
+      "shortPath": "orders.resolve",
+      "description": "Send a refused order again after you fixed its address, artwork or shipping method. It goes to production and is charged.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "orderReferenceId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "orderType",
+            "optional": false,
+            "type": "draft | order | not_connected"
+          },
+          {
+            "key": "fulfillmentStatus",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "financialStatus",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "currency",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "createdAt",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "itemsCount",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "totalInclVat",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "storeId",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "orderedAt",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "updatedAt",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "refusalReason",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "refusalReasonCode",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "shipment",
+            "optional": true,
+            "type": "{ shipmentMethodUid?: string | null, shipmentMethodName?: string | null, minDeliveryDate?: string | null, maxDeliveryDate?: string | null, fulfillmentCountry?: string | null, packages?: { id?: string | null, orderItemIds?: string[] | null, trackingCode?: string | null, trackingUrl?: string | null }[] | null } | null"
+          },
+          {
+            "key": "items",
+            "optional": true,
+            "type": "{ id: string, itemReferenceId: string, productUid: string, quantity?: number, fulfillmentStatus?: string | null, storeProductId?: string | null, storeProductVariantId?: string | null, refusalReason?: string | null }[]"
           }
         ]
       }
@@ -279,7 +622,7 @@
           {
             "key": "orders",
             "optional": false,
-            "type": "{ id: string, orderReferenceId: string, orderType: draft | order | not_connected, fulfillmentStatus?: string | null, financialStatus?: string | null, currency?: string, createdAt?: string, itemsCount?: number, totalInclVat?: number | string | null }[]"
+            "type": "{ id: string, orderReferenceId: string, orderType: draft | order | not_connected, fulfillmentStatus?: string | null, financialStatus?: string | null, currency?: string, createdAt?: string, itemsCount?: number, totalInclVat?: number | string | null, storeId?: string | null }[]"
           }
         ]
       }
@@ -353,9 +696,362 @@
             "type": "number | string | null"
           },
           {
+            "key": "storeId",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "orderedAt",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "updatedAt",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "refusalReason",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "refusalReasonCode",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "shipment",
+            "optional": true,
+            "type": "{ shipmentMethodUid?: string | null, shipmentMethodName?: string | null, minDeliveryDate?: string | null, maxDeliveryDate?: string | null, fulfillmentCountry?: string | null, packages?: { id?: string | null, orderItemIds?: string[] | null, trackingCode?: string | null, trackingUrl?: string | null }[] | null } | null"
+          },
+          {
             "key": "items",
             "optional": true,
-            "type": "{ id: string, itemReferenceId: string, productUid: string, quantity?: number, fulfillmentStatus?: string | null }[]"
+            "type": "{ id: string, itemReferenceId: string, productUid: string, quantity?: number, fulfillmentStatus?: string | null, storeProductId?: string | null, storeProductVariantId?: string | null, refusalReason?: string | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "gelato.api.orders.updateDraft",
+      "shortPath": "orders.updateDraft",
+      "description": "Replace a whole draft with a new one. It stays a draft and is not submitted. Its items get new IDs.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ orderReferenceId: string, customerReferenceId: string, currency: string, orderType: draft, shippingAddress: { firstName: string, lastName: string, addressLine1: string, addressLine2?: string, companyName?: string, isBusiness?: boolean, federalTaxId?: string, stateTaxId?: string, registrationStateCode?: string, city: string, postCode: string, country: string, state?: string, email: string, phone?: string }, shipmentMethodUid: string, items: { itemReferenceId: string, productUid: string, quantity: number, pageCount?: number, files: { type: default | back, url: string }[] }[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "orderReferenceId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "orderType",
+            "optional": false,
+            "type": "draft | order | not_connected"
+          },
+          {
+            "key": "fulfillmentStatus",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "financialStatus",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "currency",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "createdAt",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "itemsCount",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "totalInclVat",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "storeId",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "orderedAt",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "updatedAt",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "refusalReason",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "refusalReasonCode",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "shipment",
+            "optional": true,
+            "type": "{ shipmentMethodUid?: string | null, shipmentMethodName?: string | null, minDeliveryDate?: string | null, maxDeliveryDate?: string | null, fulfillmentCountry?: string | null, packages?: { id?: string | null, orderItemIds?: string[] | null, trackingCode?: string | null, trackingUrl?: string | null }[] | null } | null"
+          },
+          {
+            "key": "items",
+            "optional": true,
+            "type": "{ id: string, itemReferenceId: string, productUid: string, quantity?: number, fulfillmentStatus?: string | null, storeProductId?: string | null, storeProductVariantId?: string | null, refusalReason?: string | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "gelato.api.orders.updateDraftItems",
+      "shortPath": "orders.updateDraftItems",
+      "description": "Change items of a draft, such as a quantity or the artwork. Items you leave out are removed, so send the id alone of those that stay as they are. It stays a draft.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "items",
+            "optional": false,
+            "type": "{ id: string, itemReferenceId?: string, productUid?: string, quantity?: number, files?: { type: default | back, url: string }[] }[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "orderReferenceId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "orderType",
+            "optional": false,
+            "type": "draft | order | not_connected"
+          },
+          {
+            "key": "fulfillmentStatus",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "financialStatus",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "currency",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "createdAt",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "itemsCount",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "totalInclVat",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "storeId",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "orderedAt",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "updatedAt",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "refusalReason",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "refusalReasonCode",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "shipment",
+            "optional": true,
+            "type": "{ shipmentMethodUid?: string | null, shipmentMethodName?: string | null, minDeliveryDate?: string | null, maxDeliveryDate?: string | null, fulfillmentCountry?: string | null, packages?: { id?: string | null, orderItemIds?: string[] | null, trackingCode?: string | null, trackingUrl?: string | null }[] | null } | null"
+          },
+          {
+            "key": "items",
+            "optional": true,
+            "type": "{ id: string, itemReferenceId: string, productUid: string, quantity?: number, fulfillmentStatus?: string | null, storeProductId?: string | null, storeProductVariantId?: string | null, refusalReason?: string | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "gelato.api.orders.updateShippingAddress",
+      "shortPath": "orders.updateShippingAddress",
+      "description": "Change where an order is delivered, also after it was submitted and paid, until an item is printed. Send the whole address. The country cannot change.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ firstName: string, lastName: string, addressLine1: string, addressLine2?: string, companyName?: string, isBusiness?: boolean, federalTaxId?: string, stateTaxId?: string, registrationStateCode?: string, city: string, postCode: string, country: string, state?: string, email: string, phone?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "orderId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "firstName",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "lastName",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "companyName",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "addressLine1",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "addressLine2",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "city",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "postCode",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "state",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "country",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "email",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "phone",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "isBusiness",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "federalTaxId",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "stateTaxId",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "registrationStateCode",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "registrationState",
+            "optional": true,
+            "type": "string | null"
           }
         ]
       }
@@ -589,7 +1285,617 @@
           {
             "key": "shipmentMethods",
             "optional": false,
-            "type": "{ shipmentMethodUid: string, name: string, type?: string, isBusiness?: boolean, isPrivate?: boolean }[]"
+            "type": "{ shipmentMethodUid: string, name: string, type?: string | null, isBusiness?: boolean, isPrivate?: boolean }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "gelato.api.stores.createProduct",
+      "shortPath": "stores.createProduct",
+      "description": "Create an empty store product, with no variants. For one with variants and artwork, use stores.createProductFromTemplate.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "storeId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ title: string, description?: string, tags?: string[], productType?: string, vendor?: string, metadata?: { key: string, value: string }[], productVariantOptions?: { name: string, values: string[] }[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "storeId",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "externalId",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "publishingErrorCode",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "createdAt",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "updatedAt",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "variants",
+            "optional": true,
+            "type": "{ id: string, title?: string | null, externalId?: string | null, connectionStatus?: string | null, productUid?: string | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "gelato.api.stores.createProductFromTemplate",
+      "shortPath": "stores.createProductFromTemplate",
+      "description": "Create a store product with variants and artwork from a Gelato template. publishProduct true puts it on sale in the live store. false keeps it for review until stores.publishProduct.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "storeId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ templateId: string, title: string, description: string, publishProduct: boolean, isVisibleInTheOnlineStore?: boolean, salesChannels?: (web | global)[], tags?: string[], productType?: string, vendor?: string, variants?: { templateVariantId: string, position?: number, imagePlaceholders?: { name: string, fileUrl: string, fitMethod?: slice | meet }[] }[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "storeId",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "externalId",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "publishingErrorCode",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "createdAt",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "updatedAt",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "variants",
+            "optional": true,
+            "type": "{ id: string, title?: string | null, externalId?: string | null, connectionStatus?: string | null, productUid?: string | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "gelato.api.stores.deleteProduct",
+      "shortPath": "stores.deleteProduct",
+      "description": "Delete a store product and its variants, in Gelato and in the connected online store. The delete can be queued, so stores.getProduct may still find it for a while.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "storeId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "productId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "error",
+            "optional": true,
+            "type": "{ code: 0 }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "gelato.api.stores.disconnectProduct",
+      "shortPath": "stores.disconnectProduct",
+      "description": "Disconnect every variant of a store product from Gelato. The product stays on sale, but orders for it are not printed until its variants are connected again in Gelato.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "storeId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "productId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "storeId",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "externalId",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "publishingErrorCode",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "createdAt",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "updatedAt",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "variants",
+            "optional": true,
+            "type": "{ id: string, title?: string | null, externalId?: string | null, connectionStatus?: string | null, productUid?: string | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "gelato.api.stores.getProduct",
+      "shortPath": "stores.getProduct",
+      "description": "Get a store product with its variants. externalId is the store's own product or variant ID, productUid the Gelato product a variant prints on, and connectionStatus whether it is connected.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "storeId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "productId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "storeId",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "externalId",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "publishingErrorCode",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "createdAt",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "updatedAt",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "variants",
+            "optional": true,
+            "type": "{ id: string, title?: string | null, externalId?: string | null, connectionStatus?: string | null, productUid?: string | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "gelato.api.stores.list",
+      "shortPath": "stores.list",
+      "description": "List the online stores connected to the Gelato account. Each id is the storeId other calls take.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "stores",
+            "optional": false,
+            "type": "{ id?: string }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "gelato.api.stores.listProducts",
+      "shortPath": "stores.listProducts",
+      "description": "List the products of a connected store, up to 100 at a time. Gelato gives no total: raise offset until fewer than limit come back.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "storeId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "orderBy",
+            "optional": true,
+            "type": "createdAt | updatedAt"
+          },
+          {
+            "key": "order",
+            "optional": true,
+            "type": "asc | desc"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "products",
+            "optional": false,
+            "type": "{ id: string, storeId?: string | null, externalId?: string | null, title?: string | null, status?: string | null, publishingErrorCode?: string | null, createdAt?: string | null, updatedAt?: string | null, variants?: { id: string, title?: string | null, externalId?: string | null, connectionStatus?: string | null, productUid?: string | null }[] | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "gelato.api.stores.publishProduct",
+      "shortPath": "stores.publishProduct",
+      "description": "Put a store product on sale in the live store, or send its changes there. It can take a while: read stores.getProduct until status is active, publishing_error or review_failed.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "storeId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "productId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": true,
+            "type": "{ isVisibleInTheOnlineStore?: boolean, withFreeShipping?: boolean, scopes?: (product | variants | shipping_profiles | prices | images | videos)[], salesChannels?: (web | global)[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "storeId",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "externalId",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "publishingErrorCode",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "createdAt",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "updatedAt",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "variants",
+            "optional": true,
+            "type": "{ id: string, title?: string | null, externalId?: string | null, connectionStatus?: string | null, productUid?: string | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "gelato.api.stores.updateProduct",
+      "shortPath": "stores.updateProduct",
+      "description": "Replace the details of a store product. Gelato clears every field you leave out, so read it with stores.getProduct and send back what should stay. What it returns empty or not at all goes back empty. Without its externalId the product loses its link to the online store. The store shows the change after stores.publishProduct.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "storeId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "productId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ title: string, description: string, tags: string[], productType?: string, vendor?: string, metadata?: { key: string, value: string }[], externalId: string | null, productVariantOptions: { name: string, values: string[] }[] }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "storeId",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "externalId",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "publishingErrorCode",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "createdAt",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "updatedAt",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "variants",
+            "optional": true,
+            "type": "{ id: string, title?: string | null, externalId?: string | null, connectionStatus?: string | null, productUid?: string | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "gelato.api.stores.validateProduct",
+      "shortPath": "stores.validateProduct",
+      "description": "Check a product and its variants for a store before you create or publish it. Saves nothing. No errors does not prove the prices: only Etsy and TikTok stores check them.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "storeId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "{ product?: { title?: string, description?: string, tags?: string[], productType?: string, vendor?: string, metadata?: { key: string, value: string }[] }, productVariants?: { title?: string, productUid?: string, price?: number, connectionStatus?: created | not_connected | connected | ignored, designId?: string }[], productImages?: {}[], scopes?: (product_attributes | variant_attributes | variants_count | images_count | prices | additional_attributes)[], currency?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "errors",
+            "optional": false,
+            "type": "{ code?: string | null }[]"
+          },
+          {
+            "key": "requiredAttributes",
+            "optional": true,
+            "type": "{ key?: string | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "gelato.api.templates.get",
+      "shortPath": "templates.get",
+      "description": "Get a product template with its variants and the names of their image placeholders, which stores.createProductFromTemplate needs.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "templateName",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "variants",
+            "optional": true,
+            "type": "{ id: string, title?: string | null, productUid?: string | null, imagePlaceholders?: { name: string, printArea?: string | null }[] | null }[] | null"
           }
         ]
       }

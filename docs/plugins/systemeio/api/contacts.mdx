@@ -1,0 +1,395 @@
+---
+title: "systeme.io API: Contacts"
+sidebarTitle: "Contacts"
+description: "systeme.io API reference for Contacts: 7 `systemeio.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [systeme.io API reference](/plugins/systemeio/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addTag
+
+`contacts.addTag`
+
+Assign a tag to a contact. The account's automations may message the customer.
+
+**Risk:** `write`
+
+```ts
+await corsair.systemeio.api.contacts.addTag({
+	id: '12',
+	body: { tagId: 1 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  tagId: number | string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+
+## create
+
+`contacts.create`
+
+Create a contact. A reused email can inherit properties of a recently deleted contact. The account's automations may message the customer.
+
+**Risk:** `write`
+
+```ts
+await corsair.systemeio.api.contacts.create({
+	body: { email: 'alex@example.org' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  email: string,
+  locale?: en | fr | es | it | pt | de | nl | ru | jp | tr | ar | zh | sv | ro | cs | hu | sk | dk | id | pl | el | sr | hi | no | th | sq | sl | ua | null,
+  fields?: {
+    slug?: string,
+    value?: string | null
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `email` | `string \| null` | No | — |
+| `registeredAt` | `string \| null` | No | — |
+| `locale` | `string \| null` | No | — |
+| `sourceURL` | `string \| null` | No | — |
+| `unsubscribed` | `boolean \| null` | No | — |
+| `bounced` | `boolean \| null` | No | — |
+| `needsConfirmation` | `boolean \| null` | No | — |
+| `fields` | `object[] \| null` | No | — |
+| `tags` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="fields full type">
+
+```text
+{
+  fieldName?: string | null,
+  slug?: string | null,
+  value?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="tags full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`contacts.delete`
+
+Remove the contact.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.systemeio.api.contacts.delete({ id: '12' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`contacts.get`
+
+Retrieve the contact.
+
+**Risk:** `read`
+
+```ts
+await corsair.systemeio.api.contacts.get({ id: '12' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | — |
+| `email` | `string \| null` | No | — |
+| `registeredAt` | `string \| null` | No | — |
+| `locale` | `string \| null` | No | — |
+| `sourceURL` | `string \| null` | No | — |
+| `unsubscribed` | `boolean \| null` | No | — |
+| `bounced` | `boolean \| null` | No | — |
+| `needsConfirmation` | `boolean \| null` | No | — |
+| `fields` | `object[] \| null` | No | — |
+| `tags` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="fields full type">
+
+```text
+{
+  fieldName?: string | null,
+  slug?: string | null,
+  value?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="tags full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`contacts.list`
+
+List contact records.
+
+**Risk:** `read`
+
+```ts
+await corsair.systemeio.api.contacts.list({ tags: '1,2,3', limit: 10, startingAfter: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email` | `string` | No | — |
+| `tags` | `string` | No | — |
+| `bounced` | `boolean` | No | — |
+| `unsubscribed` | `boolean` | No | — |
+| `needsConfirmation` | `boolean` | No | — |
+| `registeredBefore` | `string` | No | — |
+| `registeredAfter` | `string` | No | — |
+| `limit` | `number` | No | — |
+| `startingAfter` | `number \| string` | No | — |
+| `order` | `asc \| desc` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `hasMore` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: number | string | null,
+  email?: string | null,
+  registeredAt?: string | null,
+  locale?: string | null,
+  sourceURL?: string | null,
+  unsubscribed?: boolean | null,
+  bounced?: boolean | null,
+  needsConfirmation?: boolean | null,
+  fields?: {
+    fieldName?: string | null,
+    slug?: string | null,
+    value?: string | null
+  }[] | null,
+  tags?: {
+    id?: number | string | null,
+    name?: string | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## removeTag
+
+`contacts.removeTag`
+
+Remove a tag from a contact. The account's automations may message the customer.
+
+**Risk:** `write`
+
+```ts
+await corsair.systemeio.api.contacts.removeTag({ id: 1, tagId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | — |
+| `tagId` | `number \| string` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## update
+
+`contacts.update`
+
+Update a contact. Set a field value to null to clear it. The account's automations may message the customer.
+
+**Risk:** `write`
+
+```ts
+await corsair.systemeio.api.contacts.update({
+	id: '12',
+	body: {
+		locale: 'en',
+		fields: [{ slug: 'country', value: 'US' }, { slug: 'phone_number', value: null }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  locale?: en | fr | es | it | pt | de | nl | ru | jp | tr | ar | zh | sv | ro | cs | hu | sk | dk | id | pl | el | sr | hi | no | th | sq | sl | ua | null,
+  fields?: {
+    slug?: string,
+    value?: string | null
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `email` | `string \| null` | No | — |
+| `registeredAt` | `string \| null` | No | — |
+| `locale` | `string \| null` | No | — |
+| `sourceURL` | `string \| null` | No | — |
+| `unsubscribed` | `boolean \| null` | No | — |
+| `bounced` | `boolean \| null` | No | — |
+| `needsConfirmation` | `boolean \| null` | No | — |
+| `fields` | `object[] \| null` | No | — |
+| `tags` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="fields full type">
+
+```text
+{
+  fieldName?: string | null,
+  slug?: string | null,
+  value?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="tags full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

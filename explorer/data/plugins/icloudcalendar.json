@@ -1,0 +1,1059 @@
+{
+  "id": "icloudcalendar",
+  "displayName": "iCloud Calendar",
+  "description": "Read, search, create and edit events in Apple's iCloud Calendar, repeat them, invite guests and find free time.",
+  "npmPackageName": "@corsair-dev/icloudcalendar",
+  "authTypes": ["api_key"],
+  "recommendedAuth": "api_key",
+  "counts": {
+    "api": 18,
+    "webhooks": 0,
+    "db": 0
+  },
+  "category": "calendar",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": ["api_key", "webhook_signature", "apple_id"]
+    }
+  ],
+  "connect": {
+    "fields": {
+      "apple_id": {
+        "required": true,
+        "label": "Apple Account email or phone number",
+        "placeholder": "you@example.com or +1 415 555 0100",
+        "example": "ana@example.com"
+      },
+      "api_key": {
+        "required": true,
+        "label": "App-specific password",
+        "placeholder": "abcd-efgh-ijkl-mnop",
+        "example": "abcd-efgh-ijkl-mnop"
+      }
+    },
+    "check": {
+      "op": "calendars.list",
+      "refused": {
+        "says": "refused the sign-in"
+      }
+    }
+  },
+  "api": [
+    {
+      "path": "icloudcalendar.api.account.get",
+      "shortPath": "account.get",
+      "description": "Get the account owner's name, email addresses and phone numbers",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "emails",
+            "optional": false,
+            "type": "string[]",
+            "description": "Addresses iCloud knows the owner by, the main one first."
+          },
+          {
+            "key": "phones",
+            "optional": false,
+            "type": "string[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "icloudcalendar.api.availability.get",
+      "shortPath": "availability.get",
+      "description": "Get the busy times in a date range, without event details. Free, cancelled and declined events are left out",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "from",
+            "optional": false,
+            "type": "string",
+            "description": "Start of the range: 2026-01-15 or 2026-01-15T09:00:00-05:00."
+          },
+          {
+            "key": "to",
+            "optional": false,
+            "type": "string",
+            "description": "End of the range, not included. Same forms as from."
+          },
+          {
+            "key": "timeZone",
+            "optional": true,
+            "type": "string",
+            "description": "IANA time zone for from and to without an offset, and for the busy times returned. Default: UTC."
+          },
+          {
+            "key": "calendarIds",
+            "optional": true,
+            "type": "string[]",
+            "description": "Only these calendars. Default: all of them."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "busy",
+            "optional": false,
+            "type": "{ start: string, end: string }[]",
+            "description": "Busy times, joined where they touch, soonest first."
+          },
+          {
+            "key": "problems",
+            "optional": false,
+            "type": "{ calendarId: string, eventId: string | null, reason: string }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "icloudcalendar.api.calendars.create",
+      "shortPath": "calendars.create",
+      "description": "Add a new, empty calendar",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "color",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "calendar",
+            "optional": false,
+            "type": "{ id: string, name: string, color: string | null, description: string | null, readOnly: boolean, shared: boolean }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "icloudcalendar.api.calendars.delete",
+      "shortPath": "calendars.delete",
+      "description": "Delete a calendar and every event in it. Guests of those events may be told they are cancelled",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "calendarId",
+            "optional": false,
+            "type": "string",
+            "description": "Calendar id from calendars.list."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "deleted",
+            "optional": false,
+            "type": "true"
+          },
+          {
+            "key": "calendarId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "icloudcalendar.api.calendars.list",
+      "shortPath": "calendars.list",
+      "description": "List the calendars in the iCloud account, with their ids, names and colors",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "calendars",
+            "optional": false,
+            "type": "{ id: string, name: string, color: string | null, description: string | null, readOnly: boolean, shared: boolean, isDefault: boolean }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "icloudcalendar.api.calendars.update",
+      "shortPath": "calendars.update",
+      "description": "Change a calendar's name, color or description",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "calendarId",
+            "optional": false,
+            "type": "string",
+            "description": "Calendar id from calendars.list."
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "color",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "calendar",
+            "optional": false,
+            "type": "{ id: string, name: string, color: string | null, description: string | null, readOnly: boolean, shared: boolean }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "icloudcalendar.api.events.create",
+      "shortPath": "events.create",
+      "description": "Add an event to a calendar, once or repeating. To invite people, call events.invite afterwards",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "calendarId",
+            "optional": true,
+            "type": "string",
+            "description": "Calendar id from calendars.list. Default: the account's default calendar."
+          },
+          {
+            "key": "title",
+            "optional": false,
+            "type": "string",
+            "description": "What the event is called."
+          },
+          {
+            "key": "start",
+            "optional": false,
+            "type": "string",
+            "description": "2026-01-15T09:30:00 with timeZone, 2026-01-15T09:30:00-05:00, or 2026-01-15 for a whole day."
+          },
+          {
+            "key": "end",
+            "optional": true,
+            "type": "string",
+            "description": "Same form as start. For whole days it is the day after the last one. Default: one hour, or one day."
+          },
+          {
+            "key": "timeZone",
+            "optional": true,
+            "type": "string",
+            "description": "IANA time zone the event is kept in, for example America/New_York. A repeating event needs it."
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | null",
+            "description": "Notes. null clears them."
+          },
+          {
+            "key": "location",
+            "optional": true,
+            "type": "string | null",
+            "description": "Address or room. null clears it."
+          },
+          {
+            "key": "url",
+            "optional": true,
+            "type": "string | null",
+            "description": "A link, such as the call. null clears it."
+          },
+          {
+            "key": "recurrenceRule",
+            "optional": true,
+            "type": "string | null",
+            "description": "iCalendar RRULE, for example FREQ=WEEKLY;BYDAY=MO,WE;UNTIL=20261231. null stops repeating."
+          },
+          {
+            "key": "alerts",
+            "optional": true,
+            "type": "number[]",
+            "description": "Reminders, in minutes before the start: [10, 1440]. [] removes them."
+          },
+          {
+            "key": "showAs",
+            "optional": true,
+            "type": "busy | free",
+            "description": "Default: busy, or free for a whole day."
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "confirmed | tentative | cancelled"
+          },
+          {
+            "key": "uid",
+            "optional": true,
+            "type": "string",
+            "description": "Your own unique id for the event. Sending the same one twice never makes two events."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event",
+            "optional": false,
+            "type": "{ id: string, calendarId: string, uid: string | null, etag: string | null, title: string, start: string, end: string, allDay: boolean, timeZone: string | null, description: string | null, location: string | null, url: string | null, status: confirmed | tentative | cancelled, showAs: busy | free, recurrenceRule: string | null, occurrence: string | null, alerts: number[], organizer: { name: string | null, email: string | null, phone: string | null } | null, attendees: { name: string | null, email: string | null, phone: string | null, response: accepted | declined | tentative | needsAction, optional: boolean, self: boolean, notified: boolean | null }[], myResponse: accepted | declined | tentative | needsAction | null, createdAt: string | null, updatedAt: string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "icloudcalendar.api.events.delete",
+      "shortPath": "events.delete",
+      "description": "Delete an event, its whole series, or one date of it. Guests get a cancellation; deleting an invitation declines it",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "calendarId",
+            "optional": false,
+            "type": "string",
+            "description": "Calendar id from calendars.list."
+          },
+          {
+            "key": "eventId",
+            "optional": false,
+            "type": "string",
+            "description": "Event id from events.list, as it is (it often ends in .ics)."
+          },
+          {
+            "key": "occurrence",
+            "optional": true,
+            "type": "string",
+            "description": "For a repeating event: the occurrence value from events.list, to change that date only. Leave it out for the whole series."
+          },
+          {
+            "key": "etag",
+            "optional": true,
+            "type": "string",
+            "description": "The etag you read with the event. When it changed since, nothing is saved."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "deleted",
+            "optional": false,
+            "type": "true"
+          },
+          {
+            "key": "eventId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "occurrence",
+            "optional": false,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "icloudcalendar.api.events.export",
+      "shortPath": "events.export",
+      "description": "Get an event as an .ics file, to hand to another app",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "calendarId",
+            "optional": false,
+            "type": "string",
+            "description": "Calendar id from calendars.list."
+          },
+          {
+            "key": "eventId",
+            "optional": false,
+            "type": "string",
+            "description": "Event id from events.list, as it is (it often ends in .ics)."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "contentBase64",
+            "optional": true,
+            "type": "string",
+            "description": "The file, base64-encoded. Missing when the file came back as text or contentOmitted is set."
+          },
+          {
+            "key": "text",
+            "optional": true,
+            "type": "string",
+            "description": "The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8."
+          },
+          {
+            "key": "contentType",
+            "optional": false,
+            "type": "string",
+            "description": "Media type of the file, for example application/pdf."
+          },
+          {
+            "key": "byteLength",
+            "optional": false,
+            "type": "number",
+            "description": "Size of the file in bytes."
+          },
+          {
+            "key": "filename",
+            "optional": true,
+            "type": "string",
+            "description": "The file name, when known."
+          },
+          {
+            "key": "contentOmitted",
+            "optional": true,
+            "type": "not_requested | over_limit",
+            "description": "Set when the content was left out: the caller did not ask for it, or the file was over the limit."
+          },
+          {
+            "key": "fileId",
+            "optional": true,
+            "type": "string",
+            "description": "Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a file id (fil_…): pass it to another app wherever that app takes a file URL, or read its text a page at a time with corsair.files.api files.text."
+          },
+          {
+            "key": "sourceUrl",
+            "optional": true,
+            "type": "string",
+            "description": "The app's own short-lived link to this file, when it gives one. Anyone holding it can download the file until sourceUrlExpiresAt."
+          },
+          {
+            "key": "sourceUrlExpiresAt",
+            "optional": true,
+            "type": "string",
+            "description": "When sourceUrl stops working (ISO 8601), when the app says. Missing when the app gives no time."
+          }
+        ]
+      }
+    },
+    {
+      "path": "icloudcalendar.api.events.get",
+      "shortPath": "events.get",
+      "description": "Get one event, or one date of a repeating event",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "calendarId",
+            "optional": false,
+            "type": "string",
+            "description": "Calendar id from calendars.list."
+          },
+          {
+            "key": "eventId",
+            "optional": false,
+            "type": "string",
+            "description": "Event id from events.list, as it is (it often ends in .ics)."
+          },
+          {
+            "key": "occurrence",
+            "optional": true,
+            "type": "string",
+            "description": "For a repeating event: the occurrence value from events.list, to change that date only. Leave it out for the whole series."
+          },
+          {
+            "key": "timeZone",
+            "optional": true,
+            "type": "string",
+            "description": "IANA time zone for the times returned."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event",
+            "optional": false,
+            "type": "{ id: string, calendarId: string, uid: string | null, etag: string | null, title: string, start: string, end: string, allDay: boolean, timeZone: string | null, description: string | null, location: string | null, url: string | null, status: confirmed | tentative | cancelled, showAs: busy | free, recurrenceRule: string | null, occurrence: string | null, alerts: number[], organizer: { name: string | null, email: string | null, phone: string | null } | null, attendees: { name: string | null, email: string | null, phone: string | null, response: accepted | declined | tentative | needsAction, optional: boolean, self: boolean, notified: boolean | null }[], myResponse: accepted | declined | tentative | needsAction | null, createdAt: string | null, updatedAt: string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "icloudcalendar.api.events.import",
+      "shortPath": "events.import",
+      "description": "Add the events of an .ics file to a calendar. Guest lists and email alerts are left out, so nobody is emailed",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "calendarId",
+            "optional": false,
+            "type": "string",
+            "description": "Calendar id from calendars.list."
+          },
+          {
+            "key": "file",
+            "optional": false,
+            "type": "string | { url: string, filename?: string, contentType?: string } | { base64: string, filename?: string, contentType?: string }",
+            "description": "An .ics file: a public URL to it, or {base64, filename}."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "imported",
+            "optional": false,
+            "type": "{ eventId: string, title: string }[]"
+          },
+          {
+            "key": "failed",
+            "optional": false,
+            "type": "{ title: string, reason: string, eventId: string | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "icloudcalendar.api.events.invite",
+      "shortPath": "events.invite",
+      "description": "Add guests to an event. iCloud emails each one an invitation, and notified on each guest says whether it could",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "calendarId",
+            "optional": false,
+            "type": "string",
+            "description": "Calendar id from calendars.list."
+          },
+          {
+            "key": "eventId",
+            "optional": false,
+            "type": "string",
+            "description": "Event id from events.list, as it is (it often ends in .ics)."
+          },
+          {
+            "key": "guests",
+            "optional": false,
+            "type": "{ email: string, name?: string, optional?: boolean }[]"
+          },
+          {
+            "key": "etag",
+            "optional": true,
+            "type": "string",
+            "description": "The etag you read with the event. When it changed since, nothing is saved."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event",
+            "optional": false,
+            "type": "{ id: string, calendarId: string, uid: string | null, etag: string | null, title: string, start: string, end: string, allDay: boolean, timeZone: string | null, description: string | null, location: string | null, url: string | null, status: confirmed | tentative | cancelled, showAs: busy | free, recurrenceRule: string | null, occurrence: string | null, alerts: number[], organizer: { name: string | null, email: string | null, phone: string | null } | null, attendees: { name: string | null, email: string | null, phone: string | null, response: accepted | declined | tentative | needsAction, optional: boolean, self: boolean, notified: boolean | null }[], myResponse: accepted | declined | tentative | needsAction | null, createdAt: string | null, updatedAt: string | null }"
+          },
+          {
+            "key": "invited",
+            "optional": false,
+            "type": "number",
+            "description": "How many guests are new on the event. Whether each could be told is in attendees, under notified."
+          }
+        ]
+      }
+    },
+    {
+      "path": "icloudcalendar.api.events.list",
+      "shortPath": "events.list",
+      "description": "List or search the events in a date range, in all calendars or some. A repeating event appears once for each date",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "from",
+            "optional": false,
+            "type": "string",
+            "description": "Start of the range: 2026-01-15 or 2026-01-15T09:00:00-05:00."
+          },
+          {
+            "key": "to",
+            "optional": false,
+            "type": "string",
+            "description": "End of the range, not included. Same forms as from."
+          },
+          {
+            "key": "timeZone",
+            "optional": true,
+            "type": "string",
+            "description": "IANA time zone for from and to without an offset, and for the times returned. Default: UTC for the range, and each event in its own zone."
+          },
+          {
+            "key": "calendarIds",
+            "optional": true,
+            "type": "string[]",
+            "description": "Only these calendars. Default: all of them."
+          },
+          {
+            "key": "query",
+            "optional": true,
+            "type": "string",
+            "description": "Only events with these words in the title, notes, location or guests."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "How many events, soonest first. Defaults to 200."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "events",
+            "optional": false,
+            "type": "{ id: string, calendarId: string, uid: string | null, etag: string | null, title: string, start: string, end: string, allDay: boolean, timeZone: string | null, description: string | null, location: string | null, url: string | null, status: confirmed | tentative | cancelled, showAs: busy | free, recurrenceRule: string | null, occurrence: string | null, alerts: number[], organizer: { name: string | null, email: string | null, phone: string | null } | null, attendees: { name: string | null, email: string | null, phone: string | null, response: accepted | declined | tentative | needsAction, optional: boolean, self: boolean, notified: boolean | null }[], myResponse: accepted | declined | tentative | needsAction | null, createdAt: string | null, updatedAt: string | null, calendarName: string | null }[]"
+          },
+          {
+            "key": "truncated",
+            "optional": false,
+            "type": "boolean",
+            "description": "More events matched than limit, and there is no next page. Raise limit, or ask for a shorter range, fewer calendars or a query. More than 1,000 matches at the same time in one calendar cannot all be listed."
+          },
+          {
+            "key": "problems",
+            "optional": false,
+            "type": "{ calendarId: string, eventId: string | null, reason: string }[]",
+            "description": "Calendars or events that could not be read."
+          }
+        ]
+      }
+    },
+    {
+      "path": "icloudcalendar.api.events.move",
+      "shortPath": "events.move",
+      "description": "Move an event to another calendar in the same account. People who share that calendar can then see it",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "calendarId",
+            "optional": false,
+            "type": "string",
+            "description": "Calendar id from calendars.list."
+          },
+          {
+            "key": "eventId",
+            "optional": false,
+            "type": "string",
+            "description": "Event id from events.list, as it is (it often ends in .ics)."
+          },
+          {
+            "key": "toCalendarId",
+            "optional": false,
+            "type": "string",
+            "description": "Calendar to move it to, from calendars.list."
+          },
+          {
+            "key": "etag",
+            "optional": true,
+            "type": "string",
+            "description": "The etag you read with the event. When it changed since, nothing is saved."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "eventId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "calendarId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "icloudcalendar.api.events.respond",
+      "shortPath": "events.respond",
+      "description": "Accept, decline or tentatively accept an invitation. iCloud tells the organizer",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "calendarId",
+            "optional": false,
+            "type": "string",
+            "description": "Calendar id from calendars.list."
+          },
+          {
+            "key": "eventId",
+            "optional": false,
+            "type": "string",
+            "description": "Event id from events.list, as it is (it often ends in .ics)."
+          },
+          {
+            "key": "response",
+            "optional": false,
+            "type": "accepted | declined | tentative"
+          },
+          {
+            "key": "etag",
+            "optional": true,
+            "type": "string",
+            "description": "The etag you read with the event. When it changed since, nothing is saved."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event",
+            "optional": false,
+            "type": "{ id: string, calendarId: string, uid: string | null, etag: string | null, title: string, start: string, end: string, allDay: boolean, timeZone: string | null, description: string | null, location: string | null, url: string | null, status: confirmed | tentative | cancelled, showAs: busy | free, recurrenceRule: string | null, occurrence: string | null, alerts: number[], organizer: { name: string | null, email: string | null, phone: string | null } | null, attendees: { name: string | null, email: string | null, phone: string | null, response: accepted | declined | tentative | needsAction, optional: boolean, self: boolean, notified: boolean | null }[], myResponse: accepted | declined | tentative | needsAction | null, createdAt: string | null, updatedAt: string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "icloudcalendar.api.events.uninvite",
+      "shortPath": "events.uninvite",
+      "description": "Take guests off an event. iCloud emails each one a cancellation, but does not report whether it could",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "calendarId",
+            "optional": false,
+            "type": "string",
+            "description": "Calendar id from calendars.list."
+          },
+          {
+            "key": "eventId",
+            "optional": false,
+            "type": "string",
+            "description": "Event id from events.list, as it is (it often ends in .ics)."
+          },
+          {
+            "key": "emails",
+            "optional": false,
+            "type": "string[]"
+          },
+          {
+            "key": "etag",
+            "optional": true,
+            "type": "string",
+            "description": "The etag you read with the event. When it changed since, nothing is saved."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event",
+            "optional": false,
+            "type": "{ id: string, calendarId: string, uid: string | null, etag: string | null, title: string, start: string, end: string, allDay: boolean, timeZone: string | null, description: string | null, location: string | null, url: string | null, status: confirmed | tentative | cancelled, showAs: busy | free, recurrenceRule: string | null, occurrence: string | null, alerts: number[], organizer: { name: string | null, email: string | null, phone: string | null } | null, attendees: { name: string | null, email: string | null, phone: string | null, response: accepted | declined | tentative | needsAction, optional: boolean, self: boolean, notified: boolean | null }[], myResponse: accepted | declined | tentative | needsAction | null, createdAt: string | null, updatedAt: string | null }"
+          },
+          {
+            "key": "removed",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "icloudcalendar.api.events.update",
+      "shortPath": "events.update",
+      "description": "Change an event, its whole series, or one date of it. Only the fields you send change. Dates of a series that were changed on their own keep their own values. Refuses an event with guests: use events.updateAndNotify for those",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "calendarId",
+            "optional": false,
+            "type": "string",
+            "description": "Calendar id from calendars.list."
+          },
+          {
+            "key": "eventId",
+            "optional": false,
+            "type": "string",
+            "description": "Event id from events.list, as it is (it often ends in .ics)."
+          },
+          {
+            "key": "occurrence",
+            "optional": true,
+            "type": "string",
+            "description": "For a repeating event: the occurrence value from events.list, to change that date only. Leave it out for the whole series."
+          },
+          {
+            "key": "etag",
+            "optional": true,
+            "type": "string",
+            "description": "The etag you read with the event. When it changed since, nothing is saved."
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string",
+            "description": "What the event is called."
+          },
+          {
+            "key": "start",
+            "optional": true,
+            "type": "string",
+            "description": "New start, in the forms events.create takes. For a whole series it is the start of its first date."
+          },
+          {
+            "key": "end",
+            "optional": true,
+            "type": "string",
+            "description": "Same form as start. For whole days it is the day after the last one. Default: one hour, or one day."
+          },
+          {
+            "key": "timeZone",
+            "optional": true,
+            "type": "string",
+            "description": "IANA time zone the event is kept in, for example America/New_York. A repeating event needs it."
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | null",
+            "description": "Notes. null clears them."
+          },
+          {
+            "key": "location",
+            "optional": true,
+            "type": "string | null",
+            "description": "Address or room. null clears it."
+          },
+          {
+            "key": "url",
+            "optional": true,
+            "type": "string | null",
+            "description": "A link, such as the call. null clears it."
+          },
+          {
+            "key": "recurrenceRule",
+            "optional": true,
+            "type": "string | null",
+            "description": "iCalendar RRULE, for example FREQ=WEEKLY;BYDAY=MO,WE;UNTIL=20261231. null stops repeating."
+          },
+          {
+            "key": "alerts",
+            "optional": true,
+            "type": "number[]",
+            "description": "Reminders, in minutes before the start: [10, 1440]. [] removes them."
+          },
+          {
+            "key": "showAs",
+            "optional": true,
+            "type": "busy | free",
+            "description": "Default: busy, or free for a whole day."
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "confirmed | tentative | cancelled"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event",
+            "optional": false,
+            "type": "{ id: string, calendarId: string, uid: string | null, etag: string | null, title: string, start: string, end: string, allDay: boolean, timeZone: string | null, description: string | null, location: string | null, url: string | null, status: confirmed | tentative | cancelled, showAs: busy | free, recurrenceRule: string | null, occurrence: string | null, alerts: number[], organizer: { name: string | null, email: string | null, phone: string | null } | null, attendees: { name: string | null, email: string | null, phone: string | null, response: accepted | declined | tentative | needsAction, optional: boolean, self: boolean, notified: boolean | null }[], myResponse: accepted | declined | tentative | needsAction | null, createdAt: string | null, updatedAt: string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "icloudcalendar.api.events.updateAndNotify",
+      "shortPath": "events.updateAndNotify",
+      "description": "Change an event that has guests. iCloud normally emails them about it, and notified on each guest says whether it did. The change is saved either way, so when notified is false or null, do not count on them knowing",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "calendarId",
+            "optional": false,
+            "type": "string",
+            "description": "Calendar id from calendars.list."
+          },
+          {
+            "key": "eventId",
+            "optional": false,
+            "type": "string",
+            "description": "Event id from events.list, as it is (it often ends in .ics)."
+          },
+          {
+            "key": "occurrence",
+            "optional": true,
+            "type": "string",
+            "description": "For a repeating event: the occurrence value from events.list, to change that date only. Leave it out for the whole series."
+          },
+          {
+            "key": "etag",
+            "optional": true,
+            "type": "string",
+            "description": "The etag you read with the event. When it changed since, nothing is saved."
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string",
+            "description": "What the event is called."
+          },
+          {
+            "key": "start",
+            "optional": true,
+            "type": "string",
+            "description": "New start, in the forms events.create takes. For a whole series it is the start of its first date."
+          },
+          {
+            "key": "end",
+            "optional": true,
+            "type": "string",
+            "description": "Same form as start. For whole days it is the day after the last one. Default: one hour, or one day."
+          },
+          {
+            "key": "timeZone",
+            "optional": true,
+            "type": "string",
+            "description": "IANA time zone the event is kept in, for example America/New_York. A repeating event needs it."
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | null",
+            "description": "Notes. null clears them."
+          },
+          {
+            "key": "location",
+            "optional": true,
+            "type": "string | null",
+            "description": "Address or room. null clears it."
+          },
+          {
+            "key": "url",
+            "optional": true,
+            "type": "string | null",
+            "description": "A link, such as the call. null clears it."
+          },
+          {
+            "key": "recurrenceRule",
+            "optional": true,
+            "type": "string | null",
+            "description": "iCalendar RRULE, for example FREQ=WEEKLY;BYDAY=MO,WE;UNTIL=20261231. null stops repeating."
+          },
+          {
+            "key": "alerts",
+            "optional": true,
+            "type": "number[]",
+            "description": "Reminders, in minutes before the start: [10, 1440]. [] removes them."
+          },
+          {
+            "key": "showAs",
+            "optional": true,
+            "type": "busy | free",
+            "description": "Default: busy, or free for a whole day."
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "confirmed | tentative | cancelled"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event",
+            "optional": false,
+            "type": "{ id: string, calendarId: string, uid: string | null, etag: string | null, title: string, start: string, end: string, allDay: boolean, timeZone: string | null, description: string | null, location: string | null, url: string | null, status: confirmed | tentative | cancelled, showAs: busy | free, recurrenceRule: string | null, occurrence: string | null, alerts: number[], organizer: { name: string | null, email: string | null, phone: string | null } | null, attendees: { name: string | null, email: string | null, phone: string | null, response: accepted | declined | tentative | needsAction, optional: boolean, self: boolean, notified: boolean | null }[], myResponse: accepted | declined | tentative | needsAction | null, createdAt: string | null, updatedAt: string | null }"
+          }
+        ]
+      }
+    }
+  ],
+  "webhooks": [],
+  "db": []
+}

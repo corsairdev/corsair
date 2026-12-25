@@ -1,0 +1,310 @@
+---
+title: "Workiz API: Time Off"
+sidebarTitle: "Time Off"
+description: "Workiz API reference for Time Off: 6 `workiz.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Workiz API reference](/plugins/workiz/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`timeOff.create`
+
+Creates a new Time Off and returns the created Time Off object.
+
+**Risk:** `write`
+
+```ts
+await corsair.workiz.api.timeOff.create({
+	body: { techId: 'USR-38c1ee5c4efa38a4', startDate: '2024-07-25 09:00:00', endDate: '2024-07-25 11:00:00' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  techId: string | number,
+  startDate: string,
+  endDate: string,
+  status?: approved | pending | declined,
+  reason?: Vacation | Sick day | Personal | Company Added | Other,
+  details?: string,
+  isAllDay?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `techId` | `number \| string \| null` | No | — |
+| `startDate` | `string \| null` | No | — |
+| `endDate` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `reason` | `string \| null` | No | — |
+| `details` | `string \| null` | No | — |
+| `isAllDay` | `boolean \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+
+
+
+---
+
+## delete
+
+`timeOff.delete`
+
+Deletes a Time Off by its ID.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.workiz.api.timeOff.delete({ id: 'TO-de9750285414508f' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | The time off ID (prefix TO-). |
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`timeOff.get`
+
+Retrieves a single Time Off by its ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.workiz.api.timeOff.get({ id: 'TO-de9750285414508f' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | The time off ID (prefix TO-). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `techId` | `number \| string \| null` | No | — |
+| `startDate` | `string \| null` | No | — |
+| `endDate` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `reason` | `string \| null` | No | — |
+| `details` | `string \| null` | No | — |
+| `isAllDay` | `boolean \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+
+
+
+---
+
+## list
+
+`timeOff.list`
+
+Retrieves a paginated list of Time Off based on the applied filters and pagination.
+
+**Risk:** `read`
+
+```ts
+await corsair.workiz.api.timeOff.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pageSize` | `number` | No | Number of records to return per page. |
+| `page` | `number` | No | The page index. |
+| `field` | `id \| techId \| startDate \| endDate \| status \| reason \| details \| isAllDay \| updatedAt \| createdAt` | No | The field to sort results by. |
+| `order` | `ASC \| DESC` | No | The sort direction. |
+| `techId` | `(string \| number)[]` | No | Filter by tech ID (prefix USR-). |
+| `baseDate` | `string` | No | The time off start-date boundary for the filter. |
+| `timeline` | `prev \| next` | No | Comparison direction for the date filter. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pageSize` | `number \| string \| null` | No | — |
+| `page` | `number \| string \| null` | No | — |
+| `totalResults` | `number \| string \| null` | No | — |
+| `hasMore` | `boolean \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  techId?: number | string | null,
+  startDate?: string | null,
+  endDate?: string | null,
+  status?: string | null,
+  reason?: string | null,
+  details?: string | null,
+  isAllDay?: boolean | null,
+  updatedAt?: string | null,
+  createdAt?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listUpcoming
+
+`timeOff.listUpcoming`
+
+Retrieves a paginated list of future approved time offs based on the current date and pagination.
+
+**Risk:** `read`
+
+```ts
+await corsair.workiz.api.timeOff.listUpcoming({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pageSize` | `number` | No | Number of records to return per page. |
+| `page` | `number` | No | The page index. |
+| `field` | `id \| techId \| startDate \| endDate \| status \| reason \| details \| isAllDay \| updatedAt \| createdAt` | No | The field to sort results by. |
+| `order` | `ASC \| DESC` | No | The sort direction. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pageSize` | `number \| string \| null` | No | — |
+| `page` | `number \| string \| null` | No | — |
+| `totalResults` | `number \| string \| null` | No | — |
+| `hasMore` | `boolean \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  techId?: number | string | null,
+  startDate?: string | null,
+  endDate?: string | null,
+  status?: string | null,
+  reason?: string | null,
+  details?: string | null,
+  isAllDay?: boolean | null,
+  updatedAt?: string | null,
+  createdAt?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`timeOff.update`
+
+Updates an existing Time Off and returns the updated Time Off.
+
+**Risk:** `write`
+
+```ts
+await corsair.workiz.api.timeOff.update({
+	id: 'TO-de9750285414508f',
+	body: { techId: 'USR-38c1ee5c4efa38a4' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | The time off ID (prefix TO-). |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  techId?: string | number,
+  startDate?: string,
+  endDate?: string,
+  status?: approved | pending | declined,
+  reason?: Vacation | Sick day | Personal | Company Added | Other,
+  details?: string,
+  isAllDay?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `techId` | `number \| string \| null` | No | — |
+| `startDate` | `string \| null` | No | — |
+| `endDate` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `reason` | `string \| null` | No | — |
+| `details` | `string \| null` | No | — |
+| `isAllDay` | `boolean \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+
+
+
+---
+

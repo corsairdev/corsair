@@ -1,0 +1,1080 @@
+---
+title: "Fundraise Up webhooks"
+sidebarTitle: "Webhooks"
+description: "Fundraise Up incoming webhooks in Corsair: the event paths to subscribe to, the payload each event carries, and the response data."
+robots: "noindex"
+---
+
+The Fundraise Up plugin handles incoming webhooks. Point your provider’s subscription URL at your Corsair HTTP handler (see [Overview](/plugins/fundraiseup/overview) for setup context and the exact URL shape).
+
+<Info>
+**New to Corsair?** See [webhooks](/concepts/webhooks) and [hooks](/concepts/hooks).
+</Info>
+
+## Webhook map
+
+- `connection`
+  - `pinged` (`connection.pinged`)
+- `donations`
+  - `created` (`donations.created`)
+  - `refunded` (`donations.refunded`)
+  - `scheduled` (`donations.scheduled`)
+  - `succeeded` (`donations.succeeded`)
+  - `updated` (`donations.updated`)
+- `recurringPlans`
+  - `activated` (`recurringPlans.activated`)
+  - `canceled` (`recurringPlans.canceled`)
+  - `preferencesUpdated` (`recurringPlans.preferencesUpdated`)
+  - `scheduled` (`recurringPlans.scheduled`)
+  - `termsUpdated` (`recurringPlans.termsUpdated`)
+- `supporters`
+  - `created` (`supporters.created`)
+  - `updated` (`supporters.updated`)
+- `tributes`
+  - `created` (`tributes.created`)
+  - `updated` (`tributes.updated`)
+
+## HTTP handler setup
+
+```ts app/api/webhook/route.ts
+import { processWebhook } from "corsair";
+import { corsair } from "@/server/corsair";
+
+export async function POST(request: Request) {
+    const headers = Object.fromEntries(request.headers);
+    // With multiTenancy, give each tenant its own URL (/api/webhook?tenantId=acme):
+    // the query says whose account, secret and hooks handle the delivery.
+    const query = Object.fromEntries(new URL(request.url).searchParams);
+    // The raw text, not request.json(): signatures are checked over the exact bytes sent.
+    const body = await request.text();
+    const result = await processWebhook(corsair, headers, body, query);
+    if (!result.plugin) {
+        return Response.json({ success: false }, { status: 404 });
+    }
+    // Preserve explicit refusals such as 401. A refusal without a status defaults to 400.
+    const status =
+        result.response?.success === false ? (result.response.statusCode ?? 400) : 200;
+    return Response.json(result.response ?? { success: true }, {
+        status,
+        headers: result.responseHeaders,
+    });
+}
+```
+
+## Events
+
+## Connection
+
+### Pinged
+
+`connection.pinged`
+
+Someone pressed Ping in the dashboard to test the address.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `kind` | `ping` | Yes | — |
+| `eventId` | `string` | Yes | — |
+| `occurredAt` | `string \| null` | No | — |
+| `livemode` | `boolean \| null` | No | — |
+| `accountId` | `number \| string \| null` | No | — |
+| `donationId` | `number \| string \| null` | No | — |
+| `recurringPlanId` | `number \| string \| null` | No | — |
+| `supporterId` | `number \| string \| null` | No | — |
+| `tributeId` | `number \| string \| null` | No | — |
+| `campaignId` | `number \| string \| null` | No | — |
+| `designationId` | `number \| string \| null` | No | — |
+| `changedFields` | `string[]` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  kind: donation.created | donation.success | donation.pending_scheduled | donation.updated | donation.refunded | recurring_plan.activated | recurring_plan.scheduled | recurring_plan.canceled | recurring_plan.terms_updated | recurring_plan.details_updated | tribute.created | tribute.updated | supporter.created | supporter.updated | ping,
+  eventId: string,
+  occurredAt?: string | null,
+  livemode?: boolean | null,
+  accountId?: number | string | null,
+  donationId?: number | string | null,
+  recurringPlanId?: number | string | null,
+  supporterId?: number | string | null,
+  tributeId?: number | string | null,
+  campaignId?: number | string | null,
+  designationId?: number | string | null,
+  changedFields?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+fundraiseup({
+    webhookHooks: {
+        connection: {
+            pinged: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Donations
+
+### Created
+
+`donations.created`
+
+A donation was created.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `kind` | `donation.created` | Yes | — |
+| `eventId` | `string` | Yes | — |
+| `occurredAt` | `string \| null` | No | — |
+| `livemode` | `boolean \| null` | No | — |
+| `accountId` | `number \| string \| null` | No | — |
+| `donationId` | `number \| string \| null` | No | — |
+| `recurringPlanId` | `number \| string \| null` | No | — |
+| `supporterId` | `number \| string \| null` | No | — |
+| `tributeId` | `number \| string \| null` | No | — |
+| `campaignId` | `number \| string \| null` | No | — |
+| `designationId` | `number \| string \| null` | No | — |
+| `changedFields` | `string[]` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  kind: donation.created | donation.success | donation.pending_scheduled | donation.updated | donation.refunded | recurring_plan.activated | recurring_plan.scheduled | recurring_plan.canceled | recurring_plan.terms_updated | recurring_plan.details_updated | tribute.created | tribute.updated | supporter.created | supporter.updated | ping,
+  eventId: string,
+  occurredAt?: string | null,
+  livemode?: boolean | null,
+  accountId?: number | string | null,
+  donationId?: number | string | null,
+  recurringPlanId?: number | string | null,
+  supporterId?: number | string | null,
+  tributeId?: number | string | null,
+  campaignId?: number | string | null,
+  designationId?: number | string | null,
+  changedFields?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+fundraiseup({
+    webhookHooks: {
+        donations: {
+            created: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Refunded
+
+`donations.refunded`
+
+A donation was refunded.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `kind` | `donation.refunded` | Yes | — |
+| `eventId` | `string` | Yes | — |
+| `occurredAt` | `string \| null` | No | — |
+| `livemode` | `boolean \| null` | No | — |
+| `accountId` | `number \| string \| null` | No | — |
+| `donationId` | `number \| string \| null` | No | — |
+| `recurringPlanId` | `number \| string \| null` | No | — |
+| `supporterId` | `number \| string \| null` | No | — |
+| `tributeId` | `number \| string \| null` | No | — |
+| `campaignId` | `number \| string \| null` | No | — |
+| `designationId` | `number \| string \| null` | No | — |
+| `changedFields` | `string[]` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  kind: donation.created | donation.success | donation.pending_scheduled | donation.updated | donation.refunded | recurring_plan.activated | recurring_plan.scheduled | recurring_plan.canceled | recurring_plan.terms_updated | recurring_plan.details_updated | tribute.created | tribute.updated | supporter.created | supporter.updated | ping,
+  eventId: string,
+  occurredAt?: string | null,
+  livemode?: boolean | null,
+  accountId?: number | string | null,
+  donationId?: number | string | null,
+  recurringPlanId?: number | string | null,
+  supporterId?: number | string | null,
+  tributeId?: number | string | null,
+  campaignId?: number | string | null,
+  designationId?: number | string | null,
+  changedFields?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+fundraiseup({
+    webhookHooks: {
+        donations: {
+            refunded: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Scheduled
+
+`donations.scheduled`
+
+A donation was scheduled for later.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `kind` | `donation.pending_scheduled` | Yes | — |
+| `eventId` | `string` | Yes | — |
+| `occurredAt` | `string \| null` | No | — |
+| `livemode` | `boolean \| null` | No | — |
+| `accountId` | `number \| string \| null` | No | — |
+| `donationId` | `number \| string \| null` | No | — |
+| `recurringPlanId` | `number \| string \| null` | No | — |
+| `supporterId` | `number \| string \| null` | No | — |
+| `tributeId` | `number \| string \| null` | No | — |
+| `campaignId` | `number \| string \| null` | No | — |
+| `designationId` | `number \| string \| null` | No | — |
+| `changedFields` | `string[]` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  kind: donation.created | donation.success | donation.pending_scheduled | donation.updated | donation.refunded | recurring_plan.activated | recurring_plan.scheduled | recurring_plan.canceled | recurring_plan.terms_updated | recurring_plan.details_updated | tribute.created | tribute.updated | supporter.created | supporter.updated | ping,
+  eventId: string,
+  occurredAt?: string | null,
+  livemode?: boolean | null,
+  accountId?: number | string | null,
+  donationId?: number | string | null,
+  recurringPlanId?: number | string | null,
+  supporterId?: number | string | null,
+  tributeId?: number | string | null,
+  campaignId?: number | string | null,
+  designationId?: number | string | null,
+  changedFields?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+fundraiseup({
+    webhookHooks: {
+        donations: {
+            scheduled: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Succeeded
+
+`donations.succeeded`
+
+A donation was paid.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `kind` | `donation.success` | Yes | — |
+| `eventId` | `string` | Yes | — |
+| `occurredAt` | `string \| null` | No | — |
+| `livemode` | `boolean \| null` | No | — |
+| `accountId` | `number \| string \| null` | No | — |
+| `donationId` | `number \| string \| null` | No | — |
+| `recurringPlanId` | `number \| string \| null` | No | — |
+| `supporterId` | `number \| string \| null` | No | — |
+| `tributeId` | `number \| string \| null` | No | — |
+| `campaignId` | `number \| string \| null` | No | — |
+| `designationId` | `number \| string \| null` | No | — |
+| `changedFields` | `string[]` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  kind: donation.created | donation.success | donation.pending_scheduled | donation.updated | donation.refunded | recurring_plan.activated | recurring_plan.scheduled | recurring_plan.canceled | recurring_plan.terms_updated | recurring_plan.details_updated | tribute.created | tribute.updated | supporter.created | supporter.updated | ping,
+  eventId: string,
+  occurredAt?: string | null,
+  livemode?: boolean | null,
+  accountId?: number | string | null,
+  donationId?: number | string | null,
+  recurringPlanId?: number | string | null,
+  supporterId?: number | string | null,
+  tributeId?: number | string | null,
+  campaignId?: number | string | null,
+  designationId?: number | string | null,
+  changedFields?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+fundraiseup({
+    webhookHooks: {
+        donations: {
+            succeeded: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Updated
+
+`donations.updated`
+
+A donation changed. changedFields names what.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `kind` | `donation.updated` | Yes | — |
+| `eventId` | `string` | Yes | — |
+| `occurredAt` | `string \| null` | No | — |
+| `livemode` | `boolean \| null` | No | — |
+| `accountId` | `number \| string \| null` | No | — |
+| `donationId` | `number \| string \| null` | No | — |
+| `recurringPlanId` | `number \| string \| null` | No | — |
+| `supporterId` | `number \| string \| null` | No | — |
+| `tributeId` | `number \| string \| null` | No | — |
+| `campaignId` | `number \| string \| null` | No | — |
+| `designationId` | `number \| string \| null` | No | — |
+| `changedFields` | `string[]` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  kind: donation.created | donation.success | donation.pending_scheduled | donation.updated | donation.refunded | recurring_plan.activated | recurring_plan.scheduled | recurring_plan.canceled | recurring_plan.terms_updated | recurring_plan.details_updated | tribute.created | tribute.updated | supporter.created | supporter.updated | ping,
+  eventId: string,
+  occurredAt?: string | null,
+  livemode?: boolean | null,
+  accountId?: number | string | null,
+  donationId?: number | string | null,
+  recurringPlanId?: number | string | null,
+  supporterId?: number | string | null,
+  tributeId?: number | string | null,
+  campaignId?: number | string | null,
+  designationId?: number | string | null,
+  changedFields?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+fundraiseup({
+    webhookHooks: {
+        donations: {
+            updated: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Recurring Plans
+
+### Activated
+
+`recurringPlans.activated`
+
+A recurring plan started.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `kind` | `recurring_plan.activated` | Yes | — |
+| `eventId` | `string` | Yes | — |
+| `occurredAt` | `string \| null` | No | — |
+| `livemode` | `boolean \| null` | No | — |
+| `accountId` | `number \| string \| null` | No | — |
+| `donationId` | `number \| string \| null` | No | — |
+| `recurringPlanId` | `number \| string \| null` | No | — |
+| `supporterId` | `number \| string \| null` | No | — |
+| `tributeId` | `number \| string \| null` | No | — |
+| `campaignId` | `number \| string \| null` | No | — |
+| `designationId` | `number \| string \| null` | No | — |
+| `changedFields` | `string[]` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  kind: donation.created | donation.success | donation.pending_scheduled | donation.updated | donation.refunded | recurring_plan.activated | recurring_plan.scheduled | recurring_plan.canceled | recurring_plan.terms_updated | recurring_plan.details_updated | tribute.created | tribute.updated | supporter.created | supporter.updated | ping,
+  eventId: string,
+  occurredAt?: string | null,
+  livemode?: boolean | null,
+  accountId?: number | string | null,
+  donationId?: number | string | null,
+  recurringPlanId?: number | string | null,
+  supporterId?: number | string | null,
+  tributeId?: number | string | null,
+  campaignId?: number | string | null,
+  designationId?: number | string | null,
+  changedFields?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+fundraiseup({
+    webhookHooks: {
+        recurringPlans: {
+            activated: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Canceled
+
+`recurringPlans.canceled`
+
+A recurring plan was canceled.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `kind` | `recurring_plan.canceled` | Yes | — |
+| `eventId` | `string` | Yes | — |
+| `occurredAt` | `string \| null` | No | — |
+| `livemode` | `boolean \| null` | No | — |
+| `accountId` | `number \| string \| null` | No | — |
+| `donationId` | `number \| string \| null` | No | — |
+| `recurringPlanId` | `number \| string \| null` | No | — |
+| `supporterId` | `number \| string \| null` | No | — |
+| `tributeId` | `number \| string \| null` | No | — |
+| `campaignId` | `number \| string \| null` | No | — |
+| `designationId` | `number \| string \| null` | No | — |
+| `changedFields` | `string[]` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  kind: donation.created | donation.success | donation.pending_scheduled | donation.updated | donation.refunded | recurring_plan.activated | recurring_plan.scheduled | recurring_plan.canceled | recurring_plan.terms_updated | recurring_plan.details_updated | tribute.created | tribute.updated | supporter.created | supporter.updated | ping,
+  eventId: string,
+  occurredAt?: string | null,
+  livemode?: boolean | null,
+  accountId?: number | string | null,
+  donationId?: number | string | null,
+  recurringPlanId?: number | string | null,
+  supporterId?: number | string | null,
+  tributeId?: number | string | null,
+  campaignId?: number | string | null,
+  designationId?: number | string | null,
+  changedFields?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+fundraiseup({
+    webhookHooks: {
+        recurringPlans: {
+            canceled: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Preferences Updated
+
+`recurringPlans.preferencesUpdated`
+
+A supporter changed the preferences on their recurring plan.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `kind` | `recurring_plan.details_updated` | Yes | — |
+| `eventId` | `string` | Yes | — |
+| `occurredAt` | `string \| null` | No | — |
+| `livemode` | `boolean \| null` | No | — |
+| `accountId` | `number \| string \| null` | No | — |
+| `donationId` | `number \| string \| null` | No | — |
+| `recurringPlanId` | `number \| string \| null` | No | — |
+| `supporterId` | `number \| string \| null` | No | — |
+| `tributeId` | `number \| string \| null` | No | — |
+| `campaignId` | `number \| string \| null` | No | — |
+| `designationId` | `number \| string \| null` | No | — |
+| `changedFields` | `string[]` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  kind: donation.created | donation.success | donation.pending_scheduled | donation.updated | donation.refunded | recurring_plan.activated | recurring_plan.scheduled | recurring_plan.canceled | recurring_plan.terms_updated | recurring_plan.details_updated | tribute.created | tribute.updated | supporter.created | supporter.updated | ping,
+  eventId: string,
+  occurredAt?: string | null,
+  livemode?: boolean | null,
+  accountId?: number | string | null,
+  donationId?: number | string | null,
+  recurringPlanId?: number | string | null,
+  supporterId?: number | string | null,
+  tributeId?: number | string | null,
+  campaignId?: number | string | null,
+  designationId?: number | string | null,
+  changedFields?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+fundraiseup({
+    webhookHooks: {
+        recurringPlans: {
+            preferencesUpdated: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Scheduled
+
+`recurringPlans.scheduled`
+
+A recurring plan was scheduled to start later.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `kind` | `recurring_plan.scheduled` | Yes | — |
+| `eventId` | `string` | Yes | — |
+| `occurredAt` | `string \| null` | No | — |
+| `livemode` | `boolean \| null` | No | — |
+| `accountId` | `number \| string \| null` | No | — |
+| `donationId` | `number \| string \| null` | No | — |
+| `recurringPlanId` | `number \| string \| null` | No | — |
+| `supporterId` | `number \| string \| null` | No | — |
+| `tributeId` | `number \| string \| null` | No | — |
+| `campaignId` | `number \| string \| null` | No | — |
+| `designationId` | `number \| string \| null` | No | — |
+| `changedFields` | `string[]` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  kind: donation.created | donation.success | donation.pending_scheduled | donation.updated | donation.refunded | recurring_plan.activated | recurring_plan.scheduled | recurring_plan.canceled | recurring_plan.terms_updated | recurring_plan.details_updated | tribute.created | tribute.updated | supporter.created | supporter.updated | ping,
+  eventId: string,
+  occurredAt?: string | null,
+  livemode?: boolean | null,
+  accountId?: number | string | null,
+  donationId?: number | string | null,
+  recurringPlanId?: number | string | null,
+  supporterId?: number | string | null,
+  tributeId?: number | string | null,
+  campaignId?: number | string | null,
+  designationId?: number | string | null,
+  changedFields?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+fundraiseup({
+    webhookHooks: {
+        recurringPlans: {
+            scheduled: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Terms Updated
+
+`recurringPlans.termsUpdated`
+
+A recurring plan's amount, frequency or date changed.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `kind` | `recurring_plan.terms_updated` | Yes | — |
+| `eventId` | `string` | Yes | — |
+| `occurredAt` | `string \| null` | No | — |
+| `livemode` | `boolean \| null` | No | — |
+| `accountId` | `number \| string \| null` | No | — |
+| `donationId` | `number \| string \| null` | No | — |
+| `recurringPlanId` | `number \| string \| null` | No | — |
+| `supporterId` | `number \| string \| null` | No | — |
+| `tributeId` | `number \| string \| null` | No | — |
+| `campaignId` | `number \| string \| null` | No | — |
+| `designationId` | `number \| string \| null` | No | — |
+| `changedFields` | `string[]` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  kind: donation.created | donation.success | donation.pending_scheduled | donation.updated | donation.refunded | recurring_plan.activated | recurring_plan.scheduled | recurring_plan.canceled | recurring_plan.terms_updated | recurring_plan.details_updated | tribute.created | tribute.updated | supporter.created | supporter.updated | ping,
+  eventId: string,
+  occurredAt?: string | null,
+  livemode?: boolean | null,
+  accountId?: number | string | null,
+  donationId?: number | string | null,
+  recurringPlanId?: number | string | null,
+  supporterId?: number | string | null,
+  tributeId?: number | string | null,
+  campaignId?: number | string | null,
+  designationId?: number | string | null,
+  changedFields?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+fundraiseup({
+    webhookHooks: {
+        recurringPlans: {
+            termsUpdated: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Supporters
+
+### Created
+
+`supporters.created`
+
+A supporter was created.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `kind` | `supporter.created` | Yes | — |
+| `eventId` | `string` | Yes | — |
+| `occurredAt` | `string \| null` | No | — |
+| `livemode` | `boolean \| null` | No | — |
+| `accountId` | `number \| string \| null` | No | — |
+| `donationId` | `number \| string \| null` | No | — |
+| `recurringPlanId` | `number \| string \| null` | No | — |
+| `supporterId` | `number \| string \| null` | No | — |
+| `tributeId` | `number \| string \| null` | No | — |
+| `campaignId` | `number \| string \| null` | No | — |
+| `designationId` | `number \| string \| null` | No | — |
+| `changedFields` | `string[]` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  kind: donation.created | donation.success | donation.pending_scheduled | donation.updated | donation.refunded | recurring_plan.activated | recurring_plan.scheduled | recurring_plan.canceled | recurring_plan.terms_updated | recurring_plan.details_updated | tribute.created | tribute.updated | supporter.created | supporter.updated | ping,
+  eventId: string,
+  occurredAt?: string | null,
+  livemode?: boolean | null,
+  accountId?: number | string | null,
+  donationId?: number | string | null,
+  recurringPlanId?: number | string | null,
+  supporterId?: number | string | null,
+  tributeId?: number | string | null,
+  campaignId?: number | string | null,
+  designationId?: number | string | null,
+  changedFields?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+fundraiseup({
+    webhookHooks: {
+        supporters: {
+            created: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Updated
+
+`supporters.updated`
+
+A supporter's details changed.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `kind` | `supporter.updated` | Yes | — |
+| `eventId` | `string` | Yes | — |
+| `occurredAt` | `string \| null` | No | — |
+| `livemode` | `boolean \| null` | No | — |
+| `accountId` | `number \| string \| null` | No | — |
+| `donationId` | `number \| string \| null` | No | — |
+| `recurringPlanId` | `number \| string \| null` | No | — |
+| `supporterId` | `number \| string \| null` | No | — |
+| `tributeId` | `number \| string \| null` | No | — |
+| `campaignId` | `number \| string \| null` | No | — |
+| `designationId` | `number \| string \| null` | No | — |
+| `changedFields` | `string[]` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  kind: donation.created | donation.success | donation.pending_scheduled | donation.updated | donation.refunded | recurring_plan.activated | recurring_plan.scheduled | recurring_plan.canceled | recurring_plan.terms_updated | recurring_plan.details_updated | tribute.created | tribute.updated | supporter.created | supporter.updated | ping,
+  eventId: string,
+  occurredAt?: string | null,
+  livemode?: boolean | null,
+  accountId?: number | string | null,
+  donationId?: number | string | null,
+  recurringPlanId?: number | string | null,
+  supporterId?: number | string | null,
+  tributeId?: number | string | null,
+  campaignId?: number | string | null,
+  designationId?: number | string | null,
+  changedFields?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+fundraiseup({
+    webhookHooks: {
+        supporters: {
+            updated: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Tributes
+
+### Created
+
+`tributes.created`
+
+A tribute was added to a donation.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `kind` | `tribute.created` | Yes | — |
+| `eventId` | `string` | Yes | — |
+| `occurredAt` | `string \| null` | No | — |
+| `livemode` | `boolean \| null` | No | — |
+| `accountId` | `number \| string \| null` | No | — |
+| `donationId` | `number \| string \| null` | No | — |
+| `recurringPlanId` | `number \| string \| null` | No | — |
+| `supporterId` | `number \| string \| null` | No | — |
+| `tributeId` | `number \| string \| null` | No | — |
+| `campaignId` | `number \| string \| null` | No | — |
+| `designationId` | `number \| string \| null` | No | — |
+| `changedFields` | `string[]` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  kind: donation.created | donation.success | donation.pending_scheduled | donation.updated | donation.refunded | recurring_plan.activated | recurring_plan.scheduled | recurring_plan.canceled | recurring_plan.terms_updated | recurring_plan.details_updated | tribute.created | tribute.updated | supporter.created | supporter.updated | ping,
+  eventId: string,
+  occurredAt?: string | null,
+  livemode?: boolean | null,
+  accountId?: number | string | null,
+  donationId?: number | string | null,
+  recurringPlanId?: number | string | null,
+  supporterId?: number | string | null,
+  tributeId?: number | string | null,
+  campaignId?: number | string | null,
+  designationId?: number | string | null,
+  changedFields?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+fundraiseup({
+    webhookHooks: {
+        tributes: {
+            created: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Updated
+
+`tributes.updated`
+
+A tribute changed.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `kind` | `tribute.updated` | Yes | — |
+| `eventId` | `string` | Yes | — |
+| `occurredAt` | `string \| null` | No | — |
+| `livemode` | `boolean \| null` | No | — |
+| `accountId` | `number \| string \| null` | No | — |
+| `donationId` | `number \| string \| null` | No | — |
+| `recurringPlanId` | `number \| string \| null` | No | — |
+| `supporterId` | `number \| string \| null` | No | — |
+| `tributeId` | `number \| string \| null` | No | — |
+| `campaignId` | `number \| string \| null` | No | — |
+| `designationId` | `number \| string \| null` | No | — |
+| `changedFields` | `string[]` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  kind: donation.created | donation.success | donation.pending_scheduled | donation.updated | donation.refunded | recurring_plan.activated | recurring_plan.scheduled | recurring_plan.canceled | recurring_plan.terms_updated | recurring_plan.details_updated | tribute.created | tribute.updated | supporter.created | supporter.updated | ping,
+  eventId: string,
+  occurredAt?: string | null,
+  livemode?: boolean | null,
+  accountId?: number | string | null,
+  donationId?: number | string | null,
+  recurringPlanId?: number | string | null,
+  supporterId?: number | string | null,
+  tributeId?: number | string | null,
+  campaignId?: number | string | null,
+  designationId?: number | string | null,
+  changedFields?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+fundraiseup({
+    webhookHooks: {
+        tributes: {
+            updated: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+

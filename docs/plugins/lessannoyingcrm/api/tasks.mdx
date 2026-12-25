@@ -1,0 +1,293 @@
+---
+title: "Less Annoying CRM API: Tasks"
+sidebarTitle: "Tasks"
+description: "Less Annoying CRM API reference for Tasks: 6 `lessannoyingcrm.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Less Annoying CRM API reference](/plugins/lessannoyingcrm/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`tasks.create`
+
+Creates a new task which will show up on the task list once it's due.
+
+**Risk:** `write`
+
+```ts
+await corsair.lessannoyingcrm.api.tasks.create({ Name: 'Follow up with Ana' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Name` | `string` | Yes | The name of the task. |
+| `DueDate` | `string` | No | The date a task should start appearing on the Workspace and in the daily agenda email. |
+| `AssignedTo` | `string \| number` | No | Which user this task is assigned to. |
+| `CalendarId` | `string \| number` | No | Which calendar this task will be categorized under. |
+| `Description` | `string` | No | Additional details you want to remember about the task that don't fit in the task name. |
+| `ContactId` | `string \| number` | No | The Id for the contact or company you want to attach this task to. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `TaskId` | `number \| string` | Yes | — |
+
+
+
+---
+
+## delete
+
+`tasks.delete`
+
+Deletes a task.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.lessannoyingcrm.api.tasks.delete({ TaskId: '4146238435982383232929390227415' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `TaskId` | `string \| number` | Yes | The Id of the task you want to delete. |
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`tasks.get`
+
+Retrieves a single task based on the Id of the task.
+
+**Risk:** `read`
+
+```ts
+await corsair.lessannoyingcrm.api.tasks.get({ TaskId: '4146238435982383232929390227415' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `TaskId` | `string \| number` | Yes | The Id of the task you want to get. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `TaskId` | `number \| string` | Yes | — |
+| `Name` | `string \| null` | No | — |
+| `DueDate` | `string \| null` | No | — |
+| `AssignedTo` | `number \| string \| null` | No | — |
+| `Description` | `string \| null` | No | — |
+| `ContactId` | `number \| string \| null` | No | — |
+| `IsCompleted` | `boolean \| null` | No | — |
+| `DateCompleted` | `string \| null` | No | — |
+| `CalendarId` | `number \| string \| null` | No | — |
+| `DateCreated` | `string \| null` | No | — |
+| `AssignedToMetaData` | `object \| null` | No | — |
+| `ContactMetaData` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="AssignedToMetaData full type">
+
+```text
+{
+  FirstName?: string | null,
+  LastName?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="ContactMetaData full type">
+
+```text
+{
+  Name?: string | null,
+  AssignedTo?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`tasks.list`
+
+Returns the tasks between two dates.
+
+**Risk:** `read`
+
+```ts
+await corsair.lessannoyingcrm.api.tasks.list({ StartDate: '2026-12-01', EndDate: '2026-12-31' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `StartDate` | `string` | Yes | The lower bound of dates to fetch. |
+| `EndDate` | `string` | Yes | The upper bound of dates to fetch. |
+| `UserFilter` | `(string \| number)[]` | No | If you'd like to only see tasks assigned to specific users, pass their UserIds into this field and we'll filter the results to only show those users' tasks. |
+| `ContactId` | `string \| number` | No | If you specify this parameter, all past and future tasks will be returned for the corresponding Contact regardless of CompletionStatus. |
+| `CompletionStatus` | `Both \| Incomplete \| Complete` | No | Get tasks based on task complete status |
+| `SortDirection` | `Ascending \| Descending` | No | Whether the results should be sorted in ascending or descending order. |
+| `MaxNumberOfResults` | `number` | No | How many results should be returned from a single API call? |
+| `Page` | `number` | No | If there are more results than MaxNumberOfResults , you can call this function again with an incremented Page value to get the next page of results. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `HasMoreResults` | `boolean` | Yes | — |
+| `Results` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="Results full type">
+
+```text
+{
+  TaskId?: number | string | null,
+  Name?: string | null,
+  DueDate?: string | null,
+  AssignedTo?: number | string | null,
+  Description?: string | null,
+  ContactId?: number | string | null,
+  IsCompleted?: boolean | null,
+  DateCompleted?: string | null,
+  CalendarId?: number | string | null,
+  DateCreated?: string | null,
+  AssignedToMetaData?: {
+    FirstName?: string | null,
+    LastName?: string | null
+  } | null,
+  ContactMetaData?: {
+    Name?: string | null,
+    AssignedTo?: number | string | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listForContact
+
+`tasks.listForContact`
+
+Returns all tasks for a contact.
+
+**Risk:** `read`
+
+```ts
+await corsair.lessannoyingcrm.api.tasks.listForContact({ ContactId: '4146238435982383232929390227415' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ContactId` | `string \| number` | Yes | The contact to get tasks for. |
+| `MaxNumberOfResults` | `number` | No | How many results should be returned from a single API call? |
+| `Page` | `number` | No | If there are more results than MaxNumberOfResults , you can call this function again with an incremented Page value to get the next page of results. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `HasMoreResults` | `boolean` | Yes | — |
+| `Results` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="Results full type">
+
+```text
+{
+  TaskId?: number | string | null,
+  Name?: string | null,
+  DueDate?: string | null,
+  AssignedTo?: number | string | null,
+  Description?: string | null,
+  ContactId?: number | string | null,
+  IsCompleted?: boolean | null,
+  DateCompleted?: string | null,
+  CalendarId?: number | string | null,
+  DateCreated?: string | null,
+  AssignedToMetaData?: {
+    FirstName?: string | null,
+    LastName?: string | null
+  } | null,
+  ContactMetaData?: {
+    Name?: string | null,
+    AssignedTo?: number | string | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`tasks.update`
+
+Updates a task. IsComplete marks it done or open again.
+
+**Risk:** `write`
+
+```ts
+await corsair.lessannoyingcrm.api.tasks.update({ TaskId: '4146238435982383232929390227415', Name: 'Follow up with Ana' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `TaskId` | `string \| number` | Yes | The Id of the task you want to edit. |
+| `Name` | `string \| null` | No | The name of the task. |
+| `DueDate` | `string \| null` | No | The date a task should start appearing on the Workspace and in the daily agenda email. |
+| `AssignedTo` | `string \| number \| null` | No | Which user this task is assigned to. |
+| `CalendarId` | `string \| number \| null` | No | Which calendar this task will be categorized under. |
+| `Description` | `string \| null` | No | Additional details you want to remember about the task that don't fit in the task name. |
+| `ContactId` | `string \| number \| null` | No | The Id for the contact or company you want to attach this task to. |
+| `IsComplete` | `boolean \| null` | No | Mark the task as complete ( true ) or incomplete ( false ). |
+
+
+
+**Output:** `null`
+
+
+---
+

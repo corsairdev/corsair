@@ -1,0 +1,565 @@
+---
+title: "Pipefy API: Knowledge"
+sidebarTitle: "Knowledge"
+description: "Pipefy API reference for Knowledge: 13 `pipefy.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Pipefy API reference](/plugins/pipefy/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createDocument
+
+`knowledge.createDocument`
+
+Add a document to the knowledge of the AI agents in a pipe. Send it with files.upload first and pass its downloadUrl.
+
+**Risk:** `write`
+
+```ts
+await corsair.pipefy.api.knowledge.createDocument({ pipeUuid: 'example', name: 'Example', documentUrl: 'https://example.org/page' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pipeUuid` | `string` | Yes | The uuid of the pipe, from pipes.get. |
+| `name` | `string` | Yes | — |
+| `description` | `string` | No | — |
+| `documentUrl` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `knowledgeBaseDocument` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="knowledgeBaseDocument full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  description?: string | number | null,
+  content?: string | number | null,
+  updatedAt?: string | number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createLookup
+
+`knowledge.createLookup`
+
+Let the AI agents of a pipe look up cards or records elsewhere.
+
+**Risk:** `write`
+
+```ts
+await corsair.pipefy.api.knowledge.createLookup({
+	pipeUuid: 'example',
+	name: 'Example',
+	sourceRepoId: 'abc123',
+	outputFields: ['example'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pipeUuid` | `string` | Yes | The uuid of the pipe, from pipes.get. |
+| `name` | `string` | Yes | — |
+| `description` | `string` | No | — |
+| `sourceRepoId` | `string \| number` | Yes | — |
+| `searchQuery` | `string` | No | — |
+| `outputFields` | `string[]` | Yes | — |
+| `conditions` | `JsonValue[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `knowledgeBaseDataLookup` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="knowledgeBaseDataLookup full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  description?: string | number | null,
+  sourceRepoId?: string | number | null,
+  searchQuery?: string | number | null,
+  outputFields?: (string | number)[] | null,
+  updatedAt?: string | number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createText
+
+`knowledge.createText`
+
+Add a text to the knowledge of the AI agents in a pipe.
+
+**Risk:** `write`
+
+```ts
+await corsair.pipefy.api.knowledge.createText({ pipeUuid: 'example', name: 'Example', content: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pipeUuid` | `string` | Yes | The uuid of the pipe, from pipes.get. |
+| `name` | `string` | Yes | — |
+| `description` | `string` | No | — |
+| `content` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `knowledgeBasePlainText` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="knowledgeBasePlainText full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  description?: string | number | null,
+  content?: string | number | null,
+  updatedAt?: string | number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteDocument
+
+`knowledge.deleteDocument`
+
+Delete a knowledge document.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pipefy.api.knowledge.deleteDocument({ pipeUuid: 'example', documentId: 'abc123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pipeUuid` | `string` | Yes | The uuid of the pipe, from pipes.get. |
+| `documentId` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| number \| string` | Yes | — |
+| `errors` | `(string \| number)[] \| null` | No | — |
+
+
+
+---
+
+## deleteLookup
+
+`knowledge.deleteLookup`
+
+Delete a data lookup.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pipefy.api.knowledge.deleteLookup({ pipeUuid: 'example', dataLookupId: 'abc123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pipeUuid` | `string` | Yes | The uuid of the pipe, from pipes.get. |
+| `dataLookupId` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| number \| string` | Yes | — |
+| `errors` | `(string \| number)[] \| null` | No | — |
+
+
+
+---
+
+## deleteText
+
+`knowledge.deleteText`
+
+Delete a knowledge text.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pipefy.api.knowledge.deleteText({ pipeUuid: 'example', plainTextId: 'abc123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pipeUuid` | `string` | Yes | The uuid of the pipe, from pipes.get. |
+| `plainTextId` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| number \| string` | Yes | — |
+| `errors` | `(string \| number)[] \| null` | No | — |
+
+
+
+---
+
+## getDocument
+
+`knowledge.getDocument`
+
+Get a knowledge document with its text.
+
+**Risk:** `read`
+
+```ts
+await corsair.pipefy.api.knowledge.getDocument({ id: 'abc123', pipeUuid: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | The id. |
+| `pipeUuid` | `string` | Yes | The uuid of the pipe, from pipes.get. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `name` | `string \| number \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+| `content` | `string \| number \| null` | No | — |
+| `updatedAt` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## getLookup
+
+`knowledge.getLookup`
+
+Get a data lookup, which lets an AI agent read cards of a pipe or records of a database.
+
+**Risk:** `read`
+
+```ts
+await corsair.pipefy.api.knowledge.getLookup({ id: 'abc123', pipeUuid: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | The id. |
+| `pipeUuid` | `string` | Yes | The uuid of the pipe, from pipes.get. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `name` | `string \| number \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+| `sourceRepoId` | `string \| number \| null` | No | — |
+| `searchQuery` | `string \| number \| null` | No | — |
+| `outputFields` | `(string \| number)[] \| null` | No | — |
+| `updatedAt` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## getText
+
+`knowledge.getText`
+
+Get a knowledge text.
+
+**Risk:** `read`
+
+```ts
+await corsair.pipefy.api.knowledge.getText({ id: 'abc123', pipeUuid: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | The id. |
+| `pipeUuid` | `string` | Yes | The uuid of the pipe, from pipes.get. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `name` | `string \| number \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+| `content` | `string \| number \| null` | No | — |
+| `updatedAt` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## list
+
+`knowledge.list`
+
+List the knowledge the AI agents of a pipe can use: documents, texts and data lookups.
+
+**Risk:** `read`
+
+```ts
+await corsair.pipefy.api.knowledge.list({ pipeUuid: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pipeUuid` | `string` | Yes | The uuid of the pipe, from pipes.get. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  description?: string | number | null,
+  type?: string | number | null,
+  updatedAt?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateDocument
+
+`knowledge.updateDocument`
+
+Change a knowledge document.
+
+**Risk:** `write`
+
+```ts
+await corsair.pipefy.api.knowledge.updateDocument({ pipeUuid: 'example', documentId: 'abc123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pipeUuid` | `string` | Yes | The uuid of the pipe, from pipes.get. |
+| `documentId` | `string \| number` | Yes | — |
+| `name` | `string` | No | — |
+| `description` | `string` | No | — |
+| `documentUrl` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `knowledgeBaseDocument` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="knowledgeBaseDocument full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  description?: string | number | null,
+  content?: string | number | null,
+  updatedAt?: string | number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateLookup
+
+`knowledge.updateLookup`
+
+Change a data lookup.
+
+**Risk:** `write`
+
+```ts
+await corsair.pipefy.api.knowledge.updateLookup({ pipeUuid: 'example', dataLookupId: 'abc123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pipeUuid` | `string` | Yes | The uuid of the pipe, from pipes.get. |
+| `dataLookupId` | `string \| number` | Yes | — |
+| `name` | `string` | No | — |
+| `description` | `string` | No | — |
+| `sourceRepoId` | `string \| number` | No | — |
+| `searchQuery` | `string` | No | — |
+| `outputFields` | `string[]` | No | — |
+| `conditions` | `JsonValue[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `knowledgeBaseDataLookup` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="knowledgeBaseDataLookup full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  description?: string | number | null,
+  sourceRepoId?: string | number | null,
+  searchQuery?: string | number | null,
+  outputFields?: (string | number)[] | null,
+  updatedAt?: string | number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateText
+
+`knowledge.updateText`
+
+Change a knowledge text.
+
+**Risk:** `write`
+
+```ts
+await corsair.pipefy.api.knowledge.updateText({ pipeUuid: 'example', plainTextId: 'abc123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pipeUuid` | `string` | Yes | The uuid of the pipe, from pipes.get. |
+| `plainTextId` | `string \| number` | Yes | — |
+| `name` | `string` | No | — |
+| `description` | `string` | No | — |
+| `content` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `knowledgeBasePlainText` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="knowledgeBasePlainText full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  description?: string | number | null,
+  content?: string | number | null,
+  updatedAt?: string | number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

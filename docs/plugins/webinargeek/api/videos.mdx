@@ -1,0 +1,204 @@
+---
+title: "WebinarGeek API: Videos"
+sidebarTitle: "Videos"
+description: "WebinarGeek API reference for Videos: 3 `webinargeek.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [WebinarGeek API reference](/plugins/webinargeek/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getTranscription
+
+`videos.getTranscription`
+
+Get a transcription line by line, with times in seconds.
+
+**Risk:** `read`
+
+```ts
+await corsair.webinargeek.api.videos.getTranscription({ video_id: 12, id: 42 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `video_id` | `string \| number` | Yes | Video ID. |
+| `id` | `string \| number` | Yes | Transcription ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `video_id` | `string \| number \| null` | No | — |
+| `type` | `string \| number \| null` | No | — |
+| `language` | `string \| number \| null` | No | — |
+| `state` | `string \| number \| null` | No | — |
+| `created_at` | `number \| string \| string \| number \| null` | No | — |
+| `updated_at` | `number \| string \| string \| number \| null` | No | — |
+| `original_transcription_id` | `string \| number \| null` | No | — |
+| `lines` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="lines full type">
+
+```text
+{
+  index?: number | string | null,
+  text?: string | number | null,
+  start?: number | string | null,
+  end?: number | string | null,
+  language?: string | number | null,
+  speaker_subscription_id?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`videos.list`
+
+List uploaded videos, recordings and linked videos.
+
+**Risk:** `read`
+
+```ts
+await corsair.webinargeek.api.videos.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `order` | `created_at` | No | Field used to order videos. Videos with the same timestamp are ordered by ID in the same sort direction. |
+| `sort` | `desc \| asc` | No | Sort direction |
+| `page` | `number` | No | Page number, starting at 1. Zero and negative values return HTTP 400. |
+| `per_page` | `number` | No | Number of videos per page (max 1000). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `total_count` | `number \| string \| null` | No | — |
+| `videos` | `object[]` | Yes | — |
+| `pages` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="videos full type">
+
+```text
+{
+  id?: string | number | null,
+  title?: string | number | null,
+  type?: string | number | null,
+  state?: string | number | null,
+  url?: string | number | null,
+  broadcast_id?: string | number | null,
+  duration?: number | string | null,
+  available_to_all_users?: boolean | number | string | null,
+  created_at?: number | string | string | number | null,
+  updated_at?: number | string | string | number | null,
+  user?: {
+    id?: string | number | null,
+    firstname?: string | number | null,
+    surname?: string | number | null,
+    email?: string | number | null
+  } | null
+}[]
+```
+</Accordion>
+
+<Accordion title="pages full type">
+
+```text
+{
+  next?: string | number | null,
+  page?: number | string | null,
+  per_page?: number | string | null,
+  total_pages?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listTranscriptions
+
+`videos.listTranscriptions`
+
+List a video's transcription and its translations, without their text.
+
+**Risk:** `read`
+
+```ts
+await corsair.webinargeek.api.videos.listTranscriptions({ video_id: 42 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `video_id` | `string \| number` | Yes | Video ID. |
+| `order` | `created_at` | No | Field used to order transcriptions. Transcriptions with the same creation time are ordered by ID in the same sort direction. |
+| `sort` | `desc \| asc` | No | Sort direction |
+| `page` | `number` | No | Page number, starting at 1. Zero and negative values return HTTP 400. |
+| `per_page` | `number` | No | Number of transcriptions per page (max 1000). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `total_count` | `number \| string \| null` | No | — |
+| `transcriptions` | `object[]` | Yes | — |
+| `pages` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="transcriptions full type">
+
+```text
+{
+  id?: string | number | null,
+  video_id?: string | number | null,
+  type?: string | number | null,
+  language?: string | number | null,
+  state?: string | number | null,
+  created_at?: number | string | string | number | null,
+  updated_at?: number | string | string | number | null
+}[]
+```
+</Accordion>
+
+<Accordion title="pages full type">
+
+```text
+{
+  next?: string | number | null,
+  page?: number | string | null,
+  per_page?: number | string | null,
+  total_pages?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

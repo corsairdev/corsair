@@ -1,0 +1,1106 @@
+---
+title: "Kraken API: Funding"
+sidebarTitle: "Funding"
+description: "Kraken API reference for Funding: 15 `kraken.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Kraken API reference](/plugins/kraken/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## calculateFees
+
+`funding.calculateFees`
+
+Calculate the fee for a funding method and amount.
+
+**Risk:** `read`
+
+```ts
+await corsair.kraken.api.funding.calculateFees({ method_id: 'd4ec4d52-b159-428e-ba64-f45455a978a1', amount: '5' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `method_id` | `string \| number` | Yes | — |
+| `amount` | `string` | Yes | — |
+| `fee_included` | `boolean` | No | — |
+| `withdrawal_fee_token` | `string` | No | — |
+| `rebase_multiplier` | `rebased \| base` | No | — |
+| `account_id` | `string \| number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fee` | `object \| null` | No | — |
+| `gross_amount` | `object \| null` | No | — |
+| `net_amount` | `object \| null` | No | — |
+| `fee_details` | `object \| null` | No | — |
+| `withdrawal_fee_token` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="fee full type">
+
+```text
+{
+  asset?: {
+    class?: string | null,
+    name?: string | null
+  } | null,
+  amount?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="gross_amount full type">
+
+```text
+{
+  asset?: {
+    class?: string | null,
+    name?: string | null
+  } | null,
+  amount?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="net_amount full type">
+
+```text
+{
+  asset?: {
+    class?: string | null,
+    name?: string | null
+  } | null,
+  amount?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="fee_details full type">
+
+```text
+{
+  base_fee?: {
+    asset?: {
+      class?: JsonValue | null,
+      name?: JsonValue | null
+    } | null,
+    amount?: string | number | null
+  } | null,
+  fee_percentage?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## claimDepositAddress
+
+`funding.claimDepositAddress`
+
+Generate a deposit address for a funding method.
+
+**Risk:** `write`
+
+```ts
+await corsair.kraken.api.funding.claimDepositAddress({ method_id: '27ede8db-804b-4d91-8e25-46b7b9668730' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string \| number` | No | — |
+| `method_id` | `string \| number` | Yes | — |
+
+
+
+**Output:** `object \| Record<string, JsonValue> \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  address_details?: {
+    crypto?: {
+      address?: JsonValue | null,
+      tag?: JsonValue | null,
+      memo?: JsonValue | null
+    } | null
+  } | {
+    fiat?: JsonValue | null
+  } | null
+} | Record<string, JsonValue> | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## createAddress
+
+`funding.createAddress`
+
+Save a withdrawal address to the account for a funding method, network, or network group.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.kraken.api.funding.createAddress({
+	scope: { network_id: 'd9d375da-44b7-4be1-8a00-8b281acfe366' },
+	address_details: {
+		crypto: { address: '0xBef7B36845cA31045E86D0B46DBCac4e6752...' },
+	},
+	name: 'Personal Wallet',
+	description: 'My hardware wallet address',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string \| number` | No | — |
+| `scope` | `object` | Yes | — |
+| `address_details` | `object` | Yes | — |
+| `name` | `string` | Yes | — |
+| `description` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="scope full type">
+
+```text
+{
+  method_id?: string | number
+} | {
+  network_id?: string | number
+} | {
+  network_group_id?: string | number
+}
+```
+</Accordion>
+
+<Accordion title="address_details full type">
+
+```text
+{
+  crypto?: {
+    address?: string,
+    tag?: string,
+    memo?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object \| Record<string, JsonValue> \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  address_id?: string | number | null,
+  verified?: boolean | null
+} | Record<string, JsonValue> | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## createWithdrawal
+
+`funding.createWithdrawal`
+
+Withdraw funds to a verified address. Check fees, amount and destination before sending.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.kraken.api.funding.createWithdrawal({
+	scope: { method_id: 'd4ec4d52-b159-428e-ba64-f45455a978a1' },
+	address_id: 'ABR6SXP-SF6CY-VJMONY',
+	amount: {
+		asset_amount: {
+			asset: { class: 'currency', name: 'USDC' },
+			amount: '5',
+		},
+	},
+	fee: {
+		quoted_fee: { token: 'YOUR_WITHDRAWAL_FEE_TOKEN' },
+		fee_included: true,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string \| number` | No | — |
+| `scope` | `object` | Yes | — |
+| `address_id` | `string \| number` | Yes | — |
+| `amount` | `object` | Yes | — |
+| `fee` | `object` | No | — |
+| `expected_address` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="scope full type">
+
+```text
+{
+  method_id?: string | number
+} | {
+  network_id?: string | number
+}
+```
+</Accordion>
+
+<Accordion title="amount full type">
+
+```text
+{
+  asset_amount: {
+    asset: {
+      class: currency | tokenized_asset,
+      name: string
+    },
+    amount: string
+  },
+  rebase_multiplier?: rebased | base
+}
+```
+</Accordion>
+
+<Accordion title="fee full type">
+
+```text
+{
+  current_fee?: {
+    max_fee?: {
+      asset_amount: {
+        asset: {
+          class: currency | tokenized_asset,
+          name: string
+        },
+        amount: string
+      },
+      rebase_multiplier?: rebased | base
+    }
+  },
+  fee_included?: boolean
+} | {
+  quoted_fee?: {
+    token: string,
+    rebase_multiplier?: rebased | base
+  },
+  fee_included?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object \| Record<string, JsonValue> \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  withdrawal_id?: string | number | null,
+  net_amount?: {
+    asset_amount?: {
+      asset?: {
+        class?: JsonValue | null,
+        name?: JsonValue | null
+      } | null,
+      amount?: string | number | null
+    } | null,
+    rebase_multiplier?: string | null
+  } | null,
+  gross_amount?: {
+    asset_amount?: {
+      asset?: {
+        class?: JsonValue | null,
+        name?: JsonValue | null
+      } | null,
+      amount?: string | number | null
+    } | null,
+    rebase_multiplier?: string | null
+  } | null,
+  fee?: {
+    asset_amount?: {
+      asset?: {
+        class?: JsonValue | null,
+        name?: JsonValue | null
+      } | null,
+      amount?: string | number | null
+    } | null,
+    rebase_multiplier?: string | null
+  } | null,
+  approval_request_id?: string | number | null
+} | Record<string, JsonValue> | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## deleteAddress
+
+`funding.deleteAddress`
+
+Delete a saved withdrawal address.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.kraken.api.funding.deleteAddress({ id: 'AB7J4FF-BGM7G-V2JMIH' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `account_id` | `string \| number` | No | — |
+
+
+
+**Output:** `object \| Record<string, JsonValue> \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  result?: boolean | null
+} | Record<string, JsonValue> | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listAddresses
+
+`funding.listAddresses`
+
+Retrieve saved withdrawal addresses for your account.
+
+**Risk:** `read`
+
+```ts
+await corsair.kraken.api.funding.listAddresses({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `scope` | `object` | No | — |
+| `cursor` | `string` | No | — |
+| `limit` | `number` | No | — |
+| `account_id` | `string \| number` | No | — |
+
+<AccordionGroup>
+<Accordion title="scope full type">
+
+```text
+{
+  method_id?: string | number
+} | {
+  network_id?: string | number
+} | {
+  network_group_id?: string | number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `addresses` | `object[] \| null` | No | — |
+| `next_cursor` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="addresses full type">
+
+```text
+{
+  address_id?: string | number | null,
+  scope?: JsonValue | null,
+  address_details?: JsonValue | null,
+  name?: string | null,
+  description?: string | null,
+  modifier?: string | null,
+  verified?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listAssets
+
+`funding.listAssets`
+
+Retrieve assets available for the requested direction (deposit or withdraw).
+
+**Risk:** `read`
+
+```ts
+await corsair.kraken.api.funding.listAssets({ direction: 'deposit' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `direction` | `string \| number` | Yes | — |
+| `asset_class` | `currency \| tokenized_asset` | No | — |
+| `account_id` | `string \| number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `currency` | `object[] \| null` | No | — |
+| `tokenized_asset` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="currency full type">
+
+```text
+{
+  name?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="tokenized_asset full type">
+
+```text
+{
+  name?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listClaimedAddresses
+
+`funding.listClaimedAddresses`
+
+List Funding Claimed Addresses (v2).
+
+**Risk:** `read`
+
+```ts
+await corsair.kraken.api.funding.listClaimedAddresses({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `scope` | `object` | No | — |
+| `cursor` | `string` | No | — |
+| `limit` | `number` | No | — |
+| `asset` | `object` | No | — |
+| `account_id` | `string \| number` | No | — |
+
+<AccordionGroup>
+<Accordion title="scope full type">
+
+```text
+{
+  method_id?: string | number
+} | {
+  network_id?: string | number
+}
+```
+</Accordion>
+
+<Accordion title="asset full type">
+
+```text
+{
+  class: currency | tokenized_asset,
+  name?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `addresses` | `object[] \| null` | No | — |
+| `next_cursor` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="addresses full type">
+
+```text
+{
+  method_id?: string | number | null,
+  id?: string | number | null,
+  last_used?: string | null,
+  expire_time?: string | number | null,
+  address_details?: JsonValue | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listDepositLimits
+
+`funding.listDepositLimits`
+
+Retrieve deposit limits for an asset, including remaining and maximum amounts where applicable.
+
+**Risk:** `read`
+
+```ts
+await corsair.kraken.api.funding.listDepositLimits({ asset_class: 'currency', asset: 'BTC' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `asset_class` | `string \| number` | Yes | — |
+| `asset` | `string \| number` | Yes | — |
+| `preferred_asset` | `object` | No | — |
+| `account_id` | `string \| number` | No | — |
+
+<AccordionGroup>
+<Accordion title="preferred_asset full type">
+
+```text
+{
+  class?: currency | tokenized_asset,
+  name: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deposit_limits` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="deposit_limits full type">
+
+```text
+{
+  method_id?: string | number | null,
+  maximum_amount?: {
+    asset?: JsonValue | null,
+    amount?: JsonValue | null
+  } | null,
+  limits?: JsonValue[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listDeposits
+
+`funding.listDeposits`
+
+Retrieve information about deposits.
+
+**Risk:** `read`
+
+```ts
+await corsair.kraken.api.funding.listDeposits({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `asset` | `object` | No | — |
+| `scope` | `object` | No | — |
+| `status` | `object` | No | — |
+| `cursor` | `string` | No | — |
+| `limit` | `number` | No | — |
+| `start_time` | `string` | No | — |
+| `end_time` | `string` | No | — |
+| `rebase_multiplier` | `rebased \| base` | No | — |
+| `account_id` | `string \| number` | No | — |
+
+<AccordionGroup>
+<Accordion title="asset full type">
+
+```text
+{
+  class: currency | tokenized_asset,
+  name?: string
+}
+```
+</Accordion>
+
+<Accordion title="scope full type">
+
+```text
+{
+  method_id?: string | number
+} | {
+  network_id?: string | number
+} | {
+  network_group_id?: string | number
+}
+```
+</Accordion>
+
+<Accordion title="status full type">
+
+```text
+{
+  list?: (initial | pending | settled | success | failure)[]
+} | {
+  range?: {
+    start?: initial | pending | settled | success | failure,
+    end?: initial | pending | settled | success | failure
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deposits` | `object[] \| null` | No | — |
+| `next_cursor` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="deposits full type">
+
+```text
+{
+  deposit_id?: string | number | null,
+  method_id?: string | number | null,
+  network_id?: string | number | null,
+  status?: string | null,
+  amount?: {
+    asset?: JsonValue | null,
+    amount?: JsonValue | null
+  } | null,
+  fee?: {
+    asset?: JsonValue | null,
+    amount?: JsonValue | null
+  } | null,
+  create_time?: string | number | null,
+  onchain_transaction?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listMethods
+
+`funding.listMethods`
+
+Retrieve funding methods for the requested direction (deposit or withdraw).
+
+**Risk:** `read`
+
+```ts
+await corsair.kraken.api.funding.listMethods({ direction: 'deposit' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `direction` | `string \| number` | Yes | — |
+| `asset` | `object` | No | — |
+| `rebase_multiplier` | `rebased \| base` | No | — |
+| `limit` | `number` | No | — |
+| `cursor` | `string` | No | — |
+| `account_id` | `string \| number` | No | — |
+
+<AccordionGroup>
+<Accordion title="asset full type">
+
+```text
+{
+  class: currency | tokenized_asset,
+  name?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `methods` | `object[] \| null` | No | — |
+| `next_cursor` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="methods full type">
+
+```text
+{
+  deposit?: {
+    shares_addresses_with_method_id?: JsonValue | null,
+    address_setup_fee?: JsonValue | null,
+    address_generation?: JsonValue | null,
+    allow_credit_cards?: JsonValue | null,
+    exempted_withdrawal_hold?: JsonValue | null
+  } | null,
+  withdrawal?: Record<string, JsonValue> | null,
+  asset?: {
+    class?: JsonValue | null,
+    name?: JsonValue | null
+  } | null,
+  method_id?: string | number | null,
+  method_name?: string | null,
+  minimum_amount?: string | number | null,
+  maximum_amount?: string | number | null,
+  fees?: {
+    base?: JsonValue | null,
+    percentage?: JsonValue | null,
+    included?: JsonValue | null,
+    min?: JsonValue | null,
+    max?: JsonValue | null
+  } | null,
+  network?: {
+    network_id?: JsonValue | null,
+    network_name?: JsonValue | null,
+    contract_address?: JsonValue | null,
+    on_chain_asset_symbol?: JsonValue | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listNetworks
+
+`funding.listNetworks`
+
+Retrieve networks and network groups available for funding, including which networks share an address format.
+
+**Risk:** `read`
+
+```ts
+await corsair.kraken.api.funding.listNetworks({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string \| number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `network_groups` | `object[] \| null` | No | — |
+| `networks` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="network_groups full type">
+
+```text
+{
+  network_group_id?: string | number | null,
+  name?: string | null,
+  network_ids?: JsonValue[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="networks full type">
+
+```text
+{
+  network_id?: string | number | null,
+  name?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listWithdrawalLimits
+
+`funding.listWithdrawalLimits`
+
+Retrieve withdrawal limits for an asset, including remaining and maximum amounts where applicable.
+
+**Risk:** `read`
+
+```ts
+await corsair.kraken.api.funding.listWithdrawalLimits({ asset_class: 'currency', asset: 'BTC' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `asset_class` | `string \| number` | Yes | — |
+| `asset` | `string \| number` | Yes | — |
+| `preferred_asset` | `object` | No | — |
+| `account_id` | `string \| number` | No | — |
+
+<AccordionGroup>
+<Accordion title="preferred_asset full type">
+
+```text
+{
+  class?: currency | tokenized_asset,
+  name: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `available_balance` | `object \| null` | No | — |
+| `withdrawal_limits` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="available_balance full type">
+
+```text
+{
+  asset?: {
+    class?: string | null,
+    name?: string | null
+  } | null,
+  amount?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="withdrawal_limits full type">
+
+```text
+{
+  method_id?: string | number | null,
+  maximum_amount?: {
+    asset?: JsonValue | null,
+    amount?: JsonValue | null
+  } | null,
+  maximum_reason?: string | null,
+  limits?: JsonValue[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listWithdrawals
+
+`funding.listWithdrawals`
+
+Retrieve information about withdrawals.
+
+**Risk:** `read`
+
+```ts
+await corsair.kraken.api.funding.listWithdrawals({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `asset` | `object` | No | — |
+| `scope` | `object` | No | — |
+| `status` | `pending \| success \| failed` | No | — |
+| `cursor` | `string` | No | — |
+| `limit` | `number` | No | — |
+| `start_time` | `string` | No | — |
+| `end_time` | `string` | No | — |
+| `rebase_multiplier` | `rebased \| base` | No | — |
+| `account_id` | `string \| number` | No | — |
+
+<AccordionGroup>
+<Accordion title="asset full type">
+
+```text
+{
+  class: currency | tokenized_asset,
+  name?: string
+}
+```
+</Accordion>
+
+<Accordion title="scope full type">
+
+```text
+{
+  method_id?: string | number
+} | {
+  network_id?: string | number
+} | {
+  network_group_id?: string | number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `withdrawals` | `object[] \| null` | No | — |
+| `next_cursor` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="withdrawals full type">
+
+```text
+{
+  withdrawal_id?: string | number | null,
+  amount?: {
+    asset?: JsonValue | null,
+    amount?: JsonValue | null
+  } | null,
+  fee?: {
+    asset?: JsonValue | null,
+    amount?: JsonValue | null
+  } | null,
+  method_id?: string | number | null,
+  status?: string | null,
+  create_time?: string | number | null,
+  address_id?: string | number | null,
+  onchain_transaction?: string | null,
+  utxo_vout?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateAddress
+
+`funding.updateAddress`
+
+Edit the saved name and description of a withdrawal address.
+
+**Risk:** `write`
+
+```ts
+await corsair.kraken.api.funding.updateAddress({ id: 'AB7J4FF-BGM7G-V2JMIH', name: 'Personal Wallet', description: 'My hardware wallet address' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `account_id` | `string \| number` | No | — |
+| `name` | `string` | No | — |
+| `description` | `string` | No | — |
+
+
+
+**Output:** `object \| Record<string, JsonValue> \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  verified?: boolean | null
+} | Record<string, JsonValue> | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

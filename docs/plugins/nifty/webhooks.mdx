@@ -1,0 +1,122 @@
+---
+title: "Nifty webhooks"
+sidebarTitle: "Webhooks"
+description: "Nifty incoming webhooks in Corsair: the event paths to subscribe to, the payload each event carries, and the response data."
+robots: "noindex"
+---
+
+The Nifty plugin handles incoming webhooks. Point your provider’s subscription URL at your Corsair HTTP handler (see [Overview](/plugins/nifty/overview) for setup context and the exact URL shape).
+
+<Info>
+**New to Corsair?** See [webhooks](/concepts/webhooks) and [hooks](/concepts/hooks).
+</Info>
+
+## Webhook map
+
+- `document`
+  - [`changed`](/plugins/nifty/webhooks/document#changed) (`document.changed`)
+  - [`created`](/plugins/nifty/webhooks/document#created) (`document.created`)
+  - [`deleted`](/plugins/nifty/webhooks/document#deleted) (`document.deleted`)
+  - [`purged`](/plugins/nifty/webhooks/document#purged) (`document.purged`)
+  - [`restored`](/plugins/nifty/webhooks/document#restored) (`document.restored`)
+- `file`
+  - [`changed`](/plugins/nifty/webhooks/file#changed) (`file.changed`)
+  - [`created`](/plugins/nifty/webhooks/file#created) (`file.created`)
+  - [`deleted`](/plugins/nifty/webhooks/file#deleted) (`file.deleted`)
+  - [`purged`](/plugins/nifty/webhooks/file#purged) (`file.purged`)
+  - [`restored`](/plugins/nifty/webhooks/file#restored) (`file.restored`)
+- `goal`
+  - [`changed`](/plugins/nifty/webhooks/goal#changed) (`goal.changed`)
+  - [`created`](/plugins/nifty/webhooks/goal#created) (`goal.created`)
+  - [`deleted`](/plugins/nifty/webhooks/goal#deleted) (`goal.deleted`)
+  - [`purged`](/plugins/nifty/webhooks/goal#purged) (`goal.purged`)
+- `list`
+  - [`changed`](/plugins/nifty/webhooks/list#changed) (`list.changed`)
+  - [`created`](/plugins/nifty/webhooks/list#created) (`list.created`)
+  - [`deleted`](/plugins/nifty/webhooks/list#deleted) (`list.deleted`)
+  - [`purged`](/plugins/nifty/webhooks/list#purged) (`list.purged`)
+- `member`
+  - [`changed`](/plugins/nifty/webhooks/member#changed) (`member.changed`)
+  - [`created`](/plugins/nifty/webhooks/member#created) (`member.created`)
+  - [`deleted`](/plugins/nifty/webhooks/member#deleted) (`member.deleted`)
+  - [`purged`](/plugins/nifty/webhooks/member#purged) (`member.purged`)
+- `message`
+  - [`changed`](/plugins/nifty/webhooks/message#changed) (`message.changed`)
+  - [`created`](/plugins/nifty/webhooks/message#created) (`message.created`)
+  - [`deleted`](/plugins/nifty/webhooks/message#deleted) (`message.deleted`)
+  - [`purged`](/plugins/nifty/webhooks/message#purged) (`message.purged`)
+  - [`restored`](/plugins/nifty/webhooks/message#restored) (`message.restored`)
+- `project`
+  - [`changed`](/plugins/nifty/webhooks/project#changed) (`project.changed`)
+  - [`created`](/plugins/nifty/webhooks/project#created) (`project.created`)
+  - [`deleted`](/plugins/nifty/webhooks/project#deleted) (`project.deleted`)
+  - [`memberAdded`](/plugins/nifty/webhooks/project#member-added) (`project.memberAdded`)
+  - [`memberRemoved`](/plugins/nifty/webhooks/project#member-removed) (`project.memberRemoved`)
+  - [`purged`](/plugins/nifty/webhooks/project#purged) (`project.purged`)
+  - [`restored`](/plugins/nifty/webhooks/project#restored) (`project.restored`)
+- `status`
+  - [`changed`](/plugins/nifty/webhooks/status#changed) (`status.changed`)
+  - [`created`](/plugins/nifty/webhooks/status#created) (`status.created`)
+  - [`deleted`](/plugins/nifty/webhooks/status#deleted) (`status.deleted`)
+  - [`purged`](/plugins/nifty/webhooks/status#purged) (`status.purged`)
+- `task`
+  - [`assigned`](/plugins/nifty/webhooks/task#assigned) (`task.assigned`)
+  - [`changed`](/plugins/nifty/webhooks/task#changed) (`task.changed`)
+  - [`created`](/plugins/nifty/webhooks/task#created) (`task.created`)
+  - [`deleted`](/plugins/nifty/webhooks/task#deleted) (`task.deleted`)
+  - [`purged`](/plugins/nifty/webhooks/task#purged) (`task.purged`)
+  - [`unassigned`](/plugins/nifty/webhooks/task#unassigned) (`task.unassigned`)
+- `taskRequest`
+  - [`answered`](/plugins/nifty/webhooks/task-request#answered) (`taskRequest.answered`)
+  - [`asked`](/plugins/nifty/webhooks/task-request#asked) (`taskRequest.asked`)
+  - [`declined`](/plugins/nifty/webhooks/task-request#declined) (`taskRequest.declined`)
+- `timeEntry`
+  - [`changed`](/plugins/nifty/webhooks/time-entry#changed) (`timeEntry.changed`)
+  - [`created`](/plugins/nifty/webhooks/time-entry#created) (`timeEntry.created`)
+  - [`deleted`](/plugins/nifty/webhooks/time-entry#deleted) (`timeEntry.deleted`)
+  - [`purged`](/plugins/nifty/webhooks/time-entry#purged) (`timeEntry.purged`)
+
+## HTTP handler setup
+
+```ts app/api/webhook/route.ts
+import { processWebhook } from "corsair";
+import { corsair } from "@/server/corsair";
+
+export async function POST(request: Request) {
+    const headers = Object.fromEntries(request.headers);
+    // With multiTenancy, give each tenant its own URL (/api/webhook?tenantId=acme):
+    // the query says whose account, secret and hooks handle the delivery.
+    const query = Object.fromEntries(new URL(request.url).searchParams);
+    // The raw text, not request.json(): signatures are checked over the exact bytes sent.
+    const body = await request.text();
+    const result = await processWebhook(corsair, headers, body, query);
+    if (!result.plugin) {
+        return Response.json({ success: false }, { status: 404 });
+    }
+    // Preserve explicit refusals such as 401. A refusal without a status defaults to 400.
+    const status =
+        result.response?.success === false ? (result.response.statusCode ?? 400) : 200;
+    return Response.json(result.response ?? { success: true }, {
+        status,
+        headers: result.responseHeaders,
+    });
+}
+```
+
+## Events
+
+Nifty has 51 webhook events, too many for one page, so they are on the pages below, by group. The map above links every event to its reference.
+
+| Group | Events | Reference |
+|-------|-------:|-----------|
+| Document | 5 | [Document](/plugins/nifty/webhooks/document) |
+| File | 5 | [File](/plugins/nifty/webhooks/file) |
+| Goal | 4 | [Goal](/plugins/nifty/webhooks/goal) |
+| List | 4 | [List](/plugins/nifty/webhooks/list) |
+| Member | 4 | [Member](/plugins/nifty/webhooks/member) |
+| Message | 5 | [Message](/plugins/nifty/webhooks/message) |
+| Project | 7 | [Project](/plugins/nifty/webhooks/project) |
+| Status | 4 | [Status](/plugins/nifty/webhooks/status) |
+| Task | 6 | [Task](/plugins/nifty/webhooks/task) |
+| Task Request | 3 | [Task Request](/plugins/nifty/webhooks/task-request) |
+| Time Entry | 4 | [Time Entry](/plugins/nifty/webhooks/time-entry) |

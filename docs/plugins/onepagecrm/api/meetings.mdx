@@ -1,0 +1,445 @@
+---
+title: "OnePageCRM API: Meetings"
+sidebarTitle: "Meetings"
+description: "OnePageCRM API reference for Meetings: 6 `onepagecrm.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [OnePageCRM API reference](/plugins/onepagecrm/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`meetings.create`
+
+Logs a meeting on a contact. Nobody is invited or told.
+
+**Risk:** `write`
+
+```ts
+await corsair.onepagecrm.api.meetings.create({
+	body: { contact_id: '5ae06ef9d55673108fe8877f' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  contact_id?: string | number,
+  meeting_time_int?: number,
+  place?: string,
+  text?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `number \| string \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `timestamp` | `number \| string \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  meeting?: {
+    id?: number | string | null,
+    contact_id?: number | string | null,
+    text?: string | null,
+    meeting_time_int?: number | string | null,
+    place?: string | null,
+    author?: string | null,
+    attachments?: {
+      id?: number | string | null,
+      filename?: string | null,
+      custom_filename?: string | null,
+      pinned?: boolean | null,
+      pinned_at?: string | null,
+      size?: number | string | null,
+      storage_provider?: string | null,
+      url?: string | null,
+      url_expires_at?: string | null,
+      thumbnail?: {
+        url?: string | null
+      } | null
+    }[] | null,
+    created_at?: string | null,
+    modified_at?: string | null,
+    index?: number | string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createAndNotify
+
+`meetings.createAndNotify`
+
+Logs a meeting on a contact and tells the teammates in user_ids_to_notify.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.onepagecrm.api.meetings.createAndNotify({
+	body: {
+		user_ids_to_notify: ['5aba31e99007ba0f570c12f7'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  contact_id?: string | number,
+  meeting_time_int?: number,
+  place?: string,
+  text?: string,
+  user_ids_to_notify: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `number \| string \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `timestamp` | `number \| string \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  meeting?: {
+    id?: number | string | null,
+    contact_id?: number | string | null,
+    text?: string | null,
+    meeting_time_int?: number | string | null,
+    place?: string | null,
+    author?: string | null,
+    attachments?: {
+      id?: number | string | null,
+      filename?: string | null,
+      custom_filename?: string | null,
+      pinned?: boolean | null,
+      pinned_at?: string | null,
+      size?: number | string | null,
+      storage_provider?: string | null,
+      url?: string | null,
+      url_expires_at?: string | null,
+      thumbnail?: {
+        url?: string | null
+      } | null
+    }[] | null,
+    created_at?: string | null,
+    modified_at?: string | null,
+    index?: number | string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`meetings.delete`
+
+Deletes a meeting permanently — the API has no undo, unlike the web app. Its attachments go with it, it leaves the contact's timeline, and the author's meeting targets are recalculated.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.onepagecrm.api.meetings.delete({ meeting_id: '1201' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meeting_id` | `string \| number` | Yes | Meeting ID |
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`meetings.get`
+
+Returns one meeting — its text, author, meeting time, place, the contact it belongs to, and any attachments. Any user who can see the meeting's contact can read it, not just its author.
+
+**Risk:** `read`
+
+```ts
+await corsair.onepagecrm.api.meetings.get({ meeting_id: '1201' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meeting_id` | `string \| number` | Yes | Meeting ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `number \| string \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `timestamp` | `number \| string \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  meeting?: {
+    id?: number | string | null,
+    contact_id?: number | string | null,
+    text?: string | null,
+    meeting_time_int?: number | string | null,
+    place?: string | null,
+    author?: string | null,
+    attachments?: {
+      id?: number | string | null,
+      filename?: string | null,
+      custom_filename?: string | null,
+      pinned?: boolean | null,
+      pinned_at?: string | null,
+      size?: number | string | null,
+      storage_provider?: string | null,
+      url?: string | null,
+      url_expires_at?: string | null,
+      thumbnail?: {
+        url?: string | null
+      } | null
+    }[] | null,
+    created_at?: string | null,
+    modified_at?: string | null,
+    index?: number | string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`meetings.list`
+
+Returns meetings logged against your contacts.
+
+**Risk:** `read`
+
+```ts
+await corsair.onepagecrm.api.meetings.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contact_id` | `string \| number` | No | Return meetings for a specific contact (only use one of contact_id or company_id at a time) |
+| `company_id` | `string \| number` | No | Return meetings for a specific company (only use one of contact_id or company_id at a time) |
+| `date_filter` | `created_at \| modified_at \| updated_at \| meeting_time` | No | Signals which date field to be used for only returning resources, added or edited, in a specified date range (only to be used with since and/or until, not with... |
+| `since` | `string` | No | Specifies the start of the date range to filter resources, which have been added or edited (use with date_filter - date must be in format YYYY-MM-DD or UNIX timestamp) |
+| `until` | `string` | No | Specifies the end of the date range to filter resources, which have been added or edited (use with date_filter - date must be in format YYYY-MM-DD or UNIX timestamp) |
+| `modified_since` | `string` | No | Return only resources that were modified since specified time (cannot be used with date_filter - date must be in format YYYY-MM-DD or UNIX timestamp) |
+| `unmodified_since` | `string` | No | Return only resources that were unmodified since specified time (cannot be used with date_filter - date must be in format YYYY-MM-DD or UNIX timestamp) |
+| `sort_by` | `created_at \| modified_at \| updated_at` | No | Specify field by which to order the results (use in conjunction with order) |
+| `order` | `asc \| desc` | No | Specify the order (ascending or descending) of the sort of the results (use in conjunction with sort_by) |
+| `page` | `number` | No | Page number. |
+| `per_page` | `number` | No | Number of records to return. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `number \| string \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `timestamp` | `number \| string \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  meetings?: {
+    meeting?: {
+      id?: number | string | null,
+      contact_id?: number | string | null,
+      text?: string | null,
+      meeting_time_int?: number | string | null,
+      place?: string | null,
+      author?: string | null,
+      attachments?: {
+        id?: number | string | null,
+        filename?: string | null,
+        custom_filename?: string | null,
+        pinned?: boolean | null,
+        pinned_at?: string | null,
+        size?: number | string | null,
+        storage_provider?: string | null,
+        url?: string | null,
+        url_expires_at?: string | null,
+        thumbnail?: {
+          url?: string | null
+        } | null
+      }[] | null,
+      created_at?: string | null,
+      modified_at?: string | null,
+      index?: number | string | null
+    } | null
+  }[] | null,
+  total_count?: number | string | null,
+  page?: number | string | null,
+  per_page?: number | string | null,
+  max_page?: number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`meetings.update`
+
+Updates a logged meeting. Only the fields you send change.
+
+**Risk:** `write`
+
+```ts
+await corsair.onepagecrm.api.meetings.update({
+	meeting_id: '1201',
+	body: { contact_id: '5ae06ef9d55673108fe8877f' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meeting_id` | `string \| number` | Yes | Meeting ID |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  contact_id?: string | number,
+  meeting_time_int?: number,
+  place?: string,
+  text?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `number \| string \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `timestamp` | `number \| string \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  meeting?: {
+    id?: number | string | null,
+    contact_id?: number | string | null,
+    text?: string | null,
+    meeting_time_int?: number | string | null,
+    place?: string | null,
+    author?: string | null,
+    attachments?: {
+      id?: number | string | null,
+      filename?: string | null,
+      custom_filename?: string | null,
+      pinned?: boolean | null,
+      pinned_at?: string | null,
+      size?: number | string | null,
+      storage_provider?: string | null,
+      url?: string | null,
+      url_expires_at?: string | null,
+      thumbnail?: {
+        url?: string | null
+      } | null
+    }[] | null,
+    created_at?: string | null,
+    modified_at?: string | null,
+    index?: number | string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

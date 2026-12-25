@@ -1,0 +1,85 @@
+---
+title: "SamCart API: Failed Charges"
+sidebarTitle: "Failed Charges"
+description: "SamCart API reference for Failed Charges: 1 `samcart.api.*` operation with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [SamCart API reference](/plugins/samcart/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## list
+
+`failedCharges.list`
+
+List failed charges. Each entry is a payment attempt that did not succeed, with the processor error text in error. A failed rebill often has no order, so customer_id is resolved through the order when one exists and through the stored payment source otherwise. The customer_id filter matches either path, so when an attempt's order and payment source belong to different customer records (merged or duplicated customers, or a reassigned payment source) a match on the payment source can return an attempt whose customer_id is the order's customer instead of the filtered one.
+
+**Risk:** `read`
+
+```ts
+await corsair.samcart.api.failedCharges.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `legacy_id` | `string \| number` | No | The record's old numeric ID from API v1 |
+| `order_id` | `string \| number` | No | Filter by order id (ULID) |
+| `customer_id` | `string \| number` | No | Filter by customer id (ULID), matched through the order or the stored payment source. The returned customer_id comes from the order when one exists, so it can differ from the filtered customer |
+| `subscription_id` | `string \| number` | No | Filter by subscription id (ULID). Use this to find failed rebills for a subscription |
+| `source` | `(card \| paypal \| venmo \| affirm \| klarna \| afterpay_clearpay \| us_bank_account \| link)[]` | No | Filter by payment method type. Several values match any of them. |
+| `created_at_min` | `string` | No | Include failed charges created at or after this ISO 8601 date |
+| `created_at_max` | `string` | No | Include failed charges created at or before this ISO 8601 date |
+| `test_mode` | `boolean` | No | Filter by test mode |
+| `cursor` | `string` | No | meta.next_cursor or meta.prev_cursor from the previous page |
+| `limit` | `number` | No | Page size, between 1 and 100 |
+| `sort` | `id \| -id` | No | Sort order by failed charge id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  order_id?: string | number | null,
+  subscription_id?: string | number | null,
+  customer_id?: string | number | null,
+  affiliate_id?: string | number | null,
+  total?: number | string | null,
+  currency?: string | null,
+  test_mode?: boolean | null,
+  source?: string | null,
+  card_used?: string | null,
+  error?: string | null,
+  created_at?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  next_cursor?: string | null,
+  prev_cursor?: string | null,
+  limit?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,310 @@
+---
+title: "Rocket.Chat API: Livechat Agents"
+sidebarTitle: "Livechat Agents"
+description: "Rocket.Chat API reference for Livechat Agents: 7 `rocketchat.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Rocket.Chat API reference](/plugins/rocketchat/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## add
+
+`livechatAgents.add`
+
+Make a user a livechat agent.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.rocketchat.api.livechatAgents.add({ username: 'john.doe' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `username` | `string` | Yes | The user name that you want to register. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user` | `object \| null` | No | — |
+| `success` | `boolean` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="user full type">
+
+```text
+{
+  _id?: string | null,
+  username?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`livechatAgents.get`
+
+Read one livechat agent.
+
+**Risk:** `read`
+
+```ts
+await corsair.rocketchat.api.livechatAgents.get({ _id: 'a1b2c3d4' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_id` | `string` | Yes | The user ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user` | `object \| null` | No | — |
+| `success` | `boolean` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="user full type">
+
+```text
+{
+  _id?: string | null,
+  username?: string | null,
+  name?: string | null,
+  status?: string | null,
+  statusLivechat?: string | null,
+  emails?: {
+    address?: string | null,
+    verified?: boolean | string | null
+  }[] | null,
+  livechat?: {
+    maxNumberSimultaneousChat?: JsonValue | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`livechatAgents.list`
+
+List the livechat agents.
+
+**Risk:** `read`
+
+```ts
+await corsair.rocketchat.api.livechatAgents.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `offset` | `number` | No | How many to skip, from the start |
+| `count` | `number` | No | How many to return. The workspace can set a limit. |
+| `sort` | `Record<string, 1 \| -1>` | No | Fields to sort by. 1 is ascending, -1 is descending. |
+| `onlyAvailable` | `boolean` | No | When set to true, it only list agents whose livechat status (statusLivechat) is available. |
+| `showIdleAgents` | `boolean` | No | When set to false, offline agents will be excluded from the response. This filter does not apply to bots. All bot agents will be returned in the response. |
+| `excludeId` | `string` | No | The ID of a specific agent to exclude from the list. |
+| `text` | `string` | No | The text you want to filter the search result with. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `users` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="users full type">
+
+```text
+{
+  _id?: string | null,
+  username?: string | null,
+  status?: string | null,
+  statusLivechat?: string | null,
+  name?: string | null,
+  emails?: {
+    address?: string | null,
+    verified?: boolean | null
+  }[] | null,
+  livechat?: JsonValue | null,
+  departments?: string[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listDepartments
+
+`livechatAgents.listDepartments`
+
+List the departments of an agent.
+
+**Risk:** `read`
+
+```ts
+await corsair.rocketchat.api.livechatAgents.listDepartments({ agentId: 'a1b2c3d4' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agentId` | `string` | Yes | The agent ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `departments` | `object[] \| null` | No | — |
+| `success` | `boolean` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="departments full type">
+
+```text
+{
+  _id?: string | null,
+  agentId?: string | null,
+  departmentId?: string | null,
+  _updatedAt?: string | null,
+  count?: number | null,
+  departmentEnabled?: boolean | null,
+  order?: number | null,
+  username?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## remove
+
+`livechatAgents.remove`
+
+Take the livechat agent role away from a user, and take them out of their departments.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.rocketchat.api.livechatAgents.remove({ _id: 'a1b2c3d4' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_id` | `string` | Yes | The user ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+
+
+
+---
+
+## toggleAvailability
+
+`livechatAgents.toggleAvailability`
+
+Switch an agent between available and not available. Outside business hours another agent can keep the old status, so read the status in the reply.
+
+**Risk:** `write`
+
+```ts
+await corsair.rocketchat.api.livechatAgents.toggleAvailability({ agentId: 'J6Q87AnWP5aNc9xhx' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agentId` | `string` | No | Enter this field if you want to update the livechat status of another agent. If this field is not provided, the agent that is calling the operation will be updated. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | — |
+| `success` | `boolean` | Yes | — |
+
+
+
+---
+
+## update
+
+`livechatAgents.update`
+
+Change the details and departments of an agent. The departments replace the ones before.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.rocketchat.api.livechatAgents.update({
+	agentId: '4zqiF9BSWmBTe6yvt',
+	agentData: {},
+	agentDepartments: [''],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agentId` | `string` | Yes | The agent's ID. |
+| `agentData` | `Record<string, JsonValue>` | Yes | The details to change |
+| `agentDepartments` | `string[]` | Yes | IDs of all departments of the agent |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+
+
+
+---
+

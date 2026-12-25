@@ -1,0 +1,798 @@
+---
+title: "systeme.io webhooks"
+sidebarTitle: "Webhooks"
+description: "systeme.io incoming webhooks in Corsair: the event paths to subscribe to, the payload each event carries, and the response data."
+robots: "noindex"
+---
+
+The systeme.io plugin handles incoming webhooks. Point your provider’s subscription URL at your Corsair HTTP handler (see [Overview](/plugins/systemeio/overview) for setup context and the exact URL shape).
+
+<Info>
+**New to Corsair?** See [webhooks](/concepts/webhooks) and [hooks](/concepts/hooks).
+</Info>
+
+## Webhook map
+
+- `contact`
+  - `created` (`contact.created`)
+  - `optIn` (`contact.optIn`)
+  - `tagAdded` (`contact.tagAdded`)
+  - `tagRemoved` (`contact.tagRemoved`)
+- `sale`
+  - `canceled` (`sale.canceled`)
+  - `created` (`sale.created`)
+- `subscription`
+  - `paymentFailed` (`subscription.paymentFailed`)
+  - `paymentSuccessful` (`subscription.paymentSuccessful`)
+
+## HTTP handler setup
+
+```ts app/api/webhook/route.ts
+import { processWebhook } from "corsair";
+import { corsair } from "@/server/corsair";
+
+export async function POST(request: Request) {
+    const headers = Object.fromEntries(request.headers);
+    // With multiTenancy, give each tenant its own URL (/api/webhook?tenantId=acme):
+    // the query says whose account, secret and hooks handle the delivery.
+    const query = Object.fromEntries(new URL(request.url).searchParams);
+    // The raw text, not request.json(): signatures are checked over the exact bytes sent.
+    const body = await request.text();
+    const result = await processWebhook(corsair, headers, body, query);
+    if (!result.plugin) {
+        return Response.json({ success: false }, { status: 404 });
+    }
+    // Preserve explicit refusals such as 401. A refusal without a status defaults to 400.
+    const status =
+        result.response?.success === false ? (result.response.statusCode ?? 400) : 200;
+    return Response.json(result.response ?? { success: true }, {
+        status,
+        headers: result.responseHeaders,
+    });
+}
+```
+
+## Events
+
+## Contact
+
+### Created
+
+`contact.created`
+
+Signed systeme.io CONTACT_CREATED notification.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `kind` | `CONTACT_CREATED` | Yes | — |
+| `messageId` | `string` | No | — |
+| `deliveryId` | `string` | No | — |
+| `contactId` | `number \| string \| null` | No | — |
+| `tagId` | `number \| string \| null` | No | — |
+| `customerId` | `number \| string \| null` | No | — |
+| `orderId` | `number \| string \| null` | No | — |
+| `orderItemId` | `number \| string \| null` | No | — |
+| `funnelStepId` | `number \| string \| null` | No | — |
+| `funnelId` | `number \| string \| null` | No | — |
+| `paymentId` | `number \| string \| null` | No | — |
+| `subscriptionId` | `number \| string \| null` | No | — |
+| `items` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  orderId?: number | string | null,
+  orderItemId?: number | string | null,
+  subscriptionItemId?: number | string | null,
+  pricePlan?: {
+    id?: number | string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  kind: CONTACT_CREATED,
+  messageId?: string,
+  deliveryId?: string,
+  contactId?: number | string | null,
+  tagId?: number | string | null,
+  customerId?: number | string | null,
+  orderId?: number | string | null,
+  orderItemId?: number | string | null,
+  funnelStepId?: number | string | null,
+  funnelId?: number | string | null,
+  paymentId?: number | string | null,
+  subscriptionId?: number | string | null,
+  items?: {
+    orderId?: number | string | null,
+    orderItemId?: number | string | null,
+    subscriptionItemId?: number | string | null,
+    pricePlan?: {
+      id?: number | string | null
+    } | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+systemeio({
+    webhookHooks: {
+        contact: {
+            created: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Opt In
+
+`contact.optIn`
+
+Signed systeme.io CONTACT_OPT_IN notification.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `kind` | `CONTACT_OPT_IN` | Yes | — |
+| `messageId` | `string` | No | — |
+| `deliveryId` | `string` | No | — |
+| `contactId` | `number \| string \| null` | No | — |
+| `tagId` | `number \| string \| null` | No | — |
+| `customerId` | `number \| string \| null` | No | — |
+| `orderId` | `number \| string \| null` | No | — |
+| `orderItemId` | `number \| string \| null` | No | — |
+| `funnelStepId` | `number \| string \| null` | No | — |
+| `funnelId` | `number \| string \| null` | No | — |
+| `paymentId` | `number \| string \| null` | No | — |
+| `subscriptionId` | `number \| string \| null` | No | — |
+| `items` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  orderId?: number | string | null,
+  orderItemId?: number | string | null,
+  subscriptionItemId?: number | string | null,
+  pricePlan?: {
+    id?: number | string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  kind: CONTACT_OPT_IN,
+  messageId?: string,
+  deliveryId?: string,
+  contactId?: number | string | null,
+  tagId?: number | string | null,
+  customerId?: number | string | null,
+  orderId?: number | string | null,
+  orderItemId?: number | string | null,
+  funnelStepId?: number | string | null,
+  funnelId?: number | string | null,
+  paymentId?: number | string | null,
+  subscriptionId?: number | string | null,
+  items?: {
+    orderId?: number | string | null,
+    orderItemId?: number | string | null,
+    subscriptionItemId?: number | string | null,
+    pricePlan?: {
+      id?: number | string | null
+    } | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+systemeio({
+    webhookHooks: {
+        contact: {
+            optIn: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Tag Added
+
+`contact.tagAdded`
+
+Signed systeme.io CONTACT_TAG_ADDED notification.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `kind` | `CONTACT_TAG_ADDED` | Yes | — |
+| `messageId` | `string` | No | — |
+| `deliveryId` | `string` | No | — |
+| `contactId` | `number \| string \| null` | No | — |
+| `tagId` | `number \| string \| null` | No | — |
+| `customerId` | `number \| string \| null` | No | — |
+| `orderId` | `number \| string \| null` | No | — |
+| `orderItemId` | `number \| string \| null` | No | — |
+| `funnelStepId` | `number \| string \| null` | No | — |
+| `funnelId` | `number \| string \| null` | No | — |
+| `paymentId` | `number \| string \| null` | No | — |
+| `subscriptionId` | `number \| string \| null` | No | — |
+| `items` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  orderId?: number | string | null,
+  orderItemId?: number | string | null,
+  subscriptionItemId?: number | string | null,
+  pricePlan?: {
+    id?: number | string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  kind: CONTACT_TAG_ADDED,
+  messageId?: string,
+  deliveryId?: string,
+  contactId?: number | string | null,
+  tagId?: number | string | null,
+  customerId?: number | string | null,
+  orderId?: number | string | null,
+  orderItemId?: number | string | null,
+  funnelStepId?: number | string | null,
+  funnelId?: number | string | null,
+  paymentId?: number | string | null,
+  subscriptionId?: number | string | null,
+  items?: {
+    orderId?: number | string | null,
+    orderItemId?: number | string | null,
+    subscriptionItemId?: number | string | null,
+    pricePlan?: {
+      id?: number | string | null
+    } | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+systemeio({
+    webhookHooks: {
+        contact: {
+            tagAdded: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Tag Removed
+
+`contact.tagRemoved`
+
+Signed systeme.io CONTACT_TAG_REMOVED notification.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `kind` | `CONTACT_TAG_REMOVED` | Yes | — |
+| `messageId` | `string` | No | — |
+| `deliveryId` | `string` | No | — |
+| `contactId` | `number \| string \| null` | No | — |
+| `tagId` | `number \| string \| null` | No | — |
+| `customerId` | `number \| string \| null` | No | — |
+| `orderId` | `number \| string \| null` | No | — |
+| `orderItemId` | `number \| string \| null` | No | — |
+| `funnelStepId` | `number \| string \| null` | No | — |
+| `funnelId` | `number \| string \| null` | No | — |
+| `paymentId` | `number \| string \| null` | No | — |
+| `subscriptionId` | `number \| string \| null` | No | — |
+| `items` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  orderId?: number | string | null,
+  orderItemId?: number | string | null,
+  subscriptionItemId?: number | string | null,
+  pricePlan?: {
+    id?: number | string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  kind: CONTACT_TAG_REMOVED,
+  messageId?: string,
+  deliveryId?: string,
+  contactId?: number | string | null,
+  tagId?: number | string | null,
+  customerId?: number | string | null,
+  orderId?: number | string | null,
+  orderItemId?: number | string | null,
+  funnelStepId?: number | string | null,
+  funnelId?: number | string | null,
+  paymentId?: number | string | null,
+  subscriptionId?: number | string | null,
+  items?: {
+    orderId?: number | string | null,
+    orderItemId?: number | string | null,
+    subscriptionItemId?: number | string | null,
+    pricePlan?: {
+      id?: number | string | null
+    } | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+systemeio({
+    webhookHooks: {
+        contact: {
+            tagRemoved: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Sale
+
+### Canceled
+
+`sale.canceled`
+
+Signed systeme.io SALE_CANCELED notification.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `kind` | `SALE_CANCELED` | Yes | — |
+| `messageId` | `string` | No | — |
+| `deliveryId` | `string` | No | — |
+| `contactId` | `number \| string \| null` | No | — |
+| `tagId` | `number \| string \| null` | No | — |
+| `customerId` | `number \| string \| null` | No | — |
+| `orderId` | `number \| string \| null` | No | — |
+| `orderItemId` | `number \| string \| null` | No | — |
+| `funnelStepId` | `number \| string \| null` | No | — |
+| `funnelId` | `number \| string \| null` | No | — |
+| `paymentId` | `number \| string \| null` | No | — |
+| `subscriptionId` | `number \| string \| null` | No | — |
+| `items` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  orderId?: number | string | null,
+  orderItemId?: number | string | null,
+  subscriptionItemId?: number | string | null,
+  pricePlan?: {
+    id?: number | string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  kind: SALE_CANCELED,
+  messageId?: string,
+  deliveryId?: string,
+  contactId?: number | string | null,
+  tagId?: number | string | null,
+  customerId?: number | string | null,
+  orderId?: number | string | null,
+  orderItemId?: number | string | null,
+  funnelStepId?: number | string | null,
+  funnelId?: number | string | null,
+  paymentId?: number | string | null,
+  subscriptionId?: number | string | null,
+  items?: {
+    orderId?: number | string | null,
+    orderItemId?: number | string | null,
+    subscriptionItemId?: number | string | null,
+    pricePlan?: {
+      id?: number | string | null
+    } | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+systemeio({
+    webhookHooks: {
+        sale: {
+            canceled: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Created
+
+`sale.created`
+
+Signed systeme.io SALE_NEW notification.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `kind` | `SALE_NEW` | Yes | — |
+| `messageId` | `string` | No | — |
+| `deliveryId` | `string` | No | — |
+| `contactId` | `number \| string \| null` | No | — |
+| `tagId` | `number \| string \| null` | No | — |
+| `customerId` | `number \| string \| null` | No | — |
+| `orderId` | `number \| string \| null` | No | — |
+| `orderItemId` | `number \| string \| null` | No | — |
+| `funnelStepId` | `number \| string \| null` | No | — |
+| `funnelId` | `number \| string \| null` | No | — |
+| `paymentId` | `number \| string \| null` | No | — |
+| `subscriptionId` | `number \| string \| null` | No | — |
+| `items` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  orderId?: number | string | null,
+  orderItemId?: number | string | null,
+  subscriptionItemId?: number | string | null,
+  pricePlan?: {
+    id?: number | string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  kind: SALE_NEW,
+  messageId?: string,
+  deliveryId?: string,
+  contactId?: number | string | null,
+  tagId?: number | string | null,
+  customerId?: number | string | null,
+  orderId?: number | string | null,
+  orderItemId?: number | string | null,
+  funnelStepId?: number | string | null,
+  funnelId?: number | string | null,
+  paymentId?: number | string | null,
+  subscriptionId?: number | string | null,
+  items?: {
+    orderId?: number | string | null,
+    orderItemId?: number | string | null,
+    subscriptionItemId?: number | string | null,
+    pricePlan?: {
+      id?: number | string | null
+    } | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+systemeio({
+    webhookHooks: {
+        sale: {
+            created: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Subscription
+
+### Payment Failed
+
+`subscription.paymentFailed`
+
+Signed systeme.io SUBSCRIPTION_PAYMENT_FAILED notification.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `kind` | `SUBSCRIPTION_PAYMENT_FAILED` | Yes | — |
+| `messageId` | `string` | No | — |
+| `deliveryId` | `string` | No | — |
+| `contactId` | `number \| string \| null` | No | — |
+| `tagId` | `number \| string \| null` | No | — |
+| `customerId` | `number \| string \| null` | No | — |
+| `orderId` | `number \| string \| null` | No | — |
+| `orderItemId` | `number \| string \| null` | No | — |
+| `funnelStepId` | `number \| string \| null` | No | — |
+| `funnelId` | `number \| string \| null` | No | — |
+| `paymentId` | `number \| string \| null` | No | — |
+| `subscriptionId` | `number \| string \| null` | No | — |
+| `items` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  orderId?: number | string | null,
+  orderItemId?: number | string | null,
+  subscriptionItemId?: number | string | null,
+  pricePlan?: {
+    id?: number | string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  kind: SUBSCRIPTION_PAYMENT_FAILED,
+  messageId?: string,
+  deliveryId?: string,
+  contactId?: number | string | null,
+  tagId?: number | string | null,
+  customerId?: number | string | null,
+  orderId?: number | string | null,
+  orderItemId?: number | string | null,
+  funnelStepId?: number | string | null,
+  funnelId?: number | string | null,
+  paymentId?: number | string | null,
+  subscriptionId?: number | string | null,
+  items?: {
+    orderId?: number | string | null,
+    orderItemId?: number | string | null,
+    subscriptionItemId?: number | string | null,
+    pricePlan?: {
+      id?: number | string | null
+    } | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+systemeio({
+    webhookHooks: {
+        subscription: {
+            paymentFailed: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Payment Successful
+
+`subscription.paymentSuccessful`
+
+Signed systeme.io SUBSCRIPTION_PAYMENT_SUCCESSFUL notification.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `kind` | `SUBSCRIPTION_PAYMENT_SUCCESSFUL` | Yes | — |
+| `messageId` | `string` | No | — |
+| `deliveryId` | `string` | No | — |
+| `contactId` | `number \| string \| null` | No | — |
+| `tagId` | `number \| string \| null` | No | — |
+| `customerId` | `number \| string \| null` | No | — |
+| `orderId` | `number \| string \| null` | No | — |
+| `orderItemId` | `number \| string \| null` | No | — |
+| `funnelStepId` | `number \| string \| null` | No | — |
+| `funnelId` | `number \| string \| null` | No | — |
+| `paymentId` | `number \| string \| null` | No | — |
+| `subscriptionId` | `number \| string \| null` | No | — |
+| `items` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  orderId?: number | string | null,
+  orderItemId?: number | string | null,
+  subscriptionItemId?: number | string | null,
+  pricePlan?: {
+    id?: number | string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  kind: SUBSCRIPTION_PAYMENT_SUCCESSFUL,
+  messageId?: string,
+  deliveryId?: string,
+  contactId?: number | string | null,
+  tagId?: number | string | null,
+  customerId?: number | string | null,
+  orderId?: number | string | null,
+  orderItemId?: number | string | null,
+  funnelStepId?: number | string | null,
+  funnelId?: number | string | null,
+  paymentId?: number | string | null,
+  subscriptionId?: number | string | null,
+  items?: {
+    orderId?: number | string | null,
+    orderItemId?: number | string | null,
+    subscriptionItemId?: number | string | null,
+    pricePlan?: {
+      id?: number | string | null
+    } | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+systemeio({
+    webhookHooks: {
+        subscription: {
+            paymentSuccessful: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+

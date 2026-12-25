@@ -1,0 +1,431 @@
+---
+title: "Pipefy API: Fields"
+sidebarTitle: "Fields"
+description: "Pipefy API reference for Fields: 8 `pipefy.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Pipefy API reference](/plugins/pipefy/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## archive
+
+`fields.archive`
+
+Hide a field from forms and keep its values. fields.unarchive brings it back.
+
+**Risk:** `write`
+
+```ts
+await corsair.pipefy.api.fields.archive({ uuid: '1ea56732-9009-4b8f-a112-cafe4ec057fe' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string` | Yes | The uuid. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| number \| string` | Yes | — |
+
+
+
+---
+
+## create
+
+`fields.create`
+
+Add a field to a phase, or to the start form with the startFormPhaseId of the pipe.
+
+**Risk:** `write`
+
+```ts
+await corsair.pipefy.api.fields.create({ label: 'example', phase_id: 'abc123', type: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `label` | `string` | Yes | The field title |
+| `phase_id` | `string \| number` | Yes | The id of the phase, from pipes.get. |
+| `type` | `string` | Yes | The field type Valid options: - assignee_select - attachment - checklist_horizontal - checklist_vertical - cnpj - connector - cpf - currency - date - datetime - due_date - email - id - label_select - long_text - number - phone - radio_horizontal -… |
+| `allChildrenMustBeDoneToFinishParent` | `boolean` | No | Connection Field: Whether all children must be done to finish the parent |
+| `allChildrenMustBeDoneToMoveParent` | `boolean` | No | Connection Field: Whether all children must be done to move the parent |
+| `canConnectExisting` | `boolean` | No | Connection Field: Whether can connect with existing items |
+| `canConnectMultiples` | `boolean` | No | Connection Field: Whether is possible to connect with multiple items |
+| `canCreateNewConnected` | `boolean` | No | Connection Field: Whether is possible to create new connected items |
+| `childMustExistToFinishParent` | `boolean` | No | Connection Field: Whether a child must exist to finish the parent |
+| `connectedRepoId` | `string \| number` | No | Connection Field: The Repo ID |
+| `custom_validation` | `string` | No | The regex used to validate the field's value |
+| `description` | `string` | No | The field description |
+| `editable` | `boolean` | No | Whether the field is editable |
+| `help` | `string` | No | The field help text |
+| `index` | `number` | No | The field index |
+| `minimal_view` | `boolean` | No | Whether the field is minimal |
+| `options` | `string[]` | No | The choices of a select, radio or checklist field. |
+| `required` | `boolean` | No | Whether the field is required |
+| `sync_with_card` | `boolean` | No | Whether the field is sync with the fixed field |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `phase_field` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="phase_field full type">
+
+```text
+{
+  id?: string | number | null,
+  internal_id?: string | number | null,
+  uuid?: string | number | null,
+  label?: string | number | null,
+  type?: string | number | null,
+  required?: boolean | number | string | null,
+  editable?: boolean | number | string | null,
+  description?: string | number | null,
+  help?: string | number | null,
+  options?: (string | number)[] | null,
+  index?: number | string | null,
+  is_multiple?: boolean | number | string | null,
+  custom_validation?: string | number | null,
+  connectedRepo?: {
+    __typename?: string | number | null,
+    id?: string | number | null,
+    name?: string | number | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`fields.delete`
+
+Delete a field from a pipe, with the values cards hold in it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pipefy.api.fields.delete({ id: 'abc123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | The id. |
+| `pipeUuid` | `string` | No | The uuid of the pipe, from pipes.get. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| number \| string` | Yes | — |
+
+
+
+---
+
+## listDependencies
+
+`fields.listDependencies`
+
+List the automations, conditions, connections and email templates that use a field. Check this before you delete it.
+
+**Risk:** `read`
+
+```ts
+await corsair.pipefy.api.fields.listDependencies({ fieldUuid: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fieldUuid` | `string` | Yes | Field uuid |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dependentAutomations` | `object` | Yes | — |
+| `dependentAiAgents` | `object \| null` | No | — |
+| `dependentConditionals` | `object \| null` | No | — |
+| `dependentConnections` | `object \| null` | No | — |
+| `dependentDynamicFields` | `object \| null` | No | — |
+| `dependentEmailTemplates` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="dependentAutomations full type">
+
+```text
+{
+  nodes?: {
+    id?: string | number | null,
+    name?: string | number | null
+  }[] | null,
+  totalCount?: number | string | null
+}
+```
+</Accordion>
+
+<Accordion title="dependentAiAgents full type">
+
+```text
+{
+  nodes?: {
+    id?: string | number | null,
+    name?: string | number | null
+  }[] | null,
+  totalCount?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="dependentConditionals full type">
+
+```text
+{
+  nodes?: {
+    id?: string | number | null,
+    name?: string | number | null
+  }[] | null,
+  totalCount?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="dependentConnections full type">
+
+```text
+{
+  nodes?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    url?: string | number | null
+  }[] | null,
+  totalCount?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="dependentDynamicFields full type">
+
+```text
+{
+  nodes?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    url?: string | number | null
+  }[] | null,
+  totalCount?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="dependentEmailTemplates full type">
+
+```text
+{
+  nodes?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    url?: string | number | null
+  }[] | null,
+  totalCount?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## moveDown
+
+`fields.moveDown`
+
+Move a field one place down in its form.
+
+**Risk:** `write`
+
+```ts
+await corsair.pipefy.api.fields.moveDown({ uuid: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string` | Yes | The uuid. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| number \| string` | Yes | — |
+
+
+
+---
+
+## moveUp
+
+`fields.moveUp`
+
+Move a field one place up in its form.
+
+**Risk:** `write`
+
+```ts
+await corsair.pipefy.api.fields.moveUp({ uuid: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string` | Yes | The uuid. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| number \| string` | Yes | — |
+
+
+
+---
+
+## unarchive
+
+`fields.unarchive`
+
+Bring back an archived field.
+
+**Risk:** `write`
+
+```ts
+await corsair.pipefy.api.fields.unarchive({ uuid: '1ea56732-9009-4b8f-a112-cafe4ec057fe' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string` | Yes | The uuid. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| number \| string` | Yes | — |
+
+
+
+---
+
+## update
+
+`fields.update`
+
+Change a field of a pipe. Pipefy wants the label every time. Pass uuid as well when two fields share an id.
+
+**Risk:** `write`
+
+```ts
+await corsair.pipefy.api.fields.update({ id: 'abc123', label: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `allChildrenMustBeDoneToFinishParent` | `boolean` | No | Connection Field: Whether all children must be done to finish the parent |
+| `allChildrenMustBeDoneToMoveParent` | `boolean` | No | Connection Field: Whether all children must be done to move the parent |
+| `canConnectExisting` | `boolean` | No | Connection Field: Whether can connect with existing items |
+| `canConnectMultiples` | `boolean` | No | Connection Field: Whether is possible to connect with multiple items |
+| `canCreateNewConnected` | `boolean` | No | Connection Field: Whether is possible to create new connected items |
+| `childMustExistToFinishParent` | `boolean` | No | Connection Field: Whether a child must exist to finish the parent |
+| `custom_validation` | `string` | No | The regex used to validate the field's value |
+| `description` | `string` | No | The field description |
+| `editable` | `boolean` | No | Whether the field is editable |
+| `help` | `string` | No | The field help text |
+| `id` | `string \| number` | Yes | The id. |
+| `index` | `number` | No | The new field index |
+| `label` | `string` | Yes | The field title |
+| `minimal_view` | `boolean` | No | Whether the field is minimal |
+| `options` | `string[]` | No | The choices of a select, radio or checklist field. |
+| `required` | `boolean` | No | Whether the field is required |
+| `sync_with_card` | `boolean` | No | Whether the field is sync with the fixed field |
+| `uuid` | `string` | No | The uuid. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `phase_field` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="phase_field full type">
+
+```text
+{
+  id?: string | number | null,
+  internal_id?: string | number | null,
+  uuid?: string | number | null,
+  label?: string | number | null,
+  type?: string | number | null,
+  required?: boolean | number | string | null,
+  editable?: boolean | number | string | null,
+  description?: string | number | null,
+  help?: string | number | null,
+  options?: (string | number)[] | null,
+  index?: number | string | null,
+  is_multiple?: boolean | number | string | null,
+  custom_validation?: string | number | null,
+  connectedRepo?: {
+    __typename?: string | number | null,
+    id?: string | number | null,
+    name?: string | number | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

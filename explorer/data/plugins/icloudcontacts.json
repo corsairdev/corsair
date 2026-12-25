@@ -1,0 +1,934 @@
+{
+  "id": "icloudcontacts",
+  "displayName": "iCloud Contacts",
+  "description": "Find, add and edit the people in Apple's iCloud Contacts, with their phones, emails, addresses, birthdays, notes, photos and groups.",
+  "npmPackageName": "@corsair-dev/icloudcontacts",
+  "authTypes": ["api_key"],
+  "recommendedAuth": "api_key",
+  "counts": {
+    "api": 18,
+    "webhooks": 0,
+    "db": 0
+  },
+  "category": "crm",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": ["api_key", "webhook_signature", "apple_id"]
+    }
+  ],
+  "connect": {
+    "fields": {
+      "apple_id": {
+        "required": true,
+        "label": "Apple Account email or phone number",
+        "placeholder": "you@example.com or +1 415 555 0100",
+        "example": "ana@example.com"
+      },
+      "api_key": {
+        "required": true,
+        "label": "App-specific password",
+        "placeholder": "abcd-efgh-ijkl-mnop",
+        "example": "abcd-efgh-ijkl-mnop"
+      }
+    },
+    "check": {
+      "op": "groups.list",
+      "refused": {
+        "says": "refused the sign-in"
+      }
+    }
+  },
+  "api": [
+    {
+      "path": "icloudcontacts.api.account.get",
+      "shortPath": "account.get",
+      "description": "Get the account owner's name",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "icloudcontacts.api.contacts.create",
+      "shortPath": "contacts.create",
+      "description": "Add a contact. Needs a name, company, email or phone number. Search first: iCloud does not merge duplicates",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "firstName",
+            "optional": true,
+            "type": "string | null",
+            "description": "There is no single name field: send firstName and lastName."
+          },
+          {
+            "key": "lastName",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "middleName",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "prefix",
+            "optional": true,
+            "type": "string | null",
+            "description": "Like Dr."
+          },
+          {
+            "key": "suffix",
+            "optional": true,
+            "type": "string | null",
+            "description": "Like Jr."
+          },
+          {
+            "key": "nickname",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "company",
+            "optional": true,
+            "type": "string | null",
+            "description": "With no first or last name, the contact is filed as a company."
+          },
+          {
+            "key": "department",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "jobTitle",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "emails",
+            "optional": true,
+            "type": "{ email: string, label?: string | null }[]"
+          },
+          {
+            "key": "phones",
+            "optional": true,
+            "type": "{ phone: string, label?: string | null }[]"
+          },
+          {
+            "key": "addresses",
+            "optional": true,
+            "type": "{ poBox?: string | null, street?: string | null, city?: string | null, state?: string | null, postalCode?: string | null, country?: string | null, label?: string | null }[]"
+          },
+          {
+            "key": "urls",
+            "optional": true,
+            "type": "{ url: string, label?: string | null }[]"
+          },
+          {
+            "key": "relatedNames",
+            "optional": true,
+            "type": "{ name: string, label?: string | null }[]"
+          },
+          {
+            "key": "dates",
+            "optional": true,
+            "type": "{ date: string, label?: string | null }[]"
+          },
+          {
+            "key": "birthday",
+            "optional": true,
+            "type": "string | null",
+            "description": "Like 1990-04-09, or --04-09 when the year is not known."
+          },
+          {
+            "key": "note",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "uid",
+            "optional": true,
+            "type": "string",
+            "description": "Your own unique id for the contact. Sending the same one twice never makes two contacts."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "contact",
+            "optional": false,
+            "type": "{ id: string, uid: string | null, etag: string | null, name: string, prefix: string | null, firstName: string | null, middleName: string | null, lastName: string | null, suffix: string | null, nickname: string | null, company: string | null, department: string | null, jobTitle: string | null, isCompany: boolean, emails: { email: string, label: string | null }[], phones: { phone: string, label: string | null }[], addresses: { poBox: string | null, street: string | null, city: string | null, state: string | null, postalCode: string | null, country: string | null, label: string | null }[], urls: { url: string, label: string | null }[], relatedNames: { name: string, label: string | null }[], dates: { date: string, label: string | null }[], socialProfiles: { service: string | null, username: string | null, url: string | null }[], birthday: string | null, note: string | null, hasPhoto: boolean, updatedAt: string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "icloudcontacts.api.contacts.delete",
+      "shortPath": "contacts.delete",
+      "description": "Delete a contact from iCloud, its groups and all the owner's devices. Send the etag you read with it, so that only that version is deleted",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "contactId",
+            "optional": false,
+            "type": "string",
+            "description": "Contact id from contacts.search or contacts.list, as it is."
+          },
+          {
+            "key": "etag",
+            "optional": true,
+            "type": "string",
+            "description": "The etag you read with it. When it changed since, nothing is saved."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "deleted",
+            "optional": false,
+            "type": "true"
+          },
+          {
+            "key": "contactId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "uid",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "stillInGroups",
+            "optional": false,
+            "type": "string[] | null",
+            "description": "Ids of groups that could not be read or changed, so they may still count this contact. Take it out with groups.removeContacts and its uid in uids. null: iCloud did not say which groups there are."
+          }
+        ]
+      }
+    },
+    {
+      "path": "icloudcontacts.api.contacts.deletePhoto",
+      "shortPath": "contacts.deletePhoto",
+      "description": "Remove a contact's photo",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "contactId",
+            "optional": false,
+            "type": "string",
+            "description": "Contact id from contacts.search or contacts.list, as it is."
+          },
+          {
+            "key": "etag",
+            "optional": true,
+            "type": "string",
+            "description": "The etag you read with it. When it changed since, nothing is saved."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "contact",
+            "optional": false,
+            "type": "{ id: string, uid: string | null, etag: string | null, name: string, prefix: string | null, firstName: string | null, middleName: string | null, lastName: string | null, suffix: string | null, nickname: string | null, company: string | null, department: string | null, jobTitle: string | null, isCompany: boolean, emails: { email: string, label: string | null }[], phones: { phone: string, label: string | null }[], addresses: { poBox: string | null, street: string | null, city: string | null, state: string | null, postalCode: string | null, country: string | null, label: string | null }[], urls: { url: string, label: string | null }[], relatedNames: { name: string, label: string | null }[], dates: { date: string, label: string | null }[], socialProfiles: { service: string | null, username: string | null, url: string | null }[], birthday: string | null, note: string | null, hasPhoto: boolean, updatedAt: string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "icloudcontacts.api.contacts.export",
+      "shortPath": "contacts.export",
+      "description": "Get contacts as one .vcf file, to hand to another app. For photos too, ask for 25 contacts at most: with more, the file has none. photosMissing lists whose photo is not in it",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "contactIds",
+            "optional": false,
+            "type": "string[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "contentBase64",
+            "optional": true,
+            "type": "string",
+            "description": "The file, base64-encoded. Missing when the file came back as text or contentOmitted is set."
+          },
+          {
+            "key": "text",
+            "optional": true,
+            "type": "string",
+            "description": "The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8."
+          },
+          {
+            "key": "contentType",
+            "optional": false,
+            "type": "string",
+            "description": "Media type of the file, for example application/pdf."
+          },
+          {
+            "key": "byteLength",
+            "optional": false,
+            "type": "number",
+            "description": "Size of the file in bytes."
+          },
+          {
+            "key": "filename",
+            "optional": true,
+            "type": "string",
+            "description": "The file name, when known."
+          },
+          {
+            "key": "contentOmitted",
+            "optional": true,
+            "type": "not_requested | over_limit",
+            "description": "Set when the content was left out: the caller did not ask for it, or the file was over the limit."
+          },
+          {
+            "key": "fileId",
+            "optional": true,
+            "type": "string",
+            "description": "Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a file id (fil_…): pass it to another app wherever that app takes a file URL, or read its text a page at a time with corsair.files.api files.text."
+          },
+          {
+            "key": "sourceUrl",
+            "optional": true,
+            "type": "string",
+            "description": "The app's own short-lived link to this file, when it gives one. Anyone holding it can download the file until sourceUrlExpiresAt."
+          },
+          {
+            "key": "sourceUrlExpiresAt",
+            "optional": true,
+            "type": "string",
+            "description": "When sourceUrl stops working (ISO 8601), when the app says. Missing when the app gives no time."
+          },
+          {
+            "key": "photosMissing",
+            "optional": false,
+            "type": "string[]",
+            "description": "Ids of contacts whose photo is not in the file."
+          }
+        ]
+      }
+    },
+    {
+      "path": "icloudcontacts.api.contacts.get",
+      "shortPath": "contacts.get",
+      "description": "Get one contact",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "contactId",
+            "optional": false,
+            "type": "string",
+            "description": "Contact id from contacts.search or contacts.list, as it is."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "contact",
+            "optional": false,
+            "type": "{ id: string, uid: string | null, etag: string | null, name: string, prefix: string | null, firstName: string | null, middleName: string | null, lastName: string | null, suffix: string | null, nickname: string | null, company: string | null, department: string | null, jobTitle: string | null, isCompany: boolean, emails: { email: string, label: string | null }[], phones: { phone: string, label: string | null }[], addresses: { poBox: string | null, street: string | null, city: string | null, state: string | null, postalCode: string | null, country: string | null, label: string | null }[], urls: { url: string, label: string | null }[], relatedNames: { name: string, label: string | null }[], dates: { date: string, label: string | null }[], socialProfiles: { service: string | null, username: string | null, url: string | null }[], birthday: string | null, note: string | null, hasPhoto: boolean, updatedAt: string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "icloudcontacts.api.contacts.getPhoto",
+      "shortPath": "contacts.getPhoto",
+      "description": "Get a contact's photo as a file",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "contactId",
+            "optional": false,
+            "type": "string",
+            "description": "Contact id from contacts.search or contacts.list, as it is."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "contentBase64",
+            "optional": true,
+            "type": "string",
+            "description": "The file, base64-encoded. Missing when the file came back as text or contentOmitted is set."
+          },
+          {
+            "key": "text",
+            "optional": true,
+            "type": "string",
+            "description": "The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8."
+          },
+          {
+            "key": "contentType",
+            "optional": false,
+            "type": "string",
+            "description": "Media type of the file, for example application/pdf."
+          },
+          {
+            "key": "byteLength",
+            "optional": false,
+            "type": "number",
+            "description": "Size of the file in bytes."
+          },
+          {
+            "key": "filename",
+            "optional": true,
+            "type": "string",
+            "description": "The file name, when known."
+          },
+          {
+            "key": "contentOmitted",
+            "optional": true,
+            "type": "not_requested | over_limit",
+            "description": "Set when the content was left out: the caller did not ask for it, or the file was over the limit."
+          },
+          {
+            "key": "fileId",
+            "optional": true,
+            "type": "string",
+            "description": "Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a file id (fil_…): pass it to another app wherever that app takes a file URL, or read its text a page at a time with corsair.files.api files.text."
+          },
+          {
+            "key": "sourceUrl",
+            "optional": true,
+            "type": "string",
+            "description": "The app's own short-lived link to this file, when it gives one. Anyone holding it can download the file until sourceUrlExpiresAt."
+          },
+          {
+            "key": "sourceUrlExpiresAt",
+            "optional": true,
+            "type": "string",
+            "description": "When sourceUrl stops working (ISO 8601), when the app says. Missing when the app gives no time."
+          }
+        ]
+      }
+    },
+    {
+      "path": "icloudcontacts.api.contacts.import",
+      "shortPath": "contacts.import",
+      "description": "Add the contacts of a .vcf file. Each becomes a new contact, even when the person is there already. leftOut names what could not come along",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "file",
+            "optional": false,
+            "type": "string | { url: string, filename?: string, contentType?: string } | { base64: string, filename?: string, contentType?: string }",
+            "description": "A .vcf file with one or more contacts: a public URL to it, or {base64, filename}."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "imported",
+            "optional": false,
+            "type": "{ contactId: string, name: string, leftOut: string[] }[]"
+          },
+          {
+            "key": "failed",
+            "optional": false,
+            "type": "{ name: string, reason: string, contactId: string | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "icloudcontacts.api.contacts.list",
+      "shortPath": "contacts.list",
+      "description": "List contacts, all or those in one group, a page at a time. To find someone, use contacts.search",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "groupId",
+            "optional": true,
+            "type": "string",
+            "description": "Only the people in this group."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Defaults to 100."
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string",
+            "description": "nextCursor from the page before."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "contacts",
+            "optional": false,
+            "type": "{ id: string, uid: string | null, etag: string | null, name: string, prefix: string | null, firstName: string | null, middleName: string | null, lastName: string | null, suffix: string | null, nickname: string | null, company: string | null, department: string | null, jobTitle: string | null, isCompany: boolean, emails: { email: string, label: string | null }[], phones: { phone: string, label: string | null }[], addresses: { poBox: string | null, street: string | null, city: string | null, state: string | null, postalCode: string | null, country: string | null, label: string | null }[], urls: { url: string, label: string | null }[], relatedNames: { name: string, label: string | null }[], dates: { date: string, label: string | null }[], socialProfiles: { service: string | null, username: string | null, url: string | null }[], birthday: string | null, note: string | null, hasPhoto: boolean, updatedAt: string | null }[]"
+          },
+          {
+            "key": "nextCursor",
+            "optional": false,
+            "type": "string | null",
+            "description": "null on the last page."
+          },
+          {
+            "key": "unreadable",
+            "optional": false,
+            "type": "string[]",
+            "description": "Ids of cards that could not be read, so they are not in the result."
+          }
+        ]
+      }
+    },
+    {
+      "path": "icloudcontacts.api.contacts.search",
+      "shortPath": "contacts.search",
+      "description": "Find contacts by name, email, phone number, company, place or note. Accents, case and phone formats do not matter. A full email finds only who has it. A full phone number also finds one that differs only by a missing country or area code, and three to seven digits match anywhere in a number. Check the name before you write to or call someone",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "query",
+            "optional": false,
+            "type": "string",
+            "description": "A name, email, phone number, company, place or word from the notes. Every word has to match the start of a word on the card."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Defaults to 20."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "contacts",
+            "optional": false,
+            "type": "{ id: string, uid: string | null, etag: string | null, name: string, prefix: string | null, firstName: string | null, middleName: string | null, lastName: string | null, suffix: string | null, nickname: string | null, company: string | null, department: string | null, jobTitle: string | null, isCompany: boolean, emails: { email: string, label: string | null }[], phones: { phone: string, label: string | null }[], addresses: { poBox: string | null, street: string | null, city: string | null, state: string | null, postalCode: string | null, country: string | null, label: string | null }[], urls: { url: string, label: string | null }[], relatedNames: { name: string, label: string | null }[], dates: { date: string, label: string | null }[], socialProfiles: { service: string | null, username: string | null, url: string | null }[], birthday: string | null, note: string | null, hasPhoto: boolean, updatedAt: string | null }[]",
+            "description": "Best match first."
+          },
+          {
+            "key": "total",
+            "optional": false,
+            "type": "number",
+            "description": "How many matched, beyond limit too."
+          },
+          {
+            "key": "unreadable",
+            "optional": false,
+            "type": "string[]",
+            "description": "Ids of cards that could not be read, so they are not in the result."
+          }
+        ]
+      }
+    },
+    {
+      "path": "icloudcontacts.api.contacts.update",
+      "shortPath": "contacts.update",
+      "description": "Change a contact. Only the fields you send change, and null clears one. A list you send, such as phones, replaces the whole list: read the contact first to add to it",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "contactId",
+            "optional": false,
+            "type": "string",
+            "description": "Contact id from contacts.search or contacts.list, as it is."
+          },
+          {
+            "key": "etag",
+            "optional": true,
+            "type": "string",
+            "description": "The etag you read with it. When it changed since, nothing is saved."
+          },
+          {
+            "key": "firstName",
+            "optional": true,
+            "type": "string | null",
+            "description": "There is no single name field: send firstName and lastName."
+          },
+          {
+            "key": "lastName",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "middleName",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "prefix",
+            "optional": true,
+            "type": "string | null",
+            "description": "Like Dr."
+          },
+          {
+            "key": "suffix",
+            "optional": true,
+            "type": "string | null",
+            "description": "Like Jr."
+          },
+          {
+            "key": "nickname",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "company",
+            "optional": true,
+            "type": "string | null",
+            "description": "With no first or last name, the contact is filed as a company."
+          },
+          {
+            "key": "department",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "jobTitle",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "emails",
+            "optional": true,
+            "type": "{ email: string, label?: string | null }[]",
+            "description": "All the emails the contact should have. Leave out to keep them, [] to remove them. The same goes for the other lists."
+          },
+          {
+            "key": "phones",
+            "optional": true,
+            "type": "{ phone: string, label?: string | null }[]"
+          },
+          {
+            "key": "addresses",
+            "optional": true,
+            "type": "{ poBox?: string | null, street?: string | null, city?: string | null, state?: string | null, postalCode?: string | null, country?: string | null, label?: string | null }[]"
+          },
+          {
+            "key": "urls",
+            "optional": true,
+            "type": "{ url: string, label?: string | null }[]"
+          },
+          {
+            "key": "relatedNames",
+            "optional": true,
+            "type": "{ name: string, label?: string | null }[]"
+          },
+          {
+            "key": "dates",
+            "optional": true,
+            "type": "{ date: string, label?: string | null }[]"
+          },
+          {
+            "key": "birthday",
+            "optional": true,
+            "type": "string | null",
+            "description": "Like 1990-04-09, or --04-09 when the year is not known."
+          },
+          {
+            "key": "note",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "contact",
+            "optional": false,
+            "type": "{ id: string, uid: string | null, etag: string | null, name: string, prefix: string | null, firstName: string | null, middleName: string | null, lastName: string | null, suffix: string | null, nickname: string | null, company: string | null, department: string | null, jobTitle: string | null, isCompany: boolean, emails: { email: string, label: string | null }[], phones: { phone: string, label: string | null }[], addresses: { poBox: string | null, street: string | null, city: string | null, state: string | null, postalCode: string | null, country: string | null, label: string | null }[], urls: { url: string, label: string | null }[], relatedNames: { name: string, label: string | null }[], dates: { date: string, label: string | null }[], socialProfiles: { service: string | null, username: string | null, url: string | null }[], birthday: string | null, note: string | null, hasPhoto: boolean, updatedAt: string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "icloudcontacts.api.contacts.updatePhoto",
+      "shortPath": "contacts.updatePhoto",
+      "description": "Set or replace a contact's photo",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "contactId",
+            "optional": false,
+            "type": "string",
+            "description": "Contact id from contacts.search or contacts.list, as it is."
+          },
+          {
+            "key": "etag",
+            "optional": true,
+            "type": "string",
+            "description": "The etag you read with it. When it changed since, nothing is saved."
+          },
+          {
+            "key": "photo",
+            "optional": false,
+            "type": "string | { url: string, filename?: string, contentType?: string } | { base64: string, filename?: string, contentType?: string }",
+            "description": "A JPEG, PNG or GIF under about 400 KB: a public URL to it, or {base64, filename}."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "contact",
+            "optional": false,
+            "type": "{ id: string, uid: string | null, etag: string | null, name: string, prefix: string | null, firstName: string | null, middleName: string | null, lastName: string | null, suffix: string | null, nickname: string | null, company: string | null, department: string | null, jobTitle: string | null, isCompany: boolean, emails: { email: string, label: string | null }[], phones: { phone: string, label: string | null }[], addresses: { poBox: string | null, street: string | null, city: string | null, state: string | null, postalCode: string | null, country: string | null, label: string | null }[], urls: { url: string, label: string | null }[], relatedNames: { name: string, label: string | null }[], dates: { date: string, label: string | null }[], socialProfiles: { service: string | null, username: string | null, url: string | null }[], birthday: string | null, note: string | null, hasPhoto: boolean, updatedAt: string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "icloudcontacts.api.groups.addContacts",
+      "shortPath": "groups.addContacts",
+      "description": "Put contacts in a group",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "groupId",
+            "optional": false,
+            "type": "string",
+            "description": "Group id from groups.list."
+          },
+          {
+            "key": "contactIds",
+            "optional": false,
+            "type": "string[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "group",
+            "optional": false,
+            "type": "{ id: string, etag: string | null, name: string, contactCount: number }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "icloudcontacts.api.groups.create",
+      "shortPath": "groups.create",
+      "description": "Add a contact group, empty or with people in it",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "contactIds",
+            "optional": true,
+            "type": "string[]",
+            "description": "People to start with."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "group",
+            "optional": false,
+            "type": "{ id: string, etag: string | null, name: string, contactCount: number }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "icloudcontacts.api.groups.delete",
+      "shortPath": "groups.delete",
+      "description": "Delete a contact group. The people in it stay",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "groupId",
+            "optional": false,
+            "type": "string",
+            "description": "Group id from groups.list."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "deleted",
+            "optional": false,
+            "type": "true"
+          },
+          {
+            "key": "groupId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "icloudcontacts.api.groups.list",
+      "shortPath": "groups.list",
+      "description": "List the contact groups (Apple also calls them lists) and how many people each has",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "groups",
+            "optional": false,
+            "type": "{ id: string, etag: string | null, name: string, contactCount: number }[]"
+          },
+          {
+            "key": "unreadable",
+            "optional": false,
+            "type": "string[]",
+            "description": "Ids of cards that could not be read, so they are not in the result."
+          }
+        ]
+      }
+    },
+    {
+      "path": "icloudcontacts.api.groups.removeContacts",
+      "shortPath": "groups.removeContacts",
+      "description": "Take contacts out of a group. The contacts themselves stay. For someone who was deleted, send the uid that contacts.delete returned, in uids",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "groupId",
+            "optional": false,
+            "type": "string",
+            "description": "Group id from groups.list."
+          },
+          {
+            "key": "contactIds",
+            "optional": true,
+            "type": "string[]"
+          },
+          {
+            "key": "uids",
+            "optional": true,
+            "type": "string[]",
+            "description": "People to take out by the uid on their card, for a contact that was deleted. contacts.delete returns it, and it is often the id without .vcf."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "group",
+            "optional": false,
+            "type": "{ id: string, etag: string | null, name: string, contactCount: number }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "icloudcontacts.api.groups.update",
+      "shortPath": "groups.update",
+      "description": "Rename a contact group",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "groupId",
+            "optional": false,
+            "type": "string",
+            "description": "Group id from groups.list."
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "group",
+            "optional": false,
+            "type": "{ id: string, etag: string | null, name: string, contactCount: number }"
+          }
+        ]
+      }
+    }
+  ],
+  "webhooks": [],
+  "db": []
+}

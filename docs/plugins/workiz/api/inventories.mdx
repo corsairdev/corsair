@@ -1,0 +1,445 @@
+---
+title: "Workiz API: Inventories"
+sidebarTitle: "Inventories"
+description: "Workiz API reference for Inventories: 9 `workiz.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Workiz API reference](/plugins/workiz/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addStock
+
+`inventories.addStock`
+
+Adds a quantity of an inventory managed item to the stock held in an Inventory. Requires the Inventory add-on.
+
+**Risk:** `write`
+
+```ts
+await corsair.workiz.api.inventories.addStock({
+	inventoryId: 'INV-7c3e9a1b5d2f8046',
+	body: { itemId: 'ITM-4a7d0e91c3b85f26', quantity: 5 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `inventoryId` | `string \| number` | Yes | The inventory ID (prefix INV-). |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  itemId: string | number,
+  quantity: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `serialId` | `number \| string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `model` | `string \| null` | No | — |
+| `quantity` | `number \| string \| null` | No | — |
+| `minimumQuantity` | `number \| string \| null` | No | — |
+| `price` | `number \| string \| null` | No | — |
+| `cost` | `number \| string \| null` | No | — |
+
+
+
+---
+
+## create
+
+`inventories.create`
+
+Creates an Inventory, such as a warehouse or a truck, and returns it. Requires the Inventory add-on.
+
+**Risk:** `write`
+
+```ts
+await corsair.workiz.api.inventories.create({
+	body: { name: 'Truck 1' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string,
+  description?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `primary` | `boolean \| null` | No | — |
+| `totalQuantity` | `number \| string \| null` | No | — |
+| `totalCost` | `number \| string \| null` | No | — |
+| `totalValue` | `number \| string \| null` | No | — |
+
+
+
+---
+
+## delete
+
+`inventories.delete`
+
+Deletes an inventory, such as a truck. Its stock moves to the primary inventory first.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.workiz.api.inventories.delete({ id: 'INV-7c3e9a1b5d2f8046' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | The inventory ID (prefix INV-). |
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`inventories.get`
+
+Retrieves a single Inventory by its ID, with the totals of the stock held there: quantity, cost and sale value. Use the inventory ID with the inventory stock endpoint to see the items held in it and their quantities. Requires the Inventory add-on.
+
+**Risk:** `read`
+
+```ts
+await corsair.workiz.api.inventories.get({ id: 'INV-7c3e9a1b5d2f8046' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | The inventory ID (prefix INV-). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `primary` | `boolean \| null` | No | — |
+| `totalQuantity` | `number \| string \| null` | No | — |
+| `totalCost` | `number \| string \| null` | No | — |
+| `totalValue` | `number \| string \| null` | No | — |
+
+
+
+---
+
+## list
+
+`inventories.list`
+
+Retrieves a paginated list of Inventories: the warehouses, trucks and other places where inventory managed items are stocked. Use the returned inventory ID with the inventory stock endpoint to see the items held in it and their quantities. Requires the Inventory add-on.
+
+**Risk:** `read`
+
+```ts
+await corsair.workiz.api.inventories.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pageSize` | `number` | No | Number of records to return per page. |
+| `page` | `number` | No | The page index. |
+| `field` | `name` | No | The field to sort results by. |
+| `order` | `ASC \| DESC` | No | The sort direction. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pageSize` | `number \| string \| null` | No | — |
+| `page` | `number \| string \| null` | No | — |
+| `totalResults` | `number \| string \| null` | No | — |
+| `hasMore` | `boolean \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | null,
+  description?: string | null,
+  primary?: boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listStock
+
+`inventories.listStock`
+
+Retrieves a paginated list of the active, inventory managed items stocked in an Inventory, with the quantity held there. Only items with a stock record in the inventory are listed: an item that was never stocked there does not appear, rather than appearing with a quantity of 0.
+
+**Risk:** `read`
+
+```ts
+await corsair.workiz.api.inventories.listStock({ inventoryId: 'INV-7c3e9a1b5d2f8046' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `inventoryId` | `string \| number` | Yes | The inventory ID (prefix INV-). |
+| `itemId` | `string \| number` | No | Filter the stock by item ID (prefix ITM-), to get the quantity of one item in the inventory. |
+| `pageSize` | `number` | No | Number of records to return per page. |
+| `page` | `number` | No | The page index. |
+| `field` | `name \| quantity` | No | The field to sort results by. |
+| `order` | `ASC \| DESC` | No | The sort direction. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pageSize` | `number \| string \| null` | No | — |
+| `page` | `number \| string \| null` | No | — |
+| `totalResults` | `number \| string \| null` | No | — |
+| `hasMore` | `boolean \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  serialId?: number | string | null,
+  name?: string | null,
+  model?: string | null,
+  quantity?: number | string | null,
+  minimumQuantity?: number | string | null,
+  price?: number | string | null,
+  cost?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## moveStock
+
+`inventories.moveStock`
+
+Moves a quantity of an item from this Inventory to another one, such as from the warehouse to a truck. Returns the stock left in this inventory. Requires the Inventory add-on.
+
+**Risk:** `write`
+
+```ts
+await corsair.workiz.api.inventories.moveStock({
+	inventoryId: 'INV-7c3e9a1b5d2f8046',
+	itemId: 'ITM-4a7d0e91c3b85f26',
+	body: { toInventoryId: 'INV-2b8f4c6d0e1a3957', quantity: 2 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `inventoryId` | `string \| number` | Yes | The inventory ID (prefix INV-). |
+| `itemId` | `string \| number` | Yes | The ID of the inventory managed item (prefix ITM-). |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  toInventoryId: string | number,
+  quantity: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `serialId` | `number \| string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `model` | `string \| null` | No | — |
+| `quantity` | `number \| string \| null` | No | — |
+| `minimumQuantity` | `number \| string \| null` | No | — |
+| `price` | `number \| string \| null` | No | — |
+| `cost` | `number \| string \| null` | No | — |
+
+
+
+---
+
+## removeStock
+
+`inventories.removeStock`
+
+Takes a quantity of an item out of an inventory.
+
+**Risk:** `write`
+
+```ts
+await corsair.workiz.api.inventories.removeStock({
+	inventoryId: 'INV-7c3e9a1b5d2f8046',
+	itemId: 'ITM-4a7d0e91c3b85f26',
+	body: { quantity: 1, reason: 'Damaged in transit' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `inventoryId` | `string \| number` | Yes | The inventory ID (prefix INV-). |
+| `itemId` | `string \| number` | Yes | The ID of the inventory managed item (prefix ITM-). |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  quantity: number,
+  reason: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `serialId` | `number \| string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `model` | `string \| null` | No | — |
+| `quantity` | `number \| string \| null` | No | — |
+| `minimumQuantity` | `number \| string \| null` | No | — |
+| `price` | `number \| string \| null` | No | — |
+| `cost` | `number \| string \| null` | No | — |
+
+
+
+---
+
+## update
+
+`inventories.update`
+
+Updates the name or description of an Inventory. Only the fields sent are changed. Requires the Inventory add-on.
+
+**Risk:** `write`
+
+```ts
+await corsair.workiz.api.inventories.update({
+	id: 'INV-7c3e9a1b5d2f8046',
+	body: { name: 'Truck 1' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | The inventory ID (prefix INV-). |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name?: string,
+  description?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `primary` | `boolean \| null` | No | — |
+| `totalQuantity` | `number \| string \| null` | No | — |
+| `totalCost` | `number \| string \| null` | No | — |
+| `totalValue` | `number \| string \| null` | No | — |
+
+
+
+---
+

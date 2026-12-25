@@ -1,0 +1,331 @@
+---
+title: "Pipefy API: Roles"
+sidebarTitle: "Roles"
+description: "Pipefy API reference for Roles: 7 `pipefy.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Pipefy API reference](/plugins/pipefy/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`roles.create`
+
+Create a custom role from the permissions of an existing one.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pipefy.api.roles.create({ orgId: '980700673', referenceRole: 'admin', title: 'Billing Management' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `description` | `string` | No | The custom role description |
+| `orgId` | `string \| number` | Yes | The organization id |
+| `referenceRole` | `string` | Yes | The role name to copy the default permissions Valid roles: - start_from_scratch: No permission is going to be selected for the new role - super_admin: The permissions selected are going to be the same as the super_admin role - admin: The permissions selected… |
+| `title` | `string` | Yes | The title. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| number \| string` | Yes | — |
+| `role` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="role full type">
+
+```text
+{
+  id?: string | number | null,
+  uuid?: string | number | null,
+  name?: string | number | null,
+  title?: string | number | null,
+  description?: string | number | null,
+  isCustom?: boolean | number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`roles.delete`
+
+Delete a custom role.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pipefy.api.roles.delete({ roleId: '149' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `roleId` | `string \| number` | Yes | The role id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| number \| string` | Yes | — |
+
+
+
+---
+
+## getPermissions
+
+`roles.getPermissions`
+
+List what a role allows, with the permission ids roles.setPermissions takes.
+
+**Risk:** `read`
+
+```ts
+await corsair.pipefy.api.roles.getPermissions({ roleId: 'abc123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `roleId` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `role` | `object` | Yes | — |
+| `permissions` | `object[] \| null` | No | — |
+| `permissionSession` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="role full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  title?: string | number | null,
+  isCustom?: boolean | number | string | null
+}
+```
+</Accordion>
+
+<Accordion title="permissions full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  resourceType?: string | number | null,
+  selected?: boolean | number | string | null,
+  enabled?: boolean | number | string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="permissionSession full type">
+
+```text
+{
+  name?: string | number | null,
+  permissions?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    resourceType?: string | number | null,
+    selected?: boolean | number | string | null,
+    enabled?: boolean | number | string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listAssignable
+
+`roles.listAssignable`
+
+List the roles that can be given to members of an organization.
+
+**Risk:** `read`
+
+```ts
+await corsair.pipefy.api.roles.listAssignable({ organizationUuid: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organizationUuid` | `string` | Yes | The uuid of the organization, from organizations.list. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  name?: string | number | null,
+  uuid?: string | number | null,
+  title?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listAvailable
+
+`roles.listAvailable`
+
+List the names of the roles this account can give in a pipe, database, interface or organization.
+
+**Risk:** `read`
+
+```ts
+await corsair.pipefy.api.roles.listAvailable({ resourceType: 'organization', resourceUuid: 'a1b2c3d4-e5f6-7890-abcd-ef1234567890' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `resourceType` | `repo \| organization \| interface` | Yes | Resource type |
+| `resourceUuid` | `string` | Yes | Resource UUID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `(string \| number)[]` | Yes | — |
+
+
+
+---
+
+## listChoosable
+
+`roles.listChoosable`
+
+List the roles of an organization with what each one is for.
+
+**Risk:** `read`
+
+```ts
+await corsair.pipefy.api.roles.listChoosable({ organizationUuid: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organizationUuid` | `string` | Yes | The uuid of the organization, from organizations.list. |
+| `first` | `number` | No | How many to return, 50 at most. |
+| `after` | `string` | No | The endCursor of the previous page. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `nodes` | `object[]` | Yes | — |
+| `pageInfo` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="nodes full type">
+
+```text
+{
+  name?: string | number | null,
+  title?: string | number | null,
+  description?: string | number | null,
+  custom?: boolean | number | string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="pageInfo full type">
+
+```text
+{
+  endCursor?: string | number | null,
+  hasNextPage?: boolean | number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## setPermissions
+
+`roles.setPermissions`
+
+Set the permissions of a custom role. The list replaces what the role allows now.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pipefy.api.roles.setPermissions({
+	permissionIds: ['1', '5', '12', '23', '45'],
+	roleId: '149',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `permissionIds` | `(string \| number)[]` | Yes | Array of selected permission ids |
+| `roleId` | `string \| number` | Yes | Role id to associate permission |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| number \| string` | Yes | — |
+
+
+
+---
+

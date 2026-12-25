@@ -1,0 +1,517 @@
+---
+title: "Metricool API: Calendars"
+sidebarTitle: "Calendars"
+description: "Metricool API reference for Calendars: 8 `metricool.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Metricool API reference](/plugins/metricool/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## assign
+
+`calendars.assign`
+
+Show a calendar in the planner of the user or the brand.
+
+**Risk:** `write`
+
+```ts
+await corsair.metricool.api.calendars.assign({ calendarId: 25, blogId: 123456, aggregationFrom: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `calendarId` | `string \| number` | Yes | internal calendar id |
+| `blogId` | `string \| number` | Yes | Id of the brand, from brands.list. |
+| `aggregationFrom` | `string` | Yes | Adding for a user or blog |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `object \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="page full type">
+
+```text
+{
+  next?: string | number | null,
+  prev?: string | number | null,
+  truncated?: boolean | number | string | null,
+  windowStart?: string | number | null,
+  total?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  calendarId?: string | number | null,
+  aggregationTo?: number | string | null,
+  userId?: string | number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`calendars.create`
+
+Add a calendar from a public ICS link and show it in the planner.
+
+**Risk:** `write`
+
+```ts
+await corsair.metricool.api.calendars.create({ calendarType: 'example', blogId: 123456, aggregationFrom: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `calendarType` | `string \| number` | Yes | Calendar type |
+| `blogId` | `string \| number` | Yes | Id of the brand, from brands.list. |
+| `url` | `string` | No | external url to access a public ICS file with this calendar information |
+| `name` | `string` | No | Calendar name |
+| `description` | `string` | No | Calendar description |
+| `publicCalendar` | `boolean` | No | Is this calendar visible to user? |
+| `language` | `string` | No | Calendar language |
+| `aggregationFrom` | `string` | Yes | Adding for a user or blog |
+
+
+
+**Output:** `null`
+
+
+---
+
+## list
+
+`calendars.list`
+
+List the public holiday and event calendars that can be shown in the planner.
+
+**Risk:** `read`
+
+```ts
+await corsair.metricool.api.calendars.list({ blogId: 123456 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `blogId` | `string \| number` | Yes | Id of the brand, from brands.list. |
+| `language` | `string` | No | calendar language |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `metadata` | `Record<string, JsonValue> \| null` | No | — |
+| `page` | `object \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="page full type">
+
+```text
+{
+  next?: string | number | null,
+  prev?: string | number | null,
+  truncated?: boolean | number | string | null,
+  windowStart?: string | number | null,
+  total?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  url?: string | number | null,
+  name?: string | number | null,
+  description?: string | number | null,
+  publicCalendar?: boolean | number | string | null,
+  language?: string | number | null,
+  type?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listAssigned
+
+`calendars.listAssigned`
+
+List the calendars shown in the planner of this user and brand.
+
+**Risk:** `read`
+
+```ts
+await corsair.metricool.api.calendars.listAssigned({ blogId: 123456 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `blogId` | `string \| number` | Yes | Id of the brand, from brands.list. |
+| `language` | `string` | No | calendar language |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `object \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="page full type">
+
+```text
+{
+  next?: string | number | null,
+  prev?: string | number | null,
+  truncated?: boolean | number | string | null,
+  windowStart?: string | number | null,
+  total?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  userCalendars?: {
+    id?: string | number | null,
+    url?: string | number | null,
+    name?: string | number | null,
+    description?: string | number | null,
+    publicCalendar?: boolean | number | string | null,
+    language?: string | number | null,
+    type?: string | number | null
+  }[] | null,
+  blogCalendars?: {
+    id?: string | number | null,
+    url?: string | number | null,
+    name?: string | number | null,
+    description?: string | number | null,
+    publicCalendar?: boolean | number | string | null,
+    language?: string | number | null,
+    type?: string | number | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listEvents
+
+`calendars.listEvents`
+
+List the events of a calendar in a period.
+
+**Risk:** `read`
+
+```ts
+await corsair.metricool.api.calendars.listEvents({
+	calendarId: 25,
+	blogId: 123456,
+	initDate: 'example',
+	endDate: 'example',
+	timeZone: 'example',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `calendarId` | `string \| number` | Yes | Calendar identification |
+| `blogId` | `string \| number` | Yes | Id of the brand, from brands.list. |
+| `initDate` | `string` | Yes | init calendar period ('2025-02-01T00:00:00') |
+| `endDate` | `string` | Yes | end calendar period ('2025-03-01T00:00:00') |
+| `timeZone` | `string` | Yes | time zone |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `object \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="page full type">
+
+```text
+{
+  next?: string | number | null,
+  prev?: string | number | null,
+  truncated?: boolean | number | string | null,
+  windowStart?: string | number | null,
+  total?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  calendar-id?: number | string | null,
+  calendar-name?: string | number | null,
+  start-date?: {
+    dateTime?: string | number | null,
+    timezone?: string | number | null
+  } | null,
+  end-date?: {
+    dateTime?: string | number | null,
+    timezone?: string | number | null
+  } | null,
+  events-all-day?: {
+    eventName?: string | number | null,
+    eventDescription?: string | number | null,
+    eventInit?: {
+      dateTime?: string | number | null,
+      timezone?: string | number | null
+    } | null,
+    eventEnd?: {
+      dateTime?: string | number | null,
+      timezone?: string | number | null
+    } | null,
+    uid?: string | number | null
+  }[] | null,
+  events-by-hour?: {
+    eventName?: string | number | null,
+    eventDescription?: string | number | null,
+    eventInit?: {
+      dateTime?: string | number | null,
+      timezone?: string | number | null
+    } | null,
+    eventEnd?: {
+      dateTime?: string | number | null,
+      timezone?: string | number | null
+    } | null,
+    uid?: string | number | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## preview
+
+`calendars.preview`
+
+Read the name and description of a public ICS calendar link without saving it.
+
+**Risk:** `read`
+
+```ts
+await corsair.metricool.api.calendars.preview({ blogId: 123456, url: 'https://example.org/page' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `blogId` | `string \| number` | Yes | Id of the brand, from brands.list. |
+| `url` | `string` | Yes | Public url to ics calendar file |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `object \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="page full type">
+
+```text
+{
+  next?: string | number | null,
+  prev?: string | number | null,
+  truncated?: boolean | number | string | null,
+  windowStart?: string | number | null,
+  total?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  url?: string | number | null,
+  name?: string | number | null,
+  description?: string | number | null,
+  publicCalendar?: boolean | number | string | null,
+  timeZone?: string | number | null,
+  language?: string | number | null,
+  type?: string | number | null,
+  events?: {
+    name?: string | number | null,
+    description?: string | number | null,
+    eventInit?: string | number | null,
+    eventEnd?: string | number | null,
+    repeatEvent?: boolean | number | string | null,
+    repeat?: {
+      repeatPattern?: string | number | null,
+      frequency?: string | number | null,
+      daysOfWeek?: {
+        dayOfWeek?: string | number | null,
+        position?: number | string | null
+      }[] | null,
+      daysOfMoth?: (number | string)[] | null,
+      interval?: number | string | null,
+      repeatCount?: number | string | null,
+      until?: string | number | null
+    } | null,
+    dailyEvent?: boolean | number | string | null,
+    uid?: string | number | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## refresh
+
+`calendars.refresh`
+
+Read an ICS calendar again now.
+
+**Risk:** `write`
+
+```ts
+await corsair.metricool.api.calendars.refresh({ calendarId: 25, blogId: 123456 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `calendarId` | `string \| number` | Yes | Calendar ID |
+| `blogId` | `string \| number` | Yes | Id of the brand, from brands.list. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `object \| null` | No | — |
+| `data` | `boolean \| number \| string` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="page full type">
+
+```text
+{
+  next?: string | number | null,
+  prev?: string | number | null,
+  truncated?: boolean | number | string | null,
+  windowStart?: string | number | null,
+  total?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## unassign
+
+`calendars.unassign`
+
+Take a calendar out of the planner of the user or the brand.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.metricool.api.calendars.unassign({ calendarId: 25, blogId: 123456, removeFrom: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `calendarId` | `string \| number` | Yes | internal calendar id |
+| `blogId` | `string \| number` | Yes | Id of the brand, from brands.list. |
+| `removeFrom` | `string` | Yes | Erase calendar for a user or blog |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `object \| null` | No | — |
+| `data` | `boolean \| number \| string` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="page full type">
+
+```text
+{
+  next?: string | number | null,
+  prev?: string | number | null,
+  truncated?: boolean | number | string | null,
+  windowStart?: string | number | null,
+  total?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

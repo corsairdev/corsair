@@ -1,0 +1,1480 @@
+---
+title: "SigNoz API: Rules"
+sidebarTitle: "Rules"
+description: "SigNoz API reference for Rules: 18 `signoz.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [SigNoz API reference](/plugins/signoz/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## clone
+
+`rules.clone`
+
+Clone alert rule.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.signoz.api.rules.clone({ id: '123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `status` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  alert?: string | null,
+  alertType?: string | null,
+  annotations?: Record<string, JsonValue> | null,
+  condition?: {
+  } | null,
+  createdAt?: string | null,
+  createdBy?: string | null,
+  description?: string | null,
+  disabled?: boolean | null,
+  evaluation?: Record<string, JsonValue> | null,
+  id?: string | number | null,
+  labels?: Record<string, JsonValue> | null,
+  notificationSettings?: {
+  } | null,
+  ruleType?: string | null,
+  schemaVersion?: string | null,
+  state?: string | null,
+  updatedAt?: string | null,
+  updatedBy?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`rules.create`
+
+Create alert rule.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.signoz.api.rules.create({
+	body: {
+		alert: 'Payments-api error log rate above 1%',
+		alertType: 'LOGS_BASED_ALERT',
+		annotations: { description: 'Error log rate in {{$deployment.environment}} is {{$value}}%', summary: 'Payments-api error rate above {{$threshold}}%' },
+		condition: {
+			compositeQuery: {
+				panelType: 'graph',
+				queries: [{
+					spec: {
+						aggregations: [{ expression: 'count()' }],
+						disabled: true,
+						filter: { expression: 'service.name = \'payments-api\' AND severity_text IN [\'ERROR\', \'FATAL\']' },
+						groupBy: [{ fieldContext: 'resource', fieldDataType: 'string', name: 'deployment.environment' }],
+						name: 'A',
+						signal: 'logs',
+						stepInterval: 60,
+					},
+					type: 'builder_query',
+				}, {
+					spec: {
+						aggregations: [{ expression: 'count()' }],
+						disabled: true,
+						filter: { expression: 'service.name = \'payments-api\'' },
+						groupBy: [{ fieldContext: 'resource', fieldDataType: 'string', name: 'deployment.environment' }],
+						name: 'B',
+						signal: 'logs',
+						stepInterval: 60,
+					},
+					type: 'builder_query',
+				}, {
+					spec: { expression: '(A / B) * 100', legend: '{{deployment.environment}}', name: 'F1' },
+					type: 'builder_formula',
+				}],
+				queryType: 'builder',
+				unit: 'percent',
+			},
+			selectedQueryName: 'F1',
+			thresholds: {
+				kind: 'basic',
+				spec: [{
+					channels: ['slack-payments'],
+					matchType: 'at_least_once',
+					name: 'critical',
+					op: 'above',
+					target: 1,
+				}],
+			},
+		},
+		description: 'Error log ratio as a percentage of total logs for payments-api',
+		evaluation: {
+			kind: 'rolling',
+			spec: { evalWindow: '5m', frequency: '1m' },
+		},
+		labels: { severity: 'critical', team: 'payments' },
+		notificationSettings: {
+			groupBy: ['deployment.environment'],
+			renotify: {
+				alertStates: ['firing'],
+				enabled: true,
+				interval: '30m',
+			},
+		},
+		ruleType: 'threshold_rule',
+		schemaVersion: 'v2alpha1',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  alert: string,
+  alertType: METRIC_BASED_ALERT | TRACES_BASED_ALERT | LOGS_BASED_ALERT | EXCEPTIONS_BASED_ALERT | AI_TRACES_BASED_ALERT,
+  annotations?: Record<string, JsonValue>,
+  condition: {
+    absentFor?: number,
+    alertOnAbsent?: boolean,
+    compositeQuery: {
+      panelType: value | table | graph,
+      queries: Record<string, JsonValue>[] | null,
+      queryType: builder | clickhouse_sql | promql,
+      unit?: string
+    },
+    requireMinPoints?: boolean,
+    requiredNumPoints?: number,
+    seasonality?: hourly | daily | weekly,
+    selectedQueryName: string,
+    thresholds: {
+      kind: basic,
+      spec: {
+        channels?: JsonValue | null,
+        matchType: 1 | 2 | 3 | 4 | 5 | avg | sum | at_least_once | all_the_times | on_average | in_total | last,
+        name: string,
+        op: 1 | 2 | 3 | 4 | 5 | above | below | equal | not_equal | above_or_equal | below_or_equal | outside_bounds,
+        recoveryTarget?: number | null,
+        target: number | null,
+        targetUnit?: string
+      }[] | null
+    }
+  },
+  description?: string,
+  disabled?: boolean,
+  evaluation: {
+    kind: rolling | cumulative,
+    spec: {
+      evalWindow: string,
+      frequency: string
+    }
+  } | {
+    kind: rolling | cumulative,
+    spec: {
+      frequency: string,
+      schedule: {
+        day?: number | null,
+        hour?: number | null,
+        minute?: number | null,
+        type: hourly | daily | weekly | monthly,
+        weekday?: number | null
+      },
+      timezone: string
+    }
+  },
+  labels?: Record<string, JsonValue>,
+  notificationSettings: {
+    groupBy?: string[] | null,
+    newGroupEvalDelay?: string,
+    renotify?: {
+      alertStates?: (inactive | pending | recovering | firing | nodata | disabled)[] | null,
+      enabled?: boolean,
+      interval?: string
+    },
+    usePolicy?: boolean
+  },
+  ruleType: threshold_rule | promql_rule | anomaly_rule,
+  schemaVersion: v2alpha1
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `status` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  alert?: string | null,
+  alertType?: string | null,
+  annotations?: Record<string, JsonValue> | null,
+  condition?: {
+  } | null,
+  createdAt?: string | null,
+  createdBy?: string | null,
+  description?: string | null,
+  disabled?: boolean | null,
+  evaluation?: Record<string, JsonValue> | null,
+  id?: string | number | null,
+  labels?: Record<string, JsonValue> | null,
+  notificationSettings?: {
+  } | null,
+  ruleType?: string | null,
+  schemaVersion?: string | null,
+  state?: string | null,
+  updatedAt?: string | null,
+  updatedBy?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createRuleView
+
+`rules.createRuleView`
+
+Create rule saved view.
+
+**Risk:** `write`
+
+```ts
+await corsair.signoz.api.rules.createRuleView({
+	body: {
+		data: { version: 'sample' },
+		name: 'sample',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  data: {
+    order?: asc | desc,
+    query?: string,
+    sort?: updated_at | created_at | name | state | thresholds,
+    states?: string[],
+    version: string
+  },
+  name: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `status` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  createdAt?: string | null,
+  data?: {
+  } | null,
+  id?: string | number | null,
+  name?: string | null,
+  orgId?: string | number | null,
+  updatedAt?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`rules.delete`
+
+Delete alert rule.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.signoz.api.rules.delete({ id: '123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## deleteRuleView
+
+`rules.deleteRuleView`
+
+Delete rule saved view.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.signoz.api.rules.deleteRuleView({ id: '123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`rules.get`
+
+Get alert rule by ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.signoz.api.rules.get({ id: '123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `status` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  alert?: string | null,
+  alertType?: string | null,
+  annotations?: Record<string, JsonValue> | null,
+  condition?: {
+  } | null,
+  createdAt?: string | null,
+  createdBy?: string | null,
+  description?: string | null,
+  disabled?: boolean | null,
+  evaluation?: Record<string, JsonValue> | null,
+  id?: string | number | null,
+  labels?: Record<string, JsonValue> | null,
+  notificationSettings?: {
+  } | null,
+  ruleType?: string | null,
+  schemaVersion?: string | null,
+  state?: string | null,
+  updatedAt?: string | null,
+  updatedBy?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getRuleHistoryFilterKeys
+
+`rules.getRuleHistoryFilterKeys`
+
+Get rule history filter keys.
+
+**Risk:** `read`
+
+```ts
+await corsair.signoz.api.rules.getRuleHistoryFilterKeys({ id: '123', limit: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `signal` | `traces \| logs \| metrics \| ""` | No | — |
+| `source` | `audit \| meter \| ""` | No | — |
+| `limit` | `number` | No | — |
+| `startUnixMilli` | `number` | No | — |
+| `endUnixMilli` | `number` | No | — |
+| `fieldContext` | `metric \| log \| span \| trace \| resource \| scope \| attribute \| body \| ""` | No | — |
+| `fieldDataType` | `string \| bool \| float64 \| int64 \| number \| ""` | No | — |
+| `metricName` | `string` | No | — |
+| `metricNamespace` | `string` | No | — |
+| `searchText` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `status` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  complete?: boolean | null,
+  keys?: Record<string, JsonValue> | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getRuleHistoryFilterValues
+
+`rules.getRuleHistoryFilterValues`
+
+Get rule history filter values.
+
+**Risk:** `read`
+
+```ts
+await corsair.signoz.api.rules.getRuleHistoryFilterValues({ id: '123', limit: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `signal` | `traces \| logs \| metrics \| ""` | No | — |
+| `source` | `audit \| meter \| ""` | No | — |
+| `limit` | `number` | No | — |
+| `startUnixMilli` | `number` | No | — |
+| `endUnixMilli` | `number` | No | — |
+| `fieldContext` | `metric \| log \| span \| trace \| resource \| scope \| attribute \| body \| ""` | No | — |
+| `fieldDataType` | `string \| bool \| float64 \| int64 \| number \| ""` | No | — |
+| `metricName` | `string` | No | — |
+| `metricNamespace` | `string` | No | — |
+| `searchText` | `string` | No | — |
+| `name` | `string` | No | — |
+| `existingQuery` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `status` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  complete?: boolean | null,
+  values?: {
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getRuleHistoryOverallStatus
+
+`rules.getRuleHistoryOverallStatus`
+
+Get rule overall status timeline.
+
+**Risk:** `read`
+
+```ts
+await corsair.signoz.api.rules.getRuleHistoryOverallStatus({ id: '123', start: 1, end: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `start` | `number` | Yes | — |
+| `end` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | Yes | — |
+| `status` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  state?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getRuleHistoryStats
+
+`rules.getRuleHistoryStats`
+
+Get rule history stats.
+
+**Risk:** `read`
+
+```ts
+await corsair.signoz.api.rules.getRuleHistoryStats({ id: '123', start: 1, end: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `start` | `number` | Yes | — |
+| `end` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `status` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  currentAvgResolutionTime?: number | string | null,
+  currentAvgResolutionTimeSeries?: {
+    labels?: JsonValue | null
+  } | null,
+  currentTriggersSeries?: {
+    labels?: JsonValue | null
+  } | null,
+  pastAvgResolutionTime?: number | string | null,
+  pastAvgResolutionTimeSeries?: {
+    labels?: JsonValue | null
+  } | null,
+  pastTriggersSeries?: {
+    labels?: JsonValue | null
+  } | null,
+  totalCurrentTriggers?: number | string | null,
+  totalPastTriggers?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getRuleHistoryTimeline
+
+`rules.getRuleHistoryTimeline`
+
+Get rule history timeline.
+
+**Risk:** `read`
+
+```ts
+await corsair.signoz.api.rules.getRuleHistoryTimeline({
+	id: '123',
+	start: 1,
+	end: 1,
+	limit: 1,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `start` | `number` | Yes | — |
+| `end` | `number` | Yes | — |
+| `state` | `inactive \| pending \| recovering \| firing \| nodata \| disabled` | No | — |
+| `filterExpression` | `string` | No | — |
+| `limit` | `number` | No | — |
+| `order` | `asc \| desc` | No | — |
+| `cursor` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `status` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  items?: JsonValue[] | null,
+  nextCursor?: string | null,
+  total?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getRuleHistoryTopContributors
+
+`rules.getRuleHistoryTopContributors`
+
+Get top contributors to rule firing.
+
+**Risk:** `read`
+
+```ts
+await corsair.signoz.api.rules.getRuleHistoryTopContributors({ id: '123', start: 1, end: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `start` | `number` | Yes | — |
+| `end` | `number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | Yes | — |
+| `status` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  labels?: JsonValue | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`rules.list`
+
+List alert rules (v3).
+
+**Risk:** `read`
+
+```ts
+await corsair.signoz.api.rules.list({
+	states: ['sample'],
+	limit: 1,
+	offset: 1,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `query` | `string` | No | — |
+| `states` | `string[]` | No | — |
+| `sort` | `updated_at \| created_at \| name \| state \| thresholds` | No | — |
+| `order` | `asc \| desc` | No | — |
+| `limit` | `number` | No | — |
+| `offset` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `status` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  labels?: JsonValue[] | null,
+  reservedKeywords?: string[] | null,
+  rules: JsonValue[],
+  total?: number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listRuleViews
+
+`rules.listRuleViews`
+
+List rule saved views.
+
+**Risk:** `read`
+
+```ts
+await corsair.signoz.api.rules.listRuleViews({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `status` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  views?: JsonValue[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## patch
+
+`rules.patch`
+
+Apply a partial change to a rule. Disabling it stops notifications.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.signoz.api.rules.patch({
+	id: '123',
+	body: {
+		alert: 'Payments-api error log rate above 1%',
+		alertType: 'LOGS_BASED_ALERT',
+		annotations: { description: 'Error log rate in {{$deployment.environment}} is {{$value}}%', summary: 'Payments-api error rate above {{$threshold}}%' },
+		condition: {
+			compositeQuery: {
+				panelType: 'graph',
+				queries: [{
+					spec: {
+						aggregations: [{ expression: 'count()' }],
+						disabled: true,
+						filter: { expression: 'service.name = \'payments-api\' AND severity_text IN [\'ERROR\', \'FATAL\']' },
+						groupBy: [{ fieldContext: 'resource', fieldDataType: 'string', name: 'deployment.environment' }],
+						name: 'A',
+						signal: 'logs',
+						stepInterval: 60,
+					},
+					type: 'builder_query',
+				}, {
+					spec: {
+						aggregations: [{ expression: 'count()' }],
+						disabled: true,
+						filter: { expression: 'service.name = \'payments-api\'' },
+						groupBy: [{ fieldContext: 'resource', fieldDataType: 'string', name: 'deployment.environment' }],
+						name: 'B',
+						signal: 'logs',
+						stepInterval: 60,
+					},
+					type: 'builder_query',
+				}, {
+					spec: { expression: '(A / B) * 100', legend: '{{deployment.environment}}', name: 'F1' },
+					type: 'builder_formula',
+				}],
+				queryType: 'builder',
+				unit: 'percent',
+			},
+			selectedQueryName: 'F1',
+			thresholds: {
+				kind: 'basic',
+				spec: [{
+					channels: ['slack-payments'],
+					matchType: 'at_least_once',
+					name: 'critical',
+					op: 'above',
+					target: 1,
+				}],
+			},
+		},
+		description: 'Error log ratio as a percentage of total logs for payments-api',
+		evaluation: {
+			kind: 'rolling',
+			spec: { evalWindow: '5m', frequency: '1m' },
+		},
+		labels: { severity: 'critical', team: 'payments' },
+		notificationSettings: {
+			groupBy: ['deployment.environment'],
+			renotify: {
+				alertStates: ['firing'],
+				enabled: true,
+				interval: '30m',
+			},
+		},
+		ruleType: 'threshold_rule',
+		schemaVersion: 'v2alpha1',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  alert?: string,
+  alertType?: METRIC_BASED_ALERT | TRACES_BASED_ALERT | LOGS_BASED_ALERT | EXCEPTIONS_BASED_ALERT | AI_TRACES_BASED_ALERT,
+  annotations?: Record<string, JsonValue>,
+  condition?: {
+    absentFor?: number,
+    alertOnAbsent?: boolean,
+    compositeQuery: {
+      panelType: value | table | graph,
+      queries: Record<string, JsonValue>[] | null,
+      queryType: builder | clickhouse_sql | promql,
+      unit?: string
+    },
+    requireMinPoints?: boolean,
+    requiredNumPoints?: number,
+    seasonality?: hourly | daily | weekly,
+    selectedQueryName: string,
+    thresholds: {
+      kind: basic,
+      spec: {
+        channels?: JsonValue | null,
+        matchType: 1 | 2 | 3 | 4 | 5 | avg | sum | at_least_once | all_the_times | on_average | in_total | last,
+        name: string,
+        op: 1 | 2 | 3 | 4 | 5 | above | below | equal | not_equal | above_or_equal | below_or_equal | outside_bounds,
+        recoveryTarget?: number | null,
+        target: number | null,
+        targetUnit?: string
+      }[] | null
+    }
+  },
+  description?: string,
+  disabled?: boolean,
+  evaluation?: {
+    kind: rolling | cumulative,
+    spec: {
+      evalWindow: string,
+      frequency: string
+    }
+  } | {
+    kind: rolling | cumulative,
+    spec: {
+      frequency: string,
+      schedule: {
+        day?: number | null,
+        hour?: number | null,
+        minute?: number | null,
+        type: hourly | daily | weekly | monthly,
+        weekday?: number | null
+      },
+      timezone: string
+    }
+  },
+  labels?: Record<string, JsonValue>,
+  notificationSettings?: {
+    groupBy?: string[] | null,
+    newGroupEvalDelay?: string,
+    renotify?: {
+      alertStates?: (inactive | pending | recovering | firing | nodata | disabled)[] | null,
+      enabled?: boolean,
+      interval?: string
+    },
+    usePolicy?: boolean
+  },
+  ruleType?: threshold_rule | promql_rule | anomaly_rule,
+  schemaVersion?: v2alpha1
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `status` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  alert?: string | null,
+  alertType?: string | null,
+  annotations?: Record<string, JsonValue> | null,
+  condition?: {
+  } | null,
+  createdAt?: string | null,
+  createdBy?: string | null,
+  description?: string | null,
+  disabled?: boolean | null,
+  evaluation?: Record<string, JsonValue> | null,
+  id?: string | number | null,
+  labels?: Record<string, JsonValue> | null,
+  notificationSettings?: {
+  } | null,
+  ruleType?: string | null,
+  schemaVersion?: string | null,
+  state?: string | null,
+  updatedAt?: string | null,
+  updatedBy?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## test
+
+`rules.test`
+
+Send a test notification for this rule to its configured receivers.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.signoz.api.rules.test({
+	body: {
+		alert: 'Payments-api error log rate above 1%',
+		alertType: 'LOGS_BASED_ALERT',
+		annotations: { description: 'Error log rate in {{$deployment.environment}} is {{$value}}%', summary: 'Payments-api error rate above {{$threshold}}%' },
+		condition: {
+			compositeQuery: {
+				panelType: 'graph',
+				queries: [{
+					spec: {
+						aggregations: [{ expression: 'count()' }],
+						disabled: true,
+						filter: { expression: 'service.name = \'payments-api\' AND severity_text IN [\'ERROR\', \'FATAL\']' },
+						groupBy: [{ fieldContext: 'resource', fieldDataType: 'string', name: 'deployment.environment' }],
+						name: 'A',
+						signal: 'logs',
+						stepInterval: 60,
+					},
+					type: 'builder_query',
+				}, {
+					spec: {
+						aggregations: [{ expression: 'count()' }],
+						disabled: true,
+						filter: { expression: 'service.name = \'payments-api\'' },
+						groupBy: [{ fieldContext: 'resource', fieldDataType: 'string', name: 'deployment.environment' }],
+						name: 'B',
+						signal: 'logs',
+						stepInterval: 60,
+					},
+					type: 'builder_query',
+				}, {
+					spec: { expression: '(A / B) * 100', legend: '{{deployment.environment}}', name: 'F1' },
+					type: 'builder_formula',
+				}],
+				queryType: 'builder',
+				unit: 'percent',
+			},
+			selectedQueryName: 'F1',
+			thresholds: {
+				kind: 'basic',
+				spec: [{
+					channels: ['slack-payments'],
+					matchType: 'at_least_once',
+					name: 'critical',
+					op: 'above',
+					target: 1,
+				}],
+			},
+		},
+		description: 'Error log ratio as a percentage of total logs for payments-api',
+		evaluation: {
+			kind: 'rolling',
+			spec: { evalWindow: '5m', frequency: '1m' },
+		},
+		labels: { severity: 'critical', team: 'payments' },
+		notificationSettings: {
+			groupBy: ['deployment.environment'],
+			renotify: {
+				alertStates: ['firing'],
+				enabled: true,
+				interval: '30m',
+			},
+		},
+		ruleType: 'threshold_rule',
+		schemaVersion: 'v2alpha1',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  alert: string,
+  alertType: METRIC_BASED_ALERT | TRACES_BASED_ALERT | LOGS_BASED_ALERT | EXCEPTIONS_BASED_ALERT | AI_TRACES_BASED_ALERT,
+  annotations?: Record<string, JsonValue>,
+  condition: {
+    absentFor?: number,
+    alertOnAbsent?: boolean,
+    compositeQuery: {
+      panelType: value | table | graph,
+      queries: Record<string, JsonValue>[] | null,
+      queryType: builder | clickhouse_sql | promql,
+      unit?: string
+    },
+    requireMinPoints?: boolean,
+    requiredNumPoints?: number,
+    seasonality?: hourly | daily | weekly,
+    selectedQueryName: string,
+    thresholds: {
+      kind: basic,
+      spec: {
+        channels?: JsonValue | null,
+        matchType: 1 | 2 | 3 | 4 | 5 | avg | sum | at_least_once | all_the_times | on_average | in_total | last,
+        name: string,
+        op: 1 | 2 | 3 | 4 | 5 | above | below | equal | not_equal | above_or_equal | below_or_equal | outside_bounds,
+        recoveryTarget?: number | null,
+        target: number | null,
+        targetUnit?: string
+      }[] | null
+    }
+  },
+  description?: string,
+  disabled?: boolean,
+  evaluation: {
+    kind: rolling | cumulative,
+    spec: {
+      evalWindow: string,
+      frequency: string
+    }
+  } | {
+    kind: rolling | cumulative,
+    spec: {
+      frequency: string,
+      schedule: {
+        day?: number | null,
+        hour?: number | null,
+        minute?: number | null,
+        type: hourly | daily | weekly | monthly,
+        weekday?: number | null
+      },
+      timezone: string
+    }
+  },
+  labels?: Record<string, JsonValue>,
+  notificationSettings: {
+    groupBy?: string[] | null,
+    newGroupEvalDelay?: string,
+    renotify?: {
+      alertStates?: (inactive | pending | recovering | firing | nodata | disabled)[] | null,
+      enabled?: boolean,
+      interval?: string
+    },
+    usePolicy?: boolean
+  },
+  ruleType: threshold_rule | promql_rule | anomaly_rule,
+  schemaVersion: v2alpha1
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `status` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  alertCount?: number | string | null,
+  message?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`rules.update`
+
+Update alert rule. Replaces the current configuration. Include all settings to keep.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.signoz.api.rules.update({
+	id: '123',
+	body: {
+		alert: 'Payments-api error log rate above 1%',
+		alertType: 'LOGS_BASED_ALERT',
+		annotations: { description: 'Error log rate in {{$deployment.environment}} is {{$value}}%', summary: 'Payments-api error rate above {{$threshold}}%' },
+		condition: {
+			compositeQuery: {
+				panelType: 'graph',
+				queries: [{
+					spec: {
+						aggregations: [{ expression: 'count()' }],
+						disabled: true,
+						filter: { expression: 'service.name = \'payments-api\' AND severity_text IN [\'ERROR\', \'FATAL\']' },
+						groupBy: [{ fieldContext: 'resource', fieldDataType: 'string', name: 'deployment.environment' }],
+						name: 'A',
+						signal: 'logs',
+						stepInterval: 60,
+					},
+					type: 'builder_query',
+				}, {
+					spec: {
+						aggregations: [{ expression: 'count()' }],
+						disabled: true,
+						filter: { expression: 'service.name = \'payments-api\'' },
+						groupBy: [{ fieldContext: 'resource', fieldDataType: 'string', name: 'deployment.environment' }],
+						name: 'B',
+						signal: 'logs',
+						stepInterval: 60,
+					},
+					type: 'builder_query',
+				}, {
+					spec: { expression: '(A / B) * 100', legend: '{{deployment.environment}}', name: 'F1' },
+					type: 'builder_formula',
+				}],
+				queryType: 'builder',
+				unit: 'percent',
+			},
+			selectedQueryName: 'F1',
+			thresholds: {
+				kind: 'basic',
+				spec: [{
+					channels: ['slack-payments'],
+					matchType: 'at_least_once',
+					name: 'critical',
+					op: 'above',
+					target: 1,
+				}],
+			},
+		},
+		description: 'Error log ratio as a percentage of total logs for payments-api',
+		evaluation: {
+			kind: 'rolling',
+			spec: { evalWindow: '5m', frequency: '1m' },
+		},
+		labels: { severity: 'critical', team: 'payments' },
+		notificationSettings: {
+			groupBy: ['deployment.environment'],
+			renotify: {
+				alertStates: ['firing'],
+				enabled: true,
+				interval: '30m',
+			},
+		},
+		ruleType: 'threshold_rule',
+		schemaVersion: 'v2alpha1',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  alert: string,
+  alertType: METRIC_BASED_ALERT | TRACES_BASED_ALERT | LOGS_BASED_ALERT | EXCEPTIONS_BASED_ALERT | AI_TRACES_BASED_ALERT,
+  annotations?: Record<string, JsonValue>,
+  condition: {
+    absentFor?: number,
+    alertOnAbsent?: boolean,
+    compositeQuery: {
+      panelType: value | table | graph,
+      queries: Record<string, JsonValue>[] | null,
+      queryType: builder | clickhouse_sql | promql,
+      unit?: string
+    },
+    requireMinPoints?: boolean,
+    requiredNumPoints?: number,
+    seasonality?: hourly | daily | weekly,
+    selectedQueryName: string,
+    thresholds: {
+      kind: basic,
+      spec: {
+        channels?: JsonValue | null,
+        matchType: 1 | 2 | 3 | 4 | 5 | avg | sum | at_least_once | all_the_times | on_average | in_total | last,
+        name: string,
+        op: 1 | 2 | 3 | 4 | 5 | above | below | equal | not_equal | above_or_equal | below_or_equal | outside_bounds,
+        recoveryTarget?: number | null,
+        target: number | null,
+        targetUnit?: string
+      }[] | null
+    }
+  },
+  description?: string,
+  disabled?: boolean,
+  evaluation: {
+    kind: rolling | cumulative,
+    spec: {
+      evalWindow: string,
+      frequency: string
+    }
+  } | {
+    kind: rolling | cumulative,
+    spec: {
+      frequency: string,
+      schedule: {
+        day?: number | null,
+        hour?: number | null,
+        minute?: number | null,
+        type: hourly | daily | weekly | monthly,
+        weekday?: number | null
+      },
+      timezone: string
+    }
+  },
+  labels?: Record<string, JsonValue>,
+  notificationSettings: {
+    groupBy?: string[] | null,
+    newGroupEvalDelay?: string,
+    renotify?: {
+      alertStates?: (inactive | pending | recovering | firing | nodata | disabled)[] | null,
+      enabled?: boolean,
+      interval?: string
+    },
+    usePolicy?: boolean
+  },
+  ruleType: threshold_rule | promql_rule | anomaly_rule,
+  schemaVersion: v2alpha1
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+
+## updateRuleView
+
+`rules.updateRuleView`
+
+Update rule saved view. Replaces the current configuration. Include all settings to keep.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.signoz.api.rules.updateRuleView({
+	id: '123',
+	body: {
+		data: { version: 'sample' },
+		name: 'sample',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  data: {
+    order?: asc | desc,
+    query?: string,
+    sort?: updated_at | created_at | name | state | thresholds,
+    states?: string[],
+    version: string
+  },
+  name: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `status` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  createdAt?: string | null,
+  data?: {
+  } | null,
+  id?: string | number | null,
+  name?: string | null,
+  orgId?: string | number | null,
+  updatedAt?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

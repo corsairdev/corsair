@@ -1,0 +1,618 @@
+displayName: OnePageCRM
+domain: onepagecrm.com
+description: Work through next actions, contacts, companies, deals, notes, calls and meetings in OnePageCRM.
+category: crm
+readmeAuthLine: In OnePageCRM, open the API page at app.onepagecrm.com/app/api, choose the Configuration tab, and copy the user ID and
+  the API key.
+recommendedAuth: api_key
+connect:
+  fields:
+    user_id:
+      required: true
+      label: User ID
+    api_key:
+      required: true
+      label: API key
+  check:
+    op: users.list
+overviewNote: 'In OnePageCRM, open the API page at app.onepagecrm.com/app/api, choose the Configuration tab, and copy the user ID and
+  the API key.
+
+
+  Start with `actionStream.list` for the contacts whose next action is due, or `contacts.list` with `search`.
+
+
+  An update only changes the fields you send. A list, such as `emails`, is replaced as a whole, so include the ones to keep.
+
+
+  To see the notes, calls, meetings, deals or actions of one contact or company, pass `contact_id` or `company_id` to the list. Lists
+  take `page` and `per_page`. Past 10,000 contacts, use `contacts.listAll`.
+
+
+  Logging a note, call or meeting tells nobody. The versions ending in `AndNotify` tell the teammates you name.
+
+
+  A deleted contact, action or relationship can be brought back with `restore` for a time that depends on your plan.
+
+
+  Signing in without a key needs an application that the OnePageCRM team has registered, since its OAuth is in closed beta. If the token
+  reply names an address in `aud` other than `https://app.onepagecrm.com`, save it with `keys.set_aud`.
+
+
+  Webhook events are not offered, because OnePageCRM puts a fixed secret in the message and does not sign it.
+
+
+  [API reference](https://developer.onepagecrm.com/)'
+authInstructions:
+  managed: Managed sign-in requires a Corsair app registration and a Hub provider for onepagecrm. Until both are enabled, use your own
+    OAuth app.
+examples:
+  read:
+    path: users.list
+    title: Returns every user on your account — name, email, photo, role and account rights. Your own record also includes bcc_email
+      and google_contacts_email. The full team is returned, unpaginated.
+    args: {}
+apiExamples:
+  account.getSettings:
+    args: {}
+  users.list:
+    args: {}
+  users.get:
+    args:
+      user_id: '1201'
+  users.update:
+    args:
+      user_id: '1201'
+      body:
+        first_name: Jane
+  contacts.list:
+    args: {}
+  contacts.get:
+    args:
+      contact_id: '1201'
+  contacts.create:
+    args:
+      body:
+        first_name: Ana
+        last_name: Ruiz
+        next_action_name: Send the quote
+        next_action_date: asap
+  contacts.update:
+    args:
+      contact_id: '1201'
+      body:
+        title: Mr
+  contacts.delete:
+    args:
+      contact_id: '1201'
+  contacts.deleteMany:
+    args:
+      ids: '1201'
+  contacts.listAll:
+    args: {}
+  contacts.listAllAfter:
+    args:
+      last_id: '1201'
+  contacts.addTag:
+    args:
+      contact_id: '1201'
+      tag_name: VIP
+  contacts.removeTag:
+    args:
+      contact_id: '1201'
+      tag_name: VIP
+  contacts.setStatus:
+    args:
+      contact_id: '1201'
+      status_id: '1201'
+  contacts.setOwner:
+    args:
+      contact_id: '1201'
+      owner_id: '1201'
+  contacts.star:
+    args:
+      contact_id: '1201'
+  contacts.unstar:
+    args:
+      contact_id: '1201'
+  contacts.closeSalesCycle:
+    args:
+      contact_id: '1201'
+      body:
+        comment: Joe is not interested in buying windmills at this time.
+  contacts.forceCloseSalesCycle:
+    args:
+      contact_id: '1201'
+      body:
+        comment: Joe is not interested in buying windmills at this time.
+  contacts.reopenSalesCycle:
+    args:
+      contact_id: '1201'
+  contacts.moveOutOfCompany:
+    args:
+      contact_id: '1201'
+      body:
+        company_name: Fancy New Company Inc.
+  contacts.deletePhoto:
+    args:
+      contact_id: '1201'
+  contacts.saveToGoogleContacts:
+    args:
+      contact_id: '1201'
+  contacts.listPinnedFiles:
+    args:
+      contact_id: '1201'
+  actionStream.list:
+    args: {}
+  actionStream.listForTeam:
+    args: {}
+  relationships.list:
+    args:
+      contact_id: '1201'
+  relationships.get:
+    args:
+      contact_id: '1201'
+      relationship_id: '1201'
+  relationships.create:
+    args:
+      contact_id: 5aba31ea9007ba0f570c92d4
+      body:
+        relationship_type_id: 5aaa9b059007ba08c9ebaf58
+        related_contacts:
+        - contact_id: 5aba31ea9007ba0f570c92d4
+          variant_id: 5aaa9b059007ba08c9ebaf59
+        - contact_id: 5aad9b039007ba18c9ebad13
+          variant_id: 5aaa9b059007ba08c9ebaf5a
+  relationships.replace:
+    args:
+      contact_id: 5aba31ea9007ba0f570c92d4
+      relationship_id: 5afc1b69d556730b580596cb
+      body:
+        relationship_type_id: 5aaa9b059007ba08c9ebaf58
+        related_contacts:
+        - contact_id: 5aba31ea9007ba0f570c92d4
+          variant_id: 5aaa9b059007ba08c9ebaf59
+        - contact_id: 5aad9b039007ba18c9ebad13
+          variant_id: 5aaa9b059007ba08c9ebaf5a
+  relationships.delete:
+    args:
+      contact_id: '1201'
+      relationship_id: '1201'
+  relationshipTypes.list:
+    args: {}
+  relationshipTypes.get:
+    args:
+      relationship_type_id: '1201'
+  relationshipTypes.create:
+    args:
+      body:
+        variants:
+        - name: Partner
+        - name: Client
+  relationshipTypes.rename:
+    args:
+      relationship_type_id: '1201'
+      body:
+        variants:
+        - id: 5aaa9b059007ba08c9ebaf59
+          name: Business partner
+  relationshipTypes.delete:
+    args:
+      relationship_type_id: '1201'
+  companies.list:
+    args: {}
+  companies.get:
+    args:
+      company_id: '1201'
+  companies.update:
+    args:
+      company_id: '1201'
+      body:
+        name: Crockett & Tubbs Security
+  companies.listLinkedContacts:
+    args:
+      company_id: '1201'
+  companies.linkContact:
+    args:
+      company_id: '1201'
+      body:
+        contact_id: 5ae06ef9d55673108fe8877b
+  companies.unlinkContact:
+    args:
+      company_id: '1201'
+      contact_id: '1201'
+  companies.syncStatus:
+    args:
+      company_id: '1201'
+      body:
+        status_id: 5aaa9b039007ba08c9ebaf0a
+  companies.stopStatusSync:
+    args:
+      company_id: '1201'
+  companies.listPinnedFiles:
+    args:
+      company_id: '1201'
+  companies.deleteLogo:
+    args:
+      company_id: '1201'
+  deals.list:
+    args: {}
+  deals.get:
+    args:
+      deal_id: '1201'
+  deals.create:
+    args:
+      body:
+        contact_id: 5aba31ea9007ba0f570c92d4
+        name: Spring tune-up
+        amount: 1200
+  deals.update:
+    args:
+      deal_id: '1201'
+      body:
+        owner_id: 5aba31e99007ba0f570c12f7
+  deals.delete:
+    args:
+      deal_id: '1201'
+  pipelines.list:
+    args: {}
+  pipelines.get:
+    args:
+      pipeline_id: '1201'
+  actions.list:
+    args: {}
+  actions.get:
+    args:
+      action_id: '1201'
+  actions.create:
+    args:
+      body:
+        contact_id: 5aba31ea9007ba0f570c92d4
+        text: Send the quote
+        status: asap
+  actions.update:
+    args:
+      action_id: '1201'
+      body:
+        assignee_id: 5aaa9b009007ba08c9ebaef7
+  actions.delete:
+    args:
+      action_id: '1201'
+  actions.complete:
+    args:
+      action_id: '1201'
+  actions.reopen:
+    args:
+      action_id: '1201'
+  actions.unassign:
+    args:
+      action_id: '1201'
+  actions.unlinkFromCalendar:
+    args:
+      action_id: '1201'
+  actions.makeNextAction:
+    args:
+      action_id: '1201'
+  actions.swapWithNextAction:
+    args:
+      action_id: '1201'
+  notes.list:
+    args: {}
+  notes.get:
+    args:
+      note_id: '1201'
+  notes.create:
+    args:
+      body:
+        contact_id: 5ae06ef9d55673108fe8877f
+  notes.update:
+    args:
+      note_id: '1201'
+      body:
+        contact_id: 5ae06ef9d55673108fe8877f
+  notes.delete:
+    args:
+      note_id: '1201'
+  calls.list:
+    args: {}
+  calls.get:
+    args:
+      call_id: '1201'
+  calls.create:
+    args:
+      body:
+        contact_id: 5ae06ef9d55673108fe8877f
+  calls.update:
+    args:
+      call_id: '1201'
+      body:
+        contact_id: 5ae06ef9d55673108fe8877f
+  calls.delete:
+    args:
+      call_id: '1201'
+  calls.listResults:
+    args: {}
+  meetings.list:
+    args: {}
+  meetings.get:
+    args:
+      meeting_id: '1201'
+  meetings.create:
+    args:
+      body:
+        contact_id: 5ae06ef9d55673108fe8877f
+  meetings.update:
+    args:
+      meeting_id: '1201'
+      body:
+        contact_id: 5ae06ef9d55673108fe8877f
+  meetings.delete:
+    args:
+      meeting_id: '1201'
+  attachments.addLink:
+    args:
+      body:
+        reference_type: note
+  attachments.rename:
+    args:
+      attachment_id: '1201'
+      body:
+        attachment:
+          custom_filename: another_mario.jpg
+  attachments.pin:
+    args:
+      attachment_id: '1201'
+  attachments.unpin:
+    args:
+      attachment_id: '1201'
+  attachments.delete:
+    args:
+      attachment_id: '1201'
+  filters.list:
+    args: {}
+  filters.run:
+    args:
+      filter_id: '1201'
+  notifications.list:
+    args: {}
+  notifications.get:
+    args:
+      notification_id: '1201'
+  notifications.markRead:
+    args:
+      notification_id: '1201'
+  notifications.markAllRead:
+    args: {}
+  statuses.list:
+    args: {}
+  statuses.get:
+    args:
+      status_id: '1201'
+  statuses.create:
+    args:
+      body:
+        text: Prospect
+        color: f96600
+  statuses.update:
+    args:
+      status_id: '1201'
+      body:
+        text: Prospect
+  statuses.delete:
+    args:
+      status_id: '1201'
+  leadSources.list:
+    args: {}
+  leadSources.get:
+    args:
+      lead_source_id: '1201'
+  leadSources.create:
+    args:
+      body:
+        text: Advertisement
+  leadSources.update:
+    args:
+      lead_source_id: '1201'
+      body:
+        text: Advertisement
+  leadSources.delete:
+    args:
+      lead_source_id: '1201'
+  contactFields.list:
+    args: {}
+  contactFields.get:
+    args:
+      custom_field_id: '1201'
+  contactFields.create:
+    args:
+      body:
+        name: Favorite season
+        type: select_box
+  contactFields.update:
+    args:
+      custom_field_id: '1201'
+      body:
+        name: Favorite season
+  contactFields.delete:
+    args:
+      custom_field_id: '1201'
+  companyFields.list:
+    args: {}
+  companyFields.get:
+    args:
+      company_field_id: '1201'
+  companyFields.create:
+    args:
+      body:
+        name: Company size
+        type: select_box
+  companyFields.update:
+    args:
+      company_field_id: '1201'
+      body:
+        name: Company size
+  companyFields.delete:
+    args:
+      company_field_id: '1201'
+  dealFields.list:
+    args: {}
+  dealFields.get:
+    args:
+      deal_field_id: '1201'
+  dealFields.create:
+    args:
+      body:
+        name: Deal size
+        type: select_box
+  dealFields.update:
+    args:
+      deal_field_id: '1201'
+      body:
+        name: Deal size
+  dealFields.delete:
+    args:
+      deal_field_id: '1201'
+  predefinedActions.list:
+    args: {}
+  predefinedActions.get:
+    args:
+      predefined_action_id: '1201'
+  predefinedActions.create:
+    args:
+      body:
+        text: '#1 Email [firstname] introducing our organization'
+        days: 4
+  predefinedActions.update:
+    args:
+      predefined_action_id: '1201'
+      body:
+        text: '#1 Email [firstname] introducing our organization'
+  predefinedActions.delete:
+    args:
+      predefined_action_id: '1201'
+  predefinedActionGroups.list:
+    args: {}
+  predefinedActionGroups.get:
+    args:
+      predefined_action_group_id: '1201'
+  predefinedActionGroups.create:
+    args:
+      body:
+        text: Follow-up sequence
+        action_ids:
+        - 5aba31ea9007ba0f570c92d4
+        - 5aad9b039007ba18c9ebad13
+  predefinedActionGroups.update:
+    args:
+      predefined_action_group_id: '1201'
+      body:
+        text: Follow-up sequence
+  predefinedActionGroups.delete:
+    args:
+      predefined_action_group_id: '1201'
+  predefinedItems.list:
+    args: {}
+  predefinedItems.get:
+    args:
+      predefined_item_id: '1201'
+  predefinedItems.create:
+    args:
+      body:
+        name: Solar panels
+  predefinedItems.update:
+    args:
+      predefined_item_id: '1201'
+      body:
+        name: Solar panels
+  predefinedItems.delete:
+    args:
+      predefined_item_id: '1201'
+  predefinedItemGroups.list:
+    args: {}
+  predefinedItemGroups.get:
+    args:
+      predefined_item_group_id: '1201'
+  predefinedItemGroups.create:
+    args:
+      body:
+        name: Spring service
+        items_ids:
+        - 5aba31ea9007ba0f570c92d4
+        - 5aad9b039007ba18c9ebad13
+  predefinedItemGroups.delete:
+    args:
+      predefined_item_group_id: '1201'
+  webhookSubscriptions.list:
+    args: {}
+  webhookSubscriptions.get:
+    args:
+      webhook_id: '1201'
+  webhookSubscriptions.delete:
+    args:
+      webhook_id: '1201'
+  account.listCountries:
+    args: {}
+  notes.createAndNotify:
+    args:
+      body:
+        user_ids_to_notify:
+        - 5aba31e99007ba0f570c12f7
+  calls.createAndNotify:
+    args:
+      body:
+        user_ids_to_notify:
+        - 5aba31e99007ba0f570c12f7
+  meetings.createAndNotify:
+    args:
+      body:
+        user_ids_to_notify:
+        - 5aba31e99007ba0f570c12f7
+  contacts.restore:
+    args:
+      contact_id: '1201'
+  actions.restore:
+    args:
+      action_id: '1201'
+  relationships.restore:
+    args:
+      contact_id: '1201'
+      relationship_id: '1201'
+  contactFields.replaceChoices:
+    args:
+      custom_field_id: '1201'
+      body:
+        choices:
+        - Spring
+        - Summer
+        - Autumn
+        - Winter
+  companyFields.replaceChoices:
+    args:
+      company_field_id: '1201'
+      body:
+        choices:
+        - Small
+        - Medium
+        - Large
+  dealFields.replaceChoices:
+    args:
+      deal_field_id: '1201'
+      body:
+        choices:
+        - Small
+        - Medium
+        - Large
+  contacts.setPhoto:
+    args:
+      contact_id: 5aad9b039007ba18c9ebad13
+      file: https://example.com/photo.png
+  companies.setLogo:
+    args:
+      company_id: 5aad9b039007ba18c9ebad13
+      file: https://example.com/photo.png
+  attachments.upload:
+    args:
+      contact_id: 5aad9b039007ba18c9ebad13
+      reference_type: note
+      reference_id: 5afc1b69d556730b580596cb
+      file: https://example.com/plan.pdf

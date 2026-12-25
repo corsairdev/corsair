@@ -1,0 +1,130 @@
+displayName: Transistor
+domain: transistor.fm
+category: entertainment
+description: Manage Transistor shows, upload episode media, publish on a schedule, inspect analytics and manage
+  private subscribers.
+recommendedAuth: api_key
+connect:
+  fields:
+    api_key: { label: API key from the Transistor account settings, required: true }
+  check:
+    op: account.get
+    args: &id001 {}
+overviewNote: 'Copy your API key from Transistor. Start with shows.list and pass a show ID to episodes.list or subscribers.list.
+  Use page and per with meta.currentPage and meta.totalPages. Dates for analytics use dd-mm-yyyy. Upload audio or
+  video using media.upload, then use the returned audio_url or video URL in episodes.create. Publishing is a separate
+  step. Use the show time zone for scheduled releases. Adding subscribers can send welcome emails. The API allows ten requests per ten seconds. Transistor prohibits programmatically creating shows or episodes at scale.
+
+
+  Subscriber feed and subscription links stay private. Webhook endpoints can be registered, but the reference does
+  not describe a delivery signature. No incoming events. Uploads are limited to 256 MiB.
+
+
+  To run the optional live read, set TRANSISTOR_API_KEY and TRANSISTOR_LIVE=1.'
+examples:
+  read:
+    path: shows.list
+    title: List your shows
+    args: &id003
+      page: 1
+      per: 5
+  write:
+    path: episodes.create
+    title: Create a draft episode
+    args: &id002
+      show_id: 132543
+      number: 1
+      season: 2
+      title: Awesome podcast
+apiExamples:
+  account.get:
+    args: *id001
+  analytics.show:
+    args:
+      id: 123
+      start_date: 01-01-2026
+      end_date: 02-01-2026
+  analytics.episodes:
+    args:
+      id: 123
+  analytics.episode:
+    args:
+      id: 123
+  episodes.list:
+    args:
+      show_id: 132543
+      page: 1
+      per: 5
+  episodes.get:
+    args:
+      id: 123
+  media.upload:
+    args:
+      file:
+        filename: Episode1.mp3
+        contentType: audio/mpeg
+        base64: SGk=
+  episodes.create:
+    args: *id002
+  episodes.update:
+    args:
+      id: 123
+      title: Updated podcast
+  episodes.publish:
+    args:
+      id: 123
+      status: published
+  shows.list:
+    args: *id003
+  shows.get:
+    args:
+      id: 123
+  shows.update:
+    args:
+      id: 123
+      author: Updated Author
+      title: Updated Title
+  subscribers.list:
+    args:
+      show_id: 132543
+      page: 1
+      per: 5
+  subscribers.get:
+    args:
+      id: 123
+  subscribers.create:
+    args:
+      show_id: 132543
+      email: carol@example.com
+  subscribers.createBatch:
+    args:
+      show_id: 132543
+      emails:
+      - carol@example.com
+      - derek@example.com
+  subscribers.update:
+    args:
+      id: 123
+      email: carol@example.com
+  subscribers.deleteByEmail:
+    args:
+      show_id: 132543
+      email: carol@example.com
+  subscribers.delete:
+    args:
+      id: 123
+  webhooks.list:
+    args:
+      show_id: 132543
+  webhooks.subscribe:
+    args:
+      event_name: episode_created
+      show_id: 1
+      url: https://example.org/hook
+  webhooks.unsubscribe:
+    args:
+      id: 123
+  episodes.editDetails:
+    args:
+      id: 123
+      title: Updated podcast

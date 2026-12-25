@@ -1,0 +1,339 @@
+---
+title: "CallTrackingMetrics API: Geo Routers"
+sidebarTitle: "Geo Routers"
+description: "CallTrackingMetrics API reference for Geo Routers: 7 `calltrackingmetrics.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [CallTrackingMetrics API reference](/plugins/calltrackingmetrics/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`geoRouters.create`
+
+Make a geo router. It takes no calls until a tracking number points to it.
+
+**Risk:** `write`
+
+```ts
+await corsair.calltrackingmetrics.api.geoRouters.create({
+	body: {
+		name: 'Stores',
+		play_message: 'say:alice:en-US:Please enter your zip code',
+		route_by: 'zipcode',
+		default_state: 'prompt',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string \| number` | No | Account to use. Leave it out for the account you connected. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string,
+  play_message: string,
+  route_by: zipcode | areacode,
+  default_state: prompt | number | always,
+  retry_prompt_count?: number,
+  input_verify?: boolean,
+  default_route_to?: hangup | receiving_number | voice_menu,
+  voice_menu_id?: string | number,
+  default_number_id?: string | number,
+  multi_route_preference?: simultaneous | round robin | sequential,
+  default_match_radius?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object \| JsonValue[] \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  status?: string | boolean | null
+} | JsonValue[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`geoRouters.get`
+
+Get one geo router.
+
+**Risk:** `read`
+
+```ts
+await corsair.calltrackingmetrics.api.geoRouters.get({ geo_router_id: 'GEO1880123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string \| number` | No | Account to use. Leave it out for the account you connected. |
+| `geo_router_id` | `string \| number` | Yes | — |
+
+
+
+**Output:** `object \| JsonValue[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | null
+} | JsonValue[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`geoRouters.list`
+
+List geo routers, which send callers to a place near them.
+
+**Risk:** `read`
+
+```ts
+await corsair.calltrackingmetrics.api.geoRouters.list({ filter: 'North' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string \| number` | No | Account to use. Leave it out for the account you connected. |
+| `page` | `number` | No | Page number, from 1. |
+| `per_page` | `number` | No | Records on a page. 10 without it, 100 at most. |
+| `filter` | `string` | No | Name. |
+
+
+
+**Output:** `object \| JsonValue[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | null
+} | JsonValue[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## pauseNumber
+
+`geoRouters.pauseNumber`
+
+Pause a number of a geo router. Callers no longer go there.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.calltrackingmetrics.api.geoRouters.pauseNumber({ geo_router_id: 'GEO1880123', ppn_id: '40147' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string \| number` | No | Account to use. Leave it out for the account you connected. |
+| `geo_router_id` | `string \| number` | Yes | — |
+| `ppn_id` | `string \| number` | Yes | ID of the receiving number. |
+
+
+
+**Output:** `object \| JsonValue[] \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  status?: string | boolean | null
+} | JsonValue[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## resumeNumber
+
+`geoRouters.resumeNumber`
+
+Let callers go to a paused number of a geo router again.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.calltrackingmetrics.api.geoRouters.resumeNumber({ geo_router_id: 'GEO1880123', ppn_id: '40147' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string \| number` | No | Account to use. Leave it out for the account you connected. |
+| `geo_router_id` | `string \| number` | Yes | — |
+| `ppn_id` | `string \| number` | Yes | ID of the receiving number. |
+
+
+
+**Output:** `object \| JsonValue[] \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  status?: string | boolean | null
+} | JsonValue[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## runCommands
+
+`geoRouters.runCommands`
+
+Change many numbers of a geo router with a list of commands. purge delete deletes every number you did not mark.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.calltrackingmetrics.api.geoRouters.runCommands({ geo_router_id: 'GEO1880123', post_back_email: 'jane@example.org', body: 'create +15555553232 Store\naddzip +15555553232 21146 21144' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string \| number` | No | Account to use. Leave it out for the account you connected. |
+| `geo_router_id` | `string \| number` | Yes | — |
+| `global` | `1` | No | 1 to treat numbers as shared by the whole account. |
+| `create` | `1` | No | 1 to always make new receiving numbers. |
+| `post_back_url` | `string` | No | Address that gets the result. |
+| `post_back_email` | `string` | No | Email address that gets the result. |
+| `body` | `string` | Yes | One command on each line: create, update, addzip, delzip, clearzips, remove, mark or purge, then the phone number and its values. Example: addzip +15555553232 21146 21144. |
+
+
+
+**Output:** `object \| JsonValue[] \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  status?: string | boolean | null
+} | JsonValue[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`geoRouters.update`
+
+Change a geo router. It changes where live calls go.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.calltrackingmetrics.api.geoRouters.update({
+	geo_router_id: 'GEO1880123',
+	body: { name: 'Stores', play_message: 'say:alice:en-US:Please enter your zip code', route_by: 'zipcode' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string \| number` | No | Account to use. Leave it out for the account you connected. |
+| `geo_router_id` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string,
+  play_message: string,
+  route_by: zipcode | areacode,
+  default_state?: prompt | number | always,
+  retry_prompt_count?: number,
+  input_verify?: boolean,
+  default_route_to?: hangup | receiving_number | voice_menu,
+  voice_menu_id?: string | number,
+  default_number_id?: string | number,
+  multi_route_preference?: simultaneous | round robin | sequential,
+  default_match_radius?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object \| JsonValue[] \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  status?: string | boolean | null
+} | JsonValue[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

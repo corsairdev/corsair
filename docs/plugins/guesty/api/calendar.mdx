@@ -1,0 +1,449 @@
+---
+title: "Guesty API: Calendar"
+sidebarTitle: "Calendar"
+description: "Guesty API reference for Calendar: 6 `guesty.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Guesty API reference](/plugins/guesty/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`calendar.get`
+
+Read the price, minimum stay and availability of each day of one listing.
+
+**Risk:** `read`
+
+```ts
+await corsair.guesty.api.calendar.get({
+	id: '5fa02fa358d2db673e17bc2d',
+	startDate: '2023-01-01',
+	endDate: '2023-02-01',
+	includeAllotment: 'false',
+	ignoreInactiveChildAllotment: 'false',
+	ignoreUnlistedChildAllotment: 'false',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | Listing ID |
+| `startDate` | `string` | Yes | First day to be returned (format: YYYY-MM-DD) |
+| `endDate` | `string` | Yes | Last day to be returned (format: YYYY-MM-DD) |
+| `includeAllotment` | `boolean \| string` | No | Return day objects including allotment |
+| `ignoreInactiveChildAllotment` | `boolean \| string` | No | Specify ignoreInactiveChildAllotment=true to exclude inactive sub-units from the allotment calculation. Default value is false. |
+| `ignoreUnlistedChildAllotment` | `boolean \| string` | No | Specify ignoreUnlistedChildAllotment=true to exclude unlisted sub-units from the allotment calculation. Default value is false. |
+
+
+
+**Output:** `object \| object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  status?: number | null,
+  data: {
+    days: {
+      date?: string | null,
+      listingId?: number | string | null,
+      currency?: string | null,
+      price?: number | string | null,
+      isBasePrice?: boolean | null,
+      minNights?: number | string | null,
+      isBaseMinNights?: boolean | null,
+      status?: string | null,
+      allotment?: number | string | null,
+      blocks?: JsonValue | null,
+      blockRefs?: (string | Record<string, JsonValue>)[] | null,
+      reservationId?: number | string | null,
+      reservation?: JsonValue | null,
+      cta?: boolean | null,
+      ctd?: boolean | null
+    }[]
+  }
+} | {
+  date?: string | null,
+  listingId?: number | string | null,
+  currency?: string | null,
+  price?: number | string | null,
+  isBasePrice?: boolean | null,
+  minNights?: number | string | null,
+  isBaseMinNights?: boolean | null,
+  status?: string | null,
+  allotment?: number | string | null,
+  blocks?: JsonValue | null,
+  blockRefs?: (string | Record<string, JsonValue>)[] | null,
+  reservationId?: number | string | null,
+  reservation?: JsonValue | null,
+  cta?: boolean | null,
+  ctd?: boolean | null
+}[] | {
+  date?: string | null,
+  listingId?: number | string | null,
+  currency?: string | null,
+  price?: number | string | null,
+  isBasePrice?: boolean | null,
+  minNights?: number | string | null,
+  isBaseMinNights?: boolean | null,
+  status?: string | null,
+  allotment?: number | string | null,
+  blocks?: JsonValue | null,
+  blockRefs?: (string | Record<string, JsonValue>)[] | null,
+  reservationId?: number | string | null,
+  reservation?: JsonValue | null,
+  cta?: boolean | null,
+  ctd?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getMinified
+
+`calendar.getMinified`
+
+Read the calendar of one listing in a shorter form, good for long date ranges.
+
+**Risk:** `read`
+
+```ts
+await corsair.guesty.api.calendar.getMinified({
+	listingId: '5fa02fa358d2db673e17bc2d',
+	startDate: '2023-01-01',
+	endDate: '2023-02-01',
+	includeAllotment: 'false',
+	ignoreInactiveChildAllotment: 'false',
+	ignoreUnlistedChildAllotment: 'false',
+	view: 'compact',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `listingId` | `number \| string` | Yes | Listing ID |
+| `startDate` | `string` | Yes | First day to be returned (format: YYYY-MM-DD) |
+| `endDate` | `string` | Yes | Last day to be returned (format: YYYY-MM-DD) |
+| `includeAllotment` | `boolean \| string` | No | Return day objects including allotment |
+| `ignoreInactiveChildAllotment` | `boolean \| string` | No | Specify ignoreInactiveChildAllotment=true to exclude inactive sub-units from the allotment calculation. Default value is false. |
+| `ignoreUnlistedChildAllotment` | `boolean \| string` | No | Specify ignoreUnlistedChildAllotment=true to exclude unlisted sub-units from the allotment calculation. Default value is false. |
+| `view` | `compact \| full` | No | Calendar view type for optimized response |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `days` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="days full type">
+
+```text
+{
+  listingId?: number | string | null,
+  startDate?: string | null,
+  endDate?: string | null,
+  currency?: string | null,
+  calendar?: {
+    date?: string | null,
+    price?: number | string | null,
+    minNights?: number | string | null,
+    blocks?: JsonValue | null,
+    isBasePrice?: boolean | null,
+    isBaseMinNights?: boolean | null,
+    requestToBook?: boolean | null,
+    cta?: boolean | null,
+    ctd?: boolean | null,
+    blockIds?: string[] | null
+  }[] | null,
+  blocks?: Record<string, {
+    _id?: number | string | null,
+    listingId?: number | string | null,
+    startDate?: string | null,
+    endDate?: string | null,
+    type?: string | null,
+    note?: string | null,
+    reservationId?: number | string | null,
+    reservation?: JsonValue | null,
+    createdAt?: string | null,
+    createdBy?: string | null
+  }> | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listBlockLogs
+
+`calendar.listBlockLogs`
+
+Read who blocked or opened dates, and when.
+
+**Risk:** `read`
+
+```ts
+await corsair.guesty.api.calendar.listBlockLogs({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `listingId` | `number \| string` | No | Filters the logs by the Guesty listing ID. |
+| `userName` | `string` | No | Filter logs based on the user who created the block. |
+| `startDate` | `string` | No | Filter logs based on the block's start date. |
+| `endDate` | `string` | No | Filter logs based on the block's end date. |
+| `blockType` | `manual \| preparation_time` | No | Filters logs by the type of block (manual or preparation_time). |
+| `eventType` | `created \| updated \| removed` | No | Filters logs by the event type (created, updated, removed). |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  propertyName?: string | null,
+  userName?: string | null,
+  startDate?: string | null,
+  endDate?: string | null,
+  blockType?: string | null,
+  eventType?: string | null,
+  note?: string | null,
+  reason?: string | null,
+  doneAt?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listForListings
+
+`calendar.listForListings`
+
+Read the calendars of several listings for a date range.
+
+**Risk:** `read`
+
+```ts
+await corsair.guesty.api.calendar.listForListings({
+	listingIds: '5fa02fa358d2db673e17bc2d,5fa02fa358d2db673e17bc2e',
+	startDate: '2023-01-01',
+	endDate: '2023-02-01',
+	includeAllotment: 'false',
+	ignoreInactiveChildAllotment: 'false',
+	ignoreUnlistedChildAllotment: 'false',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `listingIds` | `string` | Yes | Listing IDs (comma separated) |
+| `startDate` | `string` | Yes | First day to be returned (format: YYYY-MM-DD) |
+| `endDate` | `string` | Yes | Last day to be returned (format: YYYY-MM-DD) |
+| `includeAllotment` | `boolean \| string` | No | Return day objects including allotment |
+| `ignoreInactiveChildAllotment` | `boolean \| string` | No | Specify ignoreInactiveChildAllotment=true to exclude inactive sub-units from the allotment calculation. Default value is false. |
+| `ignoreUnlistedChildAllotment` | `boolean \| string` | No | Specify ignoreUnlistedChildAllotment=true to exclude unlisted sub-units from the allotment calculation. Default value is false. |
+
+
+
+**Output:** `object \| object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  status?: number | null,
+  data: {
+    days: {
+      date?: string | null,
+      listingId?: number | string | null,
+      currency?: string | null,
+      price?: number | string | null,
+      isBasePrice?: boolean | null,
+      minNights?: number | string | null,
+      isBaseMinNights?: boolean | null,
+      status?: string | null,
+      allotment?: number | string | null,
+      blocks?: JsonValue | null,
+      blockRefs?: (string | Record<string, JsonValue>)[] | null,
+      reservationId?: number | string | null,
+      reservation?: JsonValue | null,
+      cta?: boolean | null,
+      ctd?: boolean | null
+    }[]
+  }
+} | {
+  date?: string | null,
+  listingId?: number | string | null,
+  currency?: string | null,
+  price?: number | string | null,
+  isBasePrice?: boolean | null,
+  minNights?: number | string | null,
+  isBaseMinNights?: boolean | null,
+  status?: string | null,
+  allotment?: number | string | null,
+  blocks?: JsonValue | null,
+  blockRefs?: (string | Record<string, JsonValue>)[] | null,
+  reservationId?: number | string | null,
+  reservation?: JsonValue | null,
+  cta?: boolean | null,
+  ctd?: boolean | null
+}[] | {
+  date?: string | null,
+  listingId?: number | string | null,
+  currency?: string | null,
+  price?: number | string | null,
+  isBasePrice?: boolean | null,
+  minNights?: number | string | null,
+  isBaseMinNights?: boolean | null,
+  status?: string | null,
+  allotment?: number | string | null,
+  blocks?: JsonValue | null,
+  blockRefs?: (string | Record<string, JsonValue>)[] | null,
+  reservationId?: number | string | null,
+  reservation?: JsonValue | null,
+  cta?: boolean | null,
+  ctd?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`calendar.update`
+
+Set the price, minimum stay or availability of a listing for a range of dates. The booking channels get the change.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.guesty.api.calendar.update({
+	id: '5d6e7a7ebf8e3800207735ad',
+	body: {
+		startDate: '2027-03-01',
+		endDate: '2027-03-05',
+		price: 120,
+		minNights: 2,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | Listing ID |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  startDate: string,
+  endDate: string,
+  status?: available | unavailable,
+  price?: number,
+  isBasePrice?: boolean,
+  minNights?: number,
+  isBaseMinNights?: boolean,
+  note?: string,
+  cta?: boolean,
+  ctd?: boolean,
+  useChildValues?: boolean,
+  blockReason?: Owner block | Offboarded | Migrated unit block | Maintenance | Onboarding | Emergency out of order | Do not sell | Deactivated | Other
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+
+## updateMany
+
+`calendar.updateMany`
+
+Set price, minimum stay or availability for several listings and date ranges at once. The booking channels get the change.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.guesty.api.calendar.updateMany({
+	body: [{
+		listingId: '5f8d0d55b54764421b7156c9',
+		startDate: '2027-03-01',
+		endDate: '2027-03-05',
+		status: 'unavailable',
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  listingId: number | string,
+  startDate: string,
+  endDate: string,
+  status?: available | unavailable,
+  price?: number,
+  isBasePrice?: boolean,
+  minNights?: number,
+  isBaseMinNights?: boolean,
+  note?: string,
+  cta?: boolean,
+  ctd?: boolean
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+

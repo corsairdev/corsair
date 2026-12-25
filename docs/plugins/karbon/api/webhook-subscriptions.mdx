@@ -1,0 +1,162 @@
+---
+title: "Karbon API: Webhook Subscriptions"
+sidebarTitle: "Webhook Subscriptions"
+description: "Karbon API reference for Webhook Subscriptions: 4 `karbon.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Karbon API reference](/plugins/karbon/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`webhookSubscriptions.create`
+
+Send events of one type, or of several with WebhookTypes, to an address. An API application can have one webhook for each type and one for several types.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.karbon.api.webhookSubscriptions.create({
+	body: { TargetUrl: 'https://example.com/webhook', WebhookType: 'Contact', SigningKey: '96434E14-3C96-4F07-9FC2-CCC736827309' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  TargetUrl: string,
+  WebhookType?: Contact | CustomField | Work | Note | User | Invoice | EstimateSummary,
+  WebhookTypes?: (Contact | CustomField | Work | Note | User | Invoice | EstimateSummary)[],
+  SigningKey: string,
+  BatchSize?: number,
+  BatchMaxDelaySeconds?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `TargetUrl` | `string` | Yes | A password or query value in it is masked. |
+| `WebhookType` | `string \| null` | No | — |
+| `WebhookTypes` | `string[] \| null` | No | — |
+| `BatchSize` | `number \| null` | No | — |
+| `BatchMaxDelaySeconds` | `number \| null` | No | — |
+
+
+
+---
+
+## get
+
+`webhookSubscriptions.get`
+
+Get the webhook of one type. Karbon answers 404 when there is none, or when it stopped it after ten failed deliveries.
+
+**Risk:** `read`
+
+```ts
+await corsair.karbon.api.webhookSubscriptions.get({ WebhookType: 'Contact' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `WebhookType` | `Contact \| CustomField \| Work \| Note \| User \| Invoice \| EstimateSummary \| Multi` | Yes | Multi is the one webhook that covers several types. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `TargetUrl` | `string` | Yes | A password or query value in it is masked. |
+| `WebhookType` | `string \| null` | No | — |
+| `WebhookTypes` | `string[] \| null` | No | — |
+| `BatchSize` | `number \| null` | No | — |
+| `BatchMaxDelaySeconds` | `number \| null` | No | — |
+
+
+
+---
+
+## remove
+
+`webhookSubscriptions.remove`
+
+Delete the webhook of one type, so its events stop.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.karbon.api.webhookSubscriptions.remove({ WebhookType: 'Contact' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `WebhookType` | `Contact \| CustomField \| Work \| Note \| User \| Invoice \| EstimateSummary \| Multi` | Yes | Multi is the one webhook that covers several types. |
+
+
+
+**Output:** `null`
+
+
+---
+
+## setTypes
+
+`webhookSubscriptions.setTypes`
+
+Replace the list of types that the webhook for several types covers.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.karbon.api.webhookSubscriptions.setTypes({
+	body: {
+		WebhookTypes: ['Contact', 'Work', 'Note'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  WebhookTypes: (Contact | CustomField | Work | Note | User | Invoice | EstimateSummary)[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+

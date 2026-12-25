@@ -1,0 +1,349 @@
+---
+title: "SigNoz API: Saved Views"
+sidebarTitle: "Saved Views"
+description: "SigNoz API reference for Saved Views: 5 `signoz.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [SigNoz API reference](/plugins/signoz/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`savedViews.create`
+
+Create saved view.
+
+**Risk:** `write`
+
+```ts
+await corsair.signoz.api.savedViews.create({
+	body: {
+		name: 'dashboard-audit-events',
+		schemaVersion: 'v2',
+		source: 'audit',
+		spec: {
+			displayName: 'Dashboard audit events',
+			panelType: 'list',
+			queries: [{
+				spec: {
+					filter: { expression: 'signoz.resource.kind = \'dashboard\'' },
+					limit: 100,
+					name: 'A',
+					order: [{
+						direction: 'desc',
+						key: { name: 'timestamp' },
+					}, {
+						direction: 'desc',
+						key: { name: 'id' },
+					}],
+					signal: 'logs',
+					source: 'audit',
+				},
+				type: 'builder_query',
+			}],
+			requestType: 'raw',
+			selectedFields: [{
+				fieldContext: 'log',
+				fieldDataType: 'string',
+				name: 'event_name',
+				signal: 'logs',
+			}, {
+				fieldContext: 'resource',
+				fieldDataType: 'string',
+				name: 'signoz.resource.kind',
+				signal: 'logs',
+			}],
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  generateName?: boolean,
+  name?: string,
+  schemaVersion: v2,
+  source: traces | logs | metrics | meter | ai_observability | audit,
+  spec: {
+    display?: {
+      color?: string,
+      fontSize?: string,
+      format?: string,
+      maxLines?: number
+    },
+    displayName: string,
+    panelType: value | graph | table | list | trace,
+    queries: Record<string, JsonValue>[],
+    requestType: scalar | time_series | raw | raw_stream | trace | heatmap | distribution,
+    selectedFields?: {
+      description?: string,
+      fieldContext?: metric | log | span | trace | resource | scope | attribute | body | "",
+      fieldDataType?: string | bool | float64 | int64 | number | "",
+      name: string,
+      signal?: traces | logs | metrics | "",
+      unit?: string
+    }[]
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `status` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`savedViews.delete`
+
+Delete saved view.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.signoz.api.savedViews.delete({ id: '123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`savedViews.get`
+
+Get saved view.
+
+**Risk:** `read`
+
+```ts
+await corsair.signoz.api.savedViews.get({ id: '123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `status` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  createdAt?: string | null,
+  createdBy?: string | null,
+  id?: string | number | null,
+  name?: string | null,
+  schemaVersion?: string | null,
+  source?: string | null,
+  spec?: {
+  } | null,
+  updatedAt?: string | null,
+  updatedBy?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`savedViews.list`
+
+List saved views.
+
+**Risk:** `read`
+
+```ts
+await corsair.signoz.api.savedViews.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `source` | `traces \| logs \| metrics \| meter \| ai_observability \| audit` | No | — |
+| `name` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | Yes | — |
+| `status` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`savedViews.update`
+
+Update saved view. Replaces the current configuration. Include all settings to keep.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.signoz.api.savedViews.update({
+	id: '123',
+	body: {
+		schemaVersion: 'v2',
+		source: 'traces',
+		spec: {
+			displayName: 'Slow checkout traces (over 250ms)',
+			panelType: 'list',
+			queries: [{
+				spec: {
+					filter: { expression: 'service.name = \'checkoutservice\' AND duration_nano > 250000000' },
+					limit: 100,
+					name: 'A',
+					order: [{
+						direction: 'desc',
+						key: { name: 'timestamp' },
+					}],
+					signal: 'traces',
+				},
+				type: 'builder_query',
+			}],
+			requestType: 'raw',
+			selectedFields: [{
+				fieldContext: 'resource',
+				fieldDataType: 'string',
+				name: 'service.name',
+				signal: 'traces',
+			}, {
+				fieldContext: 'span',
+				fieldDataType: 'string',
+				name: 'name',
+				signal: 'traces',
+			}, {
+				fieldContext: 'span',
+				fieldDataType: 'float64',
+				name: 'duration_nano',
+				signal: 'traces',
+			}, {
+				fieldContext: 'attribute',
+				fieldDataType: 'string',
+				name: 'http.status_code',
+				signal: 'traces',
+			}],
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  schemaVersion: v2,
+  source: traces | logs | metrics | meter | ai_observability | audit,
+  spec: {
+    display?: {
+      color?: string,
+      fontSize?: string,
+      format?: string,
+      maxLines?: number
+    },
+    displayName: string,
+    panelType: value | graph | table | list | trace,
+    queries: Record<string, JsonValue>[],
+    requestType: scalar | time_series | raw | raw_stream | trace | heatmap | distribution,
+    selectedFields?: {
+      description?: string,
+      fieldContext?: metric | log | span | trace | resource | scope | attribute | body | "",
+      fieldDataType?: string | bool | float64 | int64 | number | "",
+      name: string,
+      signal?: traces | logs | metrics | "",
+      unit?: string
+    }[]
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+

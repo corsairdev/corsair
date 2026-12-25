@@ -1,0 +1,414 @@
+---
+title: "Confluent Cloud API: Peerings"
+sidebarTitle: "Peerings"
+description: "Confluent Cloud API reference for Peerings: 5 `confluent.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Confluent Cloud API reference](/plugins/confluent/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`peerings.create`
+
+Create a Peering.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.confluent.api.peerings.create({
+	body: {
+		spec: {
+			cloud: {
+				kind: 'AwsPeering',
+				account: '000000000000',
+				vpc: 'vpc-00000000000000000',
+				routes: ['10.108.16.0/21'],
+				customer_region: 'us-east-1',
+			},
+			environment: { id: 'env-00000' },
+			network: { id: 'n-00000' },
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  spec: {
+    display_name?: string,
+    cloud: {
+      kind: AwsPeering,
+      account: string,
+      vpc: string,
+      routes: string[],
+      customer_region: string
+    } | {
+      kind: GcpPeering,
+      project: string,
+      vpc_network: string,
+      import_custom_routes?: boolean
+    } | {
+      kind: AzurePeering,
+      tenant: string,
+      vnet: string,
+      customer_region: string
+    },
+    environment: {
+      id: string | number,
+      environment?: string
+    },
+    network: {
+      id: string | number,
+      environment?: string
+    }
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `api_version` | `string \| null` | No | — |
+| `kind` | `string \| null` | No | — |
+| `id` | `string \| number \| null` | No | — |
+| `metadata` | `object \| null` | No | — |
+| `spec` | `object \| null` | No | — |
+| `status` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="metadata full type">
+
+```text
+{
+  self?: string | null,
+  resource_name?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  deleted_at?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="spec full type">
+
+```text
+{
+  display_name?: string | null,
+  cloud?: Record<string, JsonValue> | null,
+  environment?: {
+    id?: string | number | null
+  } | null,
+  network?: {
+    id?: string | number | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="status full type">
+
+```text
+{
+  phase?: string | null,
+  error_code?: string | null,
+  error_message?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`peerings.delete`
+
+Delete a Peering.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.confluent.api.peerings.delete({ id: '123', environment: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `environment` | `string` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`peerings.get`
+
+Read a Peering.
+
+**Risk:** `read`
+
+```ts
+await corsair.confluent.api.peerings.get({ id: '123', environment: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `environment` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `api_version` | `string \| null` | No | — |
+| `kind` | `string \| null` | No | — |
+| `id` | `string \| number \| null` | No | — |
+| `metadata` | `object \| null` | No | — |
+| `spec` | `object \| null` | No | — |
+| `status` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="metadata full type">
+
+```text
+{
+  self?: string | null,
+  resource_name?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  deleted_at?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="spec full type">
+
+```text
+{
+  display_name?: string | null,
+  cloud?: Record<string, JsonValue> | null,
+  environment?: {
+    id?: string | number | null
+  } | null,
+  network?: {
+    id?: string | number | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="status full type">
+
+```text
+{
+  phase?: string | null,
+  error_code?: string | null,
+  error_message?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`peerings.list`
+
+List of Peerings.
+
+**Risk:** `read`
+
+```ts
+await corsair.confluent.api.peerings.list({
+	'spec.display_name': ['sample'],
+	'status.phase': ['sample'],
+	environment: 'sample',
+	'spec.network': ['sample'],
+	page_size: 1,
+	page_token: 'sample',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `spec.display_name` | `string[]` | No | — |
+| `status.phase` | `string[]` | No | — |
+| `environment` | `string` | Yes | — |
+| `spec.network` | `string[]` | No | — |
+| `page_size` | `number` | No | — |
+| `page_token` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `api_version` | `string \| null` | No | — |
+| `kind` | `string \| null` | No | — |
+| `metadata` | `object \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="metadata full type">
+
+```text
+{
+  first?: string | null,
+  last?: string | null,
+  prev?: string | null,
+  next?: string | null,
+  total_size?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`peerings.update`
+
+Edit display name without changing the underlying resource.
+
+**Risk:** `write`
+
+```ts
+await corsair.confluent.api.peerings.update({
+	id: '123',
+	body: {
+		spec: {
+			display_name: 'Operations',
+			environment: { id: 'env-00000' },
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  spec: {
+    display_name?: string,
+    environment: {
+      id: string | number
+    }
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `api_version` | `string \| null` | No | — |
+| `kind` | `string \| null` | No | — |
+| `id` | `string \| number \| null` | No | — |
+| `metadata` | `object \| null` | No | — |
+| `spec` | `object \| null` | No | — |
+| `status` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="metadata full type">
+
+```text
+{
+  self?: string | null,
+  resource_name?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  deleted_at?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="spec full type">
+
+```text
+{
+  display_name?: string | null,
+  cloud?: Record<string, JsonValue> | null,
+  environment?: {
+    id?: string | number | null
+  } | null,
+  network?: {
+    id?: string | number | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="status full type">
+
+```text
+{
+  phase?: string | null,
+  error_code?: string | null,
+  error_message?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

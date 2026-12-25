@@ -1,0 +1,99 @@
+---
+title: "Immich API: Downloads"
+sidebarTitle: "Downloads"
+description: "Immich API reference for Downloads: 2 `immich.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Immich API reference](/plugins/immich/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createArchive
+
+`downloads.createArchive`
+
+Download several assets as one ZIP file of up to 100 MB. downloads.plan tells the size first.
+
+**Risk:** `read`
+
+```ts
+await corsair.immich.api.downloads.createArchive({
+	assetIds: ['3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `archiveName` | `string` | No | The name of the archive to download, without extension |
+| `assetIds` | `(string \| number)[]` | Yes | Asset IDs |
+| `edited` | `boolean` | No | Download edited asset if available |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a file id (fil_…): pass it to another app wherever that app takes a file URL, or read its text a page at a time with corsair.files.api files.text. |
+| `sourceUrl` | `string` | No | The app's own short-lived link to this file, when it gives one. Anyone holding it can download the file until sourceUrlExpiresAt. |
+| `sourceUrlExpiresAt` | `string` | No | When sourceUrl stops working (ISO 8601), when the app says. Missing when the app gives no time. |
+
+
+
+---
+
+## plan
+
+`downloads.plan`
+
+See how large a download of assets, an album or a whole library is, and how to split it into archives.
+
+**Risk:** `read`
+
+```ts
+await corsair.immich.api.downloads.plan({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `albumId` | `string \| number` | No | Album ID to download |
+| `archiveSize` | `number` | No | Archive size limit in bytes |
+| `assetIds` | `(string \| number)[]` | No | Asset IDs to download |
+| `userId` | `string \| number` | No | User ID to download assets from |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `archives` | `object[]` | Yes | — |
+| `totalSize` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="archives full type">
+
+```text
+{
+  assetIds?: (string | number)[] | null,
+  size?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

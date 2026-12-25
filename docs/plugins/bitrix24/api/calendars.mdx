@@ -1,0 +1,172 @@
+---
+title: "Bitrix24 API: Calendars"
+sidebarTitle: "Calendars"
+description: "Bitrix24 API reference for Calendars: 4 `bitrix24.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Bitrix24 API reference](/plugins/bitrix24/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`calendars.create`
+
+Adds a new calendar. The method does not check whether the user from ownerId exists or whether the caller has rights to their calendar. The access setting shares the calendar with other people.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.bitrix24.api.calendars.create({
+	type: 'user',
+	ownerId: 2,
+	name: 'New Section',
+	description: 'Description for section',
+	color: '#9cbeee',
+	text_color: '#283000',
+	export: { ALLOW: false, SET: '3_9' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `string` | Yes | — |
+| `ownerId` | `string \| number` | No | — |
+| `name` | `string` | Yes | — |
+| `description` | `string` | No | — |
+| `color` | `string` | No | — |
+| `text_color` | `string` | No | — |
+| `export` | `Record<string, JsonValue>` | No | — |
+| `access` | `Record<string, JsonValue>` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `string \| number` | Yes | — |
+| `next` | `string \| number \| null` | No | — |
+| `total` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## delete
+
+`calendars.delete`
+
+Deletes a calendar along with all its events. A deleted calendar and its events cannot be restored.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.bitrix24.api.calendars.delete({ type: 'user', ownerId: 2, id: 521 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `string` | Yes | — |
+| `ownerId` | `string \| number` | No | — |
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `boolean` | Yes | — |
+| `next` | `string \| number \| null` | No | — |
+| `total` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## list
+
+`calendars.list`
+
+Retrieves a list of calendars of the specified type and owner to which the user has the right to view event time. The method has no pagination.
+
+**Risk:** `read`
+
+```ts
+await corsair.bitrix24.api.calendars.list({ type: 'user', ownerId: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `string` | Yes | — |
+| `ownerId` | `string \| number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `JsonValue[]` | Yes | — |
+| `next` | `string \| number \| null` | No | — |
+| `total` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## update
+
+`calendars.update`
+
+Updates the calendar: it changes only the parameters that are passed. The method replaces the access object entirely. The calendar is identified only by the id parameter: the type and the owner are taken from the saved calendar, and the method checks rights by them. The access setting replaces who can see the calendar.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.bitrix24.api.calendars.update({
+	id: 325,
+	type: 'user',
+	ownerId: 2,
+	name: 'Changed Section Name',
+	description: 'New description for section',
+	color: '#9cbeaa',
+	text_color: '#283099',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `string` | Yes | — |
+| `ownerId` | `string \| number` | No | — |
+| `id` | `string \| number` | Yes | — |
+| `name` | `string` | No | — |
+| `description` | `string` | No | — |
+| `color` | `string` | No | — |
+| `text_color` | `string` | No | — |
+| `access` | `Record<string, JsonValue>` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `string \| number` | Yes | — |
+| `next` | `string \| number \| null` | No | — |
+| `total` | `string \| number \| null` | No | — |
+
+
+
+---
+

@@ -1,0 +1,398 @@
+---
+title: "Less Annoying CRM API: Events"
+sidebarTitle: "Events"
+description: "Less Annoying CRM API reference for Events: 6 `lessannoyingcrm.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Less Annoying CRM API reference](/plugins/lessannoyingcrm/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`events.create`
+
+Creates an event on your calendar or one you may edit.
+
+**Risk:** `write`
+
+```ts
+await corsair.lessannoyingcrm.api.events.create({ Name: 'Follow up with Ana', StartDate: '2026-12-28T15:00:00-05:00', EndDate: '2026-12-28T15:00:00-05:00' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Name` | `string` | Yes | The name of the event. |
+| `StartDate` | `string` | Yes | The start date and time of the event. |
+| `EndDate` | `string` | Yes | The end date and time of the event. |
+| `IsAllDay` | `boolean` | No | Whether or not this is an all day event. |
+| `Location` | `string` | No | The location of the event. |
+| `Description` | `string` | No | A description of the event. |
+| `CalendarId` | `string \| number` | No | The calendar that this event will be attached to. |
+| `Attendees` | `object[]` | No | An array of attendees with their Id, their corresponding attendance status and IsUser which denotes whether the attendee is a User, otherwise the attendee is a contact. |
+| `IsRecurring` | `boolean` | No | Whether or not this is a repeating (recurring) event on your calendar. |
+| `RecurrenceRule` | `string` | No | The rule to determine how frequently this event recurs. |
+| `EndRecurrenceRule` | `string` | No | The last date this recurring event should appear on your calendar. |
+
+<AccordionGroup>
+<Accordion title="Attendees full type">
+
+```text
+{
+  IsUser?: boolean | null,
+  AttendeeId?: string | number | null,
+  AttendanceStatus?: IsAttending | Maybe | NotAttending | "" | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `EventId` | `number \| string` | Yes | — |
+
+
+
+---
+
+## delete
+
+`events.delete`
+
+Deletes an event from your calendar, as well as the calendars of any other attending user. If you want to remove yourself from an event, use EditEvent instead.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.lessannoyingcrm.api.events.delete({ EventId: '4146238435982383232929390227415' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `EventId` | `string \| number` | Yes | The Id of the event you want to delete. |
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`events.get`
+
+Gets a single event from the calendar based on the Id of the event.
+
+**Risk:** `read`
+
+```ts
+await corsair.lessannoyingcrm.api.events.get({ EventId: '4146238435982383232929390227415' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `EventId` | `string \| number` | Yes | The Id of the event you want to get. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `EventId` | `number \| string` | Yes | — |
+| `Name` | `string \| null` | No | — |
+| `StartDate` | `string \| null` | No | — |
+| `EndDate` | `string \| null` | No | — |
+| `OriginalStartDate` | `string \| null` | No | — |
+| `OriginalEndDate` | `string \| null` | No | — |
+| `Location` | `string \| null` | No | — |
+| `Description` | `string \| null` | No | — |
+| `IsAllDay` | `boolean \| null` | No | — |
+| `IsRecurring` | `boolean \| null` | No | — |
+| `RecurrenceEventId` | `number \| string \| null` | No | — |
+| `RecurrenceRule` | `string \| null` | No | — |
+| `EndRecurrenceDate` | `string \| null` | No | — |
+| `Status` | `string \| null` | No | — |
+| `SeriesNumber` | `number \| string \| null` | No | — |
+| `IsException` | `boolean \| null` | No | — |
+| `DateCreated` | `string \| null` | No | — |
+| `DateUpdated` | `string \| null` | No | — |
+| `ContactIds` | `(number \| string)[] \| null` | No | — |
+| `UserIds` | `(number \| string)[] \| null` | No | — |
+| `Attendees` | `object[] \| null` | No | — |
+| `CalendarId` | `number \| string \| null` | No | — |
+| `ContactMetaData` | `object[] \| null` | No | — |
+| `UserMetaData` | `object[] \| null` | No | — |
+| `CalendarMetaData` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="Attendees full type">
+
+```text
+{
+  IsUser?: boolean | null,
+  AttendeeId?: number | string | null,
+  AttendanceStatus?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="ContactMetaData full type">
+
+```text
+{
+  Name?: string | null,
+  AssignedTo?: number | string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="UserMetaData full type">
+
+```text
+{
+  FirstName?: string | null,
+  LastName?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="CalendarMetaData full type">
+
+```text
+{
+  Name?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`events.list`
+
+Gets all events between a date range; will return all visible events by default, but can be filtered by calendar, contact, or user.
+
+**Risk:** `read`
+
+```ts
+await corsair.lessannoyingcrm.api.events.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `SortDirection` | `Ascending \| Descending` | No | Whether the results should be sorted in ascending or descending order. |
+| `StartDate` | `string` | No | The start date (inclusive) of the range of events you want to retrieve. |
+| `EndDate` | `string` | No | The end date (inclusive) of the range of events you want to retrieve. |
+| `UserFilter` | `(string \| number)[]` | No | If you'd like to only see events assigned to specific users, pass their UserIds into this field and we'll filter the results to only show those users' events. |
+| `CalendarFilter` | `(string \| number)[]` | No | If you specify this parameter, only events matching the given CalendarIds will be returned. |
+| `ContactId` | `string \| number` | No | If you specify this parameter, only events attached to this contact will be returned. |
+| `MaxNumberOfResults` | `number` | No | How many results should be returned from a single API call? |
+| `Page` | `number` | No | If there are more results than MaxNumberOfResults , you can call this function again with an incremented Page value to get the next page of results. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `HasMoreResults` | `boolean` | Yes | — |
+| `Results` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="Results full type">
+
+```text
+{
+  EventId?: number | string | null,
+  Name?: string | null,
+  StartDate?: string | null,
+  EndDate?: string | null,
+  OriginalStartDate?: string | null,
+  OriginalEndDate?: string | null,
+  Location?: string | null,
+  Description?: string | null,
+  IsAllDay?: boolean | null,
+  IsRecurring?: boolean | null,
+  RecurrenceEventId?: number | string | null,
+  RecurrenceRule?: string | null,
+  EndRecurrenceDate?: string | null,
+  Status?: string | null,
+  SeriesNumber?: number | string | null,
+  IsException?: boolean | null,
+  DateCreated?: string | null,
+  DateUpdated?: string | null,
+  ContactIds?: (number | string)[] | null,
+  UserIds?: (number | string)[] | null,
+  Attendees?: {
+    IsUser?: boolean | null,
+    AttendeeId?: number | string | null,
+    AttendanceStatus?: string | null
+  }[] | null,
+  CalendarId?: number | string | null,
+  ContactMetaData?: {
+    Name?: string | null,
+    AssignedTo?: number | string | null
+  }[] | null,
+  UserMetaData?: {
+    FirstName?: string | null,
+    LastName?: string | null
+  }[] | null,
+  CalendarMetaData?: {
+    Name?: string | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listForContact
+
+`events.listForContact`
+
+Returns all events for a contact.
+
+**Risk:** `read`
+
+```ts
+await corsair.lessannoyingcrm.api.events.listForContact({ ContactId: '4146238435982383232929390227415' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ContactId` | `string \| number` | Yes | The contact to get events for. |
+| `MaxNumberOfResults` | `number` | No | How many results should be returned from a single API call? |
+| `Page` | `number` | No | If there are more results than MaxNumberOfResults , you can call this function again with an incremented Page value to get the next page of results. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `HasMoreResults` | `boolean` | Yes | — |
+| `Results` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="Results full type">
+
+```text
+{
+  EventId?: number | string | null,
+  Name?: string | null,
+  StartDate?: string | null,
+  EndDate?: string | null,
+  OriginalStartDate?: string | null,
+  OriginalEndDate?: string | null,
+  Location?: string | null,
+  Description?: string | null,
+  IsAllDay?: boolean | null,
+  IsRecurring?: boolean | null,
+  RecurrenceEventId?: number | string | null,
+  RecurrenceRule?: string | null,
+  EndRecurrenceDate?: string | null,
+  Status?: string | null,
+  SeriesNumber?: number | string | null,
+  IsException?: boolean | null,
+  DateCreated?: string | null,
+  DateUpdated?: string | null,
+  ContactIds?: (number | string)[] | null,
+  UserIds?: (number | string)[] | null,
+  Attendees?: {
+    IsUser?: boolean | null,
+    AttendeeId?: number | string | null,
+    AttendanceStatus?: string | null
+  }[] | null,
+  CalendarId?: number | string | null,
+  ContactMetaData?: {
+    Name?: string | null,
+    AssignedTo?: number | string | null
+  }[] | null,
+  UserMetaData?: {
+    FirstName?: string | null,
+    LastName?: string | null
+  }[] | null,
+  CalendarMetaData?: {
+    Name?: string | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`events.update`
+
+Updates an existing event.
+
+**Risk:** `write`
+
+```ts
+await corsair.lessannoyingcrm.api.events.update({ EventId: '4146238435982383232929390227415', Name: 'Follow up with Ana' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `EventId` | `string \| number` | Yes | The id of the event to update. |
+| `Name` | `string \| null` | No | The name of the event. |
+| `StartDate` | `string \| null` | No | The start date and time of the event. |
+| `EndDate` | `string \| null` | No | The end date and time of the event. |
+| `IsAllDay` | `boolean \| null` | No | Whether or not this is an all day event. |
+| `Location` | `string \| null` | No | The location of the event. |
+| `Description` | `string \| null` | No | A description of the event. |
+| `CalendarId` | `string \| number \| null` | No | The calendar that this event will be attached to. |
+| `Attendees` | `object[] \| null` | No | An array of attendees with their Id, their corresponding attendance status and IsUser which denotes whether the attendee is a User, otherwise the attendee is a contact. |
+| `RecurrenceRule` | `string \| null` | No | The rule to determine how frequently this event recurs. |
+| `EndRecurrenceRule` | `string \| null` | No | The last date this recurring event should appear on your calendar. |
+
+<AccordionGroup>
+<Accordion title="Attendees full type">
+
+```text
+{
+  IsUser?: boolean | null,
+  AttendeeId?: string | number | null,
+  AttendanceStatus?: IsAttending | Maybe | NotAttending | "" | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+

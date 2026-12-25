@@ -1,0 +1,149 @@
+---
+title: "JobTread plugin"
+sidebarTitle: "Overview"
+description: "Manage construction jobs, customers, estimates, invoices, schedules, daily logs, time entries and files in JobTread."
+---
+
+Use **JobTread** through Corsair: one client, typed API calls.
+
+In JobTread, open your profile, choose API Grants, and create a grant. Copy the grant key right away, because JobTread shows it once. A key stops working after three months without use.
+
+Start with `account.current`. It returns the organizations the key can reach, and most list calls take an `organizationId` from there. Lists also accept a `jobId`, `accountId` or another parent where one is offered.
+
+Each call returns a useful set of fields. To choose your own, pass `fields` in the shape JobTread uses, such as `{ "name": {}, "location": { "id": {}, "address": {} } }`. Give every nested record an `id`.
+
+To filter a list, pass `where`, such as `["name", "=", "Smith"]` or `{ "and": [["type", "=", "customer"], ["name", "like", "%Smith%"]] }`. To get the next page, send `nextPage` back as `page`. `queries.read` runs any read query for reports and totals.
+
+Calls that add a task, customer or daily log tell nobody themselves. Creating or changing a record can still start automations the account set up in JobTread, and those may message the customer. Use the version ending in `AndNotify` to notify the people assigned.
+
+Webhook events are not offered, because JobTread documents no signature for them.
+
+[API reference](https://app.jobtread.com/docs)
+
+**What you get:**
+
+- 237 typed API operations
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/jobtread better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/jobtread better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/jobtread better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/jobtread better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { jobtread } from '@corsair-dev/jobtread';
+
+export const corsair = createCorsair({
+	plugins: [
+		jobtread({
+			authType: 'api_key',
+		}),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="API Key (Recommended)">
+
+Before the first authenticated call, store the JobTread credentials for the selected tenant and account. Supply `api_key`. With Hub, enter the values together on the connect page. Keep secrets out of shell arguments. See [API key auth](/concepts/api-key).
+
+```ts
+jobtread({
+	authType: 'api_key',
+})
+```
+
+More: [API Key](/concepts/api-key)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'jobtread',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**Returns the connected user, when the grant key expires, and the organizations it can reach.**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.jobtread.api.account.current({});
+```
+
+
+**`access.create`**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.jobtread.api.access.create({
+	assignee: { membershipId: '22NSmem4b' },
+	targetId: '22NStarge9q',
+	targetType: 'comment',
+});
+```
+
+
+See the full list on the [API](/plugins/jobtread/api) page.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/jobtread/api">
+    Every `jobtread.api.*` operation with input and output types.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>

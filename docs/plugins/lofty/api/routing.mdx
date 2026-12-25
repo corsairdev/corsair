@@ -1,0 +1,298 @@
+---
+title: "Lofty API: Routing"
+sidebarTitle: "Routing"
+description: "Lofty API reference for Routing: 6 `lofty.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Lofty API reference](/plugins/lofty/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getDefaultRule
+
+`routing.getDefaultRule`
+
+Returns the default / fallback routing rule configured on your team for the given business type. You need MANAGE_LEAD_DISTRIBUTION or MANAGE_LEAD_DISTRIBUTION_DEPARTMENT permission.
+
+**Risk:** `read`
+
+```ts
+await corsair.lofty.api.routing.getDefaultRule({ type: '1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `1 \| 2 \| 4` | Yes | Routing business type. |
+| `roleId` | `string \| number` | No | Role ID. Required when type = 4 (ASSISTANT_LEAD). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `roleId` | `number \| string \| null` | No | — |
+| `businessType` | `number \| string \| null` | No | — |
+| `strategyType` | `number \| string \| null` | No | — |
+| `touchMinutes` | `number \| string \| null` | No | — |
+| `assigneeAgentName` | `string \| null` | No | — |
+| `assigneeAgentId` | `number \| string \| null` | No | — |
+| `assigneeGroupName` | `string \| null` | No | — |
+| `assigneeGroupId` | `number \| string \| null` | No | — |
+| `updateTime` | `number \| string \| null` | No | — |
+
+
+
+---
+
+## listMembers
+
+`routing.listMembers`
+
+Returns members that can be assigned when routing leads of the given business type. You need MANAGE_LEAD_DISTRIBUTION or MANAGE_LEAD_DISTRIBUTION_DEPARTMENT permission.
+
+**Risk:** `read`
+
+```ts
+await corsair.lofty.api.routing.listMembers({ type: '1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `1 \| 2 \| 4` | Yes | Routing business type. |
+| `roleId` | `string \| number` | No | Role ID. Required when type = 4 (ASSISTANT_LEAD). |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | null,
+  type?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listRoles
+
+`routing.listRoles`
+
+Returns the assignable roles defined on your team. Use the returned IDs when the routing business type is ASSISTANT_LEAD. You need MANAGE_LEAD_DISTRIBUTION or MANAGE_LEAD_DISTRIBUTION_DEPARTMENT permission.
+
+**Risk:** `read`
+
+```ts
+await corsair.lofty.api.routing.listRoles({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listRules
+
+`routing.listRules`
+
+Returns the routing rules configured on your team for the given business type. You need MANAGE_LEAD_DISTRIBUTION or MANAGE_LEAD_DISTRIBUTION_DEPARTMENT permission.
+
+**Risk:** `read`
+
+```ts
+await corsair.lofty.api.routing.listRules({ type: '1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `1 \| 2 \| 4` | Yes | Routing business type. |
+| `roleId` | `string \| number` | No | Role ID. Required when type = 4 (ASSISTANT_LEAD). |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | null,
+  locationRule?: {
+    locationMatchType?: number | string | null,
+    state?: string | null,
+    county?: string | null,
+    city?: string | null,
+    zipcode?: string | null,
+    streetAddress?: string | null
+  } | null,
+  sourceName?: string | null,
+  sourceMatchType?: number | string | null,
+  tagNames?: string[] | null,
+  tagMatchType?: number | string | null,
+  groupNames?: string[] | null,
+  groupMatchType?: number | string | null,
+  phone?: string | null,
+  priceMin?: number | string | null,
+  priceMax?: number | string | null,
+  leadType?: string | null,
+  leadTypeFilters?: string | null,
+  activeHours?: {
+    activeDays?: (number | string)[] | null,
+    hoursStart?: number | string | null,
+    hoursEnd?: number | string | null
+  } | null,
+  routingStrategy?: {
+    strategyType?: number | string | null,
+    groupId?: number | string | null,
+    groupName?: string | null,
+    touchMinutes?: number | string | null,
+    memberWeights?: {
+      memberId?: number | string | null,
+      firstName?: string | null,
+      lastName?: string | null,
+      weight?: number | string | null
+    } | null
+  } | null,
+  ruleSwitch?: boolean | null,
+  updateTime?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateDefaultRule
+
+`routing.updateDefaultRule`
+
+Changes the fallback routing rule. New leads follow it at once.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.lofty.api.routing.updateDefaultRule({
+	type: '1',
+	body: { roleId: 1201 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `1 \| 2 \| 4` | Yes | Routing business type. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  roleId?: string | number,
+  strategyType?: number,
+  touchMinutes?: number,
+  assigneeAgentId?: string | number,
+  assigneeGroupId?: string | number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `string`
+
+
+---
+
+## updateRule
+
+`routing.updateRule`
+
+Changes a lead routing rule. New leads follow it at once.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.lofty.api.routing.updateRule({
+	type: '1',
+	body: { id: 1201 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `1 \| 2 \| 4` | Yes | Routing business type. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  id?: string | number,
+  activeHours?: {
+    activeDays?: number[],
+    hoursStart?: number,
+    hoursEnd?: number
+  },
+  routingStrategy?: {
+    strategyType?: number,
+    groupId?: string | number,
+    groupName?: string,
+    touchMinutes?: number,
+    memberWeights?: {
+      memberId?: string | number,
+      firstName?: string,
+      lastName?: string,
+      weight?: number
+    }
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `string`
+
+
+---
+

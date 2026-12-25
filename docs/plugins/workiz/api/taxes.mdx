@@ -1,0 +1,228 @@
+---
+title: "Workiz API: Taxes"
+sidebarTitle: "Taxes"
+description: "Workiz API reference for Taxes: 4 `workiz.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Workiz API reference](/plugins/workiz/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`taxes.create`
+
+Creates an active tax. A tax group (isGroup) is made of other active taxes that are not groups, each optionally limited to one item type, and its rate is the sum of their rates.
+
+**Risk:** `write`
+
+```ts
+await corsair.workiz.api.taxes.create({
+	body: { name: 'Sales tax' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string,
+  rate?: number,
+  agency?: string | null,
+  isDefault?: boolean,
+  isGroup?: boolean,
+  subTaxes?: {
+    taxId: string | number,
+    itemType?: product | service | hours | expense | equipment | warranty | asset | null
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `rate` | `number \| string \| null` | No | — |
+| `agency` | `string \| null` | No | — |
+| `isDefault` | `boolean \| null` | No | — |
+| `active` | `boolean \| null` | No | — |
+| `isGroup` | `boolean \| null` | No | — |
+| `subTaxes` | `object[] \| null` | No | — |
+| `disabledOn` | `string \| null` | No | — |
+| `created` | `string \| null` | No | — |
+| `updated` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="subTaxes full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | null,
+  rate?: number | string | null,
+  itemType?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## disable
+
+`taxes.disable`
+
+Disables a tax, so it can no longer be added to jobs or documents.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.workiz.api.taxes.disable({ id: 'TAX-8d2a6f1b4c9e3075' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | The tax ID (prefix TAX-). |
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`taxes.get`
+
+Retrieves a single tax by its ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.workiz.api.taxes.get({ id: 'TAX-8d2a6f1b4c9e3075' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | The tax ID (prefix TAX-). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `rate` | `number \| string \| null` | No | — |
+| `agency` | `string \| null` | No | — |
+| `isDefault` | `boolean \| null` | No | — |
+| `active` | `boolean \| null` | No | — |
+| `isGroup` | `boolean \| null` | No | — |
+| `subTaxes` | `object[] \| null` | No | — |
+| `disabledOn` | `string \| null` | No | — |
+| `created` | `string \| null` | No | — |
+| `updated` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="subTaxes full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | null,
+  rate?: number | string | null,
+  itemType?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`taxes.list`
+
+Retrieves a paginated list of the taxes of the account, disabled ones included unless filtered by active. A tax group lists the taxes it is made of in subTaxes.
+
+**Risk:** `read`
+
+```ts
+await corsair.workiz.api.taxes.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pageSize` | `number` | No | Number of records to return per page. |
+| `page` | `number` | No | The page index. |
+| `active` | `boolean` | No | Filter taxes by whether they are active. |
+| `isGroup` | `boolean` | No | Filter taxes by whether they are tax groups. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pageSize` | `number \| string \| null` | No | — |
+| `page` | `number \| string \| null` | No | — |
+| `totalResults` | `number \| string \| null` | No | — |
+| `hasMore` | `boolean \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | null,
+  rate?: number | string | null,
+  agency?: string | null,
+  isDefault?: boolean | null,
+  active?: boolean | null,
+  isGroup?: boolean | null,
+  subTaxes?: {
+    id?: number | string | null,
+    name?: string | null,
+    rate?: number | string | null,
+    itemType?: string | null
+  }[] | null,
+  disabledOn?: string | null,
+  created?: string | null,
+  updated?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,108 @@
+---
+title: "YouTrack API: Activities Page"
+sidebarTitle: "Activities Page"
+description: "YouTrack API reference for Activities Page: 1 `youtrack.api.*` operation with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [YouTrack API reference](/plugins/youtrack/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`activitiesPage.get`
+
+This resource provides access to issue-related activity that is wrapped inside a page object.
+The main advantage of the page in comparison to a list of activities is cursors.
+The page provides boundary marks that supports iteration over the activities from the place
+the page is finished. Get activities page. Provide activity categories such as IssueCreatedCategory or CommentsCategory. Use fields to override the default projection.
+
+**Risk:** `read`
+
+```ts
+await corsair.youtrack.api.activitiesPage.get({
+	fields: 'id',
+	$top: 100,
+	cursor: 'A^B',
+	categories: 'IssueCreatedCategory,CommentsCategory',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `$top` | `number` | No | — |
+| `categories` | `string` | Yes | — |
+| `reverse` | `boolean` | No | — |
+| `start` | `string` | No | — |
+| `end` | `string` | No | — |
+| `author` | `string` | No | — |
+| `issueQuery` | `string` | No | — |
+| `cursor` | `string` | No | — |
+| `activityId` | `number \| string` | No | — |
+| `fields` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `$type` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `summary` | `string \| null` | No | — |
+| `text` | `string \| null` | No | — |
+| `activities` | `object[] \| null` | No | — |
+| `afterCursor` | `string \| null` | No | — |
+| `beforeCursor` | `string \| null` | No | — |
+| `hasAfter` | `boolean \| null` | No | — |
+| `hasBefore` | `boolean \| null` | No | — |
+| `reverse` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="activities full type">
+
+```text
+{
+  id?: number | string | null,
+  $type?: string | null,
+  name?: string | null,
+  summary?: string | null,
+  text?: string | null,
+  timestamp?: number | null,
+  author?: {
+    id?: number | string | null,
+    $type?: string | null,
+    name?: string | null,
+    summary?: string | null,
+    text?: string | null,
+    login?: string | null,
+    fullName?: string | null,
+    email?: string | null,
+    ringId?: number | string | null,
+    guest?: boolean | null,
+    online?: boolean | null,
+    banned?: boolean | null,
+    avatarUrl?: string | null
+  } | null,
+  category?: {
+    id?: number | string | null,
+    $type?: string | null,
+    name?: string | null,
+    summary?: string | null,
+    text?: string | null
+  } | null,
+  added?: JsonValue,
+  removed?: JsonValue
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

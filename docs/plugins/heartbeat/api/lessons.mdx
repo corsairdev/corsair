@@ -1,0 +1,571 @@
+---
+title: "Heartbeat API: Lessons"
+sidebarTitle: "Lessons"
+description: "Heartbeat API reference for Lessons: 5 `heartbeat.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Heartbeat API reference](/plugins/heartbeat/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`lessons.create`
+
+Add a lesson and choose when members see it: now, on a date, some days after they start, or free for all.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.heartbeat.api.lessons.create({
+	body: {
+		courseID: '9e455d01-82d8-41a4-a176-fa4d9462e08b',
+		cohortID: 'e6ccb009-ad46-4b09-a6e9-1412d9ff0601',
+		moduleID: '9e455d01-82d8-41a4-a176-fa4d9462e08b',
+		title: 'Shaping',
+		content: '## Fold',
+		hero: null,
+		communityEmbedCards: [{
+			title: 'Ask',
+			description: 'Questions',
+			content: { type: 'CHANNEL', channelID: '9e455d01-82d8-41a4-a176-fa4d9462e08b' },
+		}],
+		publishStatus: { type: 'DRIP', numDays: 3 },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  courseID: string | number,
+  cohortID: string | number,
+  moduleID: string | number,
+  title: string,
+  content: string,
+  hero: {
+    type?: VIDEO,
+    content?: {
+      type?: NATIVE_VIDEO,
+      videoID?: string | number
+    } | {
+      type?: EXTERNAL_VIDEO_EMBED,
+      url?: string
+    }
+  } | null,
+  publishStatus: {
+    type?: DRAFT
+  } | {
+    type?: PUBLISH
+  } | {
+    type?: DRIP,
+    numDays?: number
+  } | {
+    type?: SCHEDULE_PUBLISH,
+    date?: string
+  } | {
+    type?: SET_AS_FREE
+  },
+  communityEmbedCards: {
+    title: string,
+    description: string,
+    content: {
+      type: CHANNEL,
+      channelID: string | number
+    } | {
+      type: POST,
+      postID: string | number
+    } | {
+      type: EVENT,
+      eventID: string | number
+    } | {
+      type: DOCUMENT,
+      wikiPostID: string | number
+    } | {
+      type: USERS,
+      userIDs: string[],
+      promptDirectMessage: boolean
+    } | {
+      type: MATCHUPS
+    }
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `createdAt` | `string \| null` | No | — |
+| `createdBy` | `string \| null` | No | — |
+| `title` | `string \| null` | No | — |
+| `content` | `string \| null` | No | — |
+| `communityEmbedCards` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="communityEmbedCards full type">
+
+```text
+{
+  id?: string | number | null,
+  title?: string | null,
+  description?: string | null,
+  content?: {
+    type?: string | null,
+    channelID?: string | number | null
+  } | {
+    type?: string | null,
+    postID?: string | number | null
+  } | {
+    type?: string | null,
+    eventID?: string | number | null
+  } | {
+    type?: string | null,
+    wikiPostID?: string | number | null
+  } | {
+    type?: string | null,
+    userIDs?: (string | null)[] | null,
+    promptDirectMessage?: boolean | null
+  } | {
+    type?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createDraft
+
+`lessons.createDraft`
+
+Add a lesson to a course module as a draft. Members see it only after lessons.update publishes it.
+
+**Risk:** `write`
+
+```ts
+await corsair.heartbeat.api.lessons.createDraft({
+	body: {
+		courseID: '9e455d01-82d8-41a4-a176-fa4d9462e08b',
+		cohortID: 'e6ccb009-ad46-4b09-a6e9-1412d9ff0601',
+		moduleID: '9e455d01-82d8-41a4-a176-fa4d9462e08b',
+		title: 'Shaping',
+		content: '## Fold',
+		hero: {
+			type: 'VIDEO',
+			content: { type: 'EXTERNAL_VIDEO_EMBED', url: 'https://vimeo.com/1' },
+		},
+		communityEmbedCards: [{
+			title: 'Ask',
+			description: 'Questions',
+			content: { type: 'CHANNEL', channelID: '9e455d01-82d8-41a4-a176-fa4d9462e08b' },
+		}],
+		publishStatus: { type: 'DRAFT' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  courseID: string | number,
+  cohortID: string | number,
+  moduleID: string | number,
+  title: string,
+  content: string,
+  hero: {
+    type?: VIDEO,
+    content?: {
+      type?: NATIVE_VIDEO,
+      videoID?: string | number
+    } | {
+      type?: EXTERNAL_VIDEO_EMBED,
+      url?: string
+    }
+  } | null,
+  publishStatus: {
+    type: DRAFT
+  },
+  communityEmbedCards: {
+    title: string,
+    description: string,
+    content: {
+      type: CHANNEL,
+      channelID: string | number
+    } | {
+      type: POST,
+      postID: string | number
+    } | {
+      type: EVENT,
+      eventID: string | number
+    } | {
+      type: DOCUMENT,
+      wikiPostID: string | number
+    } | {
+      type: USERS,
+      userIDs: string[],
+      promptDirectMessage: boolean
+    } | {
+      type: MATCHUPS
+    }
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `createdAt` | `string \| null` | No | — |
+| `createdBy` | `string \| null` | No | — |
+| `title` | `string \| null` | No | — |
+| `content` | `string \| null` | No | — |
+| `communityEmbedCards` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="communityEmbedCards full type">
+
+```text
+{
+  id?: string | number | null,
+  title?: string | null,
+  description?: string | null,
+  content?: {
+    type?: string | null,
+    channelID?: string | number | null
+  } | {
+    type?: string | null,
+    postID?: string | number | null
+  } | {
+    type?: string | null,
+    eventID?: string | number | null
+  } | {
+    type?: string | null,
+    wikiPostID?: string | number | null
+  } | {
+    type?: string | null,
+    userIDs?: (string | null)[] | null,
+    promptDirectMessage?: boolean | null
+  } | {
+    type?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`lessons.get`
+
+Get one lesson with its content.
+
+**Risk:** `read`
+
+```ts
+await corsair.heartbeat.api.lessons.get({ lessonID: '9e455d01-82d8-41a4-a176-fa4d9462e08b' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `lessonID` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `createdAt` | `string \| null` | No | — |
+| `createdBy` | `string \| null` | No | — |
+| `title` | `string \| null` | No | — |
+| `content` | `string \| null` | No | — |
+| `communityEmbedCards` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="communityEmbedCards full type">
+
+```text
+{
+  id?: string | number | null,
+  title?: string | null,
+  description?: string | null,
+  content?: {
+    type?: string | null,
+    channelID?: string | number | null
+  } | {
+    type?: string | null,
+    postID?: string | number | null
+  } | {
+    type?: string | null,
+    eventID?: string | number | null
+  } | {
+    type?: string | null,
+    wikiPostID?: string | number | null
+  } | {
+    type?: string | null,
+    userIDs?: (string | null)[] | null,
+    promptDirectMessage?: boolean | null
+  } | {
+    type?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`lessons.update`
+
+Publish, schedule or hide a lesson, or replace its video and cards. Members see the change.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.heartbeat.api.lessons.update({
+	lessonID: '9e455d01-82d8-41a4-a176-fa4d9462e08b',
+	body: {
+		publishStatus: { type: 'PUBLISH' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `lessonID` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  title?: string,
+  content?: string,
+  hero?: {
+    type?: VIDEO,
+    content?: {
+      type?: NATIVE_VIDEO,
+      videoID?: string | number
+    } | {
+      type?: EXTERNAL_VIDEO_EMBED,
+      url?: string
+    }
+  } | null,
+  publishStatus?: {
+    type?: DRAFT
+  } | {
+    type?: PUBLISH
+  } | {
+    type?: DRIP,
+    numDays?: number
+  } | {
+    type?: SCHEDULE_PUBLISH,
+    date?: string
+  } | {
+    type?: SET_AS_FREE
+  },
+  communityEmbedCards?: {
+    title: string,
+    description: string,
+    content: {
+      type: CHANNEL,
+      channelID: string | number
+    } | {
+      type: POST,
+      postID: string | number
+    } | {
+      type: EVENT,
+      eventID: string | number
+    } | {
+      type: DOCUMENT,
+      wikiPostID: string | number
+    } | {
+      type: USERS,
+      userIDs: string[],
+      promptDirectMessage: boolean
+    } | {
+      type: MATCHUPS
+    }
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `createdAt` | `string \| null` | No | — |
+| `createdBy` | `string \| null` | No | — |
+| `title` | `string \| null` | No | — |
+| `content` | `string \| null` | No | — |
+| `communityEmbedCards` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="communityEmbedCards full type">
+
+```text
+{
+  id?: string | number | null,
+  title?: string | null,
+  description?: string | null,
+  content?: {
+    type?: string | null,
+    channelID?: string | number | null
+  } | {
+    type?: string | null,
+    postID?: string | number | null
+  } | {
+    type?: string | null,
+    eventID?: string | number | null
+  } | {
+    type?: string | null,
+    wikiPostID?: string | number | null
+  } | {
+    type?: string | null,
+    userIDs?: (string | null)[] | null,
+    promptDirectMessage?: boolean | null
+  } | {
+    type?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateContent
+
+`lessons.updateContent`
+
+Edit a lesson's title or text. The text you send replaces the old text, so read it first with lessons.get.
+
+**Risk:** `write`
+
+```ts
+await corsair.heartbeat.api.lessons.updateContent({
+	lessonID: '9e455d01-82d8-41a4-a176-fa4d9462e08b',
+	body: { title: 'Shaping a boule', content: '## Fold twice' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `lessonID` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  title?: string,
+  content?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `createdAt` | `string \| null` | No | — |
+| `createdBy` | `string \| null` | No | — |
+| `title` | `string \| null` | No | — |
+| `content` | `string \| null` | No | — |
+| `communityEmbedCards` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="communityEmbedCards full type">
+
+```text
+{
+  id?: string | number | null,
+  title?: string | null,
+  description?: string | null,
+  content?: {
+    type?: string | null,
+    channelID?: string | number | null
+  } | {
+    type?: string | null,
+    postID?: string | number | null
+  } | {
+    type?: string | null,
+    eventID?: string | number | null
+  } | {
+    type?: string | null,
+    wikiPostID?: string | number | null
+  } | {
+    type?: string | null,
+    userIDs?: (string | null)[] | null,
+    promptDirectMessage?: boolean | null
+  } | {
+    type?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

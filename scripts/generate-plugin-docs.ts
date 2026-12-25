@@ -69,6 +69,7 @@ import {
 } from './example-args.ts';
 import { escapeMdxText } from './mdx-escape.ts';
 import { catalogCategory, declaredDefaultAuthType } from './plugin-category.ts';
+import { needsKey } from './plugin-connect.ts';
 import { deprecationWarningMdx } from './plugin-deprecation-docs.ts';
 import { readShutDownOn } from './shut-down-date.mjs';
 
@@ -99,6 +100,8 @@ type PluginDocsFile = {
 			{ required?: boolean; optional?: boolean; needed_for?: string }
 		>;
 		instead_of_key?: string[];
+		without_key?: 'ready' | 'choice';
+		needs_key?: string[];
 	};
 	displayName?: string;
 	/** Category id (scripts/plugin-categories.json); wins over that file's map. */
@@ -132,13 +135,15 @@ type PluginDocsFile = {
 	 * Falls back to `managed` when offered, else the plugin's `defaultAuthType`.
 	 */
 	recommendedAuth?: string;
+	/** Plugin-specific Markdown for OAuth setup. Omit either entry to keep the standard instructions. */
+	authInstructions?: Partial<Record<'managed' | 'oauth_2', string>>;
 	/**
 	 * Construct-time factory options (+ optional note) shown in setup / auth tabs.
 	 * Also passed when invoking the factory for introspection (plugins that cannot
 	 * be constructed with `()`).
 	 */
 	factory?: {
-		/** Markdown shown above the factory snippet in auth tabs. */
+		/** Markdown shown once above multiple auth tabs or in the only tab. */
 		note?: string;
 		/** Options object passed to `plugin({ ... })` in docs snippets. */
 		options?: Record<string, unknown>;
@@ -521,6 +526,19 @@ function authTypeCredentialInstructions(
 			const alternatives =
 				authType === 'api_key' ? connect?.instead_of_key : undefined;
 			const primary = connect?.fields?.[authType];
+			if (connect?.without_key) {
+				const link = 'See [API key auth](/concepts/api-key).';
+				if (!primary?.needed_for)
+					return `Public reads run without a key, and no call uses one. ${link}`;
+				// Packagist changes need a username beside the token, though its reads need neither.
+				const beside = Object.entries(connect.fields ?? {})
+					.filter(([, config]) => config?.required || config?.needed_for)
+					.map(([field]) => field);
+				const stored = [fields([authType, ...beside])]
+					.concat(alternatives?.length ? fields(alternatives) : [])
+					.join(' or ');
+				return `Public reads run without a key. For ${escapeMdxText(primary.needed_for)}, store ${stored} for the selected tenant and account. With Hub, enter the values on the connect page. Keep secrets out of shell arguments. ${link}`;
+			}
 			const usePrimary = !primary?.optional && !primary?.needed_for;
 			const credentials = alternatives?.length
 				? [
@@ -790,6 +808,34 @@ function validatePluginDocsConfig(
 	const prefix = `plugin-docs.yaml`;
 	const zodInputFor = (shortPath: string) =>
 		endpointSchemas?.[shortPath]?.input;
+
+	// YAML can hold any type here. Refuse it now, before any page is deleted.
+	const instructions: unknown = docsConfig.authInstructions ?? undefined;
+	if (instructions !== undefined) {
+		if (
+			!instructions ||
+			typeof instructions !== 'object' ||
+			Array.isArray(instructions)
+		) {
+			errors.push(
+				`${prefix}: authInstructions must map managed or oauth_2 to markdown text`,
+			);
+		} else {
+			for (const [authType, text] of Object.entries(instructions)) {
+				if (authType !== 'managed' && authType !== 'oauth_2')
+					errors.push(
+						`${prefix}: authInstructions."${authType}" is not managed or oauth_2`,
+					);
+				else if (text !== null && typeof text !== 'string')
+					errors.push(
+						`${prefix}: authInstructions.${authType} must be markdown text`,
+					);
+			}
+		}
+	}
+	const factoryNote: unknown = docsConfig.factory?.note ?? undefined;
+	if (factoryNote !== undefined && typeof factoryNote !== 'string')
+		errors.push(`${prefix}: factory.note must be markdown text`);
 
 	const recommended = docsConfig.recommendedAuth?.trim();
 	if (recommended && authTypes.length > 0 && !authTypes.includes(recommended)) {
@@ -1212,7 +1258,18 @@ export function buildMainMdx(opts: {
 
 	const bullets: string[] = [];
 	if (data.api.length > 0) {
-		bullets.push(`${data.api.length} typed API operations`);
+		const free = data.api.filter(
+			(ep) => !needsKey(docsConfig.connect, ep.shortPath),
+		).length;
+		bullets.push(
+			`${data.api.length} typed API operations${
+				free === 0
+					? ''
+					: free === data.api.length
+						? ', all of them without a key'
+						: `, ${free} of them without a key`
+			}`,
+		);
 	}
 	if (data.db.length > 0) {
 		const names = data.db.map((e) => `\`${e.entityName}\``).slice(0, 6);
@@ -1232,7 +1289,9 @@ export function buildMainMdx(opts: {
 	}
 
 	const factoryOptions = docsConfig.factory?.options;
-	const factoryNote = docsConfig.factory?.note?.trim();
+	const factoryNote = escapeMdxText(docsConfig.factory?.note?.trim());
+	const sharedNote =
+		factoryNote && authOrdered.length > 1 ? `${factoryNote}\n\n` : '';
 
 	const setupPluginCall = pluginFactorySnippet(
 		exportKey,
@@ -1255,12 +1314,18 @@ export function buildMainMdx(opts: {
 ${authOrdered
 	.map((t) => {
 		const label = authTabLabel(t, recommendedAuth);
-		const note = authTypeCredentialInstructions(
-			t,
-			title,
-			base,
-			docsConfig.connect,
-		);
+		const custom =
+			t === 'managed' || t === 'oauth_2'
+				? docsConfig.authInstructions?.[t]?.trim()
+				: undefined;
+		// A leading > is a Markdown quote. Hold it back from the escaping, which still covers every other >.
+		const note = custom
+			? escapeMdxText(
+					custom.replace(/^(?:> ?)+/gm, (quote) =>
+						quote.replaceAll('>', '\uE000'),
+					),
+				).replaceAll('\uE000', '>')
+			: authTypeCredentialInstructions(t, title, base, docsConfig.connect);
 		const callSnippet = pluginFactorySnippet(
 			exportKey,
 			t,
@@ -1268,7 +1333,8 @@ ${authOrdered
 			'',
 			factoryOptions,
 		);
-		const extraNote = factoryNote ? `\n\n${escapeMdxText(factoryNote)}` : '';
+		const extraNote =
+			factoryNote && authOrdered.length === 1 ? `\n\n${factoryNote}` : '';
 		return `<Tab title="${escapeAttr(label)}">
 
 ${note}${credentialsLink}${extraNote}
@@ -1483,7 +1549,7 @@ With \`multiTenancy: true\`, scope calls with \`corsair.withTenant(id)\`. See [Q
 </Step>
 
 <Step title="Choose authentication">
-${authTabs}
+${sharedNote}${authTabs}
 
 </Step>
 
@@ -1766,11 +1832,16 @@ function renderApiEndpoint(
 	apiExamples: PluginDocsFile['apiExamples'],
 	apiNotes: PluginDocsFile['apiNotes'],
 	headingLevel: '##' | '###',
+	connect: PluginDocsFile['connect'],
 ): string {
 	const method = methodKey(ep.shortPath);
 	const risk =
 		ep.riskLevel !== undefined
-			? `\n\n**Risk:** \`${ep.riskLevel}\`${ep.irreversible ? ' · **Irreversible**' : ''}`
+			? `\n\n**Risk:** \`${ep.riskLevel}\`${ep.irreversible ? ' · **Irreversible**' : ''}${
+					connect?.without_key
+						? ` · **Key:** ${needsKey(connect, ep.shortPath) ? 'needed' : 'not needed'}`
+						: ''
+				}`
 			: '';
 	const desc = ep.description ? `\n\n${escapeMdxText(ep.description)}` : '';
 	const [, ...pathParts] = ep.path.split('.');
@@ -1815,6 +1886,7 @@ export function buildApiMdx(
 	apiNotes?: PluginDocsFile['apiNotes'],
 	limits: ApiPageLimits = API_PAGE_LIMITS,
 	splitLimits: ApiPageLimits = SPLIT_PAGE_LIMITS,
+	connect?: PluginDocsFile['connect'],
 ): SplitDocsOutput {
 	const byGroup = new Map<string, typeof data.api>();
 	for (const ep of data.api) {
@@ -1839,7 +1911,7 @@ export function buildApiMdx(
 		sections.push('');
 		for (const ep of byGroup.get(g)!) {
 			sections.push(
-				renderApiEndpoint(pluginId, ep, apiExamples, apiNotes, '###'),
+				renderApiEndpoint(pluginId, ep, apiExamples, apiNotes, '###', connect),
 			);
 		}
 	}
@@ -1872,7 +1944,14 @@ ${sections.join('\n')}
 				return {
 					group: g,
 					method: methodKey(ep.shortPath),
-					text: renderApiEndpoint(pluginId, ep, apiExamples, apiNotes, '##'),
+					text: renderApiEndpoint(
+						pluginId,
+						ep,
+						apiExamples,
+						apiNotes,
+						'##',
+						connect,
+					),
 				};
 			}),
 		),
@@ -2809,6 +2888,9 @@ export async function generatePluginDocsForEntry(
 		docData,
 		docsConfig.apiExamples,
 		docsConfig.apiNotes,
+		undefined,
+		undefined,
+		docsConfig.connect,
 	);
 	writeFileSync(join(outDir, 'api.mdx'), apiDocs.index, 'utf8');
 	writeSubpages(join(outDir, 'api'), apiDocs.pages);

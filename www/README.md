@@ -16,9 +16,29 @@ pnpm dev
 
 Posts are rows in `blog_post`, their images rows in `blog_image` (`src/db/blog-schema.ts`). A trigger keeps the old row in `blog_post_version` on every change, and refuses to delete a published post or change its slug.
 
+The Corsair team writes, changes and publishes posts in the browser, in the Blog tab of the team's GTM app. It needs no token and no copy of this repo, and shows the last 50 earlier texts of a post with a button to put one back. The steps below do the same from a terminal, for an agent or a script.
+
+### Set up once
+
+1. Install Node 22 and pnpm 10.
+2. Get the code:
+
+   ```bash
+   git clone https://github.com/corsairdev/corsair.git
+   cd corsair && pnpm install && cd www
+   ```
+
+3. Ask a maintainer for the publish token. Don't put it in a file in this repo or in a chat.
+
+Then, in each new terminal, run this in `www/`, paste the token and press Enter. It isn't shown, and stays out of your shell history:
+
+```bash
+read -rs BLOG_PUBLISH_TOKEN && export BLOG_PUBLISH_TOKEN
+```
+
 ### Publish a post
 
-Write it in Markdown, with its images next to it:
+1. Write it in Markdown, with its images next to it, in a folder outside the repo:
 
 ```markdown
 ---
@@ -41,28 +61,43 @@ The first paragraph.
 ![What the picture shows](./setup.png "An optional caption")
 ```
 
-```bash
-export BLOG_PUBLISH_TOKEN=...
-pnpm blog:publish path/to/post.md
-```
+2. Put it live. This prints the address:
 
-The post is live a few seconds later. `status: draft` saves it without showing it.
+   ```bash
+   pnpm blog:publish path/to/post.md
+   ```
 
-To change a post:
+3. Open the address and check the cover, the images, the links and the questions.
 
-```bash
-pnpm blog:pull oura-mcp       # saves oura-mcp.md
-pnpm blog:update oura-mcp.md
-```
+The post is live a few seconds later. `status: draft` saves it without showing it: it has no address yet, and the Blog tab has a preview of it. To put a draft live, change that line to `status: published` and run `pnpm blog:update path/to/post.md`.
 
-`blog:publish` never replaces a post, and `blog:update` only changes the one it was pulled from. The `version` field at the top of the file says which post and which edit that is; both commands keep it up to date. If someone else changed the post in the meantime, the update is refused: pull it again.
+### Change a post
+
+1. Get the post as it is now. The slug is the last part of its address, and this saves `oura-mcp.md`:
+
+   ```bash
+   pnpm blog:pull oura-mcp
+   ```
+
+2. Edit the file. Leave `version` and `slug` as they are.
+3. Put the change live, then check the page:
+
+   ```bash
+   pnpm blog:update oura-mcp.md
+   ```
+
+`blog:publish` never replaces a post, and `blog:update` only changes the one it was pulled from. The `version` field at the top of the file says which post and which edit that is; both commands keep it up to date. If someone else changed the post in the meantime, the update is refused: move your file away and pull it again. `blog:pull` never overwrites a file.
+
+`updatedAt` is the "Updated" date that readers and search engines see. A pulled post names its date, so a small fix leaves it as it is. After a real change to the text, delete that line, and the post is dated the moment you save it. A date can also be written there.
+
+`updatedAt` is the "Updated" date that readers and search engines see. A pulled post names its date, so a small fix leaves it as it is. After a real change to the text, delete that line, and the post is dated the moment you save it. A date can also be written there.
 
 A post can hold H2 and H3 headings, paragraphs, lists, quotes, links, code blocks (```` ```toml title="config.toml" ````), tables and images; anything else is refused with a message that names it.
 
-To undo a change, copy the old text back from `blog_post_version`. Another column, like `share_image` or `faqs`, goes in `SET` the same way:
+To undo a change, open the post's History in the Blog tab. With access to the database, this does the same. Another column, like `share_image` or `faqs`, goes in `SET` the same way:
 
 ```sql
-UPDATE blog_post p SET title = v.title, description = v.description, body = v.body, updated_at = now()
+UPDATE blog_post p SET title = v.title, description = v.description, body = v.body, updated_at = v.updated_at
 FROM (
   SELECT (jsonb_populate_record(NULL::blog_post, post)).*
   FROM blog_post_version WHERE id = 123

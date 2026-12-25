@@ -1,0 +1,1512 @@
+---
+title: "Memberful webhooks"
+sidebarTitle: "Webhooks"
+description: "Memberful incoming webhooks in Corsair: the event paths to subscribe to, the payload each event carries, and the response data."
+robots: "noindex"
+---
+
+The Memberful plugin handles incoming webhooks. Point your provider’s subscription URL at your Corsair HTTP handler (see [Overview](/plugins/memberful/overview) for setup context and the exact URL shape).
+
+<Info>
+**New to Corsair?** See [webhooks](/concepts/webhooks) and [hooks](/concepts/hooks).
+</Info>
+
+## Webhook map
+
+- `downloads`
+  - `created` (`downloads.created`)
+  - `deleted` (`downloads.deleted`)
+  - `updated` (`downloads.updated`)
+- `members`
+  - `customFieldsUpdated` (`members.customFieldsUpdated`)
+  - `deleted` (`members.deleted`)
+  - `signedUp` (`members.signedUp`)
+  - `taxIdUpdated` (`members.taxIdUpdated`)
+  - `updated` (`members.updated`)
+- `orders`
+  - `completed` (`orders.completed`)
+  - `purchased` (`orders.purchased`)
+  - `refunded` (`orders.refunded`)
+  - `suspended` (`orders.suspended`)
+- `plans`
+  - `created` (`plans.created`)
+  - `deleted` (`plans.deleted`)
+  - `updated` (`plans.updated`)
+- `subscriptions`
+  - `activated` (`subscriptions.activated`)
+  - `created` (`subscriptions.created`)
+  - `deactivated` (`subscriptions.deactivated`)
+  - `deleted` (`subscriptions.deleted`)
+  - `reactivated` (`subscriptions.reactivated`)
+  - `renewed` (`subscriptions.renewed`)
+  - `updated` (`subscriptions.updated`)
+
+## HTTP handler setup
+
+```ts app/api/webhook/route.ts
+import { processWebhook } from "corsair";
+import { corsair } from "@/server/corsair";
+
+export async function POST(request: Request) {
+    const headers = Object.fromEntries(request.headers);
+    // With multiTenancy, give each tenant its own URL (/api/webhook?tenantId=acme):
+    // the query says whose account, secret and hooks handle the delivery.
+    const query = Object.fromEntries(new URL(request.url).searchParams);
+    // The raw text, not request.json(): signatures are checked over the exact bytes sent.
+    const body = await request.text();
+    const result = await processWebhook(corsair, headers, body, query);
+    if (!result.plugin) {
+        return Response.json({ success: false }, { status: 404 });
+    }
+    // Preserve explicit refusals such as 401. A refusal without a status defaults to 400.
+    const status =
+        result.response?.success === false ? (result.response.statusCode ?? 400) : 200;
+    return Response.json(result.response ?? { success: true }, {
+        status,
+        headers: result.responseHeaders,
+    });
+}
+```
+
+## Events
+
+## Downloads
+
+### Created
+
+`downloads.created`
+
+A download was created.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `kind` | `download.created` | Yes | — |
+| `memberId` | `number \| string \| null` | No | — |
+| `managerId` | `number \| string \| null` | No | — |
+| `subscriptionId` | `number \| string \| null` | No | — |
+| `active` | `boolean \| null` | No | — |
+| `passId` | `number \| string \| null` | No | — |
+| `planId` | `number \| string \| null` | No | — |
+| `orderUuid` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `downloadId` | `number \| string \| null` | No | — |
+| `changedFields` | `string[]` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  kind: member_signup | member_updated | member.deleted | tax_id.updated | custom_fields.updated | subscription.created | subscription.updated | subscription.renewed | subscription.activated | subscription.reactivated | subscription.deactivated | subscription.deleted | order.purchased | order.refunded | order.suspended | order.completed | subscription_plan.created | subscription_plan.updated | subscription_plan.deleted | download.created | download.updated | download.deleted,
+  memberId?: number | string | null,
+  managerId?: number | string | null,
+  subscriptionId?: number | string | null,
+  active?: boolean | null,
+  passId?: number | string | null,
+  planId?: number | string | null,
+  orderUuid?: string | null,
+  status?: string | null,
+  downloadId?: number | string | null,
+  changedFields?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+memberful({
+    webhookHooks: {
+        downloads: {
+            created: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Deleted
+
+`downloads.deleted`
+
+A download was deleted.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `kind` | `download.deleted` | Yes | — |
+| `memberId` | `number \| string \| null` | No | — |
+| `managerId` | `number \| string \| null` | No | — |
+| `subscriptionId` | `number \| string \| null` | No | — |
+| `active` | `boolean \| null` | No | — |
+| `passId` | `number \| string \| null` | No | — |
+| `planId` | `number \| string \| null` | No | — |
+| `orderUuid` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `downloadId` | `number \| string \| null` | No | — |
+| `changedFields` | `string[]` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  kind: member_signup | member_updated | member.deleted | tax_id.updated | custom_fields.updated | subscription.created | subscription.updated | subscription.renewed | subscription.activated | subscription.reactivated | subscription.deactivated | subscription.deleted | order.purchased | order.refunded | order.suspended | order.completed | subscription_plan.created | subscription_plan.updated | subscription_plan.deleted | download.created | download.updated | download.deleted,
+  memberId?: number | string | null,
+  managerId?: number | string | null,
+  subscriptionId?: number | string | null,
+  active?: boolean | null,
+  passId?: number | string | null,
+  planId?: number | string | null,
+  orderUuid?: string | null,
+  status?: string | null,
+  downloadId?: number | string | null,
+  changedFields?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+memberful({
+    webhookHooks: {
+        downloads: {
+            deleted: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Updated
+
+`downloads.updated`
+
+A download changed.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `kind` | `download.updated` | Yes | — |
+| `memberId` | `number \| string \| null` | No | — |
+| `managerId` | `number \| string \| null` | No | — |
+| `subscriptionId` | `number \| string \| null` | No | — |
+| `active` | `boolean \| null` | No | — |
+| `passId` | `number \| string \| null` | No | — |
+| `planId` | `number \| string \| null` | No | — |
+| `orderUuid` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `downloadId` | `number \| string \| null` | No | — |
+| `changedFields` | `string[]` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  kind: member_signup | member_updated | member.deleted | tax_id.updated | custom_fields.updated | subscription.created | subscription.updated | subscription.renewed | subscription.activated | subscription.reactivated | subscription.deactivated | subscription.deleted | order.purchased | order.refunded | order.suspended | order.completed | subscription_plan.created | subscription_plan.updated | subscription_plan.deleted | download.created | download.updated | download.deleted,
+  memberId?: number | string | null,
+  managerId?: number | string | null,
+  subscriptionId?: number | string | null,
+  active?: boolean | null,
+  passId?: number | string | null,
+  planId?: number | string | null,
+  orderUuid?: string | null,
+  status?: string | null,
+  downloadId?: number | string | null,
+  changedFields?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+memberful({
+    webhookHooks: {
+        downloads: {
+            updated: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Members
+
+### Custom Fields Updated
+
+`members.customFieldsUpdated`
+
+A member answered or changed their custom fields. The event does not pass on the answers, and the API leaves out fields made since July 2021, so read those in Memberful.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `kind` | `custom_fields.updated` | Yes | — |
+| `memberId` | `number \| string \| null` | No | — |
+| `managerId` | `number \| string \| null` | No | — |
+| `subscriptionId` | `number \| string \| null` | No | — |
+| `active` | `boolean \| null` | No | — |
+| `passId` | `number \| string \| null` | No | — |
+| `planId` | `number \| string \| null` | No | — |
+| `orderUuid` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `downloadId` | `number \| string \| null` | No | — |
+| `changedFields` | `string[]` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  kind: member_signup | member_updated | member.deleted | tax_id.updated | custom_fields.updated | subscription.created | subscription.updated | subscription.renewed | subscription.activated | subscription.reactivated | subscription.deactivated | subscription.deleted | order.purchased | order.refunded | order.suspended | order.completed | subscription_plan.created | subscription_plan.updated | subscription_plan.deleted | download.created | download.updated | download.deleted,
+  memberId?: number | string | null,
+  managerId?: number | string | null,
+  subscriptionId?: number | string | null,
+  active?: boolean | null,
+  passId?: number | string | null,
+  planId?: number | string | null,
+  orderUuid?: string | null,
+  status?: string | null,
+  downloadId?: number | string | null,
+  changedFields?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+memberful({
+    webhookHooks: {
+        members: {
+            customFieldsUpdated: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Deleted
+
+`members.deleted`
+
+A member was deleted.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `kind` | `member.deleted` | Yes | — |
+| `memberId` | `number \| string \| null` | No | — |
+| `managerId` | `number \| string \| null` | No | — |
+| `subscriptionId` | `number \| string \| null` | No | — |
+| `active` | `boolean \| null` | No | — |
+| `passId` | `number \| string \| null` | No | — |
+| `planId` | `number \| string \| null` | No | — |
+| `orderUuid` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `downloadId` | `number \| string \| null` | No | — |
+| `changedFields` | `string[]` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  kind: member_signup | member_updated | member.deleted | tax_id.updated | custom_fields.updated | subscription.created | subscription.updated | subscription.renewed | subscription.activated | subscription.reactivated | subscription.deactivated | subscription.deleted | order.purchased | order.refunded | order.suspended | order.completed | subscription_plan.created | subscription_plan.updated | subscription_plan.deleted | download.created | download.updated | download.deleted,
+  memberId?: number | string | null,
+  managerId?: number | string | null,
+  subscriptionId?: number | string | null,
+  active?: boolean | null,
+  passId?: number | string | null,
+  planId?: number | string | null,
+  orderUuid?: string | null,
+  status?: string | null,
+  downloadId?: number | string | null,
+  changedFields?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+memberful({
+    webhookHooks: {
+        members: {
+            deleted: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Signed Up
+
+`members.signedUp`
+
+A member account was created.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `kind` | `member_signup` | Yes | — |
+| `memberId` | `number \| string \| null` | No | — |
+| `managerId` | `number \| string \| null` | No | — |
+| `subscriptionId` | `number \| string \| null` | No | — |
+| `active` | `boolean \| null` | No | — |
+| `passId` | `number \| string \| null` | No | — |
+| `planId` | `number \| string \| null` | No | — |
+| `orderUuid` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `downloadId` | `number \| string \| null` | No | — |
+| `changedFields` | `string[]` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  kind: member_signup | member_updated | member.deleted | tax_id.updated | custom_fields.updated | subscription.created | subscription.updated | subscription.renewed | subscription.activated | subscription.reactivated | subscription.deactivated | subscription.deleted | order.purchased | order.refunded | order.suspended | order.completed | subscription_plan.created | subscription_plan.updated | subscription_plan.deleted | download.created | download.updated | download.deleted,
+  memberId?: number | string | null,
+  managerId?: number | string | null,
+  subscriptionId?: number | string | null,
+  active?: boolean | null,
+  passId?: number | string | null,
+  planId?: number | string | null,
+  orderUuid?: string | null,
+  status?: string | null,
+  downloadId?: number | string | null,
+  changedFields?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+memberful({
+    webhookHooks: {
+        members: {
+            signedUp: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Tax Id Updated
+
+`members.taxIdUpdated`
+
+A member added, changed or removed their tax ID.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `kind` | `tax_id.updated` | Yes | — |
+| `memberId` | `number \| string \| null` | No | — |
+| `managerId` | `number \| string \| null` | No | — |
+| `subscriptionId` | `number \| string \| null` | No | — |
+| `active` | `boolean \| null` | No | — |
+| `passId` | `number \| string \| null` | No | — |
+| `planId` | `number \| string \| null` | No | — |
+| `orderUuid` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `downloadId` | `number \| string \| null` | No | — |
+| `changedFields` | `string[]` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  kind: member_signup | member_updated | member.deleted | tax_id.updated | custom_fields.updated | subscription.created | subscription.updated | subscription.renewed | subscription.activated | subscription.reactivated | subscription.deactivated | subscription.deleted | order.purchased | order.refunded | order.suspended | order.completed | subscription_plan.created | subscription_plan.updated | subscription_plan.deleted | download.created | download.updated | download.deleted,
+  memberId?: number | string | null,
+  managerId?: number | string | null,
+  subscriptionId?: number | string | null,
+  active?: boolean | null,
+  passId?: number | string | null,
+  planId?: number | string | null,
+  orderUuid?: string | null,
+  status?: string | null,
+  downloadId?: number | string | null,
+  changedFields?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+memberful({
+    webhookHooks: {
+        members: {
+            taxIdUpdated: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Updated
+
+`members.updated`
+
+A member changed their profile. changedFields names what.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `kind` | `member_updated` | Yes | — |
+| `memberId` | `number \| string \| null` | No | — |
+| `managerId` | `number \| string \| null` | No | — |
+| `subscriptionId` | `number \| string \| null` | No | — |
+| `active` | `boolean \| null` | No | — |
+| `passId` | `number \| string \| null` | No | — |
+| `planId` | `number \| string \| null` | No | — |
+| `orderUuid` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `downloadId` | `number \| string \| null` | No | — |
+| `changedFields` | `string[]` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  kind: member_signup | member_updated | member.deleted | tax_id.updated | custom_fields.updated | subscription.created | subscription.updated | subscription.renewed | subscription.activated | subscription.reactivated | subscription.deactivated | subscription.deleted | order.purchased | order.refunded | order.suspended | order.completed | subscription_plan.created | subscription_plan.updated | subscription_plan.deleted | download.created | download.updated | download.deleted,
+  memberId?: number | string | null,
+  managerId?: number | string | null,
+  subscriptionId?: number | string | null,
+  active?: boolean | null,
+  passId?: number | string | null,
+  planId?: number | string | null,
+  orderUuid?: string | null,
+  status?: string | null,
+  downloadId?: number | string | null,
+  changedFields?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+memberful({
+    webhookHooks: {
+        members: {
+            updated: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Orders
+
+### Completed
+
+`orders.completed`
+
+Staff completed a suspended order.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `kind` | `order.completed` | Yes | — |
+| `memberId` | `number \| string \| null` | No | — |
+| `managerId` | `number \| string \| null` | No | — |
+| `subscriptionId` | `number \| string \| null` | No | — |
+| `active` | `boolean \| null` | No | — |
+| `passId` | `number \| string \| null` | No | — |
+| `planId` | `number \| string \| null` | No | — |
+| `orderUuid` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `downloadId` | `number \| string \| null` | No | — |
+| `changedFields` | `string[]` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  kind: member_signup | member_updated | member.deleted | tax_id.updated | custom_fields.updated | subscription.created | subscription.updated | subscription.renewed | subscription.activated | subscription.reactivated | subscription.deactivated | subscription.deleted | order.purchased | order.refunded | order.suspended | order.completed | subscription_plan.created | subscription_plan.updated | subscription_plan.deleted | download.created | download.updated | download.deleted,
+  memberId?: number | string | null,
+  managerId?: number | string | null,
+  subscriptionId?: number | string | null,
+  active?: boolean | null,
+  passId?: number | string | null,
+  planId?: number | string | null,
+  orderUuid?: string | null,
+  status?: string | null,
+  downloadId?: number | string | null,
+  changedFields?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+memberful({
+    webhookHooks: {
+        orders: {
+            completed: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Purchased
+
+`orders.purchased`
+
+A member placed an order. Renewals are not included.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `kind` | `order.purchased` | Yes | — |
+| `memberId` | `number \| string \| null` | No | — |
+| `managerId` | `number \| string \| null` | No | — |
+| `subscriptionId` | `number \| string \| null` | No | — |
+| `active` | `boolean \| null` | No | — |
+| `passId` | `number \| string \| null` | No | — |
+| `planId` | `number \| string \| null` | No | — |
+| `orderUuid` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `downloadId` | `number \| string \| null` | No | — |
+| `changedFields` | `string[]` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  kind: member_signup | member_updated | member.deleted | tax_id.updated | custom_fields.updated | subscription.created | subscription.updated | subscription.renewed | subscription.activated | subscription.reactivated | subscription.deactivated | subscription.deleted | order.purchased | order.refunded | order.suspended | order.completed | subscription_plan.created | subscription_plan.updated | subscription_plan.deleted | download.created | download.updated | download.deleted,
+  memberId?: number | string | null,
+  managerId?: number | string | null,
+  subscriptionId?: number | string | null,
+  active?: boolean | null,
+  passId?: number | string | null,
+  planId?: number | string | null,
+  orderUuid?: string | null,
+  status?: string | null,
+  downloadId?: number | string | null,
+  changedFields?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+memberful({
+    webhookHooks: {
+        orders: {
+            purchased: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Refunded
+
+`orders.refunded`
+
+Staff refunded an order.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `kind` | `order.refunded` | Yes | — |
+| `memberId` | `number \| string \| null` | No | — |
+| `managerId` | `number \| string \| null` | No | — |
+| `subscriptionId` | `number \| string \| null` | No | — |
+| `active` | `boolean \| null` | No | — |
+| `passId` | `number \| string \| null` | No | — |
+| `planId` | `number \| string \| null` | No | — |
+| `orderUuid` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `downloadId` | `number \| string \| null` | No | — |
+| `changedFields` | `string[]` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  kind: member_signup | member_updated | member.deleted | tax_id.updated | custom_fields.updated | subscription.created | subscription.updated | subscription.renewed | subscription.activated | subscription.reactivated | subscription.deactivated | subscription.deleted | order.purchased | order.refunded | order.suspended | order.completed | subscription_plan.created | subscription_plan.updated | subscription_plan.deleted | download.created | download.updated | download.deleted,
+  memberId?: number | string | null,
+  managerId?: number | string | null,
+  subscriptionId?: number | string | null,
+  active?: boolean | null,
+  passId?: number | string | null,
+  planId?: number | string | null,
+  orderUuid?: string | null,
+  status?: string | null,
+  downloadId?: number | string | null,
+  changedFields?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+memberful({
+    webhookHooks: {
+        orders: {
+            refunded: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Suspended
+
+`orders.suspended`
+
+Staff suspended an order.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `kind` | `order.suspended` | Yes | — |
+| `memberId` | `number \| string \| null` | No | — |
+| `managerId` | `number \| string \| null` | No | — |
+| `subscriptionId` | `number \| string \| null` | No | — |
+| `active` | `boolean \| null` | No | — |
+| `passId` | `number \| string \| null` | No | — |
+| `planId` | `number \| string \| null` | No | — |
+| `orderUuid` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `downloadId` | `number \| string \| null` | No | — |
+| `changedFields` | `string[]` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  kind: member_signup | member_updated | member.deleted | tax_id.updated | custom_fields.updated | subscription.created | subscription.updated | subscription.renewed | subscription.activated | subscription.reactivated | subscription.deactivated | subscription.deleted | order.purchased | order.refunded | order.suspended | order.completed | subscription_plan.created | subscription_plan.updated | subscription_plan.deleted | download.created | download.updated | download.deleted,
+  memberId?: number | string | null,
+  managerId?: number | string | null,
+  subscriptionId?: number | string | null,
+  active?: boolean | null,
+  passId?: number | string | null,
+  planId?: number | string | null,
+  orderUuid?: string | null,
+  status?: string | null,
+  downloadId?: number | string | null,
+  changedFields?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+memberful({
+    webhookHooks: {
+        orders: {
+            suspended: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Plans
+
+### Created
+
+`plans.created`
+
+A price was created.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `kind` | `subscription_plan.created` | Yes | — |
+| `memberId` | `number \| string \| null` | No | — |
+| `managerId` | `number \| string \| null` | No | — |
+| `subscriptionId` | `number \| string \| null` | No | — |
+| `active` | `boolean \| null` | No | — |
+| `passId` | `number \| string \| null` | No | — |
+| `planId` | `number \| string \| null` | No | — |
+| `orderUuid` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `downloadId` | `number \| string \| null` | No | — |
+| `changedFields` | `string[]` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  kind: member_signup | member_updated | member.deleted | tax_id.updated | custom_fields.updated | subscription.created | subscription.updated | subscription.renewed | subscription.activated | subscription.reactivated | subscription.deactivated | subscription.deleted | order.purchased | order.refunded | order.suspended | order.completed | subscription_plan.created | subscription_plan.updated | subscription_plan.deleted | download.created | download.updated | download.deleted,
+  memberId?: number | string | null,
+  managerId?: number | string | null,
+  subscriptionId?: number | string | null,
+  active?: boolean | null,
+  passId?: number | string | null,
+  planId?: number | string | null,
+  orderUuid?: string | null,
+  status?: string | null,
+  downloadId?: number | string | null,
+  changedFields?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+memberful({
+    webhookHooks: {
+        plans: {
+            created: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Deleted
+
+`plans.deleted`
+
+A price was deleted.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `kind` | `subscription_plan.deleted` | Yes | — |
+| `memberId` | `number \| string \| null` | No | — |
+| `managerId` | `number \| string \| null` | No | — |
+| `subscriptionId` | `number \| string \| null` | No | — |
+| `active` | `boolean \| null` | No | — |
+| `passId` | `number \| string \| null` | No | — |
+| `planId` | `number \| string \| null` | No | — |
+| `orderUuid` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `downloadId` | `number \| string \| null` | No | — |
+| `changedFields` | `string[]` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  kind: member_signup | member_updated | member.deleted | tax_id.updated | custom_fields.updated | subscription.created | subscription.updated | subscription.renewed | subscription.activated | subscription.reactivated | subscription.deactivated | subscription.deleted | order.purchased | order.refunded | order.suspended | order.completed | subscription_plan.created | subscription_plan.updated | subscription_plan.deleted | download.created | download.updated | download.deleted,
+  memberId?: number | string | null,
+  managerId?: number | string | null,
+  subscriptionId?: number | string | null,
+  active?: boolean | null,
+  passId?: number | string | null,
+  planId?: number | string | null,
+  orderUuid?: string | null,
+  status?: string | null,
+  downloadId?: number | string | null,
+  changedFields?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+memberful({
+    webhookHooks: {
+        plans: {
+            deleted: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Updated
+
+`plans.updated`
+
+A price changed.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `kind` | `subscription_plan.updated` | Yes | — |
+| `memberId` | `number \| string \| null` | No | — |
+| `managerId` | `number \| string \| null` | No | — |
+| `subscriptionId` | `number \| string \| null` | No | — |
+| `active` | `boolean \| null` | No | — |
+| `passId` | `number \| string \| null` | No | — |
+| `planId` | `number \| string \| null` | No | — |
+| `orderUuid` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `downloadId` | `number \| string \| null` | No | — |
+| `changedFields` | `string[]` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  kind: member_signup | member_updated | member.deleted | tax_id.updated | custom_fields.updated | subscription.created | subscription.updated | subscription.renewed | subscription.activated | subscription.reactivated | subscription.deactivated | subscription.deleted | order.purchased | order.refunded | order.suspended | order.completed | subscription_plan.created | subscription_plan.updated | subscription_plan.deleted | download.created | download.updated | download.deleted,
+  memberId?: number | string | null,
+  managerId?: number | string | null,
+  subscriptionId?: number | string | null,
+  active?: boolean | null,
+  passId?: number | string | null,
+  planId?: number | string | null,
+  orderUuid?: string | null,
+  status?: string | null,
+  downloadId?: number | string | null,
+  changedFields?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+memberful({
+    webhookHooks: {
+        plans: {
+            updated: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Subscriptions
+
+### Activated
+
+`subscriptions.activated`
+
+Staff completed a suspended order and the subscription is live again.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `kind` | `subscription.activated` | Yes | — |
+| `memberId` | `number \| string \| null` | No | — |
+| `managerId` | `number \| string \| null` | No | — |
+| `subscriptionId` | `number \| string \| null` | No | — |
+| `active` | `boolean \| null` | No | — |
+| `passId` | `number \| string \| null` | No | — |
+| `planId` | `number \| string \| null` | No | — |
+| `orderUuid` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `downloadId` | `number \| string \| null` | No | — |
+| `changedFields` | `string[]` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  kind: member_signup | member_updated | member.deleted | tax_id.updated | custom_fields.updated | subscription.created | subscription.updated | subscription.renewed | subscription.activated | subscription.reactivated | subscription.deactivated | subscription.deleted | order.purchased | order.refunded | order.suspended | order.completed | subscription_plan.created | subscription_plan.updated | subscription_plan.deleted | download.created | download.updated | download.deleted,
+  memberId?: number | string | null,
+  managerId?: number | string | null,
+  subscriptionId?: number | string | null,
+  active?: boolean | null,
+  passId?: number | string | null,
+  planId?: number | string | null,
+  orderUuid?: string | null,
+  status?: string | null,
+  downloadId?: number | string | null,
+  changedFields?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+memberful({
+    webhookHooks: {
+        subscriptions: {
+            activated: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Created
+
+`subscriptions.created`
+
+A member got a subscription, bought, gifted or added by staff. managerId differs from memberId when they joined someone else's group.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `kind` | `subscription.created` | Yes | — |
+| `memberId` | `number \| string \| null` | No | — |
+| `managerId` | `number \| string \| null` | No | — |
+| `subscriptionId` | `number \| string \| null` | No | — |
+| `active` | `boolean \| null` | No | — |
+| `passId` | `number \| string \| null` | No | — |
+| `planId` | `number \| string \| null` | No | — |
+| `orderUuid` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `downloadId` | `number \| string \| null` | No | — |
+| `changedFields` | `string[]` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  kind: member_signup | member_updated | member.deleted | tax_id.updated | custom_fields.updated | subscription.created | subscription.updated | subscription.renewed | subscription.activated | subscription.reactivated | subscription.deactivated | subscription.deleted | order.purchased | order.refunded | order.suspended | order.completed | subscription_plan.created | subscription_plan.updated | subscription_plan.deleted | download.created | download.updated | download.deleted,
+  memberId?: number | string | null,
+  managerId?: number | string | null,
+  subscriptionId?: number | string | null,
+  active?: boolean | null,
+  passId?: number | string | null,
+  planId?: number | string | null,
+  orderUuid?: string | null,
+  status?: string | null,
+  downloadId?: number | string | null,
+  changedFields?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+memberful({
+    webhookHooks: {
+        subscriptions: {
+            created: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Deactivated
+
+`subscriptions.deactivated`
+
+A subscription ended, expired or failed to renew. Remove access.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `kind` | `subscription.deactivated` | Yes | — |
+| `memberId` | `number \| string \| null` | No | — |
+| `managerId` | `number \| string \| null` | No | — |
+| `subscriptionId` | `number \| string \| null` | No | — |
+| `active` | `boolean \| null` | No | — |
+| `passId` | `number \| string \| null` | No | — |
+| `planId` | `number \| string \| null` | No | — |
+| `orderUuid` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `downloadId` | `number \| string \| null` | No | — |
+| `changedFields` | `string[]` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  kind: member_signup | member_updated | member.deleted | tax_id.updated | custom_fields.updated | subscription.created | subscription.updated | subscription.renewed | subscription.activated | subscription.reactivated | subscription.deactivated | subscription.deleted | order.purchased | order.refunded | order.suspended | order.completed | subscription_plan.created | subscription_plan.updated | subscription_plan.deleted | download.created | download.updated | download.deleted,
+  memberId?: number | string | null,
+  managerId?: number | string | null,
+  subscriptionId?: number | string | null,
+  active?: boolean | null,
+  passId?: number | string | null,
+  planId?: number | string | null,
+  orderUuid?: string | null,
+  status?: string | null,
+  downloadId?: number | string | null,
+  changedFields?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+memberful({
+    webhookHooks: {
+        subscriptions: {
+            deactivated: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Deleted
+
+`subscriptions.deleted`
+
+Staff deleted a subscription.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `kind` | `subscription.deleted` | Yes | — |
+| `memberId` | `number \| string \| null` | No | — |
+| `managerId` | `number \| string \| null` | No | — |
+| `subscriptionId` | `number \| string \| null` | No | — |
+| `active` | `boolean \| null` | No | — |
+| `passId` | `number \| string \| null` | No | — |
+| `planId` | `number \| string \| null` | No | — |
+| `orderUuid` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `downloadId` | `number \| string \| null` | No | — |
+| `changedFields` | `string[]` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  kind: member_signup | member_updated | member.deleted | tax_id.updated | custom_fields.updated | subscription.created | subscription.updated | subscription.renewed | subscription.activated | subscription.reactivated | subscription.deactivated | subscription.deleted | order.purchased | order.refunded | order.suspended | order.completed | subscription_plan.created | subscription_plan.updated | subscription_plan.deleted | download.created | download.updated | download.deleted,
+  memberId?: number | string | null,
+  managerId?: number | string | null,
+  subscriptionId?: number | string | null,
+  active?: boolean | null,
+  passId?: number | string | null,
+  planId?: number | string | null,
+  orderUuid?: string | null,
+  status?: string | null,
+  downloadId?: number | string | null,
+  changedFields?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+memberful({
+    webhookHooks: {
+        subscriptions: {
+            deleted: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Reactivated
+
+`subscriptions.reactivated`
+
+A returning member restarted a subscription that had lapsed.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `kind` | `subscription.reactivated` | Yes | — |
+| `memberId` | `number \| string \| null` | No | — |
+| `managerId` | `number \| string \| null` | No | — |
+| `subscriptionId` | `number \| string \| null` | No | — |
+| `active` | `boolean \| null` | No | — |
+| `passId` | `number \| string \| null` | No | — |
+| `planId` | `number \| string \| null` | No | — |
+| `orderUuid` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `downloadId` | `number \| string \| null` | No | — |
+| `changedFields` | `string[]` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  kind: member_signup | member_updated | member.deleted | tax_id.updated | custom_fields.updated | subscription.created | subscription.updated | subscription.renewed | subscription.activated | subscription.reactivated | subscription.deactivated | subscription.deleted | order.purchased | order.refunded | order.suspended | order.completed | subscription_plan.created | subscription_plan.updated | subscription_plan.deleted | download.created | download.updated | download.deleted,
+  memberId?: number | string | null,
+  managerId?: number | string | null,
+  subscriptionId?: number | string | null,
+  active?: boolean | null,
+  passId?: number | string | null,
+  planId?: number | string | null,
+  orderUuid?: string | null,
+  status?: string | null,
+  downloadId?: number | string | null,
+  changedFields?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+memberful({
+    webhookHooks: {
+        subscriptions: {
+            reactivated: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Renewed
+
+`subscriptions.renewed`
+
+A subscription renewed.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `kind` | `subscription.renewed` | Yes | — |
+| `memberId` | `number \| string \| null` | No | — |
+| `managerId` | `number \| string \| null` | No | — |
+| `subscriptionId` | `number \| string \| null` | No | — |
+| `active` | `boolean \| null` | No | — |
+| `passId` | `number \| string \| null` | No | — |
+| `planId` | `number \| string \| null` | No | — |
+| `orderUuid` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `downloadId` | `number \| string \| null` | No | — |
+| `changedFields` | `string[]` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  kind: member_signup | member_updated | member.deleted | tax_id.updated | custom_fields.updated | subscription.created | subscription.updated | subscription.renewed | subscription.activated | subscription.reactivated | subscription.deactivated | subscription.deleted | order.purchased | order.refunded | order.suspended | order.completed | subscription_plan.created | subscription_plan.updated | subscription_plan.deleted | download.created | download.updated | download.deleted,
+  memberId?: number | string | null,
+  managerId?: number | string | null,
+  subscriptionId?: number | string | null,
+  active?: boolean | null,
+  passId?: number | string | null,
+  planId?: number | string | null,
+  orderUuid?: string | null,
+  status?: string | null,
+  downloadId?: number | string | null,
+  changedFields?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+memberful({
+    webhookHooks: {
+        subscriptions: {
+            renewed: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Updated
+
+`subscriptions.updated`
+
+A subscription changed. plan_id in changedFields means they moved to another price.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `kind` | `subscription.updated` | Yes | — |
+| `memberId` | `number \| string \| null` | No | — |
+| `managerId` | `number \| string \| null` | No | — |
+| `subscriptionId` | `number \| string \| null` | No | — |
+| `active` | `boolean \| null` | No | — |
+| `passId` | `number \| string \| null` | No | — |
+| `planId` | `number \| string \| null` | No | — |
+| `orderUuid` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `downloadId` | `number \| string \| null` | No | — |
+| `changedFields` | `string[]` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  kind: member_signup | member_updated | member.deleted | tax_id.updated | custom_fields.updated | subscription.created | subscription.updated | subscription.renewed | subscription.activated | subscription.reactivated | subscription.deactivated | subscription.deleted | order.purchased | order.refunded | order.suspended | order.completed | subscription_plan.created | subscription_plan.updated | subscription_plan.deleted | download.created | download.updated | download.deleted,
+  memberId?: number | string | null,
+  managerId?: number | string | null,
+  subscriptionId?: number | string | null,
+  active?: boolean | null,
+  passId?: number | string | null,
+  planId?: number | string | null,
+  orderUuid?: string | null,
+  status?: string | null,
+  downloadId?: number | string | null,
+  changedFields?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+memberful({
+    webhookHooks: {
+        subscriptions: {
+            updated: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+

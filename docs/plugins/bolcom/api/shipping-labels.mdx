@@ -1,0 +1,201 @@
+---
+title: "bol Retailer API API: Shipping Labels"
+sidebarTitle: "Shipping Labels"
+description: "bol Retailer API API reference for Shipping Labels: 3 `bolcom.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [bol Retailer API API reference](/plugins/bolcom/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`shippingLabels.create`
+
+Buy a shipping label with an offer from getDeliveryOptions. Accepted for processing. Check processes.get with processStatusId before retrying.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.bolcom.api.shippingLabels.create({
+	body: {
+		orderItems: [{ orderItemId: '2012345678' }],
+		shippingLabelOfferId: '027b79fa-5743-40f0-94c7-0eac761af611',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  orderItems: {
+    orderItemId: string | number,
+    quantity?: number | null
+  }[],
+  shippingLabelOfferId: string | number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `processStatusId` | `string \| number \| null` | No | — |
+| `entityId` | `string \| number \| null` | No | — |
+| `eventType` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `errorMessage` | `string \| null` | No | — |
+| `createTimestamp` | `string \| null` | No | — |
+| `links` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="links full type">
+
+```text
+{
+  href?: string | null,
+  hreflang?: string | null,
+  title?: string | null,
+  type?: string | null,
+  deprecation?: string | null,
+  profile?: string | null,
+  name?: string | null,
+  templated?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`shippingLabels.get`
+
+Get a shipping label.
+
+**Risk:** `read`
+
+```ts
+await corsair.bolcom.api.shippingLabels.get({ shippingLabelId: '6ff736b5-cdd0-4150-8c67-78269ee986f5' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `shippingLabelId` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a file id (fil_…): pass it to another app wherever that app takes a file URL, or read its text a page at a time with corsair.files.api files.text. |
+| `sourceUrl` | `string` | No | The app's own short-lived link to this file, when it gives one. Anyone holding it can download the file until sourceUrlExpiresAt. |
+| `sourceUrlExpiresAt` | `string` | No | When sourceUrl stops working (ISO 8601), when the app says. Missing when the app gives no time. |
+
+
+
+---
+
+## getDeliveryOptions
+
+`shippingLabels.getDeliveryOptions`
+
+Get delivery options.
+
+**Risk:** `read`
+
+```ts
+await corsair.bolcom.api.shippingLabels.getDeliveryOptions({
+	body: {
+		orderItems: [{ orderItemId: '2012345678' }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  orderItems: {
+    orderItemId: string | number,
+    quantity?: number | null
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deliveryOptions` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="deliveryOptions full type">
+
+```text
+{
+  shippingLabelOfferId?: string | number | null,
+  recommended?: boolean | null,
+  validUntilDate?: string | null,
+  transporterCode?: string | null,
+  labelType?: string | null,
+  labelDisplayName?: string | null,
+  labelPrice?: {
+    totalPrice?: number | string | null
+  } | null,
+  packageRestrictions?: {
+    maxWeight?: string | null,
+    maxDimensions?: string | null
+  } | null,
+  handoverDetails?: {
+    meetsCustomerExpectation?: boolean | null,
+    earliestHandoverDateTime?: string | null,
+    latestHandoverDateTime?: string | null,
+    collectionMethod?: string | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

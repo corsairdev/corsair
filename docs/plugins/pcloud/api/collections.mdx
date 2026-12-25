@@ -1,0 +1,364 @@
+---
+title: "pCloud API: Collections"
+sidebarTitle: "Collections"
+description: "pCloud API reference for Collections: 8 `pcloud.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [pCloud API reference](/plugins/pcloud/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addFiles
+
+`collections.addFiles`
+
+Add files. Inspect linkresult for failed file IDs.
+
+**Risk:** `write`
+
+```ts
+await corsair.pcloud.api.collections.addFiles({
+	collectionid: 40,
+	fileids: [123],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `collectionid` | `string \| number` | Yes | — |
+| `fileids` | `(string \| number)[]` | Yes | — |
+| `noitems` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `0` | Yes | — |
+| `linkresult` | `false \| object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="linkresult full type">
+
+```text
+false | {
+  fileid: string | number,
+  result: number | string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`collections.create`
+
+Create a collection. Check linkresult for per-file outcomes.
+
+**Risk:** `write`
+
+```ts
+await corsair.pcloud.api.collections.create({ name: 'Guide' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `type` | `string` | No | — |
+| `fileids` | `(string \| number)[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `0` | Yes | — |
+| `collection` | `object \| object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="collection full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | null
+} | {
+  id?: string | number | null,
+  name?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`collections.delete`
+
+Delete a collection.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pcloud.api.collections.delete({ collectionid: 40 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `collectionid` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `0` | Yes | — |
+
+
+
+---
+
+## get
+
+`collections.get`
+
+Get a collection and a page of its items.
+
+**Risk:** `read`
+
+```ts
+await corsair.pcloud.api.collections.get({ collectionid: 40 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `collectionid` | `string \| number` | Yes | — |
+| `page` | `number \| string` | No | — |
+| `pagesize` | `number \| string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `0` | Yes | — |
+| `collection` | `object \| object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="collection full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | null
+} | {
+  id?: string | number | null,
+  name?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`collections.list`
+
+List media collections.
+
+**Risk:** `read`
+
+```ts
+await corsair.pcloud.api.collections.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `string` | No | — |
+| `showfiles` | `boolean` | No | — |
+| `pagesize` | `number \| string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `0` | Yes | — |
+| `collections` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="collections full type">
+
+```text
+{
+  id: string | number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## move
+
+`collections.move`
+
+Move an item within a collection.
+
+**Risk:** `write`
+
+```ts
+await corsair.pcloud.api.collections.move({
+	collectionid: 40,
+	item: 1,
+	fileid: 123,
+	position: 2,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `collectionid` | `string \| number` | Yes | — |
+| `item` | `number \| string` | Yes | — |
+| `fileid` | `string \| number` | Yes | — |
+| `position` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `0` | Yes | — |
+
+
+
+---
+
+## removeFiles
+
+`collections.removeFiles`
+
+Remove files from a collection.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pcloud.api.collections.removeFiles({
+	collectionid: 40,
+	fileids: [123],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `collectionid` | `string \| number` | Yes | — |
+| `fileids` | `(string \| number)[]` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `0` | Yes | — |
+| `collection` | `object \| object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="collection full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | null
+} | {
+  id?: string | number | null,
+  name?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## rename
+
+`collections.rename`
+
+Rename a collection.
+
+**Risk:** `write`
+
+```ts
+await corsair.pcloud.api.collections.rename({ collectionid: 40, name: 'Guide' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `collectionid` | `string \| number` | Yes | — |
+| `name` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `0` | Yes | — |
+| `collection` | `object \| object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="collection full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | null
+} | {
+  id?: string | number | null,
+  name?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

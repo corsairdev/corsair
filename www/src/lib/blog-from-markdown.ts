@@ -121,7 +121,20 @@ export function imageBlock(image: Tokens.Image, _key: string): ImageBlock {
 	};
 }
 
+// A "|" between cells: one that no "\" escapes, though "\\" may stand before it.
+const CELL_BORDER = /(?<=(?<!\\)(?:\\\\)*)\|/;
+
 function tableBlock(table: Tokens.Table, _key: string): TableBlock {
+	// The reader drops cells past the last heading, so they are looked for here.
+	for (const line of table.raw.trim().split('\n').slice(2)) {
+		const cells = line.trim().replace(/^\|/, '').split(CELL_BORDER);
+		if (cells.at(-1) === '') cells.pop();
+		if (cells.length > table.header.length) {
+			throw new BlogMarkdownError(
+				`This table row has more cells than there are headings: "${line.trim()}". Write a "|" inside a cell as "\\|".`,
+			);
+		}
+	}
 	return {
 		_type: 'table',
 		_key,

@@ -1,0 +1,306 @@
+---
+title: "Mautic API: Campaign Events"
+sidebarTitle: "Campaign Events"
+description: "Mautic API reference for Campaign Events: 5 `mautic.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Mautic API reference](/plugins/mautic/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`campaignEvents.get`
+
+Get one campaign step.
+
+**Risk:** `read`
+
+```ts
+await corsair.mautic.api.campaignEvents.get({ id: 12 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="event full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | boolean | null,
+  type?: string | number | boolean | null,
+  eventType?: string | number | boolean | null,
+  order?: number | string | null,
+  triggerMode?: string | number | boolean | null,
+  triggerInterval?: number | string | null,
+  triggerIntervalUnit?: string | number | boolean | null,
+  properties?: {
+    email?: number | string | null
+  } | any[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`campaignEvents.list`
+
+List campaign steps.
+
+**Risk:** `read`
+
+```ts
+await corsair.mautic.api.campaignEvents.list({ limit: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `search` | `string` | No | Text or a Mautic search command, such as name:Sales |
+| `start` | `number` | No | Rows to skip |
+| `limit` | `number` | No | Rows to return, 30 by default |
+| `orderBy` | `string` | No | Column to sort by, such as date_added |
+| `orderByDir` | `asc \| desc` | No | — |
+| `published` | `boolean` | No | Only published items |
+| `minimal` | `boolean` | No | Leave out nested lists |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `total` | `number \| string \| null` | No | — |
+| `events` | `object \| object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="events full type">
+
+```text
+Record<string, {
+  id?: string | number | null,
+  name?: string | number | boolean | null,
+  type?: string | number | boolean | null,
+  eventType?: string | number | boolean | null,
+  order?: number | string | null,
+  triggerMode?: string | number | boolean | null,
+  triggerInterval?: number | string | null,
+  triggerIntervalUnit?: string | number | boolean | null,
+  properties?: {
+    email?: number | string | null
+  } | any[] | null
+}> | {
+  id?: string | number | null,
+  name?: string | number | boolean | null,
+  type?: string | number | boolean | null,
+  eventType?: string | number | boolean | null,
+  order?: number | string | null,
+  triggerMode?: string | number | boolean | null,
+  triggerInterval?: number | string | null,
+  triggerIntervalUnit?: string | number | boolean | null,
+  properties?: {
+    email?: number | string | null
+  } | any[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listForContact
+
+`campaignEvents.listForContact`
+
+List the campaign steps that ran or are planned for a contact.
+
+**Risk:** `read`
+
+```ts
+await corsair.mautic.api.campaignEvents.listForContact({ contactId: 47 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contactId` | `string \| number` | Yes | — |
+| `start` | `number` | No | Rows to skip |
+| `limit` | `number` | No | Rows to return, 30 by default |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `total` | `number \| string \| null` | No | — |
+| `events` | `object \| object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="events full type">
+
+```text
+Record<string, {
+  id?: string | number | null,
+  name?: string | number | boolean | null,
+  contactLog?: {
+    id?: string | number | null,
+    dateTriggered?: any | null,
+    isScheduled?: boolean | number | string | null,
+    triggerDate?: string | number | boolean | null
+  }[] | null
+}> | {
+  id?: string | number | null,
+  name?: string | number | boolean | null,
+  contactLog?: {
+    id?: string | number | null,
+    dateTriggered?: any | null,
+    isScheduled?: boolean | number | string | null,
+    triggerDate?: string | number | boolean | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listForContactInCampaign
+
+`campaignEvents.listForContactInCampaign`
+
+List the campaign steps that ran or are planned for a contact in one campaign.
+
+**Risk:** `read`
+
+```ts
+await corsair.mautic.api.campaignEvents.listForContactInCampaign({ id: 3, contactId: 47 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `contactId` | `string \| number` | Yes | — |
+| `start` | `number` | No | Rows to skip |
+| `limit` | `number` | No | Rows to return, 30 by default |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `total` | `number \| string \| null` | No | — |
+| `events` | `object \| object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="events full type">
+
+```text
+Record<string, {
+  id?: string | number | null,
+  name?: string | number | boolean | null,
+  contactLog?: {
+    id?: string | number | null,
+    dateTriggered?: any | null,
+    isScheduled?: boolean | number | string | null,
+    triggerDate?: string | number | boolean | null
+  }[] | null
+}> | {
+  id?: string | number | null,
+  name?: string | number | boolean | null,
+  contactLog?: {
+    id?: string | number | null,
+    dateTriggered?: any | null,
+    isScheduled?: boolean | number | string | null,
+    triggerDate?: string | number | boolean | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## reschedule
+
+`campaignEvents.reschedule`
+
+Change when a campaign step runs for a contact, or mark it as done.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mautic.api.campaignEvents.reschedule({ eventId: 12, contactId: 47, triggerDate: '2026-11-04 12:00:00' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `eventId` | `string \| number` | Yes | — |
+| `contactId` | `string \| number` | Yes | — |
+| `triggerDate` | `string` | No | When the step should run |
+| `dateTriggered` | `string` | No | When it ran, to mark it as done |
+| `nonActionPathTaken` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | — |
+| `event` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="event full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | boolean | null,
+  contactLog?: {
+    id?: string | number | null,
+    dateTriggered?: any | null,
+    isScheduled?: boolean | number | string | null,
+    triggerDate?: string | number | boolean | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

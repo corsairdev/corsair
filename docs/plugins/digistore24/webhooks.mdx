@@ -1,0 +1,852 @@
+---
+title: "Digistore24 webhooks"
+sidebarTitle: "Webhooks"
+description: "Digistore24 incoming webhooks in Corsair: the event paths to subscribe to, the payload each event carries, and the response data."
+robots: "noindex"
+---
+
+The Digistore24 plugin handles incoming webhooks. Point your provider’s subscription URL at your Corsair HTTP handler (see [Overview](/plugins/digistore24/overview) for setup context and the exact URL shape).
+
+<Info>
+**New to Corsair?** See [webhooks](/concepts/webhooks) and [hooks](/concepts/hooks).
+</Info>
+
+## Webhook map
+
+- `affiliate`
+  - `joined` (`affiliate.joined`)
+- `customForm`
+  - `submitted` (`customForm.submitted`)
+- `eticket`
+  - `changed` (`eticket.changed`)
+- `order`
+  - `chargeback` (`order.chargeback`)
+  - `paid` (`order.paid`)
+  - `paymentDenied` (`order.paymentDenied`)
+  - `paymentMissed` (`order.paymentMissed`)
+  - `refunded` (`order.refunded`)
+- `rebilling`
+  - `accessEnded` (`rebilling.accessEnded`)
+  - `resumed` (`rebilling.resumed`)
+  - `stopped` (`rebilling.stopped`)
+
+## HTTP handler setup
+
+```ts app/api/webhook/route.ts
+import { processWebhook } from "corsair";
+import { corsair } from "@/server/corsair";
+
+export async function POST(request: Request) {
+    const headers = Object.fromEntries(request.headers);
+    // With multiTenancy, give each tenant its own URL (/api/webhook?tenantId=acme):
+    // the query says whose account, secret and hooks handle the delivery.
+    const query = Object.fromEntries(new URL(request.url).searchParams);
+    // The raw text, not request.json(): signatures are checked over the exact bytes sent.
+    const body = await request.text();
+    const result = await processWebhook(corsair, headers, body, query);
+    if (!result.plugin) {
+        return Response.json({ success: false }, { status: 404 });
+    }
+    // Preserve explicit refusals such as 401. A refusal without a status defaults to 400.
+    const status =
+        result.response?.success === false ? (result.response.statusCode ?? 400) : 200;
+    return Response.json(result.response ?? { success: true }, {
+        status,
+        headers: result.responseHeaders,
+    });
+}
+```
+
+## Events
+
+## Affiliate
+
+### Joined
+
+`affiliate.joined`
+
+An affiliate was accepted for a product.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `on_affiliation` | Yes | — |
+| `mode` | `string \| null` | No | — |
+| `orderId` | `string \| null` | No | — |
+| `transactionId` | `string \| null` | No | — |
+| `paymentId` | `string \| null` | No | — |
+| `paymentNumber` | `string \| null` | No | — |
+| `productId` | `string \| null` | No | — |
+| `buyerId` | `string \| null` | No | — |
+| `affiliateId` | `string \| null` | No | — |
+| `billingStatus` | `string \| null` | No | — |
+| `upgradedOrderId` | `string \| null` | No | — |
+| `eticketId` | `string \| null` | No | — |
+| `eticketAction` | `string \| null` | No | — |
+| `connectionId` | `string \| null` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: on_affiliation,
+  mode?: string | null,
+  orderId?: string | null,
+  transactionId?: string | null,
+  paymentId?: string | null,
+  paymentNumber?: string | null,
+  productId?: string | null,
+  buyerId?: string | null,
+  affiliateId?: string | null,
+  billingStatus?: string | null,
+  upgradedOrderId?: string | null,
+  eticketId?: string | null,
+  eticketAction?: string | null,
+  connectionId?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+digistore24({
+    webhookHooks: {
+        affiliate: {
+            joined: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Custom Form
+
+### Submitted
+
+`customForm.submitted`
+
+A buyer filled in a custom form.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `custom_form` | Yes | — |
+| `mode` | `string \| null` | No | — |
+| `orderId` | `string \| null` | No | — |
+| `transactionId` | `string \| null` | No | — |
+| `paymentId` | `string \| null` | No | — |
+| `paymentNumber` | `string \| null` | No | — |
+| `productId` | `string \| null` | No | — |
+| `buyerId` | `string \| null` | No | — |
+| `affiliateId` | `string \| null` | No | — |
+| `billingStatus` | `string \| null` | No | — |
+| `upgradedOrderId` | `string \| null` | No | — |
+| `eticketId` | `string \| null` | No | — |
+| `eticketAction` | `string \| null` | No | — |
+| `connectionId` | `string \| null` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: custom_form,
+  mode?: string | null,
+  orderId?: string | null,
+  transactionId?: string | null,
+  paymentId?: string | null,
+  paymentNumber?: string | null,
+  productId?: string | null,
+  buyerId?: string | null,
+  affiliateId?: string | null,
+  billingStatus?: string | null,
+  upgradedOrderId?: string | null,
+  eticketId?: string | null,
+  eticketAction?: string | null,
+  connectionId?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+digistore24({
+    webhookHooks: {
+        customForm: {
+            submitted: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Eticket
+
+### Changed
+
+`eticket.changed`
+
+An e-ticket was created, updated, used or revoked.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `eticket` | Yes | — |
+| `mode` | `string \| null` | No | — |
+| `orderId` | `string \| null` | No | — |
+| `transactionId` | `string \| null` | No | — |
+| `paymentId` | `string \| null` | No | — |
+| `paymentNumber` | `string \| null` | No | — |
+| `productId` | `string \| null` | No | — |
+| `buyerId` | `string \| null` | No | — |
+| `affiliateId` | `string \| null` | No | — |
+| `billingStatus` | `string \| null` | No | — |
+| `upgradedOrderId` | `string \| null` | No | — |
+| `eticketId` | `string \| null` | No | — |
+| `eticketAction` | `string \| null` | No | — |
+| `connectionId` | `string \| null` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: eticket,
+  mode?: string | null,
+  orderId?: string | null,
+  transactionId?: string | null,
+  paymentId?: string | null,
+  paymentNumber?: string | null,
+  productId?: string | null,
+  buyerId?: string | null,
+  affiliateId?: string | null,
+  billingStatus?: string | null,
+  upgradedOrderId?: string | null,
+  eticketId?: string | null,
+  eticketAction?: string | null,
+  connectionId?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+digistore24({
+    webhookHooks: {
+        eticket: {
+            changed: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Order
+
+### Chargeback
+
+`order.chargeback`
+
+The buyer disputed a payment with their bank.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `on_chargeback` | Yes | — |
+| `mode` | `string \| null` | No | — |
+| `orderId` | `string \| null` | No | — |
+| `transactionId` | `string \| null` | No | — |
+| `paymentId` | `string \| null` | No | — |
+| `paymentNumber` | `string \| null` | No | — |
+| `productId` | `string \| null` | No | — |
+| `buyerId` | `string \| null` | No | — |
+| `affiliateId` | `string \| null` | No | — |
+| `billingStatus` | `string \| null` | No | — |
+| `upgradedOrderId` | `string \| null` | No | — |
+| `eticketId` | `string \| null` | No | — |
+| `eticketAction` | `string \| null` | No | — |
+| `connectionId` | `string \| null` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: on_chargeback,
+  mode?: string | null,
+  orderId?: string | null,
+  transactionId?: string | null,
+  paymentId?: string | null,
+  paymentNumber?: string | null,
+  productId?: string | null,
+  buyerId?: string | null,
+  affiliateId?: string | null,
+  billingStatus?: string | null,
+  upgradedOrderId?: string | null,
+  eticketId?: string | null,
+  eticketAction?: string | null,
+  connectionId?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+digistore24({
+    webhookHooks: {
+        order: {
+            chargeback: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Paid
+
+`order.paid`
+
+A buyer paid.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `on_payment` | Yes | — |
+| `mode` | `string \| null` | No | — |
+| `orderId` | `string \| null` | No | — |
+| `transactionId` | `string \| null` | No | — |
+| `paymentId` | `string \| null` | No | — |
+| `paymentNumber` | `string \| null` | No | — |
+| `productId` | `string \| null` | No | — |
+| `buyerId` | `string \| null` | No | — |
+| `affiliateId` | `string \| null` | No | — |
+| `billingStatus` | `string \| null` | No | — |
+| `upgradedOrderId` | `string \| null` | No | — |
+| `eticketId` | `string \| null` | No | — |
+| `eticketAction` | `string \| null` | No | — |
+| `connectionId` | `string \| null` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: on_payment,
+  mode?: string | null,
+  orderId?: string | null,
+  transactionId?: string | null,
+  paymentId?: string | null,
+  paymentNumber?: string | null,
+  productId?: string | null,
+  buyerId?: string | null,
+  affiliateId?: string | null,
+  billingStatus?: string | null,
+  upgradedOrderId?: string | null,
+  eticketId?: string | null,
+  eticketAction?: string | null,
+  connectionId?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+digistore24({
+    webhookHooks: {
+        order: {
+            paid: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Payment Denied
+
+`order.paymentDenied`
+
+A payment was rejected after the last attempt.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `payment_denial` | Yes | — |
+| `mode` | `string \| null` | No | — |
+| `orderId` | `string \| null` | No | — |
+| `transactionId` | `string \| null` | No | — |
+| `paymentId` | `string \| null` | No | — |
+| `paymentNumber` | `string \| null` | No | — |
+| `productId` | `string \| null` | No | — |
+| `buyerId` | `string \| null` | No | — |
+| `affiliateId` | `string \| null` | No | — |
+| `billingStatus` | `string \| null` | No | — |
+| `upgradedOrderId` | `string \| null` | No | — |
+| `eticketId` | `string \| null` | No | — |
+| `eticketAction` | `string \| null` | No | — |
+| `connectionId` | `string \| null` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: payment_denial,
+  mode?: string | null,
+  orderId?: string | null,
+  transactionId?: string | null,
+  paymentId?: string | null,
+  paymentNumber?: string | null,
+  productId?: string | null,
+  buyerId?: string | null,
+  affiliateId?: string | null,
+  billingStatus?: string | null,
+  upgradedOrderId?: string | null,
+  eticketId?: string | null,
+  eticketAction?: string | null,
+  connectionId?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+digistore24({
+    webhookHooks: {
+        order: {
+            paymentDenied: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Payment Missed
+
+`order.paymentMissed`
+
+A recurring payment failed. Digistore24 tries again, so pause access rather than end it.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `on_payment_missed` | Yes | — |
+| `mode` | `string \| null` | No | — |
+| `orderId` | `string \| null` | No | — |
+| `transactionId` | `string \| null` | No | — |
+| `paymentId` | `string \| null` | No | — |
+| `paymentNumber` | `string \| null` | No | — |
+| `productId` | `string \| null` | No | — |
+| `buyerId` | `string \| null` | No | — |
+| `affiliateId` | `string \| null` | No | — |
+| `billingStatus` | `string \| null` | No | — |
+| `upgradedOrderId` | `string \| null` | No | — |
+| `eticketId` | `string \| null` | No | — |
+| `eticketAction` | `string \| null` | No | — |
+| `connectionId` | `string \| null` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: on_payment_missed,
+  mode?: string | null,
+  orderId?: string | null,
+  transactionId?: string | null,
+  paymentId?: string | null,
+  paymentNumber?: string | null,
+  productId?: string | null,
+  buyerId?: string | null,
+  affiliateId?: string | null,
+  billingStatus?: string | null,
+  upgradedOrderId?: string | null,
+  eticketId?: string | null,
+  eticketAction?: string | null,
+  connectionId?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+digistore24({
+    webhookHooks: {
+        order: {
+            paymentMissed: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Refunded
+
+`order.refunded`
+
+A payment was refunded.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `on_refund` | Yes | — |
+| `mode` | `string \| null` | No | — |
+| `orderId` | `string \| null` | No | — |
+| `transactionId` | `string \| null` | No | — |
+| `paymentId` | `string \| null` | No | — |
+| `paymentNumber` | `string \| null` | No | — |
+| `productId` | `string \| null` | No | — |
+| `buyerId` | `string \| null` | No | — |
+| `affiliateId` | `string \| null` | No | — |
+| `billingStatus` | `string \| null` | No | — |
+| `upgradedOrderId` | `string \| null` | No | — |
+| `eticketId` | `string \| null` | No | — |
+| `eticketAction` | `string \| null` | No | — |
+| `connectionId` | `string \| null` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: on_refund,
+  mode?: string | null,
+  orderId?: string | null,
+  transactionId?: string | null,
+  paymentId?: string | null,
+  paymentNumber?: string | null,
+  productId?: string | null,
+  buyerId?: string | null,
+  affiliateId?: string | null,
+  billingStatus?: string | null,
+  upgradedOrderId?: string | null,
+  eticketId?: string | null,
+  eticketAction?: string | null,
+  connectionId?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+digistore24({
+    webhookHooks: {
+        order: {
+            refunded: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Rebilling
+
+### Access Ended
+
+`rebilling.accessEnded`
+
+The paid period is over. End access now.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `last_paid_day` | Yes | — |
+| `mode` | `string \| null` | No | — |
+| `orderId` | `string \| null` | No | — |
+| `transactionId` | `string \| null` | No | — |
+| `paymentId` | `string \| null` | No | — |
+| `paymentNumber` | `string \| null` | No | — |
+| `productId` | `string \| null` | No | — |
+| `buyerId` | `string \| null` | No | — |
+| `affiliateId` | `string \| null` | No | — |
+| `billingStatus` | `string \| null` | No | — |
+| `upgradedOrderId` | `string \| null` | No | — |
+| `eticketId` | `string \| null` | No | — |
+| `eticketAction` | `string \| null` | No | — |
+| `connectionId` | `string \| null` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: last_paid_day,
+  mode?: string | null,
+  orderId?: string | null,
+  transactionId?: string | null,
+  paymentId?: string | null,
+  paymentNumber?: string | null,
+  productId?: string | null,
+  buyerId?: string | null,
+  affiliateId?: string | null,
+  billingStatus?: string | null,
+  upgradedOrderId?: string | null,
+  eticketId?: string | null,
+  eticketAction?: string | null,
+  connectionId?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+digistore24({
+    webhookHooks: {
+        rebilling: {
+            accessEnded: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Resumed
+
+`rebilling.resumed`
+
+Recurring payments started again.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `on_rebill_resumed` | Yes | — |
+| `mode` | `string \| null` | No | — |
+| `orderId` | `string \| null` | No | — |
+| `transactionId` | `string \| null` | No | — |
+| `paymentId` | `string \| null` | No | — |
+| `paymentNumber` | `string \| null` | No | — |
+| `productId` | `string \| null` | No | — |
+| `buyerId` | `string \| null` | No | — |
+| `affiliateId` | `string \| null` | No | — |
+| `billingStatus` | `string \| null` | No | — |
+| `upgradedOrderId` | `string \| null` | No | — |
+| `eticketId` | `string \| null` | No | — |
+| `eticketAction` | `string \| null` | No | — |
+| `connectionId` | `string \| null` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: on_rebill_resumed,
+  mode?: string | null,
+  orderId?: string | null,
+  transactionId?: string | null,
+  paymentId?: string | null,
+  paymentNumber?: string | null,
+  productId?: string | null,
+  buyerId?: string | null,
+  affiliateId?: string | null,
+  billingStatus?: string | null,
+  upgradedOrderId?: string | null,
+  eticketId?: string | null,
+  eticketAction?: string | null,
+  connectionId?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+digistore24({
+    webhookHooks: {
+        rebilling: {
+            resumed: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Stopped
+
+`rebilling.stopped`
+
+Recurring payments were stopped. Access lasts until rebilling.accessEnded.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `on_rebill_cancelled` | Yes | — |
+| `mode` | `string \| null` | No | — |
+| `orderId` | `string \| null` | No | — |
+| `transactionId` | `string \| null` | No | — |
+| `paymentId` | `string \| null` | No | — |
+| `paymentNumber` | `string \| null` | No | — |
+| `productId` | `string \| null` | No | — |
+| `buyerId` | `string \| null` | No | — |
+| `affiliateId` | `string \| null` | No | — |
+| `billingStatus` | `string \| null` | No | — |
+| `upgradedOrderId` | `string \| null` | No | — |
+| `eticketId` | `string \| null` | No | — |
+| `eticketAction` | `string \| null` | No | — |
+| `connectionId` | `string \| null` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: on_rebill_cancelled,
+  mode?: string | null,
+  orderId?: string | null,
+  transactionId?: string | null,
+  paymentId?: string | null,
+  paymentNumber?: string | null,
+  productId?: string | null,
+  buyerId?: string | null,
+  affiliateId?: string | null,
+  billingStatus?: string | null,
+  upgradedOrderId?: string | null,
+  eticketId?: string | null,
+  eticketAction?: string | null,
+  connectionId?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+digistore24({
+    webhookHooks: {
+        rebilling: {
+            stopped: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+

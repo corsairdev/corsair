@@ -7,7 +7,7 @@ connect:
   check:
     op: catalogs.list
 overviewNote: |
-  Use a Gelato API key from an authorized merchant account. Search the catalog for a product UID, quote delivery to the recipient, then create a draft with publicly accessible HTTPS artwork. For Brazil supply `federalTaxId` on the quote recipient and draft shipping address. Businesses also need `isBusiness: true`, `stateTaxId` and `registrationStateCode`. Review the draft before calling submit. A response with `orderType: "not_connected"` means the order was saved without placement. Check artwork and product connections before submitting again. Placed orders incur production, shipping and applicable taxes. Use your order reference to reconcile any uncertain result. Factory credentials apply only to the default tenant when the SDK confirms no account was selected. Store credentials on each selected account.
+  Use a Gelato API key from an authorized merchant account. Search the catalog for a product UID, quote delivery to the recipient, then create a draft with publicly accessible HTTPS artwork. For Brazil supply `federalTaxId` on the quote recipient and draft shipping address. Businesses also need `isBusiness: true`, `stateTaxId` and `registrationStateCode`. To match your online store to Gelato, take a store's ID from `stores.list`, then read its products: a variant can have your store's `externalId`, the Gelato `productUid` and a `connectionStatus`. Any of them can be empty, for example before the product is published or connected. `stores.updateProduct` clears what you leave out, so read the product first and send back what should stay. Once an order ships, `orders.get` has its tracking number and link under `shipment.packages`. Review the draft before calling submit. A response with `orderType: "not_connected"` means the order was saved without placement. Check artwork and product connections before submitting again. Placed orders incur production, shipping and applicable taxes. Use your order reference to reconcile any uncertain result. Factory credentials apply only to the default tenant when the SDK confirms no account was selected. Store credentials on each selected account.
 examples:
   read:
     path: catalogs.list
@@ -34,6 +34,28 @@ apiExamples:
     args: {"body": {"products": ["wall_hanger_product_whs_290-mm_whc_white_whm_wood_whp_w14xt20-mm"]}}
   shipping.methods:
     args: {}
+  stores.list:
+    args: {}
+  stores.listProducts:
+    args: {"storeId": "6ada0d2f-73f4-41f4-af92-91911c22171d", "limit": 100, "offset": 0}
+  stores.getProduct:
+    args: {"storeId": "6ada0d2f-73f4-41f4-af92-91911c22171d", "productId": "2e856a12-2f83-4a1f-ac50-4d63c57bc233"}
+  stores.validateProduct:
+    args: {"storeId": "6ada0d2f-73f4-41f4-af92-91911c22171d", "body": {"product": {"title": "Classic Unisex Crewneck T-shirt"}, "productVariants": [{"title": "White / S", "productUid": "apparel_product_gca_t-shirt_gsc_crewneck_gcu_unisex_gqa_classic_gsi_s_gco_white_gpr_4-4", "price": 19.9, "connectionStatus": "connected"}], "scopes": ["variants_count", "prices"], "currency": "EUR"}}
+  stores.createProduct:
+    args: {"storeId": "6ada0d2f-73f4-41f4-af92-91911c22171d", "body": {"title": "Classic Unisex Crewneck T-shirt", "description": "Made on demand. No minimums.", "tags": ["tshirt", "unisex"], "productType": "T-shirt", "vendor": "My Brand", "metadata": [{"key": "season", "value": "summer"}]}}
+  stores.createProductFromTemplate:
+    args: {"storeId": "6ada0d2f-73f4-41f4-af92-91911c22171d", "body": {"templateId": "c12a363e-0d4e-4d96-be4b-bf4138eb8743", "title": "Classic Unisex Crewneck T-shirt", "description": "Made on demand. No minimums.", "publishProduct": false, "salesChannels": ["web"], "tags": ["tshirt", "unisex"], "variants": [{"templateVariantId": "83e30e31-0aee-4eca-8a8f-dceb2455cdc1", "imagePlaceholders": [{"name": "ImageFront", "fileUrl": "https://cdn-origin.gelato-api-dashboard.ie.live.gelato.tech/docs/sample-print-files/business_card_empty.pdf"}]}]}}
+  stores.updateProduct:
+    args: {"storeId": "6ada0d2f-73f4-41f4-af92-91911c22171d", "productId": "2e856a12-2f83-4a1f-ac50-4d63c57bc233", "body": {"title": "Classic Unisex Crewneck T-shirt (new)", "description": "Updated description", "tags": ["tshirt"], "externalId": "7647344525468", "productVariantOptions": [{"name": "Size", "values": ["S", "M", "L"]}]}}
+  stores.publishProduct:
+    args: {"storeId": "6ada0d2f-73f4-41f4-af92-91911c22171d", "productId": "2e856a12-2f83-4a1f-ac50-4d63c57bc233", "body": {"isVisibleInTheOnlineStore": true}}
+  stores.disconnectProduct:
+    args: {"storeId": "6ada0d2f-73f4-41f4-af92-91911c22171d", "productId": "2e856a12-2f83-4a1f-ac50-4d63c57bc233"}
+  stores.deleteProduct:
+    args: {"storeId": "6ada0d2f-73f4-41f4-af92-91911c22171d", "productId": "2e856a12-2f83-4a1f-ac50-4d63c57bc233"}
+  templates.get:
+    args: {"id": "c12a363e-0d4e-4d96-be4b-bf4138eb8743"}
   orders.search:
     args: {"body": {"orderReferenceId": "print-51", "limit": 10, "offset": 0}}
   orders.get:
@@ -44,3 +66,19 @@ apiExamples:
     args: {"body": {"orderReferenceId": "print-51", "customerReferenceId": "customer-21", "currency": "USD", "orderType": "draft", "shippingAddress": {"firstName": "Alex", "lastName": "Example", "addressLine1": "101 Example St", "city": "New York", "state": "NY", "postCode": "10001", "country": "US", "email": "buyer@example.com", "phone": "+12025550123"}, "shipmentMethodUid": "ups_surepost", "items": [{"itemReferenceId": "cards-1", "productUid": "cards_pf_5r_pt_100-lb-cover-coated-silk_cl_4-4_hor", "quantity": 30, "files": [{"type": "default", "url": "https://cdn-origin.gelato-api-dashboard.ie.live.gelato.tech/docs/sample-print-files/business_card_empty.pdf"}]}]}}
   orders.submit:
     args: {"id": "37365096-6628-4538-a9c2-fbf9892deb85", "body": {"orderType": "order"}}
+  orders.checkArtwork:
+    args: {"body": {"productUid": "flat_product_pf_210x297-mm_pt_170-gsm-65lb-coated-silk_cl_4-0_ver", "files": [{"type": "default", "url": "https://example.com/artwork.pdf"}], "pageCount": 1}}
+  orders.getShippingAddress:
+    args: {"id": "37365096-6628-4538-a9c2-fbf9892deb85"}
+  orders.updateShippingAddress:
+    args: {"id": "37365096-6628-4538-a9c2-fbf9892deb85", "body": {"firstName": "Alex", "lastName": "Example", "addressLine1": "101 Example St", "city": "New York", "state": "NY", "postCode": "10001", "country": "US", "email": "buyer@example.com", "phone": "+12025550123"}}
+  orders.updateDraft:
+    args: {"id": "37365096-6628-4538-a9c2-fbf9892deb85", "body": {"orderReferenceId": "print-51", "customerReferenceId": "customer-21", "currency": "USD", "orderType": "draft", "shippingAddress": {"firstName": "Alex", "lastName": "Example", "addressLine1": "101 Example St", "city": "New York", "state": "NY", "postCode": "10001", "country": "US", "email": "buyer@example.com", "phone": "+12025550123"}, "shipmentMethodUid": "ups_surepost", "items": [{"itemReferenceId": "cards-1", "productUid": "cards_pf_5r_pt_100-lb-cover-coated-silk_cl_4-4_hor", "quantity": 30, "files": [{"type": "default", "url": "https://cdn-origin.gelato-api-dashboard.ie.live.gelato.tech/docs/sample-print-files/business_card_empty.pdf"}]}]}}
+  orders.updateDraftItems:
+    args: {"id": "37365096-6628-4538-a9c2-fbf9892deb85", "items": [{"id": "0549170c-bd7d-4d43-b7a1-34c855e6aefb", "quantity": 25, "itemReferenceId": "item-1-edited"}, {"id": "13c165fe-de51-4ea9-86e6-98503ae14486"}]}
+  orders.deleteDraft:
+    args: {"id": "37365096-6628-4538-a9c2-fbf9892deb85"}
+  orders.cancel:
+    args: {"id": "37365096-6628-4538-a9c2-fbf9892deb85"}
+  orders.resolve:
+    args: {"id": "37365096-6628-4538-a9c2-fbf9892deb85"}

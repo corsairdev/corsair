@@ -1,0 +1,143 @@
+---
+title: "Aikido Security API: Quality"
+sidebarTitle: "Quality"
+description: "Aikido Security API reference for Quality: 3 `aikido.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Aikido Security API reference](/plugins/aikido/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## ignoreCodeQualityRepoFinding
+
+`quality.ignoreCodeQualityRepoFinding`
+
+Ignores an open code quality finding. Use the finding id returned by the repo-findings list endpoint. Requires code_quality:write.
+
+**Risk:** `write`
+
+```ts
+await corsair.aikido.api.quality.ignoreCodeQualityRepoFinding({
+	finding_id: 1,
+	body: { reason: 'Finding is not relevant here' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `finding_id` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  reason?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object \| JsonValue[] \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | string | null,
+  success?: boolean | number | null,
+  webhook_id?: number | string | null,
+  app_id?: number | string | null,
+  token?: string | null
+} | JsonValue[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listCodeQualityFindingsForPullRequest
+
+`quality.listCodeQualityFindingsForPullRequest`
+
+Returns a list of code quality findings for a specific pull request. Only the findings from the latest scan are returned, excluding any suppressed findings. Requires code_quality:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.aikido.api.quality.listCodeQualityFindingsForPullRequest({ code_repo_id: 1, pr_number: 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code_repo_id` | `number \| string` | Yes | — |
+| `pr_number` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `findings` | `JsonValue[]` | Yes | — |
+
+
+
+---
+
+## listCodeQualityFullRepoFindings
+
+`quality.listCodeQualityFullRepoFindings`
+
+Returns a paginated list of code quality findings for a repository. Findings represent repository state across full-repository scans rather than a snapshot of one scan. Follow nextPage for more data. Requires code_quality:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.aikido.api.quality.listCodeQualityFullRepoFindings({ code_repo_id: 1, page: 0, per_page: 20 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `code_repo_id` | `number \| string` | Yes | — |
+| `filter_state` | `string` | No | — |
+| `page` | `number` | No | — |
+| `per_page` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `hasNextPage` | `boolean` | No | — |
+| `nextPage` | `number` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  findings: JsonValue[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

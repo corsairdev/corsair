@@ -37,6 +37,27 @@ if (!key)
 				body: { limit: 20 },
 			});
 			expect(products.length).toBeGreaterThan(0);
+			const { stores } = await account.api.stores.list({});
+			expect(Array.isArray(stores)).toBe(true);
+			let checked = false;
+			for (const { id } of stores) {
+				if (!id) throw new Error('A store came without an id');
+				const page = await account.api.stores.listProducts({
+					storeId: id,
+					limit: 5,
+				});
+				const [found] = page.products;
+				if (!found) continue;
+				await expect(
+					account.api.stores.getProduct({ storeId: id, productId: found.id }),
+				).resolves.toMatchObject({ id: found.id });
+				checked = true;
+				break;
+			}
+			if (!checked)
+				process.stderr.write(
+					'Skipping the store product checks. This account has no store with products.\n',
+				);
 		} finally {
 			cleanup();
 		}

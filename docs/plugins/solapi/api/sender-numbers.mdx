@@ -1,0 +1,334 @@
+---
+title: "SOLAPI API: Sender Numbers"
+sidebarTitle: "Sender Numbers"
+description: "SOLAPI API reference for Sender Numbers: 6 `solapi.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [SOLAPI API reference](/plugins/solapi/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## check
+
+`senderNumbers.check`
+
+See whether another account already uses a number as its sender number.
+
+**Risk:** `read`
+
+```ts
+await corsair.solapi.api.senderNumbers.check({ phoneNumber: '01012345678' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `phoneNumber` | `string` | Yes | Digits only, without dashes or a country code. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `duplicateNumber` | `boolean` | Yes | — |
+
+
+
+---
+
+## delete
+
+`senderNumbers.delete`
+
+Delete a sender number that is off. SOLAPI emails the account about it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.solapi.api.senderNumbers.delete({ phoneNumber: '01012345678' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `phoneNumber` | `string` | Yes | Digits only, without dashes or a country code. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `number \| string \| null` | No | — |
+| `limit` | `number \| string \| null` | No | — |
+| `senderIds` | `object[] \| null` | No | — |
+| `limitationDocuments` | `JsonValue[] \| null` | No | — |
+| `dateCreated` | `string \| null` | No | — |
+| `dateUpdated` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="senderIds full type">
+
+```text
+{
+  handleKey?: string | null,
+  phoneNumber?: string | null,
+  status?: string | null,
+  method?: JsonValue | null,
+  expireAt?: JsonValue | null,
+  necessaryMeasures?: string[] | null,
+  consignment?: boolean | null,
+  approvalDocuments?: JsonValue | null,
+  unlockDuplicate?: JsonValue | null,
+  dateCreated?: string | null,
+  dateUpdated?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`senderNumbers.list`
+
+List the sender numbers of the account with their status and what each still needs.
+
+**Risk:** `read`
+
+```ts
+await corsair.solapi.api.senderNumbers.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `number \| string \| null` | No | — |
+| `limit` | `number \| string \| null` | No | — |
+| `senderIds` | `object[] \| null` | No | — |
+| `limitationDocuments` | `JsonValue[] \| null` | No | — |
+| `dateCreated` | `string \| null` | No | — |
+| `dateUpdated` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="senderIds full type">
+
+```text
+{
+  handleKey?: string | null,
+  phoneNumber?: string | null,
+  status?: string | null,
+  method?: JsonValue | null,
+  expireAt?: JsonValue | null,
+  necessaryMeasures?: string[] | null,
+  consignment?: boolean | null,
+  approvalDocuments?: JsonValue | null,
+  unlockDuplicate?: JsonValue | null,
+  dateCreated?: string | null,
+  dateUpdated?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listActive
+
+`senderNumbers.listActive`
+
+List the sender numbers that can send now.
+
+**Risk:** `read`
+
+```ts
+await corsair.solapi.api.senderNumbers.listActive({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  handleKey?: string | null,
+  phoneNumber?: string | null,
+  status?: string | null,
+  method?: string | null,
+  expireAt?: string | null,
+  dateCreated?: string | null,
+  dateUpdated?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## register
+
+`senderNumbers.register`
+
+Register a sender number. SOLAPI then reviews it, or asks the person to confirm the number in the console. Documents are IDs from files.upload.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.solapi.api.senderNumbers.register({
+	body: {
+		phoneNumber: '01012345678',
+		documentList: {
+			certificateDocument: ['ST01FZ_abc12345678901234567890'],
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  phoneNumber: string,
+  documentList?: {
+    certificateDocument?: string[],
+    employmentCertificate?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `number \| string \| null` | No | — |
+| `limit` | `number \| string \| null` | No | — |
+| `senderIds` | `object[] \| null` | No | — |
+| `limitationDocuments` | `JsonValue[] \| null` | No | — |
+| `dateCreated` | `string \| null` | No | — |
+| `dateUpdated` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="senderIds full type">
+
+```text
+{
+  handleKey?: string | null,
+  phoneNumber?: string | null,
+  status?: string | null,
+  method?: JsonValue | null,
+  expireAt?: JsonValue | null,
+  necessaryMeasures?: string[] | null,
+  consignment?: boolean | null,
+  approvalDocuments?: JsonValue | null,
+  unlockDuplicate?: JsonValue | null,
+  dateCreated?: string | null,
+  dateUpdated?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## setStatus
+
+`senderNumbers.setStatus`
+
+Turn a sender number on or off. Messages cannot be sent from one that is off.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.solapi.api.senderNumbers.setStatus({
+	phoneNumber: '01012345678',
+	body: { status: 'INACTIVE' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `phoneNumber` | `string` | Yes | Digits only, without dashes or a country code. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  status: ACTIVE | INACTIVE
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `number \| string \| null` | No | — |
+| `limit` | `number \| string \| null` | No | — |
+| `senderIds` | `object[] \| null` | No | — |
+| `limitationDocuments` | `JsonValue[] \| null` | No | — |
+| `dateCreated` | `string \| null` | No | — |
+| `dateUpdated` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="senderIds full type">
+
+```text
+{
+  handleKey?: string | null,
+  phoneNumber?: string | null,
+  status?: string | null,
+  method?: JsonValue | null,
+  expireAt?: JsonValue | null,
+  necessaryMeasures?: string[] | null,
+  consignment?: boolean | null,
+  approvalDocuments?: JsonValue | null,
+  unlockDuplicate?: JsonValue | null,
+  dateCreated?: string | null,
+  dateUpdated?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

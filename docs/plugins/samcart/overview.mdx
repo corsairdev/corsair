@@ -1,0 +1,150 @@
+---
+title: "SamCart plugin"
+sidebarTitle: "Overview"
+description: "Look up SamCart orders, customers, subscriptions and sales reports. Issue refunds and manage products, prices, coupons, upsells and funnels."
+---
+
+Use **SamCart** through Corsair: one client, typed API calls.
+
+1. In SamCart, open **your profile icon &gt; User Profile &gt; API Keys** and create a key. Admins can also use **Settings &gt; API Keys**.
+2. Pick **Read only**, or **Full access** if the agent should make changes. A key can never do more than the person who made it.
+3. Paste the key here. SamCart shows it once.
+
+**Plan.** SamCart's [pricing page](https://www.samcart.com/pricing) lists API access from the Pro plan ($199 a month in December 2026). Its API reference also gives a request limit for Core, so on Core, try your key first. SamCart answers 403 when a plan has no API access.
+
+Amounts are whole numbers in the smallest currency unit, so `4999` is 49.99. IDs are 26-character strings. If you only have an old numeric ID, list with `legacy_id` to find the record.
+
+Lists return 25 records, 100 at most. Pass `meta.next_cursor` back as `cursor` until it is null, and keep the same filters and `sort`.
+
+Refunds, cancellations, live prices and discounts, and charges to a buyer's saved payment method ask for approval first. `products.editDetails` and `variants.editDetails` change only wording, so they don't. After `orders.batchAddProducts`, call `orders.getBatch` for the totals and up to 1000 failed charges. It doesn't say which charges worked.
+
+SamCart's webhooks (Notify URL rules) carry no signature, so this plugin doesn't receive them.
+
+[API reference](https://developer.samcart.com/v2/index.html)
+
+**What you get:**
+
+- 75 typed API operations
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/samcart better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/samcart better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/samcart better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/samcart better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { samcart } from '@corsair-dev/samcart';
+
+export const corsair = createCorsair({
+	plugins: [
+		samcart({
+			authType: 'api_key',
+		}),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="API Key (Recommended)">
+
+Before the first authenticated call, store the SamCart credentials for the selected tenant and account. Supply `api_key`. With Hub, enter the values together on the connect page. Keep secrets out of shell arguments. See [API key auth](/concepts/api-key).
+
+```ts
+samcart({
+	authType: 'api_key',
+})
+```
+
+More: [API Key](/concepts/api-key)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'samcart',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**Find refunded orders**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.samcart.api.orders.list({
+	status: ['refunded', 'partially_refunded'],
+	limit: 10,
+});
+```
+
+
+**Rename a product**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.samcart.api.products.editDetails({ id: '01J4X6Z0V8Q3W9GJ4X6Z0V8Q3W', name: 'Autumn planner' });
+```
+
+
+See the full list on the [API](/plugins/samcart/api) page.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/samcart/api">
+    Every `samcart.api.*` operation with input and output types.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>

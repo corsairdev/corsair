@@ -1,0 +1,305 @@
+---
+title: "Genesys API: Audit"
+sidebarTitle: "Audit"
+description: "Genesys API reference for Audit: 7 `genesys.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Genesys API reference](/plugins/genesys/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getQuery
+
+`audit.getQuery`
+
+Get status of audit query execution. HTTP 202 means accepted. Check status before retrying. Applies to audit query. Scope: audits:readonly.
+
+**Risk:** `read`
+
+```ts
+await corsair.genesys.api.audit.getQuery({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `transactionId` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `state` | `string \| null` | No | — |
+| `startDate` | `string \| null` | No | — |
+| `interval` | `string \| null` | No | — |
+| `serviceName` | `string \| null` | No | — |
+| `filters` | `Record<string, JsonValue>[] \| null` | No | — |
+| `sort` | `Record<string, JsonValue>[] \| null` | No | — |
+
+
+
+---
+
+## getQueryRealtimeServiceMapping
+
+`audit.getQueryRealtimeServiceMapping`
+
+Get service mapping information used in realtime audits. Scope: audits:readonly.
+
+**Risk:** `read`
+
+```ts
+await corsair.genesys.api.audit.getQueryRealtimeServiceMapping({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `services` | `Record<string, JsonValue>[] \| null` | No | — |
+
+
+
+---
+
+## getQueryServiceMapping
+
+`audit.getQueryServiceMapping`
+
+Get service mapping information used in audits. Scope: audits:readonly.
+
+**Risk:** `read`
+
+```ts
+await corsair.genesys.api.audit.getQueryServiceMapping({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `services` | `Record<string, JsonValue>[] \| null` | No | — |
+
+
+
+---
+
+## listQueryResults
+
+`audit.listQueryResults`
+
+Get results of audit query. Applies to audit query results. Scope: audits:readonly.
+
+**Risk:** `read`
+
+```ts
+await corsair.genesys.api.audit.listQueryResults({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `transactionId` | `string` | Yes | — |
+| `cursor` | `string` | No | — |
+| `pageSize` | `number` | No | — |
+| `expand` | `user[]` | No | — |
+| `allowRedirect` | `boolean` | No | — |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  pageSize?: number | null,
+  cursor?: string | null,
+  entities: Record<string, JsonValue>[]
+} | {
+  downloadUrl: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## query
+
+`audit.query`
+
+Create audit query execution. Use /api/v2/audits/query/servicemapping endpoint for a list of valid values. HTTP 202 means accepted. Check status before retrying. Scope: audits:readonly.
+
+**Risk:** `read`
+
+```ts
+await corsair.genesys.api.audit.query({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  interval: string,
+  serviceName?: string | null,
+  filters?: Record<string, JsonValue>[] | null,
+  sort?: Record<string, JsonValue>[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  state?: string | null,
+  startDate?: string | null,
+  interval?: string | null,
+  serviceName?: string | null,
+  filters?: Record<string, JsonValue>[] | null,
+  sort?: Record<string, JsonValue>[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## queryQueryRealtime
+
+`audit.queryQueryRealtime`
+
+This endpoint will only retrieve 14 days worth of audits for certain services. Please use /query to get a full list and older audits. Use /api/v2/audits/query/realtime/servicemapping endpoint for a list of valid values. Scope: audits:readonly.
+
+**Risk:** `read`
+
+```ts
+await corsair.genesys.api.audit.queryQueryRealtime({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `expand` | `user[]` | No | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  interval: string,
+  serviceName?: string | null,
+  filters?: Record<string, JsonValue>[] | null,
+  sort?: Record<string, JsonValue>[] | null,
+  pageNumber?: number | null,
+  pageSize?: number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  entities: Record<string, JsonValue>[],
+  pageSize?: number | null,
+  pageNumber?: number | null,
+  total?: number | null,
+  pageCount?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## queryQueryRealtimeRelated
+
+`audit.queryQueryRealtimeRelated`
+
+Often a single action results in multiple audits. The endpoint retrieves all audits created by the same action as the given audit id. Scope: audits:readonly.
+
+**Risk:** `read`
+
+```ts
+await corsair.genesys.api.audit.queryQueryRealtimeRelated({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `expand` | `user[]` | No | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  auditId: string,
+  trustorOrgId?: string | null,
+  sort?: Record<string, JsonValue>[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  entities: Record<string, JsonValue>[]
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

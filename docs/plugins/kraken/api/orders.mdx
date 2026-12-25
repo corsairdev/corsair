@@ -1,0 +1,551 @@
+---
+title: "Kraken API: Orders"
+sidebarTitle: "Orders"
+description: "Kraken API reference for Orders: 9 `kraken.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Kraken API reference](/plugins/kraken/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addGroup
+
+`orders.addGroup`
+
+Place a group of related orders in a single request.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.kraken.api.orders.addGroup({
+	group_type: 'bracket',
+	primary_order: {
+		ordertype: 'limit',
+		type: 'buy',
+		pair: 'XBTUSD',
+		volume: '1',
+		price: '50000',
+	},
+	orders: [{
+		ordertype: 'take-profit',
+		type: 'sell',
+		pair: 'XBTUSD',
+		volume: '1',
+		price: '55000',
+	}, {
+		ordertype: 'stop-loss',
+		type: 'sell',
+		pair: 'XBTUSD',
+		volume: '1',
+		price: '48500',
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `group_type` | `oco \| oto \| bracket` | Yes | — |
+| `primary_order` | `object` | No | — |
+| `orders` | `object[]` | Yes | — |
+| `deadline` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="primary_order full type">
+
+```text
+{
+  ordertype: market | limit | iceberg | stop-loss | take-profit | stop-loss-limit | take-profit-limit | trailing-stop | trailing-stop-limit,
+  type: buy | sell,
+  volume: string,
+  pair: string,
+  asset_class?: tokenized_asset,
+  price?: string,
+  price2?: string,
+  trigger?: last | index,
+  displayvol?: string,
+  cl_ord_id?: string | number,
+  leverage?: string,
+  reduce_only?: boolean,
+  oflags?: string,
+  timeinforce?: GTC | GTD | FOK,
+  expiretm?: string
+}
+```
+</Accordion>
+
+<Accordion title="orders full type">
+
+```text
+{
+  ordertype: market | limit | iceberg | stop-loss | take-profit | stop-loss-limit | take-profit-limit | trailing-stop | trailing-stop-limit,
+  type: buy | sell,
+  volume: string,
+  pair: string,
+  asset_class?: tokenized_asset,
+  price?: string,
+  price2?: string,
+  trigger?: last | index,
+  displayvol?: string,
+  cl_ord_id?: string | number,
+  leverage?: string,
+  reduce_only?: boolean,
+  oflags?: string,
+  timeinforce?: GTC | GTD | FOK,
+  expiretm?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object \| Record<string, JsonValue> \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  result?: {
+    group_id?: string | number | null,
+    order_ids?: string[] | null
+  } | null,
+  error?: string[] | null
+} | Record<string, JsonValue> | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## addOrder
+
+`orders.addOrder`
+
+Place a spot or margin order. Set validate to true to check it without trading. Use orders.addGroup for attached exits.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.kraken.api.orders.addOrder({
+	ordertype: 'limit',
+	type: 'buy',
+	volume: '1.25',
+	pair: 'XBTUSD',
+	price: '27500',
+	cl_ord_id: '6d1b345e-2821-40e2-ad83-4ecb18a06876',
+	validate: true,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userref` | `number` | No | — |
+| `cl_ord_id` | `string \| number` | No | — |
+| `ordertype` | `market \| limit \| iceberg \| stop-loss \| take-profit \| stop-loss-limit \| take-profit-limit \| trailing-stop \| trailing-stop-limit \| settle-position` | Yes | — |
+| `type` | `buy \| sell` | Yes | — |
+| `volume` | `string` | Yes | — |
+| `displayvol` | `string` | No | — |
+| `pair` | `string` | Yes | — |
+| `asset_class` | `tokenized_asset` | No | — |
+| `price` | `string` | No | — |
+| `price2` | `string` | No | — |
+| `trigger` | `index \| last` | No | — |
+| `leverage` | `string` | No | — |
+| `reduce_only` | `boolean` | No | — |
+| `stptype` | `cancel-newest \| cancel-oldest \| cancel-both` | No | — |
+| `oflags` | `string` | No | — |
+| `timeinforce` | `GTC \| IOC \| GTD \| FOK` | No | — |
+| `starttm` | `string` | No | — |
+| `expiretm` | `string` | No | — |
+| `deadline` | `string` | No | — |
+| `validate` | `boolean` | No | — |
+| `broker` | `string` | No | — |
+
+
+
+**Output:** `object \| Record<string, JsonValue> \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  result?: {
+    descr?: {
+      order?: string | null,
+      close?: string | null
+    } | null,
+    txid?: (string | number)[] | null
+  } | null,
+  error?: string[] | null
+} | Record<string, JsonValue> | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## addOrderBatch
+
+`orders.addOrderBatch`
+
+Place 2 to 15 orders. Inspect every result before retrying a partial batch. Use orders.addGroup for attached exits.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.kraken.api.orders.addOrderBatch({
+	orders: [{
+		ordertype: 'limit',
+		price: '40000',
+		timeinforce: 'GTC',
+		type: 'buy',
+		cl_ord_id: '6d1b345e-2821-40e2-ad83-4ecb18a06876',
+		volume: '1.2',
+	}, {
+		ordertype: 'limit',
+		price: '42000',
+		timeinforce: 'GTC',
+		type: 'sell',
+		cl_ord_id: 'da8e4ad59b78481c93e589746b0cf91',
+		volume: '1.2',
+	}],
+	pair: 'BTC/USD',
+	validate: true,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orders` | `object[]` | Yes | — |
+| `pair` | `string` | Yes | — |
+| `asset_class` | `tokenized_asset` | No | — |
+| `deadline` | `string` | No | — |
+| `validate` | `boolean` | No | — |
+| `broker` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="orders full type">
+
+```text
+{
+  userref?: number,
+  cl_ord_id?: string | number,
+  ordertype: market | limit | iceberg | stop-loss | take-profit | stop-loss-limit | take-profit-limit | trailing-stop | trailing-stop-limit | settle-position,
+  type: buy | sell,
+  volume: string,
+  displayvol?: string,
+  price?: string,
+  price2?: string,
+  trigger?: index | last,
+  leverage?: string,
+  reduce_only?: boolean,
+  stptype?: cancel-newest | cancel-oldest | cancel-both,
+  oflags?: string,
+  timeinforce?: GTC | IOC | GTD,
+  starttm?: string,
+  expiretm?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object \| Record<string, JsonValue> \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  result?: {
+    orders?: {
+      descr?: JsonValue | null,
+      error?: JsonValue | null,
+      txid?: JsonValue | null
+    }[] | null
+  } | null,
+  error?: string[] | string[][] | null
+} | Record<string, JsonValue> | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## amendOrder
+
+`orders.amendOrder`
+
+The amend request enables clients to modify the order parameters in-place without the need to cancel the existing order and create a new one.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.kraken.api.orders.amendOrder({ txid: 'OHYO67-6LP66-HMQ437', limit_price: '40000' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `txid` | `string \| number` | No | — |
+| `cl_ord_id` | `string \| number` | No | — |
+| `order_qty` | `string` | No | — |
+| `display_qty` | `string` | No | — |
+| `limit_price` | `string` | No | — |
+| `trigger_price` | `string` | No | — |
+| `pair` | `string` | No | — |
+| `post_only` | `boolean` | No | — |
+| `deadline` | `string` | No | — |
+
+
+
+**Output:** `object \| Record<string, JsonValue> \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  result?: {
+    amend_id?: string | number | null
+  } | null,
+  error?: string[] | null
+} | Record<string, JsonValue> | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## cancelAllOrders
+
+`orders.cancelAllOrders`
+
+Cancel every open Spot order.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.kraken.api.orders.cancelAllOrders({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object \| Record<string, JsonValue> \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  result?: {
+    count?: string | number | null,
+    pending?: boolean | null
+  } | null,
+  error?: string[] | null
+} | Record<string, JsonValue> | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## cancelAllOrdersAfter
+
+`orders.cancelAllOrdersAfter`
+
+Schedule cancellation of all orders after the timeout in seconds. Zero disarms the timer.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.kraken.api.orders.cancelAllOrdersAfter({ timeout: 60 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `timeout` | `number` | Yes | — |
+
+
+
+**Output:** `object \| Record<string, JsonValue> \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  result?: {
+    currentTime?: string | number | null,
+    triggerTime?: string | number | null
+  } | null,
+  error?: string[] | null
+} | Record<string, JsonValue> | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## cancelGroup
+
+`orders.cancelGroup`
+
+Cancel Group.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.kraken.api.orders.cancelGroup({ group_id: 'GA5JGQ-SBMRC-SCJ7J7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `group_id` | `string \| number` | Yes | — |
+
+
+
+**Output:** `object \| Record<string, JsonValue> \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  result?: {
+    order_ids?: string[] | null
+  } | null,
+  error?: string[] | null
+} | Record<string, JsonValue> | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## cancelOrder
+
+`orders.cancelOrder`
+
+Cancel an order by transaction ID, user reference or client order ID.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.kraken.api.orders.cancelOrder({ txid: 'OHYO67-6LP66-HMQ437' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `txid` | `string \| number` | No | — |
+| `cl_ord_id` | `string \| number` | No | — |
+
+
+
+**Output:** `object \| Record<string, JsonValue> \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  result?: {
+    count?: string | number | null,
+    pending?: boolean | null
+  } | null,
+  error?: string[] | null
+} | Record<string, JsonValue> | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## cancelOrderBatch
+
+`orders.cancelOrderBatch`
+
+Cancel up to 50 orders by ID or user reference.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.kraken.api.orders.cancelOrderBatch({
+	orders: ['OHYO67-6LP66-HMQ437'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orders` | `object[]` | No | — |
+| `cl_ord_ids` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="orders full type">
+
+```text
+(string | number | {
+  txid?: string | number
+})[]
+```
+</Accordion>
+
+<Accordion title="cl_ord_ids full type">
+
+```text
+(string | number | {
+  cl_ord_id?: string | number
+})[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object \| Record<string, JsonValue> \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  result?: {
+    count?: string | number | null
+  } | null,
+  error?: string[] | null
+} | Record<string, JsonValue> | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

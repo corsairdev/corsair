@@ -1,0 +1,262 @@
+---
+title: "RD Station Marketing API: Subscriptions"
+sidebarTitle: "Subscriptions"
+description: "RD Station Marketing API reference for Subscriptions: 5 `rdstation.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [RD Station Marketing API reference](/plugins/rdstation/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`subscriptions.create`
+
+Register a destination to receive contact data when selected events occur.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.rdstation.api.subscriptions.create({
+	body: {
+		event_type: 'WEBHOOK.CONVERTED',
+		entity_type: 'CONTACT',
+		event_identifiers: ['newsletter'],
+		url: 'https://webhook-callback-url.com',
+		http_method: 'POST',
+		include_relations: ['COMPANY', 'CONTACT_FUNNEL'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  event_type: WEBHOOK.CONVERTED | WEBHOOK.MARKED_OPPORTUNITY | crm_deal_created | crm_deal_updated | crm_deal_deleted,
+  entity_type: CONTACT,
+  event_identifiers?: string[],
+  url: string,
+  http_method: POST,
+  include_relations?: string[],
+  auth_header?: string,
+  auth_key?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `event_identifiers` | `string[] \| null` | No | — |
+| `event_type` | `string \| null` | No | — |
+| `entity_type` | `string \| null` | No | — |
+| `http_method` | `string \| null` | No | — |
+| `include_relations` | `string[] \| null` | No | — |
+| `platform_account_id` | `number \| string \| null` | No | — |
+| `source` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `url` | `string \| null` | No | — |
+| `uuid` | `number \| string \| null` | No | — |
+
+
+
+---
+
+## delete
+
+`subscriptions.delete`
+
+Stop deliveries by deleting a subscription.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.rdstation.api.subscriptions.delete({ uuid: '9d31b6d4-e051-41bd-b3ca-868cfd739313' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `number \| string` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`subscriptions.get`
+
+Read a subscription created by this integration without credentials. Values in the query of its address are hidden.
+
+**Risk:** `read`
+
+```ts
+await corsair.rdstation.api.subscriptions.get({ uuid: '9d31b6d4-e051-41bd-b3ca-868cfd739313' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `event_identifiers` | `string[] \| null` | No | — |
+| `event_type` | `string \| null` | No | — |
+| `http_method` | `string \| null` | No | — |
+| `include_relations` | `string[] \| null` | No | — |
+| `platform_account_id` | `number \| string \| null` | No | — |
+| `source` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `url` | `string \| null` | No | — |
+| `entity_type` | `string \| null` | No | — |
+| `uuid` | `number \| string \| null` | No | — |
+
+
+
+---
+
+## list
+
+`subscriptions.list`
+
+List subscriptions created by this integration. Credentials are omitted.
+
+**Risk:** `read`
+
+```ts
+await corsair.rdstation.api.subscriptions.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhooks` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="webhooks full type">
+
+```text
+{
+  created_at?: string | null,
+  updated_at?: string | null,
+  event_identifiers?: string[] | null,
+  event_type?: string | null,
+  http_method?: string | null,
+  include_relations?: string[] | null,
+  platform_account_id?: number | string | null,
+  source?: string | null,
+  status?: string | null,
+  url?: string | null,
+  entity_type?: string | null,
+  uuid?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## replace
+
+`subscriptions.replace`
+
+Replace the callback and event filters. The new address will receive contact data. Send the full address, because reads hide the values in its query.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.rdstation.api.subscriptions.replace({
+	uuid: '9d31b6d4-e051-41bd-b3ca-868cfd739313',
+	body: {
+		event_type: 'WEBHOOK.MARKED_OPPORTUNITY',
+		entity_type: 'CONTACT',
+		event_identifiers: ['newsletter'],
+		url: 'https://my-new-updated-url.com',
+		http_method: 'POST',
+		include_relations: ['COMPANY', 'CONTACT_FUNNEL'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  event_type: WEBHOOK.CONVERTED | WEBHOOK.MARKED_OPPORTUNITY | crm_deal_created | crm_deal_updated | crm_deal_deleted,
+  entity_type: CONTACT,
+  event_identifiers?: string[],
+  url: string,
+  http_method: POST,
+  include_relations?: string[],
+  auth_header?: string,
+  auth_key?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `event_identifiers` | `string[] \| null` | No | — |
+| `event_type` | `string \| null` | No | — |
+| `entity_type` | `string \| null` | No | — |
+| `http_method` | `string \| null` | No | — |
+| `include_relations` | `string[] \| null` | No | — |
+| `platform_account_id` | `number \| string \| null` | No | — |
+| `source` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `url` | `string \| null` | No | — |
+| `uuid` | `number \| string \| null` | No | — |
+
+
+
+---
+

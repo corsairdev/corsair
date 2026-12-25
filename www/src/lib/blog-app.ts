@@ -3,6 +3,10 @@ type App = { id: string; displayName: string };
 /** Posts whose button is an app their slug doesn't name. */
 const POST_APPS = new Map<string, App>([
 	['twitterapi-io-alternatives', { id: 'corsairx', displayName: 'Corsair X' }],
+	[
+		'apollo-alternatives',
+		{ id: 'corsairpeople', displayName: 'Corsair People' },
+	],
 ]);
 
 /**

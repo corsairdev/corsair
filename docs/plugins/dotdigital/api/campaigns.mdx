@@ -1,0 +1,1977 @@
+---
+title: "Dotdigital API: Campaigns"
+sidebarTitle: "Campaigns"
+description: "Dotdigital API reference for Campaigns: 41 `dotdigital.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Dotdigital API reference](/plugins/dotdigital/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addAttachment
+
+`campaigns.addAttachment`
+
+Attach a document to a campaign. A triggered campaign in use sends it from then on.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.dotdigital.api.campaigns.addAttachment({ campaignId: 1024, id: 3 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaignId` | `string \| number` | Yes | The ID of the campaign |
+| `id` | `number` | Yes | The ID of the document |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `name` | `string \| number \| boolean \| null` | No | — |
+| `fileName` | `string \| number \| boolean \| null` | No | — |
+| `fileSize` | `number \| string \| null` | No | — |
+| `dateCreated` | `string \| number \| boolean \| null` | No | — |
+| `dateModified` | `string \| number \| boolean \| null` | No | — |
+
+
+
+---
+
+## copy
+
+`campaigns.copy`
+
+Copy an email campaign to a new draft.
+
+**Risk:** `write`
+
+```ts
+await corsair.dotdigital.api.campaigns.copy({ id: 1024 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | The ID of the campaign |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `name` | `string \| number \| boolean \| null` | No | — |
+| `subject` | `string \| number \| boolean \| null` | No | — |
+| `fromName` | `string \| number \| boolean \| null` | No | — |
+| `fromAddress` | `object \| null` | No | — |
+| `htmlContent` | `string \| number \| boolean \| null` | No | — |
+| `plainTextContent` | `string \| number \| boolean \| null` | No | — |
+| `replyAction` | `string \| number \| boolean \| null` | No | — |
+| `replyToAddress` | `string \| number \| boolean \| null` | No | — |
+| `isSplitTest` | `boolean \| number \| string \| null` | No | — |
+| `status` | `string \| number \| boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="fromAddress full type">
+
+```text
+{
+  id?: string | number | null,
+  email?: string | number | boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`campaigns.create`
+
+Create a draft email campaign.
+
+**Risk:** `write`
+
+```ts
+await corsair.dotdigital.api.campaigns.create({
+	name: 'New product promotion',
+	subject: 'New products',
+	fromName: 'Example Shop',
+	htmlContent: '<html><body><h1>New products</h1><a href="http://$unsub$">Unsubscribe</a></body></html>',
+	plainTextContent: 'New products. Unsubscribe: http://$unsub$',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | The name of the campaign being created |
+| `subject` | `string` | Yes | The email subject line of the campaign |
+| `fromName` | `string` | Yes | The from name of the campaign |
+| `fromAddress` | `object` | No | The registered custom from address you wish to use. Note: Specify either email or id and if not specified, the default fromAddress for the account is used. |
+| `htmlContent` | `string` | Yes | The HTML content of the campaign. |
+| `plainTextContent` | `string` | Yes | The plain text content of the campaign |
+| `replyAction` | `string` | No | The required action to be taken when a reply to the campaign is sent by the recipient |
+| `replyToAddress` | `string` | No | The email address that you would like replies to be forwarded to |
+| `type` | `string` | No | Choose a campaign type. Options are "Standard" or "Triggered". Omitting or adding any abnormal value defaults to Standard. |
+
+<AccordionGroup>
+<Accordion title="fromAddress full type">
+
+```text
+{
+  email?: string,
+  id?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `Record<string, any>`
+
+
+---
+
+## createSplitTest
+
+`campaigns.createSplitTest`
+
+Create a draft split test campaign.
+
+**Risk:** `write`
+
+```ts
+await corsair.dotdigital.api.campaigns.createSplitTest({
+	name: 'Split Test Campaign',
+	subjects: ['My subject variation A', 'My subject variation B', 'My subject variation C'],
+	fromNames: ['My name variation A', 'My name variation B', 'My name variation C'],
+	fromAddresses: [{ email: 'hello@my-domain.com' }, { email: 'hello@my-other-domain.com' }, { email: 'hello@my-experimental-domain.com' }],
+	htmlContents: ['<!-- Easy Editor --><table>...Unsubscribe from this newsletter...</table>', '<!-- Easy Editor --><table>...Don\'t want to hear from us?...</table>', '<!-- Easy Editor --><table>...Remove me from this list...</table>'],
+	plainTextContents: ['Want to unsubscribe? $UNSUB$', 'Don\'t want to hear from us? $UNSUB$', 'Remove me from this list $UNSUB$'],
+	replyAction: 'Unset',
+	replyToAddress: 'reply@my-domain.com',
+	customReplyToAddress: 'replies@my-domain.com',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | The campaign name. |
+| `subjects` | `string[]` | No | Subject line variations for split testing. |
+| `fromNames` | `string[]` | No | Sender name variations for split testing. |
+| `fromAddresses` | `object[]` | No | Sender email address variations for split testing. |
+| `htmlContents` | `string[]` | No | HTML content variations for split testing. Provide content that belongs inside the body of the email. |
+| `plainTextContents` | `string[]` | Yes | Plain text content variations for split testing. |
+| `replyAction` | `Unset \| WebMailForward \| Webmail \| Delete` | No | How recipient replies should be handled. |
+| `replyToAddress` | `string` | No | Email address that receives campaign replies. |
+| `customReplyToAddress` | `string` | No | Optional custom reply-to address, if enabled for your account. |
+
+<AccordionGroup>
+<Accordion title="fromAddresses full type">
+
+```text
+{
+  id?: number,
+  email?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `name` | `string \| number \| boolean \| null` | No | — |
+| `subjects` | `(string \| number \| boolean)[] \| null` | No | — |
+| `fromNames` | `(string \| number \| boolean)[] \| null` | No | — |
+| `fromAddresses` | `object[] \| null` | No | — |
+| `htmlContents` | `(string \| number \| boolean)[] \| null` | No | — |
+| `plainTextContents` | `(string \| number \| boolean)[] \| null` | No | — |
+| `replyAction` | `string \| number \| boolean \| null` | No | — |
+| `replyToAddress` | `string \| number \| boolean \| null` | No | — |
+| `customReplyToAddress` | `string \| number \| boolean \| null` | No | — |
+| `status` | `string \| number \| boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="fromAddresses full type">
+
+```text
+{
+  id?: string | number | null,
+  email?: string | number | boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`campaigns.delete`
+
+Delete an email campaign.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.dotdigital.api.campaigns.delete({ id: 1024 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | The ID of the campaign |
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`campaigns.get`
+
+Get an email campaign with its content, tags and split test options.
+
+**Risk:** `read`
+
+```ts
+await corsair.dotdigital.api.campaigns.get({ id: 1024 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | The ID of the campaign |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `name` | `string \| number \| boolean \| null` | No | — |
+| `subject` | `string \| number \| boolean \| null` | No | — |
+| `fromName` | `string \| number \| boolean \| null` | No | — |
+| `fromAddress` | `object \| null` | No | — |
+| `htmlContent` | `string \| number \| boolean \| null` | No | — |
+| `plainTextContent` | `string \| number \| boolean \| null` | No | — |
+| `replyAction` | `string \| number \| boolean \| null` | No | — |
+| `replyToAddress` | `string \| number \| boolean \| null` | No | — |
+| `isSplitTest` | `boolean \| number \| string \| null` | No | — |
+| `status` | `string \| number \| boolean \| null` | No | — |
+| `type` | `string \| number \| boolean \| null` | No | — |
+| `tags` | `object[] \| null` | No | — |
+| `splitTestOptions` | `(string \| number \| boolean)[] \| null` | No | — |
+| `sentDate` | `string \| number \| boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="fromAddress full type">
+
+```text
+{
+  id?: string | number | null,
+  email?: string | number | boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="tags full type">
+
+```text
+{
+  name?: string | number | boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getContactActivity
+
+`campaigns.getContactActivity`
+
+Get what one contact did with a campaign.
+
+**Risk:** `read`
+
+```ts
+await corsair.dotdigital.api.campaigns.getContactActivity({ campaignId: 1024, contactId: 1024 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaignId` | `string \| number` | Yes | The ID of the campaign |
+| `contactId` | `string \| number` | Yes | The ID of the contact |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contactId` | `string \| number` | Yes | — |
+| `email` | `string \| number \| boolean \| null` | No | — |
+| `numOpens` | `number \| string \| null` | No | — |
+| `numPageViews` | `number \| string \| null` | No | — |
+| `numClicks` | `number \| string \| null` | No | — |
+| `numForwards` | `number \| string \| null` | No | — |
+| `numEstimatedForwards` | `number \| string \| null` | No | — |
+| `numReplies` | `number \| string \| null` | No | — |
+| `dateSent` | `string \| number \| boolean \| null` | No | — |
+| `dateFirstOpened` | `string \| number \| boolean \| null` | No | — |
+| `dateLastOpened` | `string \| number \| boolean \| null` | No | — |
+| `firstOpenIp` | `string \| number \| boolean \| null` | No | — |
+| `unsubscribed` | `boolean \| number \| string \| null` | No | — |
+| `softBounced` | `boolean \| number \| string \| null` | No | — |
+| `hardBounced` | `boolean \| number \| string \| null` | No | — |
+
+
+
+---
+
+## getContactRevenue
+
+`campaigns.getContactRevenue`
+
+Get one contact's revenue from a campaign.
+
+**Risk:** `read`
+
+```ts
+await corsair.dotdigital.api.campaigns.getContactRevenue({ campaignId: 1024, contactId: 1024 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaignId` | `string \| number` | Yes | The unique numeric campaign identifier you want data for |
+| `contactId` | `string \| number` | Yes | The unique numeric identifier for the contact you want the data for |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaignID` | `string \| number \| null` | No | — |
+| `dateSent` | `string \| number \| boolean \| null` | No | — |
+| `currency` | `string \| number \| boolean \| null` | No | — |
+| `revenue` | `number \| string \| null` | No | — |
+| `numOrders` | `number \| string \| null` | No | — |
+| `conversionRate` | `number \| string \| null` | No | — |
+
+
+
+---
+
+## getRevenueSince
+
+`campaigns.getRevenueSince`
+
+Get a campaign's revenue since a date.
+
+**Risk:** `read`
+
+```ts
+await corsair.dotdigital.api.campaigns.getRevenueSince({ campaignId: 1024, date: '2026-01-31' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaignId` | `string \| number` | Yes | The unique numeric campaign identifier you want data for |
+| `date` | `string \| number` | Yes | From this date on, such as 2026-01-31 |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaignID` | `string \| number \| null` | No | — |
+| `dateSent` | `string \| number \| boolean \| null` | No | — |
+| `currency` | `string \| number \| boolean \| null` | No | — |
+| `revenue` | `number \| string \| null` | No | — |
+| `numOrders` | `number \| string \| null` | No | — |
+| `conversionRate` | `number \| string \| null` | No | — |
+
+
+
+---
+
+## getSend
+
+`campaigns.getSend`
+
+Get the status of a campaign send.
+
+**Risk:** `read`
+
+```ts
+await corsair.dotdigital.api.campaigns.getSend({ id: 1024 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | The send ID of the send campaign call. The send ID is a GUID, it looks like: 842d81e8-c619-457f-bb77-ab6c4a17da39. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `campaignId` | `string \| number \| null` | No | — |
+| `addressBookIds` | `any \| null` | No | — |
+| `contactIds` | `any \| null` | No | — |
+| `sendDate` | `string \| number \| boolean \| null` | No | — |
+| `splitTestOptions` | `any \| null` | No | — |
+| `status` | `string \| number \| boolean \| null` | No | — |
+
+
+
+---
+
+## getSplitTest
+
+`campaigns.getSplitTest`
+
+Get the results of a split test campaign.
+
+**Risk:** `read`
+
+```ts
+await corsair.dotdigital.api.campaigns.getSplitTest({ id: 1024 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | This is the ID of the campaign |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `versions` | `object[] \| null` | No | — |
+| `splitTestWinnerMetric` | `string \| number \| boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="versions full type">
+
+```text
+{
+  subjectLine?: string | number | boolean | null,
+  fromName?: string | number | boolean | null,
+  fromAddress?: string | number | boolean | null,
+  htmlContent?: string | number | boolean | null,
+  plainTextContent?: string | number | boolean | null,
+  version?: string | number | boolean | null,
+  winningVersion?: boolean | number | string | null,
+  resultsActual?: number | string | null,
+  resultsPercentage?: number | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getSummary
+
+`campaigns.getSummary`
+
+Get a campaign's totals for opens, clicks, bounces and more.
+
+**Risk:** `read`
+
+```ts
+await corsair.dotdigital.api.campaigns.getSummary({ id: 1024 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | The ID of the campaign |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dateSent` | `string \| number \| boolean \| null` | No | — |
+| `numUniqueOpens` | `number \| string \| null` | No | — |
+| `numUniqueTextOpens` | `number \| string \| null` | No | — |
+| `numTotalUniqueOpens` | `number \| string \| null` | No | — |
+| `numOpens` | `number \| string \| null` | No | — |
+| `numTextOpens` | `number \| string \| null` | No | — |
+| `numTotalOpens` | `number \| string \| null` | No | — |
+| `numClicks` | `number \| string \| null` | No | — |
+| `numTextClicks` | `number \| string \| null` | No | — |
+| `numTotalClicks` | `number \| string \| null` | No | — |
+| `numPageViews` | `number \| string \| null` | No | — |
+| `numTotalPageViews` | `number \| string \| null` | No | — |
+| `numTextPageViews` | `number \| string \| null` | No | — |
+| `numForwards` | `number \| string \| null` | No | — |
+| `numTextForwards` | `number \| string \| null` | No | — |
+| `numEstimatedForwards` | `number \| string \| null` | No | — |
+| `numTextEstimatedForwards` | `number \| string \| null` | No | — |
+| `numTotalEstimatedForwards` | `number \| string \| null` | No | — |
+| `numReplies` | `number \| string \| null` | No | — |
+| `numTextReplies` | `number \| string \| null` | No | — |
+| `numTotalReplies` | `number \| string \| null` | No | — |
+| `numHardBounces` | `number \| string \| null` | No | — |
+| `numTextHardBounces` | `number \| string \| null` | No | — |
+| `numTotalHardBounces` | `number \| string \| null` | No | — |
+| `numSoftBounces` | `number \| string \| null` | No | — |
+| `numTextSoftBounces` | `number \| string \| null` | No | — |
+| `numTotalSoftBounces` | `number \| string \| null` | No | — |
+| `numUnsubscribes` | `number \| string \| null` | No | — |
+| `numTextUnsubscribes` | `number \| string \| null` | No | — |
+| `numTotalUnsubscribes` | `number \| string \| null` | No | — |
+| `numIspComplaints` | `number \| string \| null` | No | — |
+| `numTextIspComplaints` | `number \| string \| null` | No | — |
+| `numTotalIspComplaints` | `number \| string \| null` | No | — |
+| `numMailBlocks` | `number \| string \| null` | No | — |
+| `numTextMailBlocks` | `number \| string \| null` | No | — |
+| `numTotalMailBlocks` | `number \| string \| null` | No | — |
+| `numSent` | `number \| string \| null` | No | — |
+| `numTextSent` | `number \| string \| null` | No | — |
+| `numTotalSent` | `number \| string \| null` | No | — |
+| `numRecipientsClicked` | `number \| string \| null` | No | — |
+| `numDelivered` | `number \| string \| null` | No | — |
+| `numTextDelivered` | `number \| string \| null` | No | — |
+| `numTotalDelivered` | `number \| string \| null` | No | — |
+| `percentageDelivered` | `number \| string \| null` | No | — |
+| `percentageUniqueOpens` | `number \| string \| null` | No | — |
+| `percentageOpens` | `number \| string \| null` | No | — |
+| `percentageUnsubscribes` | `number \| string \| null` | No | — |
+| `percentageReplies` | `number \| string \| null` | No | — |
+| `percentageHardBounces` | `number \| string \| null` | No | — |
+| `percentageSoftBounces` | `number \| string \| null` | No | — |
+| `percentageUsersClicked` | `number \| string \| null` | No | — |
+| `percentageClicksToOpens` | `number \| string \| null` | No | — |
+| `revenue` | `string \| number \| boolean \| null` | No | — |
+| `conversionRate` | `number \| string \| null` | No | — |
+| `assistedRevenue` | `string \| number \| boolean \| null` | No | — |
+| `numOrders` | `number \| string \| null` | No | — |
+
+
+
+---
+
+## list
+
+`campaigns.list`
+
+List email campaigns, with filters for type, tag, status and date.
+
+**Risk:** `read`
+
+```ts
+await corsair.dotdigital.api.campaigns.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `select` | `number` | No | Rows to return, up to 1000 on most lists |
+| `skip` | `number` | No | Rows to skip |
+| `type` | `Standard \| Triggered` | No | Filter to a specific type of email campaign. |
+| `tags` | `string[]` | No | Filter to campaigns with the specified tags; all tags listed must be assigned to the campaign to be included. |
+| `sentSince` | `string` | No | Filter for campaigns sent on or after the specified date-time in UTC ISO-8601 format. |
+| `statuses` | `string[]` | No | Filter by campaign statuses: `Unsent`, `Sent`, `Sending`, `Paused`, `Cancelled`, `RequiresWorkflowApproval` |
+| `scheduledDateFrom` | `string` | No | Filter for campaigns scheduled to be sent on or after the specified date-time in UTC ISO-8601 format. Can be used in conjunction with `~scheduledDateTo` to create a date window. |
+| `scheduledDateTo` | `string` | No | Filter for campaigns scheduled to be sent on or before the specified date-time in UTC ISO-8601 format. Can be used in conjunction with `~scheduledDateFrom` to create a date window. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | boolean | null,
+  subject?: string | number | boolean | null,
+  fromName?: string | number | boolean | null,
+  fromAddress?: {
+    id?: string | number | null,
+    email?: string | number | boolean | null
+  } | null,
+  htmlContent?: any | null,
+  plainTextContent?: any | null,
+  replyAction?: string | number | boolean | null,
+  replyToAddress?: string | number | boolean | null,
+  isSplitTest?: boolean | number | string | null,
+  status?: string | number | boolean | null,
+  type?: string | number | boolean | null,
+  tags?: (string | number | boolean)[] | null,
+  sentDate?: string | number | boolean | null,
+  scheduledDate?: string | number | boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listActive
+
+`campaigns.listActive`
+
+List campaigns with activity since a date.
+
+**Risk:** `read`
+
+```ts
+await corsair.dotdigital.api.campaigns.listActive({ date: '2026-01-31' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `date` | `string \| number` | Yes | From this date on, such as 2026-01-31 |
+| `select` | `number` | No | Rows to return, up to 1000 on most lists |
+| `skip` | `number` | No | Rows to skip |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | boolean | null,
+  subject?: string | number | boolean | null,
+  fromName?: string | number | boolean | null,
+  fromAddress?: {
+    id?: string | number | null,
+    email?: string | number | boolean | null
+  } | null,
+  htmlContent?: any | null,
+  plainTextContent?: any | null,
+  replyAction?: string | number | boolean | null,
+  replyToAddress?: string | number | boolean | null,
+  isSplitTest?: boolean | number | string | null,
+  status?: string | number | boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listActivity
+
+`campaigns.listActivity`
+
+List what each contact did with a campaign.
+
+**Risk:** `read`
+
+```ts
+await corsair.dotdigital.api.campaigns.listActivity({ id: 1024 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | The ID of the campaign |
+| `select` | `number` | No | Rows to return, up to 1000 on most lists |
+| `skip` | `number` | No | Rows to skip |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  contactId?: string | number | null,
+  email?: string | number | boolean | null,
+  numOpens?: number | string | null,
+  numPageViews?: number | string | null,
+  numClicks?: number | string | null,
+  numForwards?: number | string | null,
+  numEstimatedForwards?: number | string | null,
+  numReplies?: number | string | null,
+  dateSent?: string | number | boolean | null,
+  dateFirstOpened?: string | number | boolean | null,
+  dateLastOpened?: string | number | boolean | null,
+  firstOpenIp?: string | number | boolean | null,
+  unsubscribed?: boolean | number | string | null,
+  softBounced?: boolean | number | string | null,
+  hardBounced?: boolean | number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listActivitySince
+
+`campaigns.listActivitySince`
+
+List what each contact did with a campaign since a date.
+
+**Risk:** `read`
+
+```ts
+await corsair.dotdigital.api.campaigns.listActivitySince({ id: 1024, date: '2026-01-31' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | The ID of the campaign |
+| `date` | `string \| number` | Yes | From this date on, such as 2026-01-31 |
+| `select` | `number` | No | Rows to return, up to 1000 on most lists |
+| `skip` | `number` | No | Rows to skip |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  contactId?: string | number | null,
+  email?: string | number | boolean | null,
+  numOpens?: number | string | null,
+  numPageViews?: number | string | null,
+  numClicks?: number | string | null,
+  numForwards?: number | string | null,
+  numEstimatedForwards?: number | string | null,
+  numReplies?: number | string | null,
+  dateSent?: string | number | boolean | null,
+  dateFirstOpened?: string | number | boolean | null,
+  dateLastOpened?: string | number | boolean | null,
+  firstOpenIp?: string | number | boolean | null,
+  unsubscribed?: boolean | number | string | null,
+  softBounced?: boolean | number | string | null,
+  hardBounced?: boolean | number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listAttachments
+
+`campaigns.listAttachments`
+
+List the documents attached to a campaign.
+
+**Risk:** `read`
+
+```ts
+await corsair.dotdigital.api.campaigns.listAttachments({ campaignId: 1024 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaignId` | `string \| number` | Yes | The ID of the campaign |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | boolean | null,
+  fileName?: string | number | boolean | null,
+  fileSize?: number | string | null,
+  dateCreated?: string | number | boolean | null,
+  dateModified?: string | number | boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listClicks
+
+`campaigns.listClicks`
+
+List a campaign's link clicks.
+
+**Risk:** `read`
+
+```ts
+await corsair.dotdigital.api.campaigns.listClicks({ id: 1024 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | This is the ID of the campaign |
+| `select` | `number` | No | Rows to return, up to 1000 on most lists |
+| `skip` | `number` | No | Rows to skip |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  contactId?: string | number | null,
+  email?: string | number | boolean | null,
+  url?: string | number | boolean | null,
+  ipAddress?: string | number | boolean | null,
+  userAgent?: string | number | boolean | null,
+  dateClicked?: string | number | boolean | null,
+  keyword?: string | number | boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listClicksSince
+
+`campaigns.listClicksSince`
+
+List a campaign's link clicks since a date.
+
+**Risk:** `read`
+
+```ts
+await corsair.dotdigital.api.campaigns.listClicksSince({ id: 1024, date: '2026-01-31' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | This is the ID of the campaign |
+| `date` | `string \| number` | Yes | From this date on, such as 2026-01-31 |
+| `select` | `number` | No | Rows to return, up to 1000 on most lists |
+| `skip` | `number` | No | Rows to skip |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  contactId?: string | number | null,
+  email?: string | number | boolean | null,
+  url?: string | number | boolean | null,
+  ipAddress?: string | number | boolean | null,
+  userAgent?: string | number | boolean | null,
+  dateClicked?: string | number | boolean | null,
+  keyword?: string | number | boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listClicksWithGroups
+
+`campaigns.listClicksWithGroups`
+
+List a campaign's link clicks with their link groups.
+
+**Risk:** `read`
+
+```ts
+await corsair.dotdigital.api.campaigns.listClicksWithGroups({ id: 1024 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | This is the ID of the campaign |
+| `select` | `number` | No | Rows to return, up to 1000 on most lists |
+| `skip` | `number` | No | Rows to skip |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  contactId?: string | number | null,
+  email?: string | number | boolean | null,
+  url?: string | number | boolean | null,
+  ipAddress?: string | number | boolean | null,
+  userAgent?: string | number | boolean | null,
+  dateClicked?: string | number | boolean | null,
+  keyword?: string | number | boolean | null,
+  groups?: {
+    name?: string | number | boolean | null,
+    dateCreated?: string | number | boolean | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listClicksWithGroupsSince
+
+`campaigns.listClicksWithGroupsSince`
+
+List a campaign's link clicks with their link groups since a date.
+
+**Risk:** `read`
+
+```ts
+await corsair.dotdigital.api.campaigns.listClicksWithGroupsSince({ id: 1024, date: '2026-01-31' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | This is the ID of the campaign |
+| `date` | `string \| number` | Yes | From this date on, such as 2026-01-31 |
+| `select` | `number` | No | Rows to return, up to 1000 on most lists |
+| `skip` | `number` | No | Rows to skip |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  contactId?: string | number | null,
+  email?: string | number | boolean | null,
+  url?: string | number | boolean | null,
+  ipAddress?: string | number | boolean | null,
+  userAgent?: string | number | boolean | null,
+  dateClicked?: string | number | boolean | null,
+  keyword?: string | number | boolean | null,
+  groups?: {
+    name?: string | number | boolean | null,
+    dateCreated?: string | number | boolean | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listContactClicks
+
+`campaigns.listContactClicks`
+
+List one contact's link clicks in a campaign.
+
+**Risk:** `read`
+
+```ts
+await corsair.dotdigital.api.campaigns.listContactClicks({ campaignId: 1024, contactId: 1024 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaignId` | `string \| number` | Yes | This is the ID of the campaign |
+| `contactId` | `string \| number` | Yes | This is the ID of the contact |
+| `select` | `number` | No | Rows to return, up to 1000 on most lists |
+| `skip` | `number` | No | Rows to skip |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  contactId?: string | number | null,
+  email?: string | number | boolean | null,
+  url?: string | number | boolean | null,
+  ipAddress?: string | number | boolean | null,
+  userAgent?: string | number | boolean | null,
+  dateClicked?: string | number | boolean | null,
+  keyword?: string | number | boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listContactClicksWithGroups
+
+`campaigns.listContactClicksWithGroups`
+
+List one contact's link clicks with their link groups.
+
+**Risk:** `read`
+
+```ts
+await corsair.dotdigital.api.campaigns.listContactClicksWithGroups({ campaignId: 1024, contactId: 1024 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaignId` | `string \| number` | Yes | This is the ID of the campaign |
+| `contactId` | `string \| number` | Yes | This is the ID of the contact |
+| `select` | `number` | No | Rows to return, up to 1000 on most lists |
+| `skip` | `number` | No | Rows to skip |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  contactId?: string | number | null,
+  email?: string | number | boolean | null,
+  url?: string | number | boolean | null,
+  ipAddress?: string | number | boolean | null,
+  userAgent?: string | number | boolean | null,
+  dateClicked?: string | number | boolean | null,
+  keyword?: string | number | boolean | null,
+  groups?: {
+    name?: string | number | boolean | null,
+    dateCreated?: string | number | boolean | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listContactOpens
+
+`campaigns.listContactOpens`
+
+List one contact's opens of a campaign.
+
+**Risk:** `read`
+
+```ts
+await corsair.dotdigital.api.campaigns.listContactOpens({ campaignId: 1024, contactId: 1024 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaignId` | `string \| number` | Yes | The ID of the campaign |
+| `contactId` | `string \| number` | Yes | The ID of the contact |
+| `select` | `number` | No | Rows to return, up to 1000 on most lists |
+| `skip` | `number` | No | Rows to skip |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  contactId?: string | number | null,
+  email?: string | number | boolean | null,
+  mailClient?: string | number | boolean | null,
+  mailClientVersion?: string | number | boolean | null,
+  ipAddress?: string | number | boolean | null,
+  userAgent?: string | number | boolean | null,
+  isHtml?: boolean | number | string | null,
+  isForward?: boolean | number | string | null,
+  dateOpened?: string | number | boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listContactPageViews
+
+`campaigns.listContactPageViews`
+
+List one contact's web page views from a campaign.
+
+**Risk:** `read`
+
+```ts
+await corsair.dotdigital.api.campaigns.listContactPageViews({ campaignId: 1024, contactId: 1024 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaignId` | `string \| number` | Yes | The ID of the campaign |
+| `contactId` | `string \| number` | Yes | The ID of the contact |
+| `select` | `number` | No | Rows to return, up to 1000 on most lists |
+| `skip` | `number` | No | Rows to skip |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  contactId?: string | number | null,
+  email?: string | number | boolean | null,
+  url?: string | number | boolean | null,
+  dateViewed?: string | number | boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listContactReplies
+
+`campaigns.listContactReplies`
+
+List one contact's replies to a campaign.
+
+**Risk:** `read`
+
+```ts
+await corsair.dotdigital.api.campaigns.listContactReplies({ campaignId: 1024, contactId: 1024 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaignId` | `string \| number` | Yes | The ID of the campaign |
+| `contactId` | `string \| number` | Yes | The ID of the contact |
+| `select` | `number` | No | Rows to return, up to 1000 on most lists |
+| `skip` | `number` | No | Rows to skip |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  contactId?: string | number | null,
+  email?: string | number | boolean | null,
+  fromAddress?: string | number | boolean | null,
+  toAddress?: string | number | boolean | null,
+  subject?: string | number | boolean | null,
+  message?: string | number | boolean | null,
+  isHtml?: boolean | number | string | null,
+  dateReplied?: string | number | boolean | null,
+  replyType?: string | number | boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listContactRoi
+
+`campaigns.listContactRoi`
+
+List one contact's tracked sales markers for a campaign.
+
+**Risk:** `read`
+
+```ts
+await corsair.dotdigital.api.campaigns.listContactRoi({ campaignId: 1024, contactId: 1024 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaignId` | `string \| number` | Yes | The ID of the campaign |
+| `contactId` | `string \| number` | Yes | The ID of the contact |
+| `select` | `number` | No | Rows to return, up to 1000 on most lists |
+| `skip` | `number` | No | Rows to skip |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  contactId?: string | number | null,
+  email?: string | number | boolean | null,
+  markerName?: string | number | boolean | null,
+  dataType?: string | number | boolean | null,
+  value?: string | number | boolean | null,
+  dateEntered?: string | number | boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listContactSocialViews
+
+`campaigns.listContactSocialViews`
+
+List one contact's social bookmark views for a campaign.
+
+**Risk:** `read`
+
+```ts
+await corsair.dotdigital.api.campaigns.listContactSocialViews({ campaignId: 1024, contactId: 1024 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaignId` | `string \| number` | Yes | The ID of the campaign |
+| `contactId` | `string \| number` | Yes | The ID of the contact |
+| `select` | `number` | No | Rows to return, up to 1000 on most lists |
+| `skip` | `number` | No | Rows to skip |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  contactId?: string | number | null,
+  email?: string | number | boolean | null,
+  bookmarkName?: string | number | boolean | null,
+  numViews?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listFromAddresses
+
+`campaigns.listFromAddresses`
+
+List the custom from addresses of the account.
+
+**Risk:** `read`
+
+```ts
+await corsair.dotdigital.api.campaigns.listFromAddresses({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  email?: string | number | boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listHardBounces
+
+`campaigns.listHardBounces`
+
+List contacts whose address refused a campaign for good.
+
+**Risk:** `read`
+
+```ts
+await corsair.dotdigital.api.campaigns.listHardBounces({ id: 1024 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | The ID of the campaign |
+| `withFullData` | `boolean` | No | The withFullData parameter can be set to 'true' to retrieve the contacts along with their full contact data fields |
+| `select` | `number` | No | Rows to return, up to 1000 on most lists |
+| `skip` | `number` | No | Rows to skip |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  email?: string | number | boolean | null,
+  optInType?: string | number | boolean | null,
+  emailType?: string | number | boolean | null,
+  dataFields?: any | null,
+  status?: string | number | boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listLists
+
+`campaigns.listLists`
+
+List the lists a campaign was sent to.
+
+**Risk:** `read`
+
+```ts
+await corsair.dotdigital.api.campaigns.listLists({ id: 1024 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | The ID of the campaign |
+| `select` | `number` | No | Rows to return, up to 1000 on most lists |
+| `skip` | `number` | No | Rows to skip |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | boolean | null,
+  visibility?: string | number | boolean | null,
+  contacts?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listMetrics
+
+`campaigns.listMetrics`
+
+List results of campaigns sent between two dates.
+
+**Risk:** `read`
+
+```ts
+await corsair.dotdigital.api.campaigns.listMetrics({ startDate: '2026-01-01T00:00:00Z', endDate: '2026-01-07T00:00:00Z' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `startDate` | `string` | Yes | The start date/time for the reporting in UTC ISO-8601 format. |
+| `endDate` | `string` | Yes | The end date/time for the reporting in UTC ISO-8601 format. |
+| `select` | `number` | No | Rows to return, up to 1000 on most lists |
+| `skip` | `number` | No | Rows to skip |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  campaignId?: string | number | null,
+  campaignName?: string | number | boolean | null,
+  campaignType?: string | number | boolean | null,
+  tags?: (string | number | boolean)[] | null,
+  subjectLine?: string | number | boolean | null,
+  dateSent?: string | number | boolean | null,
+  lastDateSent?: string | number | boolean | null,
+  sent?: number | string | null,
+  delivered?: number | string | null,
+  uniqueOpens?: number | string | null,
+  clicks?: number | string | null,
+  uniqueClicks?: number | string | null,
+  replies?: number | string | null,
+  hardBounces?: number | string | null,
+  softBounces?: number | string | null,
+  unsubscribes?: number | string | null,
+  forwards?: number | string | null,
+  orders?: number | string | null,
+  assistedOrders?: number | string | null,
+  sendStatusFails?: number | string | null,
+  mailBlocks?: number | string | null,
+  opens?: number | string | null,
+  complaints?: number | string | null,
+  pageViews?: number | string | null,
+  percentageDelivered?: number | string | null,
+  percentageUniqueOpens?: number | string | null,
+  percentageHardBounces?: number | string | null,
+  percentageSoftBounces?: number | string | null,
+  percentageReplies?: number | string | null,
+  percentageUnsubscribes?: number | string | null,
+  percentageUniqueClicks?: number | string | null,
+  percentageUniqueClicksToOpens?: number | string | null,
+  revenue?: number | string | null,
+  assistedRevenue?: number | string | null,
+  conversionRate?: number | string | null,
+  fromName?: string | number | boolean | null,
+  fromAddress?: string | number | boolean | null,
+  isSplitTest?: boolean | number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listOpens
+
+`campaigns.listOpens`
+
+List a campaign's opens.
+
+**Risk:** `read`
+
+```ts
+await corsair.dotdigital.api.campaigns.listOpens({ id: 1024 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | The ID of the campaign |
+| `select` | `number` | No | Rows to return, up to 1000 on most lists |
+| `skip` | `number` | No | Rows to skip |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  contactId?: string | number | null,
+  email?: string | number | boolean | null,
+  mailClient?: string | number | boolean | null,
+  mailClientVersion?: string | number | boolean | null,
+  ipAddress?: string | number | boolean | null,
+  userAgent?: string | number | boolean | null,
+  isHtml?: boolean | number | string | null,
+  isForward?: boolean | number | string | null,
+  dateOpened?: string | number | boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listOpensSince
+
+`campaigns.listOpensSince`
+
+List a campaign's opens since a date.
+
+**Risk:** `read`
+
+```ts
+await corsair.dotdigital.api.campaigns.listOpensSince({ id: 1024, date: '2026-01-31' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | The ID of the campaign |
+| `date` | `string \| number` | Yes | From this date on, such as 2026-01-31 |
+| `select` | `number` | No | Rows to return, up to 1000 on most lists |
+| `skip` | `number` | No | Rows to skip |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  contactId?: string | number | null,
+  email?: string | number | boolean | null,
+  mailClient?: string | number | boolean | null,
+  mailClientVersion?: string | number | boolean | null,
+  ipAddress?: string | number | boolean | null,
+  userAgent?: string | number | boolean | null,
+  isHtml?: boolean | number | string | null,
+  isForward?: boolean | number | string | null,
+  dateOpened?: string | number | boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listPageViewsSince
+
+`campaigns.listPageViewsSince`
+
+List web page views from a campaign since a date.
+
+**Risk:** `read`
+
+```ts
+await corsair.dotdigital.api.campaigns.listPageViewsSince({ id: 1024, date: '2026-01-31' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | The ID of the campaign |
+| `date` | `string \| number` | Yes | From this date on, such as 2026-01-31 |
+| `select` | `number` | No | Rows to return, up to 1000 on most lists |
+| `skip` | `number` | No | Rows to skip |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  contactId?: string | number | null,
+  email?: string | number | boolean | null,
+  url?: string | number | boolean | null,
+  dateViewed?: string | number | boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listRoiSince
+
+`campaigns.listRoiSince`
+
+List a campaign's tracked sales markers since a date.
+
+**Risk:** `read`
+
+```ts
+await corsair.dotdigital.api.campaigns.listRoiSince({ id: 1024, date: '2026-01-31' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | The ID of the campaign |
+| `date` | `string \| number` | Yes | From this date on, such as 2026-01-31 |
+| `select` | `number` | No | Rows to return, up to 1000 on most lists |
+| `skip` | `number` | No | Rows to skip |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  contactId?: string | number | null,
+  email?: string | number | boolean | null,
+  markerName?: string | number | boolean | null,
+  dataType?: string | number | boolean | null,
+  value?: string | number | boolean | null,
+  dateEntered?: string | number | boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listSocialViews
+
+`campaigns.listSocialViews`
+
+List a campaign's social bookmark views.
+
+**Risk:** `read`
+
+```ts
+await corsair.dotdigital.api.campaigns.listSocialViews({ id: 1024 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | The ID of the campaign |
+| `select` | `number` | No | Rows to return, up to 1000 on most lists |
+| `skip` | `number` | No | Rows to skip |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  contactId?: string | number | null,
+  email?: string | number | boolean | null,
+  bookmarkName?: string | number | boolean | null,
+  numViews?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## removeAttachment
+
+`campaigns.removeAttachment`
+
+Remove a document from a campaign.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.dotdigital.api.campaigns.removeAttachment({ campaignId: 1024, documentId: 1024 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaignId` | `string \| number` | Yes | The ID of the campaign |
+| `documentId` | `string \| number` | Yes | The ID of the document |
+
+
+
+**Output:** `null`
+
+
+---
+
+## send
+
+`campaigns.send`
+
+Send an email campaign to lists, segments or contacts, now or later.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.dotdigital.api.campaigns.send({
+	campaignID: 1024,
+	addressBookIDs: [54321],
+	sendDate: '2026-11-05T09:00:00',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaignID` | `number` | Yes | The ID of the campaign |
+| `addressBookIDs` | `number[]` | No | The array of list IDs the campaign is to be sent to. This can be just one list ID if required. You can also use a segment ID if you want to send a segment. |
+| `contactIDs` | `number[]` | No | The array of contact IDs the campaign is to be sent to. This can be just one contact ID if required. |
+| `sendDate` | `string` | No | The date and time at which you want the campaign to be sent |
+| `splitTestOptions` | `object` | No | The split test options |
+
+<AccordionGroup>
+<Accordion title="splitTestOptions full type">
+
+```text
+{
+  testMetric?: Opens | Clicks | ROI,
+  testPercentage?: number,
+  testPeriodHours?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `campaignId` | `string \| number \| null` | No | — |
+| `addressBookIds` | `any \| null` | No | — |
+| `contactIds` | `string \| number \| null` | No | — |
+| `sendDate` | `string \| number \| boolean \| null` | No | — |
+| `splitTestOptions` | `object \| null` | No | — |
+| `status` | `string \| number \| boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="splitTestOptions full type">
+
+```text
+{
+  TestMetric?: string | number | boolean | null,
+  TestPercentage?: number | string | null,
+  TestPeriodHours?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## sendTimeOptimised
+
+`campaigns.sendTimeOptimised`
+
+Send an email campaign at the best time for each contact.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.dotdigital.api.campaigns.sendTimeOptimised({
+	campaignID: 1024,
+	addressBookIDs: [54321],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaignID` | `number` | Yes | The ID of the campaign |
+| `addressBookIDs` | `number[]` | No | The array of list IDs the campaign is to be sent to. This can be just one list ID if required. |
+| `contactIDs` | `number[]` | No | The array of contact IDs the campaign is to be sent to. This can be just one contact ID if required. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `campaignId` | `string \| number \| null` | No | — |
+| `addressBookIds` | `any \| null` | No | — |
+| `contactIds` | `any \| null` | No | — |
+| `sendDate` | `string \| number \| boolean \| null` | No | — |
+| `splitTestOptions` | `any \| null` | No | — |
+| `status` | `string \| number \| boolean \| null` | No | — |
+
+
+
+---
+
+## update
+
+`campaigns.update`
+
+Change an email campaign. A triggered campaign in use sends the new version from then on. Send every value you want to keep, since one you leave out can be reset.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.dotdigital.api.campaigns.update({ id: 1024, subject: 'New products this week' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | The ID of the campaign to be updated |
+| `name` | `string` | No | The name of the campaign |
+| `subject` | `string` | No | The email subject line of the campaign |
+| `fromName` | `string` | No | The from name of the campaign |
+| `htmlContent` | `string` | No | The HTML content of the campaign that lies between the opening and the closing only (the tags themselves should not be used) |
+| `plainTextContent` | `string` | No | The plain text content of the campaign |
+| `type` | `Standard \| Triggered` | No | The campaign type. If omitted, the type stays the same. Some limitations apply. Learn more. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `name` | `string \| number \| boolean \| null` | No | — |
+| `subject` | `string \| number \| boolean \| null` | No | — |
+| `fromName` | `string \| number \| boolean \| null` | No | — |
+| `fromAddress` | `object \| null` | No | — |
+| `htmlContent` | `string \| number \| boolean \| null` | No | — |
+| `plainTextContent` | `string \| number \| boolean \| null` | No | — |
+| `replyAction` | `string \| number \| boolean \| null` | No | — |
+| `replyToAddress` | `string \| number \| boolean \| null` | No | — |
+| `isSplitTest` | `boolean \| number \| string \| null` | No | — |
+| `status` | `string \| number \| boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="fromAddress full type">
+
+```text
+{
+  id?: string | number | null,
+  email?: string | number | boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

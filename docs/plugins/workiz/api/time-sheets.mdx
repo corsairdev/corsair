@@ -1,0 +1,247 @@
+---
+title: "Workiz API: Time Sheets"
+sidebarTitle: "Time Sheets"
+description: "Workiz API reference for Time Sheets: 5 `workiz.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Workiz API reference](/plugins/workiz/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`timeSheets.create`
+
+Creates a new Time Sheet and returns the created Time Sheet object.
+
+**Risk:** `write`
+
+```ts
+await corsair.workiz.api.timeSheets.create({
+	body: { techId: 'USR-81ce48127c24fd23', startDate: '2024-07-25 09:00:00', endDate: '2024-07-25 09:00:00' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  techId: string | number,
+  jobId?: string | number,
+  laborCost?: number,
+  startDate: string,
+  endDate: string,
+  notes?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `techId` | `number \| string \| null` | No | — |
+| `techName` | `string \| null` | No | — |
+| `startDate` | `string \| null` | No | — |
+| `endDate` | `string \| null` | No | — |
+| `notes` | `string \| null` | No | — |
+| `jobId` | `number \| string \| null` | No | — |
+| `laborCost` | `number \| string \| null` | No | — |
+| `shiftLength` | `string \| null` | No | — |
+
+
+
+---
+
+## delete
+
+`timeSheets.delete`
+
+Deletes a Time Sheet by its ID.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.workiz.api.timeSheets.delete({ id: 'TS-f4e29a5a3f8a01a6' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | The time sheet ID (prefix TS-). |
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`timeSheets.get`
+
+Retrieves a single Time Sheet by its ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.workiz.api.timeSheets.get({ id: 'TS-f4e29a5a3f8a01a6' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | The time sheet ID (prefix TS-). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `techId` | `number \| string \| null` | No | — |
+| `techName` | `string \| null` | No | — |
+| `startDate` | `string \| null` | No | — |
+| `endDate` | `string \| null` | No | — |
+| `notes` | `string \| null` | No | — |
+| `jobId` | `number \| string \| null` | No | — |
+| `laborCost` | `number \| string \| null` | No | — |
+| `shiftLength` | `string \| null` | No | — |
+
+
+
+---
+
+## list
+
+`timeSheets.list`
+
+Retrieves a paginated list of Time Sheets based on the applied filters and pagination.
+
+**Risk:** `read`
+
+```ts
+await corsair.workiz.api.timeSheets.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pageSize` | `number` | No | Number of records to return per page. |
+| `page` | `number` | No | The page index. |
+| `field` | `startDate` | No | The field to sort results by. |
+| `order` | `ASC \| DESC` | No | The sort direction. |
+| `techId` | `string \| number` | No | Filter by tech ID (prefix USR-). |
+| `jobId` | `string \| number` | No | Filter by job ID (prefix JOB-). |
+| `dateQuery` | `string` | No | Filter by start date range in the format YYYY-MM-DD_YYYY-MM-DD. |
+| `withJob` | `boolean` | No | When true, only returns shifts associated with a job. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pageSize` | `number \| string \| null` | No | — |
+| `page` | `number \| string \| null` | No | — |
+| `totalResults` | `number \| string \| null` | No | — |
+| `hasMore` | `boolean \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  techId?: number | string | null,
+  techName?: string | null,
+  startDate?: string | null,
+  endDate?: string | null,
+  notes?: string | null,
+  jobId?: number | string | null,
+  laborCost?: number | string | null,
+  shiftLength?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`timeSheets.update`
+
+Updates an existing Time Sheet and returns the updated Time Sheet.
+
+**Risk:** `write`
+
+```ts
+await corsair.workiz.api.timeSheets.update({
+	id: 'TS-f4e29a5a3f8a01a6',
+	body: { techId: 'USR-81ce48127c24fd23' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | The time sheet ID (prefix TS-). |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  techId?: string | number,
+  laborCost?: number,
+  startDate?: string,
+  endDate?: string,
+  notes?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `techId` | `number \| string \| null` | No | — |
+| `techName` | `string \| null` | No | — |
+| `startDate` | `string \| null` | No | — |
+| `endDate` | `string \| null` | No | — |
+| `notes` | `string \| null` | No | — |
+| `jobId` | `number \| string \| null` | No | — |
+| `laborCost` | `number \| string \| null` | No | — |
+| `shiftLength` | `string \| null` | No | — |
+
+
+
+---
+

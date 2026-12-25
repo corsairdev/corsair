@@ -1,0 +1,178 @@
+---
+title: "Matrix API: Profile"
+sidebarTitle: "Profile"
+description: "Matrix API reference for Profile: 6 `matrix.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Matrix API reference](/plugins/matrix/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`profile.get`
+
+Read the profile of a person.
+
+**Risk:** `read`
+
+```ts
+await corsair.matrix.api.profile.get({ userId: '@alice:example.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `string` | Yes | User ID, such as @kim:example.com |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `avatar_url` | `string \| null` | No | — |
+| `displayname` | `string \| null` | No | — |
+| `m.tz` | `string \| null` | No | — |
+
+
+
+---
+
+## getField
+
+`profile.getField`
+
+Read one field of a profile.
+
+**Risk:** `read`
+
+```ts
+await corsair.matrix.api.profile.getField({ userId: '@alice:example.com', keyName: 'displayname' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `string` | Yes | User ID, such as @kim:example.com |
+| `keyName` | `string` | Yes | Name of the field, such as displayname, avatar_url or m.tz |
+
+
+
+**Output:** `Record<string, JsonValue>`
+
+
+---
+
+## removeField
+
+`profile.removeField`
+
+Remove one field from your profile. Removing displayname or avatar_url leaves it empty.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.matrix.api.profile.removeField({ userId: '@alice:example.com', keyName: 'displayname' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `string` | Yes | Your own user ID, from me.get |
+| `keyName` | `string` | Yes | Name of the field, such as displayname, avatar_url or m.tz |
+
+
+
+**Output:** `Record<string, JsonValue>`
+
+
+---
+
+## setAvatar
+
+`profile.setAvatar`
+
+Change your picture. Upload it with media.upload first.
+
+**Risk:** `write`
+
+```ts
+await corsair.matrix.api.profile.setAvatar({ userId: '@alice:example.com', avatar_url: 'mxc://example.com/ascERGshawAWawugaAcauga' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `string` | Yes | Your own user ID, from me.get |
+| `avatar_url` | `string` | Yes | mxc:// address from media.upload |
+
+
+
+**Output:** `Record<string, JsonValue>`
+
+
+---
+
+## setDisplayName
+
+`profile.setDisplayName`
+
+Change your display name. It changes in all your rooms.
+
+**Risk:** `write`
+
+```ts
+await corsair.matrix.api.profile.setDisplayName({ userId: '@alice:example.com', displayname: 'Alice Lee' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `string` | Yes | Your own user ID, from me.get |
+| `displayname` | `string` | Yes | New display name |
+
+
+
+**Output:** `Record<string, JsonValue>`
+
+
+---
+
+## setField
+
+`profile.setField`
+
+Set one field of your profile, such as m.tz for your time zone. Others can see it.
+
+**Risk:** `write`
+
+```ts
+await corsair.matrix.api.profile.setField({
+	userId: '@alice:example.com',
+	keyName: 'm.tz',
+	body: { 'm.tz': 'Europe/London' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `string` | Yes | Your own user ID, from me.get |
+| `keyName` | `string` | Yes | Name of the field, such as displayname, avatar_url or m.tz |
+| `body` | `Record<string, JsonValue>` | Yes | The field with its new value, such as &#123;"m.tz":"Europe/London"&#125; |
+
+
+
+**Output:** `Record<string, JsonValue>`
+
+
+---
+

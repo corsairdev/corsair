@@ -30,6 +30,18 @@ export const queryCoupons = defineOp('queryCoupons');
 export const deleteBackInStockNotification = defineOp(
 	'deleteBackInStockNotification',
 );
+export const getProduct = defineOp('getStoreProduct');
+export const createProduct = defineOp('createStoreProduct');
+export const updateProduct = defineOp('updateStoreProduct');
+export const deleteProduct = defineOp('deleteStoreProduct');
+export const updateInventoryItem = defineOp('updateInventoryItem');
+export const bulkUpdateInventoryItems = defineOp('bulkUpdateInventoryItems');
+export const bulkIncrementInventoryItems = defineOp(
+	'bulkIncrementInventoryItems',
+);
+export const bulkDecrementInventoryItems = defineOp(
+	'bulkDecrementInventoryItems',
+);
 
 export const StoresEndpoints = {
 	searchProducts,
@@ -52,4 +64,12 @@ export const StoresEndpoints = {
 	listCurrencies,
 	queryCoupons,
 	deleteBackInStockNotification,
+	getProduct,
+	createProduct,
+	updateProduct,
+	deleteProduct,
+	updateInventoryItem,
+	bulkUpdateInventoryItems,
+	bulkIncrementInventoryItems,
+	bulkDecrementInventoryItems,
 } as const;

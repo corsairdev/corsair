@@ -1,59 +1,75 @@
 # @corsair-dev/gemini
 
-Corsair plugin for **Google Gemini** and **Veo** (Generative Language API `v1beta`).
+Corsair plugin for the **Gemini API** (`https://generativelanguage.googleapis.com/v1beta`): text, images, speech, video, decisions, embeddings, and agents through the Interactions API.
 
 ## Auth setup
 
-API-key only.
+`api_key` (the default): create a key in [Google AI Studio](https://aistudio.google.com/apikey) and pass it as `key`, or store it as the account's API key. It is sent as `x-goog-api-key`.
 
-1. Create a key at [Google AI Studio](https://aistudio.google.com/apikey)
-2. Set `GEMINI_API_KEY` in your environment, or pass the key via Corsair credentials
+On a prepaid project with no balance, everything that runs a model or uploads a file answers HTTP 402. Listing models and voices and counting tokens still work.
 
-Requests use the `x-goog-api-key` header against  
-`https://generativelanguage.googleapis.com/v1beta`.
+`managed_pricing`: `decisions.create`, `images.generateImage` and new videos run on Corsair's key, billed in Corsair credits. That project is shared by every customer, so uploaded files, `interactions`, 4K video, `gemini-3-pro-image` and editing an earlier video need your own key.
 
-Missing credentials throw `AuthMissingError` (never an empty string).
+## Operations
 
-## Endpoint overview
+| Operation | Request |
+| --- | --- |
+| `content.generateContent` | `POST /models/{model}:generateContent` |
+| `content.countTokens` | `POST /models/{model}:countTokens` |
+| `content.embedContent` | `POST /models/{model}:embedContent` |
+| `content.batchEmbedContents` | `POST /models/{model}:batchEmbedContents` |
+| `decisions.create` | `POST /decisions` |
+| `interactions.create` | `POST /interactions` |
+| `interactions.get` | `GET /interactions/{id}` |
+| `interactions.cancel` | `POST /interactions/{id}/cancel` |
+| `interactions.delete` | `DELETE /interactions/{id}` |
+| `images.generateImage` | `POST /models/{model}:generateContent` |
+| `audio.generateSpeech` | `POST /interactions` |
+| `audio.listVoices` | `GET /voices` |
+| `videos.generateVideos` | `POST /interactions` |
+| `videos.getVideosOperation` | `GET /interactions/{id}` |
+| `videos.waitForVideo` | `GET /interactions/{id}`, until it ends |
+| `files.upload` | `POST /upload/v1beta/files` |
+| `files.list`, `files.get`, `files.delete` | `/files` |
+| `models.listModels`, `models.getModel` | `GET /models` |
 
-| Operation | Operation ID | Path / method |
-|-----------|--------------|---------------|
-| `countTokens` | `GEMINI_COUNT_TOKENS` | `POST /models/{model}:countTokens` |
-| `embedContent` | `GEMINI_EMBED_CONTENT` | `POST /models/{model}:embedContent` |
-| `generateContent` | `GEMINI_GENERATE_CONTENT` | `POST /models/{model}:generateContent` |
-| `generateImage` | `GEMINI_GENERATE_IMAGE` | `POST /models/{model}:generateContent` (IMAGE modality) |
-| `generateVideos` | `GEMINI_GENERATE_VIDEOS` | `POST /models/{model}:predictLongRunning` |
-| `getVideosOperation` | `GEMINI_GET_VIDEOS_OPERATION` | `GET /{operationName}` |
-| `listModels` | `GEMINI_LIST_MODELS` | `GET /models` |
-| `waitForVideo` | `GEMINI_WAIT_FOR_VIDEO` | Poll operation until done / error / timeout |
+## Default models
 
-## Multipart text behavior
+| For | Default |
+| --- | --- |
+| Text | `gemini-3.5-flash-lite` |
+| Decisions | `gemini-decision-2` |
+| Embeddings | `gemini-embedding-001` |
+| Images | `gemini-nano-banana-3` |
+| Speech | `gemini-3.8-flash-lite-tts` |
+| Video | `gemini-omni-1.2-flash` |
 
-`generateContent` returns a convenience `text` field made by joining every
-non-thought text part from the first candidate. Gemini reasoning parts are
-typed with `thought?: boolean` and are excluded from this field. Markdown
-fences are preserved by default.
+Any other model id is passed to Google as it is. Embeddings stay on `gemini-embedding-001` because vectors from `gemini-embedding-2` can't be compared with ones already stored.
 
-The optional `stripFences` input changes only the convenience field and is
-never sent to Gemini:
+## Video
+
+Google shut Veo down on the Gemini API. Video now comes from Gemini Omni:
 
 ```ts
-const response = await corsair.gemini.api.content.generateContent({
-	model: 'gemini-2.5-flash',
-	contents: [{ role: 'user', parts: [{ text: 'Write a TypeScript function' }] }],
-	stripFences: true,
+const { interactionId } = await corsair.gemini.api.videos.generateVideos({
+	prompt: 'A marble rolling along a wooden track',
+	durationSeconds: 5,
 });
+const { data } = await corsair.gemini.api.videos.waitForVideo({ interactionId });
 
-// response.text contains the joined answer text without one outer fence.
+// Change the video that came back.
+await corsair.gemini.api.videos.generateVideos({
+	prompt: 'Make it night',
+	previousInteractionId: interactionId,
+});
 ```
 
-## Quirks & caveats
+## Good to know
 
-- **Model-scoped paths require `/models/`.** e.g. `/models/gemini-2.5-flash:generateContent` (not bare `/{model}:…`).
-- **Image generation forces `responseModalities: ['IMAGE']`** after merging caller `generationConfig`, so callers cannot accidentally drop the IMAGE modality.
-- **`generateContent` convenience field `text`** concatenates non-thought text parts from the first candidate and preserves markdown fences by default. Pass `stripFences: true` to strip a single outer fence.
-- **Veo is long-running.** `generateVideos` returns an operation name; use `getVideosOperation` or `waitForVideo` to poll. Video models may require special access / billing.
-- **Image / Veo free-tier quotas** are strict; text ops (listModels, countTokens, generateContent) are the most reliable smoke path. Image/Veo may return HTTP 429 under free tier.
+- `text` on `generateContent` and `interactions` joins the answer's text and leaves out the model's thoughts. `stripFences: true` also removes one outer code fence.
+- Thinking counts towards `maxOutputTokens`. With a low limit an answer can end with `finishReason: MAX_TOKENS` and no `text`.
+- To continue a conversation that called a function, send each part back with its `thoughtSignature`.
+- `interactions` fields are snake_case, as Google names them.
 
 ## Tests
 
@@ -61,22 +77,4 @@ const response = await corsair.gemini.api.content.generateContent({
 pnpm --filter @corsair-dev/gemini test
 ```
 
-- Offline unit tests always run (no API key).
-- Live API tests run only when `GEMINI_API_KEY` is set.
-- Image/Veo live tests soft-skip on 429/404 so free-tier quota does not fail CI.
-
-## Live demo (R4 Loom recording)
-
-```bash
-# PowerShell
-$env:GEMINI_API_KEY = "..."
-pnpm --filter @corsair-dev/gemini demo
-
-# bash
-export GEMINI_API_KEY=...
-pnpm --filter @corsair-dev/gemini demo
-```
-
-Or: `node packages/gemini/scripts/demo.mjs`
-
-Working proof recording (R4): https://www.loom.com/share/63d553fc757f4d44aa9fda4b2a19fb74
+With `GEMINI_API_KEY` set, the free live tests run too. `GEMINI_LIVE_PAID=1` adds the ones that cost money: an answer, a decision, embeddings, an image, a sentence of speech and a 3-second video.

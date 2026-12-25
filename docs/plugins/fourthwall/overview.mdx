@@ -1,0 +1,201 @@
+---
+title: "Fourthwall plugin"
+sidebarTitle: "Overview"
+description: "Manage products, orders, promotions, donations, giveaways, memberships and posts in a Fourthwall shop, and get signed events."
+---
+
+Use **Fourthwall** through Corsair: one client, typed API calls, and incoming webhooks.
+
+There are two ways to connect.
+
+- **`api_key`**: an API user for your own shop. A shop owner with the Super Admin role opens **Settings &gt; For developers** and creates one under **Open API**. Fourthwall shows the username and password once.
+- **`oauth_2`**: your own Fourthwall app. Create it under **Settings &gt; Platform apps**, set the redirect URL and add scopes on the Scopes tab, because a new app has none. Fourthwall puts the client ID in the sign-in address, so pass it to the plugin as `oauthClientId`. An app works on your own shop at once. Other shops can install it after Fourthwall reviews it.
+
+Scopes for each group of operations. `productTemplates` needs none.
+
+| Operations | Scopes |
+| --- | --- |
+| Shop, settings | `shop_read`, `settings_read` |
+| Products, collections, customizations | `offer_read`, `offer_write` |
+| Orders, carts, external orders | `order_read`, `order_write` |
+| Fulfillments | `fulfillment_write` |
+| Promotions | `promotions_read`, `promotions_write` |
+| Donations, thank-yous, mailing list | `donation_read`, `thankyou_read`, `mailing_list_read` |
+| Gifting, giveaways, streaming | `giveaway_read`, `giveaway_write` |
+| Samples | `samples_read`, `samples_write` |
+| Members, tiers, posts, tags, series | `memberships_read`, `memberships_write` |
+| Reports | `analytics_read` |
+| Domain | `dns_read`, `dns_write` |
+| Webhooks | `webhook_read`, `webhook_write` |
+
+Fourthwall keeps prices, products and orders in the shop, and posts and tiers under memberships. `products.create`, `posts.draftText` and the other `draft` operations save something only you can see. `products.createAndPublish`, `products.setState` and `posts.create*` put it in front of buyers or members.
+
+To sell something new with your artwork: `media.uploadImage`, `productTemplates.search`, `customizations.create` for a preview, then `products.create` and `products.setState`.
+
+Shop lists take `page` and `size`, up to 100 rows. `members.list` and `posts.list` take `limit`. `productTemplates.list` returns 25 rows a page. Fourthwall allows 100 calls in 10 seconds for each shop.
+
+**Webhooks.** Fourthwall signs every event. The signing key isn't in its API: copy it from **Settings &gt; For developers**, or from your app's settings for an app's webhook, and save it as the account's webhook signature (`keys.set_webhook_signature`). For the default account, the `webhookSecret` option works too. The data an event gives your handlers is the record's ID, without the buyer's details. The raw request still holds them, so don't log it. If one app key serves several shops, compare `shopId` with the shop you expect.
+
+**What you get:**
+
+- 125 typed API operations
+- 29 incoming webhook event types
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/fourthwall better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/fourthwall better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/fourthwall better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/fourthwall better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { fourthwall } from '@corsair-dev/fourthwall';
+
+export const corsair = createCorsair({
+	plugins: [
+		fourthwall(),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="API Key (Recommended)">
+
+Before the first authenticated call, store the Fourthwall credentials for the selected tenant and account. Supply `api_key`, `username`. With Hub, enter the values together on the connect page. Keep secrets out of shell arguments. See [API key auth](/concepts/api-key).
+
+```ts
+fourthwall()
+```
+
+More: [API Key](/concepts/api-key)
+
+</Tab>
+<Tab title="Managed OAuth">
+
+Managed sign-in requires a Corsair app registration and a Hub provider for fourthwall. Until both are enabled, use your own OAuth app.
+
+```ts
+fourthwall({
+	authType: 'managed',
+})
+```
+
+More: [Managed OAuth](/concepts/auth#managed)
+
+</Tab>
+<Tab title="OAuth 2.0">
+
+In your shop, open Settings, then Platform apps, and create an app with the redirect URL shown here. Add scopes on its Scopes tab: a new app has none. Copy its client ID and client secret. Pass the client ID to the plugin as `oauthClientId` too, because Fourthwall wants it in the sign-in address.
+
+```ts
+fourthwall({
+	authType: 'oauth_2',
+})
+```
+
+More: [OAuth 2.0](/concepts/oauth)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'fourthwall',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**Read the connected shop: name, domain and status**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.fourthwall.api.shop.get({});
+```
+
+
+**Create a hidden product**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.fourthwall.api.products.create({
+	body: {
+		type: 'digital',
+		name: 'My Digital Product',
+		description: 'A detailed description of my digital product',
+		price: 19.99,
+		publishOnCreate: false,
+	},
+});
+```
+
+
+See the full list on the [API](/plugins/fourthwall/api) page.
+
+## Webhooks
+
+This plugin registers **29** webhook event types. Configure the provider to POST to your Corsair HTTP handler, then use `webhookHooks` on the plugin factory.
+
+See [Webhooks](/plugins/fourthwall/webhooks) for every event path and payload shape, and [Webhooks concept](/concepts/webhooks) for routing.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/fourthwall/api">
+    Every `fourthwall.api.*` operation with input and output types.
+  </Card>
+  <Card title="Webhooks" href="/plugins/fourthwall/webhooks">
+    Event paths, payloads, and `webhookHooks` examples.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>

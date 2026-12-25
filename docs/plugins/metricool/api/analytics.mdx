@@ -1,0 +1,2322 @@
+---
+title: "Metricool API: Analytics"
+sidebarTitle: "Analytics"
+description: "Metricool API reference for Analytics: 35 `metricool.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Metricool API reference](/plugins/metricool/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addTags
+
+`analytics.addTags`
+
+Add brand tags to published posts.
+
+**Risk:** `write`
+
+```ts
+await corsair.metricool.api.analytics.addTags({
+	blogId: 123456,
+	contents: [{ network: 'instagram', id: '17890012345678901' }],
+	brandTagIds: [10, 11],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `blogId` | `string \| number` | Yes | Id of the brand, from brands.list. |
+| `contents` | `object[]` | Yes | Content to tag, as the analytics listings return it. |
+| `brandTagIds` | `(string \| number)[]` | Yes | Live tags of the brand to add, never duplicated. |
+
+<AccordionGroup>
+<Accordion title="contents full type">
+
+```text
+{
+  network: string,
+  id: string | number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `object \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="page full type">
+
+```text
+{
+  next?: string | number | null,
+  prev?: string | number | null,
+  truncated?: boolean | number | string | null,
+  windowStart?: string | number | null,
+  total?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  succeeded?: {
+    network?: string | number | null,
+    id?: string | number | null,
+    tags?: {
+      id?: string | number | null,
+      name?: string | number | null,
+      color?: string | number | null,
+      createdAt?: string | number | null,
+      usage?: {
+        total?: number | string | null,
+        analytics?: number | string | null,
+        competitors?: number | string | null,
+        planner?: number | string | null,
+        library?: number | string | null,
+        dashboards?: number | string | null
+      } | null,
+      createdBy?: string | number | null
+    }[] | null
+  }[] | null,
+  failures?: {
+    network?: string | number | null,
+    id?: string | number | null,
+    reason?: string | number | null,
+    tags?: {
+      id?: string | number | null,
+      name?: string | number | null,
+      color?: string | number | null,
+      createdAt?: string | number | null,
+      usage?: {
+        total?: number | string | null,
+        analytics?: number | string | null,
+        competitors?: number | string | null,
+        planner?: number | string | null,
+        library?: number | string | null,
+        dashboards?: number | string | null
+      } | null,
+      createdBy?: string | number | null
+    }[] | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getDistribution
+
+`analytics.getDistribution`
+
+Get a metric split by a property, such as followers by country, gender or age.
+
+**Risk:** `read`
+
+```ts
+await corsair.metricool.api.analytics.getDistribution({
+	blogId: 123456,
+	network: 'instagram',
+	metric: 'example',
+	from: '2026-11-01T00:00:00',
+	to: '2026-11-30T23:59:59',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `blogId` | `string \| number` | Yes | Id of the brand, from brands.list. |
+| `network` | `string` | Yes | Social network: facebook, instagram, twitter, linkedin, pinterest, youtube, tiktok, tiktokads, gmb, threads, bluesky or twitch. |
+| `metric` | `string` | Yes | Metric of that network. analytics.getTimeline lists the names. |
+| `from` | `string` | Yes | Start in ISO 8601, such as 2026-11-01T00:00:00+01:00. |
+| `to` | `string` | Yes | End in ISO 8601, such as 2026-11-30T23:59:59+01:00. |
+| `timezone` | `string` | No | Time zone name, such as Europe/Madrid. |
+| `subject` | `string` | No | What to measure, such as account, posts, reels or stories. Instagram needs it. |
+| `scope` | `string` | No | A second filter, such as viewed or published. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `metadata` | `Record<string, JsonValue> \| null` | No | — |
+| `page` | `object \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="page full type">
+
+```text
+{
+  next?: string | number | null,
+  prev?: string | number | null,
+  truncated?: boolean | number | string | null,
+  windowStart?: string | number | null,
+  total?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  key?: string | number | null,
+  value?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getInstagramCollabTimeline
+
+`analytics.getInstagramCollabTimeline`
+
+Get collaborative Instagram posts day by day.
+
+**Risk:** `read`
+
+```ts
+await corsair.metricool.api.analytics.getInstagramCollabTimeline({ blogId: 123456, from: '2026-11-01T00:00:00', to: '2026-11-30T23:59:59' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `blogId` | `string \| number` | Yes | Id of the brand, from brands.list. |
+| `from` | `string` | Yes | Start in ISO 8601, such as 2026-11-01T00:00:00+01:00. |
+| `to` | `string` | Yes | End in ISO 8601, such as 2026-11-30T23:59:59+01:00. |
+| `timezone` | `string` | No | Time zone name, such as Europe/Madrid. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `object \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="page full type">
+
+```text
+{
+  next?: string | number | null,
+  prev?: string | number | null,
+  truncated?: boolean | number | string | null,
+  windowStart?: string | number | null,
+  total?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  items?: {
+    postId?: string | number | null,
+    publishedAt?: {
+      dateTime?: string | number | null,
+      timezone?: string | number | null
+    } | null,
+    contentType?: string | number | null,
+    views?: number | string | null,
+    likes?: number | string | null,
+    comments?: number | string | null,
+    reposts?: number | string | null,
+    saved?: number | string | null,
+    shares?: number | string | null
+  }[] | null,
+  totals?: {
+    views?: number | string | null,
+    likes?: number | string | null,
+    comments?: number | string | null,
+    reposts?: number | string | null,
+    saved?: number | string | null,
+    shares?: number | string | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getTimeline
+
+`analytics.getTimeline`
+
+Get a metric of a network day by day, such as followers of the Instagram account.
+
+**Risk:** `read`
+
+```ts
+await corsair.metricool.api.analytics.getTimeline({
+	blogId: 123456,
+	network: 'instagram',
+	metric: 'followers',
+	from: '2026-11-01T00:00:00',
+	to: '2026-11-30T23:59:59',
+	subject: 'account',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `blogId` | `string \| number` | Yes | Id of the brand, from brands.list. |
+| `network` | `string` | Yes | network Supported values: tiktok tiktokads pinterest youtube facebook gmb instagram linkedin twitter twitch |
+| `metric` | `string` | Yes | metric Supported values: Metrics are case insensitive For TikTokAds: impressions, cost, clicks, conversions, cpm, cpc, ctr For TikTok Videos: videos, views, comments, shares, interactions, likes, reach, engagement, impressionSources, averageVideoViews For TikTok Account: video_views, profile_views, followers_count, followers_delta_count, likes, comments, shares, unique_video_views, engaged_audience, bio_link_clicks… |
+| `from` | `string` | Yes | Start in ISO 8601, such as 2026-11-01T00:00:00+01:00. |
+| `to` | `string` | Yes | End in ISO 8601, such as 2026-11-30T23:59:59+01:00. |
+| `timezone` | `string` | No | Time zone name, such as Europe/Madrid. |
+| `subject` | `string` | No | Is a filter when we retrieve data. Some examples: 'posts', 'reels', 'account'. Each network defines its own 'subjects'. Mandatory for Instagram, where the valid values are: account, posts, reels, stories, competitors, collabs. For breakdowns the possible subjects are: media_product_type, follow_type and contact_button_type |
+| `scope` | `string` | No | Is a second filter. Some examples: 'viewed', 'published'. It is used for Youtube and for Instagram metrics breakdown, for the breakdowns the possible values are: BOOK_NOW, CALL, DIRECTION, EMAIL, INSTANT_EXPERIENCE, TEXT, UNDEFINED, FOLLOWER, NON_FOLLOWER, UNKNOWN, AD, CAROUSEL_CONTAINER, POST, REEL, STORY |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `metadata` | `Record<string, JsonValue> \| null` | No | — |
+| `page` | `object \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="page full type">
+
+```text
+{
+  next?: string | number | null,
+  prev?: string | number | null,
+  truncated?: boolean | number | string | null,
+  windowStart?: string | number | null,
+  total?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  metric?: string | number | null,
+  values?: {
+    dateTime?: string | number | null,
+    value?: number | string | null
+  }[] | null,
+  aggregate?: {
+    aggregation?: string | number | null,
+    value?: number | string | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getTotal
+
+`analytics.getTotal`
+
+Get one total of a metric over a period.
+
+**Risk:** `read`
+
+```ts
+await corsair.metricool.api.analytics.getTotal({
+	blogId: 123456,
+	network: 'instagram',
+	metric: 'example',
+	from: '2026-11-01T00:00:00',
+	to: '2026-11-30T23:59:59',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `blogId` | `string \| number` | Yes | Id of the brand, from brands.list. |
+| `network` | `string` | Yes | Social network: facebook, instagram, twitter, linkedin, pinterest, youtube, tiktok, tiktokads, gmb, threads, bluesky or twitch. |
+| `metric` | `string` | Yes | Metric of that network. analytics.getTimeline lists the names. |
+| `from` | `string` | Yes | Start in ISO 8601, such as 2026-11-01T00:00:00+01:00. |
+| `to` | `string` | Yes | End in ISO 8601, such as 2026-11-30T23:59:59+01:00. |
+| `timezone` | `string` | No | Time zone name, such as Europe/Madrid. |
+| `subject` | `string` | No | What to measure, such as account, posts, reels or stories. Instagram needs it. |
+| `scope` | `string` | No | A second filter, such as viewed or published. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `object \| null` | No | — |
+| `data` | `number \| string` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="page full type">
+
+```text
+{
+  next?: string | number | null,
+  prev?: string | number | null,
+  truncated?: boolean | number | string | null,
+  windowStart?: string | number | null,
+  total?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getTwitchSubscriberTypes
+
+`analytics.getTwitchSubscriberTypes`
+
+Count Twitch subscribers by type on the last day of a period.
+
+**Risk:** `read`
+
+```ts
+await corsair.metricool.api.analytics.getTwitchSubscriberTypes({ blogId: 123456, from: '2026-11-01T00:00:00', to: '2026-11-30T23:59:59' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `blogId` | `string \| number` | Yes | Id of the brand, from brands.list. |
+| `from` | `string` | Yes | Start in ISO 8601, such as 2026-11-01T00:00:00+01:00. |
+| `to` | `string` | Yes | End in ISO 8601, such as 2026-11-30T23:59:59+01:00. |
+| `timezone` | `string` | No | Time zone name, such as Europe/Madrid. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `object \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="page full type">
+
+```text
+{
+  next?: string | number | null,
+  prev?: string | number | null,
+  truncated?: boolean | number | string | null,
+  windowStart?: string | number | null,
+  total?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  totalTier1Subscriptions?: number | string | null,
+  totalTier2Subscriptions?: number | string | null,
+  totalTier3Subscriptions?: number | string | null,
+  totalGiftSubscriptions?: number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getXFollowsPerPost
+
+`analytics.getXFollowsPerPost`
+
+See how many X accounts followed and unfollowed after each post.
+
+**Risk:** `read`
+
+```ts
+await corsair.metricool.api.analytics.getXFollowsPerPost({ blogId: 123456, from: '2026-11-01T00:00:00', to: '2026-11-30T23:59:59' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `blogId` | `string \| number` | Yes | Id of the brand, from brands.list. |
+| `from` | `string` | Yes | Start in ISO 8601, such as 2026-11-01T00:00:00+01:00. |
+| `to` | `string` | Yes | End in ISO 8601, such as 2026-11-30T23:59:59+01:00. |
+| `timezone` | `string` | No | Time zone name, such as Europe/Madrid. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `metadata` | `Record<string, JsonValue> \| null` | No | — |
+| `page` | `object \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="page full type">
+
+```text
+{
+  next?: string | number | null,
+  prev?: string | number | null,
+  truncated?: boolean | number | string | null,
+  windowStart?: string | number | null,
+  total?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  tweetId?: string | number | null,
+  date?: {
+    dateTime?: string | number | null,
+    timezone?: string | number | null
+  } | null,
+  follows?: number | string | null,
+  unfollows?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listBlueskyFollowers
+
+`analytics.listBlueskyFollowers`
+
+List the Bluesky accounts that followed or unfollowed the brand in a period.
+
+**Risk:** `read`
+
+```ts
+await corsair.metricool.api.analytics.listBlueskyFollowers({
+	type: 'example',
+	blogId: 123456,
+	from: '2026-11-01T00:00:00',
+	to: '2026-11-30T23:59:59',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `string \| number` | Yes | — |
+| `blogId` | `string \| number` | Yes | Id of the brand, from brands.list. |
+| `from` | `string` | Yes | Start in ISO 8601, such as 2026-11-01T00:00:00+01:00. |
+| `to` | `string` | Yes | End in ISO 8601, such as 2026-11-30T23:59:59+01:00. |
+| `timezone` | `string` | No | Time zone name, such as Europe/Madrid. |
+| `page` | `number` | No | Page number. |
+| `pagesize` | `number` | No | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  did?: string | number | null,
+  date?: number | string | null,
+  screenName?: string | number | null,
+  displayName?: string | number | null,
+  picture?: string | number | null,
+  profileUrl?: string | number | null,
+  followers?: number | string | null,
+  isFollowedByMe?: boolean | number | string | null,
+  isFollowingMe?: boolean | number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listBlueskyPosts
+
+`analytics.listBlueskyPosts`
+
+List Bluesky posts of a period with their metrics, as CSV or JSON text.
+
+**Risk:** `read`
+
+```ts
+await corsair.metricool.api.analytics.listBlueskyPosts({ blogId: 123456, from: '2026-11-01T00:00:00', to: '2026-11-30T23:59:59' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `blogId` | `string \| number` | Yes | Id of the brand, from brands.list. |
+| `from` | `string` | Yes | Start in ISO 8601, such as 2026-11-01T00:00:00+01:00. |
+| `to` | `string` | Yes | End in ISO 8601, such as 2026-11-30T23:59:59+01:00. |
+| `timezone` | `string` | No | Time zone name, such as Europe/Madrid. |
+
+
+
+**Output:** `string \| null`
+
+
+---
+
+## listFacebookPosts
+
+`analytics.listFacebookPosts`
+
+List Facebook posts of a period with their metrics, as CSV or JSON text.
+
+**Risk:** `read`
+
+```ts
+await corsair.metricool.api.analytics.listFacebookPosts({ blogId: 123456, from: '2026-11-01T00:00:00', to: '2026-11-30T23:59:59' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `blogId` | `string \| number` | Yes | Id of the brand, from brands.list. |
+| `from` | `string` | Yes | Start in ISO 8601, such as 2026-11-01T00:00:00+01:00. |
+| `to` | `string` | Yes | End in ISO 8601, such as 2026-11-30T23:59:59+01:00. |
+| `timezone` | `string` | No | Time zone name, such as Europe/Madrid. |
+
+
+
+**Output:** `string \| null`
+
+
+---
+
+## listFacebookReels
+
+`analytics.listFacebookReels`
+
+List Facebook reels of a period with their metrics.
+
+**Risk:** `read`
+
+```ts
+await corsair.metricool.api.analytics.listFacebookReels({ blogId: 123456, from: '2026-11-01T00:00:00', to: '2026-11-30T23:59:59' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `blogId` | `string \| number` | Yes | Id of the brand, from brands.list. |
+| `from` | `string` | Yes | Start in ISO 8601, such as 2026-11-01T00:00:00+01:00. |
+| `to` | `string` | Yes | End in ISO 8601, such as 2026-11-30T23:59:59+01:00. |
+| `timezone` | `string` | No | Time zone name, such as Europe/Madrid. |
+| `tags` | `number[]` | No | (Optional) Brand tag ids; keeps only the content having any of them. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `metadata` | `Record<string, JsonValue> \| null` | No | — |
+| `page` | `object \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="page full type">
+
+```text
+{
+  next?: string | number | null,
+  prev?: string | number | null,
+  truncated?: boolean | number | string | null,
+  windowStart?: string | number | null,
+  total?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  pageId?: string | number | null,
+  reelId?: string | number | null,
+  created?: {
+    dateTime?: string | number | null,
+    timezone?: string | number | null
+  } | null,
+  description?: string | number | null,
+  videoUrl?: string | number | null,
+  length?: number | string | null,
+  thumbnailUrl?: string | number | null,
+  reelUrl?: string | number | null,
+  blueReelsPlayCount?: number | string | null,
+  postImpressionsUnique?: number | string | null,
+  postVideoAvgTimeWatchedSeconds?: number | string | null,
+  postVideoViewTimeSeconds?: number | string | null,
+  postVideoReactions?: number | string | null,
+  postVideoSocialActions?: number | string | null,
+  engagement?: number | string | null,
+  tags?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    color?: string | number | null,
+    createdAt?: string | number | null,
+    usage?: {
+      total?: number | string | null,
+      analytics?: number | string | null,
+      competitors?: number | string | null,
+      planner?: number | string | null,
+      library?: number | string | null,
+      dashboards?: number | string | null
+    } | null,
+    createdBy?: string | number | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listFacebookStories
+
+`analytics.listFacebookStories`
+
+List Facebook stories of a period with their metrics, as CSV or JSON text.
+
+**Risk:** `read`
+
+```ts
+await corsair.metricool.api.analytics.listFacebookStories({ blogId: 123456, from: '2026-11-01T00:00:00', to: '2026-11-30T23:59:59' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `blogId` | `string \| number` | Yes | Id of the brand, from brands.list. |
+| `from` | `string` | Yes | Start in ISO 8601, such as 2026-11-01T00:00:00+01:00. |
+| `to` | `string` | Yes | End in ISO 8601, such as 2026-11-30T23:59:59+01:00. |
+| `timezone` | `string` | No | Time zone name, such as Europe/Madrid. |
+
+
+
+**Output:** `string \| null`
+
+
+---
+
+## listGoogleBusinessKeywords
+
+`analytics.listGoogleBusinessKeywords`
+
+List the searches that led people to the Google Business Profile.
+
+**Risk:** `read`
+
+```ts
+await corsair.metricool.api.analytics.listGoogleBusinessKeywords({ blogId: 123456, from: '2026-11-01T00:00:00', to: '2026-11-30T23:59:59' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `blogId` | `string \| number` | Yes | Id of the brand, from brands.list. |
+| `from` | `string` | Yes | Start in ISO 8601, such as 2026-11-01T00:00:00+01:00. |
+| `to` | `string` | Yes | End in ISO 8601, such as 2026-11-30T23:59:59+01:00. |
+| `timezone` | `string` | No | Time zone name, such as Europe/Madrid. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `metadata` | `Record<string, JsonValue> \| null` | No | — |
+| `page` | `object \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="page full type">
+
+```text
+{
+  next?: string | number | null,
+  prev?: string | number | null,
+  truncated?: boolean | number | string | null,
+  windowStart?: string | number | null,
+  total?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  keyword?: string | number | null,
+  value?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listGoogleBusinessMedia
+
+`analytics.listGoogleBusinessMedia`
+
+List the photos or posts of the Google Business Profile in a period.
+
+**Risk:** `read`
+
+```ts
+await corsair.metricool.api.analytics.listGoogleBusinessMedia({
+	type: 'example',
+	blogId: 123456,
+	from: '2026-11-01T00:00:00',
+	to: '2026-11-30T23:59:59',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `string \| number` | Yes | Type of media: photo or post |
+| `blogId` | `string \| number` | Yes | Id of the brand, from brands.list. |
+| `from` | `string` | Yes | Start in ISO 8601, such as 2026-11-01T00:00:00+01:00. |
+| `to` | `string` | Yes | End in ISO 8601, such as 2026-11-30T23:59:59+01:00. |
+| `timezone` | `string` | No | Time zone name, such as Europe/Madrid. |
+| `tags` | `number[]` | No | (Optional) Brand tag ids; keeps only the content having any of them. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `metadata` | `Record<string, JsonValue> \| null` | No | — |
+| `page` | `object \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="page full type">
+
+```text
+{
+  next?: string | number | null,
+  prev?: string | number | null,
+  truncated?: boolean | number | string | null,
+  windowStart?: string | number | null,
+  total?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  mediaId?: string | number | null,
+  ownerName?: string | number | null,
+  ownerUrl?: string | number | null,
+  ownerPhotoUrl?: string | number | null,
+  created?: {
+    dateTime?: string | number | null,
+    timezone?: string | number | null
+  } | null,
+  photoUrl?: string | number | null,
+  views?: number | string | null,
+  mediaFormat?: string | number | null,
+  type?: string | number | null,
+  text?: string | number | null,
+  mediaUrl?: string | number | null,
+  tags?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    color?: string | number | null,
+    createdAt?: string | number | null,
+    usage?: {
+      total?: number | string | null,
+      analytics?: number | string | null,
+      competitors?: number | string | null,
+      planner?: number | string | null,
+      library?: number | string | null,
+      dashboards?: number | string | null
+    } | null,
+    createdBy?: string | number | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listInstagramCollabs
+
+`analytics.listInstagramCollabs`
+
+List collaborative Instagram posts of a period with their metrics.
+
+**Risk:** `read`
+
+```ts
+await corsair.metricool.api.analytics.listInstagramCollabs({ blogId: 123456, from: '2026-11-01T00:00:00', to: '2026-11-30T23:59:59' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `blogId` | `string \| number` | Yes | Id of the brand, from brands.list. |
+| `from` | `string` | Yes | Start in ISO 8601, such as 2026-11-01T00:00:00+01:00. |
+| `to` | `string` | Yes | End in ISO 8601, such as 2026-11-30T23:59:59+01:00. |
+| `timezone` | `string` | No | Time zone name, such as Europe/Madrid. |
+| `tags` | `number[]` | No | (Optional) Brand tag ids; keeps only the content having any of them. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `metadata` | `Record<string, JsonValue> \| null` | No | — |
+| `page` | `object \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="page full type">
+
+```text
+{
+  next?: string | number | null,
+  prev?: string | number | null,
+  truncated?: boolean | number | string | null,
+  windowStart?: string | number | null,
+  total?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  postId?: string | number | null,
+  thumbnailUrl?: string | number | null,
+  mediaUrl?: string | number | null,
+  caption?: string | number | null,
+  permalink?: string | number | null,
+  publishedAt?: {
+    dateTime?: string | number | null,
+    timezone?: string | number | null
+  } | null,
+  username?: string | number | null,
+  contentType?: string | number | null,
+  views?: number | string | null,
+  likes?: number | string | null,
+  comments?: number | string | null,
+  reposts?: number | string | null,
+  saved?: number | string | null,
+  shares?: number | string | null,
+  tags?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    color?: string | number | null,
+    createdAt?: string | number | null,
+    usage?: {
+      total?: number | string | null,
+      analytics?: number | string | null,
+      competitors?: number | string | null,
+      planner?: number | string | null,
+      library?: number | string | null,
+      dashboards?: number | string | null
+    } | null,
+    createdBy?: string | number | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listInstagramHashtags
+
+`analytics.listInstagramHashtags`
+
+List the hashtags used on Instagram posts of a period, with their results.
+
+**Risk:** `read`
+
+```ts
+await corsair.metricool.api.analytics.listInstagramHashtags({ blogId: 123456, from: '2026-11-01T00:00:00', to: '2026-11-30T23:59:59' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `blogId` | `string \| number` | Yes | Id of the brand, from brands.list. |
+| `from` | `string` | Yes | Start in ISO 8601, such as 2026-11-01T00:00:00+01:00. |
+| `to` | `string` | Yes | End in ISO 8601, such as 2026-11-30T23:59:59+01:00. |
+| `timezone` | `string` | No | Time zone name, such as Europe/Madrid. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `metadata` | `Record<string, JsonValue> \| null` | No | — |
+| `page` | `object \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="page full type">
+
+```text
+{
+  next?: string | number | null,
+  prev?: string | number | null,
+  truncated?: boolean | number | string | null,
+  windowStart?: string | number | null,
+  total?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  blogId?: string | number | null,
+  hashtag?: string | number | null,
+  impressions?: number | string | null,
+  views?: number | string | null,
+  count?: number | string | null,
+  likes?: number | string | null,
+  commentsCount?: number | string | null,
+  posts?: {
+    postId?: string | number | null,
+    userId?: string | number | null,
+    businessId?: string | number | null,
+    type?: string | number | null,
+    publishedAt?: {
+      dateTime?: string | number | null,
+      timezone?: string | number | null
+    } | null,
+    filter?: string | number | null,
+    url?: string | number | null,
+    content?: string | number | null,
+    imageUrl?: string | number | null,
+    likes?: number | string | null,
+    comments?: number | string | null,
+    shares?: number | string | null,
+    interactions?: number | string | null,
+    engagement?: number | string | null,
+    reach?: number | string | null,
+    saved?: number | string | null,
+    follows?: number | string | null,
+    impressionsPaid?: number | string | null,
+    impressionsTotal?: number | string | null,
+    views?: number | string | null,
+    reachPaid?: number | string | null,
+    videoViewsPaid?: number | string | null,
+    videoViewsTotal?: number | string | null,
+    postClicksPaid?: number | string | null,
+    postInteractionsPaid?: number | string | null,
+    spend?: number | string | null,
+    hashtags?: (string | number)[] | null,
+    clicks?: number | string | null,
+    impressions?: number | string | null,
+    tags?: {
+      id?: string | number | null,
+      name?: string | number | null,
+      color?: string | number | null,
+      createdAt?: string | number | null,
+      usage?: {
+        total?: number | string | null,
+        analytics?: number | string | null,
+        competitors?: number | string | null,
+        planner?: number | string | null,
+        library?: number | string | null,
+        dashboards?: number | string | null
+      } | null,
+      createdBy?: string | number | null
+    }[] | null,
+    contentId?: string | number | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listInstagramPosts
+
+`analytics.listInstagramPosts`
+
+List Instagram posts of a period with their metrics.
+
+**Risk:** `read`
+
+```ts
+await corsair.metricool.api.analytics.listInstagramPosts({ blogId: 123456, from: '2026-11-01T00:00:00', to: '2026-11-30T23:59:59' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `blogId` | `string \| number` | Yes | Id of the brand, from brands.list. |
+| `from` | `string` | Yes | Start in ISO 8601, such as 2026-11-01T00:00:00+01:00. |
+| `to` | `string` | Yes | End in ISO 8601, such as 2026-11-30T23:59:59+01:00. |
+| `timezone` | `string` | No | Time zone name, such as Europe/Madrid. |
+| `tags` | `number[]` | No | (Optional) Brand tag ids; keeps only the content having any of them. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `metadata` | `Record<string, JsonValue> \| null` | No | — |
+| `page` | `object \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="page full type">
+
+```text
+{
+  next?: string | number | null,
+  prev?: string | number | null,
+  truncated?: boolean | number | string | null,
+  windowStart?: string | number | null,
+  total?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  postId?: string | number | null,
+  userId?: string | number | null,
+  businessId?: string | number | null,
+  type?: string | number | null,
+  publishedAt?: {
+    dateTime?: string | number | null,
+    timezone?: string | number | null
+  } | null,
+  filter?: string | number | null,
+  url?: string | number | null,
+  content?: string | number | null,
+  imageUrl?: string | number | null,
+  likes?: number | string | null,
+  comments?: number | string | null,
+  shares?: number | string | null,
+  interactions?: number | string | null,
+  engagement?: number | string | null,
+  reach?: number | string | null,
+  saved?: number | string | null,
+  follows?: number | string | null,
+  impressionsPaid?: number | string | null,
+  impressionsTotal?: number | string | null,
+  views?: number | string | null,
+  reachPaid?: number | string | null,
+  videoViewsPaid?: number | string | null,
+  videoViewsTotal?: number | string | null,
+  postClicksPaid?: number | string | null,
+  postInteractionsPaid?: number | string | null,
+  spend?: number | string | null,
+  hashtags?: (string | number)[] | null,
+  clicks?: number | string | null,
+  impressions?: number | string | null,
+  tags?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    color?: string | number | null,
+    createdAt?: string | number | null,
+    usage?: {
+      total?: number | string | null,
+      analytics?: number | string | null,
+      competitors?: number | string | null,
+      planner?: number | string | null,
+      library?: number | string | null,
+      dashboards?: number | string | null
+    } | null,
+    createdBy?: string | number | null
+  }[] | null,
+  contentId?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listInstagramReels
+
+`analytics.listInstagramReels`
+
+List Instagram reels of a period with their metrics.
+
+**Risk:** `read`
+
+```ts
+await corsair.metricool.api.analytics.listInstagramReels({ blogId: 123456, from: '2026-11-01T00:00:00', to: '2026-11-30T23:59:59' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `blogId` | `string \| number` | Yes | Id of the brand, from brands.list. |
+| `from` | `string` | Yes | Start in ISO 8601, such as 2026-11-01T00:00:00+01:00. |
+| `to` | `string` | Yes | End in ISO 8601, such as 2026-11-30T23:59:59+01:00. |
+| `timezone` | `string` | No | Time zone name, such as Europe/Madrid. |
+| `tags` | `number[]` | No | (Optional) Brand tag ids; keeps only the content having any of them. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `metadata` | `Record<string, JsonValue> \| null` | No | — |
+| `page` | `object \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="page full type">
+
+```text
+{
+  next?: string | number | null,
+  prev?: string | number | null,
+  truncated?: boolean | number | string | null,
+  windowStart?: string | number | null,
+  total?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  reelId?: string | number | null,
+  userId?: string | number | null,
+  businessId?: string | number | null,
+  type?: string | number | null,
+  publishedAt?: {
+    dateTime?: string | number | null,
+    timezone?: string | number | null
+  } | null,
+  filter?: string | number | null,
+  url?: string | number | null,
+  content?: string | number | null,
+  imageUrl?: string | number | null,
+  likes?: number | string | null,
+  comments?: number | string | null,
+  interactions?: number | string | null,
+  engagement?: number | string | null,
+  views?: number | string | null,
+  reach?: number | string | null,
+  saved?: number | string | null,
+  shares?: number | string | null,
+  impressionsPaid?: number | string | null,
+  impressionsTotal?: number | string | null,
+  reachPaid?: number | string | null,
+  videoViewsPaid?: number | string | null,
+  videoViewsTotal?: number | string | null,
+  postClicksPaid?: number | string | null,
+  postInteractionsPaid?: number | string | null,
+  spend?: number | string | null,
+  averageWatchTime?: number | string | null,
+  videoViewTotalTime?: number | string | null,
+  durationSeconds?: number | string | null,
+  reelsSkipRate?: number | string | null,
+  reposts?: number | string | null,
+  videoViews?: number | string | null,
+  impressions?: number | string | null,
+  tags?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    color?: string | number | null,
+    createdAt?: string | number | null,
+    usage?: {
+      total?: number | string | null,
+      analytics?: number | string | null,
+      competitors?: number | string | null,
+      planner?: number | string | null,
+      library?: number | string | null,
+      dashboards?: number | string | null
+    } | null,
+    createdBy?: string | number | null
+  }[] | null,
+  contentId?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listInstagramStories
+
+`analytics.listInstagramStories`
+
+List Instagram stories of a period with their metrics.
+
+**Risk:** `read`
+
+```ts
+await corsair.metricool.api.analytics.listInstagramStories({ blogId: 123456, from: '2026-11-01T00:00:00', to: '2026-11-30T23:59:59' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `blogId` | `string \| number` | Yes | Id of the brand, from brands.list. |
+| `from` | `string` | Yes | Start in ISO 8601, such as 2026-11-01T00:00:00+01:00. |
+| `to` | `string` | Yes | End in ISO 8601, such as 2026-11-30T23:59:59+01:00. |
+| `timezone` | `string` | No | Time zone name, such as Europe/Madrid. |
+| `tags` | `number[]` | No | (Optional) Brand tag ids; keeps only the content having any of them. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `metadata` | `Record<string, JsonValue> \| null` | No | — |
+| `page` | `object \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="page full type">
+
+```text
+{
+  next?: string | number | null,
+  prev?: string | number | null,
+  truncated?: boolean | number | string | null,
+  windowStart?: string | number | null,
+  total?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  postId?: string | number | null,
+  businessId?: string | number | null,
+  type?: string | number | null,
+  publishedAt?: {
+    dateTime?: string | number | null,
+    timezone?: string | number | null
+  } | null,
+  owner?: string | number | null,
+  content?: string | number | null,
+  thumbnailUrl?: string | number | null,
+  mediaUrl?: string | number | null,
+  permalink?: string | number | null,
+  exits?: number | string | null,
+  impressions?: number | string | null,
+  reach?: number | string | null,
+  replies?: number | string | null,
+  tapsForward?: number | string | null,
+  tapsBack?: number | string | null,
+  impressionsPaid?: number | string | null,
+  impressionsTotal?: number | string | null,
+  reachPaid?: number | string | null,
+  tags?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    color?: string | number | null,
+    createdAt?: string | number | null,
+    usage?: {
+      total?: number | string | null,
+      analytics?: number | string | null,
+      competitors?: number | string | null,
+      planner?: number | string | null,
+      library?: number | string | null,
+      dashboards?: number | string | null
+    } | null,
+    createdBy?: string | number | null
+  }[] | null,
+  contentId?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listLinkedinNewsletters
+
+`analytics.listLinkedinNewsletters`
+
+List LinkedIn newsletters of a period with their metrics, as CSV or JSON text.
+
+**Risk:** `read`
+
+```ts
+await corsair.metricool.api.analytics.listLinkedinNewsletters({ blogId: 123456, from: '2026-11-01T00:00:00', to: '2026-11-30T23:59:59' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `blogId` | `string \| number` | Yes | Id of the brand, from brands.list. |
+| `from` | `string` | Yes | Start in ISO 8601, such as 2026-11-01T00:00:00+01:00. |
+| `to` | `string` | Yes | End in ISO 8601, such as 2026-11-30T23:59:59+01:00. |
+| `timezone` | `string` | No | Time zone name, such as Europe/Madrid. |
+
+
+
+**Output:** `string \| null`
+
+
+---
+
+## listLinkedinPosts
+
+`analytics.listLinkedinPosts`
+
+List LinkedIn posts of a period with their metrics, as CSV or JSON text.
+
+**Risk:** `read`
+
+```ts
+await corsair.metricool.api.analytics.listLinkedinPosts({ blogId: 123456, from: '2026-11-01T00:00:00', to: '2026-11-30T23:59:59' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `blogId` | `string \| number` | Yes | Id of the brand, from brands.list. |
+| `from` | `string` | Yes | Start in ISO 8601, such as 2026-11-01T00:00:00+01:00. |
+| `to` | `string` | Yes | End in ISO 8601, such as 2026-11-30T23:59:59+01:00. |
+| `timezone` | `string` | No | Time zone name, such as Europe/Madrid. |
+
+
+
+**Output:** `string \| null`
+
+
+---
+
+## listPins
+
+`analytics.listPins`
+
+List Pinterest pins of a period with their metrics.
+
+**Risk:** `read`
+
+```ts
+await corsair.metricool.api.analytics.listPins({ blogId: 123456, from: '2026-11-01T00:00:00', to: '2026-11-30T23:59:59' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `blogId` | `string \| number` | Yes | Id of the brand, from brands.list. |
+| `from` | `string` | Yes | Start in ISO 8601, such as 2026-11-01T00:00:00+01:00. |
+| `to` | `string` | Yes | End in ISO 8601, such as 2026-11-30T23:59:59+01:00. |
+| `timezone` | `string` | No | Time zone name, such as Europe/Madrid. |
+| `tags` | `number[]` | No | (Optional) Brand tag ids; keeps only the content having any of them. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `metadata` | `Record<string, JsonValue> \| null` | No | — |
+| `page` | `object \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="page full type">
+
+```text
+{
+  next?: string | number | null,
+  prev?: string | number | null,
+  truncated?: boolean | number | string | null,
+  windowStart?: string | number | null,
+  total?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  accountId?: string | number | null,
+  id?: string | number | null,
+  createdAt?: string | number | null,
+  link?: string | number | null,
+  title?: string | number | null,
+  description?: string | number | null,
+  altText?: string | number | null,
+  boardId?: string | number | null,
+  boardSectionId?: string | number | null,
+  boardOwner?: string | number | null,
+  mediaType?: string | number | null,
+  imageUrl?: string | number | null,
+  impressions?: number | string | null,
+  saves?: number | string | null,
+  pinClicks?: number | string | null,
+  outboundClicks?: number | string | null,
+  videoMrcViews?: number | string | null,
+  videoAvgWatchTime?: number | string | null,
+  videoV50WatchTime?: number | string | null,
+  quartile95PercentViews?: number | string | null,
+  tags?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    color?: string | number | null,
+    createdAt?: string | number | null,
+    usage?: {
+      total?: number | string | null,
+      analytics?: number | string | null,
+      competitors?: number | string | null,
+      planner?: number | string | null,
+      library?: number | string | null,
+      dashboards?: number | string | null
+    } | null,
+    createdBy?: string | number | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listPopularHashtags
+
+`analytics.listPopularHashtags`
+
+List popular hashtags on a network.
+
+**Risk:** `read`
+
+```ts
+await corsair.metricool.api.analytics.listPopularHashtags({ blogId: 123456 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `blogId` | `string \| number` | Yes | Id of the brand, from brands.list. |
+| `network` | `string` | No | Social network: facebook, instagram, twitter, linkedin, pinterest, youtube, tiktok, tiktokads, gmb, threads, bluesky or twitch. |
+| `q` | `string` | No | Text to search for. |
+| `limit` | `number` | No | How many to return. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `metadata` | `Record<string, JsonValue> \| null` | No | — |
+| `page` | `object \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="page full type">
+
+```text
+{
+  next?: string | number | null,
+  prev?: string | number | null,
+  truncated?: boolean | number | string | null,
+  windowStart?: string | number | null,
+  total?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  name?: string | number | null,
+  postsCount?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listThreadsPosts
+
+`analytics.listThreadsPosts`
+
+List Threads posts of a period with their metrics, as CSV or JSON text.
+
+**Risk:** `read`
+
+```ts
+await corsair.metricool.api.analytics.listThreadsPosts({ blogId: 123456, from: '2026-11-01T00:00:00', to: '2026-11-30T23:59:59' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `blogId` | `string \| number` | Yes | Id of the brand, from brands.list. |
+| `from` | `string` | Yes | Start in ISO 8601, such as 2026-11-01T00:00:00+01:00. |
+| `to` | `string` | Yes | End in ISO 8601, such as 2026-11-30T23:59:59+01:00. |
+| `timezone` | `string` | No | Time zone name, such as Europe/Madrid. |
+
+
+
+**Output:** `string \| null`
+
+
+---
+
+## listTiktokMentionHashtags
+
+`analytics.listTiktokMentionHashtags`
+
+List the hashtags in TikTok videos that mention the brand, as CSV or JSON text.
+
+**Risk:** `read`
+
+```ts
+await corsair.metricool.api.analytics.listTiktokMentionHashtags({ blogId: 123456, from: '2026-11-01T00:00:00', to: '2026-11-30T23:59:59' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `blogId` | `string \| number` | Yes | Id of the brand, from brands.list. |
+| `from` | `string` | Yes | Start in ISO 8601, such as 2026-11-01T00:00:00+01:00. |
+| `to` | `string` | Yes | End in ISO 8601, such as 2026-11-30T23:59:59+01:00. |
+| `timezone` | `string` | No | Time zone name, such as Europe/Madrid. |
+
+
+
+**Output:** `string \| null`
+
+
+---
+
+## listTiktokMentionKeywords
+
+`analytics.listTiktokMentionKeywords`
+
+List the keywords in TikTok videos that mention the brand, as CSV or JSON text.
+
+**Risk:** `read`
+
+```ts
+await corsair.metricool.api.analytics.listTiktokMentionKeywords({ blogId: 123456, from: '2026-11-01T00:00:00', to: '2026-11-30T23:59:59' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `blogId` | `string \| number` | Yes | Id of the brand, from brands.list. |
+| `from` | `string` | Yes | Start in ISO 8601, such as 2026-11-01T00:00:00+01:00. |
+| `to` | `string` | Yes | End in ISO 8601, such as 2026-11-30T23:59:59+01:00. |
+| `timezone` | `string` | No | Time zone name, such as Europe/Madrid. |
+
+
+
+**Output:** `string \| null`
+
+
+---
+
+## listTiktokMentions
+
+`analytics.listTiktokMentions`
+
+List TikTok videos that mention the brand in a period, as CSV or JSON text.
+
+**Risk:** `read`
+
+```ts
+await corsair.metricool.api.analytics.listTiktokMentions({ blogId: 123456, from: '2026-11-01T00:00:00', to: '2026-11-30T23:59:59' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `blogId` | `string \| number` | Yes | Id of the brand, from brands.list. |
+| `from` | `string` | Yes | Start in ISO 8601, such as 2026-11-01T00:00:00+01:00. |
+| `to` | `string` | Yes | End in ISO 8601, such as 2026-11-30T23:59:59+01:00. |
+| `timezone` | `string` | No | Time zone name, such as Europe/Madrid. |
+
+
+
+**Output:** `string \| null`
+
+
+---
+
+## listTiktokPosts
+
+`analytics.listTiktokPosts`
+
+List TikTok posts of a period with their metrics, as CSV or JSON text.
+
+**Risk:** `read`
+
+```ts
+await corsair.metricool.api.analytics.listTiktokPosts({ blogId: 123456, from: '2026-11-01T00:00:00', to: '2026-11-30T23:59:59' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `blogId` | `string \| number` | Yes | Id of the brand, from brands.list. |
+| `from` | `string` | Yes | Start in ISO 8601, such as 2026-11-01T00:00:00+01:00. |
+| `to` | `string` | Yes | End in ISO 8601, such as 2026-11-30T23:59:59+01:00. |
+| `timezone` | `string` | No | Time zone name, such as Europe/Madrid. |
+
+
+
+**Output:** `string \| null`
+
+
+---
+
+## listTopPosts
+
+`analytics.listTopPosts`
+
+List the posts of a brand across its networks, with their main numbers.
+
+**Risk:** `read`
+
+```ts
+await corsair.metricool.api.analytics.listTopPosts({ blogId: 123456, from: '2026-11-01T00:00:00', to: '2026-11-30T23:59:59' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `blogId` | `string \| number` | Yes | Id of the brand, from brands.list. |
+| `from` | `string` | Yes | Start in ISO 8601, such as 2026-11-01T00:00:00+01:00. |
+| `to` | `string` | Yes | End in ISO 8601, such as 2026-11-30T23:59:59+01:00. |
+| `timezone` | `string` | No | Time zone name, such as Europe/Madrid. |
+| `tags` | `number[]` | No | (Optional) Brand tag ids; keeps only the content having any of them. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `metadata` | `Record<string, JsonValue> \| null` | No | — |
+| `page` | `object \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="page full type">
+
+```text
+{
+  next?: string | number | null,
+  prev?: string | number | null,
+  truncated?: boolean | number | string | null,
+  windowStart?: string | number | null,
+  total?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  contentId?: string | number | null,
+  network?: string | number | null,
+  networkConnection?: string | number | null,
+  text?: string | number | null,
+  link?: string | number | null,
+  picture?: string | number | null,
+  publicationDate?: {
+    dateTime?: string | number | null,
+    timezone?: string | number | null
+  } | null,
+  type?: string | number | null,
+  metrics?: Record<string, JsonValue> | null,
+  tags?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    color?: string | number | null,
+    createdAt?: string | number | null,
+    usage?: {
+      total?: number | string | null,
+      analytics?: number | string | null,
+      competitors?: number | string | null,
+      planner?: number | string | null,
+      library?: number | string | null,
+      dashboards?: number | string | null
+    } | null,
+    createdBy?: string | number | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listTwitchClips
+
+`analytics.listTwitchClips`
+
+List Twitch clips of a period.
+
+**Risk:** `read`
+
+```ts
+await corsair.metricool.api.analytics.listTwitchClips({ blogId: 123456, from: '2026-11-01T00:00:00', to: '2026-11-30T23:59:59' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `blogId` | `string \| number` | Yes | Id of the brand, from brands.list. |
+| `from` | `string` | Yes | Start in ISO 8601, such as 2026-11-01T00:00:00+01:00. |
+| `to` | `string` | Yes | End in ISO 8601, such as 2026-11-30T23:59:59+01:00. |
+| `timezone` | `string` | No | Time zone name, such as Europe/Madrid. |
+| `tags` | `number[]` | No | (Optional) Brand tag ids; keeps only the content having any of them. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `metadata` | `Record<string, JsonValue> \| null` | No | — |
+| `page` | `object \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="page full type">
+
+```text
+{
+  next?: string | number | null,
+  prev?: string | number | null,
+  truncated?: boolean | number | string | null,
+  windowStart?: string | number | null,
+  total?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  channelId?: string | number | null,
+  videoId?: string | number | null,
+  thumbnailUrl?: string | number | null,
+  clipId?: string | number | null,
+  title?: string | number | null,
+  created?: string | number | null,
+  createdTimestamp?: string | number | null,
+  game?: string | number | null,
+  views?: number | string | null,
+  clipUrl?: string | number | null,
+  videoNameForClip?: string | number | null,
+  videoUrlForClip?: string | number | null,
+  tags?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    color?: string | number | null,
+    createdAt?: string | number | null,
+    usage?: {
+      total?: number | string | null,
+      analytics?: number | string | null,
+      competitors?: number | string | null,
+      planner?: number | string | null,
+      library?: number | string | null,
+      dashboards?: number | string | null
+    } | null,
+    createdBy?: string | number | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listTwitchSubscriptions
+
+`analytics.listTwitchSubscriptions`
+
+List the Twitch subscriptions that were active in a period.
+
+**Risk:** `read`
+
+```ts
+await corsair.metricool.api.analytics.listTwitchSubscriptions({ blogId: 123456, from: '2026-11-01T00:00:00', to: '2026-11-30T23:59:59' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `blogId` | `string \| number` | Yes | Id of the brand, from brands.list. |
+| `from` | `string` | Yes | Start in ISO 8601, such as 2026-11-01T00:00:00+01:00. |
+| `to` | `string` | Yes | End in ISO 8601, such as 2026-11-30T23:59:59+01:00. |
+| `timezone` | `string` | No | Time zone name, such as Europe/Madrid. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `metadata` | `Record<string, JsonValue> \| null` | No | — |
+| `page` | `object \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="page full type">
+
+```text
+{
+  next?: string | number | null,
+  prev?: string | number | null,
+  truncated?: boolean | number | string | null,
+  windowStart?: string | number | null,
+  total?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  broadcasterId?: string | number | null,
+  subscriberId?: string | number | null,
+  date?: number | string | null,
+  subscriberName?: string | number | null,
+  type?: string | number | null,
+  isGift?: boolean | number | string | null,
+  picture?: string | number | null,
+  profileUrl?: string | number | null,
+  gifterName?: string | number | null,
+  gifterId?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listTwitchVideos
+
+`analytics.listTwitchVideos`
+
+List Twitch videos of a period with their metrics.
+
+**Risk:** `read`
+
+```ts
+await corsair.metricool.api.analytics.listTwitchVideos({ blogId: 123456, from: '2026-11-01T00:00:00', to: '2026-11-30T23:59:59' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `blogId` | `string \| number` | Yes | Id of the brand, from brands.list. |
+| `from` | `string` | Yes | Start in ISO 8601, such as 2026-11-01T00:00:00+01:00. |
+| `to` | `string` | Yes | End in ISO 8601, such as 2026-11-30T23:59:59+01:00. |
+| `timezone` | `string` | No | Time zone name, such as Europe/Madrid. |
+| `tags` | `number[]` | No | (Optional) Brand tag ids; keeps only the content having any of them. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `metadata` | `Record<string, JsonValue> \| null` | No | — |
+| `page` | `object \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="page full type">
+
+```text
+{
+  next?: string | number | null,
+  prev?: string | number | null,
+  truncated?: boolean | number | string | null,
+  windowStart?: string | number | null,
+  total?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  channelId?: string | number | null,
+  videoId?: string | number | null,
+  thumbnailUrl?: string | number | null,
+  videoUrl?: string | number | null,
+  title?: string | number | null,
+  created?: number | string | null,
+  createdTimestamp?: string | number | null,
+  game?: string | number | null,
+  duration?: number | string | null,
+  views?: number | string | null,
+  averageViews?: number | string | null,
+  clips?: number | string | null,
+  clipId?: string | number | null,
+  clipUrl?: string | number | null,
+  videoNameForClip?: string | number | null,
+  videoUrlForClip?: string | number | null,
+  ownerScreenName?: string | number | null,
+  ownerDisplayName?: string | number | null,
+  ownerPicture?: string | number | null,
+  tags?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    color?: string | number | null,
+    createdAt?: string | number | null,
+    usage?: {
+      total?: number | string | null,
+      analytics?: number | string | null,
+      competitors?: number | string | null,
+      planner?: number | string | null,
+      library?: number | string | null,
+      dashboards?: number | string | null
+    } | null,
+    createdBy?: string | number | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listXFollowers
+
+`analytics.listXFollowers`
+
+List the X accounts that followed or unfollowed the brand in a period.
+
+**Risk:** `read`
+
+```ts
+await corsair.metricool.api.analytics.listXFollowers({
+	type: 'example',
+	blogId: 123456,
+	from: '2026-11-01T00:00:00',
+	to: '2026-11-30T23:59:59',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `string \| number` | Yes | — |
+| `blogId` | `string \| number` | Yes | Id of the brand, from brands.list. |
+| `from` | `string` | Yes | Start in ISO 8601, such as 2026-11-01T00:00:00+01:00. |
+| `to` | `string` | Yes | End in ISO 8601, such as 2026-11-30T23:59:59+01:00. |
+| `timezone` | `string` | No | Time zone name, such as Europe/Madrid. |
+| `page` | `number` | No | Page number. |
+| `pagesize` | `number` | No | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  twitterId?: string | number | null,
+  date?: number | string | null,
+  screenName?: string | number | null,
+  fullName?: string | number | null,
+  picture?: string | number | null,
+  url?: string | number | null,
+  description?: string | number | null,
+  followers?: number | string | null,
+  friends?: number | string | null,
+  isFollowedByMe?: boolean | number | string | null,
+  isFollowingMe?: boolean | number | string | null,
+  isMuted?: boolean | number | string | null,
+  isBlocked?: boolean | number | string | null,
+  isProtected?: boolean | number | string | null,
+  isVerified?: boolean | number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listXPosts
+
+`analytics.listXPosts`
+
+List X posts of a period with their metrics, as CSV or JSON text.
+
+**Risk:** `read`
+
+```ts
+await corsair.metricool.api.analytics.listXPosts({ blogId: 123456, from: '2026-11-01T00:00:00', to: '2026-11-30T23:59:59' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `blogId` | `string \| number` | Yes | Id of the brand, from brands.list. |
+| `from` | `string` | Yes | Start in ISO 8601, such as 2026-11-01T00:00:00+01:00. |
+| `to` | `string` | Yes | End in ISO 8601, such as 2026-11-30T23:59:59+01:00. |
+| `timezone` | `string` | No | Time zone name, such as Europe/Madrid. |
+
+
+
+**Output:** `string \| null`
+
+
+---
+
+## removeTags
+
+`analytics.removeTags`
+
+Take brand tags off published posts.
+
+**Risk:** `write`
+
+```ts
+await corsair.metricool.api.analytics.removeTags({
+	blogId: 123456,
+	contents: [{ network: 'instagram', id: '17890012345678901' }],
+	brandTagIds: [12],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `blogId` | `string \| number` | Yes | Id of the brand, from brands.list. |
+| `contents` | `object[]` | Yes | Content to untag, as the analytics listings return it. |
+| `brandTagIds` | `(string \| number)[]` | Yes | Live tags of the brand to remove. |
+
+<AccordionGroup>
+<Accordion title="contents full type">
+
+```text
+{
+  network: string,
+  id: string | number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `object \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="page full type">
+
+```text
+{
+  next?: string | number | null,
+  prev?: string | number | null,
+  truncated?: boolean | number | string | null,
+  windowStart?: string | number | null,
+  total?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  succeeded?: {
+    network?: string | number | null,
+    id?: string | number | null,
+    tags?: {
+      id?: string | number | null,
+      name?: string | number | null,
+      color?: string | number | null,
+      createdAt?: string | number | null,
+      usage?: {
+        total?: number | string | null,
+        analytics?: number | string | null,
+        competitors?: number | string | null,
+        planner?: number | string | null,
+        library?: number | string | null,
+        dashboards?: number | string | null
+      } | null,
+      createdBy?: string | number | null
+    }[] | null
+  }[] | null,
+  failures?: {
+    network?: string | number | null,
+    id?: string | number | null,
+    reason?: string | number | null,
+    tags?: {
+      id?: string | number | null,
+      name?: string | number | null,
+      color?: string | number | null,
+      createdAt?: string | number | null,
+      usage?: {
+        total?: number | string | null,
+        analytics?: number | string | null,
+        competitors?: number | string | null,
+        planner?: number | string | null,
+        library?: number | string | null,
+        dashboards?: number | string | null
+      } | null,
+      createdBy?: string | number | null
+    }[] | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

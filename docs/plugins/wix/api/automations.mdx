@@ -27,9 +27,33 @@ await corsair.wix.api.automations.bulkUpdateStorageItemTags({});
 |------|------|----------|-------------|
 | `siteId` | `string` | No | — |
 | `accountId` | `string` | No | — |
-| `itemIds` | `string[]` | Yes | — |
-| `assignTags` | `string[]` | No | — |
-| `unassignTags` | `string[]` | No | — |
+| `assignTags` | `object` | No | Common object for tags |
+| `storageItemIds` | `string[]` | Yes | IDs of storage items to update |
+| `unassignTags` | `object` | No | Common object for tags |
+
+<AccordionGroup>
+<Accordion title="assignTags full type">
+
+```text
+{
+  privateTags?: {
+    tagIds?: string[]
+  },
+  publicTags?: JsonValue
+}
+```
+</Accordion>
+
+<Accordion title="unassignTags full type">
+
+```text
+{
+  privateTags?: JsonValue,
+  publicTags?: JsonValue
+}
+```
+</Accordion>
+</AccordionGroup>
 
 
 
@@ -37,16 +61,32 @@ await corsair.wix.api.automations.bulkUpdateStorageItemTags({});
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `results` | `object[]` | No | — |
+| `results` | `object[] \| null` | No | — |
+| `bulkActionMetadata` | `object \| null` | No | — |
 
 <AccordionGroup>
 <Accordion title="results full type">
 
 ```text
 {
-  id?: string,
-  revision?: string
-}[]
+  itemMetadata?: {
+    id?: string | number | null,
+    originalIndex?: number | string | null,
+    success?: boolean | null,
+    error?: JsonValue | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="bulkActionMetadata full type">
+
+```text
+{
+  totalSuccesses?: number | string | null,
+  totalFailures?: number | string | null,
+  undetailedFailures?: number | string | null
+} | null
 ```
 </Accordion>
 </AccordionGroup>
@@ -73,9 +113,33 @@ await corsair.wix.api.automations.bulkUpdateStorageItemTagsByFilter({});
 |------|------|----------|-------------|
 | `siteId` | `string` | No | — |
 | `accountId` | `string` | No | — |
+| `assignTags` | `object` | No | Common object for tags |
 | `filter` | `Record<string, JsonValue>` | Yes | — |
-| `assignTags` | `string[]` | No | — |
-| `unassignTags` | `string[]` | No | — |
+| `unassignTags` | `object` | No | Common object for tags |
+
+<AccordionGroup>
+<Accordion title="assignTags full type">
+
+```text
+{
+  privateTags?: {
+    tagIds?: string[]
+  },
+  publicTags?: JsonValue
+}
+```
+</Accordion>
+
+<Accordion title="unassignTags full type">
+
+```text
+{
+  privateTags?: JsonValue,
+  publicTags?: JsonValue
+}
+```
+</Accordion>
+</AccordionGroup>
 
 
 
@@ -83,7 +147,7 @@ await corsair.wix.api.automations.bulkUpdateStorageItemTagsByFilter({});
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `jobId` | `string` | No | — |
+| `jobId` | `string \| number \| null` | No | — |
 
 
 
@@ -107,8 +171,8 @@ await corsair.wix.api.automations.cancelEvent({});
 |------|------|----------|-------------|
 | `siteId` | `string` | No | — |
 | `accountId` | `string` | No | — |
-| `triggerId` | `string` | No | — |
-| `externalEntityId` | `string` | No | — |
+| `externalEntityId` | `string` | Yes | GUID of the related resource in GUGUID format |
+| `triggerKey` | `string` | Yes | Trigger key whose event you want to cancel. For example, 'form_submitted' or 'invoice_due' |
 
 
 

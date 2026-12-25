@@ -1,0 +1,122 @@
+---
+title: "GetAccept API: Reminders"
+sidebarTitle: "Reminders"
+description: "GetAccept API reference for Reminders: 2 `getaccept.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [GetAccept API reference](/plugins/getaccept/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getOptions
+
+`reminders.getOptions`
+
+Read what you need to send a reminder by text message.
+
+**Risk:** `read`
+
+```ts
+await corsair.getaccept.api.reminders.getOptions({ documentId: 'xy45za9' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `documentId` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entity` | `object \| null` | No | — |
+| `recipients` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="entity full type">
+
+```text
+{
+  sms_reminder_text?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="recipients full type">
+
+```text
+{
+  first_name?: string | null,
+  last_name?: string | null,
+  fullname?: string | null,
+  mobile?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## send
+
+`reminders.send`
+
+Remind the recipients of a document by email or text message.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.getaccept.api.reminders.send({
+	documentId: 'xy45za9',
+	body: { type: 'sms' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `documentId` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  type: sms | email | video,
+  text?: string | null,
+  subject?: string | null,
+  recipient_ids?: (number | string)[] | null,
+  not_signed?: boolean,
+  not_opened?: boolean,
+  video_id?: number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object \| JsonValue[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  status?: number | string | null
+} | JsonValue[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

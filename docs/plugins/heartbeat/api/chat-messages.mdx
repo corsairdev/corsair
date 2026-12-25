@@ -1,0 +1,102 @@
+---
+title: "Heartbeat API: Chat Messages"
+sidebarTitle: "Chat Messages"
+description: "Heartbeat API reference for Chat Messages: 2 `heartbeat.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Heartbeat API reference](/plugins/heartbeat/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## list
+
+`chatMessages.list`
+
+List messages in a chat channel. Pass the last ID as startingAfter while hasMore is true.
+
+**Risk:** `read`
+
+```ts
+await corsair.heartbeat.api.chatMessages.list({ channelID: '9e455d01-82d8-41a4-a176-fa4d9462e08b', startingAfter: 'e6ccb009-ad46-4b09-a6e9-1412d9ff0601', limit: 50 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `channelID` | `string \| number` | Yes | — |
+| `startingAfter` | `string` | No | Cursor for pagination - return results after this chat message ID |
+| `limit` | `number` | No | Number of results to return (1-100) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `hasMore` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  userID?: string | number | null,
+  content?: string | null,
+  images?: (string | null)[] | null,
+  files?: (string | null)[] | null,
+  createdAt?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## send
+
+`chatMessages.send`
+
+Send a message to a chat channel. It comes from the person who made the key unless from names another admin.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.heartbeat.api.chatMessages.send({
+	channelID: '9e455d01-82d8-41a4-a176-fa4d9462e08b',
+	body: { text: '<p>Oven is on</p>', from: 'e6ccb009-ad46-4b09-a6e9-1412d9ff0601' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `channelID` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  text: string,
+  from?: string,
+  createdAt?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+

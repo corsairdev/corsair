@@ -1,0 +1,48 @@
+displayName: Ride with GPS
+description: Plan routes, upload and download GPS tracks, manage collections, RSVP to events and run club tours with Ride with GPS.
+domain: ridewithgps.com
+category: health
+docsUrl: https://ridewithgps.com/api/v1/doc
+recommendedAuth: oauth_2
+connect:
+  fields:
+    api_key: { required: true, label: API key }
+    auth_token: { required: true, label: Authentication token }
+    webhook_secret: { needed_for: webhook verification, label: API secret }
+    rwgps_user_id: { needed_for: webhook filtering, label: User ID }
+  check:
+    op: users.current
+    args: {}
+authInstructions:
+  oauth_2: "Register your Ride with GPS client and configure the exact redirect. Save the client ID and client secret. A separate API secret verifies webhook deliveries."
+  managed: "Managed sign-in requires a Corsair app registration and a Hub provider for ridewithgps. Until both are enabled, use your own OAuth app."
+overviewNote: |
+  For a shared multi-tenant callback, call processRideWithGPSBatch(client, headers, rawBody, signingSecret). It checks the signature and repeats the original delivery once per distinct rider so the SDK can resolve saved account links. Each account also verifies its stored webhook_secret and filters by rwgps_user_id.
+
+  For other riders, [register your own client](https://ridewithgps.com/api/api_clients) with the exact redirect URI and use `oauth_2`. The user grant covers reading and changing content. The [token response](https://ridewithgps.com/api/v1/doc/authentication) has no refresh token. Sign in again if access is revoked. Local OAuth disconnect uses the client ID and secret to revoke the token. For Hub-held grants also disconnect the app in Ride with GPS settings. The plugin cannot retrieve a hosted client secret.
+
+  For your own account use `api_key` with an API key and the corresponding authentication token. An organization administrator can create both on the client page. For personal scripts, obtain your token directly using the documented authentication flow. Never give Corsair a password. Only organizations can use club members, points of interest or experiences.
+
+  Call `users.current` to check the account. Use `page` starting at 1 and `page_size` from 20 to 200. Use `sync.changes` with `since` set to the previous response’s `meta.rwgps_datetime`. Track uploads and package builds return a task. Poll `tasks.get` until it finishes. Use `routes.download` or `trips.download` for GPX, TCX, FIT and KML files.
+
+  Select notification types and set one URL on the API client. Save its **API secret** separately from the OAuth secret. Store the user ID from sign-in or `users.current` as `rwgps_user_id`. A signed batch can contain several users. Dispatch it to each affected account and process its own changes only. Respond within one second. Ride with GPS does not retry missed notifications.
+examples:
+  read:
+    path: routes.list
+    title: List the first twenty routes
+    args: { page: 1, page_size: 20 }
+  write:
+    path: routes.editDetails
+    title: Rename a route
+    args: { id: 123, body: { route: { name: Forest Park loop } } }
+apiExamples:
+  routes.list:
+    args: { page: 1, page_size: 20 }
+  routes.copy:
+    args: { body: { route: { route_id: 123, visibility: private } } }
+  routes.upload:
+    args: { body: { file: "https://example.org/ride.gpx", name: Forest Park loop } }
+  sync.changes:
+    args: { since: "2026-01-01" }
+  routes.download:
+    args: { id: 123, format: gpx }

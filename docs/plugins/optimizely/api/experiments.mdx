@@ -1,0 +1,572 @@
+---
+title: "Optimizely API: Experiments"
+sidebarTitle: "Experiments"
+description: "Optimizely API reference for Experiments: 10 `optimizely.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Optimizely API reference](/plugins/optimizely/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## archive
+
+`experiments.archive`
+
+Archive Experiment by ID. Removes the resource from active use.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.optimizely.api.experiments.archive({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `experiment_id` | `number \| string` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## create
+
+`experiments.create`
+
+Create the experiment. Publish stages changes. Visitors see published changes only while the experiment is running. Start makes the experiment live for targeted visitors. Pause stops delivery.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.optimizely.api.experiments.create({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `action` | `publish \| start \| pause` | No | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  audience_conditions?: string,
+  campaign_id?: number | string,
+  changes?: JsonValue[],
+  custom_field_values?: Record<string, JsonValue>,
+  description?: string,
+  environments?: Record<string, JsonValue>,
+  feature_id?: number | string,
+  feature_key?: string,
+  feature_name?: string,
+  holdback?: number,
+  key?: string,
+  metrics?: JsonValue[],
+  multivariate_traffic_policy?: string,
+  name?: string,
+  page_ids?: JsonValue[],
+  project_id: number | string,
+  results_token?: string,
+  schedule?: Record<string, JsonValue>,
+  traffic_allocation?: number,
+  type?: string,
+  url_targeting?: Record<string, JsonValue>,
+  variations?: JsonValue[],
+  whitelist?: JsonValue[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `allocation_policy` | `string \| null` | No | — |
+| `audience_conditions` | `string \| null` | No | — |
+| `campaign_id` | `number \| string \| null` | No | — |
+| `changes` | `JsonValue[] \| null` | No | — |
+| `created` | `string \| null` | No | — |
+| `custom_field_values` | `Record<string, JsonValue> \| string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `earliest` | `string \| null` | No | — |
+| `environments` | `Record<string, JsonValue> \| string \| null` | No | — |
+| `feature_id` | `number \| string \| null` | No | — |
+| `feature_key` | `string \| null` | No | — |
+| `feature_name` | `string \| null` | No | — |
+| `holdback` | `number \| null` | No | — |
+| `id` | `number \| string \| null` | No | — |
+| `is_classic` | `boolean \| null` | No | — |
+| `key` | `string \| null` | No | — |
+| `last_modified` | `string \| null` | No | — |
+| `latest` | `string \| null` | No | — |
+| `metrics` | `JsonValue[] \| null` | No | — |
+| `multivariate_traffic_policy` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `page_ids` | `JsonValue[] \| null` | No | — |
+| `project_id` | `number \| string \| null` | No | — |
+| `schedule` | `Record<string, JsonValue> \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `traffic_allocation` | `number \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `url_targeting` | `Record<string, JsonValue> \| null` | No | — |
+| `variations` | `JsonValue[] \| null` | No | — |
+| `whitelist` | `JsonValue[] \| null` | No | — |
+
+
+
+---
+
+## exportResults
+
+`experiments.exportResults`
+
+Get results for a single Experiment as a CSV. A pending computation or no data returns null. Retry later.
+
+**Risk:** `read`
+
+```ts
+await corsair.optimizely.api.experiments.exportResults({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `experiment_id` | `number \| string` | Yes | — |
+| `baseline_variation_id` | `string` | No | — |
+| `start_time` | `string` | No | — |
+| `end_time` | `string` | No | — |
+| `browser` | `string` | No | — |
+| `device` | `string` | No | — |
+| `source` | `string` | No | — |
+| `attribute_id` | `number \| string` | No | — |
+| `attribute_value` | `string` | No | — |
+| `segment_conditions` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a file id (fil_…): pass it to another app wherever that app takes a file URL, or read its text a page at a time with corsair.files.api files.text. |
+| `sourceUrl` | `string` | No | The app's own short-lived link to this file, when it gives one. Anyone holding it can download the file until sourceUrlExpiresAt. |
+| `sourceUrlExpiresAt` | `string` | No | When sourceUrl stops working (ISO 8601), when the app says. Missing when the app gives no time. |
+
+
+
+---
+
+## get
+
+`experiments.get`
+
+Get metadata for a single Experiment.
+
+**Risk:** `read`
+
+```ts
+await corsair.optimizely.api.experiments.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `experiment_id` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `allocation_policy` | `string \| null` | No | — |
+| `audience_conditions` | `string \| null` | No | — |
+| `campaign_id` | `number \| string \| null` | No | — |
+| `changes` | `JsonValue[] \| null` | No | — |
+| `created` | `string \| null` | No | — |
+| `custom_field_values` | `Record<string, JsonValue> \| string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `earliest` | `string \| null` | No | — |
+| `environments` | `Record<string, JsonValue> \| string \| null` | No | — |
+| `feature_id` | `number \| string \| null` | No | — |
+| `feature_key` | `string \| null` | No | — |
+| `feature_name` | `string \| null` | No | — |
+| `holdback` | `number \| null` | No | — |
+| `id` | `number \| string \| null` | No | — |
+| `is_classic` | `boolean \| null` | No | — |
+| `key` | `string \| null` | No | — |
+| `last_modified` | `string \| null` | No | — |
+| `latest` | `string \| null` | No | — |
+| `metrics` | `JsonValue[] \| null` | No | — |
+| `multivariate_traffic_policy` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `page_ids` | `JsonValue[] \| null` | No | — |
+| `project_id` | `number \| string \| null` | No | — |
+| `schedule` | `Record<string, JsonValue> \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `traffic_allocation` | `number \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `url_targeting` | `Record<string, JsonValue> \| null` | No | — |
+| `variations` | `JsonValue[] \| null` | No | — |
+| `whitelist` | `JsonValue[] \| null` | No | — |
+
+
+
+---
+
+## list
+
+`experiments.list`
+
+Get a list of all the Experiments by Project or Campaign. Either the project_id or campaign_id query parameter is required.
+
+**Risk:** `read`
+
+```ts
+await corsair.optimizely.api.experiments.list({ project_id: 1234, page: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `per_page` | `number` | No | — |
+| `page` | `number` | No | — |
+| `project_id` | `number \| string` | No | — |
+| `campaign_id` | `number \| string` | No | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  allocation_policy?: string | null,
+  audience_conditions?: string | null,
+  campaign_id?: number | string | null,
+  changes?: JsonValue[] | null,
+  created?: string | null,
+  custom_field_values?: Record<string, JsonValue> | string | null,
+  description?: string | null,
+  earliest?: string | null,
+  environments?: Record<string, JsonValue> | string | null,
+  feature_id?: number | string | null,
+  feature_key?: string | null,
+  feature_name?: string | null,
+  holdback?: number | null,
+  id?: number | string | null,
+  is_classic?: boolean | null,
+  key?: string | null,
+  last_modified?: string | null,
+  latest?: string | null,
+  metrics?: JsonValue[] | null,
+  multivariate_traffic_policy?: string | null,
+  name?: string | null,
+  page_ids?: JsonValue[] | null,
+  project_id?: number | string | null,
+  schedule?: Record<string, JsonValue> | null,
+  status?: string | null,
+  traffic_allocation?: number | null,
+  type?: string | null,
+  url_targeting?: Record<string, JsonValue> | null,
+  variations?: JsonValue[] | null,
+  whitelist?: JsonValue[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## results
+
+`experiments.results`
+
+Get results for a single Experiment. A pending computation or no data returns null. Retry later.
+
+**Risk:** `read`
+
+```ts
+await corsair.optimizely.api.experiments.results({ experiment_id: 3000 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `experiment_id` | `number \| string` | Yes | — |
+| `baseline_variation_id` | `string` | No | — |
+| `start_time` | `string` | No | — |
+| `end_time` | `string` | No | — |
+| `browser` | `string` | No | — |
+| `device` | `string` | No | — |
+| `source` | `string` | No | — |
+| `attribute_id` | `number \| string` | No | — |
+| `attribute_value` | `string` | No | — |
+| `segment_conditions` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `classicResultsUrl` | `string` | No | — |
+| `confidence_threshold` | `number \| null` | No | — |
+| `end_time` | `string \| null` | No | — |
+| `experiment_id` | `number \| string \| null` | No | — |
+| `is_stale` | `boolean \| null` | No | — |
+| `metrics` | `JsonValue[] \| null` | No | — |
+| `reach` | `Record<string, JsonValue> \| null` | No | — |
+| `start_time` | `string \| null` | No | — |
+| `stats_config` | `Record<string, JsonValue> \| null` | No | — |
+
+
+
+---
+
+## shareResults
+
+`experiments.shareResults`
+
+This link allows read-only access for anyone to view the results, even if they don't have an Optimizely account. Because anyone can use the link, be careful where you share it. Anyone with this link can see the results. Keep it private.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.optimizely.api.experiments.shareResults({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `experiment_id` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string \| null` | No | — |
+
+
+
+---
+
+## timeSeries
+
+`experiments.timeSeries`
+
+Get results time series for a single Experiment. A pending computation or no data returns null. Retry later.
+
+**Risk:** `read`
+
+```ts
+await corsair.optimizely.api.experiments.timeSeries({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `experiment_id` | `number \| string` | Yes | — |
+| `baseline_variation_id` | `string` | No | — |
+| `start_time` | `string` | No | — |
+| `end_time` | `string` | No | — |
+| `browser` | `string` | No | — |
+| `device` | `string` | No | — |
+| `source` | `string` | No | — |
+| `attribute_id` | `number \| string` | No | — |
+| `attribute_value` | `string` | No | — |
+| `segment_conditions` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `confidence_threshold` | `number \| null` | No | — |
+| `end_time` | `string \| null` | No | — |
+| `experiment_id` | `number \| string \| null` | No | — |
+| `is_stale` | `boolean \| null` | No | — |
+| `metrics` | `JsonValue[] \| null` | No | — |
+| `start_time` | `string \| null` | No | — |
+| `stats_config` | `Record<string, JsonValue> \| null` | No | — |
+
+
+
+---
+
+## update
+
+`experiments.update`
+
+Update the experiment. Publish stages changes. Visitors see published changes only while the experiment is running. Start makes the experiment live for targeted visitors. Pause stops delivery. Resume restores delivery. Unarchive requires an empty body.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.optimizely.api.experiments.update({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `experiment_id` | `number \| string` | Yes | — |
+| `action` | `publish \| start \| pause \| resume \| unarchive` | No | — |
+| `body` | `object` | No | Defaults to &#123;&#125;. |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  audience_conditions?: string,
+  changes?: JsonValue[],
+  custom_field_values?: Record<string, JsonValue>,
+  description?: string,
+  environments?: Record<string, JsonValue>,
+  feature_id?: number | string,
+  holdback?: number,
+  key?: string,
+  metrics?: JsonValue[],
+  name?: string,
+  page_ids?: JsonValue[],
+  schedule?: Record<string, JsonValue>,
+  traffic_allocation?: number,
+  url_targeting?: Record<string, JsonValue>,
+  variations?: JsonValue[],
+  whitelist?: JsonValue[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `allocation_policy` | `string \| null` | No | — |
+| `audience_conditions` | `string \| null` | No | — |
+| `campaign_id` | `number \| string \| null` | No | — |
+| `changes` | `JsonValue[] \| null` | No | — |
+| `created` | `string \| null` | No | — |
+| `custom_field_values` | `Record<string, JsonValue> \| string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `earliest` | `string \| null` | No | — |
+| `environments` | `Record<string, JsonValue> \| string \| null` | No | — |
+| `feature_id` | `number \| string \| null` | No | — |
+| `feature_key` | `string \| null` | No | — |
+| `feature_name` | `string \| null` | No | — |
+| `holdback` | `number \| null` | No | — |
+| `id` | `number \| string \| null` | No | — |
+| `is_classic` | `boolean \| null` | No | — |
+| `key` | `string \| null` | No | — |
+| `last_modified` | `string \| null` | No | — |
+| `latest` | `string \| null` | No | — |
+| `metrics` | `JsonValue[] \| null` | No | — |
+| `multivariate_traffic_policy` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `page_ids` | `JsonValue[] \| null` | No | — |
+| `project_id` | `number \| string \| null` | No | — |
+| `schedule` | `Record<string, JsonValue> \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `traffic_allocation` | `number \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `url_targeting` | `Record<string, JsonValue> \| null` | No | — |
+| `variations` | `JsonValue[] \| null` | No | — |
+| `whitelist` | `JsonValue[] \| null` | No | — |
+
+
+
+---
+
+## updateDescription
+
+`experiments.updateDescription`
+
+Edit only the description without changing delivery, visibility, permissions or traffic.
+
+**Risk:** `write`
+
+```ts
+await corsair.optimizely.api.experiments.updateDescription({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `experiment_id` | `number \| string` | Yes | — |
+| `description` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `allocation_policy` | `string \| null` | No | — |
+| `audience_conditions` | `string \| null` | No | — |
+| `campaign_id` | `number \| string \| null` | No | — |
+| `changes` | `JsonValue[] \| null` | No | — |
+| `created` | `string \| null` | No | — |
+| `custom_field_values` | `Record<string, JsonValue> \| string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `earliest` | `string \| null` | No | — |
+| `environments` | `Record<string, JsonValue> \| string \| null` | No | — |
+| `feature_id` | `number \| string \| null` | No | — |
+| `feature_key` | `string \| null` | No | — |
+| `feature_name` | `string \| null` | No | — |
+| `holdback` | `number \| null` | No | — |
+| `id` | `number \| string \| null` | No | — |
+| `is_classic` | `boolean \| null` | No | — |
+| `key` | `string \| null` | No | — |
+| `last_modified` | `string \| null` | No | — |
+| `latest` | `string \| null` | No | — |
+| `metrics` | `JsonValue[] \| null` | No | — |
+| `multivariate_traffic_policy` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `page_ids` | `JsonValue[] \| null` | No | — |
+| `project_id` | `number \| string \| null` | No | — |
+| `schedule` | `Record<string, JsonValue> \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `traffic_allocation` | `number \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `url_targeting` | `Record<string, JsonValue> \| null` | No | — |
+| `variations` | `JsonValue[] \| null` | No | — |
+| `whitelist` | `JsonValue[] \| null` | No | — |
+
+
+
+---
+

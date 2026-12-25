@@ -1,0 +1,202 @@
+---
+title: "Fourthwall API: Thank Yous"
+sidebarTitle: "Thank Yous"
+description: "Fourthwall API reference for Thank Yous: 3 `fourthwall.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Fourthwall API reference](/plugins/fourthwall/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`thankYous.get`
+
+Read one thank-you.
+
+**Risk:** `read`
+
+```ts
+await corsair.fourthwall.api.thankYous.get({ thankYouId: 'ty_EdJvIXu3SEiXe_QkPavHSA' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `thankYouId` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `mediaUrl` | `string \| null` | No | — |
+| `contribution` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="contribution full type">
+
+```text
+{
+  type?: string | null,
+  id?: number | string | null,
+  shopId?: number | string | null,
+  supporter?: {
+    email?: string | null,
+    username?: string | null,
+    message?: string | null
+  } | null
+} | {
+  type?: string | null,
+  id?: number | string | null,
+  shopId?: number | string | null,
+  supporter?: {
+    email?: string | null,
+    username?: string | null,
+    message?: string | null
+  } | null
+} | {
+  type?: string | null,
+  id?: number | string | null,
+  shopId?: number | string | null,
+  supporter?: {
+    email?: string | null,
+    username?: string | null,
+    message?: string | null
+  } | null
+} | {
+  type?: string | null,
+  id?: number | string | null,
+  shopId?: number | string | null,
+  supporter?: {
+    email?: string | null,
+    username?: string | null,
+    message?: string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listContributions
+
+`thankYous.listContributions`
+
+List orders, donations and memberships you can send a thank-you for. The first page is 0. Raise page until it reaches totalPages.
+
+**Risk:** `read`
+
+```ts
+await corsair.fourthwall.api.thankYous.listContributions({ page: 0, size: 50 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | — |
+| `size` | `number` | No | — |
+| `state` | `(WAITING \| SKIPPED \| SENT \| CANCELLED)[]` | No | — |
+| `search` | `string` | No | — |
+| `minValue` | `number` | No | — |
+| `containsMsg` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object[]` | Yes | — |
+| `total` | `number \| string \| null` | No | — |
+| `page` | `number \| string \| null` | No | — |
+| `size` | `number \| string \| null` | No | — |
+| `totalPages` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  id?: number | string | null,
+  orderId?: number | string | null,
+  supporter?: {
+    email?: string | null,
+    fullName?: string | null
+  } | null,
+  products?: {
+    title?: string | null,
+    thumbnailUrl?: string | null
+  }[] | null,
+  message?: string | null,
+  total?: {
+    amount?: number | string | null,
+    currency?: string | null
+  } | null,
+  state?: string | null,
+  createdAt?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## send
+
+`thankYous.send`
+
+Send a video or image of up to 25 MB to a supporter as a thank-you for an order, donation or membership. thankYous.listContributions returns the ID.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.fourthwall.api.thankYous.send({ contributionId: 'con_4444444444444444444444', file: 'https://example.org/thanks.mp4' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contributionId` | `number \| string` | Yes | — |
+| `file` | `string \| object` | Yes | A file: a public URL to it, or &#123;url, filename?, contentType?&#125;, or &#123;base64, filename?, contentType?&#125; for a small one. |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+
+
+
+---
+

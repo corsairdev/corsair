@@ -1,0 +1,807 @@
+---
+title: "LearnDash API: Users"
+sidebarTitle: "Users"
+description: "LearnDash API reference for Users: 13 `learndash.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [LearnDash API reference](/plugins/learndash/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addCourses
+
+`users.addCourses`
+
+Give a person access to courses. Each one gets its own result, so look for status failed. An ID that is unknown or already added counts as failed. The site's automations may message the learners.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.learndash.api.users.addCourses({
+	id: 101,
+	body: {
+		course_ids: [55, 56],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  course_ids: number[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  status?: string | null,
+  code?: string | null,
+  message?: string | null,
+  course_id?: string | number | boolean | null,
+  group_id?: string | number | boolean | null,
+  user_id?: string | number | boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## addGroups
+
+`users.addGroups`
+
+Add a person to groups. They get the courses of each one. Each one gets its own result, so look for status failed. An ID that is unknown or already added counts as failed. The site's automations may message the learners.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.learndash.api.users.addGroups({
+	id: 101,
+	body: {
+		group_ids: [55, 56],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  group_ids: number[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  status?: string | null,
+  code?: string | null,
+  message?: string | null,
+  course_id?: string | number | boolean | null,
+  group_id?: string | number | boolean | null,
+  user_id?: string | number | boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## find
+
+`users.find`
+
+Find a WordPress user by name, username or email. Every other user operation takes the ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.learndash.api.users.find({ search: 'sam@example.org', context: 'edit', per_page: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `search` | `string` | Yes | Part of a name, username or email. |
+| `context` | `edit` | No | Defaults to "edit". |
+| `page` | `number` | No | — |
+| `per_page` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `total` | `number` | No | — |
+| `total_pages` | `number` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id: string | number,
+  name?: string | number | boolean | null,
+  url?: string | number | boolean | null,
+  description?: string | number | boolean | null,
+  link?: string | number | boolean | null,
+  slug?: string | number | boolean | null,
+  username?: string | number | boolean | null,
+  first_name?: string | number | boolean | null,
+  last_name?: string | number | boolean | null,
+  email?: string | number | boolean | null,
+  roles?: JsonValue | null,
+  registered_date?: string | number | boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getCourseProgress
+
+`users.getCourseProgress`
+
+See how far a person is in one course.
+
+**Risk:** `read`
+
+```ts
+await corsair.learndash.api.users.getCourseProgress({ id: 101, course: 101 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `course` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `course` | `string \| number` | Yes | — |
+| `progress_status` | `string \| number \| boolean \| null` | No | — |
+| `last_step` | `string \| number \| boolean \| null` | No | — |
+| `steps_completed` | `string \| number \| boolean \| null` | No | — |
+| `steps_total` | `string \| number \| boolean \| null` | No | — |
+| `date_started_gmt` | `string \| number \| boolean \| null` | No | — |
+| `date_started` | `string \| number \| boolean \| null` | No | — |
+| `date_completed_gmt` | `string \| number \| boolean \| null` | No | — |
+| `date_completed` | `string \| number \| boolean \| null` | No | — |
+
+
+
+---
+
+## getExamProgress
+
+`users.getExamProgress`
+
+See how a person did in the challenge exam of a course.
+
+**Risk:** `read`
+
+```ts
+await corsair.learndash.api.users.getExamProgress({ id: 101, course: 101 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `course` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `course_id` | `string \| number \| boolean \| null` | No | — |
+| `user_id` | `string \| number \| boolean \| null` | No | — |
+| `title` | `string \| number \| boolean \| null` | No | — |
+| `status` | `string \| number \| boolean \| null` | No | — |
+| `status_label` | `string \| number \| boolean \| null` | No | — |
+| `date_started_gmt` | `string \| number \| boolean \| null` | No | — |
+| `date_started` | `string \| number \| boolean \| null` | No | — |
+| `date_completed_gmt` | `string \| number \| boolean \| null` | No | — |
+| `date_completed` | `string \| number \| boolean \| null` | No | — |
+| `questions_amount` | `string \| number \| boolean \| null` | No | — |
+| `questions_total_correct` | `string \| number \| boolean \| null` | No | — |
+| `questions_total_incorrect` | `string \| number \| boolean \| null` | No | — |
+| `questions_success_rate` | `string \| number \| boolean \| null` | No | — |
+
+
+
+---
+
+## listCourseProgress
+
+`users.listCourseProgress`
+
+See how far a person is in each course.
+
+**Risk:** `read`
+
+```ts
+await corsair.learndash.api.users.listCourseProgress({ id: 101, per_page: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `context` | `view \| edit` | No | edit is the fuller set of fields for administrators. |
+| `exclude` | `number[]` | No | Ensure result set excludes specific IDs. |
+| `include` | `number[]` | No | Limit result set to specific IDs. |
+| `per_page` | `number` | No | Records on a page. 10 unless you say otherwise. |
+| `page` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `total` | `number` | No | — |
+| `total_pages` | `number` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  course: string | number,
+  progress_status?: string | number | boolean | null,
+  last_step?: string | number | boolean | null,
+  steps_completed?: string | number | boolean | null,
+  steps_total?: string | number | boolean | null,
+  date_started_gmt?: string | number | boolean | null,
+  date_started?: string | number | boolean | null,
+  date_completed_gmt?: string | number | boolean | null,
+  date_completed?: string | number | boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listCourses
+
+`users.listCourses`
+
+List the courses a person has, with the date they got each one.
+
+**Risk:** `read`
+
+```ts
+await corsair.learndash.api.users.listCourses({ id: 101, per_page: 25, context: 'view' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `context` | `view \| edit` | No | edit also returns the raw text and private fields, a page password included. |
+| `page` | `number` | No | — |
+| `per_page` | `number` | No | Records on a page. 10 unless you say otherwise. |
+| `search` | `string` | No | Limit results to those matching a string. |
+| `after` | `string` | No | Limit response to posts published after a given ISO8601 compliant date. |
+| `modified_after` | `string` | No | Limit response to posts modified after a given ISO8601 compliant date. |
+| `author` | `number[]` | No | Limit result set to posts assigned to specific authors. |
+| `before` | `string` | No | Limit response to posts published before a given ISO8601 compliant date. |
+| `modified_before` | `string` | No | Limit response to posts modified before a given ISO8601 compliant date. |
+| `exclude` | `number[]` | No | Ensure result set excludes specific IDs. |
+| `include` | `number[]` | No | Limit result set to specific IDs. |
+| `order` | `asc \| desc` | No | — |
+| `orderby` | `string` | No | Sort collection by post attribute. |
+| `slug` | `string[]` | No | Limit result set to posts with one or more specific slugs. |
+| `status` | `string[]` | No | Limit result set to posts assigned one or more statuses. |
+| `ld_course_category` | `number[]` | No | Limit result set to items with specific terms assigned in the ld_course_category taxonomy. |
+| `ld_course_tag` | `number[]` | No | Limit result set to items with specific terms assigned in the ld_course_tag taxonomy. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `total` | `number` | No | — |
+| `total_pages` | `number` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id: string | number,
+  date?: string | number | boolean | null,
+  date_gmt?: string | number | boolean | null,
+  modified?: string | number | boolean | null,
+  modified_gmt?: string | number | boolean | null,
+  slug?: string | number | boolean | null,
+  status?: string | number | boolean | null,
+  type?: string | number | boolean | null,
+  link?: string | number | boolean | null,
+  title?: {
+    rendered?: string | null,
+    raw?: string | null
+  } | string | null,
+  content?: {
+    rendered?: string | null,
+    raw?: string | null
+  } | string | null,
+  excerpt?: {
+    rendered?: string | null,
+    raw?: string | null
+  } | string | null,
+  author?: string | number | boolean | null,
+  featured_media?: string | number | boolean | null,
+  template?: string | number | boolean | null,
+  price_type?: string | number | boolean | null,
+  price_type_paynow_price?: string | number | boolean | null,
+  price_type_paynow_enrollment_url?: string | number | boolean | null,
+  price_type_subscribe_price?: string | number | boolean | null,
+  trial_price?: string | number | boolean | null,
+  price_type_subscribe_enrollment_url?: string | number | boolean | null,
+  price_type_closed_price?: string | number | boolean | null,
+  price_type_closed_custom_button_url?: string | number | boolean | null,
+  materials_enabled?: string | number | boolean | null,
+  materials?: {
+    rendered?: string | null,
+    raw?: string | null
+  } | string | null,
+  exam_challenge?: string | number | boolean | null,
+  disable_content_table?: string | number | boolean | null,
+  lessons_per_page?: string | number | boolean | null,
+  lesson_per_page_custom?: string | number | boolean | null,
+  topic_per_page_custom?: string | number | boolean | null,
+  requirements_for_enrollment?: string | number | boolean | null,
+  prerequisite_enabled?: string | number | boolean | null,
+  prerequisite_compare?: string | number | boolean | null,
+  prerequisites?: JsonValue | null,
+  points_enabled?: string | number | boolean | null,
+  points_access?: string | number | boolean | null,
+  points_amount?: string | number | boolean | null,
+  progression_disabled?: string | number | boolean | null,
+  expire_access?: string | number | boolean | null,
+  expire_access_days?: string | number | boolean | null,
+  expire_access_delete_progress?: string | number | boolean | null,
+  password?: string | number | boolean | null,
+  ld_course_category?: JsonValue | null,
+  ld_course_tag?: JsonValue | null,
+  enrolled_at?: string | number | boolean | null,
+  enrolled_at_gmt?: string | number | boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listGroups
+
+`users.listGroups`
+
+List the groups a person is in.
+
+**Risk:** `read`
+
+```ts
+await corsair.learndash.api.users.listGroups({ id: 101, per_page: 25, context: 'view' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `context` | `view \| edit` | No | edit also returns the raw text and private fields, a page password included. |
+| `page` | `number` | No | — |
+| `per_page` | `number` | No | Records on a page. 10 unless you say otherwise. |
+| `search` | `string` | No | Limit results to those matching a string. |
+| `after` | `string` | No | Limit response to posts published after a given ISO8601 compliant date. |
+| `modified_after` | `string` | No | Limit response to posts modified after a given ISO8601 compliant date. |
+| `author` | `number[]` | No | Limit result set to posts assigned to specific authors. |
+| `before` | `string` | No | Limit response to posts published before a given ISO8601 compliant date. |
+| `modified_before` | `string` | No | Limit response to posts modified before a given ISO8601 compliant date. |
+| `exclude` | `number[]` | No | Ensure result set excludes specific IDs. |
+| `include` | `number[]` | No | Limit result set to specific IDs. |
+| `order` | `asc \| desc` | No | — |
+| `orderby` | `string` | No | Sort collection by post attribute. |
+| `slug` | `string[]` | No | Limit result set to posts with one or more specific slugs. |
+| `status` | `string[]` | No | Limit result set to posts assigned one or more statuses. |
+| `ld_group_category` | `number[]` | No | Limit result set to items with specific terms assigned in the ld_group_category taxonomy. |
+| `ld_group_tag` | `number[]` | No | Limit result set to items with specific terms assigned in the ld_group_tag taxonomy. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `total` | `number` | No | — |
+| `total_pages` | `number` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id: string | number,
+  date?: string | number | boolean | null,
+  date_gmt?: string | number | boolean | null,
+  modified?: string | number | boolean | null,
+  modified_gmt?: string | number | boolean | null,
+  slug?: string | number | boolean | null,
+  status?: string | number | boolean | null,
+  type?: string | number | boolean | null,
+  link?: string | number | boolean | null,
+  title?: {
+    rendered?: string | null,
+    raw?: string | null
+  } | string | null,
+  content?: {
+    rendered?: string | null,
+    raw?: string | null
+  } | string | null,
+  author?: string | number | boolean | null,
+  featured_media?: string | number | boolean | null,
+  template?: string | number | boolean | null,
+  materials_enabled?: string | number | boolean | null,
+  materials?: {
+    rendered?: string | null,
+    raw?: string | null
+  } | string | null,
+  certificate?: string | number | boolean | null,
+  disable_content_table?: string | number | boolean | null,
+  group_courses_order_enabled?: string | number | boolean | null,
+  courses_orderby?: string | number | boolean | null,
+  courses_order?: string | number | boolean | null,
+  price_type?: string | number | boolean | null,
+  price_type_paynow_price?: string | number | boolean | null,
+  group_price_type_paynow_enrollment_url?: string | number | boolean | null,
+  price_type_subscribe_price?: string | number | boolean | null,
+  trial_price?: string | number | boolean | null,
+  group_price_type_subscribe_enrollment_url?: string | number | boolean | null,
+  price_type_closed_price?: string | number | boolean | null,
+  price_type_closed_custom_button_url?: string | number | boolean | null,
+  group_start_date?: string | number | boolean | null,
+  group_end_date?: string | number | boolean | null,
+  group_seats_limit?: string | number | boolean | null,
+  categories?: JsonValue | null,
+  tags?: JsonValue | null,
+  ld_group_category?: JsonValue | null,
+  ld_group_tag?: JsonValue | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listQuizProgress
+
+`users.listQuizProgress`
+
+List the quiz attempts of a person with score and time. Set quiz or course for one of them.
+
+**Risk:** `read`
+
+```ts
+await corsair.learndash.api.users.listQuizProgress({ id: 101, per_page: 25, quiz: 301 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `quiz` | `number` | No | Limit results to be within a specific Quiz. |
+| `course` | `number` | No | Limit results to be within a specific Course. |
+| `lesson` | `number` | No | Limit results to be within a specific Lesson. Pass zero to show global Course Quizzes. Must be used with Course parameter. |
+| `topic` | `number` | No | Limit results to be within a specific Topic. Must be used with Course parameter. |
+| `context` | `view \| edit` | No | edit is the fuller set of fields for administrators. |
+| `orderby` | `string` | No | — |
+| `order` | `asc \| desc` | No | — |
+| `per_page` | `number` | No | Records on a page. 10 unless you say otherwise. |
+| `page` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `total` | `number` | No | — |
+| `total_pages` | `number` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id: string | number,
+  quiz?: string | number | boolean | null,
+  course?: string | number | boolean | null,
+  lesson?: string | number | boolean | null,
+  topic?: string | number | boolean | null,
+  user?: string | number | boolean | null,
+  percentage?: string | number | boolean | null,
+  timespent?: string | number | boolean | null,
+  has_graded?: string | number | boolean | null,
+  started?: string | number | boolean | null,
+  completed?: string | number | boolean | null,
+  points_scored?: string | number | boolean | null,
+  points_total?: string | number | boolean | null,
+  statistic?: string | number | boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listStepProgress
+
+`users.listStepProgress`
+
+See which lessons, topics and quizzes of a course a person has finished.
+
+**Risk:** `read`
+
+```ts
+await corsair.learndash.api.users.listStepProgress({ id: 101, course: 101, per_page: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `course` | `string \| number` | Yes | — |
+| `exclude` | `number[]` | No | Ensure result set excludes specific IDs. |
+| `include` | `number[]` | No | Limit result set to specific IDs. |
+| `per_page` | `number` | No | Records on a page. 10 unless you say otherwise. |
+| `page` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `total` | `number` | No | — |
+| `total_pages` | `number` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  step: string | number,
+  post_type?: string | number | boolean | null,
+  step_name?: string | number | boolean | null,
+  step_status?: string | number | boolean | null,
+  date_started_gmt?: string | number | boolean | null,
+  date_started?: string | number | boolean | null,
+  date_completed_gmt?: string | number | boolean | null,
+  date_completed?: string | number | boolean | null,
+  awarded_certificate_url?: string | number | boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## removeCourses
+
+`users.removeCourses`
+
+Take courses away from a person. Each one gets its own result, so look for status failed. An ID that is unknown or was not there counts as failed. The site's automations may message the learners.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.learndash.api.users.removeCourses({
+	id: 101,
+	course_ids: [55, 56],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `course_ids` | `number[]` | Yes | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  status?: string | null,
+  code?: string | null,
+  message?: string | null,
+  course_id?: string | number | boolean | null,
+  group_id?: string | number | boolean | null,
+  user_id?: string | number | boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## removeGroups
+
+`users.removeGroups`
+
+Take a person out of groups. They lose the courses those gave them. Each one gets its own result, so look for status failed. An ID that is unknown or was not there counts as failed. The site's automations may message the learners.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.learndash.api.users.removeGroups({
+	id: 101,
+	group_ids: [55, 56],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `group_ids` | `number[]` | Yes | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  status?: string | null,
+  code?: string | null,
+  message?: string | null,
+  course_id?: string | number | boolean | null,
+  group_id?: string | number | boolean | null,
+  user_id?: string | number | boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## setEnrollmentDate
+
+`users.setEnrollmentDate`
+
+Change the date a person got a course. It moves when timed lessons open and when access ends. The reply says failed if the date is the one they already have. The site's automations may message the learner.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.learndash.api.users.setEnrollmentDate({
+	id: 42,
+	course: 101,
+	body: { enrolled_at: '2026-12-01 10:00:00' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `course` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  enrolled_at: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | — |
+| `code` | `string \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `course_id` | `string \| number \| boolean \| null` | No | — |
+| `group_id` | `string \| number \| boolean \| null` | No | — |
+| `user_id` | `string \| number \| boolean \| null` | No | — |
+
+
+
+---
+

@@ -1,0 +1,1084 @@
+---
+title: "Aikido Security API: Containers"
+sidebarTitle: "Containers"
+description: "Aikido Security API reference for Containers: 22 `aikido.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Aikido Security API reference](/plugins/aikido/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## activateContainer
+
+`containers.activateContainer`
+
+Activate container Requires containers:write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aikido.api.containers.activateContainer({
+	body: { container_repo_id: 1 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  container_repo_id: number | string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object \| JsonValue[] \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | string | null,
+  success?: boolean | number | null,
+  webhook_id?: number | string | null,
+  app_id?: number | string | null,
+  token?: string | null
+} | JsonValue[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## addContainerLabel
+
+`containers.addContainerLabel`
+
+Add a label to a container repository Requires containers:write.
+
+**Risk:** `write`
+
+```ts
+await corsair.aikido.api.containers.addContainerLabel({
+	container_repo_id: 1,
+	body: { name: 'production' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `container_repo_id` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object \| JsonValue[] \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | string | null,
+  success?: boolean | number | null,
+  webhook_id?: number | string | null,
+  app_id?: number | string | null,
+  token?: string | null
+} | JsonValue[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## cloneContainer
+
+`containers.cloneContainer`
+
+Clone container with a specific tag filter Requires containers:write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aikido.api.containers.cloneContainer({
+	body: { container_repo_id: 1, tag_filter: 'semver-production' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  container_repo_id: number | string,
+  tag_filter: string | number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object \| JsonValue[] \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | string | null,
+  success?: boolean | number | null,
+  webhook_id?: number | string | null,
+  app_id?: number | string | null,
+  token?: string | null
+} | JsonValue[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## deactivateContainer
+
+`containers.deactivateContainer`
+
+Deactivate container Requires containers:write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aikido.api.containers.deactivateContainer({
+	body: { container_repo_id: 1 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  container_repo_id: number | string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object \| JsonValue[] \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | string | null,
+  success?: boolean | number | null,
+  webhook_id?: number | string | null,
+  app_id?: number | string | null,
+  token?: string | null
+} | JsonValue[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## deleteContainer
+
+`containers.deleteContainer`
+
+Delete public or self-reported SBOM container Requires containers:write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aikido.api.containers.deleteContainer({ container_repo_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `container_repo_id` | `number \| string` | Yes | — |
+
+
+
+**Output:** `object \| JsonValue[] \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | string | null,
+  success?: boolean | number | null,
+  webhook_id?: number | string | null,
+  app_id?: number | string | null,
+  token?: string | null
+} | JsonValue[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## exportContainerRepoLicenses
+
+`containers.exportContainerRepoLicenses`
+
+Returns an overview of all packages & licenses found in a container Requires repositories:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.aikido.api.containers.exportContainerRepoLicenses({ container_repo_id: 1, format: 'sbom' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `container_repo_id` | `number \| string` | Yes | — |
+| `format` | `csv \| sbom \| sbom_spdx` | No | — |
+| `include_risk_reason` | `number` | No | — |
+| `include_vex` | `number` | No | — |
+
+
+
+**Output:** `Record<string, JsonValue> \| JsonValue[] \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+Record<string, JsonValue> | JsonValue[] | {
+  contentBase64?: string,
+  text?: string,
+  contentType: string,
+  byteLength: number,
+  filename?: string,
+  contentOmitted?: not_requested | over_limit,
+  fileId?: string,
+  sourceUrl?: string,
+  sourceUrlExpiresAt?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## exportRawContainerSbom
+
+`containers.exportRawContainerSbom`
+
+Returns the latest uploaded SBOM of a container with all metadata collected. Requires containers:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.aikido.api.containers.exportRawContainerSbom({ container_repo_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `container_repo_id` | `number \| string` | Yes | — |
+
+
+
+**Output:** `Record<string, JsonValue> \| JsonValue[]`
+
+
+---
+
+## generateContainerSBOM
+
+`containers.generateContainerSBOM`
+
+Returns an SBOM of all packages & licenses found in specified containers Requires repositories:write.
+
+**Risk:** `read`
+
+```ts
+await corsair.aikido.api.containers.generateContainerSBOM({
+	body: {
+		format: 'sbom',
+		containers: [{ name: 'nginx' }, { name: 'node', tag: '14' }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  format?: csv | sbom | sbom_spdx,
+  include_risk_reason?: number,
+  containers: {
+    name: string,
+    tag?: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `Record<string, JsonValue> \| JsonValue[] \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+Record<string, JsonValue> | JsonValue[] | {
+  contentBase64?: string,
+  text?: string,
+  contentType: string,
+  byteLength: number,
+  filename?: string,
+  contentOmitted?: not_requested | over_limit,
+  fileId?: string,
+  sourceUrl?: string,
+  sourceUrlExpiresAt?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`containers.get`
+
+Returns the requested container repository Requires containers:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.aikido.api.containers.get({ container_repo_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `container_repo_id` | `number \| string` | Yes | — |
+| `include_teams` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | — |
+| `name` | `string \| null` | No | — |
+
+
+
+---
+
+## getContainerRegistry
+
+`containers.getContainerRegistry`
+
+Returns the requested container registry Requires containers:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.aikido.api.containers.getContainerRegistry({ registry_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `registry_id` | `number \| string` | Yes | — |
+
+
+
+**Output:** `Record<string, JsonValue> \| JsonValue[]`
+
+
+---
+
+## linkCodeRepoToContainer
+
+`containers.linkCodeRepoToContainer`
+
+Link code repository to container Requires containers:write.
+
+**Risk:** `write`
+
+```ts
+await corsair.aikido.api.containers.linkCodeRepoToContainer({
+	body: { container_repo_id: 1, code_repo_id: 4 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  container_repo_id: number | string,
+  code_repo_id: number | string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object \| JsonValue[] \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | string | null,
+  success?: boolean | number | null,
+  webhook_id?: number | string | null,
+  app_id?: number | string | null,
+  token?: string | null
+} | JsonValue[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`containers.list`
+
+Returns a list of all the active container repositories in your account Requires repositories:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.aikido.api.containers.list({ page: 0, per_page: 20 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | — |
+| `per_page` | `number` | No | — |
+| `filter_name` | `string` | No | — |
+| `filter_tag` | `string` | No | — |
+| `filter_team_id` | `number \| string` | No | — |
+| `filter_status` | `string` | No | — |
+| `filter_reachability` | `string` | No | — |
+| `include_is_running` | `boolean` | No | — |
+| `include_sensitivity` | `boolean` | No | — |
+| `include_connectivity` | `boolean` | No | — |
+| `include_labels` | `boolean` | No | — |
+
+
+
+**Output:** `object[] \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id: number | string,
+  name?: string | null
+}[] | {
+  id: number | string,
+  name?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listContainerRepoRunners
+
+`containers.listContainerRepoRunners`
+
+Returns a list of places where a container image runs, such as AWS lambdas, AWS ECS, Azure Jobs, Kubernetes pods,.. Requires containers:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.aikido.api.containers.listContainerRepoRunners({ container_repo_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `container_repo_id` | `number \| string` | Yes | — |
+
+
+
+**Output:** `JsonValue[]`
+
+
+---
+
+## removeContainerLabel
+
+`containers.removeContainerLabel`
+
+Remove a label from a container repository Requires containers:write.
+
+**Risk:** `write`
+
+```ts
+await corsair.aikido.api.containers.removeContainerLabel({ container_repo_id: 1, label_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `container_repo_id` | `number \| string` | Yes | — |
+| `label_id` | `number \| string` | Yes | — |
+
+
+
+**Output:** `object \| JsonValue[] \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | string | null,
+  success?: boolean | number | null,
+  webhook_id?: number | string | null,
+  app_id?: number | string | null,
+  token?: string | null
+} | JsonValue[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## unlinkCodeRepoToContainer
+
+`containers.unlinkCodeRepoToContainer`
+
+Unlink code repository from container Requires containers:write.
+
+**Risk:** `write`
+
+```ts
+await corsair.aikido.api.containers.unlinkCodeRepoToContainer({
+	body: { container_repo_id: 1 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  container_repo_id: number | string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object \| JsonValue[] \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | string | null,
+  success?: boolean | number | null,
+  webhook_id?: number | string | null,
+  app_id?: number | string | null,
+  token?: string | null
+} | JsonValue[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateContainerBuildArgs
+
+`containers.updateContainerBuildArgs`
+
+Adds the given build args to the container to be used during Autofix. If the container already has a build arg with the same name, its value is overwritten. Other build args for the container are left untouched. Requires containers:write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aikido.api.containers.updateContainerBuildArgs({
+	container_repo_id: 1,
+	body: {
+		build_args: [{ key: 'ENVIRONMENT', value: 'test' }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `container_repo_id` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  build_args: {
+    key: string,
+    value: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object \| JsonValue[] \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | string | null,
+  success?: boolean | number | null,
+  webhook_id?: number | string | null,
+  app_id?: number | string | null,
+  token?: string | null
+} | JsonValue[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateContainerInternetConnection
+
+`containers.updateContainerInternetConnection`
+
+Update container connectivity status Requires container:write.
+
+**Risk:** `write`
+
+```ts
+await corsair.aikido.api.containers.updateContainerInternetConnection({
+	container_repo_id: 1,
+	body: { internet_exposed: 'connected' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `container_repo_id` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  internet_exposed: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object \| JsonValue[] \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | string | null,
+  success?: boolean | number | null,
+  webhook_id?: number | string | null,
+  app_id?: number | string | null,
+  token?: string | null
+} | JsonValue[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateContainerLabel
+
+`containers.updateContainerLabel`
+
+Update a label for a container repository Requires containers:write.
+
+**Risk:** `write`
+
+```ts
+await corsair.aikido.api.containers.updateContainerLabel({
+	container_repo_id: 1,
+	label_id: 1,
+	body: { name: 'production' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `container_repo_id` | `number \| string` | Yes | — |
+| `label_id` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object \| JsonValue[] \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | string | null,
+  success?: boolean | number | null,
+  webhook_id?: number | string | null,
+  app_id?: number | string | null,
+  token?: string | null
+} | JsonValue[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateContainerRegistryAccessToken
+
+`containers.updateContainerRegistryAccessToken`
+
+Update the access token for a container registry Requires containers:write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aikido.api.containers.updateContainerRegistryAccessToken({
+	registry_id: 1,
+	body: { access_token: '<provide securely>' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `registry_id` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  access_token: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object \| JsonValue[] \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | string | null,
+  success?: boolean | number | null,
+  webhook_id?: number | string | null,
+  app_id?: number | string | null,
+  token?: string | null
+} | JsonValue[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateContainerSensitivity
+
+`containers.updateContainerSensitivity`
+
+Update container sensitivity Requires container:write.
+
+**Risk:** `write`
+
+```ts
+await corsair.aikido.api.containers.updateContainerSensitivity({
+	container_repo_id: 1,
+	body: { sensitivity: 'sensitive' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `container_repo_id` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  sensitivity: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object \| JsonValue[] \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | string | null,
+  success?: boolean | number | null,
+  webhook_id?: number | string | null,
+  app_id?: number | string | null,
+  token?: string | null
+} | JsonValue[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateTagFilter
+
+`containers.updateTagFilter`
+
+Update the tag filter used for the container scanning Requires containers:write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aikido.api.containers.updateTagFilter({
+	body: { container_repo_id: 1, tag_filter: 'semver-production' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  container_repo_id: number | string,
+  tag_filter?: string | number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object \| JsonValue[] \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | string | null,
+  success?: boolean | number | null,
+  webhook_id?: number | string | null,
+  app_id?: number | string | null,
+  token?: string | null
+} | JsonValue[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## uploadContainerSBOM
+
+`containers.uploadContainerSBOM`
+
+Upload a self-generated SBOM Requires containers:write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aikido.api.containers.uploadContainerSBOM({
+	body: {
+		container_image_name: 'example:1',
+		sbom: {
+			bomFormat: 'CycloneDX',
+			specVersion: '1.5',
+			version: 1,
+			components: [],
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  container_image_name: string,
+  sbom: Record<string, JsonValue>,
+  tag?: string,
+  digest?: string,
+  allow_multiple_tags?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object \| JsonValue[] \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | string | null,
+  success?: boolean | number | null,
+  webhook_id?: number | string | null,
+  app_id?: number | string | null,
+  token?: string | null
+} | JsonValue[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

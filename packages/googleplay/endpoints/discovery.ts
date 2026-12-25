@@ -36,7 +36,8 @@ export type Operation = {
 	risk: 'read' | 'write' | 'destructive';
 	description: string;
 	scopes: string[];
-	upload?: { base: string; path: string };
+	/** `accept` and `maxSize` (bytes) are what Google's Discovery document allows for the upload. */
+	upload?: { base: string; path: string; accept: string[]; maxSize: number };
 	download?: boolean;
 	downloadAlt?: boolean;
 	accept?: string;

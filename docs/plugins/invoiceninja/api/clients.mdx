@@ -1,0 +1,1308 @@
+---
+title: "Invoice Ninja API: Clients"
+sidebarTitle: "Clients"
+description: "Invoice Ninja API reference for Clients: 13 `invoiceninja.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Invoice Ninja API reference](/plugins/invoiceninja/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## archive
+
+`clients.archive`
+
+Archives clients. They leave the lists and keep their data. Their recurring invoices and reminders stop.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.invoiceninja.api.clients.archive({
+	ids: ['VolejRejNm'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ids` | `(string \| number)[]` | Yes | Up to 100 ids |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `notFound` | `(string \| number)[] \| null` | No | — |
+| `unchanged` | `(string \| number)[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  number?: string | number | null,
+  name?: string | number | null,
+  status_id?: string | number | null,
+  balance?: number | string | null,
+  archived_at?: number | string | null,
+  is_deleted?: boolean | number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## assignGroup
+
+`clients.assignGroup`
+
+Puts clients in a settings group. Its settings then apply to them, such as payment terms, and those that send reminders or charge automatically.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.invoiceninja.api.clients.assignGroup({
+	ids: ['VolejRejNm'],
+	group_settings_id: 'abc123',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ids` | `(string \| number)[]` | Yes | Up to 100 ids |
+| `group_settings_id` | `string \| number` | Yes | Group id from groupSettings.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `notFound` | `(string \| number)[] \| null` | No | — |
+| `unchanged` | `(string \| number)[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  number?: string | number | null,
+  name?: string | number | null,
+  status_id?: string | number | null,
+  balance?: number | string | null,
+  archived_at?: number | string | null,
+  is_deleted?: boolean | number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`clients.create`
+
+Adds a client, with its contacts. A second one with the same name can exist, so look with clients.list first.
+
+**Risk:** `write`
+
+```ts
+await corsair.invoiceninja.api.clients.create({
+	name: 'Acme Ltd',
+	contacts: [{
+		first_name: 'Sam',
+		last_name: 'Lee',
+		email: 'sam@example.org',
+		send_email: true,
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | No | — |
+| `contacts` | `object[]` | No | People at the client. The first one is the primary contact |
+| `number` | `string` | No | — |
+| `website` | `string` | No | — |
+| `phone` | `string` | No | — |
+| `address1` | `string` | No | — |
+| `address2` | `string` | No | — |
+| `city` | `string` | No | — |
+| `state` | `string` | No | — |
+| `postal_code` | `string` | No | — |
+| `country_id` | `string \| number` | No | Country id from statics.get |
+| `shipping_address1` | `string` | No | — |
+| `shipping_address2` | `string` | No | — |
+| `shipping_city` | `string` | No | — |
+| `shipping_state` | `string` | No | — |
+| `shipping_postal_code` | `string` | No | — |
+| `shipping_country_id` | `string \| number` | No | Country id from statics.get |
+| `country_code` | `string` | No | ISO code. An alternative to country_id |
+| `vat_number` | `string` | No | — |
+| `id_number` | `string` | No | — |
+| `classification` | `individual \| business \| company \| partnership \| trust \| charity \| government \| other` | No | — |
+| `is_tax_exempt` | `boolean` | No | — |
+| `public_notes` | `string` | No | — |
+| `private_notes` | `string` | No | — |
+| `group_settings_id` | `string \| number` | No | Group id from groupSettings.list. Its settings then apply, such as those for reminders |
+| `industry_id` | `string \| number` | No | — |
+| `size_id` | `string \| number` | No | — |
+| `settings` | `object` | No | Settings of this client only. Others come from its group or the company |
+| `assigned_user_id` | `string \| number` | No | — |
+| `tags` | `string[]` | No | Tag ids from tags.list. Replaces the tags it has |
+| `custom_value1` | `string` | No | — |
+| `custom_value2` | `string` | No | — |
+| `custom_value3` | `string` | No | — |
+| `custom_value4` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="contacts full type">
+
+```text
+{
+  first_name?: string,
+  last_name?: string,
+  email?: string,
+  phone?: string,
+  is_primary?: boolean,
+  send_email?: boolean,
+  cc_only?: boolean,
+  custom_value1?: string,
+  custom_value2?: string,
+  custom_value3?: string,
+  custom_value4?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="settings full type">
+
+```text
+{
+  currency_id?: string | number,
+  language_id?: string | number,
+  payment_terms?: string,
+  valid_until?: string,
+  default_task_rate?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  user_id?: string | number | null,
+  assigned_user_id?: string | number | null,
+  name?: string | number | null,
+  display_name?: string | number | null,
+  number?: string | number | null,
+  website?: string | number | null,
+  phone?: string | number | null,
+  balance?: number | string | null,
+  paid_to_date?: number | string | null,
+  payment_balance?: number | string | null,
+  credit_balance?: number | string | null,
+  private_notes?: string | number | null,
+  public_notes?: string | number | null,
+  address1?: string | number | null,
+  address2?: string | number | null,
+  city?: string | number | null,
+  state?: string | number | null,
+  postal_code?: string | number | null,
+  country_id?: string | number | null,
+  shipping_address1?: string | number | null,
+  shipping_address2?: string | number | null,
+  shipping_city?: string | number | null,
+  shipping_state?: string | number | null,
+  shipping_postal_code?: string | number | null,
+  shipping_country_id?: string | number | null,
+  custom_value1?: string | number | null,
+  custom_value2?: string | number | null,
+  custom_value3?: string | number | null,
+  custom_value4?: string | number | null,
+  vat_number?: string | number | null,
+  id_number?: string | number | null,
+  has_valid_vat_number?: boolean | number | string | null,
+  is_tax_exempt?: boolean | number | string | null,
+  routing_id?: string | number | null,
+  classification?: string | number | null,
+  group_settings_id?: string | number | null,
+  industry_id?: string | number | null,
+  size_id?: string | number | null,
+  last_login?: number | string | null,
+  settings?: JsonValue | null,
+  contacts?: {
+    id?: string | number | null,
+    first_name?: string | number | null,
+    last_name?: string | number | null,
+    email?: string | number | null,
+    phone?: string | number | null,
+    is_primary?: boolean | number | string | null,
+    send_email?: boolean | number | string | null,
+    cc_only?: boolean | number | string | null,
+    is_locked?: boolean | number | string | null,
+    last_login?: number | string | null,
+    custom_value1?: string | number | null,
+    custom_value2?: string | number | null,
+    custom_value3?: string | number | null,
+    custom_value4?: string | number | null,
+    created_at?: number | string | null,
+    updated_at?: number | string | null,
+    archived_at?: number | string | null
+  }[] | null,
+  locations?: {
+    id?: string | number | null,
+    user_id?: string | number | null,
+    client_id?: string | number | null,
+    vendor_id?: string | number | null,
+    name?: string | number | null,
+    phone?: string | number | null,
+    address1?: string | number | null,
+    address2?: string | number | null,
+    city?: string | number | null,
+    state?: string | number | null,
+    postal_code?: string | number | null,
+    country_id?: string | number | null,
+    custom_value1?: string | number | null,
+    custom_value2?: string | number | null,
+    custom_value3?: string | number | null,
+    custom_value4?: string | number | null,
+    is_shipping_location?: boolean | number | string | null,
+    created_at?: number | string | null,
+    updated_at?: number | string | null,
+    archived_at?: number | string | null,
+    is_deleted?: boolean | number | string | null
+  }[] | null,
+  documents?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    type?: string | number | null,
+    size?: number | string | null,
+    is_public?: boolean | number | string | null
+  }[] | null,
+  tags?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    color?: string | number | null
+  }[] | null,
+  created_at?: number | string | null,
+  updated_at?: number | string | null,
+  archived_at?: number | string | null,
+  is_deleted?: boolean | number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`clients.delete`
+
+Deletes clients. Their recurring invoices and reminders stop, and their invoices, quotes and payments leave the lists with them. clients.restore brings them back.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.invoiceninja.api.clients.delete({
+	ids: ['VolejRejNm'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ids` | `(string \| number)[]` | Yes | Up to 100 ids |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `notFound` | `(string \| number)[] \| null` | No | — |
+| `unchanged` | `(string \| number)[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  number?: string | number | null,
+  name?: string | number | null,
+  status_id?: string | number | null,
+  balance?: number | string | null,
+  archived_at?: number | string | null,
+  is_deleted?: boolean | number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## emailStatement
+
+`clients.emailStatement`
+
+Emails the statement of a client to its contacts.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.invoiceninja.api.clients.emailStatement({ client_id: 'abc123', start_date: '2026-12-31', end_date: '2026-12-31' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `client_id` | `string \| number` | Yes | Whose statement |
+| `start_date` | `string` | Yes | First day. As 2026-12-31 |
+| `end_date` | `string` | Yes | Last day. As 2026-12-31 |
+| `status` | `all \| paid \| unpaid` | No | Which invoices |
+| `show_payments_table` | `boolean` | No | — |
+| `show_credits_table` | `boolean` | No | — |
+| `show_aging_table` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| number` | Yes | — |
+
+
+
+---
+
+## get
+
+`clients.get`
+
+Gets one client.
+
+**Risk:** `read`
+
+```ts
+await corsair.invoiceninja.api.clients.get({ id: 'VolejRejNm' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Id |
+| `include` | `(activities \| ledger \| group_settings)[]` | No | Records to send along |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  user_id?: string | number | null,
+  assigned_user_id?: string | number | null,
+  name?: string | number | null,
+  display_name?: string | number | null,
+  number?: string | number | null,
+  website?: string | number | null,
+  phone?: string | number | null,
+  balance?: number | string | null,
+  paid_to_date?: number | string | null,
+  payment_balance?: number | string | null,
+  credit_balance?: number | string | null,
+  private_notes?: string | number | null,
+  public_notes?: string | number | null,
+  address1?: string | number | null,
+  address2?: string | number | null,
+  city?: string | number | null,
+  state?: string | number | null,
+  postal_code?: string | number | null,
+  country_id?: string | number | null,
+  shipping_address1?: string | number | null,
+  shipping_address2?: string | number | null,
+  shipping_city?: string | number | null,
+  shipping_state?: string | number | null,
+  shipping_postal_code?: string | number | null,
+  shipping_country_id?: string | number | null,
+  custom_value1?: string | number | null,
+  custom_value2?: string | number | null,
+  custom_value3?: string | number | null,
+  custom_value4?: string | number | null,
+  vat_number?: string | number | null,
+  id_number?: string | number | null,
+  has_valid_vat_number?: boolean | number | string | null,
+  is_tax_exempt?: boolean | number | string | null,
+  routing_id?: string | number | null,
+  classification?: string | number | null,
+  group_settings_id?: string | number | null,
+  industry_id?: string | number | null,
+  size_id?: string | number | null,
+  last_login?: number | string | null,
+  settings?: JsonValue | null,
+  contacts?: {
+    id?: string | number | null,
+    first_name?: string | number | null,
+    last_name?: string | number | null,
+    email?: string | number | null,
+    phone?: string | number | null,
+    is_primary?: boolean | number | string | null,
+    send_email?: boolean | number | string | null,
+    cc_only?: boolean | number | string | null,
+    is_locked?: boolean | number | string | null,
+    last_login?: number | string | null,
+    custom_value1?: string | number | null,
+    custom_value2?: string | number | null,
+    custom_value3?: string | number | null,
+    custom_value4?: string | number | null,
+    created_at?: number | string | null,
+    updated_at?: number | string | null,
+    archived_at?: number | string | null
+  }[] | null,
+  locations?: {
+    id?: string | number | null,
+    user_id?: string | number | null,
+    client_id?: string | number | null,
+    vendor_id?: string | number | null,
+    name?: string | number | null,
+    phone?: string | number | null,
+    address1?: string | number | null,
+    address2?: string | number | null,
+    city?: string | number | null,
+    state?: string | number | null,
+    postal_code?: string | number | null,
+    country_id?: string | number | null,
+    custom_value1?: string | number | null,
+    custom_value2?: string | number | null,
+    custom_value3?: string | number | null,
+    custom_value4?: string | number | null,
+    is_shipping_location?: boolean | number | string | null,
+    created_at?: number | string | null,
+    updated_at?: number | string | null,
+    archived_at?: number | string | null,
+    is_deleted?: boolean | number | string | null
+  }[] | null,
+  documents?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    type?: string | number | null,
+    size?: number | string | null,
+    is_public?: boolean | number | string | null
+  }[] | null,
+  tags?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    color?: string | number | null
+  }[] | null,
+  created_at?: number | string | null,
+  updated_at?: number | string | null,
+  archived_at?: number | string | null,
+  is_deleted?: boolean | number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getStatement
+
+`clients.getStatement`
+
+Makes the statement of a client as a PDF: its invoices, and payments and credits when asked.
+
+**Risk:** `read`
+
+```ts
+await corsair.invoiceninja.api.clients.getStatement({ client_id: 'abc123', start_date: '2026-12-31', end_date: '2026-12-31' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `client_id` | `string \| number` | Yes | Whose statement |
+| `start_date` | `string` | Yes | First day. As 2026-12-31 |
+| `end_date` | `string` | Yes | Last day. As 2026-12-31 |
+| `status` | `all \| paid \| unpaid` | No | Which invoices |
+| `show_payments_table` | `boolean` | No | — |
+| `show_credits_table` | `boolean` | No | — |
+| `show_aging_table` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a file id (fil_…): pass it to another app wherever that app takes a file URL, or read its text a page at a time with corsair.files.api files.text. |
+| `sourceUrl` | `string` | No | The app's own short-lived link to this file, when it gives one. Anyone holding it can download the file until sourceUrlExpiresAt. |
+| `sourceUrlExpiresAt` | `string` | No | When sourceUrl stops working (ISO 8601), when the app says. Missing when the app gives no time. |
+
+
+
+---
+
+## list
+
+`clients.list`
+
+Lists clients, page by page.
+
+**Risk:** `read`
+
+```ts
+await corsair.invoiceninja.api.clients.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | Starts at 1 |
+| `per_page` | `number` | No | 20 without it |
+| `filter` | `string` | No | Text to look for in names, numbers, notes and contacts |
+| `status` | `(active \| archived \| deleted)[]` | No | Only active ones without it |
+| `sort` | `string` | No | Column and direction, such as name\|asc |
+| `name` | `string` | No | Part of the name |
+| `email` | `string` | No | Email of a contact |
+| `number` | `string` | No | Exact number |
+| `group` | `string` | No | Group id |
+| `tag_ids` | `(string \| number)[]` | No | With one of these tags |
+| `updated_at` | `number` | No | Changed since this Unix time in seconds |
+| `created_between` | `string` | No | Two days, such as 2026-01-01,2026-01-31 |
+| `include` | `(activities \| ledger \| group_settings)[]` | No | Records to send along |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  user_id?: string | number | null,
+  assigned_user_id?: string | number | null,
+  name?: string | number | null,
+  display_name?: string | number | null,
+  number?: string | number | null,
+  website?: string | number | null,
+  phone?: string | number | null,
+  balance?: number | string | null,
+  paid_to_date?: number | string | null,
+  payment_balance?: number | string | null,
+  credit_balance?: number | string | null,
+  private_notes?: string | number | null,
+  public_notes?: string | number | null,
+  address1?: string | number | null,
+  address2?: string | number | null,
+  city?: string | number | null,
+  state?: string | number | null,
+  postal_code?: string | number | null,
+  country_id?: string | number | null,
+  shipping_address1?: string | number | null,
+  shipping_address2?: string | number | null,
+  shipping_city?: string | number | null,
+  shipping_state?: string | number | null,
+  shipping_postal_code?: string | number | null,
+  shipping_country_id?: string | number | null,
+  custom_value1?: string | number | null,
+  custom_value2?: string | number | null,
+  custom_value3?: string | number | null,
+  custom_value4?: string | number | null,
+  vat_number?: string | number | null,
+  id_number?: string | number | null,
+  has_valid_vat_number?: boolean | number | string | null,
+  is_tax_exempt?: boolean | number | string | null,
+  routing_id?: string | number | null,
+  classification?: string | number | null,
+  group_settings_id?: string | number | null,
+  industry_id?: string | number | null,
+  size_id?: string | number | null,
+  last_login?: number | string | null,
+  settings?: JsonValue | null,
+  contacts?: {
+    id?: string | number | null,
+    first_name?: string | number | null,
+    last_name?: string | number | null,
+    email?: string | number | null,
+    phone?: string | number | null,
+    is_primary?: boolean | number | string | null,
+    send_email?: boolean | number | string | null,
+    cc_only?: boolean | number | string | null,
+    is_locked?: boolean | number | string | null,
+    last_login?: number | string | null,
+    custom_value1?: string | number | null,
+    custom_value2?: string | number | null,
+    custom_value3?: string | number | null,
+    custom_value4?: string | number | null,
+    created_at?: number | string | null,
+    updated_at?: number | string | null,
+    archived_at?: number | string | null
+  }[] | null,
+  locations?: {
+    id?: string | number | null,
+    user_id?: string | number | null,
+    client_id?: string | number | null,
+    vendor_id?: string | number | null,
+    name?: string | number | null,
+    phone?: string | number | null,
+    address1?: string | number | null,
+    address2?: string | number | null,
+    city?: string | number | null,
+    state?: string | number | null,
+    postal_code?: string | number | null,
+    country_id?: string | number | null,
+    custom_value1?: string | number | null,
+    custom_value2?: string | number | null,
+    custom_value3?: string | number | null,
+    custom_value4?: string | number | null,
+    is_shipping_location?: boolean | number | string | null,
+    created_at?: number | string | null,
+    updated_at?: number | string | null,
+    archived_at?: number | string | null,
+    is_deleted?: boolean | number | string | null
+  }[] | null,
+  documents?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    type?: string | number | null,
+    size?: number | string | null,
+    is_public?: boolean | number | string | null
+  }[] | null,
+  tags?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    color?: string | number | null
+  }[] | null,
+  created_at?: number | string | null,
+  updated_at?: number | string | null,
+  archived_at?: number | string | null,
+  is_deleted?: boolean | number | string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  pagination?: {
+    total?: number | string | null,
+    count?: number | string | null,
+    per_page?: number | string | null,
+    current_page?: number | string | null,
+    total_pages?: number | string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listDocuments
+
+`clients.listDocuments`
+
+Lists the files on a client and on its invoices, quotes, payments, projects and tasks.
+
+**Risk:** `read`
+
+```ts
+await corsair.invoiceninja.api.clients.listDocuments({ client: 'VolejRejNm' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `client` | `string \| number` | Yes | Id |
+| `page` | `number` | No | — |
+| `per_page` | `number` | No | — |
+| `filter` | `string` | No | Part of the name |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  type?: string | number | null,
+  url?: string | number | null,
+  preview?: string | number | null,
+  size?: number | string | null,
+  width?: number | string | null,
+  height?: number | string | null,
+  is_default?: boolean | number | string | null,
+  is_public?: boolean | number | string | null,
+  user_id?: string | number | null,
+  assigned_user_id?: string | number | null,
+  vendor_id?: string | number | null,
+  project_id?: string | number | null,
+  documentable_id?: string | number | null,
+  documentable_type?: string | number | null,
+  created_at?: number | string | null,
+  updated_at?: number | string | null,
+  archived_at?: number | string | null,
+  is_deleted?: boolean | number | string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  pagination?: {
+    total?: number | string | null,
+    count?: number | string | null,
+    per_page?: number | string | null,
+    current_page?: number | string | null,
+    total_pages?: number | string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## restore
+
+`clients.restore`
+
+Brings back archived or deleted clients. Their recurring invoices and reminders go on.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.invoiceninja.api.clients.restore({
+	ids: ['VolejRejNm'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ids` | `(string \| number)[]` | Yes | Up to 100 ids |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `notFound` | `(string \| number)[] \| null` | No | — |
+| `unchanged` | `(string \| number)[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  number?: string | number | null,
+  name?: string | number | null,
+  status_id?: string | number | null,
+  balance?: number | string | null,
+  archived_at?: number | string | null,
+  is_deleted?: boolean | number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## setContacts
+
+`clients.setContacts`
+
+Sets the whole list of contacts of a client. A contact that is not in the list is removed, and its links stop working. Give the id of each one to keep. What you leave out of a contact stays as it is. Invoice Ninja needs one contact who gets email: when none has send_email, it switches that on for the primary contact. It also stores the currency the client uses now on the client itself.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.invoiceninja.api.clients.setContacts({
+	id: 'VolejRejNm',
+	contacts: [{
+		id: 'VolejRejNm',
+		email: 'sam@example.org',
+		is_primary: true,
+		send_email: true,
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Id |
+| `contacts` | `object[]` | Yes | All contacts. The one with is_primary becomes the primary contact |
+
+<AccordionGroup>
+<Accordion title="contacts full type">
+
+```text
+{
+  id?: string | number,
+  first_name?: string,
+  last_name?: string,
+  email?: string,
+  phone?: string,
+  is_primary?: boolean,
+  send_email?: boolean,
+  cc_only?: boolean,
+  custom_value1?: string,
+  custom_value2?: string,
+  custom_value3?: string,
+  custom_value4?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  user_id?: string | number | null,
+  assigned_user_id?: string | number | null,
+  name?: string | number | null,
+  display_name?: string | number | null,
+  number?: string | number | null,
+  website?: string | number | null,
+  phone?: string | number | null,
+  balance?: number | string | null,
+  paid_to_date?: number | string | null,
+  payment_balance?: number | string | null,
+  credit_balance?: number | string | null,
+  private_notes?: string | number | null,
+  public_notes?: string | number | null,
+  address1?: string | number | null,
+  address2?: string | number | null,
+  city?: string | number | null,
+  state?: string | number | null,
+  postal_code?: string | number | null,
+  country_id?: string | number | null,
+  shipping_address1?: string | number | null,
+  shipping_address2?: string | number | null,
+  shipping_city?: string | number | null,
+  shipping_state?: string | number | null,
+  shipping_postal_code?: string | number | null,
+  shipping_country_id?: string | number | null,
+  custom_value1?: string | number | null,
+  custom_value2?: string | number | null,
+  custom_value3?: string | number | null,
+  custom_value4?: string | number | null,
+  vat_number?: string | number | null,
+  id_number?: string | number | null,
+  has_valid_vat_number?: boolean | number | string | null,
+  is_tax_exempt?: boolean | number | string | null,
+  routing_id?: string | number | null,
+  classification?: string | number | null,
+  group_settings_id?: string | number | null,
+  industry_id?: string | number | null,
+  size_id?: string | number | null,
+  last_login?: number | string | null,
+  settings?: JsonValue | null,
+  contacts?: {
+    id?: string | number | null,
+    first_name?: string | number | null,
+    last_name?: string | number | null,
+    email?: string | number | null,
+    phone?: string | number | null,
+    is_primary?: boolean | number | string | null,
+    send_email?: boolean | number | string | null,
+    cc_only?: boolean | number | string | null,
+    is_locked?: boolean | number | string | null,
+    last_login?: number | string | null,
+    custom_value1?: string | number | null,
+    custom_value2?: string | number | null,
+    custom_value3?: string | number | null,
+    custom_value4?: string | number | null,
+    created_at?: number | string | null,
+    updated_at?: number | string | null,
+    archived_at?: number | string | null
+  }[] | null,
+  locations?: {
+    id?: string | number | null,
+    user_id?: string | number | null,
+    client_id?: string | number | null,
+    vendor_id?: string | number | null,
+    name?: string | number | null,
+    phone?: string | number | null,
+    address1?: string | number | null,
+    address2?: string | number | null,
+    city?: string | number | null,
+    state?: string | number | null,
+    postal_code?: string | number | null,
+    country_id?: string | number | null,
+    custom_value1?: string | number | null,
+    custom_value2?: string | number | null,
+    custom_value3?: string | number | null,
+    custom_value4?: string | number | null,
+    is_shipping_location?: boolean | number | string | null,
+    created_at?: number | string | null,
+    updated_at?: number | string | null,
+    archived_at?: number | string | null,
+    is_deleted?: boolean | number | string | null
+  }[] | null,
+  documents?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    type?: string | number | null,
+    size?: number | string | null,
+    is_public?: boolean | number | string | null
+  }[] | null,
+  tags?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    color?: string | number | null
+  }[] | null,
+  created_at?: number | string | null,
+  updated_at?: number | string | null,
+  archived_at?: number | string | null,
+  is_deleted?: boolean | number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## setField
+
+`clients.setField`
+
+Sets one field to the same value on several clients.
+
+**Risk:** `write`
+
+```ts
+await corsair.invoiceninja.api.clients.setField({
+	ids: ['VolejRejNm'],
+	column: 'public_notes',
+	new_value: 'example',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ids` | `(string \| number)[]` | Yes | Up to 100 ids |
+| `column` | `public_notes \| industry_id \| size_id \| country_id \| custom_value1 \| custom_value2 \| custom_value3 \| custom_value4` | Yes | — |
+| `new_value` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `notFound` | `(string \| number)[] \| null` | No | — |
+| `unchanged` | `(string \| number)[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  number?: string | number | null,
+  name?: string | number | null,
+  status_id?: string | number | null,
+  balance?: number | string | null,
+  archived_at?: number | string | null,
+  is_deleted?: boolean | number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`clients.update`
+
+Changes a client. Fields you leave out keep their value. clients.setContacts changes its contacts, and clients.assignGroup its group. A client without a country gets that of your company. Invoice Ninja stores a currency on a client with every change: the one it uses now, unless you give another.
+
+**Risk:** `write`
+
+```ts
+await corsair.invoiceninja.api.clients.update({ id: 'VolejRejNm', phone: '+47 21 00 00 00' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Id |
+| `name` | `string` | No | — |
+| `number` | `string` | No | — |
+| `website` | `string` | No | — |
+| `phone` | `string` | No | — |
+| `address1` | `string` | No | — |
+| `address2` | `string` | No | — |
+| `city` | `string` | No | — |
+| `state` | `string` | No | — |
+| `postal_code` | `string` | No | — |
+| `country_id` | `string \| number` | No | Country id from statics.get |
+| `shipping_address1` | `string` | No | — |
+| `shipping_address2` | `string` | No | — |
+| `shipping_city` | `string` | No | — |
+| `shipping_state` | `string` | No | — |
+| `shipping_postal_code` | `string` | No | — |
+| `shipping_country_id` | `string \| number` | No | Country id from statics.get |
+| `country_code` | `string` | No | ISO code. An alternative to country_id |
+| `vat_number` | `string` | No | — |
+| `id_number` | `string` | No | — |
+| `classification` | `individual \| business \| company \| partnership \| trust \| charity \| government \| other` | No | — |
+| `is_tax_exempt` | `boolean` | No | — |
+| `public_notes` | `string` | No | — |
+| `private_notes` | `string` | No | — |
+| `industry_id` | `string \| number` | No | — |
+| `size_id` | `string \| number` | No | — |
+| `settings` | `object` | No | Settings of this client only. Others come from its group or the company |
+| `assigned_user_id` | `string \| number` | No | — |
+| `tags` | `string[]` | No | Tag ids from tags.list. Replaces the tags it has |
+| `custom_value1` | `string` | No | — |
+| `custom_value2` | `string` | No | — |
+| `custom_value3` | `string` | No | — |
+| `custom_value4` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="settings full type">
+
+```text
+{
+  currency_id?: string | number,
+  language_id?: string | number,
+  payment_terms?: string,
+  valid_until?: string,
+  default_task_rate?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  user_id?: string | number | null,
+  assigned_user_id?: string | number | null,
+  name?: string | number | null,
+  display_name?: string | number | null,
+  number?: string | number | null,
+  website?: string | number | null,
+  phone?: string | number | null,
+  balance?: number | string | null,
+  paid_to_date?: number | string | null,
+  payment_balance?: number | string | null,
+  credit_balance?: number | string | null,
+  private_notes?: string | number | null,
+  public_notes?: string | number | null,
+  address1?: string | number | null,
+  address2?: string | number | null,
+  city?: string | number | null,
+  state?: string | number | null,
+  postal_code?: string | number | null,
+  country_id?: string | number | null,
+  shipping_address1?: string | number | null,
+  shipping_address2?: string | number | null,
+  shipping_city?: string | number | null,
+  shipping_state?: string | number | null,
+  shipping_postal_code?: string | number | null,
+  shipping_country_id?: string | number | null,
+  custom_value1?: string | number | null,
+  custom_value2?: string | number | null,
+  custom_value3?: string | number | null,
+  custom_value4?: string | number | null,
+  vat_number?: string | number | null,
+  id_number?: string | number | null,
+  has_valid_vat_number?: boolean | number | string | null,
+  is_tax_exempt?: boolean | number | string | null,
+  routing_id?: string | number | null,
+  classification?: string | number | null,
+  group_settings_id?: string | number | null,
+  industry_id?: string | number | null,
+  size_id?: string | number | null,
+  last_login?: number | string | null,
+  settings?: JsonValue | null,
+  contacts?: {
+    id?: string | number | null,
+    first_name?: string | number | null,
+    last_name?: string | number | null,
+    email?: string | number | null,
+    phone?: string | number | null,
+    is_primary?: boolean | number | string | null,
+    send_email?: boolean | number | string | null,
+    cc_only?: boolean | number | string | null,
+    is_locked?: boolean | number | string | null,
+    last_login?: number | string | null,
+    custom_value1?: string | number | null,
+    custom_value2?: string | number | null,
+    custom_value3?: string | number | null,
+    custom_value4?: string | number | null,
+    created_at?: number | string | null,
+    updated_at?: number | string | null,
+    archived_at?: number | string | null
+  }[] | null,
+  locations?: {
+    id?: string | number | null,
+    user_id?: string | number | null,
+    client_id?: string | number | null,
+    vendor_id?: string | number | null,
+    name?: string | number | null,
+    phone?: string | number | null,
+    address1?: string | number | null,
+    address2?: string | number | null,
+    city?: string | number | null,
+    state?: string | number | null,
+    postal_code?: string | number | null,
+    country_id?: string | number | null,
+    custom_value1?: string | number | null,
+    custom_value2?: string | number | null,
+    custom_value3?: string | number | null,
+    custom_value4?: string | number | null,
+    is_shipping_location?: boolean | number | string | null,
+    created_at?: number | string | null,
+    updated_at?: number | string | null,
+    archived_at?: number | string | null,
+    is_deleted?: boolean | number | string | null
+  }[] | null,
+  documents?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    type?: string | number | null,
+    size?: number | string | null,
+    is_public?: boolean | number | string | null
+  }[] | null,
+  tags?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    color?: string | number | null
+  }[] | null,
+  created_at?: number | string | null,
+  updated_at?: number | string | null,
+  archived_at?: number | string | null,
+  is_deleted?: boolean | number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -3,12 +3,15 @@ import Link from 'next/link';
 import { IntegrationLogo } from '@/components/integrations/integration-logo';
 import { IntegrationStats } from '@/components/integrations/integration-stats';
 import { integrationPageUrl } from '@/lib/integrations-catalog';
-import type { IntegrationCatalogEntry } from '@/lib/integrations-catalog.types';
+import type { IntegrationListItem } from '@/lib/integrations-listing';
 
 export function IntegrationCard({
 	integration,
 }: {
-	integration: IntegrationCatalogEntry;
+	integration: Pick<
+		IntegrationListItem,
+		'id' | 'displayName' | 'description' | 'counts'
+	>;
 }) {
 	return (
 		<Link

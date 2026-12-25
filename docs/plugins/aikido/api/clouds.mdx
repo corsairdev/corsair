@@ -1,0 +1,232 @@
+---
+title: "Aikido Security API: Clouds"
+sidebarTitle: "Clouds"
+description: "Aikido Security API reference for Clouds: 5 `aikido.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Aikido Security API reference](/plugins/aikido/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## list
+
+`clouds.list`
+
+Returns a list of all the active clouds connected in your account Requires clouds:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.aikido.api.clouds.list({ page: 0, per_page: 20 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | — |
+| `per_page` | `number` | No | — |
+
+
+
+**Output:** `JsonValue[]`
+
+
+---
+
+## listAssets
+
+`clouds.listAssets`
+
+Returns cloud assets for the connected clouds in your account. Supports pagination, filtering and search parameters similar to the cloud inventory UI. Array-valued filters are passed as comma-separated values. AI cloud search through this public endpoint expects prompts to be created in the Aikido app first and reused via prompt_id. Requires clouds:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.aikido.api.clouds.listAssets({ page: 0 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | — |
+| `limit` | `number` | No | — |
+| `search` | `string` | No | — |
+| `sort` | `string` | No | — |
+| `prompt_id` | `number \| string` | No | — |
+| `include_metadata` | `boolean` | No | — |
+| `metadata_fields` | `string[]` | No | — |
+| `asset_type` | `string[]` | No | — |
+| `region` | `string[]` | No | — |
+| `cloud_id` | `number[]` | No | — |
+| `provider` | `string[]` | No | — |
+| `source_id` | `string[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `assets` | `Record<string, JsonValue>[]` | Yes | — |
+| `totalCount` | `number \| string \| null` | No | — |
+| `hasMore` | `boolean \| null` | No | — |
+| `promptId` | `number \| string \| null` | No | — |
+
+
+
+---
+
+## removeCloud
+
+`clouds.removeCloud`
+
+Removes a cloud with a specified id Disconnects this cloud from coverage. Requires clouds:write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aikido.api.clouds.removeCloud({ cloud_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cloud_id` | `number \| string` | Yes | — |
+
+
+
+**Output:** `object \| JsonValue[] \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | string | null,
+  success?: boolean | number | null,
+  webhook_id?: number | string | null,
+  app_id?: number | string | null,
+  token?: string | null
+} | JsonValue[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateAzureCloudCredentials
+
+`clouds.updateAzureCloudCredentials`
+
+Update the credentials for an Azure cloud Requires clouds:write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aikido.api.clouds.updateAzureCloudCredentials({
+	cloud_id: 1,
+	body: { client_secret: '<provide securely>' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cloud_id` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  client_secret: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object \| JsonValue[] \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | string | null,
+  success?: boolean | number | null,
+  webhook_id?: number | string | null,
+  app_id?: number | string | null,
+  token?: string | null
+} | JsonValue[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## updateScalewayCloudCredentials
+
+`clouds.updateScalewayCloudCredentials`
+
+Update the credentials for a Scaleway cloud. To request a scan with the new credentials, call POST /clouds/&#123;cloud_id&#125;/scan separately. Requires clouds:write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aikido.api.clouds.updateScalewayCloudCredentials({
+	cloud_id: 1,
+	body: { secret_key: '<provide securely>', access_key: '<provide securely>' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cloud_id` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  secret_key: string,
+  access_key: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object \| JsonValue[] \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | string | null,
+  success?: boolean | number | null,
+  webhook_id?: number | string | null,
+  app_id?: number | string | null,
+  token?: string | null
+} | JsonValue[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

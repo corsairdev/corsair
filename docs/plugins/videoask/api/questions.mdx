@@ -1,0 +1,1284 @@
+---
+title: "VideoAsk API: Questions"
+sidebarTitle: "Questions"
+description: "VideoAsk API reference for Questions: 13 `videoask.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [VideoAsk API reference](/plugins/videoask/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`questions.create`
+
+Add a step to a videoask from a media URL or a media_id already in VideoAsk. Give answer types for an open question, or poll_options for a poll. Use questions.createFromFile to upload a file.
+
+**Risk:** `write`
+
+```ts
+await corsair.videoask.api.questions.create({
+	body: {
+		form_id: 'form_id',
+		media_type: 'video',
+		media_url: 'https://media3.giphy.com/media/du50vJjfVwziQkzqCs/giphy.mp4',
+		thumbnail_url: 'https://media3.giphy.com/media/du50vJjfVwziQkzqCs/giphy-preview.gif',
+		allowed_answer_media_types: ['video', 'audio', 'text'],
+	},
+	organization_id: '5209e520-0abd-488e-85c9-5383456e1aee',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+| `organization_id` | `number \| string` | No | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  form_id: number | string,
+  media_type: video | audio | image,
+  media_url: string,
+  thumbnail_url?: string,
+  allowed_answer_media_types?: (video | audio | text)[],
+  poll_options?: (string | {
+    content: string
+  })[],
+  allow_multiple_selection?: boolean,
+  title?: string
+} | {
+  form_id: number | string,
+  media_type: video | audio | image,
+  media_id: number | string,
+  allowed_answer_media_types?: (video | audio | text)[],
+  poll_options?: (string | {
+    content: string
+  })[],
+  allow_multiple_selection?: boolean,
+  title?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `question_id` | `number \| string` | Yes | — |
+| `form_id` | `number \| string \| null` | No | — |
+| `metadata` | `Record<string, JsonValue> \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `allowed_answer_media_types` | `string[] \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `thumbnail` | `string \| null` | No | — |
+| `transcode_status` | `string \| null` | No | — |
+| `media_type` | `string \| null` | No | — |
+| `media_url` | `string \| null` | No | — |
+| `share_id` | `number \| string \| null` | No | — |
+| `share_url` | `string \| null` | No | — |
+| `media_id` | `number \| string \| null` | No | — |
+| `poll_options` | `object[] \| null` | No | — |
+| `answers_count` | `number \| string \| null` | No | — |
+| `collect_contact_information` | `boolean \| null` | No | — |
+| `label` | `string \| null` | No | — |
+| `transcribe_status` | `string \| null` | No | — |
+| `allow_multiple_selection` | `boolean \| null` | No | — |
+| `logic_actions` | `object[] \| null` | No | — |
+| `title` | `string \| null` | No | — |
+| `media_time_limit` | `number \| string \| null` | No | — |
+| `gif` | `string \| null` | No | — |
+| `media_duration` | `number \| string \| null` | No | — |
+| `transcription` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="poll_options full type">
+
+```text
+{
+  id?: number | string | null,
+  content?: string | null,
+  total_count?: number | string | null,
+  option_id?: number | string | null,
+  ref?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="logic_actions full type">
+
+```text
+{
+  action?: string | null,
+  details?: {
+    to?: {
+      type?: string | null,
+      value?: string | null
+    } | null
+  } | null,
+  condition?: {
+    op?: string | null,
+    vars?: JsonValue[] | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createFromFile
+
+`questions.createFromFile`
+
+Add a step to a videoask from a video, audio or image file, up to 25 MB. Give answer types for an open question, or poll_options for a poll.
+
+**Risk:** `write`
+
+```ts
+await corsair.videoask.api.questions.createFromFile({
+	form_id: '0b9c5d2e-6c1f-4f0e-9a55-1f7a2f0d7c11',
+	file: 'https://example.org/intro.mp4',
+	allowed_answer_media_types: ['video', 'audio', 'text'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `form_id` | `number \| string` | Yes | — |
+| `file` | `string \| object` | Yes | A file: a public URL to it, or &#123;url, filename?, contentType?&#125;, or &#123;base64, filename?, contentType?&#125; for a small one. |
+| `allowed_answer_media_types` | `(video \| audio \| text)[]` | No | — |
+| `poll_options` | `string[]` | No | — |
+| `allow_multiple_selection` | `boolean` | No | — |
+| `title` | `string` | No | — |
+| `organization_id` | `number \| string` | No | — |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `question_id` | `number \| string` | Yes | — |
+| `form_id` | `number \| string \| null` | No | — |
+| `metadata` | `Record<string, JsonValue> \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `allowed_answer_media_types` | `string[] \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `thumbnail` | `string \| null` | No | — |
+| `transcode_status` | `string \| null` | No | — |
+| `media_type` | `string \| null` | No | — |
+| `media_url` | `string \| null` | No | — |
+| `share_id` | `number \| string \| null` | No | — |
+| `share_url` | `string \| null` | No | — |
+| `media_id` | `number \| string \| null` | No | — |
+| `poll_options` | `object[] \| null` | No | — |
+| `answers_count` | `number \| string \| null` | No | — |
+| `collect_contact_information` | `boolean \| null` | No | — |
+| `label` | `string \| null` | No | — |
+| `transcribe_status` | `string \| null` | No | — |
+| `allow_multiple_selection` | `boolean \| null` | No | — |
+| `logic_actions` | `object[] \| null` | No | — |
+| `title` | `string \| null` | No | — |
+| `media_time_limit` | `number \| string \| null` | No | — |
+| `gif` | `string \| null` | No | — |
+| `media_duration` | `number \| string \| null` | No | — |
+| `transcription` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="poll_options full type">
+
+```text
+{
+  id?: number | string | null,
+  content?: string | null,
+  total_count?: number | string | null,
+  option_id?: number | string | null,
+  ref?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="logic_actions full type">
+
+```text
+{
+  action?: string | null,
+  details?: {
+    to?: {
+      type?: string | null,
+      value?: string | null
+    } | null
+  } | null,
+  condition?: {
+    op?: string | null,
+    vars?: JsonValue[] | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`questions.delete`
+
+Delete a step from its videoask.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.videoask.api.questions.delete({ question_id: '7c1d1a57-3f1b-4c57-8d0a-0b1f0a9d1e22', organization_id: '5209e520-0abd-488e-85c9-5383456e1aee' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `question_id` | `number \| string` | Yes | — |
+| `organization_id` | `number \| string` | No | — |
+
+
+
+**Output:** `object \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  question_id: number | string,
+  form_id?: number | string | null,
+  metadata?: Record<string, JsonValue> | null,
+  type?: string | null,
+  allowed_answer_media_types?: string[] | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  thumbnail?: string | null,
+  transcode_status?: string | null,
+  media_type?: string | null,
+  media_url?: string | null,
+  share_id?: number | string | null,
+  share_url?: string | null,
+  media_id?: number | string | null,
+  poll_options?: {
+    id?: number | string | null,
+    content?: string | null,
+    total_count?: number | string | null,
+    option_id?: number | string | null,
+    ref?: string | null
+  }[] | null,
+  answers_count?: number | string | null,
+  collect_contact_information?: boolean | null,
+  label?: string | null,
+  transcribe_status?: string | null,
+  allow_multiple_selection?: boolean | null,
+  logic_actions?: {
+    action?: string | null,
+    details?: {
+      to?: {
+        type?: string | null,
+        value?: string | null
+      } | null
+    } | null,
+    condition?: {
+      op?: string | null,
+      vars?: JsonValue[] | null
+    } | null
+  }[] | null,
+  title?: string | null,
+  media_time_limit?: number | string | null,
+  gif?: string | null,
+  media_duration?: number | string | null,
+  transcription?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## duplicate
+
+`questions.duplicate`
+
+Copy a step within its videoask. Connect the copy with questions.setLogic before people can reach it.
+
+**Risk:** `write`
+
+```ts
+await corsair.videoask.api.questions.duplicate({ question_id: '7c1d1a57-3f1b-4c57-8d0a-0b1f0a9d1e22', organization_id: '5209e520-0abd-488e-85c9-5383456e1aee' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `question_id` | `number \| string` | Yes | — |
+| `organization_id` | `number \| string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `question_id` | `number \| string` | Yes | — |
+| `form_id` | `number \| string \| null` | No | — |
+| `metadata` | `Record<string, JsonValue> \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `allowed_answer_media_types` | `string[] \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `thumbnail` | `string \| null` | No | — |
+| `transcode_status` | `string \| null` | No | — |
+| `media_type` | `string \| null` | No | — |
+| `media_url` | `string \| null` | No | — |
+| `share_id` | `number \| string \| null` | No | — |
+| `share_url` | `string \| null` | No | — |
+| `media_id` | `number \| string \| null` | No | — |
+| `poll_options` | `object[] \| null` | No | — |
+| `answers_count` | `number \| string \| null` | No | — |
+| `collect_contact_information` | `boolean \| null` | No | — |
+| `label` | `string \| null` | No | — |
+| `transcribe_status` | `string \| null` | No | — |
+| `allow_multiple_selection` | `boolean \| null` | No | — |
+| `logic_actions` | `object[] \| null` | No | — |
+| `title` | `string \| null` | No | — |
+| `media_time_limit` | `number \| string \| null` | No | — |
+| `gif` | `string \| null` | No | — |
+| `media_duration` | `number \| string \| null` | No | — |
+| `transcription` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="poll_options full type">
+
+```text
+{
+  id?: number | string | null,
+  content?: string | null,
+  total_count?: number | string | null,
+  option_id?: number | string | null,
+  ref?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="logic_actions full type">
+
+```text
+{
+  action?: string | null,
+  details?: {
+    to?: {
+      type?: string | null,
+      value?: string | null
+    } | null
+  } | null,
+  condition?: {
+    op?: string | null,
+    vars?: JsonValue[] | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`questions.get`
+
+Read one step of a videoask with its media, options and logic.
+
+**Risk:** `read`
+
+```ts
+await corsair.videoask.api.questions.get({ question_id: '7c1d1a57-3f1b-4c57-8d0a-0b1f0a9d1e22', organization_id: '5209e520-0abd-488e-85c9-5383456e1aee' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `question_id` | `number \| string` | Yes | — |
+| `organization_id` | `number \| string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `question_id` | `number \| string` | Yes | — |
+| `form_id` | `number \| string \| null` | No | — |
+| `metadata` | `Record<string, JsonValue> \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `allowed_answer_media_types` | `string[] \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `thumbnail` | `string \| null` | No | — |
+| `transcode_status` | `string \| null` | No | — |
+| `media_type` | `string \| null` | No | — |
+| `media_url` | `string \| null` | No | — |
+| `share_id` | `number \| string \| null` | No | — |
+| `share_url` | `string \| null` | No | — |
+| `media_id` | `number \| string \| null` | No | — |
+| `poll_options` | `object[] \| null` | No | — |
+| `answers_count` | `number \| string \| null` | No | — |
+| `collect_contact_information` | `boolean \| null` | No | — |
+| `label` | `string \| null` | No | — |
+| `transcribe_status` | `string \| null` | No | — |
+| `allow_multiple_selection` | `boolean \| null` | No | — |
+| `logic_actions` | `object[] \| null` | No | — |
+| `title` | `string \| null` | No | — |
+| `media_time_limit` | `number \| string \| null` | No | — |
+| `gif` | `string \| null` | No | — |
+| `media_duration` | `number \| string \| null` | No | — |
+| `transcription` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="poll_options full type">
+
+```text
+{
+  id?: number | string | null,
+  content?: string | null,
+  total_count?: number | string | null,
+  option_id?: number | string | null,
+  ref?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="logic_actions full type">
+
+```text
+{
+  action?: string | null,
+  details?: {
+    to?: {
+      type?: string | null,
+      value?: string | null
+    } | null
+  } | null,
+  condition?: {
+    op?: string | null,
+    vars?: JsonValue[] | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getInsights
+
+`questions.getInsights`
+
+Count the answers to a step, and the votes for each option of a poll.
+
+**Risk:** `read`
+
+```ts
+await corsair.videoask.api.questions.getInsights({ question_id: '7c1d1a57-3f1b-4c57-8d0a-0b1f0a9d1e22', organization_id: '5209e520-0abd-488e-85c9-5383456e1aee' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `question_id` | `number \| string` | Yes | — |
+| `organization_id` | `number \| string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `answers_count` | `number \| string` | Yes | — |
+| `poll_options` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="poll_options full type">
+
+```text
+{
+  id?: number | string | null,
+  content?: string | null,
+  total_count?: number | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listAnswers
+
+`questions.listAnswers`
+
+Read the answers to one step, with media links and transcripts. VideoAsk allows 10 of these calls an hour, so use responses.list and responses.get for regular reading.
+
+**Risk:** `read`
+
+```ts
+await corsair.videoask.api.questions.listAnswers({
+	question_id: '7c1d1a57-3f1b-4c57-8d0a-0b1f0a9d1e22',
+	limit: 20,
+	offset: 0,
+	organization_id: '5209e520-0abd-488e-85c9-5383456e1aee',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `question_id` | `number \| string` | Yes | — |
+| `limit` | `number` | No | — |
+| `offset` | `number` | No | — |
+| `organization_id` | `number \| string` | No | — |
+
+
+
+**Output:** `object[] \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  answer_id: number | string,
+  contact_id?: number | string | null,
+  contact_email?: string | null,
+  contact_name?: string | null,
+  form_id?: number | string | null,
+  form_author_id?: number | string | null,
+  form_hide_branding?: boolean | null,
+  form_share_id?: number | string | null,
+  created_at?: string | null,
+  media_id?: number | string | null,
+  media_url?: string | null,
+  media_type?: string | null,
+  question_id?: number | string | null,
+  share_id?: number | string | null,
+  share_url?: string | null,
+  thumbnail?: string | null,
+  transcode_status?: string | null,
+  transcription?: string | null,
+  type?: string | null,
+  is_public?: boolean | null
+}[] | {
+  results: {
+    answer_id: number | string,
+    contact_id?: number | string | null,
+    contact_email?: string | null,
+    contact_name?: string | null,
+    form_id?: number | string | null,
+    form_author_id?: number | string | null,
+    form_hide_branding?: boolean | null,
+    form_share_id?: number | string | null,
+    created_at?: string | null,
+    media_id?: number | string | null,
+    media_url?: string | null,
+    media_type?: string | null,
+    question_id?: number | string | null,
+    share_id?: number | string | null,
+    share_url?: string | null,
+    thumbnail?: string | null,
+    transcode_status?: string | null,
+    transcription?: string | null,
+    type?: string | null,
+    is_public?: boolean | null
+  }[],
+  next?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## replaceMedia
+
+`questions.replaceMedia`
+
+Replace the video, audio or image of a step with a file, up to 25 MB. The old one is no longer shown and respondents see the new one.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.videoask.api.questions.replaceMedia({ question_id: '7c1d1a57-3f1b-4c57-8d0a-0b1f0a9d1e22', file: 'https://example.org/intro.mp4' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `question_id` | `number \| string` | Yes | — |
+| `file` | `string \| object` | Yes | A file: a public URL to it, or &#123;url, filename?, contentType?&#125;, or &#123;base64, filename?, contentType?&#125; for a small one. |
+| `organization_id` | `number \| string` | No | — |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `question_id` | `number \| string` | Yes | — |
+| `form_id` | `number \| string \| null` | No | — |
+| `metadata` | `Record<string, JsonValue> \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `allowed_answer_media_types` | `string[] \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `thumbnail` | `string \| null` | No | — |
+| `transcode_status` | `string \| null` | No | — |
+| `media_type` | `string \| null` | No | — |
+| `media_url` | `string \| null` | No | — |
+| `share_id` | `number \| string \| null` | No | — |
+| `share_url` | `string \| null` | No | — |
+| `media_id` | `number \| string \| null` | No | — |
+| `poll_options` | `object[] \| null` | No | — |
+| `answers_count` | `number \| string \| null` | No | — |
+| `collect_contact_information` | `boolean \| null` | No | — |
+| `label` | `string \| null` | No | — |
+| `transcribe_status` | `string \| null` | No | — |
+| `allow_multiple_selection` | `boolean \| null` | No | — |
+| `logic_actions` | `object[] \| null` | No | — |
+| `title` | `string \| null` | No | — |
+| `media_time_limit` | `number \| string \| null` | No | — |
+| `gif` | `string \| null` | No | — |
+| `media_duration` | `number \| string \| null` | No | — |
+| `transcription` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="poll_options full type">
+
+```text
+{
+  id?: number | string | null,
+  content?: string | null,
+  total_count?: number | string | null,
+  option_id?: number | string | null,
+  ref?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="logic_actions full type">
+
+```text
+{
+  action?: string | null,
+  details?: {
+    to?: {
+      type?: string | null,
+      value?: string | null
+    } | null
+  } | null,
+  condition?: {
+    op?: string | null,
+    vars?: JsonValue[] | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## setLogic
+
+`questions.setLogic`
+
+Replace the rules that decide which step, end screen or web address follows this one. Rules left out are removed.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.videoask.api.questions.setLogic({
+	question_id: '7c1d1a57-3f1b-4c57-8d0a-0b1f0a9d1e22',
+	body: {
+		logic_actions: [{
+			action: 'jump',
+			details: {
+				to: { type: 'url', value: 'https://www.typeform.com/' },
+			},
+			condition: {
+				op: 'always',
+				vars: [],
+			},
+		}],
+	},
+	organization_id: '5209e520-0abd-488e-85c9-5383456e1aee',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `question_id` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+| `organization_id` | `number \| string` | No | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  logic_actions: {
+    action: string,
+    details: Record<string, JsonValue>,
+    condition: {
+      op: string,
+      vars: JsonValue[]
+    }
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `question_id` | `number \| string` | Yes | — |
+| `form_id` | `number \| string \| null` | No | — |
+| `metadata` | `Record<string, JsonValue> \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `allowed_answer_media_types` | `string[] \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `thumbnail` | `string \| null` | No | — |
+| `transcode_status` | `string \| null` | No | — |
+| `media_type` | `string \| null` | No | — |
+| `media_url` | `string \| null` | No | — |
+| `share_id` | `number \| string \| null` | No | — |
+| `share_url` | `string \| null` | No | — |
+| `media_id` | `number \| string \| null` | No | — |
+| `poll_options` | `object[] \| null` | No | — |
+| `answers_count` | `number \| string \| null` | No | — |
+| `collect_contact_information` | `boolean \| null` | No | — |
+| `label` | `string \| null` | No | — |
+| `transcribe_status` | `string \| null` | No | — |
+| `allow_multiple_selection` | `boolean \| null` | No | — |
+| `logic_actions` | `object[] \| null` | No | — |
+| `title` | `string \| null` | No | — |
+| `media_time_limit` | `number \| string \| null` | No | — |
+| `gif` | `string \| null` | No | — |
+| `media_duration` | `number \| string \| null` | No | — |
+| `transcription` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="poll_options full type">
+
+```text
+{
+  id?: number | string | null,
+  content?: string | null,
+  total_count?: number | string | null,
+  option_id?: number | string | null,
+  ref?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="logic_actions full type">
+
+```text
+{
+  action?: string | null,
+  details?: {
+    to?: {
+      type?: string | null,
+      value?: string | null
+    } | null
+  } | null,
+  condition?: {
+    op?: string | null,
+    vars?: JsonValue[] | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## setPayment
+
+`questions.setPayment`
+
+Turn a step into a payment and set the price respondents are asked to pay.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.videoask.api.questions.setPayment({
+	question_id: '7c1d1a57-3f1b-4c57-8d0a-0b1f0a9d1e22',
+	body: {
+		metadata: { currency: 'usd', amount: 50 },
+	},
+	organization_id: '5209e520-0abd-488e-85c9-5383456e1aee',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `question_id` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+| `organization_id` | `number \| string` | No | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  metadata: {
+    currency: string,
+    amount: number
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `question_id` | `number \| string` | Yes | — |
+| `form_id` | `number \| string \| null` | No | — |
+| `metadata` | `Record<string, JsonValue> \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `allowed_answer_media_types` | `string[] \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `thumbnail` | `string \| null` | No | — |
+| `transcode_status` | `string \| null` | No | — |
+| `media_type` | `string \| null` | No | — |
+| `media_url` | `string \| null` | No | — |
+| `share_id` | `number \| string \| null` | No | — |
+| `share_url` | `string \| null` | No | — |
+| `media_id` | `number \| string \| null` | No | — |
+| `poll_options` | `object[] \| null` | No | — |
+| `answers_count` | `number \| string \| null` | No | — |
+| `collect_contact_information` | `boolean \| null` | No | — |
+| `label` | `string \| null` | No | — |
+| `transcribe_status` | `string \| null` | No | — |
+| `allow_multiple_selection` | `boolean \| null` | No | — |
+| `logic_actions` | `object[] \| null` | No | — |
+| `title` | `string \| null` | No | — |
+| `media_time_limit` | `number \| string \| null` | No | — |
+| `gif` | `string \| null` | No | — |
+| `media_duration` | `number \| string \| null` | No | — |
+| `transcription` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="poll_options full type">
+
+```text
+{
+  id?: number | string | null,
+  content?: string | null,
+  total_count?: number | string | null,
+  option_id?: number | string | null,
+  ref?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="logic_actions full type">
+
+```text
+{
+  action?: string | null,
+  details?: {
+    to?: {
+      type?: string | null,
+      value?: string | null
+    } | null
+  } | null,
+  condition?: {
+    op?: string | null,
+    vars?: JsonValue[] | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## setPollOptions
+
+`questions.setPollOptions`
+
+Replace the options of a poll. Options left out are removed, so read the step first and send every option you want to keep with its id.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.videoask.api.questions.setPollOptions({
+	question_id: '7c1d1a57-3f1b-4c57-8d0a-0b1f0a9d1e22',
+	body: {
+		poll_options: [{ id: '0b9c5d2e-6c1f-4f0e-9a55-1f7a2f0d7c11', option_id: '0b9c5d2e-6c1f-4f0e-9a55-1f7a2f0d7c11', content: 'Option 1' }, { content: 'Option 2' }],
+	},
+	organization_id: '5209e520-0abd-488e-85c9-5383456e1aee',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `question_id` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+| `organization_id` | `number \| string` | No | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  poll_options: {
+    content: string,
+    id?: number | string,
+    option_id?: number | string,
+    ref?: number | string,
+    total_count?: number
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `question_id` | `number \| string` | Yes | — |
+| `form_id` | `number \| string \| null` | No | — |
+| `metadata` | `Record<string, JsonValue> \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `allowed_answer_media_types` | `string[] \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `thumbnail` | `string \| null` | No | — |
+| `transcode_status` | `string \| null` | No | — |
+| `media_type` | `string \| null` | No | — |
+| `media_url` | `string \| null` | No | — |
+| `share_id` | `number \| string \| null` | No | — |
+| `share_url` | `string \| null` | No | — |
+| `media_id` | `number \| string \| null` | No | — |
+| `poll_options` | `object[] \| null` | No | — |
+| `answers_count` | `number \| string \| null` | No | — |
+| `collect_contact_information` | `boolean \| null` | No | — |
+| `label` | `string \| null` | No | — |
+| `transcribe_status` | `string \| null` | No | — |
+| `allow_multiple_selection` | `boolean \| null` | No | — |
+| `logic_actions` | `object[] \| null` | No | — |
+| `title` | `string \| null` | No | — |
+| `media_time_limit` | `number \| string \| null` | No | — |
+| `gif` | `string \| null` | No | — |
+| `media_duration` | `number \| string \| null` | No | — |
+| `transcription` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="poll_options full type">
+
+```text
+{
+  id?: number | string | null,
+  content?: string | null,
+  total_count?: number | string | null,
+  option_id?: number | string | null,
+  ref?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="logic_actions full type">
+
+```text
+{
+  action?: string | null,
+  details?: {
+    to?: {
+      type?: string | null,
+      value?: string | null
+    } | null
+  } | null,
+  condition?: {
+    op?: string | null,
+    vars?: JsonValue[] | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## trim
+
+`questions.trim`
+
+Cut the video of a step to the part between start_time and end_time, in milliseconds. This changes the live step. The reply names a task that is still running.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.videoask.api.questions.trim({
+	question_id: '7c1d1a57-3f1b-4c57-8d0a-0b1f0a9d1e22',
+	body: { start_time: 0, end_time: 3000 },
+	organization_id: '5209e520-0abd-488e-85c9-5383456e1aee',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `question_id` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+| `organization_id` | `number \| string` | No | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  start_time: number,
+  end_time: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `task_id` | `number \| string` | Yes | — |
+
+
+
+---
+
+## update
+
+`questions.update`
+
+Edit the text, script, title or answer type of a step. Fields left out keep their values. Use questions.setPollOptions, questions.setLogic and questions.setPayment for the rest.
+
+**Risk:** `write`
+
+```ts
+await corsair.videoask.api.questions.update({
+	question_id: '7c1d1a57-3f1b-4c57-8d0a-0b1f0a9d1e22',
+	body: {
+		title: 'Example title',
+		metadata: { text: 'What brings you here?' },
+	},
+	organization_id: '5209e520-0abd-488e-85c9-5383456e1aee',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `question_id` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+| `organization_id` | `number \| string` | No | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  title?: string | null,
+  type?: standard | poll | file_upload | live_call,
+  allowed_answer_media_types?: (video | audio | text)[],
+  collect_contact_information?: boolean,
+  media_time_limit?: number | null,
+  allow_multiple_selection?: boolean,
+  metadata?: {
+    text?: string | null,
+    notes?: string | null,
+    darken_text_background?: boolean,
+    fit_video?: boolean,
+    overlay_text_size?: number | string,
+    disable_data_collection?: boolean,
+    answer_reveal_delay_time?: number | null,
+    randomize_poll_options?: boolean,
+    custom_type?: nps | button | calendly,
+    left_label?: string,
+    right_label?: string,
+    calendly_url?: string,
+    live_call_cta_label?: string,
+    live_call_cta_reject_label?: string,
+    file_upload_cta_label?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `question_id` | `number \| string` | Yes | — |
+| `form_id` | `number \| string \| null` | No | — |
+| `metadata` | `Record<string, JsonValue> \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `allowed_answer_media_types` | `string[] \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `thumbnail` | `string \| null` | No | — |
+| `transcode_status` | `string \| null` | No | — |
+| `media_type` | `string \| null` | No | — |
+| `media_url` | `string \| null` | No | — |
+| `share_id` | `number \| string \| null` | No | — |
+| `share_url` | `string \| null` | No | — |
+| `media_id` | `number \| string \| null` | No | — |
+| `poll_options` | `object[] \| null` | No | — |
+| `answers_count` | `number \| string \| null` | No | — |
+| `collect_contact_information` | `boolean \| null` | No | — |
+| `label` | `string \| null` | No | — |
+| `transcribe_status` | `string \| null` | No | — |
+| `allow_multiple_selection` | `boolean \| null` | No | — |
+| `logic_actions` | `object[] \| null` | No | — |
+| `title` | `string \| null` | No | — |
+| `media_time_limit` | `number \| string \| null` | No | — |
+| `gif` | `string \| null` | No | — |
+| `media_duration` | `number \| string \| null` | No | — |
+| `transcription` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="poll_options full type">
+
+```text
+{
+  id?: number | string | null,
+  content?: string | null,
+  total_count?: number | string | null,
+  option_id?: number | string | null,
+  ref?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="logic_actions full type">
+
+```text
+{
+  action?: string | null,
+  details?: {
+    to?: {
+      type?: string | null,
+      value?: string | null
+    } | null
+  } | null,
+  condition?: {
+    op?: string | null,
+    vars?: JsonValue[] | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

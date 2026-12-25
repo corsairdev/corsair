@@ -1,0 +1,1420 @@
+{
+  "id": "evernote",
+  "displayName": "Evernote",
+  "description": "Search and manage notes, tasks, notebooks, tags and spaces through the official Evernote MCP server.",
+  "npmPackageName": "@corsair-dev/evernote",
+  "authTypes": ["oauth_2"],
+  "recommendedAuth": "oauth_2",
+  "counts": {
+    "api": 28,
+    "webhooks": 0,
+    "db": 0
+  },
+  "category": "docs",
+  "auth": [
+    {
+      "authType": "oauth_2",
+      "integrationFields": ["client_id", "client_secret", "redirect_url"],
+      "accountFields": [
+        "access_token",
+        "refresh_token",
+        "expires_at",
+        "scope",
+        "webhook_signature"
+      ]
+    }
+  ],
+  "api": [
+    {
+      "path": "evernote.api.attachments.upload",
+      "shortPath": "attachments.upload",
+      "description": "Upload and register a file on a note. Insert the returned en-media tag with notes.edit to display it.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "noteId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "file",
+            "optional": false,
+            "type": "string | { url: string, filename?: string, contentType?: string } | { base64: string, filename?: string, contentType?: string }",
+            "description": "A file: a public URL to it, or {url, filename?, contentType?}, or {base64, filename?, contentType?} for a small one."
+          },
+          {
+            "key": "filename",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "mimeType",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "width",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "height",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "sourceUrl",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "content",
+            "optional": false,
+            "type": "{ type: string, text?: string }[]"
+          },
+          {
+            "key": "structuredContent",
+            "optional": true,
+            "type": "Record<string, any>"
+          },
+          {
+            "key": "isError",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      }
+    },
+    {
+      "path": "evernote.api.notebooks.create",
+      "shortPath": "notebooks.create",
+      "description": "Create a notebook in your account or an existing space.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "workspaceId",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "content",
+            "optional": false,
+            "type": "{ type: string, text?: string }[]"
+          },
+          {
+            "key": "structuredContent",
+            "optional": true,
+            "type": "Record<string, any>"
+          },
+          {
+            "key": "isError",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      }
+    },
+    {
+      "path": "evernote.api.notebooks.move",
+      "shortPath": "notebooks.move",
+      "description": "Move a notebook and its notes to a space or use null to remove it from the space. Access may change.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "notebookId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "destinationSpaceId",
+            "optional": false,
+            "type": "string | null"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "content",
+            "optional": false,
+            "type": "{ type: string, text?: string }[]"
+          },
+          {
+            "key": "structuredContent",
+            "optional": true,
+            "type": "Record<string, any>"
+          },
+          {
+            "key": "isError",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      }
+    },
+    {
+      "path": "evernote.api.notebooks.rename",
+      "shortPath": "notebooks.rename",
+      "description": "Rename a notebook found by notebooks.search.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "notebookId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "newName",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "content",
+            "optional": false,
+            "type": "{ type: string, text?: string }[]"
+          },
+          {
+            "key": "structuredContent",
+            "optional": true,
+            "type": "Record<string, any>"
+          },
+          {
+            "key": "isError",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      }
+    },
+    {
+      "path": "evernote.api.notebooks.search",
+      "shortPath": "notebooks.search",
+      "description": "Find notebooks and space IDs by name or list the default notebook.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "query",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "maxResults",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "sortBy",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "defaultOnly",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "content",
+            "optional": false,
+            "type": "{ type: string, text?: string }[]"
+          },
+          {
+            "key": "structuredContent",
+            "optional": true,
+            "type": "Record<string, any>"
+          },
+          {
+            "key": "isError",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      }
+    },
+    {
+      "path": "evernote.api.notes.create",
+      "shortPath": "notes.create",
+      "description": "Create an empty note. Add text with notes.edit using the returned noteId.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "title",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "tagIds",
+            "optional": true,
+            "type": "string[]"
+          },
+          {
+            "key": "notebookId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "workspaceId",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "content",
+            "optional": false,
+            "type": "{ type: string, text?: string }[]"
+          },
+          {
+            "key": "structuredContent",
+            "optional": true,
+            "type": "Record<string, any>"
+          },
+          {
+            "key": "isError",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      }
+    },
+    {
+      "path": "evernote.api.notes.delete",
+      "shortPath": "notes.delete",
+      "description": "Move a note to trash.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "noteId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "content",
+            "optional": false,
+            "type": "{ type: string, text?: string }[]"
+          },
+          {
+            "key": "structuredContent",
+            "optional": true,
+            "type": "Record<string, any>"
+          },
+          {
+            "key": "isError",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      }
+    },
+    {
+      "path": "evernote.api.notes.edit",
+      "shortPath": "notes.edit",
+      "description": "Rename a note or append, prepend or replace an ENML fragment. For replacement, copy an exact unique find string from notes.get.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "noteId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "mode",
+            "optional": true,
+            "type": "prepend | append | replace"
+          },
+          {
+            "key": "content",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "find",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "content",
+            "optional": false,
+            "type": "{ type: string, text?: string }[]"
+          },
+          {
+            "key": "structuredContent",
+            "optional": true,
+            "type": "Record<string, any>"
+          },
+          {
+            "key": "isError",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      }
+    },
+    {
+      "path": "evernote.api.notes.get",
+      "shortPath": "notes.get",
+      "description": "Read a note, its ENML, task IDs and attachment metadata by ID or note link.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "noteId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "content",
+            "optional": false,
+            "type": "{ type: string, text?: string }[]"
+          },
+          {
+            "key": "structuredContent",
+            "optional": true,
+            "type": "Record<string, any>"
+          },
+          {
+            "key": "isError",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      }
+    },
+    {
+      "path": "evernote.api.notes.move",
+      "shortPath": "notes.move",
+      "description": "Move notes to a notebook or space. This can change who sees them.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "noteIds",
+            "optional": false,
+            "type": "string[]"
+          },
+          {
+            "key": "destinationNotebookId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "destinationWorkspaceId",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "content",
+            "optional": false,
+            "type": "{ type: string, text?: string }[]"
+          },
+          {
+            "key": "structuredContent",
+            "optional": true,
+            "type": "Record<string, any>"
+          },
+          {
+            "key": "isError",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      }
+    },
+    {
+      "path": "evernote.api.notes.restore",
+      "shortPath": "notes.restore",
+      "description": "Restore a trashed note to its notebook. Find it with the query intrash:true.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "noteId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "content",
+            "optional": false,
+            "type": "{ type: string, text?: string }[]"
+          },
+          {
+            "key": "structuredContent",
+            "optional": true,
+            "type": "Record<string, any>"
+          },
+          {
+            "key": "isError",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      }
+    },
+    {
+      "path": "evernote.api.notes.search",
+      "shortPath": "notes.search",
+      "description": "Search by keyword, notebook, tag or date. An empty query lists active notes. Page with startIndex and maxResults.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "query",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "ascending",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "clientTimeZone",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "fullBooleanSearch",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "maxResults",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "sortBy",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "startIndex",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "content",
+            "optional": false,
+            "type": "{ type: string, text?: string }[]"
+          },
+          {
+            "key": "structuredContent",
+            "optional": true,
+            "type": "Record<string, any>"
+          },
+          {
+            "key": "isError",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      }
+    },
+    {
+      "path": "evernote.api.notes.semanticSearch",
+      "shortPath": "notes.semanticSearch",
+      "description": "Find notes by meaning. Optionally fall back to keyword search.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "query",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "clientTimeZone",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "keywordSearchFallback",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "maxResults",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "content",
+            "optional": false,
+            "type": "{ type: string, text?: string }[]"
+          },
+          {
+            "key": "structuredContent",
+            "optional": true,
+            "type": "Record<string, any>"
+          },
+          {
+            "key": "isError",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      }
+    },
+    {
+      "path": "evernote.api.notes.updateTags",
+      "shortPath": "notes.updateTags",
+      "description": "Add or remove selected tags without replacing other tags.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "noteIds",
+            "optional": false,
+            "type": "string[]"
+          },
+          {
+            "key": "tagIdsToAdd",
+            "optional": true,
+            "type": "string[]"
+          },
+          {
+            "key": "tagIdsToRemove",
+            "optional": true,
+            "type": "string[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "content",
+            "optional": false,
+            "type": "{ type: string, text?: string }[]"
+          },
+          {
+            "key": "structuredContent",
+            "optional": true,
+            "type": "Record<string, any>"
+          },
+          {
+            "key": "isError",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      }
+    },
+    {
+      "path": "evernote.api.spaces.create",
+      "shortPath": "spaces.create",
+      "description": "Create a private invite-only space.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "content",
+            "optional": false,
+            "type": "{ type: string, text?: string }[]"
+          },
+          {
+            "key": "structuredContent",
+            "optional": true,
+            "type": "Record<string, any>"
+          },
+          {
+            "key": "isError",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      }
+    },
+    {
+      "path": "evernote.api.spaces.createShared",
+      "shortPath": "spaces.createShared",
+      "description": "Create a discoverable or open space. An open space grants joining members the specified privilege.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "type",
+            "optional": false,
+            "type": "DISCOVERABLE | OPEN"
+          },
+          {
+            "key": "defaultPrivilege",
+            "optional": true,
+            "type": "READ | EDIT | EDIT_AND_MANAGE"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "content",
+            "optional": false,
+            "type": "{ type: string, text?: string }[]"
+          },
+          {
+            "key": "structuredContent",
+            "optional": true,
+            "type": "Record<string, any>"
+          },
+          {
+            "key": "isError",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      }
+    },
+    {
+      "path": "evernote.api.spaces.get",
+      "shortPath": "spaces.get",
+      "description": "Read a space by the workspaceId returned by spaces.search.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "workspaceId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "content",
+            "optional": false,
+            "type": "{ type: string, text?: string }[]"
+          },
+          {
+            "key": "structuredContent",
+            "optional": true,
+            "type": "Record<string, any>"
+          },
+          {
+            "key": "isError",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      }
+    },
+    {
+      "path": "evernote.api.spaces.search",
+      "shortPath": "spaces.search",
+      "description": "List spaces or search by name.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "query",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "maxResults",
+            "optional": true,
+            "type": "number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "content",
+            "optional": false,
+            "type": "{ type: string, text?: string }[]"
+          },
+          {
+            "key": "structuredContent",
+            "optional": true,
+            "type": "Record<string, any>"
+          },
+          {
+            "key": "isError",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      }
+    },
+    {
+      "path": "evernote.api.tags.create",
+      "shortPath": "tags.create",
+      "description": "Create a new tag.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "color",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "content",
+            "optional": false,
+            "type": "{ type: string, text?: string }[]"
+          },
+          {
+            "key": "structuredContent",
+            "optional": true,
+            "type": "Record<string, any>"
+          },
+          {
+            "key": "isError",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      }
+    },
+    {
+      "path": "evernote.api.tags.edit",
+      "shortPath": "tags.edit",
+      "description": "Rename, recolor or move a tag. Pass null to clear its parent or color.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "tagId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "color",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "parentId",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "content",
+            "optional": false,
+            "type": "{ type: string, text?: string }[]"
+          },
+          {
+            "key": "structuredContent",
+            "optional": true,
+            "type": "Record<string, any>"
+          },
+          {
+            "key": "isError",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      }
+    },
+    {
+      "path": "evernote.api.tags.search",
+      "shortPath": "tags.search",
+      "description": "Find tags by name and list their IDs.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "query",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "maxResults",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "sortBy",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "content",
+            "optional": false,
+            "type": "{ type: string, text?: string }[]"
+          },
+          {
+            "key": "structuredContent",
+            "optional": true,
+            "type": "Record<string, any>"
+          },
+          {
+            "key": "isError",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      }
+    },
+    {
+      "path": "evernote.api.tasks.create",
+      "shortPath": "tasks.create",
+      "description": "Create a task inside a note. If only the group was created, inspect the note before retrying.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "label",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "noteId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "find",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "mode",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "sortWeight",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "taskGroupNoteLevelId",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "content",
+            "optional": false,
+            "type": "{ type: string, text?: string }[]"
+          },
+          {
+            "key": "structuredContent",
+            "optional": true,
+            "type": "Record<string, any>"
+          },
+          {
+            "key": "isError",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      }
+    },
+    {
+      "path": "evernote.api.tasks.delete",
+      "shortPath": "tasks.delete",
+      "description": "Delete a task. Removing the last task can remove its group from the note.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "taskId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "content",
+            "optional": false,
+            "type": "{ type: string, text?: string }[]"
+          },
+          {
+            "key": "structuredContent",
+            "optional": true,
+            "type": "Record<string, any>"
+          },
+          {
+            "key": "isError",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      }
+    },
+    {
+      "path": "evernote.api.tasks.get",
+      "shortPath": "tasks.get",
+      "description": "Read a task by the ID from a task search or notes.get.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "taskId",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "content",
+            "optional": false,
+            "type": "{ type: string, text?: string }[]"
+          },
+          {
+            "key": "structuredContent",
+            "optional": true,
+            "type": "Record<string, any>"
+          },
+          {
+            "key": "isError",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      }
+    },
+    {
+      "path": "evernote.api.tasks.search",
+      "shortPath": "tasks.search",
+      "description": "Search owned and assigned tasks on individual accounts. Pass nextCursor back as cursor.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "open | completed"
+          },
+          {
+            "key": "priority",
+            "optional": true,
+            "type": "high | medium | low | none"
+          },
+          {
+            "key": "flagged",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "recurring",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "searchString",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "noteId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "dueDate",
+            "optional": true,
+            "type": "{ from?: string, to?: string }"
+          },
+          {
+            "key": "assigneeScope",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "content",
+            "optional": false,
+            "type": "{ type: string, text?: string }[]"
+          },
+          {
+            "key": "structuredContent",
+            "optional": true,
+            "type": "Record<string, any>"
+          },
+          {
+            "key": "isError",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      }
+    },
+    {
+      "path": "evernote.api.tasks.searchAssigned",
+      "shortPath": "tasks.searchAssigned",
+      "description": "Search tasks assigned to you on business accounts.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "open | completed"
+          },
+          {
+            "key": "priority",
+            "optional": true,
+            "type": "high | medium | low | none"
+          },
+          {
+            "key": "flagged",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "recurring",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "searchString",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "noteId",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "dueDate",
+            "optional": true,
+            "type": "{ from?: string, to?: string }"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "content",
+            "optional": false,
+            "type": "{ type: string, text?: string }[]"
+          },
+          {
+            "key": "structuredContent",
+            "optional": true,
+            "type": "Record<string, any>"
+          },
+          {
+            "key": "isError",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      }
+    },
+    {
+      "path": "evernote.api.tasks.setStatus",
+      "shortPath": "tasks.setStatus",
+      "description": "Complete or reopen a task. Completing a recurring task also advances its due date.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "taskId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "status",
+            "optional": false,
+            "type": "open | completed"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "content",
+            "optional": false,
+            "type": "{ type: string, text?: string }[]"
+          },
+          {
+            "key": "structuredContent",
+            "optional": true,
+            "type": "Record<string, any>"
+          },
+          {
+            "key": "isError",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      }
+    },
+    {
+      "path": "evernote.api.tasks.update",
+      "shortPath": "tasks.update",
+      "description": "Edit task details or a recurrence. Pass null to clear description, due date or recurrence.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "taskId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "label",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "flag",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "priority",
+            "optional": true,
+            "type": "high | medium | low | none"
+          },
+          {
+            "key": "dueDate",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "dueDateUIOption",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "idClock",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "sortWeight",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "timeZone",
+            "optional": true,
+            "type": "string"
+          },
+          {
+            "key": "recurrence",
+            "optional": true,
+            "type": "{ frequency: string } | null"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "content",
+            "optional": false,
+            "type": "{ type: string, text?: string }[]"
+          },
+          {
+            "key": "structuredContent",
+            "optional": true,
+            "type": "Record<string, any>"
+          },
+          {
+            "key": "isError",
+            "optional": true,
+            "type": "boolean"
+          }
+        ]
+      }
+    }
+  ],
+  "webhooks": [],
+  "db": []
+}

@@ -1,0 +1,186 @@
+---
+title: "Mendeley API: Datasets"
+sidebarTitle: "Datasets"
+description: "Mendeley API reference for Datasets: 3 `mendeley.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Mendeley API reference](/plugins/mendeley/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## downloadFile
+
+`datasets.downloadFile`
+
+Download a dataset file using its content_details.id from the dataset record. Temporary links stay private.
+
+**Risk:** `read`
+
+```ts
+await corsair.mendeley.api.datasets.downloadFile({ id: '856xgy2hy9', content_id: '3f2f968f-553b-467d-8121-ba02cab937a0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `content_id` | `string \| number` | Yes | — |
+| `version` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a file id (fil_…): pass it to another app wherever that app takes a file URL, or read its text a page at a time with corsair.files.api files.text. |
+| `sourceUrl` | `string` | No | The app's own short-lived link to this file, when it gives one. Anyone holding it can download the file until sourceUrlExpiresAt. |
+| `sourceUrlExpiresAt` | `string` | No | When sourceUrl stops working (ISO 8601), when the app says. Missing when the app gives no time. |
+
+
+
+---
+
+## get
+
+`datasets.get`
+
+Read a published dataset by its short ID and optional version.
+
+**Risk:** `read`
+
+```ts
+await corsair.mendeley.api.datasets.get({ id: '856xgy2hy9', version: 2 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `version` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `name` | `string \| null` | No | — |
+| `version` | `number \| string \| null` | No | — |
+| `short_id` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `owner_id` | `string \| null` | No | — |
+| `contributors` | `object[] \| null` | No | — |
+| `files` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="contributors full type">
+
+```text
+{
+  first_name?: string | null,
+  last_name?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="files full type">
+
+```text
+{
+  filename?: string | null,
+  id?: string | null,
+  name?: string | null,
+  content_details?: {
+    id: string | number,
+    size?: number | string | null,
+    content_type?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`datasets.list`
+
+List public datasets, optionally by article DOI. Pass field paths such as results.contributors.first_name. The ID is always requested.
+
+**Risk:** `read`
+
+```ts
+await corsair.mendeley.api.datasets.list({
+	fields: ['results.id', 'results.name', 'results.description', 'results.version'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | — |
+| `marker` | `string` | No | — |
+| `next_url` | `string` | No | — |
+| `article_doi` | `string` | No | — |
+| `order` | `asc \| desc` | No | — |
+| `fields` | `string[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `next_url` | `string \| null` | Yes | — |
+| `total` | `number \| null` | Yes | — |
+| `items` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id: string | number,
+  name?: string | null,
+  version?: number | string | null,
+  short_id?: string | null,
+  description?: string | null,
+  owner_id?: string | null,
+  contributors?: {
+    first_name?: string | null,
+    last_name?: string | null
+  }[] | null,
+  files?: {
+    filename?: string | null,
+    id?: string | null,
+    name?: string | null,
+    content_details?: {
+      id: string | number,
+      size?: number | string | null,
+      content_type?: string | null
+    } | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

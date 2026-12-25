@@ -1,0 +1,155 @@
+---
+title: "Mighty Networks API: Comment Reactions"
+sidebarTitle: "Comment Reactions"
+description: "Mighty Networks API reference for Comment Reactions: 3 `mightynetworks.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Mighty Networks API reference](/plugins/mightynetworks/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## add
+
+`commentReactions.add`
+
+React to a comment with an emoji as the owner of the key. In a space the owner has not joined, Mighty refuses.
+
+**Risk:** `write`
+
+```ts
+await corsair.mightynetworks.api.commentReactions.add({
+	comment_id: 1234,
+	body: { emoji: '🎨' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `comment_id` | `number \| string` | Yes | The ID of the comment |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  emoji: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `space_id` | `number \| string \| null` | No | — |
+| `network_id` | `number \| string \| null` | No | — |
+| `targetable_id` | `number \| string \| null` | No | — |
+| `targetable_type` | `string \| null` | No | — |
+| `targetable_space_id` | `number \| string \| null` | No | — |
+| `emoji` | `string \| null` | No | — |
+| `base_emoji` | `string \| null` | No | — |
+| `member_id` | `number \| string \| null` | No | — |
+
+
+
+---
+
+## list
+
+`commentReactions.list`
+
+List the reactions to a comment. Raise page while links.next is set.
+
+**Risk:** `read`
+
+```ts
+await corsair.mightynetworks.api.commentReactions.list({ comment_id: 1234, page: 1, per_page: 50 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `comment_id` | `number \| string` | Yes | The ID of the comment |
+| `page` | `number` | No | Page number for pagination |
+| `per_page` | `number` | No | Items per page (max 100) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `links` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: number | string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  space_id?: number | string | null,
+  network_id?: number | string | null,
+  targetable_id?: number | string | null,
+  targetable_type?: string | null,
+  targetable_space_id?: number | string | null,
+  emoji?: string | null,
+  base_emoji?: string | null,
+  member_id?: number | string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  self?: string | null,
+  next?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## remove
+
+`commentReactions.remove`
+
+Take back the key owner's own reaction to a comment.
+
+**Risk:** `write`
+
+```ts
+await corsair.mightynetworks.api.commentReactions.remove({ comment_id: 1234 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `comment_id` | `number \| string` | Yes | The ID of the comment |
+
+
+
+**Output:** `null`
+
+
+---
+

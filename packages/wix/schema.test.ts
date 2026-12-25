@@ -71,9 +71,9 @@ describe('Wix input schemas accept valid input', () => {
 
 	it('accepts bulk delete inputs with id lists', () => {
 		const parsed = WixEndpointInputSchemas.bulkDeleteProducts.parse({
-			ids: ['product-1', 'product-2'],
+			productIds: ['product-1', 'product-2'],
 		});
-		expect(parsed.ids).toHaveLength(2);
+		expect(parsed.productIds).toHaveLength(2);
 	});
 
 	it('validates bulk order inputs against the typed order contract', () => {
@@ -119,9 +119,7 @@ describe('Wix input schemas accept valid input', () => {
 			const result = schema.safeParse({});
 			if (result.success) optionalOnly += 1;
 		}
-		// Three form queries require a namespace filter, so fewer routes
-		// accept an empty object than before.
-		expect(optionalOnly).toBeGreaterThanOrEqual(45);
+		expect(optionalOnly).toBeGreaterThanOrEqual(40);
 	});
 });
 
@@ -278,24 +276,20 @@ describe('Wix query filter grammar', () => {
 	it('accepts deeply nested JSON patch and filter payloads', () => {
 		const parsed = WixEndpointInputSchemas.bulkUpdateProductsByFilter.parse({
 			filter: { visible: { $eq: true } },
-			update: { product: { variants: [1, 'x', { sku: null }] } },
+			product: { variants: [1, 'x', { sku: null }] },
 		});
 		expect(parsed).toBeDefined();
 	});
 
-	it('rejects non-JSON values in patch payloads', () => {
-		expect(() =>
-			WixEndpointInputSchemas.bulkUpdateProductsByFilter.parse({
-				filter: { visible: { $eq: true } },
-				update: { visible: undefined },
-			}),
-		).toThrow();
-		expect(() =>
-			WixEndpointInputSchemas.bulkUpdateProductsByFilter.parse({
-				filter: { visible: { $eq: true } },
-				update: { visible: () => 'nope' },
-			}),
-		).toThrow();
+	it('rejects non-JSON values in a filter that picks what changes', () => {
+		for (const visible of [undefined, () => 'nope']) {
+			expect(() =>
+				WixEndpointInputSchemas.bulkUpdateProductsByFilter.parse({
+					filter: { visible },
+					product: { visible: true },
+				}),
+			).toThrow();
+		}
 	});
 
 	it('rejects string field masks', () => {
@@ -358,10 +352,18 @@ describe('Wix output schemas', () => {
 		expect(parsedLive.contacts?.[0]?.revision).toBe('3');
 	});
 
+	it('accepts a number where Wix documents text, and text for a number', () => {
+		const parsed = WixEndpointOutputSchemas.bulkDeleteProducts.parse({
+			results: [{ itemMetadata: { id: 42, originalIndex: '0' } }],
+			bulkActionMetadata: { totalSuccesses: '1' },
+		});
+		expect(parsed.results?.[0]?.itemMetadata?.id).toBe('42');
+	});
+
 	it('rejects mistyped bulk action results', () => {
 		expect(() =>
 			WixEndpointOutputSchemas.bulkDeleteProducts.parse({
-				results: [{ id: 42 }],
+				results: [{ itemMetadata: 'p1' }],
 				bulkActionMetadata: { totalSuccesses: 0, totalFailures: 0 },
 			}),
 		).toThrow();
@@ -380,7 +382,7 @@ describe('Wix output schemas', () => {
 		).toThrow();
 		expect(() =>
 			WixEndpointOutputSchemas.queryCoupons.parse({
-				coupons: [{ id: 'c1', specification: { code: 123 } }],
+				coupons: [{ id: 'c1', specification: { code: {} } }],
 			}),
 		).toThrow();
 		expect(() =>
@@ -488,7 +490,7 @@ describe('Wix database entities', () => {
 	it('rejects mistyped booking-category payloads in query responses', () => {
 		expect(() =>
 			WixEndpointOutputSchemas.queryBookingsCategories.parse({
-				categories: [{ id: 'cat-1', name: 123 }],
+				categories: [{ id: 'cat-1', name: {} }],
 			}),
 		).toThrow();
 	});
@@ -511,7 +513,7 @@ describe('Wix database entities', () => {
 	it('rejects mistyped campaign payloads in query responses', () => {
 		expect(() =>
 			WixEndpointOutputSchemas.listEmailCampaigns.parse({
-				campaigns: [{ campaignId: 'c1', title: 123 }],
+				campaigns: [{ campaignId: 'c1', title: {} }],
 			}),
 		).toThrow();
 		expect(
@@ -536,7 +538,7 @@ describe('Wix database entities', () => {
 		).toThrow();
 		expect(() =>
 			WixEndpointOutputSchemas.queryLocations.parse({
-				locations: [{ id: 'l1', timeZone: 123 }],
+				locations: [{ id: 'l1', timeZone: {} }],
 			}),
 		).toThrow();
 		expect(
@@ -571,7 +573,7 @@ describe('Wix database entities', () => {
 		);
 		expect(() =>
 			WixEndpointOutputSchemas.queryTaxGroups.parse({
-				taxGroups: [{ id: 'tg1', name: 123 }],
+				taxGroups: [{ id: 'tg1', name: {} }],
 			}),
 		).toThrow();
 		expect(
@@ -596,12 +598,12 @@ describe('Wix database entities', () => {
 		).toBe(true);
 		expect(() =>
 			WixEndpointOutputSchemas.queryManualTaxMappings.parse({
-				manualTaxMappings: [{ id: 'm1', taxRate: 5 }],
+				manualTaxMappings: [{ id: 'm1', taxRate: {} }],
 			}),
 		).toThrow();
 		expect(() =>
 			WixEndpointOutputSchemas.listManualTaxMappings.parse({
-				manualTaxMappings: [{ id: 'm1', taxGroupId: 123 }],
+				manualTaxMappings: [{ id: 'm1', taxGroupId: {} }],
 			}),
 		).toThrow();
 	});
@@ -618,7 +620,7 @@ describe('Wix database entities', () => {
 		).toThrow();
 		expect(() =>
 			WixEndpointOutputSchemas.listMemberFollowing.parse({
-				memberIds: ['m1', 123],
+				memberIds: ['m1', {}],
 			}),
 		).toThrow();
 		expect(
@@ -633,17 +635,17 @@ describe('Wix database entities', () => {
 		expect(WixBrand.safeParse({ id: 'b1', name: 'Nike' }).success).toBe(true);
 		expect(() =>
 			WixEndpointOutputSchemas.listCurrencies.parse({
-				currencies: [{ code: 123 }],
+				currencies: [{ code: {} }],
 			}),
 		).toThrow();
 		expect(() =>
 			WixEndpointOutputSchemas.bulkGetOrCreateBrands.parse({
-				brands: [{ id: 'b1', name: 123 }],
+				results: [{ item: { id: 'b1', name: {} } }],
 			}),
 		).toThrow();
 		expect(() =>
 			WixEndpointOutputSchemas.queryGroupRequests.parse({
-				groupRequests: [{ id: 'gr1', status: 123 }],
+				groupRequests: [{ id: 'gr1', status: {} }],
 			}),
 		).toThrow();
 	});

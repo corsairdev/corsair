@@ -1,0 +1,618 @@
+---
+title: "Mighty Networks API: Members"
+sidebarTitle: "Members"
+description: "Mighty Networks API reference for Members: 12 `mightynetworks.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Mighty Networks API reference](/plugins/mightynetworks/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`members.create`
+
+Add a member to the Network. Mighty emails them a sign-in link unless send_welcome_email is false. An account that already has this email is reused and gets the name you send. A host can manage everything in the Network. The community's automations may message the member.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mightynetworks.api.members.create({
+	body: {
+		email: 'user@example.com',
+		first_name: 'John',
+		last_name: 'Doe',
+		role: 'contributor',
+		send_welcome_email: false,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  email: string,
+  first_name: string,
+  last_name: string,
+  role?: host | moderator | contributor,
+  member_type?: full | limited,
+  space_ids?: (number | string)[],
+  send_welcome_email?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `email` | `string \| null` | No | — |
+| `member_type` | `string \| null` | No | — |
+| `first_name` | `string \| null` | No | — |
+| `last_name` | `string \| null` | No | — |
+| `time_zone` | `string \| null` | No | — |
+| `location` | `string \| null` | No | — |
+| `bio` | `string \| null` | No | — |
+| `referral_count` | `number \| string \| null` | No | — |
+| `avatar` | `string \| null` | No | — |
+| `categories` | `string \| null` | No | — |
+| `permalink` | `string \| null` | No | — |
+| `ambassador_level` | `string \| null` | No | — |
+| `last_visited_at` | `string \| null` | No | — |
+
+
+
+---
+
+## deleteAccount
+
+`members.deleteAccount`
+
+Delete a member's account in the Network. Mighty calls this a soft delete and has no call to undo it. To let them come back later, use members.remove.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mightynetworks.api.members.deleteAccount({ id: 1234 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | ID of the member |
+
+
+
+**Output:** `null`
+
+
+---
+
+## findByEmail
+
+`members.findByEmail`
+
+Find one member by their exact email address.
+
+**Risk:** `read`
+
+```ts
+await corsair.mightynetworks.api.members.findByEmail({ email: 'user@example.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email` | `string` | Yes | Email address of the member |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `email` | `string \| null` | No | — |
+| `member_type` | `string \| null` | No | — |
+| `first_name` | `string \| null` | No | — |
+| `last_name` | `string \| null` | No | — |
+| `time_zone` | `string \| null` | No | — |
+| `location` | `string \| null` | No | — |
+| `bio` | `string \| null` | No | — |
+| `referral_count` | `number \| string \| null` | No | — |
+| `avatar` | `string \| null` | No | — |
+| `categories` | `string \| null` | No | — |
+| `permalink` | `string \| null` | No | — |
+| `ambassador_level` | `string \| null` | No | — |
+| `last_visited_at` | `string \| null` | No | — |
+
+
+
+---
+
+## get
+
+`members.get`
+
+Read one member by their ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.mightynetworks.api.members.get({ id: 1234 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | ID of the member |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `email` | `string \| null` | No | — |
+| `member_type` | `string \| null` | No | — |
+| `first_name` | `string \| null` | No | — |
+| `last_name` | `string \| null` | No | — |
+| `time_zone` | `string \| null` | No | — |
+| `location` | `string \| null` | No | — |
+| `bio` | `string \| null` | No | — |
+| `referral_count` | `number \| string \| null` | No | — |
+| `avatar` | `string \| null` | No | — |
+| `categories` | `string \| null` | No | — |
+| `permalink` | `string \| null` | No | — |
+| `ambassador_level` | `string \| null` | No | — |
+| `last_visited_at` | `string \| null` | No | — |
+
+
+
+---
+
+## list
+
+`members.list`
+
+List the members of the Network. Emails are masked or empty when the plan or the member does not share them. Raise page while links.next is set.
+
+**Risk:** `read`
+
+```ts
+await corsair.mightynetworks.api.members.list({ page: 1, per_page: 50 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | Page number for pagination |
+| `per_page` | `number` | No | Items per page (max 100) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `links` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: number | string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  email?: string | null,
+  member_type?: string | null,
+  first_name?: string | null,
+  last_name?: string | null,
+  time_zone?: string | null,
+  location?: string | null,
+  bio?: string | null,
+  referral_count?: number | string | null,
+  avatar?: string | null,
+  categories?: string | null,
+  permalink?: string | null,
+  ambassador_level?: string | null,
+  last_visited_at?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  self?: string | null,
+  next?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listPlans
+
+`members.listPlans`
+
+List the plans a member has access to. Raise page while links.next is set.
+
+**Risk:** `read`
+
+```ts
+await corsair.mightynetworks.api.members.listPlans({ member_id: 1234, page: 1, per_page: 50 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `member_id` | `number \| string` | Yes | The ID of the member |
+| `page` | `number` | No | Page number for pagination |
+| `per_page` | `number` | No | Items per page (max 100) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `links` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: number | string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  name?: string | null,
+  description?: string | null,
+  status?: string | null,
+  pricing_type?: string | null,
+  visible_to_members?: boolean | null,
+  external?: boolean | null,
+  multiple?: boolean | null,
+  permalink?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  self?: string | null,
+  next?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listSpaces
+
+`members.listSpaces`
+
+List the spaces a member belongs to. Raise page while links.next is set.
+
+**Risk:** `read`
+
+```ts
+await corsair.mightynetworks.api.members.listSpaces({ member_id: 1234, page: 1, per_page: 50 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `member_id` | `number \| string` | Yes | ID of the member |
+| `page` | `number` | No | Page number for pagination |
+| `per_page` | `number` | No | Items per page (max 100) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `links` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: number | string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  name?: string | null,
+  collection_id?: number | string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  self?: string | null,
+  next?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## remove
+
+`members.remove`
+
+Remove a member from the Network. They can join again. Set cancel_plans to also cancel the plans they bought.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mightynetworks.api.members.remove({ id: 1234, cancel_plans: false });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | ID of the member |
+| `cancel_plans` | `boolean` | No | Whether to also cancel the member's purchased plans |
+
+
+
+**Output:** `null`
+
+
+---
+
+## sendPasswordReset
+
+`members.sendPasswordReset`
+
+Email a member a link to reset their password.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mightynetworks.api.members.sendPasswordReset({ member_id: 1234 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `member_id` | `number \| string` | Yes | ID of the member |
+
+
+
+**Output:** `null`
+
+
+---
+
+## setEmail
+
+`members.setEmail`
+
+Change the email address a member signs in with and gets messages at.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mightynetworks.api.members.setEmail({
+	id: 1234,
+	body: { email: 'newemail@example.com' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | ID of the member |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  email: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `email` | `string \| null` | No | — |
+| `member_type` | `string \| null` | No | — |
+| `first_name` | `string \| null` | No | — |
+| `last_name` | `string \| null` | No | — |
+| `time_zone` | `string \| null` | No | — |
+| `location` | `string \| null` | No | — |
+| `bio` | `string \| null` | No | — |
+| `referral_count` | `number \| string \| null` | No | — |
+| `avatar` | `string \| null` | No | — |
+| `categories` | `string \| null` | No | — |
+| `permalink` | `string \| null` | No | — |
+| `ambassador_level` | `string \| null` | No | — |
+| `last_visited_at` | `string \| null` | No | — |
+
+
+
+---
+
+## setRole
+
+`members.setRole`
+
+Change a member's role in the Network: host, moderator or contributor. A host can manage everything in it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mightynetworks.api.members.setRole({
+	id: 1234,
+	body: { role: 'moderator' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | ID of the member |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  role: host | moderator | contributor
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `email` | `string \| null` | No | — |
+| `member_type` | `string \| null` | No | — |
+| `first_name` | `string \| null` | No | — |
+| `last_name` | `string \| null` | No | — |
+| `time_zone` | `string \| null` | No | — |
+| `location` | `string \| null` | No | — |
+| `bio` | `string \| null` | No | — |
+| `referral_count` | `number \| string \| null` | No | — |
+| `avatar` | `string \| null` | No | — |
+| `categories` | `string \| null` | No | — |
+| `permalink` | `string \| null` | No | — |
+| `ambassador_level` | `string \| null` | No | — |
+| `last_visited_at` | `string \| null` | No | — |
+
+
+
+---
+
+## updateName
+
+`members.updateName`
+
+Change a member's first or last name.
+
+**Risk:** `write`
+
+```ts
+await corsair.mightynetworks.api.members.updateName({
+	id: 1234,
+	body: { first_name: 'Jane', last_name: 'Smith' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | ID of the member |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  first_name?: string,
+  last_name?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `email` | `string \| null` | No | — |
+| `member_type` | `string \| null` | No | — |
+| `first_name` | `string \| null` | No | — |
+| `last_name` | `string \| null` | No | — |
+| `time_zone` | `string \| null` | No | — |
+| `location` | `string \| null` | No | — |
+| `bio` | `string \| null` | No | — |
+| `referral_count` | `number \| string \| null` | No | — |
+| `avatar` | `string \| null` | No | — |
+| `categories` | `string \| null` | No | — |
+| `permalink` | `string \| null` | No | — |
+| `ambassador_level` | `string \| null` | No | — |
+| `last_visited_at` | `string \| null` | No | — |
+
+
+
+---
+

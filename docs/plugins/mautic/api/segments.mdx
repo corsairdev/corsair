@@ -1,0 +1,504 @@
+---
+title: "Mautic API: Segments"
+sidebarTitle: "Segments"
+description: "Mautic API reference for Segments: 8 `mautic.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Mautic API reference](/plugins/mautic/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addContact
+
+`segments.addContact`
+
+Put a contact in a segment. Campaigns and emails that use the segment then reach them. The account's automations may message the customer.
+
+**Risk:** `write`
+
+```ts
+await corsair.mautic.api.segments.addContact({ id: 3, contactId: 47 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `contactId` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| number \| string \| null` | No | — |
+
+
+
+---
+
+## addContacts
+
+`segments.addContacts`
+
+Put several contacts in a segment. Check details for each one. Campaigns and emails that use the segment then reach them. The account's automations may message the customer.
+
+**Risk:** `write`
+
+```ts
+await corsair.mautic.api.segments.addContacts({
+	id: 3,
+	ids: [1, 2, 3],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `ids` | `(string \| number)[]` | Yes | Up to 200 IDs |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| number \| string \| null` | No | — |
+| `details` | `object \| object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="details full type">
+
+```text
+Record<string, {
+  success?: boolean | number | string | null
+}> | {
+  success?: boolean | number | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`segments.create`
+
+Create a segment for yourself. Its filters fill it on the next segment update. segments.update can share it or put it in the preference centre.
+
+**Risk:** `write`
+
+```ts
+await corsair.mautic.api.segments.create({
+	name: 'VIP',
+	filters: [{
+		glue: 'and',
+		field: 'email',
+		object: 'lead',
+		type: 'email',
+		operator: 'like',
+		properties: { filter: 'example.org' },
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Segment name |
+| `publicName` | `string` | No | Public name of the Segment displayed to Contacts |
+| `alias` | `string` | No | The auto-generated alias or slug of the Segment |
+| `description` | `string` | No | Description of the Segment |
+| `isPublished` | `boolean` | No | Segment publication status |
+| `category` | `string \| number` | No | Category ID |
+| `filters` | `Record<string, any>[]` | No | Conditions that fill the segment, as segments.get returns them |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `list` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="list full type">
+
+```text
+{
+  isPublished?: boolean | number | string | null,
+  dateAdded?: string | number | boolean | null,
+  dateModified?: string | number | boolean | null,
+  createdBy?: number | string | null,
+  createdByUser?: string | number | boolean | null,
+  modifiedBy?: number | string | null,
+  modifiedByUser?: string | number | boolean | null,
+  id?: string | number | null,
+  name?: string | number | boolean | null,
+  publicName?: string | number | boolean | null,
+  alias?: string | number | boolean | null,
+  description?: any | null,
+  category?: any | null,
+  filters?: {
+    glue?: string | number | boolean | null,
+    field?: string | number | boolean | null,
+    object?: string | number | boolean | null,
+    type?: string | number | boolean | null,
+    operator?: string | number | boolean | null,
+    properties?: {
+      filter?: string | number | boolean | null
+    } | any[] | null
+  }[] | null,
+  isGlobal?: boolean | number | string | null,
+  isPreferenceCenter?: boolean | number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`segments.delete`
+
+Delete a segment for good.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mautic.api.segments.delete({ id: 5 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `list` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="list full type">
+
+```text
+{
+  isPublished?: boolean | number | string | null,
+  dateAdded?: string | number | boolean | null,
+  dateModified?: string | number | boolean | null,
+  createdBy?: number | string | null,
+  createdByUser?: string | number | boolean | null,
+  modifiedBy?: number | string | null,
+  modifiedByUser?: string | number | boolean | null,
+  id?: string | number | null,
+  name?: string | number | boolean | null,
+  publicName?: string | number | boolean | null,
+  alias?: string | number | boolean | null,
+  description?: any | null,
+  category?: any | null,
+  filters?: {
+    glue?: string | number | boolean | null,
+    field?: string | number | boolean | null,
+    object?: string | number | boolean | null,
+    type?: string | number | boolean | null,
+    operator?: string | number | boolean | null,
+    properties?: {
+      filter?: string | number | boolean | null
+    } | any[] | null
+  }[] | null,
+  isGlobal?: boolean | number | string | null,
+  isPreferenceCenter?: boolean | number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`segments.get`
+
+Get one segment.
+
+**Risk:** `read`
+
+```ts
+await corsair.mautic.api.segments.get({ id: 2 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `list` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="list full type">
+
+```text
+{
+  isPublished?: boolean | number | string | null,
+  dateAdded?: string | number | boolean | null,
+  dateModified?: string | number | boolean | null,
+  createdBy?: number | string | null,
+  createdByUser?: string | number | boolean | null,
+  modifiedBy?: number | string | null,
+  modifiedByUser?: string | number | boolean | null,
+  id?: string | number | null,
+  name?: string | number | boolean | null,
+  publicName?: string | number | boolean | null,
+  alias?: string | number | boolean | null,
+  description?: any | null,
+  category?: any | null,
+  filters?: {
+    glue?: string | number | boolean | null,
+    field?: string | number | boolean | null,
+    object?: string | number | boolean | null,
+    type?: string | number | boolean | null,
+    operator?: string | number | boolean | null,
+    properties?: {
+      filter?: string | number | boolean | null
+    } | any[] | null
+  }[] | null,
+  isGlobal?: boolean | number | string | null,
+  isPreferenceCenter?: boolean | number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`segments.list`
+
+List segments.
+
+**Risk:** `read`
+
+```ts
+await corsair.mautic.api.segments.list({ limit: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `search` | `string` | No | Text or a Mautic search command, such as name:Sales |
+| `start` | `number` | No | Rows to skip |
+| `limit` | `number` | No | Rows to return, 30 by default |
+| `orderBy` | `string` | No | Column to sort by, such as date_added |
+| `orderByDir` | `asc \| desc` | No | — |
+| `published` | `boolean` | No | Only published items |
+| `minimal` | `boolean` | No | Leave out nested lists |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `total` | `number \| string \| null` | No | — |
+| `lists` | `object \| object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="lists full type">
+
+```text
+Record<string, {
+  isPublished?: boolean | number | string | null,
+  dateAdded?: string | number | boolean | null,
+  dateModified?: string | number | boolean | null,
+  createdBy?: number | string | null,
+  createdByUser?: string | number | boolean | null,
+  modifiedBy?: number | string | null,
+  modifiedByUser?: string | number | boolean | null,
+  id?: string | number | null,
+  name?: string | number | boolean | null,
+  publicName?: string | number | boolean | null,
+  alias?: string | number | boolean | null,
+  description?: any | null,
+  category?: any | null,
+  filters?: {
+    glue?: string | number | boolean | null,
+    field?: string | number | boolean | null,
+    object?: string | number | boolean | null,
+    type?: string | number | boolean | null,
+    operator?: string | number | boolean | null,
+    properties?: {
+      filter?: string | number | boolean | null
+    } | any[] | null
+  }[] | null,
+  isGlobal?: boolean | number | string | null,
+  isPreferenceCenter?: boolean | number | string | null
+}> | {
+  isPublished?: boolean | number | string | null,
+  dateAdded?: string | number | boolean | null,
+  dateModified?: string | number | boolean | null,
+  createdBy?: number | string | null,
+  createdByUser?: string | number | boolean | null,
+  modifiedBy?: number | string | null,
+  modifiedByUser?: string | number | boolean | null,
+  id?: string | number | null,
+  name?: string | number | boolean | null,
+  publicName?: string | number | boolean | null,
+  alias?: string | number | boolean | null,
+  description?: any | null,
+  category?: any | null,
+  filters?: {
+    glue?: string | number | boolean | null,
+    field?: string | number | boolean | null,
+    object?: string | number | boolean | null,
+    type?: string | number | boolean | null,
+    operator?: string | number | boolean | null,
+    properties?: {
+      filter?: string | number | boolean | null
+    } | any[] | null
+  }[] | null,
+  isGlobal?: boolean | number | string | null,
+  isPreferenceCenter?: boolean | number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## removeContact
+
+`segments.removeContact`
+
+Take a contact out of a segment. The account's automations may message the customer.
+
+**Risk:** `write`
+
+```ts
+await corsair.mautic.api.segments.removeContact({ id: 3, contactId: 47 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `contactId` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| number \| string \| null` | No | — |
+
+
+
+---
+
+## update
+
+`segments.update`
+
+Change a segment. New filters change who is in it, which can start or stop campaigns.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mautic.api.segments.update({ id: 2, description: 'Best customers' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `name` | `string` | No | Segment name |
+| `publicName` | `string` | No | Public name of the Segment displayed to Contacts |
+| `alias` | `string` | No | The auto-generated alias or slug of the Segment |
+| `description` | `string` | No | Description of the Segment |
+| `isPublished` | `boolean` | No | Segment publication status |
+| `category` | `string \| number` | No | Category ID |
+| `filters` | `Record<string, any>[]` | No | Conditions that fill the segment, as segments.get returns them |
+| `isGlobal` | `boolean` | No | Global visibility status - set to true to share the Segment with all Users |
+| `isPreferenceCenter` | `boolean` | No | Preference center status - set to true to include the Segment in preference centers |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `list` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="list full type">
+
+```text
+{
+  isPublished?: boolean | number | string | null,
+  dateAdded?: string | number | boolean | null,
+  dateModified?: string | number | boolean | null,
+  createdBy?: number | string | null,
+  createdByUser?: string | number | boolean | null,
+  modifiedBy?: number | string | null,
+  modifiedByUser?: string | number | boolean | null,
+  id?: string | number | null,
+  name?: string | number | boolean | null,
+  publicName?: string | number | boolean | null,
+  alias?: string | number | boolean | null,
+  description?: any | null,
+  category?: any | null,
+  filters?: {
+    glue?: string | number | boolean | null,
+    field?: string | number | boolean | null,
+    object?: string | number | boolean | null,
+    type?: string | number | boolean | null,
+    operator?: string | number | boolean | null,
+    properties?: {
+      filter?: string | number | boolean | null
+    } | any[] | null
+  }[] | null,
+  isGlobal?: boolean | number | string | null,
+  isPreferenceCenter?: boolean | number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

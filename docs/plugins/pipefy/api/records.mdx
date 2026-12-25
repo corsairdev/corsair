@@ -1,0 +1,871 @@
+---
+title: "Pipefy API: Records"
+sidebarTitle: "Records"
+description: "Pipefy API reference for Records: 11 `pipefy.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Pipefy API reference](/plugins/pipefy/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`records.create`
+
+Create a record in a database. This can start automations, which may message people.
+
+**Risk:** `write`
+
+```ts
+await corsair.pipefy.api.records.create({ table_id: 'abc123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `assignee_ids` | `(string \| number)[]` | No | The assignee IDs |
+| `due_date` | `string` | No | The due date, in ISO 8601. |
+| `fields_attributes` | `object[]` | No | The field values, each with a field_id and its field_value. |
+| `label_ids` | `(string \| number)[]` | No | The label ID |
+| `table_id` | `string \| number` | Yes | The id of the database. |
+| `title` | `string` | No | The title. |
+
+<AccordionGroup>
+<Accordion title="fields_attributes full type">
+
+```text
+{
+  field_id: string | number,
+  field_value?: (string | number | boolean)[],
+  generated_by_ai?: boolean
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `table_record` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="table_record full type">
+
+```text
+{
+  id?: string | number | null,
+  uuid?: string | number | null,
+  title?: string | number | null,
+  url?: string | number | null,
+  done?: boolean | number | string | null,
+  due_date?: string | number | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null,
+  finished_at?: string | number | null,
+  status?: {
+    id?: string | number | null,
+    name?: string | number | null
+  } | null,
+  assignees?: {
+    id?: string | number | null,
+    uuid?: string | number | null,
+    name?: string | number | null,
+    email?: string | number | null
+  }[] | null,
+  labels?: {
+    id?: string | number | null,
+    name?: string | number | null
+  }[] | null,
+  created_by?: {
+    id?: string | number | null,
+    uuid?: string | number | null,
+    name?: string | number | null,
+    email?: string | number | null
+  } | null,
+  record_fields?: {
+    name?: string | number | null,
+    value?: string | number | null,
+    array_value?: (string | number)[] | null,
+    field?: {
+      id?: string | number | null,
+      internal_id?: string | number | null,
+      label?: string | number | null,
+      type?: string | number | null
+    } | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createConnected
+
+`records.createConnected`
+
+Create a record in a database this account cannot open, through the connection field that points to it. This can start automations, which may message people.
+
+**Risk:** `write`
+
+```ts
+await corsair.pipefy.api.records.createConnected({
+	tableId: 'abc123',
+	throughConnectors: {
+		fieldId: 'abc123',
+		fieldUuid: 'example',
+		nextConnectorField: {},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fieldsAttributes` | `object[]` | No | The field values, each with a field_id and its field_value. |
+| `tableId` | `string \| number` | Yes | The id of the database. |
+| `throughConnectors` | `object` | Yes | The connection field that leads to this pipe or database, when it is opened from another one. |
+
+<AccordionGroup>
+<Accordion title="fieldsAttributes full type">
+
+```text
+{
+  field_id: string | number,
+  field_value?: (string | number | boolean)[],
+  generated_by_ai?: boolean
+}[]
+```
+</Accordion>
+
+<Accordion title="throughConnectors full type">
+
+```text
+{
+  fieldId?: string | number,
+  fieldUuid?: string,
+  nextConnectorField?: JsonValue
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tableRecord` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="tableRecord full type">
+
+```text
+{
+  id?: string | number | null,
+  uuid?: string | number | null,
+  title?: string | number | null,
+  url?: string | number | null,
+  created_at?: string | number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`records.delete`
+
+Delete a record.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.pipefy.api.records.delete({ id: 'abc123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | The id. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| number \| string` | Yes | — |
+
+
+
+---
+
+## find
+
+`records.find`
+
+Find the records of a database where a field holds one exact value.
+
+**Risk:** `read`
+
+```ts
+await corsair.pipefy.api.records.find({
+	search: { fieldId: 'abc123', fieldValue: 'example' },
+	tableId: 'abc123',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `after` | `string` | No | Returns the elements in the list that come after the specified cursor. |
+| `first` | `number` | No | Returns the first _n_ elements from the list. |
+| `search` | `object` | Yes | Arguments to be used to find cards |
+| `tableId` | `string` | Yes | The table ID |
+
+<AccordionGroup>
+<Accordion title="search full type">
+
+```text
+{
+  fieldId: string,
+  fieldValue: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `nodes` | `object[]` | Yes | — |
+| `totalCount` | `number \| string \| null` | No | — |
+| `pageInfo` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="nodes full type">
+
+```text
+{
+  id?: string | number | null,
+  uuid?: string | number | null,
+  title?: string | number | null,
+  url?: string | number | null,
+  updated_at?: string | number | null,
+  fields?: {
+    name?: string | number | null,
+    value?: string | number | null,
+    field?: {
+      id?: string | number | null,
+      internal_id?: string | number | null
+    } | null
+  }[] | null
+}[]
+```
+</Accordion>
+
+<Accordion title="pageInfo full type">
+
+```text
+{
+  endCursor?: string | number | null,
+  hasNextPage?: boolean | number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`records.get`
+
+Get one database record with its field values.
+
+**Risk:** `read`
+
+```ts
+await corsair.pipefy.api.records.get({ id: 'abc123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | The record ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `uuid` | `string \| number \| null` | No | — |
+| `title` | `string \| number \| null` | No | — |
+| `url` | `string \| number \| null` | No | — |
+| `done` | `boolean \| number \| string \| null` | No | — |
+| `due_date` | `string \| number \| null` | No | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `updated_at` | `string \| number \| null` | No | — |
+| `finished_at` | `string \| number \| null` | No | — |
+| `status` | `object \| null` | No | — |
+| `assignees` | `object[] \| null` | No | — |
+| `labels` | `object[] \| null` | No | — |
+| `created_by` | `object \| null` | No | — |
+| `record_fields` | `object[] \| null` | No | — |
+| `table` | `object \| null` | No | — |
+| `parent_relations` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="status full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="assignees full type">
+
+```text
+{
+  id?: string | number | null,
+  uuid?: string | number | null,
+  name?: string | number | null,
+  email?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="labels full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="created_by full type">
+
+```text
+{
+  id?: string | number | null,
+  uuid?: string | number | null,
+  name?: string | number | null,
+  email?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="record_fields full type">
+
+```text
+{
+  name?: string | number | null,
+  value?: string | number | null,
+  array_value?: (string | number)[] | null,
+  field?: {
+    id?: string | number | null,
+    internal_id?: string | number | null,
+    label?: string | number | null,
+    type?: string | number | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="table full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="parent_relations full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## import
+
+`records.import`
+
+Create records from the rows of an xlsx file. Follow it with records.listImports.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pipefy.api.records.import({ tableId: 'abc123', url: 'https://example.org/page' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fieldValuesColumns` | `object[]` | No | Array with the field ID and its spreadsheet column with the value |
+| `statusColumn` | `string` | No | The spreadsheet column with the record status |
+| `tableId` | `string \| number` | Yes | The id of the database. |
+| `url` | `string` | Yes | The address. |
+
+<AccordionGroup>
+<Accordion title="fieldValuesColumns full type">
+
+```text
+{
+  column?: string,
+  fieldId?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `recordsImportation` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="recordsImportation full type">
+
+```text
+{
+  id?: string | number | null,
+  status?: string | number | null,
+  importedRecords?: number | string | null,
+  url?: string | number | null,
+  createdAt?: string | number | null,
+  createdBy?: {
+    id?: string | number | null,
+    name?: string | number | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`records.list`
+
+List the records of a database with their field values.
+
+**Risk:** `read`
+
+```ts
+await corsair.pipefy.api.records.list({ table_id: 'abc123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `after` | `string` | No | Returns the elements in the list that come after the specified cursor. |
+| `first` | `number` | No | Returns the first _n_ elements from the list. |
+| `search` | `object` | No | Arguments that can be used to filter the search |
+| `table_id` | `string \| number` | Yes | The table ID |
+
+<AccordionGroup>
+<Accordion title="search full type">
+
+```text
+{
+  assignee_ids?: (string | number)[],
+  ignore_ids?: (string | number)[],
+  label_ids?: (string | number)[],
+  orderDirection?: string,
+  include_done?: boolean,
+  orderField?: string,
+  title?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `nodes` | `object[]` | Yes | — |
+| `totalCount` | `number \| string \| null` | No | — |
+| `matchCount` | `number \| string \| null` | No | — |
+| `pageInfo` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="nodes full type">
+
+```text
+{
+  id?: string | number | null,
+  uuid?: string | number | null,
+  title?: string | number | null,
+  url?: string | number | null,
+  done?: boolean | number | string | null,
+  due_date?: string | number | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null,
+  finished_at?: string | number | null,
+  status?: {
+    id?: string | number | null,
+    name?: string | number | null
+  } | null,
+  assignees?: {
+    id?: string | number | null,
+    uuid?: string | number | null,
+    name?: string | number | null,
+    email?: string | number | null
+  }[] | null,
+  labels?: {
+    id?: string | number | null,
+    name?: string | number | null
+  }[] | null,
+  created_by?: {
+    id?: string | number | null,
+    uuid?: string | number | null,
+    name?: string | number | null,
+    email?: string | number | null
+  } | null,
+  record_fields?: {
+    name?: string | number | null,
+    value?: string | number | null,
+    array_value?: (string | number)[] | null,
+    field?: {
+      id?: string | number | null,
+      internal_id?: string | number | null,
+      label?: string | number | null,
+      type?: string | number | null
+    } | null
+  }[] | null
+}[]
+```
+</Accordion>
+
+<Accordion title="pageInfo full type">
+
+```text
+{
+  endCursor?: string | number | null,
+  hasNextPage?: boolean | number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listConnected
+
+`records.listConnected`
+
+List the records a connection field can point to.
+
+**Risk:** `read`
+
+```ts
+await corsair.pipefy.api.records.listConnected({
+	tableId: 'abc123',
+	throughConnectors: {
+		fieldId: 'abc123',
+		fieldUuid: 'example',
+		nextConnectorField: {},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `after` | `string` | No | Returns the elements in the list that come after the specified cursor. |
+| `first` | `number` | No | Returns the first _n_ elements from the list. |
+| `search` | `object` | No | Search |
+| `tableId` | `string \| number` | Yes | ID |
+| `throughConnectors` | `object` | Yes | Through Connectors |
+
+<AccordionGroup>
+<Accordion title="search full type">
+
+```text
+{
+  assignee_ids?: (string | number)[],
+  ignore_ids?: (string | number)[],
+  label_ids?: (string | number)[],
+  orderDirection?: string,
+  include_done?: boolean,
+  orderField?: string,
+  title?: string
+}
+```
+</Accordion>
+
+<Accordion title="throughConnectors full type">
+
+```text
+{
+  fieldId?: string | number,
+  fieldUuid?: string,
+  nextConnectorField?: JsonValue
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `nodes` | `object[]` | Yes | — |
+| `totalCount` | `number \| string \| null` | No | — |
+| `pageInfo` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="nodes full type">
+
+```text
+{
+  id?: string | number | null,
+  uuid?: string | number | null,
+  title?: string | number | null,
+  url?: string | number | null,
+  created_at?: string | number | null,
+  status?: {
+    id?: string | number | null,
+    name?: string | number | null
+  } | null,
+  summary?: {
+    title?: string | number | null,
+    value?: string | number | null
+  }[] | null
+}[]
+```
+</Accordion>
+
+<Accordion title="pageInfo full type">
+
+```text
+{
+  endCursor?: string | number | null,
+  hasNextPage?: boolean | number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listImports
+
+`records.listImports`
+
+List the record imports of a database with their status.
+
+**Risk:** `read`
+
+```ts
+await corsair.pipefy.api.records.listImports({ tableId: 'abc123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string[]` | No | Filter importation by status |
+| `tableId` | `string \| number` | Yes | The table ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: string | number | null,
+  status?: string | number | null,
+  importedRecords?: number | string | null,
+  url?: string | number | null,
+  createdAt?: string | number | null,
+  createdBy?: {
+    id?: string | number | null,
+    name?: string | number | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## setField
+
+`records.setField`
+
+Set one field of a record. This can start automations, which may message people.
+
+**Risk:** `write`
+
+```ts
+await corsair.pipefy.api.records.setField({
+	field_id: 'abc123',
+	table_record_id: 'abc123',
+	value: ['example'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `field_id` | `string \| number` | Yes | The field ID |
+| `table_record_id` | `string \| number` | Yes | The record ID |
+| `value` | `(string \| number \| boolean)[]` | Yes | The field value |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `table_record` | `object` | Yes | — |
+| `table_record_field` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="table_record full type">
+
+```text
+{
+  id?: string | number | null,
+  title?: string | number | null,
+  updated_at?: string | number | null
+}
+```
+</Accordion>
+
+<Accordion title="table_record_field full type">
+
+```text
+{
+  name?: string | number | null,
+  value?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`records.update`
+
+Change the title, status or due date of a record. This can start automations, which may message people.
+
+**Risk:** `write`
+
+```ts
+await corsair.pipefy.api.records.update({ id: 'abc123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `due_date` | `string` | No | The due date, in ISO 8601. |
+| `id` | `string \| number` | Yes | The id. |
+| `statusId` | `string \| number` | No | The record status |
+| `title` | `string` | No | The title. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `table_record` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="table_record full type">
+
+```text
+{
+  id?: string | number | null,
+  uuid?: string | number | null,
+  title?: string | number | null,
+  due_date?: string | number | null,
+  status?: {
+    id?: string | number | null,
+    name?: string | number | null
+  } | null,
+  updated_at?: string | number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

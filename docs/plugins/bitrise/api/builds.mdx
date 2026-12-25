@@ -1,0 +1,867 @@
+---
+title: "Bitrise API: Builds"
+sidebarTitle: "Builds"
+description: "Bitrise API reference for Builds: 15 `bitrise.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Bitrise API reference](/plugins/bitrise/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## abort
+
+`builds.abort`
+
+Abort the running build. Completed steps are not rolled back.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.bitrise.api.builds.abort({
+	'app-slug': 'sample',
+	'build-slug': 'sample',
+	body: {
+		abort_reason: 'sample',
+		abort_with_success: false,
+		skip_git_status_report: false,
+		skip_notifications: false,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app-slug` | `string \| number` | Yes | — |
+| `build-slug` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  abort_reason: string,
+  abort_with_success: boolean,
+  skip_git_status_report: boolean,
+  skip_notifications: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | — |
+
+
+
+---
+
+## downloadLog
+
+`builds.downloadLog`
+
+Download the complete build log as a file (up to 128 MiB).
+
+**Risk:** `read`
+
+```ts
+await corsair.bitrise.api.builds.downloadLog({ 'app-slug': 'sample', 'build-slug': 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app-slug` | `string \| number` | Yes | — |
+| `build-slug` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a file id (fil_…): pass it to another app wherever that app takes a file URL, or read its text a page at a time with corsair.files.api files.text. |
+| `sourceUrl` | `string` | No | The app's own short-lived link to this file, when it gives one. Anyone holding it can download the file until sourceUrlExpiresAt. |
+| `sourceUrlExpiresAt` | `string` | No | When sourceUrl stops working (ISO 8601), when the app says. Missing when the app gives no time. |
+
+
+
+---
+
+## get
+
+`builds.get`
+
+Get a build of a given app.
+
+**Risk:** `read`
+
+```ts
+await corsair.bitrise.api.builds.get({ 'app-slug': 'sample', 'build-slug': 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app-slug` | `string \| number` | Yes | — |
+| `build-slug` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  abort_reason?: string | null,
+  branch?: string | null,
+  build_number?: number | string | null,
+  commit_hash?: string | null,
+  commit_message?: string | null,
+  commit_view_url?: string | null,
+  credit_cost?: number | string | null,
+  environment_prepare_finished_at?: string | null,
+  finished_at?: string | null,
+  is_on_hold?: boolean | null,
+  is_processed?: boolean | null,
+  is_status_sent?: boolean | null,
+  log_format?: string | null,
+  machine_type_id?: string | number | null,
+  original_build_params?: Record<string, JsonValue> | null,
+  pipeline_workflow_id?: string | number | null,
+  pull_request_id?: string | number | null,
+  pull_request_target_branch?: string | null,
+  pull_request_view_url?: string | null,
+  rebuildable?: boolean | null,
+  slug?: string | null,
+  stack_identifier?: string | null,
+  started_on_worker_at?: string | null,
+  status?: number | string | null,
+  status_text?: string | null,
+  tag?: string | null,
+  triggered_at?: string | null,
+  triggered_by?: string | null,
+  triggered_workflow?: string | null,
+  utility?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getAiSummary
+
+`builds.getAiSummary`
+
+Get AI-generated summary of a failed build.
+
+**Risk:** `read`
+
+```ts
+await corsair.bitrise.api.builds.getAiSummary({ 'build-slug': 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `build-slug` | `string \| number` | Yes | — |
+
+
+
+**Output:** `string \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+string | {
+  summary?: string | null,
+  data?: JsonValue
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getConfig
+
+`builds.getConfig`
+
+Read the bitrise.yml text for this build.
+
+**Risk:** `read`
+
+```ts
+await corsair.bitrise.api.builds.getConfig({ 'app-slug': 'app', 'build-slug': 'run' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app-slug` | `string \| number` | Yes | — |
+| `build-slug` | `string \| number` | Yes | — |
+
+
+
+**Output:** `string`
+
+
+---
+
+## getLog
+
+`builds.getLog`
+
+Get the log preview for a build. The signed full-log link is omitted.
+
+**Risk:** `read`
+
+```ts
+await corsair.bitrise.api.builds.getLog({ 'app-slug': 'sample', 'build-slug': 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app-slug` | `string \| number` | Yes | — |
+| `build-slug` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `log_chunks` | `JsonValue[]` | Yes | — |
+| `is_archived` | `boolean \| null` | No | — |
+
+
+
+---
+
+## getLogSummary
+
+`builds.getLogSummary`
+
+Get the step summary of a build.
+
+**Risk:** `read`
+
+```ts
+await corsair.bitrise.api.builds.getLogSummary({
+	'app-slug': 'sample',
+	'build-slug': 'sample',
+	status: ['not_started'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app-slug` | `string \| number` | Yes | — |
+| `build-slug` | `string \| number` | Yes | — |
+| `status` | `(not_started \| started \| success \| failed \| failed_skippable \| preparation_failed \| skipped \| skipped_with_run_if \| aborted \| aborted_with_custom_timeout \| aborted_with_no_output)[]` | No | — |
+| `step_id` | `string \| number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `agent_info` | `Record<string, JsonValue> \| null` | No | — |
+| `cli_info` | `object \| null` | No | — |
+| `execution` | `object \| null` | No | — |
+| `has_build_environment_setup_logs` | `boolean \| null` | No | — |
+| `is_log_archived` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="cli_info full type">
+
+```text
+{
+  bitrise_cli_version?: string | null,
+  ci_mode?: boolean | null,
+  debug_mode?: boolean | null,
+  log_format_version?: string | null,
+  no_output_timeout_mode?: boolean | null,
+  pr_mode?: boolean | null,
+  secret_envs_filtering_mode?: boolean | null,
+  secret_filtering_mode?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="execution full type">
+
+```text
+{
+  build_environment_setup?: {
+    status?: string | null
+  } | null,
+  step_bundles?: Record<string, JsonValue> | null,
+  with_groups?: Record<string, JsonValue> | null,
+  workflows?: JsonValue[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getTestCases
+
+`builds.getTestCases`
+
+List the test cases of a build.
+
+**Risk:** `read`
+
+```ts
+await corsair.bitrise.api.builds.getTestCases({
+	'app-slug': 'sample',
+	'build-slug': 'sample',
+	status: ['passed'],
+	limit: 1,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app-slug` | `string \| number` | Yes | — |
+| `build-slug` | `string \| number` | Yes | — |
+| `status` | `(passed \| failed \| skipped \| error)[]` | No | — |
+| `suite` | `string` | No | — |
+| `class_name` | `string` | No | — |
+| `flaky` | `boolean` | No | — |
+| `sort_by` | `duration \| name \| status` | No | — |
+| `sort_order` | `asc \| desc` | No | — |
+| `limit` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `test_cases` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="test_cases full type">
+
+```text
+{
+  name?: string | null,
+  status?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getTestResults
+
+`builds.getTestResults`
+
+Get the test results of a build.
+
+**Risk:** `read`
+
+```ts
+await corsair.bitrise.api.builds.getTestResults({
+	'app-slug': 'sample',
+	'build-slug': 'sample',
+	status: ['passed'],
+	limit: 1,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app-slug` | `string \| number` | Yes | — |
+| `build-slug` | `string \| number` | Yes | — |
+| `status` | `(passed \| failed \| skipped \| error)[]` | No | — |
+| `suite` | `string` | No | — |
+| `class_name` | `string` | No | — |
+| `flaky` | `boolean` | No | — |
+| `sort_by` | `duration \| name \| status` | No | — |
+| `sort_order` | `asc \| desc` | No | — |
+| `limit` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `test_suites` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="test_suites full type">
+
+```text
+{
+  name?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`builds.list`
+
+List all builds of an app.
+
+**Risk:** `read`
+
+```ts
+await corsair.bitrise.api.builds.list({ 'app-slug': 'sample', limit: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app-slug` | `string \| number` | Yes | — |
+| `sort_by` | `running_first \| created_at` | No | — |
+| `branch` | `string` | No | — |
+| `workflow` | `string` | No | — |
+| `commit_message` | `string` | No | — |
+| `trigger_event_type` | `string` | No | — |
+| `pull_request_id` | `number \| string` | No | — |
+| `build_number` | `number` | No | — |
+| `after` | `number` | No | — |
+| `before` | `number` | No | — |
+| `status` | `number` | No | — |
+| `is_pipeline_build` | `boolean` | No | — |
+| `next` | `string` | No | — |
+| `limit` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `paging` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  slug: string,
+  status?: number | string | null,
+  build_number?: number | string | null,
+  branch?: string | null,
+  commit_hash?: string | null,
+  triggered_at?: string | null,
+  finished_at?: string | null,
+  triggered_workflow?: string | null,
+  commit_message?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="paging full type">
+
+```text
+{
+  next?: string | null,
+  page_item_limit?: number | string | null,
+  total_item_count?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listAll
+
+`builds.listAll`
+
+List all builds.
+
+**Risk:** `read`
+
+```ts
+await corsair.bitrise.api.builds.listAll({ limit: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owner_slug` | `string` | No | — |
+| `is_on_hold` | `boolean` | No | — |
+| `status` | `number` | No | — |
+| `next` | `string` | No | — |
+| `limit` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `paging` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  slug: string,
+  status?: number | string | null,
+  build_number?: number | string | null,
+  branch?: string | null,
+  commit_hash?: string | null,
+  triggered_at?: string | null,
+  finished_at?: string | null,
+  triggered_workflow?: string | null,
+  commit_message?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="paging full type">
+
+```text
+{
+  next?: string | null,
+  page_item_limit?: number | string | null,
+  total_item_count?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listArchivedBuilds
+
+`builds.listArchivedBuilds`
+
+List up to 1,000 archived builds. Narrow the after and before Unix timestamps to retrieve additional time windows.
+
+**Risk:** `read`
+
+```ts
+await corsair.bitrise.api.builds.listArchivedBuilds({
+	'app-slug': 'sample',
+	after: 1,
+	before: 1,
+	limit: 1,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app-slug` | `string \| number` | Yes | — |
+| `after` | `number` | Yes | — |
+| `before` | `number` | Yes | — |
+| `limit` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `paging` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  slug: string,
+  status?: number | string | null,
+  build_number?: number | string | null,
+  branch?: string | null,
+  commit_hash?: string | null,
+  triggered_at?: string | null,
+  finished_at?: string | null,
+  triggered_workflow?: string | null,
+  commit_message?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="paging full type">
+
+```text
+{
+  next?: string | null,
+  page_item_limit?: number | string | null,
+  total_item_count?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listWorkflows
+
+`builds.listWorkflows`
+
+List the workflows of an app.
+
+**Risk:** `read`
+
+```ts
+await corsair.bitrise.api.builds.listWorkflows({ 'app-slug': 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app-slug` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `string[]` | Yes | — |
+
+
+
+---
+
+## rebuild
+
+`builds.rebuild`
+
+Run this build again. This can consume credits and repeat deployment steps.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.bitrise.api.builds.rebuild({
+	'app-slug': 'sample',
+	'build-slug': 'sample',
+	body: { is_remote: false },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app-slug` | `string \| number` | Yes | — |
+| `build-slug` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  is_remote?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `build_number` | `number \| string \| null` | No | — |
+| `build_slug` | `string \| null` | No | — |
+| `build_url` | `string \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `results` | `object[] \| null` | No | — |
+| `service` | `string \| null` | No | — |
+| `slug` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `triggered_workflow` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  status?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## trigger
+
+`builds.trigger`
+
+Trigger a build or pipeline. This can consume credits. Check the returned build slug before retrying.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.bitrise.api.builds.trigger({
+	'app-slug': 'sample',
+	body: {
+		hook_info: { type: 'bitrise' },
+		build_params: { branch: 'main', workflow_id: 'primary' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app-slug` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  build_params: {
+    base_repository_url?: string,
+    branch?: string,
+    branch_dest?: string,
+    branch_dest_repo_owner?: string,
+    branch_repo_owner?: string,
+    build_request_slug?: string,
+    commit_hash?: string,
+    commit_message?: string,
+    commit_paths?: {
+      added?: string[],
+      modified?: string[],
+      removed?: string[]
+    }[],
+    diff_url?: string,
+    environments?: {
+      is_expand?: boolean,
+      key?: string,
+      mapped_to?: string,
+      value?: string
+    }[],
+    head_repository_url?: string,
+    machine_type_id?: string | number,
+    pipeline_id?: string | number,
+    priority?: number,
+    pull_request_author?: string,
+    pull_request_head_branch?: string,
+    pull_request_id?: JsonValue,
+    pull_request_merge_branch?: string,
+    pull_request_repository_url?: string,
+    pull_request_unverified_merge_branch?: string,
+    secrets?: {
+      is_expand?: boolean,
+      key?: string,
+      value?: string
+    }[],
+    skip_git_status_report?: boolean,
+    stack?: string,
+    tag?: string,
+    workflow_id?: string | number
+  },
+  hook_info: {
+    type: bitrise
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `build_number` | `number \| string \| null` | No | — |
+| `build_slug` | `string \| null` | No | — |
+| `build_url` | `string \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `results` | `object[] \| null` | No | — |
+| `service` | `string \| null` | No | — |
+| `slug` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `triggered_workflow` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  status?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

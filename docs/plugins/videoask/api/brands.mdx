@@ -1,0 +1,321 @@
+---
+title: "VideoAsk API: Brands"
+sidebarTitle: "Brands"
+description: "VideoAsk API reference for Brands: 6 `videoask.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [VideoAsk API reference](/plugins/videoask/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`brands.create`
+
+Create a brand. Upload its logo and favicon with brands.uploadImage first and pass the image_id. Add a domain with brands.setDomain.
+
+**Risk:** `write`
+
+```ts
+await corsair.videoask.api.brands.create({
+	body: { name: 'Acme', branding_url: 'https://acme.example', logo: '99178ec1-309d-4bab-8580-28c7bcd1b55a' },
+	organization_id: '5209e520-0abd-488e-85c9-5383456e1aee',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+| `organization_id` | `number \| string` | No | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string,
+  branding_url?: string | null,
+  logo?: number | string | null,
+  favicon?: number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `branding_id` | `number \| string` | Yes | — |
+| `name` | `string \| null` | No | — |
+| `logo` | `number \| string \| null` | No | — |
+| `logo_url` | `string \| null` | No | — |
+| `favicon` | `number \| string \| null` | No | — |
+| `favicon_url` | `string \| null` | No | — |
+| `branding_url` | `string \| null` | No | — |
+| `custom_domain` | `string \| null` | No | — |
+| `dns_validated_at` | `string \| null` | No | — |
+
+
+
+---
+
+## get
+
+`brands.get`
+
+Read a brand with its logo, web address and custom domain.
+
+**Risk:** `read`
+
+```ts
+await corsair.videoask.api.brands.get({ branding_id: '6b398199-1a19-4abd-90f0-4d0fb81c3bd6', organization_id: '5209e520-0abd-488e-85c9-5383456e1aee' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `branding_id` | `number \| string` | Yes | — |
+| `organization_id` | `number \| string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `branding_id` | `number \| string` | Yes | — |
+| `name` | `string \| null` | No | — |
+| `logo` | `number \| string \| null` | No | — |
+| `logo_url` | `string \| null` | No | — |
+| `favicon` | `number \| string \| null` | No | — |
+| `favicon_url` | `string \| null` | No | — |
+| `branding_url` | `string \| null` | No | — |
+| `custom_domain` | `string \| null` | No | — |
+| `dns_validated_at` | `string \| null` | No | — |
+
+
+
+---
+
+## list
+
+`brands.list`
+
+List brands, newest first.
+
+**Risk:** `read`
+
+```ts
+await corsair.videoask.api.brands.list({ limit: 20, offset: 0, organization_id: '5209e520-0abd-488e-85c9-5383456e1aee' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | — |
+| `offset` | `number` | No | — |
+| `organization_id` | `number \| string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object[]` | Yes | — |
+| `count` | `number \| string \| null` | No | — |
+| `next` | `string \| null` | No | — |
+| `previous` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  branding_id: number | string,
+  name?: string | null,
+  logo?: number | string | null,
+  logo_url?: string | null,
+  favicon?: number | string | null,
+  favicon_url?: string | null,
+  branding_url?: string | null,
+  custom_domain?: string | null,
+  dns_validated_at?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## setDomain
+
+`brands.setDomain`
+
+Set or remove the domain that serves the videoasks of a brand. Links on the old domain can stop working.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.videoask.api.brands.setDomain({
+	branding_id: '6b398199-1a19-4abd-90f0-4d0fb81c3bd6',
+	body: { custom_domain: 'https://ask.brand.example' },
+	organization_id: '5209e520-0abd-488e-85c9-5383456e1aee',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `branding_id` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+| `organization_id` | `number \| string` | No | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  custom_domain: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `branding_id` | `number \| string` | Yes | — |
+| `name` | `string \| null` | No | — |
+| `logo` | `number \| string \| null` | No | — |
+| `logo_url` | `string \| null` | No | — |
+| `favicon` | `number \| string \| null` | No | — |
+| `favicon_url` | `string \| null` | No | — |
+| `branding_url` | `string \| null` | No | — |
+| `custom_domain` | `string \| null` | No | — |
+| `dns_validated_at` | `string \| null` | No | — |
+
+
+
+---
+
+## update
+
+`brands.update`
+
+Edit the name, logo, favicon or web address of a brand. Videoasks that use it change right away.
+
+**Risk:** `write`
+
+```ts
+await corsair.videoask.api.brands.update({
+	branding_id: '6b398199-1a19-4abd-90f0-4d0fb81c3bd6',
+	body: { name: 'Acme' },
+	organization_id: '5209e520-0abd-488e-85c9-5383456e1aee',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `branding_id` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+| `organization_id` | `number \| string` | No | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name?: string,
+  branding_url?: string | null,
+  logo?: number | string | null,
+  favicon?: number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `branding_id` | `number \| string` | Yes | — |
+| `name` | `string \| null` | No | — |
+| `logo` | `number \| string \| null` | No | — |
+| `logo_url` | `string \| null` | No | — |
+| `favicon` | `number \| string \| null` | No | — |
+| `favicon_url` | `string \| null` | No | — |
+| `branding_url` | `string \| null` | No | — |
+| `custom_domain` | `string \| null` | No | — |
+| `dns_validated_at` | `string \| null` | No | — |
+
+
+
+---
+
+## uploadImage
+
+`brands.uploadImage`
+
+Upload a PNG or JPEG logo or favicon, up to 5 MB. Pass the image_id to brands.create or brands.update.
+
+**Risk:** `write`
+
+```ts
+await corsair.videoask.api.brands.uploadImage({ file: 'https://example.org/logo.png' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file` | `string \| object` | Yes | A file: a public URL to it, or &#123;url, filename?, contentType?&#125;, or &#123;base64, filename?, contentType?&#125; for a small one. |
+| `organization_id` | `number \| string` | No | — |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `image_id` | `number \| string` | Yes | — |
+
+
+
+---
+

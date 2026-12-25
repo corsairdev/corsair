@@ -1,0 +1,786 @@
+---
+title: "tawk.to API: Organizations"
+sidebarTitle: "Organizations"
+description: "tawk.to API reference for Organizations: 14 `tawkto.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [tawk.to API reference](/plugins/tawkto/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addEmail
+
+`organizations.addEmail`
+
+Adds a value to an organization's email collection, optionally setting it as primary.
+
+**Risk:** `write`
+
+```ts
+await corsair.tawkto.api.organizations.addEmail({
+	organizationId: '5d1071f3aeb61c7d520a0f11',
+	propertyId: '59071d1915a96b0c8ab35b74',
+	email: 'sam@example.com',
+	primary: true,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organizationId` | `string` | Yes | ID of organization |
+| `propertyId` | `string` | Yes | ID of property |
+| `email` | `string` | Yes | Email address to add |
+| `primary` | `boolean` | No | Set the provided value as the primary email (default false) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean \| null` | No | — |
+
+
+
+---
+
+## addPhone
+
+`organizations.addPhone`
+
+Adds a value to an organization's phone collection, optionally setting it as primary.
+
+**Risk:** `write`
+
+```ts
+await corsair.tawkto.api.organizations.addPhone({
+	organizationId: '5d1071f3aeb61c7d520a0f11',
+	propertyId: '59071d1915a96b0c8ab35b74',
+	phone: '+15005550006',
+	primary: true,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organizationId` | `string` | Yes | ID of organization |
+| `propertyId` | `string` | Yes | ID of property |
+| `phone` | `string` | Yes | Phone number to add |
+| `primary` | `boolean` | No | Set the provided value as the primary phone (default false) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean \| null` | No | — |
+
+
+
+---
+
+## addTag
+
+`organizations.addTag`
+
+Add an existing tag to an organization.
+
+**Risk:** `write`
+
+```ts
+await corsair.tawkto.api.organizations.addTag({ propertyId: '59071d1915a96b0c8ab35b74', organizationId: '5d1071f3aeb61c7d520a0f11', tagId: '5d1072caaeb61c7d520a0f71' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `propertyId` | `string` | Yes | ID of property |
+| `organizationId` | `string` | Yes | ID of organization |
+| `tagId` | `string` | Yes | ID of tag |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean \| null` | No | — |
+
+
+
+---
+
+## create
+
+`organizations.create`
+
+Create an organization. Add more emails and phones afterwards. The API has no call that deletes an organization.
+
+**Risk:** `write`
+
+```ts
+await corsair.tawkto.api.organizations.create({
+	propertyId: '59071d1915a96b0c8ab35b74',
+	organization: {
+		name: 'Support',
+		logo: { type: 'url', link: 'https://example.com/logo.png' },
+		primaryEmail: 'sam@example.com',
+		primaryPhone: '+15005550006',
+		website: 'https://example.com',
+		socialProfiles: {
+			facebook: 'https://facebook.com/example',
+			twitter: 'example',
+			instagram: 'example',
+			linkedin: 'https://linkedin.com/in/example',
+		},
+		customAttributes: {},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `propertyId` | `string` | Yes | ID of property |
+| `organization` | `object` | Yes | Organization to create |
+
+<AccordionGroup>
+<Accordion title="organization full type">
+
+```text
+{
+  name: string,
+  logo?: {
+    type: file | url,
+    link: string
+  },
+  primaryEmail?: string,
+  primaryPhone?: string,
+  website?: string,
+  socialProfiles?: {
+    facebook?: string,
+    twitter?: string,
+    instagram?: string,
+    linkedin?: string
+  },
+  customAttributes?: Record<string, JsonValue>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  organization: {
+    id?: string | null,
+    name?: string | null,
+    logo?: {
+      type?: string | null,
+      link?: string | null
+    } | null,
+    primaryEmail?: string | null,
+    emails?: string[] | null,
+    primaryPhone?: string | null,
+    phones?: string[] | null,
+    website?: string | null,
+    socialProfiles?: {
+      facebook?: string | null,
+      twitter?: string | null,
+      instagram?: string | null,
+      linkedin?: string | null
+    } | null,
+    tags?: (string | {
+      id?: string | null,
+      name?: string | null
+    })[] | null,
+    customAttributes?: Record<string, JsonValue> | null,
+    relevance?: number | null,
+    createdOn?: string | null,
+    updatedOn?: string | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`organizations.get`
+
+Read the chosen fields of an organization.
+
+**Risk:** `read`
+
+```ts
+await corsair.tawkto.api.organizations.get({
+	propertyId: '59071d1915a96b0c8ab35b74',
+	organizationId: '5d1071f3aeb61c7d520a0f11',
+	fields: ['id', 'name', 'website'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organizationId` | `string` | Yes | ID of organization |
+| `propertyId` | `string` | Yes | ID of property |
+| `fields` | `(id \| name \| logo \| website \| primaryEmail \| emails \| primaryPhone \| phones \| socialProfiles \| tags \| customAttributes \| createdOn \| updatedOn)[]` | Yes | Fields to return |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  organization: {
+    id?: string | null,
+    name?: string | null,
+    logo?: {
+      type?: string | null,
+      link?: string | null
+    } | null,
+    primaryEmail?: string | null,
+    emails?: string[] | null,
+    primaryPhone?: string | null,
+    phones?: string[] | null,
+    website?: string | null,
+    socialProfiles?: {
+      facebook?: string | null,
+      twitter?: string | null,
+      instagram?: string | null,
+      linkedin?: string | null
+    } | null,
+    tags?: (string | {
+      id?: string | null,
+      name?: string | null
+    })[] | null,
+    customAttributes?: Record<string, JsonValue> | null,
+    relevance?: number | null,
+    createdOn?: string | null,
+    updatedOn?: string | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`organizations.list`
+
+List organizations with sorting, filters and cursor paging. Costs 2 rate-limit points.
+
+**Risk:** `read`
+
+```ts
+await corsair.tawkto.api.organizations.list({
+	propertyId: '59071d1915a96b0c8ab35b74',
+	sort: { attribute: 'createdOn', order: 'asc' },
+	fields: ['id', 'name', 'website'],
+	query: 'invoice',
+	timezone: 'UTC',
+	next: 'eyJwIjoyfQ',
+	limit: 50,
+	expand: true,
+	includeRelevance: true,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `propertyId` | `string` | Yes | ID of property |
+| `sort` | `object` | Yes | — |
+| `fields` | `string[]` | Yes | Data attributes to return, by fullPath (e.g. socialProfiles.instagram or customAttributes.). |
+| `query` | `string` | No | Search query (maximum 5 words) |
+| `filters` | `Record<string, JsonValue> \| Record<string, JsonValue>[]` | No | A filter object, or an array of attribute filters. |
+| `timezone` | `string` | No | Timezone for relative date math. Defaults to UTC. |
+| `next` | `string` | No | Cursor to retrieve the next page. Provide either next or previous, not both. |
+| `previous` | `string` | No | Cursor to retrieve the previous page. Provide either next or previous, not both. |
+| `limit` | `number` | No | Number of organizations to fetch per page |
+| `expand` | `boolean` | No | Whether data objects should be expanded |
+| `includeRelevance` | `boolean` | No | Whether search relevance should be included in the result |
+
+<AccordionGroup>
+<Accordion title="sort full type">
+
+```text
+{
+  attribute: string,
+  order: asc | desc
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean \| null` | No | — |
+| `warnings` | `object \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="warnings full type">
+
+```text
+{
+  unknownFields?: string[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  total?: number | null,
+  organizations: {
+    id?: string | null,
+    name?: string | null,
+    logo?: {
+      type?: string | null,
+      link?: string | null
+    } | null,
+    primaryEmail?: string | null,
+    emails?: string[] | null,
+    primaryPhone?: string | null,
+    phones?: string[] | null,
+    website?: string | null,
+    socialProfiles?: {
+      facebook?: string | null,
+      twitter?: string | null,
+      instagram?: string | null,
+      linkedin?: string | null
+    } | null,
+    tags?: (string | {
+      id?: string | null,
+      name?: string | null
+    })[] | null,
+    customAttributes?: Record<string, JsonValue> | null,
+    relevance?: number | null,
+    createdOn?: string | null,
+    updatedOn?: string | null
+  }[],
+  next?: string | null,
+  previous?: string | null,
+  hasNext?: boolean | null,
+  hasPrevious?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## removeEmail
+
+`organizations.removeEmail`
+
+Removes a value from an organization's email collection.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.tawkto.api.organizations.removeEmail({ organizationId: '5d1071f3aeb61c7d520a0f11', propertyId: '59071d1915a96b0c8ab35b74', email: 'sam@example.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organizationId` | `string` | Yes | ID of organization |
+| `propertyId` | `string` | Yes | ID of property |
+| `email` | `string` | Yes | Email address to remove |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean \| null` | No | — |
+
+
+
+---
+
+## removePhone
+
+`organizations.removePhone`
+
+Removes a value from an organization's phone collection.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.tawkto.api.organizations.removePhone({ organizationId: '5d1071f3aeb61c7d520a0f11', propertyId: '59071d1915a96b0c8ab35b74', phone: '+15005550006' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organizationId` | `string` | Yes | ID of organization |
+| `propertyId` | `string` | Yes | ID of property |
+| `phone` | `string` | Yes | Phone number to remove |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean \| null` | No | — |
+
+
+
+---
+
+## removeTag
+
+`organizations.removeTag`
+
+Take a tag off an organization.
+
+**Risk:** `write`
+
+```ts
+await corsair.tawkto.api.organizations.removeTag({ propertyId: '59071d1915a96b0c8ab35b74', organizationId: '5d1071f3aeb61c7d520a0f11', tagId: '5d1072caaeb61c7d520a0f71' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `propertyId` | `string` | Yes | ID of property |
+| `organizationId` | `string` | Yes | ID of organization |
+| `tagId` | `string` | Yes | ID of tag |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean \| null` | No | — |
+
+
+
+---
+
+## setPrimaryEmail
+
+`organizations.setPrimaryEmail`
+
+Sets a value in an organization's email collection as the primary email.
+
+**Risk:** `write`
+
+```ts
+await corsair.tawkto.api.organizations.setPrimaryEmail({ organizationId: '5d1071f3aeb61c7d520a0f11', propertyId: '59071d1915a96b0c8ab35b74', email: 'sam@example.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organizationId` | `string` | Yes | ID of organization |
+| `propertyId` | `string` | Yes | ID of property |
+| `email` | `string` | Yes | Email address to set as primary |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean \| null` | No | — |
+
+
+
+---
+
+## setPrimaryPhone
+
+`organizations.setPrimaryPhone`
+
+Sets a value in an organization's phone collection as the primary phone.
+
+**Risk:** `write`
+
+```ts
+await corsair.tawkto.api.organizations.setPrimaryPhone({ organizationId: '5d1071f3aeb61c7d520a0f11', propertyId: '59071d1915a96b0c8ab35b74', phone: '+15005550006' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organizationId` | `string` | Yes | ID of organization |
+| `propertyId` | `string` | Yes | ID of property |
+| `phone` | `string` | Yes | Phone number to set as primary (E.164 format) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean \| null` | No | — |
+
+
+
+---
+
+## update
+
+`organizations.update`
+
+Updates an organization. Only the provided fields are updated; at least one property must be present in the organization object. Emails and phones are managed through the collection endpoints.
+
+**Risk:** `write`
+
+```ts
+await corsair.tawkto.api.organizations.update({
+	organizationId: '5d1071f3aeb61c7d520a0f11',
+	propertyId: '59071d1915a96b0c8ab35b74',
+	organization: {
+		name: 'Support',
+		logo: { type: 'url', link: 'https://example.com/logo.png' },
+		website: 'https://example.com',
+		socialProfiles: {
+			facebook: 'https://facebook.com/example',
+			twitter: 'example',
+			instagram: 'example',
+			linkedin: 'https://linkedin.com/in/example',
+		},
+		customAttributes: {},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organizationId` | `string` | Yes | ID of organization |
+| `propertyId` | `string` | Yes | ID of property |
+| `organization` | `object` | Yes | Organization object containing the updates (at least one property required) |
+
+<AccordionGroup>
+<Accordion title="organization full type">
+
+```text
+{
+  name?: string,
+  logo?: {
+    type: file | url,
+    link: string
+  } | null,
+  website?: string,
+  socialProfiles?: {
+    facebook?: string,
+    twitter?: string,
+    instagram?: string,
+    linkedin?: string
+  },
+  customAttributes?: Record<string, JsonValue>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  organization: {
+    id?: string | null,
+    name?: string | null,
+    logo?: {
+      type?: string | null,
+      link?: string | null
+    } | null,
+    primaryEmail?: string | null,
+    emails?: string[] | null,
+    primaryPhone?: string | null,
+    phones?: string[] | null,
+    website?: string | null,
+    socialProfiles?: {
+      facebook?: string | null,
+      twitter?: string | null,
+      instagram?: string | null,
+      linkedin?: string | null
+    } | null,
+    tags?: (string | {
+      id?: string | null,
+      name?: string | null
+    })[] | null,
+    customAttributes?: Record<string, JsonValue> | null,
+    relevance?: number | null,
+    createdOn?: string | null,
+    updatedOn?: string | null
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateEmail
+
+`organizations.updateEmail`
+
+Updates an existing email in an organization's email collection. The new email can optionally be set as the primary value.
+
+**Risk:** `write`
+
+```ts
+await corsair.tawkto.api.organizations.updateEmail({
+	organizationId: '5d1071f3aeb61c7d520a0f11',
+	propertyId: '59071d1915a96b0c8ab35b74',
+	email: 'sam@example.com',
+	update: { email: 'sam@example.com', primary: true },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organizationId` | `string` | Yes | ID of organization |
+| `propertyId` | `string` | Yes | ID of property |
+| `email` | `string` | Yes | Current email address to update |
+| `update` | `object` | Yes | The new email address and/or primary flag (at least one required) |
+
+<AccordionGroup>
+<Accordion title="update full type">
+
+```text
+{
+  email?: string,
+  primary?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean \| null` | No | — |
+
+
+
+---
+
+## updatePhone
+
+`organizations.updatePhone`
+
+Updates an existing phone in an organization's phone collection. The new phone can optionally be set as the primary value.
+
+**Risk:** `write`
+
+```ts
+await corsair.tawkto.api.organizations.updatePhone({
+	organizationId: '5d1071f3aeb61c7d520a0f11',
+	propertyId: '59071d1915a96b0c8ab35b74',
+	phone: '+15005550006',
+	update: { phone: '+15005550006', primary: true },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organizationId` | `string` | Yes | ID of organization |
+| `propertyId` | `string` | Yes | ID of property |
+| `phone` | `string` | Yes | Current phone number to update |
+| `update` | `object` | Yes | The new phone number and/or primary flag (at least one required) |
+
+<AccordionGroup>
+<Accordion title="update full type">
+
+```text
+{
+  phone?: string,
+  primary?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ok` | `boolean \| null` | No | — |
+
+
+
+---
+

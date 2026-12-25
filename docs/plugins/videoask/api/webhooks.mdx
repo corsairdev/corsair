@@ -1,0 +1,184 @@
+---
+title: "VideoAsk API: Webhooks"
+sidebarTitle: "Webhooks"
+description: "VideoAsk API reference for Webhooks: 4 `videoask.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [VideoAsk API reference](/plugins/videoask/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## delete
+
+`webhooks.delete`
+
+Delete a webhook, so its address stops getting responses.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.videoask.api.webhooks.delete({ form_id: '0b9c5d2e-6c1f-4f0e-9a55-1f7a2f0d7c11', tag: 'crm', organization_id: '5209e520-0abd-488e-85c9-5383456e1aee' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `form_id` | `number \| string` | Yes | — |
+| `tag` | `number \| string` | Yes | — |
+| `organization_id` | `number \| string` | No | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`webhooks.get`
+
+Read one webhook by its tag. Header values are hidden.
+
+**Risk:** `read`
+
+```ts
+await corsair.videoask.api.webhooks.get({ form_id: '0b9c5d2e-6c1f-4f0e-9a55-1f7a2f0d7c11', tag: 'crm', organization_id: '5209e520-0abd-488e-85c9-5383456e1aee' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `form_id` | `number \| string` | Yes | — |
+| `tag` | `number \| string` | Yes | — |
+| `organization_id` | `number \| string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tag` | `string \| null` | No | — |
+| `url` | `string \| null` | No | — |
+| `event_types` | `string[] \| null` | No | — |
+| `headers` | `Record<string, string> \| null` | No | — |
+
+
+
+---
+
+## list
+
+`webhooks.list`
+
+List the webhooks of a videoask. Header values are hidden.
+
+**Risk:** `read`
+
+```ts
+await corsair.videoask.api.webhooks.list({ form_id: '0b9c5d2e-6c1f-4f0e-9a55-1f7a2f0d7c11', organization_id: '5209e520-0abd-488e-85c9-5383456e1aee' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `form_id` | `number \| string` | Yes | — |
+| `organization_id` | `number \| string` | No | — |
+
+
+
+**Output:** `object[] \| object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  tag?: string | null,
+  url?: string | null,
+  event_types?: string[] | null,
+  headers?: Record<string, string> | null
+}[] | {
+  results: {
+    tag?: string | null,
+    url?: string | null,
+    event_types?: string[] | null,
+    headers?: Record<string, string> | null
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## save
+
+`webhooks.save`
+
+Create the webhook with this tag, or replace it. The address receives names, contact details and answers. VideoAsk does not sign deliveries, so send a secret header and check it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.videoask.api.webhooks.save({
+	form_id: '0b9c5d2e-6c1f-4f0e-9a55-1f7a2f0d7c11',
+	tag: 'crm',
+	body: {
+		url: 'https://example.org/hook',
+		event_types: ['form_response', 'form_response_transcribed'],
+		headers: { secret: 'open-sesame' },
+	},
+	organization_id: '5209e520-0abd-488e-85c9-5383456e1aee',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `form_id` | `number \| string` | Yes | — |
+| `tag` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+| `organization_id` | `number \| string` | No | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  url: string,
+  event_types: (form_response | form_response_transcribed | form_author_message | form_contact_message)[],
+  headers?: Record<string, string>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  tag?: string | null,
+  url?: string | null,
+  event_types?: string[] | null,
+  headers?: Record<string, string> | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

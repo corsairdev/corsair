@@ -1,0 +1,159 @@
+---
+title: "SamCart API: Customers"
+sidebarTitle: "Customers"
+description: "SamCart API reference for Customers: 2 `samcart.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [SamCart API reference](/plugins/samcart/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`customers.get`
+
+Get a single customer by id. Returns the same fields as the list endpoint plus all addresses on file for the customer and their stored payment methods. A customer may hold more than one address of the same type, for example after moving. Every address is returned, most recently used first, each carrying its type. A deleted customer is still retrievable by id, so a stored reference keeps resolving. On the list endpoint, deleted customers are returned only when filtering by id or legacy_id.
+
+**Risk:** `read`
+
+```ts
+await corsair.samcart.api.customers.get({ id: '01J4X6ZCVSTQ3W9GJ4X6Z0V8Q3' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number \| null` | No | — |
+| `first_name` | `string \| null` | No | — |
+| `last_name` | `string \| null` | No | — |
+| `email` | `string \| null` | No | — |
+| `phone` | `string \| null` | No | — |
+| `test_mode` | `boolean \| null` | No | — |
+| `tags` | `string[] \| null` | No | — |
+| `marketing_consent_status` | `string \| null` | No | — |
+| `deleted_at` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `addresses` | `object[] \| null` | No | — |
+| `payment_methods` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="addresses full type">
+
+```text
+{
+  type?: string | null,
+  street?: string | null,
+  city?: string | null,
+  state?: string | null,
+  region?: string | null,
+  postal_code?: string | null,
+  country?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="payment_methods full type">
+
+```text
+{
+  type?: string | null,
+  brand?: string | null,
+  last_4?: string | null,
+  expiration_month?: number | string | null,
+  expiration_year?: number | string | null,
+  processor?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`customers.list`
+
+List customers. Lifetime value and order counts are not included; use the reports, or list orders and charges by customer_id.
+
+**Risk:** `read`
+
+```ts
+await corsair.samcart.api.customers.list({
+	email: ['alex@example.org', 'sam@example.org'],
+	limit: 25,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `legacy_id` | `string \| number` | No | The record's old numeric ID from API v1 |
+| `email` | `string[]` | No | Filter by email address. Up to 25 values. |
+| `id` | `(string \| number)[]` | No | Filter by customer id (ULID). Up to 25 values. |
+| `phone` | `string` | No | Filter by phone number, matched exactly |
+| `created_at_min` | `string` | No | Include customers created at or after this ISO 8601 date |
+| `created_at_max` | `string` | No | Include customers created at or before this ISO 8601 date |
+| `test_mode` | `boolean` | No | Filter by test mode |
+| `cursor` | `string` | No | meta.next_cursor or meta.prev_cursor from the previous page |
+| `limit` | `number` | No | Page size, between 1 and 100 |
+| `sort` | `id \| -id` | No | Sort order by customer id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  first_name?: string | null,
+  last_name?: string | null,
+  email?: string | null,
+  phone?: string | null,
+  test_mode?: boolean | null,
+  tags?: string[] | null,
+  marketing_consent_status?: string | null,
+  deleted_at?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  next_cursor?: string | null,
+  prev_cursor?: string | null,
+  limit?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

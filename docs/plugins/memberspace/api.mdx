@@ -1,0 +1,754 @@
+---
+title: "MemberSpace API reference"
+sidebarTitle: "API"
+description: "API reference for the MemberSpace plugin in Corsair: every `memberspace.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Content Views
+
+### list
+
+`contentViews.list`
+
+List which member opened which item of the content library, and when. Pass nextCursor as cursor for more, until it is missing.
+
+**Risk:** `read`
+
+```ts
+await corsair.memberspace.api.contentViews.list({
+	memberId: 1234,
+	viewedAfter: '2026-01-01T00:00:00Z',
+	cursor: 'eyJpZCI6MTIzfQ',
+	limit: 50,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string` | No | nextCursor of the page before. |
+| `limit` | `number` | No | 25 by default. |
+| `memberId` | `number \| string` | No | Only return views by this member. |
+| `nodeId` | `number \| string` | No | Only return views of this content item. |
+| `viewedAfter` | `string` | No | Only return views on or after this ISO 8601 date-time (inclusive). |
+| `viewedBefore` | `string` | No | Only return views before this ISO 8601 date-time (exclusive). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `nextCursor` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: number | string | null,
+  memberId?: number | string | null,
+  node?: {
+    id?: number | string | null,
+    name?: string | null,
+    type?: string | null
+  } | null,
+  spaceNode?: {
+    id?: number | string | null,
+    name?: string | null
+  } | null,
+  viewedAt?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Coupons
+
+### list
+
+`coupons.list`
+
+List coupons with their discount, limits and how often they were used. One code can belong to two coupons, for one-time and for repeating payments. Pass nextCursor as cursor for more, until it is missing.
+
+**Risk:** `read`
+
+```ts
+await corsair.memberspace.api.coupons.list({ code: 'SUMMER', cursor: 'eyJpZCI6MTIzfQ', limit: 50 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string` | No | nextCursor of the page before. |
+| `limit` | `number` | No | 25 by default. |
+| `code` | `string` | No | Filter by coupon code. A code can be shared by a one-time and a subscription coupon, so this may return two coupons with distinct ids. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `nextCursor` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: number | string | null,
+  code?: string | null,
+  isEnabled?: boolean | null,
+  availability?: {
+    start?: string | null,
+    end?: string | null
+  } | null,
+  application?: {
+    planType?: string | null,
+    appliedFor?: string | null,
+    numberOfMonths?: number | string | null
+  } | null,
+  discount?: {
+    discountType?: string | null,
+    amount?: number | string | null,
+    currency?: string | null
+  } | null,
+  limitedToPlans?: (number | string)[] | null,
+  redemptionCount?: number | string | null,
+  maxRedemptionCount?: number | string | null,
+  createdAt?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### listRedemptions
+
+`coupons.listRedemptions`
+
+List who used a coupon and on which plan, newest first. Pass nextCursor as cursor for more, until it is missing.
+
+**Risk:** `read`
+
+```ts
+await corsair.memberspace.api.coupons.listRedemptions({ couponId: 7, cursor: 'eyJpZCI6MTIzfQ', limit: 50 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `couponId` | `number \| string` | Yes | — |
+| `cursor` | `string` | No | nextCursor of the page before. |
+| `limit` | `number` | No | 25 by default. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `nextCursor` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  couponId?: number | string | null,
+  memberId?: number | string | null,
+  membershipId?: number | string | null,
+  planId?: number | string | null,
+  createdAt?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Custom Signup Fields
+
+### list
+
+`customSignupFields.list`
+
+List the custom fields of the signup form with their options. Their IDs filter members.list.
+
+**Risk:** `read`
+
+```ts
+await corsair.memberspace.api.customSignupFields.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | string | null,
+  displayMode?: string | null,
+  planPublicIds?: string[] | null,
+  isRequired?: boolean | null,
+  isEnabled?: boolean | null,
+  label?: string | null,
+  type?: string | null,
+  placeholder?: string | null,
+  options?: {
+    label?: string | null,
+    value?: string | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Member Events
+
+### list
+
+`memberEvents.list`
+
+List what members did: logins, plan changes, charges, emails and more, with a rough location. Pass nextCursor as cursor for more, until it is missing.
+
+**Risk:** `read`
+
+```ts
+await corsair.memberspace.api.memberEvents.list({
+	memberId: 1234,
+	eventType: ['planUpgraded', 'planAdded'],
+	createdAfter: '2026-01-01T00:00:00Z',
+	createdBefore: '2027-01-01T00:00:00Z',
+	cursor: 'eyJpZCI6MTIzfQ',
+	limit: 50,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string` | No | nextCursor of the page before. |
+| `limit` | `number` | No | 25 by default. |
+| `memberId` | `number \| string` | No | Only return events for this member. |
+| `eventType` | `(abandonedConversion \| acceptedInvitation \| accountCreated \| cardUpdated \| changedEmail \| chargeCreated \| dunningConversion \| email \| logIn \| logOut \| planAdded \| planChanged \| planDowngraded \| planExpired \| planRemoved \| planSetToCancel \| planUpgraded \| resetPassword)[]` | No | Only return events of these types. Repeat the parameter to filter by multiple types (e.g. `?eventType[]=planUpgraded&eventType[]=planAdded`). |
+| `createdAfter` | `string` | No | Only return events on or after this ISO 8601 date-time (inclusive). |
+| `createdBefore` | `string` | No | Only return events before this ISO 8601 date-time (exclusive). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `nextCursor` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: number | string | null,
+  memberId?: number | string | null,
+  eventType?: string | null,
+  details?: Record<string, JsonValue> | null,
+  location?: {
+    country?: string | null,
+    region?: string | null,
+    city?: string | null,
+    postalCode?: string | null,
+    latitude?: number | string | null,
+    longitude?: number | string | null
+  } | null,
+  createdAt?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Member Metadata
+
+### get
+
+`memberMetadata.get`
+
+Read the metadata that is stored on a member. The member's browser can read and change it too, so keep private notes out. The result is an empty object when there is none.
+
+**Risk:** `read`
+
+```ts
+await corsair.memberspace.api.memberMetadata.get({ memberId: 1234 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `memberId` | `number \| string` | Yes | The member's ID. |
+
+
+
+**Output:** `Record<string, JsonValue>`
+
+
+---
+
+### update
+
+`memberMetadata.update`
+
+Change the metadata of a member. The member's browser can read and change it too, so keep private notes out. Keys you leave out stay, null removes a key, and a list replaces the old list. The whole object can be 25,000 bytes. It returns everything that is stored after the change.
+
+**Risk:** `write`
+
+```ts
+await corsair.memberspace.api.memberMetadata.update({
+	memberId: 1234,
+	body: {
+		metadata: { favoriteColor: 'green', old: null },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `memberId` | `number \| string` | Yes | The member's ID. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  metadata: Record<string, JsonValue>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `Record<string, JsonValue>`
+
+
+---
+
+## Members
+
+### list
+
+`members.list`
+
+List members, or find one by exact email or name. To match an answer in the signup form, send customSignupFieldId with customSignupFieldValue. Pass nextCursor as cursor for more, until it is missing.
+
+**Risk:** `read`
+
+```ts
+await corsair.memberspace.api.members.list({
+	email: 'sam@example.org',
+	status: 'approved',
+	cursor: 'eyJpZCI6MTIzfQ',
+	limit: 50,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string` | No | nextCursor of the page before. |
+| `limit` | `number` | No | 25 by default. |
+| `memberIds` | `number[]` | No | Repeat the parameter (up to 100) to filter by multiple ids (e.g. `?memberIds[]=1234&memberIds[]=2345` |
+| `firstName` | `string` | No | Exact match against the member's first name. |
+| `lastName` | `string` | No | Exact match against the member's last name. |
+| `email` | `string` | No | Exact match against the member's email. |
+| `status` | `approved \| approvedManually \| awaitingApproval \| denied \| imported \| invited \| removed` | No | Only return members with this status. |
+| `customSignupFieldId` | `number \| string` | No | Only return members who answered this custom field (customSignupFields.list has the IDs). Combine with customSignupFieldValue to match a specific answer. |
+| `customSignupFieldValue` | `string` | No | With customSignupFieldId, only return members whose answer matches this value (matches a single answer or one within a multi-select). |
+| `createdAfter` | `string` | No | Only return members created on or after this ISO 8601 date-time (inclusive). |
+| `createdBefore` | `string` | No | Only return members created before this ISO 8601 date-time (exclusive). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `nextCursor` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: number | string | null,
+  email?: string | null,
+  firstName?: string | null,
+  lastName?: string | null,
+  status?: string | null,
+  profileImage?: {
+    assetId?: number | string | null,
+    size?: number | string | null,
+    filename?: string | null,
+    mimeType?: string | null,
+    url?: string | null
+  } | null,
+  customSignupFieldValues?: Record<string, JsonValue> | null,
+  createdAt?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Memberships
+
+### list
+
+`memberships.list`
+
+List who is on which plan, with the renewal, the expiration and the coupon. Filter by plan, member, status or date, such as active memberships that renew next month. Pass nextCursor as cursor for more, until it is missing.
+
+**Risk:** `read`
+
+```ts
+await corsair.memberspace.api.memberships.list({
+	planId: 42,
+	status: 'active',
+	renewsAfter: '2026-01-01T00:00:00Z',
+	renewsBefore: '2027-01-01T00:00:00Z',
+	cursor: 'eyJpZCI6MTIzfQ',
+	limit: 50,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string` | No | nextCursor of the page before. |
+| `limit` | `number` | No | 25 by default. |
+| `planId` | `number \| string` | No | Only return memberships on this plan. |
+| `memberId` | `number \| string` | No | Only return memberships belonging to this member. |
+| `status` | `active \| trialing \| pastDue \| inactive \| expired \| canceled \| incomplete \| incompleteExpired \| unpaid` | No | Only return memberships with this status. |
+| `createdAfter` | `string` | No | Only return memberships created on or after this ISO 8601 date-time (inclusive). |
+| `createdBefore` | `string` | No | Only return memberships created before this ISO 8601 date-time (exclusive). |
+| `renewsAfter` | `string` | No | Only return memberships whose billing.billingPeriodEnd is on or after this ISO 8601 date-time (inclusive). |
+| `renewsBefore` | `string` | No | Only return memberships whose billing.billingPeriodEnd is before this ISO 8601 date-time (exclusive). |
+| `expiresAfter` | `string` | No | Only return memberships whose expiresAt is on or after this ISO 8601 date-time (inclusive). |
+| `expiresBefore` | `string` | No | Only return memberships whose expiresAt is before this ISO 8601 date-time (exclusive). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `nextCursor` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: number | string | null,
+  memberId?: number | string | null,
+  planId?: number | string | null,
+  planPublicId?: number | string | null,
+  coupon?: {
+    id?: number | string | null,
+    code?: string | null,
+    isEnabled?: boolean | null,
+    availability?: {
+      start?: string | null,
+      end?: string | null
+    } | null,
+    application?: {
+      planType?: string | null,
+      appliedFor?: string | null,
+      numberOfMonths?: number | string | null
+    } | null,
+    discount?: {
+      discountType?: string | null,
+      amount?: number | string | null,
+      currency?: string | null
+    } | null,
+    limitedToPlans?: (number | string)[] | null,
+    redemptionCount?: number | string | null,
+    maxRedemptionCount?: number | string | null,
+    createdAt?: string | null
+  } | null,
+  status?: string | null,
+  createdAt?: string | null,
+  type?: string | null,
+  expiresOn?: string | null,
+  billing?: {
+    coupon?: {
+      code?: string | null
+    } | null,
+    currency?: string | null,
+    billingPeriodEnd?: string | null,
+    paymentFailure?: boolean | null,
+    paymentCountMade?: number | string | null,
+    paymentCountRequired?: number | string | null
+  } | null,
+  cancelsOn?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Plans
+
+### get
+
+`plans.get`
+
+Read one plan.
+
+**Risk:** `read`
+
+```ts
+await corsair.memberspace.api.plans.get({ id: 42 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | The plan's ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `publicId` | `number \| string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `isPublic` | `boolean \| null` | No | — |
+| `activeMemberCount` | `number \| string \| null` | No | — |
+| `colorCode` | `string \| null` | No | — |
+| `contentUrl` | `string \| null` | No | — |
+| `welcomeUrl` | `string \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `expiration` | `object \| null` | No | — |
+| `billing` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="expiration full type">
+
+```text
+{
+  mode?: string | null,
+  count?: number | string | null,
+  unit?: string | null,
+  expiresAt?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="billing full type">
+
+```text
+{
+  price?: number | string | null,
+  currency?: string | null,
+  taxPercentage?: number | string | null,
+  taxDescription?: string | null,
+  interval?: {
+    count?: number | string | null,
+    unit?: string | null
+  } | null,
+  paymentCountRequired?: number | string | null,
+  trialPeriodDays?: number | string | null,
+  signupFee?: number | string | null,
+  billingDate?: {
+    day?: number | string | null,
+    month?: number | string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`plans.list`
+
+List the plans of the site that are not archived, with price, trial and number of active members. Pass nextCursor as cursor for more, until it is missing.
+
+**Risk:** `read`
+
+```ts
+await corsair.memberspace.api.plans.list({
+	type: 'subscription',
+	status: 'enabled',
+	cursor: 'eyJpZCI6MTIzfQ',
+	limit: 50,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string` | No | nextCursor of the page before. |
+| `limit` | `number` | No | 25 by default. |
+| `type` | `free \| oneTimePayment \| multiPayment \| subscription` | No | Only return plans of this type. |
+| `status` | `enabled \| disabled` | No | Only return plans with this status. Archived plans are never returned. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `nextCursor` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: number | string | null,
+  publicId?: number | string | null,
+  name?: string | null,
+  description?: string | null,
+  status?: string | null,
+  isPublic?: boolean | null,
+  activeMemberCount?: number | string | null,
+  colorCode?: string | null,
+  contentUrl?: string | null,
+  welcomeUrl?: string | null,
+  createdAt?: string | null,
+  type?: string | null,
+  expiration?: {
+    mode?: string | null,
+    count?: number | string | null,
+    unit?: string | null,
+    expiresAt?: string | null
+  } | null,
+  billing?: {
+    price?: number | string | null,
+    currency?: string | null,
+    taxPercentage?: number | string | null,
+    taxDescription?: string | null,
+    interval?: {
+      count?: number | string | null,
+      unit?: string | null
+    } | null,
+    paymentCountRequired?: number | string | null,
+    trialPeriodDays?: number | string | null,
+    signupFee?: number | string | null,
+    billingDate?: {
+      day?: number | string | null,
+      month?: number | string | null
+    } | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Sites
+
+### list
+
+`sites.list`
+
+Read the site this key belongs to, with its domain, currency and totals.
+
+**Risk:** `read`
+
+```ts
+await corsair.memberspace.api.sites.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | null,
+  subdomain?: string | null,
+  domain?: string | null,
+  defaultCurrency?: string | null,
+  locale?: string | null,
+  metrics?: {
+    activeMemberCount?: number | string | null,
+    freeMemberCount?: number | string | null,
+    paidMemberCount?: number | string | null
+  } | null,
+  createdAt?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

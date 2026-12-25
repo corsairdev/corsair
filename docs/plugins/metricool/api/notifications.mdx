@@ -1,0 +1,259 @@
+---
+title: "Metricool API: Notifications"
+sidebarTitle: "Notifications"
+description: "Metricool API reference for Notifications: 4 `metricool.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Metricool API reference](/plugins/metricool/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## countUnread
+
+`notifications.countUnread`
+
+Count the unread Metricool notifications.
+
+**Risk:** `read`
+
+```ts
+await corsair.metricool.api.notifications.countUnread({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `object \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="page full type">
+
+```text
+{
+  next?: string | number | null,
+  prev?: string | number | null,
+  truncated?: boolean | number | string | null,
+  windowStart?: string | number | null,
+  total?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  count?: number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`notifications.list`
+
+List the Metricool notifications of this account, newest first.
+
+**Risk:** `read`
+
+```ts
+await corsair.metricool.api.notifications.list({ page: 25, pageSize: 25, unreadOnly: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | Yes | Page number (0-based) |
+| `pageSize` | `number` | Yes | Number of results per page |
+| `unreadOnly` | `boolean` | Yes | Only return unread notifications |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `object \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="page full type">
+
+```text
+{
+  next?: string | number | null,
+  prev?: string | number | null,
+  truncated?: boolean | number | string | null,
+  windowStart?: string | number | null,
+  total?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  page?: {
+    elements?: {
+      id?: string | number | null,
+      eventType?: string | number | null,
+      text?: string | number | null,
+      link?: string | number | null,
+      read?: boolean | number | string | null,
+      actor?: {
+        name?: string | number | null,
+        regularUserId?: string | number | null,
+        agencyId?: string | number | null,
+        agencyUserId?: string | number | null
+      } | null,
+      createdAt?: {
+        dateTime?: string | number | null,
+        timezone?: string | number | null
+      } | null,
+      network?: string | number | null,
+      noteText?: string | number | null,
+      scheduledDate?: string | number | null,
+      accountName?: string | number | null,
+      networks?: (string | number)[] | null,
+      prompt?: string | number | null,
+      postsCount?: number | string | null,
+      errorMessage?: string | number | null,
+      brandNames?: (string | number)[] | null,
+      failedNetworks?: (string | number)[] | null,
+      summary?: string | number | null
+    }[] | null,
+    pageNumber?: number | string | null,
+    pageSize?: number | string | null,
+    totalElements?: number | string | null
+  } | null,
+  unreadCount?: number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## markAllRead
+
+`notifications.markAllRead`
+
+Mark every notification of this account as read.
+
+**Risk:** `write`
+
+```ts
+await corsair.metricool.api.notifications.markAllRead({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `object \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="page full type">
+
+```text
+{
+  next?: string | number | null,
+  prev?: string | number | null,
+  truncated?: boolean | number | string | null,
+  windowStart?: string | number | null,
+  total?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  updatedCount?: number | string | null,
+  unreadCount?: number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## markRead
+
+`notifications.markRead`
+
+Mark one notification as read or unread.
+
+**Risk:** `write`
+
+```ts
+await corsair.metricool.api.notifications.markRead({ id: 'abc123', read: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Notification id |
+| `read` | `boolean` | Yes | true to mark as read, false to mark as unread |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `object \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="page full type">
+
+```text
+{
+  next?: string | number | null,
+  prev?: string | number | null,
+  truncated?: boolean | number | string | null,
+  windowStart?: string | number | null,
+  total?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  notificationId?: string | number | null,
+  unreadCount?: number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,189 @@
+---
+title: "Bitrise API: Files"
+sidebarTitle: "Files"
+description: "Bitrise API reference for Files: 3 `bitrise.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Bitrise API reference](/plugins/bitrise/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## delete
+
+`files.delete`
+
+Delete a generic project file.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.bitrise.api.files.delete({ 'app-slug': 'sample', 'generic-project-file-slug': 'sample' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app-slug` | `string \| number` | Yes | — |
+| `generic-project-file-slug` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  exposed_meta_datastore?: Record<string, JsonValue> | null,
+  is_expose?: boolean | null,
+  is_protected?: boolean | null,
+  processed?: boolean | null,
+  slug?: string | null,
+  upload_file_name?: string | null,
+  upload_file_size?: number | string | null,
+  user_env_key?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`files.list`
+
+Get a list of the generic project files.
+
+**Risk:** `read`
+
+```ts
+await corsair.bitrise.api.files.list({ 'app-slug': 'sample', limit: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app-slug` | `string \| number` | Yes | — |
+| `next` | `string` | No | — |
+| `limit` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `paging` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  slug: string,
+  upload_file_name?: string | null,
+  user_env_key?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="paging full type">
+
+```text
+{
+  next?: string | null,
+  page_item_limit?: number | string | null,
+  total_item_count?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`files.update`
+
+Update a generic project file. Enabling protection cannot be undone.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.bitrise.api.files.update({
+	'app-slug': 'sample',
+	'generic-project-file-slug': 'sample',
+	body: {
+		exposed_meta_datastore: {},
+		is_expose: false,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app-slug` | `string \| number` | Yes | — |
+| `generic-project-file-slug` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  exposed_meta_datastore?: Record<string, JsonValue>,
+  is_expose?: boolean,
+  is_protected?: boolean,
+  processed?: boolean,
+  user_env_key?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  exposed_meta_datastore?: Record<string, JsonValue> | null,
+  is_expose?: boolean | null,
+  is_protected?: boolean | null,
+  processed?: boolean | null,
+  slug?: string | null,
+  upload_file_name?: string | null,
+  upload_file_size?: number | string | null,
+  user_env_key?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

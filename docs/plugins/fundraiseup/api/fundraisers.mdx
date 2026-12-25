@@ -1,0 +1,504 @@
+---
+title: "Fundraise Up API: Fundraisers"
+sidebarTitle: "Fundraisers"
+description: "Fundraise Up API reference for Fundraisers: 4 `fundraiseup.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Fundraise Up API reference](/plugins/fundraiseup/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`fundraisers.create`
+
+Publish a supporter-led fundraising page for a campaign. Set status to paused to keep it from taking donations.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.fundraiseup.api.fundraisers.create({
+	idempotency_key: '11111111-2222-4333-8444-555555555555',
+	body: {
+		campaign: 'FUNABCDE',
+		name: 'Run for books',
+		description: '10 km for the library.',
+		status: 'paused',
+		goal: { amount: '500.00', end_date: '2027-03-01' },
+		livemode: true,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idempotency_key` | `string` | No | Unique to this create, up to 255 characters. Repeat the call with the same key after a timeout and Fundraise Up returns the first result. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  campaign: string,
+  description: string,
+  name: string,
+  code?: string,
+  currency?: shp | eur | aed | afn | xcd | all | amd | aoa | ars | usd | aud | ang | xcg | awg | azn | bam | bbd | inr | pkr | bdt | xof | bhd | bif | bmd | myr | bnd | bob | brl | bsd | btn | nok | zar | bwp | byn | bzd | cad | cdf | xaf | chf | nzd | clp | cny | cop | crc | cve | czk | djf | dkk | dop | dzd | egp | mad | etb | fjd | fkp | jpy | gbp | gel | ghs | gip | gmd | gnf | gtq | gyd | hkd | hnl | htg | huf | idr | ils | isk | jmd | jod | kes | kgs | khr | kmf | krw | kwd | kyd | kzt | lak | lbp | lkr | lrd | lsl | mdl | mga | mkd | mmk | mnt | mop | mur | mvr | mwk | mxn | mzn | nad | xpf | ngn | nio | sek | npr | omr | pab | pen | pgk | php | pln | pyg | qar | ron | rsd | rub | rwf | sar | sbd | scr | sgd | sle | sos | srd | szl | thb | tjs | tnd | top | try | ttd | twd | tzs | uah | uyu | uzs | vnd | vuv | wst | yer | zmw,
+  designation?: string,
+  goal?: {
+    amount: string,
+    end_date: string
+  },
+  image?: {
+    upload_url: string
+  },
+  livemode: boolean,
+  slug?: string,
+  status?: active | paused
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaign` | `object \| null` | No | — |
+| `code` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `currency` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `designation` | `object \| null` | No | — |
+| `goal` | `object \| null` | No | — |
+| `id` | `string \| number` | Yes | — |
+| `image` | `object \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `slug` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="campaign full type">
+
+```text
+{
+  code?: string | null,
+  id?: string | number | null,
+  name?: string | null,
+  type?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="designation full type">
+
+```text
+{
+  code?: string | null,
+  id?: string | number | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="goal full type">
+
+```text
+{
+  amount?: string | null,
+  end_date?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="image full type">
+
+```text
+{
+  preview_url?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`fundraisers.get`
+
+Get one fundraising page. Pass version 2 for team, member and offline totals.
+
+**Risk:** `read`
+
+```ts
+await corsair.fundraiseup.api.fundraisers.get({ id: 'FABCDEFG', livemode: true, version: 2 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Unique identifier of the Fundraiser, formatted as N[A-Z]&#123;7&#125;. |
+| `livemode` | `boolean` | No | false reads or changes test data. Defaults to live. |
+| `version` | `1 \| 2` | No | Selects the Fundraiser schema of the response. With `2`, Fundraisers of the new peer-to-peer fundraising are returned in the `P2PFundraiserResponse` schema and other Fundraisers in the `GetFundraiserResponse` schema. Without the parameter or with `1`, all Fundraisers are returned in the `GetFundraiserResponse` schema. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaign` | `object \| null` | No | — |
+| `code` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `currency` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `designation` | `object \| null` | No | — |
+| `goal` | `object \| null` | No | — |
+| `id` | `string \| number` | Yes | — |
+| `image` | `object \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `slug` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `donation_count_offline` | `number \| string \| null` | No | — |
+| `donation_count_online` | `number \| string \| null` | No | — |
+| `has_public_page` | `boolean \| null` | No | — |
+| `locale` | `string \| null` | No | — |
+| `media_provider` | `string \| null` | No | — |
+| `parent_id` | `string \| number \| null` | No | — |
+| `raised_offline` | `string \| null` | No | — |
+| `raised_online` | `string \| null` | No | — |
+| `supporter_id` | `string \| number \| null` | No | — |
+| `target_amount` | `string \| null` | No | — |
+| `target_date` | `string \| null` | No | — |
+| `team_avatar` | `object \| null` | No | — |
+| `team_name` | `string \| null` | No | — |
+| `team_raised_total` | `string \| null` | No | — |
+| `template_type` | `string \| null` | No | — |
+| `tribute_name` | `string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `video` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="campaign full type">
+
+```text
+{
+  code?: string | null,
+  id?: string | number | null,
+  name?: string | null,
+  type?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="designation full type">
+
+```text
+{
+  code?: string | null,
+  id?: string | number | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="goal full type">
+
+```text
+{
+  amount?: string | null,
+  end_date?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="image full type">
+
+```text
+{
+  preview_url?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="team_avatar full type">
+
+```text
+{
+  preview_url?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="video full type">
+
+```text
+{
+  provider?: string | null,
+  thumbnail_url?: string | null,
+  url?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`fundraisers.list`
+
+List fundraising pages with their goal and amounts raised. Pass version 2 for team, member and offline totals. Pass the last ID as starting_after for the next page.
+
+**Risk:** `read`
+
+```ts
+await corsair.fundraiseup.api.fundraisers.list({
+	livemode: true,
+	updated: { gt: '2026-12-01T00:00:00Z' },
+	campaign_id: 'FUNABCDE',
+	version: 2,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `livemode` | `boolean` | No | false reads or changes test data. Defaults to live. |
+| `created` | `object` | No | A range with gt, gte, lt or lte, such as &#123;"gte":"2026-12-01T00:00:00Z"&#125;. |
+| `updated` | `object` | No | A range with gt, gte, lt or lte, such as &#123;"gte":"2026-12-01T00:00:00Z"&#125;. |
+| `starting_after` | `string` | No | A cursor for pagination. Returns records older than the specified object ID. |
+| `ending_before` | `string` | No | A cursor for pagination. Returns records newer than the specified object ID. |
+| `limit` | `number` | No | This parameter specifies the number of records to display per page, ranging from 1 to 100 |
+| `campaign_id` | `string \| number` | No | The ID of the campaign to filter by. Returns fundraisers of the specified campaign. |
+| `parent_id` | `string \| number` | No | The ID of the parent fundraiser to filter by. Returns fundraisers nested directly in the specified fundraiser; the parent fundraiser itself is not returned. |
+| `version` | `1 \| 2` | No | Selects the Fundraiser schema of the response. With `2`, Fundraisers of the new peer-to-peer fundraising are returned in the `P2PFundraiserResponse` schema and other Fundraisers in the `GetFundraiserResponse` schema. Without the parameter or with `1`, all Fundraisers are returned in the `GetFundraiserResponse` schema. |
+
+<AccordionGroup>
+<Accordion title="created full type">
+
+```text
+{
+  gt?: string,
+  gte?: string,
+  lt?: string,
+  lte?: string
+}
+```
+</Accordion>
+
+<Accordion title="updated full type">
+
+```text
+{
+  gt?: string,
+  gte?: string,
+  lt?: string,
+  lte?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `has_more` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  campaign?: {
+    code?: string | null,
+    id?: string | number | null,
+    name?: string | null,
+    type?: string | null
+  } | null,
+  code?: string | null,
+  created_at?: string | null,
+  currency?: string | null,
+  description?: string | null,
+  designation?: {
+    code?: string | null,
+    id?: string | number | null,
+    name?: string | null
+  } | null,
+  goal?: {
+    amount?: string | null,
+    end_date?: string | null
+  } | null,
+  id?: string | number | null,
+  image?: {
+    preview_url?: string | null
+  } | null,
+  name?: string | null,
+  slug?: string | null,
+  status?: string | null,
+  donation_count_offline?: number | string | null,
+  donation_count_online?: number | string | null,
+  has_public_page?: boolean | null,
+  locale?: string | null,
+  media_provider?: string | null,
+  parent_id?: string | number | null,
+  raised_offline?: string | null,
+  raised_online?: string | null,
+  supporter_id?: string | number | null,
+  target_amount?: string | null,
+  target_date?: string | null,
+  team_avatar?: {
+    preview_url?: string | null
+  } | null,
+  team_name?: string | null,
+  team_raised_total?: string | null,
+  template_type?: string | null,
+  tribute_name?: string | null,
+  type?: string | null,
+  updated_at?: string | null,
+  video?: {
+    provider?: string | null,
+    thumbnail_url?: string | null,
+    url?: string | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`fundraisers.update`
+
+Change a fundraising page people can see: its title, text, goal, image, campaign or status. A parent account can't edit a subaccount's page.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.fundraiseup.api.fundraisers.update({
+	id: 'FABCDEFG',
+	body: { name: 'Run for school books', status: 'active', livemode: true },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Unique identifier of the Fundraiser, formatted as N[A-Z]&#123;7&#125;. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  campaign?: string,
+  code?: string,
+  description?: string,
+  designation?: string,
+  goal?: {
+    amount: string,
+    end_date: string
+  },
+  image?: {
+    upload_url: string
+  },
+  livemode: boolean,
+  name?: string,
+  slug?: string,
+  status?: active | paused
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaign` | `object \| null` | No | — |
+| `code` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `currency` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `designation` | `object \| null` | No | — |
+| `goal` | `object \| null` | No | — |
+| `id` | `string \| number` | Yes | — |
+| `image` | `object \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `slug` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="campaign full type">
+
+```text
+{
+  code?: string | null,
+  id?: string | number | null,
+  name?: string | null,
+  type?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="designation full type">
+
+```text
+{
+  code?: string | null,
+  id?: string | number | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="goal full type">
+
+```text
+{
+  amount?: string | null,
+  end_date?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="image full type">
+
+```text
+{
+  preview_url?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

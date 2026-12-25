@@ -1,39 +1,11 @@
-import { ArrowRight } from '@phosphor-icons/react/dist/ssr';
 import type { Metadata } from 'next';
-import Link from 'next/link';
 import { notFound } from 'next/navigation';
 
-import { BlogProse } from '@/components/blog/blog-prose';
-import { CodeLine } from '@/components/site/reading/code-line';
-import {
-	ReadingCrumbs,
-	ReadingFrame,
-	ReadingSection,
-} from '@/components/site/reading/reading-frame';
-import { TrackedLink } from '@/components/site/tracked-link';
-import {
-	formatPostDate,
-	getAllSlugs,
-	getPostBySlug,
-	getRelatedPosts,
-} from '@/lib/blog';
-import { appOfPostSlug } from '@/lib/blog-app';
-import { postImages } from '@/lib/blog-blocks';
+import { BlogArticle } from '@/components/blog/blog-article';
+import { getAllSlugs, getPostBySlug } from '@/lib/blog';
 import { blogMarkdownPath } from '@/lib/blog-markdown';
-import { blockText, blogOutline, readingMinutes } from '@/lib/blog-outline';
-import {
-	buildBlogPostJsonLd,
-	faqsVisibleInBody,
-	serializeJsonLd,
-} from '@/lib/blog-seo';
+import { postLastModified } from '@/lib/blog-seo';
 import { clampMetaDescription } from '@/lib/page-seo';
-import {
-	CHATGPT_LISTING_URL,
-	CLAIM_HREF,
-	hubMcpConnectUrl,
-	MCP_URL,
-} from '@/lib/site-links';
-import { getCatalogIntegrationsList } from '@/server/catalog-integration-cache';
 
 type PageProps = {
 	params: Promise<{ slug: string }>;
@@ -78,7 +50,7 @@ export async function generateMetadata({
 			type: 'article',
 			url: `/blog/${post.slug}`,
 			publishedTime: post.publishedAt,
-			modifiedTime: post.updatedAt,
+			modifiedTime: postLastModified(post),
 			authors: [post.author],
 			images: [{ url: image, width: 1200, height: 630 }],
 		},
@@ -99,160 +71,5 @@ export default async function BlogArticlePage({ params }: PageProps) {
 		notFound();
 	}
 
-	const jsonLd = buildBlogPostJsonLd({
-		slug: post.slug,
-		title: post.title,
-		description: post.metaDescription ?? post.description,
-		author: post.author,
-		publishedAt: post.publishedAt,
-		updatedAt: post.updatedAt,
-		keywords: post.keywords,
-		faqs: faqsVisibleInBody(post.faqs, post.body),
-		images: postImages(post),
-	});
-
-	const outline = blogOutline(post.body);
-	const minutes = readingMinutes(post.body);
-	// Many descriptions repeat the post's first paragraph; show it once.
-	const firstSentence = (text: string) => text.trim().split(/(?<=[.!?])\s/)[0];
-	const showLede =
-		post.description.trim() !== '' &&
-		(!post.body[0] ||
-			firstSentence(blockText(post.body[0])) !==
-				firstSentence(post.description));
-	const updated =
-		post.updatedAt &&
-		formatPostDate(post.updatedAt) !== formatPostDate(post.publishedAt)
-			? post.updatedAt
-			: undefined;
-	const [more, apps] = await Promise.all([
-		getRelatedPosts(post.slug),
-		getCatalogIntegrationsList().catch(() => []),
-	]);
-	const app = appOfPostSlug(post.slug, apps);
-	const connectHref = app ? hubMcpConnectUrl(app.id) : CLAIM_HREF;
-
-	return (
-		<main>
-			<script
-				type="application/ld+json"
-				dangerouslySetInnerHTML={{ __html: serializeJsonLd(jsonLd) }}
-			/>
-			<ReadingFrame
-				toc={outline}
-				head={
-					<>
-						<ReadingCrumbs>
-							<Link href="/blog">Blog</Link>
-						</ReadingCrumbs>
-						<h1 className="reading-title">{post.title}</h1>
-						{showLede ? (
-							<p className="reading-lede">{post.description}</p>
-						) : null}
-						<p className="reading-facts">
-							<span>{post.author}</span>
-							<time dateTime={post.publishedAt}>
-								{formatPostDate(post.publishedAt)}
-							</time>
-							{updated ? (
-								<span>
-									Updated{' '}
-									<time dateTime={updated}>{formatPostDate(updated)}</time>
-								</span>
-							) : null}
-							<span>{minutes} min read</span>
-						</p>
-						{/* Most readers stop long before the card that ends the post. */}
-						<div className="reading-actions">
-							<TrackedLink
-								cta={{
-									surface: 'blog_top',
-									post: post.slug,
-									...(app ? { plugin: app.id } : {}),
-								}}
-								href={connectHref}
-								className="reading-button"
-								data-variant="primary"
-							>
-								<span>
-									<span>Connect</span>{' '}
-									{app ? (
-										<span translate="no">{app.displayName}</span>
-									) : (
-										<span>your apps</span>
-									)}{' '}
-									<span>free</span>
-								</span>
-								<ArrowRight size={16} weight="bold" aria-hidden />
-							</TrackedLink>
-							<p className="reading-actions-note">
-								1,000+ apps in Claude, ChatGPT and Cursor. No server to run.
-							</p>
-						</div>
-					</>
-				}
-			>
-				<article className="reading-prose">
-					<BlogProse value={post.body} />
-				</article>
-				{/* The post's one action: the same address every app page gives. */}
-				<aside className="reading-plane mt-14 max-w-[580px]">
-					<p className="text-[17px] font-semibold text-[var(--read-ink)]">
-						Try it with your own agent
-					</p>
-					<p className="reading-copy mt-1.5">
-						Add this address to Claude, Cursor or Codex, then connect the apps
-						you use. In ChatGPT, install{' '}
-						<a
-							href={CHATGPT_LISTING_URL}
-							target="_blank"
-							rel="noopener noreferrer"
-						>
-							Corsair from its plugin directory
-						</a>{' '}
-						instead.
-					</p>
-					<CodeLine code={MCP_URL} />
-					<div className="mt-5">
-						<TrackedLink
-							cta={{
-								surface: 'blog_end',
-								post: post.slug,
-								...(app ? { plugin: app.id } : {}),
-							}}
-							href={connectHref}
-							className="reading-button"
-							data-variant="primary"
-						>
-							{app ? `Connect ${app.displayName}` : 'Get started'}
-						</TrackedLink>
-					</div>
-				</aside>
-				{more.length ? (
-					<ReadingSection id="more" title="Keep reading">
-						<ul className="reading-rows">
-							{more.map((other) => (
-								<li key={other.slug}>
-									<Link
-										href={`/blog/${other.slug}`}
-										className="group block py-5 no-underline"
-									>
-										<span className="block text-[17px] font-semibold leading-snug text-[var(--read-ink)] group-hover:underline">
-											{other.title}
-										</span>
-										<span className="mt-1.5 line-clamp-2 max-w-[62ch] text-[15px] leading-relaxed text-[var(--read-muted)]">
-											{other.description}
-										</span>
-									</Link>
-								</li>
-							))}
-						</ul>
-						<p className="reading-copy mt-6">
-							<Link href="/blog">All articles</Link>
-						</p>
-					</ReadingSection>
-				) : null}
-			</ReadingFrame>
-		</main>
-	);
+	return <BlogArticle post={post} />;
 }

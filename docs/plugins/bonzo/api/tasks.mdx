@@ -1,0 +1,821 @@
+---
+title: "Bonzo API: Tasks"
+sidebarTitle: "Tasks"
+description: "Bonzo API reference for Tasks: 10 `bonzo.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Bonzo API reference](/plugins/bonzo/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addDisposition
+
+`tasks.addDisposition`
+
+Give a task an outcome.
+
+**Risk:** `write`
+
+```ts
+await corsair.bonzo.api.tasks.addDisposition({ task: 66, taskDisposition: 3 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `task` | `string \| number` | Yes | The task ID |
+| `taskDisposition` | `string \| number` | Yes | The task disposition ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| number` | Yes | — |
+
+
+
+---
+
+## count
+
+`tasks.count`
+
+Count tasks, of one prospect or some people if you like.
+
+**Risk:** `read`
+
+```ts
+await corsair.bonzo.api.tasks.count({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `prospect_id` | `string \| number` | No | — |
+| `user_ids` | `(string \| number)[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `tasks_count` | `JsonValue` | Yes | — |
+
+
+
+---
+
+## create
+
+`tasks.create`
+
+Create a task, for a prospect or on its own. remind_before and notification_channels set its reminders.
+
+**Risk:** `write`
+
+```ts
+await corsair.bonzo.api.tasks.create({
+	type: 'call',
+	title: 'Call Ana about the rate',
+	date: '2027-06-01',
+	time: '14:30',
+	frequency: 'none',
+	length: 15,
+	prospect_id: 1042,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `none \| call \| voicemail \| follow_up \| meeting \| birthday \| power_dial_group \| message` | Yes | — |
+| `title` | `string` | Yes | — |
+| `details` | `string \| null` | No | — |
+| `assignee_id` | `string \| number \| null` | No | Id of the person it is for. team.listMembers has the ids. |
+| `prospect_id` | `string \| number \| null` | No | — |
+| `priority` | `number \| null` | No | — |
+| `date` | `string` | Yes | Day of the task, such as 2027-06-01. |
+| `time` | `string` | Yes | Time of day in your Bonzo time zone, such as 14:30. |
+| `frequency` | `none \| daily \| weekdays \| weekly \| monthly \| quarterly \| annually` | Yes | — |
+| `remind_before` | `string[] \| null` | No | — |
+| `notification_channels` | `string[] \| null` | No | — |
+| `calendar_sync` | `boolean \| null` | No | — |
+| `length` | `5 \| 15 \| 30 \| 45 \| 60 \| 90 \| 120` | Yes | Length in minutes. |
+| `completed_at` | `string` | No | — |
+| `completed` | `boolean \| null` | No | — |
+| `items` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  title: string,
+  completed_at?: string | null,
+  completed?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  owner_id?: string | number | null,
+  prospect_id?: string | number | null,
+  business_id?: string | number | null,
+  assignee_id?: string | number | null,
+  event_id?: string | number | null,
+  type?: string | number | null,
+  frequency?: string | number | null,
+  priority?: number | string | null,
+  date?: JsonValue | null,
+  time?: string | number | null,
+  title?: JsonValue | null,
+  details?: string | number | null,
+  remind_before?: string | number | null,
+  calendar_sync?: boolean | number | string | null,
+  length?: number | string | null,
+  notification_channels?: JsonValue[] | null,
+  completed_at?: string | number | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null,
+  assignee?: {
+    id?: string | number | null,
+    name?: JsonValue | null,
+    email?: JsonValue | null,
+    phone?: string | number | null,
+    avatar_url?: string | number | null
+  } | null,
+  prospect?: {
+    id?: string | number | null,
+    external_id?: string | number | null,
+    business_entity_id?: string | number | null,
+    full_name?: string | number | null,
+    email?: string | number | null,
+    phone?: string | number | null,
+    phone_type?: string | number | null,
+    avatar?: string | number | null,
+    owner?: number | string | null,
+    shared_users?: JsonValue | null
+  } | null,
+  owner?: {
+    id?: string | number | null,
+    name?: JsonValue | null,
+    email?: JsonValue | null,
+    phone?: string | number | null,
+    avatar_url?: string | number | null
+  } | null,
+  items?: {
+    id?: string | number | null,
+    task_id?: string | number | null,
+    title?: JsonValue | null,
+    order?: number | string | null,
+    completed_at?: string | number | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null
+  }[] | null,
+  dispositions?: {
+    id?: string | number | null,
+    name?: JsonValue | null,
+    is_completed?: boolean | number | string | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`tasks.delete`
+
+Delete a task.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.bonzo.api.tasks.delete({ task: 66 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `task` | `string \| number` | Yes | The task ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `JsonValue` | Yes | — |
+
+
+
+---
+
+## get
+
+`tasks.get`
+
+Get one task.
+
+**Risk:** `read`
+
+```ts
+await corsair.bonzo.api.tasks.get({ task: 66 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `task` | `string \| number` | Yes | The task ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  owner_id?: string | number | null,
+  prospect_id?: string | number | null,
+  business_id?: string | number | null,
+  assignee_id?: string | number | null,
+  event_id?: string | number | null,
+  type?: string | number | null,
+  frequency?: string | number | null,
+  priority?: number | string | null,
+  date?: JsonValue | null,
+  time?: string | number | null,
+  title?: JsonValue | null,
+  details?: string | number | null,
+  remind_before?: string | number | null,
+  calendar_sync?: boolean | number | string | null,
+  length?: number | string | null,
+  notification_channels?: JsonValue[] | null,
+  completed_at?: string | number | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null,
+  assignee?: {
+    id?: string | number | null,
+    name?: JsonValue | null,
+    email?: JsonValue | null,
+    phone?: string | number | null,
+    avatar_url?: string | number | null
+  } | null,
+  prospect?: {
+    id?: string | number | null,
+    external_id?: string | number | null,
+    business_entity_id?: string | number | null,
+    full_name?: string | number | null,
+    email?: string | number | null,
+    phone?: string | number | null,
+    phone_type?: string | number | null,
+    avatar?: string | number | null,
+    owner?: number | string | null,
+    shared_users?: JsonValue | null
+  } | null,
+  owner?: {
+    id?: string | number | null,
+    name?: JsonValue | null,
+    email?: JsonValue | null,
+    phone?: string | number | null,
+    avatar_url?: string | number | null
+  } | null,
+  items?: {
+    id?: string | number | null,
+    task_id?: string | number | null,
+    title?: JsonValue | null,
+    order?: number | string | null,
+    completed_at?: string | number | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null
+  }[] | null,
+  dispositions?: {
+    id?: string | number | null,
+    name?: JsonValue | null,
+    is_completed?: boolean | number | string | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`tasks.list`
+
+List tasks, of one prospect or some people if you like.
+
+**Risk:** `read`
+
+```ts
+await corsair.bonzo.api.tasks.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `prospect_id` | `string \| number` | No | — |
+| `user_ids` | `(string \| number)[]` | No | — |
+| `page` | `number` | No | Page to read, from 1. meta.last_page in the reply is the last one. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `meta` | `object \| null` | No | — |
+| `links` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  owner_id?: string | number | null,
+  prospect_id?: string | number | null,
+  business_id?: string | number | null,
+  assignee_id?: string | number | null,
+  event_id?: string | number | null,
+  type?: string | number | null,
+  frequency?: string | number | null,
+  priority?: number | string | null,
+  date?: JsonValue | null,
+  time?: string | number | null,
+  title?: JsonValue | null,
+  details?: string | number | null,
+  remind_before?: string | number | null,
+  calendar_sync?: boolean | number | string | null,
+  length?: number | string | null,
+  notification_channels?: JsonValue[] | null,
+  completed_at?: string | number | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null,
+  assignee?: {
+    id?: string | number | null,
+    name?: JsonValue | null,
+    email?: JsonValue | null,
+    phone?: string | number | null,
+    avatar_url?: string | number | null
+  } | null,
+  prospect?: {
+    id?: string | number | null,
+    external_id?: string | number | null,
+    business_entity_id?: string | number | null,
+    full_name?: string | number | null,
+    email?: string | number | null,
+    phone?: string | number | null,
+    phone_type?: string | number | null,
+    avatar?: string | number | null,
+    owner?: number | string | null,
+    shared_users?: JsonValue | null
+  } | null,
+  owner?: {
+    id?: string | number | null,
+    name?: JsonValue | null,
+    email?: JsonValue | null,
+    phone?: string | number | null,
+    avatar_url?: string | number | null
+  } | null,
+  items?: {
+    id?: string | number | null,
+    task_id?: string | number | null,
+    title?: JsonValue | null,
+    order?: number | string | null,
+    completed_at?: string | number | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null
+  }[] | null,
+  dispositions?: {
+    id?: string | number | null,
+    name?: JsonValue | null,
+    is_completed?: boolean | number | string | null
+  }[] | null
+}[]
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  current_page?: number | string | null,
+  from?: number | string | null,
+  last_page?: number | string | null,
+  links?: {
+    url?: string | number | null,
+    label?: JsonValue | null,
+    active?: boolean | number | string | null
+  }[] | null,
+  path?: string | number | null,
+  per_page?: number | string | null,
+  to?: number | string | null,
+  total?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  first?: string | number | null,
+  last?: string | number | null,
+  prev?: string | number | null,
+  next?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listDispositions
+
+`tasks.listDispositions`
+
+List the outcomes a task can be given.
+
+**Risk:** `read`
+
+```ts
+await corsair.bonzo.api.tasks.listDispositions({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | Page to read, from 1. meta.last_page in the reply is the last one. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `meta` | `object \| null` | No | — |
+| `links` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: JsonValue | null,
+  is_completed?: boolean | number | string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  current_page?: number | string | null,
+  from?: number | string | null,
+  last_page?: number | string | null,
+  links?: {
+    url?: string | number | null,
+    label?: JsonValue | null,
+    active?: boolean | number | string | null
+  }[] | null,
+  path?: string | number | null,
+  per_page?: number | string | null,
+  to?: number | string | null,
+  total?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  first?: string | number | null,
+  last?: string | number | null,
+  prev?: string | number | null,
+  next?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## removeDisposition
+
+`tasks.removeDisposition`
+
+Take an outcome off a task. tasks.addDisposition puts it back.
+
+**Risk:** `write`
+
+```ts
+await corsair.bonzo.api.tasks.removeDisposition({ task: 66, taskDisposition: 3 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `task` | `string \| number` | Yes | The task ID |
+| `taskDisposition` | `string \| number` | Yes | The task disposition ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| number` | Yes | — |
+
+
+
+---
+
+## setCompleted
+
+`tasks.setCompleted`
+
+Mark a task as done, or as open again with completed false.
+
+**Risk:** `write`
+
+```ts
+await corsair.bonzo.api.tasks.setCompleted({ task: 66, completed: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `task` | `string \| number` | Yes | The task ID |
+| `completed` | `boolean` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  owner_id?: string | number | null,
+  prospect_id?: string | number | null,
+  business_id?: string | number | null,
+  assignee_id?: string | number | null,
+  event_id?: string | number | null,
+  type?: string | number | null,
+  frequency?: string | number | null,
+  priority?: number | string | null,
+  date?: JsonValue | null,
+  time?: string | number | null,
+  title?: JsonValue | null,
+  details?: string | number | null,
+  remind_before?: string | number | null,
+  calendar_sync?: boolean | number | string | null,
+  length?: number | string | null,
+  notification_channels?: JsonValue[] | null,
+  completed_at?: string | number | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null,
+  assignee?: {
+    id?: string | number | null,
+    name?: JsonValue | null,
+    email?: JsonValue | null,
+    phone?: string | number | null,
+    avatar_url?: string | number | null
+  } | null,
+  prospect?: {
+    id?: string | number | null,
+    external_id?: string | number | null,
+    business_entity_id?: string | number | null,
+    full_name?: string | number | null,
+    email?: string | number | null,
+    phone?: string | number | null,
+    phone_type?: string | number | null,
+    avatar?: string | number | null,
+    owner?: number | string | null,
+    shared_users?: JsonValue | null
+  } | null,
+  owner?: {
+    id?: string | number | null,
+    name?: JsonValue | null,
+    email?: JsonValue | null,
+    phone?: string | number | null,
+    avatar_url?: string | number | null
+  } | null,
+  items?: {
+    id?: string | number | null,
+    task_id?: string | number | null,
+    title?: JsonValue | null,
+    order?: number | string | null,
+    completed_at?: string | number | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null
+  }[] | null,
+  dispositions?: {
+    id?: string | number | null,
+    name?: JsonValue | null,
+    is_completed?: boolean | number | string | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`tasks.update`
+
+Change a task. type, title, date, time, frequency and length are always needed. Send every value you want to keep, because Bonzo does not say what happens to those left out.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.bonzo.api.tasks.update({
+	task: 66,
+	type: 'call',
+	title: 'Call Ana about the rate',
+	date: '2027-06-02',
+	time: '14:30',
+	frequency: 'none',
+	length: 15,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `task` | `string \| number` | Yes | The task ID |
+| `type` | `none \| call \| voicemail \| follow_up \| meeting \| birthday \| power_dial_group \| message` | Yes | — |
+| `title` | `string` | Yes | — |
+| `details` | `string \| null` | No | — |
+| `assignee_id` | `string \| number \| null` | No | — |
+| `prospect_id` | `string \| number \| null` | No | — |
+| `priority` | `number \| null` | No | — |
+| `date` | `string` | Yes | Day of the task, such as 2027-06-01. |
+| `time` | `string` | Yes | Time of day in your Bonzo time zone, such as 14:30. |
+| `frequency` | `none \| daily \| weekdays \| weekly \| monthly \| quarterly \| annually` | Yes | — |
+| `remind_before` | `string[] \| null` | No | — |
+| `notification_channels` | `string[] \| null` | No | — |
+| `calendar_sync` | `boolean \| null` | No | — |
+| `length` | `5 \| 15 \| 30 \| 45 \| 60 \| 90 \| 120` | Yes | Length in minutes. |
+| `completed_at` | `string` | No | — |
+| `completed` | `boolean \| null` | No | — |
+| `items` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  title: string,
+  completed_at?: string | null,
+  completed?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  owner_id?: string | number | null,
+  prospect_id?: string | number | null,
+  business_id?: string | number | null,
+  assignee_id?: string | number | null,
+  event_id?: string | number | null,
+  type?: string | number | null,
+  frequency?: string | number | null,
+  priority?: number | string | null,
+  date?: JsonValue | null,
+  time?: string | number | null,
+  title?: JsonValue | null,
+  details?: string | number | null,
+  remind_before?: string | number | null,
+  calendar_sync?: boolean | number | string | null,
+  length?: number | string | null,
+  notification_channels?: JsonValue[] | null,
+  completed_at?: string | number | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null,
+  assignee?: {
+    id?: string | number | null,
+    name?: JsonValue | null,
+    email?: JsonValue | null,
+    phone?: string | number | null,
+    avatar_url?: string | number | null
+  } | null,
+  prospect?: {
+    id?: string | number | null,
+    external_id?: string | number | null,
+    business_entity_id?: string | number | null,
+    full_name?: string | number | null,
+    email?: string | number | null,
+    phone?: string | number | null,
+    phone_type?: string | number | null,
+    avatar?: string | number | null,
+    owner?: number | string | null,
+    shared_users?: JsonValue | null
+  } | null,
+  owner?: {
+    id?: string | number | null,
+    name?: JsonValue | null,
+    email?: JsonValue | null,
+    phone?: string | number | null,
+    avatar_url?: string | number | null
+  } | null,
+  items?: {
+    id?: string | number | null,
+    task_id?: string | number | null,
+    title?: JsonValue | null,
+    order?: number | string | null,
+    completed_at?: string | number | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null
+  }[] | null,
+  dispositions?: {
+    id?: string | number | null,
+    name?: JsonValue | null,
+    is_completed?: boolean | number | string | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

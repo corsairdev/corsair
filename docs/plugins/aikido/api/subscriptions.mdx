@@ -1,0 +1,139 @@
+---
+title: "Aikido Security API: Subscriptions"
+sidebarTitle: "Subscriptions"
+description: "Aikido Security API reference for Subscriptions: 3 `aikido.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Aikido Security API reference](/plugins/aikido/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`subscriptions.create`
+
+Add webhook Requires webhooks:write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aikido.api.subscriptions.create({
+	body: { target_url: 'https://example.org/events', event_type: 'issue.open.created' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  target_url: string,
+  event_type: issue.open.created | issue.open.created.open_source | issue.open.created.sast | issue.snoozed | issue.ignored.manual | ci.gate.failed | issue.closed | ci.gate.passed | issue.sla.breached | zen.attack | zen.attack_wave | zen.outbound.discovered | scan.image.finished | scan.domain.finished | issue.unignored | issue.unignored.manual | issue.severity.changed.manual | configuration_issue.detected | inbox.issues.request.created | pentest.running | pentest.paused | pentest.finished | pentest.failed | pentest.cancelled | task_tracking.creation.failed
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object \| JsonValue[] \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | string | null,
+  success?: boolean | number | null,
+  webhook_id?: number | string | null,
+  app_id?: number | string | null,
+  token?: string | null
+} | JsonValue[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`subscriptions.delete`
+
+Remove webhook Requires webhooks:write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aikido.api.subscriptions.delete({ webhook_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `webhook_id` | `number \| string` | Yes | — |
+
+
+
+**Output:** `object \| JsonValue[] \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | string | null,
+  success?: boolean | number | null,
+  webhook_id?: number | string | null,
+  app_id?: number | string | null,
+  token?: string | null
+} | JsonValue[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`subscriptions.list`
+
+List webhooks Requires webhooks:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.aikido.api.subscriptions.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id: number | string,
+  event_type: string,
+  target_url: string,
+  health_status?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

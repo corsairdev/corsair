@@ -1,0 +1,1568 @@
+---
+title: "Cisco Meraki API: Wireless, part 2 of 2"
+sidebarTitle: "Wireless (2/2)"
+description: "Cisco Meraki API reference for Wireless, part 2 of 2: 10 `meraki.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+This part has `wireless.updateNetworkSettings` to `wireless.updateOrganizationSsidsProfile`. Part of the [Cisco Meraki API reference](/plugins/meraki/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## updateNetworkSettings
+
+`wireless.updateNetworkSettings`
+
+Update the wireless settings for a network. OAuth needs wireless:config:write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.meraki.api.wireless.updateNetworkSettings({
+	networkId: '123',
+	body: {
+		meshingEnabled: true,
+		ipv6BridgeEnabled: false,
+		locationAnalyticsEnabled: false,
+		upgradeStrategy: 'minimizeUpgradeTime',
+		upgrade: {
+			predownload: { enabled: false },
+		},
+		ledLightsOn: false,
+		multicastToUnicastConversion: { enabled: true },
+		namedVlans: {
+			poolDhcpMonitoring: { enabled: true, duration: 5 },
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `networkId` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  meshingEnabled?: boolean,
+  ipv6BridgeEnabled?: boolean,
+  locationAnalyticsEnabled?: boolean,
+  upgradeStrategy?: minimizeClientDowntime | minimizeUpgradeTime,
+  upgrade?: {
+    predownload?: {
+      enabled?: boolean
+    }
+  },
+  ledLightsOn?: boolean,
+  multicastToUnicastConversion?: {
+    enabled?: boolean
+  },
+  namedVlans?: {
+    poolDhcpMonitoring?: {
+      enabled?: boolean,
+      duration?: number
+    }
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meshingEnabled` | `boolean \| null` | No | — |
+| `ipv6BridgeEnabled` | `boolean \| null` | No | — |
+| `locationAnalyticsEnabled` | `boolean \| null` | No | — |
+| `upgradeStrategy` | `string \| null` | No | — |
+| `upgrade` | `object \| null` | No | — |
+| `ledLightsOn` | `boolean \| null` | No | — |
+| `multicastToUnicastConversion` | `object \| null` | No | — |
+| `namedVlans` | `object \| null` | No | — |
+| `regulatoryDomain` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="upgrade full type">
+
+```text
+{
+  predownload?: {
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="multicastToUnicastConversion full type">
+
+```text
+{
+  enabled?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="namedVlans full type">
+
+```text
+{
+  poolDhcpMonitoring?: {
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="regulatoryDomain full type">
+
+```text
+{
+  name?: string | null,
+  countryCode?: string | null,
+  permits6e?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateNetworkSsid
+
+`wireless.updateNetworkSsid`
+
+Update the attributes of an MR SSID. OAuth needs wireless:config:write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.meraki.api.wireless.updateNetworkSsid({
+	networkId: '123',
+	number: 'sample',
+	body: {
+		name: 'My SSID',
+		enabled: true,
+		authMode: '8021x-radius',
+		enterpriseAdminAccess: 'access enabled',
+		ssidAdminAccessible: false,
+		encryptionMode: 'wpa',
+		psk: 'deadbeef',
+		wpaEncryptionMode: 'WPA2 only',
+		dot11w: { enabled: true, required: false },
+		dot11r: { enabled: true, adaptive: true },
+		dot11k: { enabled: true },
+		splashPage: 'Click-through splash page',
+		splashGuestSponsorDomains: ['example.com'],
+		oauth: {
+			allowedDomains: ['example.com'],
+		},
+		localRadius: {
+			cacheTimeout: 60,
+			passwordAuthentication: { enabled: false },
+			certificateAuthentication: {
+				enabled: true,
+				useLdap: false,
+				useOcsp: true,
+				ocspResponderUrl: 'http://ocsp-server.example.com',
+				clientRootCaCertificate: { contents: '-----BEGIN CERTIFICATE-----\nMIIEKjCCAxKgAwIBAgIRANb+lsED3eb4+6YKLFFYqEkwDQYJKoZIhvcNAQELBQAw\ngYcxCzAJBgNVBAYTAlVTMRMwEQYDVQQIDApDYWxpZm9ybmlhMREwDwYDVQQHDAhT\nYW4gSm9zZTEcMBoGA1UECgwTQ2lzY28gU3lzdGVtcywgSW5jLjESMBAGA1UECwwJ\nRE5BU3BhY2VzMR4wHAYDVQQDDBVjaXNjby5vcGVucm9hbWluZy5vcmcwHhcNMjAx\nMTA1MjEzMzM1WhcNMjExMTA1MjIzMzM1WjCBpDEcMBoGCgmSJomT8ixkAQETDGRu\nYXNwYWNlczpVUzELMAkGA1UEBhMCVVMxCzAJBgNVBAgTAkNBMQ4wDAYDVQQKEwVD\naXNjbzEcMBoGA1UECxMTV0JBOldSSVggRW5kLUVudGl0eTE8MDoGA1UEAxMzNjQ3\nMDcwNDM4NDQ5NjQxMjAwMDAuMTg4MzQuaHMuY2lzY28ub3BlbnJvYW1pbmcub3Jn\nMIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAoqjP9QgRGyUO3p7SH9QK\nuTq6UYK7nAyjImgS4yQxeBkyZ5f2EUkX8m/AOcewpPxxPBhjPKRwxGeX3S50ksiA\nayFomUeslR0S0Z7RN9rzJa+CFyi9MwWIHMbLgXpB8tsSpgTAqwrzoTzOGq9fgC6u\npZhdZrBkg3FeJgD88goCi9mZDsY2YAoeGRLFJ2fR8iICqIVQy+Htq9pE22WBLpnS\nKjL3+mR9FArHNFtWlhKF2YHMUqyHHrnZnF/Ns7QNoMMF7/CK18iAKgnb+2wuGKM2\naEMddOeOTtz+i/rgjkp/RGMt011EdCsso0/cTo9qqX/bxOOCE4/Mne/ChMkQPnNU\nCwIDAQABo3IwcDAJBgNVHRMEAjAAMB8GA1UdIwQYMBaAFIG+4l5yiB01gP0sw4ML\nUSopqYcuMB0GA1UdDgQWBBSby1T9leYVOVVdOZXiHCSaDDEMiDAOBgNVHQ8BAf8E\nBAMCBaAwEwYDVR0lBAwwCgYIKwYBBQUHAwIwDQYJKoZIhvcNAQELBQADggEBAEyE\n1mjSUyY6uNp6W4l20w7SskALSJDRKkOeZxAgF3VMxlsCuEl70s9oEfntwIpyQtSa\njON/9yJHbwm/Az824bmk8Dc7AXIPhay+dftXb8j529gPuYB9AKoPNg0NctkyYCQh\na/3YQVdDWX7XgmEiXkL57M7G6+IdcPDONLArfjOcT9qHdkVVq1AIjlMSx3OQQmm/\nuoLb/G9q/97QA2/l8shG/Na8HjVqGLcl5TNZdbNhs2w9ogxr/GNzqdvym6RQ8vT/\nUR2n+uwH4n1MUxmHYYeyot5dnIV1IJ6hQ54JAncM9HvCLFk1WHz6RKshQUCuPBiJ\nwTw70BVktzJnb0VLeDg=\n-----END CERTIFICATE-----' },
+			},
+		},
+		ldap: {
+			servers: [{ host: '127.0.0.1', port: 389 }],
+			credentials: { distinguishedName: 'cn=user,dc=example,dc=com', password: 'password' },
+			baseDistinguishedName: 'dc=example,dc=com',
+			serverCaCertificate: { contents: '-----BEGIN CERTIFICATE-----\nMIIEKjCCAxKgAwIBAgIRANb+lsED3eb4+6YKLFFYqEkwDQYJKoZIhvcNAQELBQAw\ngYcxCzAJBgNVBAYTAlVTMRMwEQYDVQQIDApDYWxpZm9ybmlhMREwDwYDVQQHDAhT\nYW4gSm9zZTEcMBoGA1UECgwTQ2lzY28gU3lzdGVtcywgSW5jLjESMBAGA1UECwwJ\nRE5BU3BhY2VzMR4wHAYDVQQDDBVjaXNjby5vcGVucm9hbWluZy5vcmcwHhcNMjAx\nMTA1MjEzMzM1WhcNMjExMTA1MjIzMzM1WjCBpDEcMBoGCgmSJomT8ixkAQETDGRu\nYXNwYWNlczpVUzELMAkGA1UEBhMCVVMxCzAJBgNVBAgTAkNBMQ4wDAYDVQQKEwVD\naXNjbzEcMBoGA1UECxMTV0JBOldSSVggRW5kLUVudGl0eTE8MDoGA1UEAxMzNjQ3\nMDcwNDM4NDQ5NjQxMjAwMDAuMTg4MzQuaHMuY2lzY28ub3BlbnJvYW1pbmcub3Jn\nMIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAoqjP9QgRGyUO3p7SH9QK\nuTq6UYK7nAyjImgS4yQxeBkyZ5f2EUkX8m/AOcewpPxxPBhjPKRwxGeX3S50ksiA\nayFomUeslR0S0Z7RN9rzJa+CFyi9MwWIHMbLgXpB8tsSpgTAqwrzoTzOGq9fgC6u\npZhdZrBkg3FeJgD88goCi9mZDsY2YAoeGRLFJ2fR8iICqIVQy+Htq9pE22WBLpnS\nKjL3+mR9FArHNFtWlhKF2YHMUqyHHrnZnF/Ns7QNoMMF7/CK18iAKgnb+2wuGKM2\naEMddOeOTtz+i/rgjkp/RGMt011EdCsso0/cTo9qqX/bxOOCE4/Mne/ChMkQPnNU\nCwIDAQABo3IwcDAJBgNVHRMEAjAAMB8GA1UdIwQYMBaAFIG+4l5yiB01gP0sw4ML\nUSopqYcuMB0GA1UdDgQWBBSby1T9leYVOVVdOZXiHCSaDDEMiDAOBgNVHQ8BAf8E\nBAMCBaAwEwYDVR0lBAwwCgYIKwYBBQUHAwIwDQYJKoZIhvcNAQELBQADggEBAEyE\n1mjSUyY6uNp6W4l20w7SskALSJDRKkOeZxAgF3VMxlsCuEl70s9oEfntwIpyQtSa\njON/9yJHbwm/Az824bmk8Dc7AXIPhay+dftXb8j529gPuYB9AKoPNg0NctkyYCQh\na/3YQVdDWX7XgmEiXkL57M7G6+IdcPDONLArfjOcT9qHdkVVq1AIjlMSx3OQQmm/\nuoLb/G9q/97QA2/l8shG/Na8HjVqGLcl5TNZdbNhs2w9ogxr/GNzqdvym6RQ8vT/\nUR2n+uwH4n1MUxmHYYeyot5dnIV1IJ6hQ54JAncM9HvCLFk1WHz6RKshQUCuPBiJ\nwTw70BVktzJnb0VLeDg=\n-----END CERTIFICATE-----' },
+		},
+		activeDirectory: {
+			servers: [{ host: '127.0.0.1', port: 3268 }],
+			credentials: { logonName: 'user', password: 'password' },
+		},
+		radiusServers: [{
+			host: '0.0.0.0',
+			port: 3000,
+			secret: 'secret-string',
+			radsecEnabled: true,
+			openRoamingCertificateId: 2,
+			caCertificate: '-----BEGIN CERTIFICATE-----\nMIIEKjCCAxKgAwIBAgIRANb+lsED3eb4+6YKLFFYqEkwDQYJKoZIhvcNAQELBQAw\ngYcxCzAJBgNVBAYTAlVTMRMwEQYDVQQIDApDYWxpZm9ybmlhMREwDwYDVQQHDAhT\nYW4gSm9zZTEcMBoGA1UECgwTQ2lzY28gU3lzdGVtcywgSW5jLjESMBAGA1UECwwJ\nRE5BU3BhY2VzMR4wHAYDVQQDDBVjaXNjby5vcGVucm9hbWluZy5vcmcwHhcNMjAx\nMTA1MjEzMzM1WhcNMjExMTA1MjIzMzM1WjCBpDEcMBoGCgmSJomT8ixkAQETDGRu\nYXNwYWNlczpVUzELMAkGA1UEBhMCVVMxCzAJBgNVBAgTAkNBMQ4wDAYDVQQKEwVD\naXNjbzEcMBoGA1UECxMTV0JBOldSSVggRW5kLUVudGl0eTE8MDoGA1UEAxMzNjQ3\nMDcwNDM4NDQ5NjQxMjAwMDAuMTg4MzQuaHMuY2lzY28ub3BlbnJvYW1pbmcub3Jn\nMIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAoqjP9QgRGyUO3p7SH9QK\nuTq6UYK7nAyjImgS4yQxeBkyZ5f2EUkX8m/AOcewpPxxPBhjPKRwxGeX3S50ksiA\nayFomUeslR0S0Z7RN9rzJa+CFyi9MwWIHMbLgXpB8tsSpgTAqwrzoTzOGq9fgC6u\npZhdZrBkg3FeJgD88goCi9mZDsY2YAoeGRLFJ2fR8iICqIVQy+Htq9pE22WBLpnS\nKjL3+mR9FArHNFtWlhKF2YHMUqyHHrnZnF/Ns7QNoMMF7/CK18iAKgnb+2wuGKM2\naEMddOeOTtz+i/rgjkp/RGMt011EdCsso0/cTo9qqX/bxOOCE4/Mne/ChMkQPnNU\nCwIDAQABo3IwcDAJBgNVHRMEAjAAMB8GA1UdIwQYMBaAFIG+4l5yiB01gP0sw4ML\nUSopqYcuMB0GA1UdDgQWBBSby1T9leYVOVVdOZXiHCSaDDEMiDAOBgNVHQ8BAf8E\nBAMCBaAwEwYDVR0lBAwwCgYIKwYBBQUHAwIwDQYJKoZIhvcNAQELBQADggEBAEyE\n1mjSUyY6uNp6W4l20w7SskALSJDRKkOeZxAgF3VMxlsCuEl70s9oEfntwIpyQtSa\njON/9yJHbwm/Az824bmk8Dc7AXIPhay+dftXb8j529gPuYB9AKoPNg0NctkyYCQh\na/3YQVdDWX7XgmEiXkL57M7G6+IdcPDONLArfjOcT9qHdkVVq1AIjlMSx3OQQmm/\nuoLb/G9q/97QA2/l8shG/Na8HjVqGLcl5TNZdbNhs2w9ogxr/GNzqdvym6RQ8vT/\nUR2n+uwH4n1MUxmHYYeyot5dnIV1IJ6hQ54JAncM9HvCLFk1WHz6RKshQUCuPBiJ\nwTw70BVktzJnb0VLeDg=\n-----END CERTIFICATE-----',
+		}],
+		radiusProxyEnabled: false,
+		radiusTestingEnabled: true,
+		radiusCalledStationId: '00-11-22-33-44-55:AP1',
+		radiusAuthenticationNasId: '00-11-22-33-44-55:AP1',
+		radiusServerTimeout: 5,
+		radiusServerAttemptsLimit: 5,
+		radiusFallbackEnabled: true,
+		radiusRadsec: {
+			tlsTunnel: { timeout: 600 },
+		},
+		radiusCoaEnabled: true,
+		radiusFailoverPolicy: 'Deny access',
+		radiusLoadBalancingPolicy: 'Round robin',
+		radiusAccountingEnabled: true,
+		radiusAccountingServers: [{
+			host: '0.0.0.0',
+			port: 3000,
+			secret: 'secret-string',
+			radsecEnabled: true,
+			caCertificate: '-----BEGIN CERTIFICATE-----\nMIIEKjCCAxKgAwIBAgIRANb+lsED3eb4+6YKLFFYqEkwDQYJKoZIhvcNAQELBQAw\ngYcxCzAJBgNVBAYTAlVTMRMwEQYDVQQIDApDYWxpZm9ybmlhMREwDwYDVQQHDAhT\nYW4gSm9zZTEcMBoGA1UECgwTQ2lzY28gU3lzdGVtcywgSW5jLjESMBAGA1UECwwJ\nRE5BU3BhY2VzMR4wHAYDVQQDDBVjaXNjby5vcGVucm9hbWluZy5vcmcwHhcNMjAx\nMTA1MjEzMzM1WhcNMjExMTA1MjIzMzM1WjCBpDEcMBoGCgmSJomT8ixkAQETDGRu\nYXNwYWNlczpVUzELMAkGA1UEBhMCVVMxCzAJBgNVBAgTAkNBMQ4wDAYDVQQKEwVD\naXNjbzEcMBoGA1UECxMTV0JBOldSSVggRW5kLUVudGl0eTE8MDoGA1UEAxMzNjQ3\nMDcwNDM4NDQ5NjQxMjAwMDAuMTg4MzQuaHMuY2lzY28ub3BlbnJvYW1pbmcub3Jn\nMIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAoqjP9QgRGyUO3p7SH9QK\nuTq6UYK7nAyjImgS4yQxeBkyZ5f2EUkX8m/AOcewpPxxPBhjPKRwxGeX3S50ksiA\nayFomUeslR0S0Z7RN9rzJa+CFyi9MwWIHMbLgXpB8tsSpgTAqwrzoTzOGq9fgC6u\npZhdZrBkg3FeJgD88goCi9mZDsY2YAoeGRLFJ2fR8iICqIVQy+Htq9pE22WBLpnS\nKjL3+mR9FArHNFtWlhKF2YHMUqyHHrnZnF/Ns7QNoMMF7/CK18iAKgnb+2wuGKM2\naEMddOeOTtz+i/rgjkp/RGMt011EdCsso0/cTo9qqX/bxOOCE4/Mne/ChMkQPnNU\nCwIDAQABo3IwcDAJBgNVHRMEAjAAMB8GA1UdIwQYMBaAFIG+4l5yiB01gP0sw4ML\nUSopqYcuMB0GA1UdDgQWBBSby1T9leYVOVVdOZXiHCSaDDEMiDAOBgNVHQ8BAf8E\nBAMCBaAwEwYDVR0lBAwwCgYIKwYBBQUHAwIwDQYJKoZIhvcNAQELBQADggEBAEyE\n1mjSUyY6uNp6W4l20w7SskALSJDRKkOeZxAgF3VMxlsCuEl70s9oEfntwIpyQtSa\njON/9yJHbwm/Az824bmk8Dc7AXIPhay+dftXb8j529gPuYB9AKoPNg0NctkyYCQh\na/3YQVdDWX7XgmEiXkL57M7G6+IdcPDONLArfjOcT9qHdkVVq1AIjlMSx3OQQmm/\nuoLb/G9q/97QA2/l8shG/Na8HjVqGLcl5TNZdbNhs2w9ogxr/GNzqdvym6RQ8vT/\nUR2n+uwH4n1MUxmHYYeyot5dnIV1IJ6hQ54JAncM9HvCLFk1WHz6RKshQUCuPBiJ\nwTw70BVktzJnb0VLeDg=\n-----END CERTIFICATE-----',
+		}],
+		radiusAccountingInterimInterval: 5,
+		radiusAttributeForGroupPolicies: 'Filter-Id',
+		ipAssignmentMode: 'NAT mode',
+		campusGateway: {
+			cluster: { id: '10' },
+		},
+		useVlanTagging: false,
+		concentratorNetworkId: 'N_24329156',
+		secondaryConcentratorNetworkId: 'disabled',
+		disassociateClientsOnVpnFailover: false,
+		vlanId: 10,
+		defaultVlanId: 1,
+		apTagsAndVlanIds: [{
+			tags: ['tag1', 'tag2'],
+			vlanId: 100,
+		}],
+		walledGardenEnabled: true,
+		walledGardenRanges: ['example.com', '1.1.1.1/32'],
+		gre: {
+			concentrator: { host: '192.168.1.1' },
+			key: 5,
+		},
+		radiusOverride: false,
+		radiusGuestVlanEnabled: true,
+		radiusGuestVlanId: 1,
+		minBitrate: 5.5,
+		bandSelection: '5 GHz band only',
+		perClientBandwidthLimitUp: 0,
+		perClientBandwidthLimitDown: 0,
+		perSsidBandwidthLimitUp: 0,
+		perSsidBandwidthLimitDown: 0,
+		lanIsolationEnabled: true,
+		visible: true,
+		availableOnAllAps: false,
+		availabilityTags: ['tag1', 'tag2'],
+		adaptivePolicyGroupId: '1234',
+		mandatoryDhcpEnabled: false,
+		adultContentFilteringEnabled: false,
+		dnsRewrite: {
+			enabled: true,
+			dnsCustomNameservers: ['8.8.8.8', '8.8.4.4'],
+		},
+		speedBurst: { enabled: true },
+		namedVlans: {
+			tagging: {
+				enabled: true,
+				defaultVlanName: 'My VLAN',
+				byApTags: [{
+					tags: ['tag1', 'tag2'],
+					vlanName: 'My VLAN',
+				}],
+			},
+			radius: {
+				guestVlan: { enabled: true, name: 'Guest VLAN' },
+			},
+		},
+		security: {
+			encryption: {
+				ciphers: ['CCMP 128'],
+				akms: ['SAE'],
+			},
+		},
+		localAuthFallback: {
+			cacheTimeout: 6500,
+			enabled: true,
+			serverCaCertificate: { contents: '-----BEGIN CERTIFICATE-----\nMIIEKjCCAxKgAwIBAgIRANb+lsED3eb4+6YKLFFYqEkwDQYJKoZIhvcNAQELBQAw\ngYcxCzAJBgNVBAYTAlVTMRMwEQYDVQQIDApDYWxpZm9ybmlhMREwDwYDVQQHDAhT\nYW4gSm9zZTEcMBoGA1UECgwTQ2lzY28gU3lzdGVtcywgSW5jLjESMBAGA1UECwwJ\nRE5BU3BhY2VzMR4wHAYDVQQDDBVjaXNjby5vcGVucm9hbWluZy5vcmcwHhcNMjAx\nMTA1MjEzMzM1WhcNMjExMTA1MjIzMzM1WjCBpDEcMBoGCgmSJomT8ixkAQETDGRu\nYXNwYWNlczpVUzELMAkGA1UEBhMCVVMxCzAJBgNVBAgTAkNBMQ4wDAYDVQQKEwVD\naXNjbzEcMBoGA1UECxMTV0JBOldSSVggRW5kLUVudGl0eTE8MDoGA1UEAxMzNjQ3\nMDcwNDM4NDQ5NjQxMjAwMDAuMTg4MzQuaHMuY2lzY28ub3BlbnJvYW1pbmcub3Jn\nMIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAoqjP9QgRGyUO3p7SH9QK\nuTq6UYK7nAyjImgS4yQxeBkyZ5f2EUkX8m/AOcewpPxxPBhjPKRwxGeX3S50ksiA\nayFomUeslR0S0Z7RN9rzJa+CFyi9MwWIHMbLgXpB8tsSpgTAqwrzoTzOGq9fgC6u\npZhdZrBkg3FeJgD88goCi9mZDsY2YAoeGRLFJ2fR8iICqIVQy+Htq9pE22WBLpnS\nKjL3+mR9FArHNFtWlhKF2YHMUqyHHrnZnF/Ns7QNoMMF7/CK18iAKgnb+2wuGKM2\naEMddOeOTtz+i/rgjkp/RGMt011EdCsso0/cTo9qqX/bxOOCE4/Mne/ChMkQPnNU\nCwIDAQABo3IwcDAJBgNVHRMEAjAAMB8GA1UdIwQYMBaAFIG+4l5yiB01gP0sw4ML\nUSopqYcuMB0GA1UdDgQWBBSby1T9leYVOVVdOZXiHCSaDDEMiDAOBgNVHQ8BAf8E\nBAMCBaAwEwYDVR0lBAwwCgYIKwYBBQUHAwIwDQYJKoZIhvcNAQELBQADggEBAEyE\n1mjSUyY6uNp6W4l20w7SskALSJDRKkOeZxAgF3VMxlsCuEl70s9oEfntwIpyQtSa\njON/9yJHbwm/Az824bmk8Dc7AXIPhay+dftXb8j529gPuYB9AKoPNg0NctkyYCQh\na/3YQVdDWX7XgmEiXkL57M7G6+IdcPDONLArfjOcT9qHdkVVq1AIjlMSx3OQQmm/\nuoLb/G9q/97QA2/l8shG/Na8HjVqGLcl5TNZdbNhs2w9ogxr/GNzqdvym6RQ8vT/\nUR2n+uwH4n1MUxmHYYeyot5dnIV1IJ6hQ54JAncM9HvCLFk1WHz6RKshQUCuPBiJ\nwTw70BVktzJnb0VLeDg=\n-----END CERTIFICATE-----' },
+		},
+		radiusAccountingStartDelay: 0,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `networkId` | `string \| number` | Yes | — |
+| `number` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name?: string,
+  enabled?: boolean,
+  authMode?: 8021x-entra | 8021x-google | 8021x-localradius | 8021x-meraki | 8021x-nac | 8021x-radius | ipsk-with-nac | ipsk-with-radius | ipsk-with-radius-easy-psk | ipsk-without-radius | open | open-enhanced | open-enhanced-with-radius | open-with-nac | open-with-radius | psk,
+  enterpriseAdminAccess?: access disabled | access enabled,
+  ssidAdminAccessible?: boolean,
+  encryptionMode?: open | wep | wpa | wpa-eap,
+  psk?: string,
+  wpaEncryptionMode?: WPA1 and WPA2 | WPA1 only | WPA2 only | WPA3 192-bit Security | WPA3 Transition Mode | WPA3 only,
+  dot11w?: {
+    enabled: boolean,
+    required?: boolean
+  },
+  dot11r?: {
+    enabled: boolean,
+    adaptive?: boolean
+  },
+  dot11k?: {
+    enabled: boolean
+  },
+  splashPage?: Billing | Cisco ISE | Click-through splash page | Facebook Wi-Fi | Google OAuth | Microsoft Entra ID | None | Password-protected with Active Directory | Password-protected with LDAP | Password-protected with Meraki RADIUS | Password-protected with custom RADIUS | SMS authentication | Sponsored guest | Systems Manager Sentry,
+  splashGuestSponsorDomains?: string[],
+  oauth?: {
+    allowedDomains?: string[]
+  },
+  localRadius?: {
+    cacheTimeout?: number,
+    passwordAuthentication?: {
+      enabled?: boolean
+    },
+    certificateAuthentication?: {
+      enabled?: boolean,
+      useLdap?: boolean,
+      useOcsp?: boolean,
+      ocspResponderUrl?: string | null,
+      clientRootCaCertificate?: {
+        contents?: string | null
+      }
+    }
+  },
+  ldap?: {
+    servers?: {
+      host: string,
+      port: number
+    }[],
+    credentials?: {
+      distinguishedName?: string | null,
+      password?: string | null
+    },
+    baseDistinguishedName?: string | null,
+    serverCaCertificate?: {
+      contents?: string | null
+    }
+  },
+  activeDirectory?: {
+    servers?: {
+      host: string,
+      port?: number
+    }[],
+    credentials?: {
+      logonName?: string | null,
+      password?: string | null
+    }
+  },
+  radiusServers?: {
+    host: string,
+    port?: number,
+    secret?: string,
+    radsecEnabled?: boolean,
+    openRoamingCertificateId?: number | string | null,
+    caCertificate?: string | null
+  }[],
+  radiusProxyEnabled?: boolean,
+  radiusTestingEnabled?: boolean,
+  radiusCalledStationId?: string | number,
+  radiusAuthenticationNasId?: string | number,
+  radiusServerTimeout?: number,
+  radiusServerAttemptsLimit?: number,
+  radiusFallbackEnabled?: boolean,
+  radiusRadsec?: {
+    tlsTunnel?: {
+      timeout?: number
+    }
+  },
+  radiusCoaEnabled?: boolean,
+  radiusFailoverPolicy?: Allow access | Deny access,
+  radiusLoadBalancingPolicy?: Round robin | Strict priority order,
+  radiusAccountingEnabled?: boolean,
+  radiusAccountingServers?: {
+    host: string,
+    port?: number,
+    secret?: string,
+    radsecEnabled?: boolean,
+    caCertificate?: string | null
+  }[],
+  radiusAccountingInterimInterval?: number,
+  radiusAttributeForGroupPolicies?: Airespace-ACL-Name | Aruba-User-Role | Filter-Id | Reply-Message,
+  ipAssignmentMode?: string,
+  campusGateway?: {
+    cluster?: {
+      id?: string | number
+    }
+  },
+  useVlanTagging?: boolean,
+  concentratorNetworkId?: string | number,
+  secondaryConcentratorNetworkId?: string | number,
+  disassociateClientsOnVpnFailover?: boolean,
+  vlanId?: number | string,
+  defaultVlanId?: number | string,
+  apTagsAndVlanIds?: {
+    tags?: string[],
+    vlanId?: number | string
+  }[],
+  walledGardenEnabled?: boolean,
+  walledGardenRanges?: string[],
+  gre?: {
+    concentrator?: {
+      host: string
+    },
+    key?: number | null
+  },
+  radiusOverride?: boolean,
+  radiusGuestVlanEnabled?: boolean,
+  radiusGuestVlanId?: number | string,
+  minBitrate?: number,
+  bandSelection?: string,
+  perClientBandwidthLimitUp?: number,
+  perClientBandwidthLimitDown?: number,
+  perSsidBandwidthLimitUp?: number,
+  perSsidBandwidthLimitDown?: number,
+  lanIsolationEnabled?: boolean,
+  visible?: boolean,
+  availableOnAllAps?: boolean,
+  availabilityTags?: string[],
+  adaptivePolicyGroupId?: string | number,
+  mandatoryDhcpEnabled?: boolean,
+  adultContentFilteringEnabled?: boolean,
+  dnsRewrite?: {
+    enabled?: boolean,
+    dnsCustomNameservers?: string[]
+  },
+  speedBurst?: {
+    enabled: boolean
+  },
+  namedVlans?: {
+    tagging?: {
+      enabled?: boolean,
+      defaultVlanName?: string,
+      byApTags?: {
+        tags?: string[],
+        vlanName?: string
+      }[]
+    },
+    radius?: {
+      guestVlan?: {
+        enabled?: boolean,
+        name?: string
+      }
+    }
+  },
+  security?: {
+    encryption?: {
+      ciphers?: (CCMP 128 | GCMP 256)[],
+      akms?: (SAE | SAE-EXT)[]
+    }
+  },
+  localAuthFallback?: {
+    cacheTimeout?: number,
+    enabled?: boolean,
+    serverCaCertificate?: {
+      contents?: string | null
+    }
+  },
+  radiusAccountingStartDelay?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `number` | `number \| string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `enabled` | `boolean \| null` | No | — |
+| `wlanIdentifier` | `number \| string \| null` | No | — |
+| `splashPage` | `string \| null` | No | — |
+| `ssidAdminAccessible` | `boolean \| null` | No | — |
+| `localAuth` | `boolean \| null` | No | — |
+| `authMode` | `string \| null` | No | — |
+| `encryptionMode` | `string \| null` | No | — |
+| `wpaEncryptionMode` | `string \| null` | No | — |
+| `radiusServers` | `object[] \| null` | No | — |
+| `radiusAccountingServers` | `object[] \| null` | No | — |
+| `radiusAccountingEnabled` | `boolean \| null` | No | — |
+| `radiusEnabled` | `boolean \| null` | No | — |
+| `radiusAttributeForGroupPolicies` | `string \| null` | No | — |
+| `radiusFailoverPolicy` | `string \| null` | No | — |
+| `radiusLoadBalancingPolicy` | `string \| null` | No | — |
+| `ipAssignmentMode` | `string \| null` | No | — |
+| `adminSplashUrl` | `string \| null` | No | — |
+| `splashTimeout` | `string \| null` | No | — |
+| `walledGardenEnabled` | `boolean \| null` | No | — |
+| `walledGardenRanges` | `string[] \| null` | No | — |
+| `minBitrate` | `number \| string \| null` | No | — |
+| `bandSelection` | `string \| null` | No | — |
+| `perClientBandwidthLimitUp` | `number \| string \| null` | No | — |
+| `perClientBandwidthLimitDown` | `number \| string \| null` | No | — |
+| `visible` | `boolean \| null` | No | — |
+| `availableOnAllAps` | `boolean \| null` | No | — |
+| `availabilityTags` | `string[] \| null` | No | — |
+| `perSsidBandwidthLimitUp` | `number \| string \| null` | No | — |
+| `perSsidBandwidthLimitDown` | `number \| string \| null` | No | — |
+| `adaptivePolicyGroupId` | `string \| number \| null` | No | — |
+| `mandatoryDhcpEnabled` | `boolean \| null` | No | — |
+| `dot11w` | `object \| null` | No | — |
+| `dot11r` | `object \| null` | No | — |
+| `dot11k` | `object \| null` | No | — |
+| `enterpriseAdminAccess` | `string \| null` | No | — |
+| `radiusTestingEnabled` | `boolean \| null` | No | — |
+| `radiusCalledStationId` | `string \| number \| null` | No | — |
+| `radiusAuthenticationNasId` | `string \| number \| null` | No | — |
+| `radiusServerTimeout` | `number \| string \| null` | No | — |
+| `radiusServerAttemptsLimit` | `number \| string \| null` | No | — |
+| `radiusFallbackEnabled` | `boolean \| null` | No | — |
+| `radiusProxyEnabled` | `boolean \| null` | No | — |
+| `radiusCoaEnabled` | `boolean \| null` | No | — |
+| `radiusOverride` | `boolean \| null` | No | — |
+| `useVlanTagging` | `boolean \| null` | No | — |
+| `defaultVlanId` | `string \| number \| null` | No | — |
+| `adultContentFilteringEnabled` | `boolean \| null` | No | — |
+| `dnsRewrite` | `object \| null` | No | — |
+| `gre` | `object \| null` | No | — |
+| `campusGateway` | `object \| null` | No | — |
+| `lanIsolationEnabled` | `boolean \| null` | No | — |
+| `oauth` | `object \| null` | No | — |
+| `localAuthFallback` | `object \| null` | No | — |
+| `namedVlans` | `object \| null` | No | — |
+| `speedBurst` | `object \| null` | No | — |
+| `wifiPersonalNetworkEnabled` | `boolean \| null` | No | — |
+| `security` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="radiusServers full type">
+
+```text
+{
+  id?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="radiusAccountingServers full type">
+
+```text
+{
+}[] | null
+```
+</Accordion>
+
+<Accordion title="dot11w full type">
+
+```text
+{
+  enabled?: boolean | null,
+  required?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="dot11r full type">
+
+```text
+{
+  enabled?: boolean | null,
+  adaptive?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="dot11k full type">
+
+```text
+{
+  enabled?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="dnsRewrite full type">
+
+```text
+{
+  enabled?: boolean | null,
+  dnsCustomNameservers?: string[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="gre full type">
+
+```text
+{
+  concentrator?: {
+  } | null,
+  key?: number | string | null,
+  clientIsolation?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="campusGateway full type">
+
+```text
+{
+  cluster?: {
+    id?: string | number | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="oauth full type">
+
+```text
+{
+  allowedDomains?: string[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="localAuthFallback full type">
+
+```text
+{
+  enabled?: boolean | null,
+  cacheTimeout?: number | string | null,
+  serverCaCertificate?: {
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="namedVlans full type">
+
+```text
+{
+  tagging?: {
+  } | null,
+  radius?: {
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="speedBurst full type">
+
+```text
+{
+  enabled?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="security full type">
+
+```text
+{
+  encryption?: {
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateNetworkSsidBonjourForwarding
+
+`wireless.updateNetworkSsidBonjourForwarding`
+
+Update the bonjour forwarding setting and rules for the SSID. OAuth needs wireless:config:write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.meraki.api.wireless.updateNetworkSsidBonjourForwarding({
+	networkId: '123',
+	number: 'sample',
+	body: {
+		enabled: true,
+		rules: [{
+			description: 'A simple bonjour rule',
+			vlanId: '1',
+			services: ['All Services'],
+		}],
+		exception: { enabled: true },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `networkId` | `string \| number` | Yes | — |
+| `number` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  enabled?: boolean,
+  rules?: {
+    description?: string,
+    vlanId: string | number,
+    services: (AFP | AirPlay | All Services | Apple screen share | BitTorrent | Chromecast | FTP | Printers | SSH | Samba | Scanners | Spotify | iChat | iTunes)[]
+  }[],
+  exception?: {
+    enabled?: boolean
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `enabled` | `boolean \| null` | No | — |
+| `exception` | `object \| null` | No | — |
+| `rules` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="exception full type">
+
+```text
+{
+  enabled?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="rules full type">
+
+```text
+{
+  description?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateNetworkSsidEapOverride
+
+`wireless.updateNetworkSsidEapOverride`
+
+Update the EAP overridden parameters for an SSID. OAuth needs wireless:config:write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.meraki.api.wireless.updateNetworkSsidEapOverride({
+	networkId: '123',
+	number: 'sample',
+	body: {
+		timeout: 5,
+		identity: { retries: 5, timeout: 5 },
+		maxRetries: 5,
+		eapolKey: { retries: 5, timeoutInMs: 5000 },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `networkId` | `string \| number` | Yes | — |
+| `number` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  timeout?: number,
+  identity?: {
+    retries?: number,
+    timeout?: number
+  },
+  maxRetries?: number,
+  eapolKey?: {
+    retries?: number,
+    timeoutInMs?: number
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `timeout` | `number \| string \| null` | No | — |
+| `maxRetries` | `number \| string \| null` | No | — |
+| `identity` | `object \| null` | No | — |
+| `eapolKey` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="identity full type">
+
+```text
+{
+  retries?: number | string | null,
+  timeout?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="eapolKey full type">
+
+```text
+{
+  retries?: number | string | null,
+  timeoutInMs?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateNetworkSsidHotspot20
+
+`wireless.updateNetworkSsidHotspot20`
+
+Update the Hotspot 2.0 settings of an SSID. OAuth needs wireless:config:write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.meraki.api.wireless.updateNetworkSsidHotspot20({
+	networkId: '123',
+	number: 'sample',
+	body: {
+		enabled: true,
+		operator: { name: 'Meraki Product Management' },
+		venue: { name: 'SF Branch', type: 'Unspecified Assembly' },
+		networkAccessType: 'Private network',
+		domains: ['meraki.local', 'domain2.com'],
+		roamConsortOis: ['ABC123', '456EFG'],
+		mccMncs: [{ mcc: '123', mnc: '456' }],
+		naiRealms: [{
+			format: '1',
+			realm: 'Realm 1',
+			methods: [{
+				id: '1',
+				authenticationTypes: {
+					nonEapInnerAuthentication: ['MSCHAP'],
+					eapInnerAuthentication: ['EAP-TTLS with MSCHAPv2'],
+					credentials: [],
+					tunneledEapMethodCredentials: [],
+				},
+			}],
+		}],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `networkId` | `string \| number` | Yes | — |
+| `number` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  enabled?: boolean,
+  operator?: {
+    name?: string
+  },
+  venue?: {
+    name?: string,
+    type?: Airplane | Alcohol and Drug Rehabilitation Center | Amphitheater | Amusement Park | Arena | Attorney Office | Automobile or Truck | Automotive Service Station | Bank | Bar | Boarding House | Bus | Bus Stop | City Park | Coffee Shop | Convention Center | Doctor or Dentist office | Dormitory | Emergency Coordination Center | Factory | Ferry | Fire Station | Gas Station | Grocery Market | Group Home | Hospital | Hotel or Motel | Kiosk | Library | Long-Term Care Facility | Motor Bike | Muni-mesh Network | Museum | Passenger Terminal | Place of Worship | Police Station | Post Office | Prison or Jail | Private Residence | Professional Office | Research and Development Facility | Rest Area | Restaurant | Retail Store | School,
+    Primary | School,
+    Secondary | Ship or Boat | Shopping Mall | Stadium | Theater | Traffic Control | Train | University or College | Unspecified | Unspecified Assembly | Unspecified Business | Unspecified Educational | Unspecified Factory and Industrial | Unspecified Institutional | Unspecified Mercantile | Unspecified Outdoor | Unspecified Residential | Unspecified Storage | Unspecified Utility and Miscellaneous | Unspecified Vehicular | Zoo or Aquarium
+  },
+  networkAccessType?: Chargeable public network | Emergency services only network | Free public network | Personal device network | Private network | Private network with guest access | Test or experimental | Wildcard,
+  domains?: string[],
+  roamConsortOis?: string[],
+  mccMncs?: {
+    mcc?: string,
+    mnc?: string
+  }[],
+  naiRealms?: {
+    format?: 0 | 1,
+    realm?: string,
+    methods?: {
+      id?: string | number,
+      authenticationTypes?: {
+        nonEapInnerAuthentication?: JsonValue,
+        eapInnerAuthentication?: JsonValue,
+        credentials?: JsonValue,
+        tunneledEapMethodCredentials?: JsonValue
+      }
+    }[]
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `enabled` | `boolean \| null` | No | — |
+| `operator` | `object \| null` | No | — |
+| `venue` | `object \| null` | No | — |
+| `networkAccessType` | `string \| null` | No | — |
+| `domains` | `string[] \| null` | No | — |
+| `roamConsortOis` | `string[] \| null` | No | — |
+| `mccMncs` | `object[] \| null` | No | — |
+| `naiRealms` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="operator full type">
+
+```text
+{
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="venue full type">
+
+```text
+{
+  name?: string | null,
+  type?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="mccMncs full type">
+
+```text
+{
+}[] | null
+```
+</Accordion>
+
+<Accordion title="naiRealms full type">
+
+```text
+{
+  name?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateNetworkSsidOpenRoaming
+
+`wireless.updateNetworkSsidOpenRoaming`
+
+Update the OpenRoaming setting for the SSID. OAuth needs wireless:config:write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.meraki.api.wireless.updateNetworkSsidOpenRoaming({
+	networkId: '123',
+	number: 'sample',
+	body: { enabled: true, tenantId: '12345' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `networkId` | `string \| number` | Yes | — |
+| `number` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  enabled?: boolean,
+  tenantId?: string | number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `enabled` | `boolean \| null` | No | — |
+| `tenantId` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## updateNetworkSsidOverrides
+
+`wireless.updateNetworkSsidOverrides`
+
+Update the overrides for this SSID. OAuth needs wireless:config:write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.meraki.api.wireless.updateNetworkSsidOverrides({
+	networkId: '123',
+	number: 'sample',
+	body: { ccxNameIeEnabled: true },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `networkId` | `string \| number` | Yes | — |
+| `number` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  ccxNameIeEnabled?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ccxNameIeEnabled` | `boolean \| null` | No | — |
+
+
+
+---
+
+## updateNetworkSsidSchedules
+
+`wireless.updateNetworkSsidSchedules`
+
+Update the outage schedule for the SSID. OAuth needs wireless:config:write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.meraki.api.wireless.updateNetworkSsidSchedules({
+	networkId: '123',
+	number: 'sample',
+	body: {
+		enabled: true,
+		ranges: [{
+			startDay: 'Tuesday',
+			startTime: '01:00',
+			endDay: 'Tuesday',
+			endTime: '05:00',
+		}],
+		rangesInSeconds: [{ start: 604800, end: 0 }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `networkId` | `string \| number` | Yes | — |
+| `number` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  enabled?: boolean,
+  ranges?: {
+    startDay: string,
+    startTime: string,
+    endDay: string,
+    endTime: string
+  }[],
+  rangesInSeconds?: {
+    start: number,
+    end: number
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `enabled` | `boolean \| null` | No | — |
+| `ranges` | `object[] \| null` | No | — |
+| `rangesInSeconds` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="ranges full type">
+
+```text
+{
+}[] | null
+```
+</Accordion>
+
+<Accordion title="rangesInSeconds full type">
+
+```text
+{
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateNetworkSsidsOwe
+
+`wireless.updateNetworkSsidsOwe`
+
+Update the OWE transition pairs for a network. OAuth needs wireless:config:write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.meraki.api.wireless.updateNetworkSsidsOwe({
+	networkId: '123',
+	body: {
+		transitions: [{
+			ssids: {
+				legacy: { number: 2 },
+				encrypted: { number: 0 },
+			},
+		}],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `networkId` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  transitions: {
+    ssids: {
+      legacy?: {
+        number: number
+      },
+      encrypted: {
+        number: number
+      }
+    }
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateOrganizationSsidsProfile
+
+`wireless.updateOrganizationSsidsProfile`
+
+Update this SSID profile. OAuth needs wireless:config:write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.meraki.api.wireless.updateOrganizationSsidsProfile({
+	organizationId: '123',
+	id: '123',
+	body: {
+		name: 'Guest Profile',
+		ssid: {
+			name: 'SSID name',
+			advertisement: { enabled: true },
+			security: {
+				mode: 'psk',
+				protocol: 'WPA3 only',
+				encryption: {
+					ciphers: ['GCMP 256'],
+					akms: ['SAE', 'SAE-EXT'],
+					passphrase: 'example-passphrase',
+					dot11w: { enabled: true, required: true },
+					dot11r: { enabled: false, adaptive: false },
+				},
+				identityPassphrase: {
+					personalNetwork: { enabled: true },
+				},
+			},
+			radius: {
+				servers: [{ id: '1' }],
+				accounting: { enabled: true, updateInterval: 60 },
+				policies: {
+					failover: { mode: 'deny' },
+					loadBalancing: { mode: 'priority' },
+					fallback: { enabled: false },
+					attribute: 'Filter-Id',
+				},
+				proxy: { enabled: false },
+				testing: { enabled: true },
+				identifiers: { calledStation: '1', nas: 'some-nas-identifier' },
+				das: {
+					coa: { enabled: true },
+				},
+				eapTimers: {
+					timeout: 5,
+					identity: { maxRetries: 5, timeout: 5 },
+					maxRetries: 2,
+					eapolKey: { maxRetries: 2, timeoutInMs: 5000 },
+				},
+			},
+			addressing: {
+				bonjourForwarding: {
+					enabled: true,
+					rules: [{
+						description: 'Desc',
+						vlan: { id: 1 },
+						services: ['All Services'],
+					}],
+				},
+				mdns: {
+					enabled: true,
+					rules: [{
+						services: ['airplay', 'custom_42'],
+					}],
+				},
+				radius: {
+					guest: {
+						vlan: { enabled: true },
+					},
+					overrideVlanTag: false,
+				},
+			},
+			splash: {
+				mode: 'click-through',
+				captivePortal: {
+					provider: 'hosted',
+					external: { url: 'https://example.com/splash' },
+					hosted: {
+						theme: { id: 'c3ddcb4f16785ee747ab5ffc10867d6c8ea704be' },
+						language: { code: 'EN' },
+						consent: { required: true, message: 'By continuing, you agree to our terms and conditions.' },
+					},
+				},
+				redirect: {
+					override: { enabled: true, url: 'https://example.com/redirect' },
+				},
+				timeout: 1440,
+				auth: {
+					simultaneousLogins: { enabled: false },
+					oauth: {
+						domains: ['example.com', 'subdomain.example.com'],
+					},
+				},
+				controllerUnreachable: { mode: 'default' },
+				preAccess: {
+					mode: 'block-all',
+					walledGarden: {
+						enabled: true,
+						ranges: ['192.168.1.0/24', '10.0.0.0/8'],
+					},
+				},
+			},
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organizationId` | `string \| number` | Yes | — |
+| `id` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name?: string,
+  ssid?: {
+    name?: string,
+    advertisement?: {
+      enabled?: boolean
+    },
+    security?: {
+      mode?: 8021x-entra | 8021x-google | 8021x-localradius | 8021x-meraki | 8021x-radius | ipsk-with-radius | ipsk-with-radius-easy-psk | ipsk-without-radius | open | open-enhanced | open-with-radius | psk,
+      protocol?: WPA1 and WPA2 | WPA2 only | WPA3 192-bit Security | WPA3 Transition Mode | WPA3 only,
+      encryption?: {
+        ciphers?: (CCMP 128 | GCMP 256)[],
+        akms?: (SAE | SAE-EXT)[],
+        passphrase?: string,
+        dot11w?: {
+          enabled?: boolean,
+          required?: boolean
+        },
+        dot11r?: {
+          enabled?: boolean,
+          adaptive?: boolean
+        }
+      },
+      identityPassphrase?: {
+        personalNetwork?: {
+          enabled?: boolean
+        }
+      }
+    },
+    radius?: {
+      servers?: {
+        id?: string | number
+      }[],
+      accounting?: {
+        enabled?: boolean,
+        updateInterval?: number
+      },
+      policies?: {
+        failover?: {
+          mode?: allow | deny
+        },
+        loadBalancing?: {
+          mode?: priority | round_robin
+        },
+        fallback?: {
+          enabled?: boolean
+        },
+        attribute?: Airespace-ACL-Name | Aruba-User-Role | Filter-Id | Reply-Message
+      },
+      proxy?: {
+        enabled?: boolean
+      },
+      testing?: {
+        enabled?: boolean
+      },
+      identifiers?: {
+        calledStation?: string,
+        nas?: string
+      },
+      das?: {
+        coa?: {
+          enabled?: boolean
+        }
+      },
+      eapTimers?: {
+        timeout?: number,
+        identity?: {
+          maxRetries?: number,
+          timeout?: number
+        },
+        maxRetries?: number,
+        eapolKey?: {
+          maxRetries?: number,
+          timeoutInMs?: number
+        }
+      }
+    },
+    addressing?: {
+      bonjourForwarding?: {
+        enabled?: boolean,
+        rules?: {
+          description?: string,
+          vlan: JsonValue,
+          services?: JsonValue
+        }[]
+      },
+      mdns?: {
+        enabled?: boolean,
+        rules?: {
+          services?: JsonValue
+        }[]
+      },
+      radius?: {
+        guest?: {
+          vlan?: {
+            enabled?: boolean
+          }
+        },
+        overrideVlanTag?: boolean
+      }
+    },
+    splash?: {
+      mode?: cisco-ise | click-through | custom-radius | disabled | google-oauth | microsoft-entra-id,
+      captivePortal?: {
+        provider?: external | hosted,
+        external?: {
+          url?: string
+        },
+        hosted?: {
+          theme?: {
+            id?: string | number
+          },
+          language?: {
+            code?: DA | DE | EL | EN | ES | FI | FR | GL | IT | JA | KO | NL | NO | PL | PT | RU | SK | SV | UK | ZH
+          },
+          consent?: {
+            required?: boolean,
+            message?: string
+          }
+        }
+      },
+      redirect?: {
+        override?: {
+          enabled?: boolean,
+          url?: string
+        }
+      },
+      timeout?: number,
+      auth?: {
+        simultaneousLogins?: {
+          enabled?: boolean
+        },
+        oauth?: {
+          domains?: string[]
+        }
+      },
+      controllerUnreachable?: {
+        mode?: default | open | restricted
+      },
+      preAccess?: {
+        mode?: allow-non-http | block-all,
+        walledGarden?: {
+          enabled?: boolean,
+          ranges?: string[]
+        }
+      }
+    }
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `precedence` | `object \| null` | No | — |
+| `ssid` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="precedence full type">
+
+```text
+{
+  radius?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="ssid full type">
+
+```text
+{
+  name?: string | null,
+  advertisement?: {
+  } | null,
+  security?: {
+  } | null,
+  radius?: {
+  } | null,
+  addressing?: {
+  } | null,
+  splash?: {
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

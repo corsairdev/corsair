@@ -1,0 +1,100 @@
+---
+title: "Aikido Security API: Requests"
+sidebarTitle: "Requests"
+description: "Aikido Security API reference for Requests: 2 `aikido.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Aikido Security API reference](/plugins/aikido/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## listUserRequests
+
+`requests.listUserRequests`
+
+Returns a paginated list of user requests in your account. Follow nextPage for more data. Requires request_inbox:read.
+
+**Risk:** `read`
+
+```ts
+await corsair.aikido.api.requests.listUserRequests({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | — |
+| `per_page` | `number` | No | — |
+| `filter_status` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `JsonValue[]` | Yes | — |
+| `hasNextPage` | `boolean` | No | — |
+| `nextPage` | `number` | No | — |
+
+
+
+---
+
+## reviewUserRequest
+
+`requests.reviewUserRequest`
+
+Reviews a user request Requires request_inbox:write.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.aikido.api.requests.reviewUserRequest({
+	request_id: 1,
+	body: { status: 'approved' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `request_id` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  status: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object \| JsonValue[] \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | string | null,
+  success?: boolean | number | null,
+  webhook_id?: number | string | null,
+  app_id?: number | string | null,
+  token?: string | null
+} | JsonValue[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

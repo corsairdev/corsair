@@ -27,24 +27,50 @@ await corsair.wix.api.cms.addSpecialPermissions({});
 |------|------|----------|-------------|
 | `siteId` | `string` | No | — |
 | `accountId` | `string` | No | — |
-| `collectionId` | `string` | Yes | — |
-| `permissions` | `object[]` | No | — |
+| `dataCollectionId` | `string` | Yes | GUID of the collection for which to grant special permissions |
+| `specialPermissions` | `object` | Yes | — |
 
 <AccordionGroup>
-<Accordion title="permissions full type">
+<Accordion title="specialPermissions full type">
 
 ```text
 {
-  id?: string,
-  revision?: string
-}[]
+  userId?: string,
+  policyId?: string,
+  itemRead?: string,
+  itemInsert?: JsonValue,
+  itemUpdate?: JsonValue,
+  itemRemove?: JsonValue
+}
 ```
 </Accordion>
 </AccordionGroup>
 
 
 
-**Output:** _empty object_
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `specialPermissions` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="specialPermissions full type">
+
+```text
+{
+  userId?: string | number | null,
+  policyId?: string | number | null,
+  id?: string | number | null,
+  itemRead?: string | number | null,
+  itemInsert?: JsonValue | null,
+  itemUpdate?: JsonValue | null,
+  itemRemove?: JsonValue | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
 
 
 ---
@@ -71,7 +97,63 @@ await corsair.wix.api.cms.cancelTask({});
 
 
 
-**Output:** _empty object_
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `task` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="task full type">
+
+```text
+{
+  deleteByQueryOptions?: {
+    dataCollectionId?: string | number | null,
+    environment?: string | number | null,
+    filter?: JsonValue | null,
+    appOptions?: JsonValue | null,
+    publishPluginOptions?: JsonValue | null
+  } | null,
+  copyFieldDataOptions?: {
+    dataCollectionId?: string | number | null,
+    environment?: JsonValue | null,
+    sourceFieldKey?: string | number | null,
+    targetFieldKey?: string | number | null
+  } | null,
+  editFieldDataOptions?: {
+    dataCollectionId?: string | number | null,
+    environment?: JsonValue | null,
+    filter?: JsonValue | null,
+    fieldKey?: string | number | null,
+    operations?: JsonValue | null
+  } | null,
+  updatePublishStatusOptions?: {
+    scheduleDraftStatusOptions?: JsonValue | null,
+    schedulePublishedStatusOptions?: JsonValue | null,
+    dataCollectionId?: string | number | null,
+    environment?: JsonValue | null,
+    filter?: JsonValue | null,
+    operation?: string | number | null
+  } | null,
+  id?: string | number | null,
+  type?: string | number | null,
+  status?: string | number | null,
+  startedAt?: string | number | null,
+  finishedAt?: string | number | null,
+  itemsFailed?: number | string | null,
+  failures?: {
+    code?: string | number | null,
+    description?: string | number | null,
+    data?: JsonValue | null
+  }[] | null,
+  estimatedItemCount?: number | string | null,
+  itemsSucceeded?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
 
 
 ---
@@ -94,12 +176,93 @@ await corsair.wix.api.cms.deleteDataCollectionField({});
 |------|------|----------|-------------|
 | `siteId` | `string` | No | — |
 | `accountId` | `string` | No | — |
-| `collectionId` | `string` | Yes | — |
-| `fieldId` | `string` | Yes | — |
+| `dataCollectionId` | `string` | Yes | GUID of the data collection to update |
+| `fieldKey` | `string` | Yes | GUID of the field to delete |
 
 
 
-**Output:** _empty object_
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dataCollection` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="dataCollection full type">
+
+```text
+{
+  id?: string | number | null,
+  collectionType?: string | number | null,
+  ownerAppId?: string | number | null,
+  maxPageSize?: number | string | null,
+  displayName?: string | number | null,
+  defaultDisplayOrder?: {
+    fieldKey?: string | number | null,
+    direction?: string | number | null
+  } | null,
+  displayNamespace?: string | number | null,
+  displayField?: string | number | null,
+  capabilities?: {
+    dataOperations?: (string | number)[] | null,
+    collectionOperations?: (string | number)[] | null,
+    indexLimits?: JsonValue | null
+  } | null,
+  fields?: {
+    numberRange?: JsonValue | null,
+    stringLengthRange?: JsonValue | null,
+    arraySizeRange?: JsonValue | null,
+    key?: string | number | null,
+    displayName?: string | number | null,
+    type?: string | number | null,
+    typeMetadata?: JsonValue | null,
+    systemField?: boolean | null,
+    capabilities?: JsonValue | null,
+    encrypted?: boolean | null,
+    description?: string | number | null,
+    readOnly?: boolean | null,
+    immutable?: boolean | null,
+    required?: boolean | null,
+    plugins?: JsonValue[] | null,
+    condition?: JsonValue | null,
+    formula?: string | number | null
+  }[] | null,
+  permissions?: {
+    insert?: string | number | null,
+    update?: JsonValue | null,
+    remove?: JsonValue | null,
+    read?: JsonValue | null
+  } | null,
+  revision?: string | number | null,
+  plugins?: {
+    publishOptions?: JsonValue | null,
+    singleItemOptions?: JsonValue | null,
+    urlizedOptions?: JsonValue | null,
+    multilingualOptions?: JsonValue | null,
+    editablePageLinkOptions?: JsonValue | null,
+    cmsOptions?: JsonValue | null,
+    catalogOptions?: JsonValue | null,
+    draftItemsOptions?: JsonValue | null,
+    type?: string | number | null
+  }[] | null,
+  pagingModes?: (string | number)[] | null,
+  createdDate?: string | number | null,
+  updatedDate?: string | number | null,
+  allowedDataPermissions?: {
+    itemRead?: boolean | null,
+    itemInsert?: boolean | null,
+    itemUpdate?: boolean | null,
+    itemRemove?: boolean | null
+  } | null,
+  deprecation?: {
+    deprecated?: boolean | null,
+    deprecationMessage?: string | number | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
 
 
 ---
@@ -122,12 +285,36 @@ await corsair.wix.api.cms.deleteUserDefinedFields({});
 |------|------|----------|-------------|
 | `siteId` | `string` | No | — |
 | `accountId` | `string` | No | — |
-| `schemaId` | `string` | Yes | — |
-| `fieldKeys` | `string[]` | Yes | — |
+| `dataExtensionSchemaId` | `string` | Yes | Schema GUID |
+| `fieldsToDelete` | `string[]` | Yes | List of fields paths to delete. For example, ["size", "personalization.specialInstructions"] |
 
 
 
-**Output:** _empty object_
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dataExtensionSchema` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="dataExtensionSchema full type">
+
+```text
+{
+  id?: string | number | null,
+  fqdn?: string | number | null,
+  namespace?: string | number | null,
+  jsonSchema?: JsonValue | null,
+  updatedDate?: string | number | null,
+  createdDate?: string | number | null,
+  revision?: string | number | null,
+  maxLimitBytes?: number | string | null,
+  currentSizeBytes?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
 
 
 ---

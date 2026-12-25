@@ -1,0 +1,172 @@
+---
+title: "Immich API: Integrity"
+sidebarTitle: "Integrity"
+description: "Immich API reference for Integrity: 5 `immich.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Immich API reference](/plugins/immich/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## delete
+
+`integrity.delete`
+
+Clear one entry of an integrity report. An untracked file is deleted from the disk, and an asset with a missing or changed file goes to the trash.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.immich.api.integrity.delete({ id: '3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## downloadFile
+
+`integrity.downloadFile`
+
+Download a file an integrity check found.
+
+**Risk:** `read`
+
+```ts
+await corsair.immich.api.integrity.downloadFile({ id: '3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a file id (fil_…): pass it to another app wherever that app takes a file URL, or read its text a page at a time with corsair.files.api files.text. |
+| `sourceUrl` | `string` | No | The app's own short-lived link to this file, when it gives one. Anyone holding it can download the file until sourceUrlExpiresAt. |
+| `sourceUrlExpiresAt` | `string` | No | When sourceUrl stops working (ISO 8601), when the app says. Missing when the app gives no time. |
+
+
+
+---
+
+## exportCsv
+
+`integrity.exportCsv`
+
+Get the whole report of one integrity check as CSV.
+
+**Risk:** `read`
+
+```ts
+await corsair.immich.api.integrity.exportCsv({ type: 'untracked_file' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `string \| number` | Yes | Integrity report type |
+
+
+
+**Output:** `string`
+
+
+---
+
+## getSummary
+
+`integrity.getSummary`
+
+Count untracked files, missing files and wrong checksums found by the last checks.
+
+**Risk:** `read`
+
+```ts
+await corsair.immich.api.integrity.getSummary({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `checksum_mismatch` | `number \| string \| null` | No | — |
+| `missing_file` | `number \| string \| null` | No | — |
+| `untracked_file` | `number \| string \| null` | No | — |
+
+
+
+---
+
+## list
+
+`integrity.list`
+
+List the files one kind of integrity check found. Pass nextCursor back as cursor for the next page.
+
+**Risk:** `read`
+
+```ts
+await corsair.immich.api.integrity.list({ type: 'untracked_file' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cursor` | `string` | No | Cursor for pagination |
+| `limit` | `number` | No | Number of items per page |
+| `type` | `untracked_file \| missing_file \| checksum_mismatch` | Yes | Integrity report type |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `nextCursor` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: string | number | null,
+  path?: string | number | null,
+  type?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,263 @@
+---
+title: "Digistore24 API: Stats"
+sidebarTitle: "Stats"
+description: "Digistore24 API reference for Stats: 4 `digistore24.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Digistore24 API reference](/plugins/digistore24/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getClicksAndEarnings
+
+`stats.getClicksAndEarnings`
+
+Get clicks and earnings by date and campaign key.
+
+**Risk:** `read`
+
+```ts
+await corsair.digistore24.api.stats.getClicksAndEarnings({ from: '2026-11-01', to: '2026-11-30' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `from` | `string` | Yes | Start date in RFC3339 format (e.g., 2024-01-01T00:00:00+00:00) or 'today' |
+| `to` | `string` | Yes | End date in RFC3339 format (e.g., 2024-01-31T23:59:59+00:00) or 'today' |
+| `interval` | `hour \| day \| week \| month \| quarter \| year` | No | Time interval for grouping data |
+| `viewRole` | `(affiliate \| vendor)[]` | No | Only these roles, one or both |
+| `dateType` | `promoclick \| transaction \| order` | No | Type of date to use for filtering |
+| `currency` | `string` | No | Currency code to filter by (e.g., EUR, USD) |
+| `convertCurrencies` | `boolean` | No | Whether to convert all amounts to the specified currency |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `totals` | `object \| any[] \| null` | No | — |
+| `rows` | `object \| any[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="totals full type">
+
+```text
+{
+  funnelVisitors?: number | string | null,
+  orderFormVisitors?: number | string | null,
+  earnings?: number | string | null
+} | any[] | null
+```
+</Accordion>
+
+<Accordion title="rows full type">
+
+```text
+Record<string, Record<string, {
+  funnelVisitors?: number | string | null,
+  orderFormVisitors?: number | string | null,
+  earnings?: number | string | null
+}> | any[]> | any[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getDailyAmounts
+
+`stats.getDailyAmounts`
+
+Get sales amounts per day.
+
+**Risk:** `read`
+
+```ts
+await corsair.digistore24.api.stats.getDailyAmounts({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `from` | `string` | No | Start date for the report. Can be a date string, 'now', or a relative time like '-7d'. |
+| `to` | `string` | No | End date for the report. Can be a date string, 'now', or a relative time. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `amount_list` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="amount_list full type">
+
+```text
+{
+  day?: string | number | boolean | null,
+  currency?: string | number | boolean | null,
+  vendor_share_amount?: number | string | null,
+  vendor_brutto_amount?: number | string | null,
+  vendor_netto_amount?: number | string | null,
+  affiliate_share_amount?: number | string | null,
+  affiliate_brutto_amount?: number | string | null,
+  affiliate_netto_amount?: number | string | null,
+  other_share_amount?: number | string | null,
+  other_brutto_amount?: number | string | null,
+  other_netto_amount?: number | string | null,
+  total_share_amount?: number | string | null,
+  total_brutto_amount?: number | string | null,
+  total_netto_amount?: number | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getSales
+
+`stats.getSales`
+
+Get sales figures by day, week, month, quarter or year.
+
+**Risk:** `read`
+
+```ts
+await corsair.digistore24.api.stats.getSales({ period: 'month', from: '2026-01-01' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `period` | `day \| week \| month \| quarter \| year` | No | The time period for grouping sales data |
+| `from` | `string` | No | Start date for the statistics (e.g., 2017-12-31) |
+| `to` | `string` | No | End date for the statistics |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `amounts` | `object \| any[] \| null` | No | — |
+| `from` | `string \| number \| boolean \| null` | No | — |
+| `to` | `string \| number \| boolean \| null` | No | — |
+| `period` | `string \| number \| boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="amounts full type">
+
+```text
+Record<string, {
+  from?: string | number | boolean | null,
+  to?: string | number | boolean | null,
+  vendor_share_amount?: number | string | null,
+  vendor_brutto_amount?: number | string | null,
+  vendor_netto_amount?: number | string | null,
+  affiliate_share_amount?: number | string | null,
+  affiliate_brutto_amount?: number | string | null,
+  affiliate_netto_amount?: number | string | null,
+  other_share_amount?: number | string | null,
+  other_brutto_amount?: number | string | null,
+  other_netto_amount?: number | string | null,
+  total_share_amount?: number | string | null,
+  total_brutto_amount?: number | string | null,
+  total_netto_amount?: number | string | null
+}[]> | any[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getSummary
+
+`stats.getSummary`
+
+Get today's, this month's and this year's sales in one reply.
+
+**Risk:** `read`
+
+```ts
+await corsair.digistore24.api.stats.getSummary({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `for` | `object \| any[] \| null` | No | — |
+| `call_duration_ms` | `object \| any[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="for full type">
+
+```text
+{
+  all?: {
+    from?: string | number | boolean | null,
+    to?: string | number | boolean | null,
+    amounts?: Record<string, {
+      vendor_share_amount?: number | string | null,
+      vendor_brutto_amount?: number | string | null,
+      vendor_netto_amount?: number | string | null,
+      affiliate_share_amount?: number | string | null,
+      affiliate_brutto_amount?: number | string | null,
+      affiliate_netto_amount?: number | string | null,
+      other_share_amount?: number | string | null,
+      other_brutto_amount?: number | string | null,
+      other_netto_amount?: number | string | null,
+      total_share_amount?: number | string | null,
+      total_brutto_amount?: number | string | null,
+      total_netto_amount?: number | string | null
+    }> | any[] | null,
+    precentages?: Record<string, any> | any[] | null,
+    references?: Record<string, any> | any[] | null
+  } | any[] | null,
+  year?: Record<string, any> | any[] | null,
+  quarter?: Record<string, any> | any[] | null,
+  month?: Record<string, any> | any[] | null,
+  week?: Record<string, any> | any[] | null,
+  day?: Record<string, any> | any[] | null
+} | any[] | null
+```
+</Accordion>
+
+<Accordion title="call_duration_ms full type">
+
+```text
+{
+  amount_for_all?: number | string | null,
+  amount_for_year?: number | string | null,
+  amount_for_quarter?: number | string | null,
+  amount_for_month?: number | string | null,
+  amount_for_week?: number | string | null,
+  amount_for_day?: number | string | null,
+  percentages?: number | string | null,
+  total_call?: number | string | null
+} | any[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

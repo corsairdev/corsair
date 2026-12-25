@@ -1,0 +1,262 @@
+---
+title: "Bitrix24 API: Task Flows"
+sidebarTitle: "Task Flows"
+description: "Bitrix24 API reference for Task Flows: 7 `bitrix24.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Bitrix24 API reference](/plugins/bitrix24/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## activate
+
+`taskFlows.activate`
+
+Switches a flow to the opposite state: an enabled flow is disabled, and a disabled flow is enabled. You cannot set a specific state. A disabled flow does not assign assignees to new tasks.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.bitrix24.api.taskFlows.activate({ flowId: 517 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `flowId` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `boolean` | Yes | — |
+| `next` | `string \| number \| null` | No | — |
+| `total` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## create
+
+`taskFlows.create`
+
+Creates a flow. A flow belongs to a group, and a new group is created when groupId is left out. taskCreators says who may add tasks, up to everyone in the company, and the notify settings send messages to the performer or the flow administrator.
+
+**Risk:** `write`
+
+```ts
+await corsair.bitrix24.api.taskFlows.create({
+	flowData: {
+		name: 'Unique Flow Name',
+		description: 'Flow description',
+		plannedCompletionTime: 7200,
+		distributionType: 'manually',
+		responsibleList: [['user', '3']],
+		taskCreators: [['meta-user', 'all-users']],
+		matchWorkTime: 1,
+		notifyAtHalfTime: 0,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `flowData` | `Record<string, JsonValue>` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `Record<string, JsonValue>` | Yes | — |
+| `next` | `string \| number \| null` | No | — |
+| `total` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## delete
+
+`taskFlows.delete`
+
+Deletes a flow by its identifier. Deletion is irreversible: the flow is not moved to the Recycle Bin. The flow's tasks remain in the flow group with the same assignees, but their flowId field becomes empty. The method does not delete the flow group.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.bitrix24.api.taskFlows.delete({
+	flowData: { id: 517 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `flowData` | `Record<string, JsonValue>` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `Record<string, JsonValue>` | Yes | — |
+| `next` | `string \| number \| null` | No | — |
+| `total` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## get
+
+`taskFlows.get`
+
+Returns flow data by its identifier.
+
+**Risk:** `read`
+
+```ts
+await corsair.bitrix24.api.taskFlows.get({ flowId: 517 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `flowId` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `Record<string, JsonValue>` | Yes | — |
+| `next` | `string \| number \| null` | No | — |
+| `total` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## nameExists
+
+`taskFlows.nameExists`
+
+Checks whether Bitrix24 already has a flow with this name. A flow name must be unique, so check it before creating or renaming a flow. The method is case-insensitive: it treats Sales flow and sales flow as the same name.
+
+**Risk:** `read`
+
+```ts
+await corsair.bitrix24.api.taskFlows.nameExists({
+	flowData: { name: 'Flow Name' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `flowData` | `Record<string, JsonValue>` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `Record<string, JsonValue>` | Yes | — |
+| `next` | `string \| number \| null` | No | — |
+| `total` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## pin
+
+`taskFlows.pin`
+
+Pins a flow in the list of flows or unpins a flow that is already pinned. Only the user who called the method sees the pin: the list does not change for others.
+
+**Risk:** `write`
+
+```ts
+await corsair.bitrix24.api.taskFlows.pin({ flowId: 517 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `flowId` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `boolean` | Yes | — |
+| `next` | `string \| number \| null` | No | — |
+| `total` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## update
+
+`taskFlows.update`
+
+Modifies the flow.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.bitrix24.api.taskFlows.update({
+	flowData: {
+		id: 517,
+		name: 'Updated Flow Name',
+		description: 'Updated description',
+		plannedCompletionTime: 7200,
+		distributionType: 'manually',
+		responsibleList: [['user', '3']],
+		taskCreators: [['meta-user', 'all-users']],
+		matchWorkTime: 1,
+		notifyAtHalfTime: 0,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `flowData` | `Record<string, JsonValue>` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `result` | `Record<string, JsonValue>` | Yes | — |
+| `next` | `string \| number \| null` | No | — |
+| `total` | `string \| number \| null` | No | — |
+
+
+
+---
+

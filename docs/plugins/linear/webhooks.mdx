@@ -43,8 +43,7 @@ export async function POST(request: Request) {
     if (!result.plugin) {
         return Response.json({ success: false }, { status: 404 });
     }
-    // A refusal (bad signature) carries no status and answers 400; a handler
-    // that threw comes back with 500, so the sender retries it.
+    // Preserve explicit refusals such as 401. A refusal without a status defaults to 400.
     const status =
         result.response?.success === false ? (result.response.statusCode ?? 400) : 200;
     return Response.json(result.response ?? { success: true }, {
@@ -376,7 +375,7 @@ A new issue was created
   customerTicketCount: number,
   stateId: string,
   teamId: string,
-  creatorId: string
+  creatorId?: string | null
 }
 ```
 </Accordion>
@@ -414,7 +413,7 @@ A new issue was created
     customerTicketCount: number,
     stateId: string,
     teamId: string,
-    creatorId: string
+    creatorId?: string | null
   },
   url: string,
   createdAt: string,
@@ -490,7 +489,7 @@ An issue was deleted
   customerTicketCount: number,
   stateId: string,
   teamId: string,
-  creatorId: string
+  creatorId?: string | null
 }
 ```
 </Accordion>
@@ -528,7 +527,7 @@ An issue was deleted
     customerTicketCount: number,
     stateId: string,
     teamId: string,
-    creatorId: string
+    creatorId?: string | null
   },
   url: string,
   createdAt: string,
@@ -605,7 +604,7 @@ An issue was updated
   customerTicketCount: number,
   stateId: string,
   teamId: string,
-  creatorId: string
+  creatorId?: string | null
 }
 ```
 </Accordion>
@@ -636,7 +635,7 @@ An issue was updated
   customerTicketCount?: number,
   stateId?: string,
   teamId?: string,
-  creatorId?: string
+  creatorId?: string | null
 }
 ```
 </Accordion>
@@ -674,7 +673,7 @@ An issue was updated
     customerTicketCount: number,
     stateId: string,
     teamId: string,
-    creatorId: string
+    creatorId?: string | null
   },
   updatedFrom?: {
     id?: string,
@@ -699,7 +698,7 @@ An issue was updated
     customerTicketCount?: number,
     stateId?: string,
     teamId?: string,
-    creatorId?: string
+    creatorId?: string | null
   },
   url: string,
   createdAt: string,

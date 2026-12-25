@@ -1,0 +1,150 @@
+---
+title: "TeamUp API: Membership Grants"
+sidebarTitle: "Membership Grants"
+description: "TeamUp API reference for Membership Grants: 2 `teamup.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [TeamUp API reference](/plugins/teamup/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`membershipGrants.create`
+
+Add a kind of booking a membership allows.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.teamup.api.membershipGrants.create({
+	body: { membership: 1, registration_option: 1, on_allotment_price: '10.99' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `provider_id` | `number \| string` | No | — |
+| `expand` | `string[]` | No | — |
+| `fields` | `string[]` | No | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  membership: number,
+  registration_option: number,
+  on_allotment_price: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `object` | `JsonValue \| null` | No | — |
+| `membership` | `number \| string \| null` | No | — |
+| `registration_option` | `number \| string \| object \| null` | No | — |
+| `on_allotment_price` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="registration_option full type">
+
+```text
+number | string | {
+  id?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="on_allotment_price full type">
+
+```text
+{
+  decimal?: number | string | null,
+  string?: string | null,
+  iso_currency_code?: string | null,
+  currency_symbol?: string | null,
+  currency_symbol_position?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`membershipGrants.list`
+
+List kinds of booking memberships allow.
+
+**Risk:** `read`
+
+```ts
+await corsair.teamup.api.membershipGrants.list({ page: 1, page_size: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `provider_id` | `number \| string` | No | — |
+| `expand` | `string[]` | No | — |
+| `fields` | `string[]` | No | — |
+| `membership` | `number` | No | — |
+| `page` | `number` | No | — |
+| `page_size` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| string \| null` | No | — |
+| `next` | `string \| null` | No | — |
+| `previous` | `string \| null` | No | — |
+| `results` | `object[]` | Yes | — |
+| `page` | `number \| string \| null` | No | — |
+| `page_size` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  id?: number | string | null,
+  object?: JsonValue | null,
+  membership?: number | string | null,
+  registration_option?: number | string | {
+    id?: number | string | null
+  } | null,
+  on_allotment_price?: {
+    decimal?: number | string | null,
+    string?: string | null,
+    iso_currency_code?: string | null,
+    currency_symbol?: string | null,
+    currency_symbol_position?: string | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

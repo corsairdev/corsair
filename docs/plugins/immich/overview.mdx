@@ -1,0 +1,137 @@
+---
+title: "Immich plugin"
+sidebarTitle: "Overview"
+description: "Search, organise, share and upload photos and videos on your own Immich server."
+---
+
+Use **Immich** through Corsair: one client, typed API calls.
+
+In Immich, open your account settings, then API Keys, and create a key. Choose "all" or only the permissions you want to give, and copy the key, as it is shown once. Enter the address you open Immich at, such as https://photos.example.org. Corsair has to be able to reach it over HTTPS.
+
+Made for Immich 4. Immich 3.4 works too, but older versions do not. An operation that needs version 4 says so. search.smart finds photos by what they show, and search.metadata by date, place, person or album. A key acts as the user who made it, and server, library and user management needs the key of an administrator. The locked folder can't be read or changed with an API key. Immich has no webhooks, so this plugin has no triggers.
+
+[Immich API reference](https://api.immich.app/)
+
+**What you get:**
+
+- 216 typed API operations
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/immich better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/immich better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/immich better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/immich better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { immich } from '@corsair-dev/immich';
+
+export const corsair = createCorsair({
+	plugins: [
+		immich({
+			authType: 'api_key',
+		}),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="API Key (Recommended)">
+
+Before the first authenticated call, store the Immich credentials for the selected tenant and account. Supply `api_key`, `base_url`. With Hub, enter the values together on the connect page. Keep secrets out of shell arguments. See [API key auth](/concepts/api-key).
+
+```ts
+immich({
+	authType: 'api_key',
+})
+```
+
+More: [API Key](/concepts/api-key)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'immich',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**Find photos by what they show**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.immich.api.search.smart({ query: 'dog on a beach', size: 10 });
+```
+
+
+**Create an album**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.immich.api.albums.create({ albumName: 'Italy 2026' });
+```
+
+
+See the full list on the [API](/plugins/immich/api) page.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/immich/api">
+    Every `immich.api.*` operation with input and output types.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>

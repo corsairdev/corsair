@@ -1,12 +1,12 @@
 import { logEventFromContext } from 'corsair/core';
-import { makePagerdutyRequest } from '../client';
+import { makePagerdutyRequest, recordId } from '../client';
 import type { PagerdutyEndpoints } from '../index';
 import type { PagerdutyEndpointOutputs } from './types';
 
 export const get: PagerdutyEndpoints['logEntriesGet'] = async (ctx, input) => {
 	const result = await makePagerdutyRequest<
 		PagerdutyEndpointOutputs['logEntriesGet']
-	>(`log_entries/${input.id}`, ctx.key, {
+	>(`log_entries/${recordId(input.id)}`, ctx.key, {
 		authType: ctx.options.authType,
 		query: {
 			...(input.include && { 'include[]': input.include }),

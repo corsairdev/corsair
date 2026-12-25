@@ -1,0 +1,172 @@
+---
+title: "ablefy API: Seller"
+sidebarTitle: "Seller"
+description: "ablefy API reference for Seller: 3 `ablefy.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [ablefy API reference](/plugins/ablefy/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`seller.get`
+
+Get the seller this sign-in acts for: id, name and email.
+
+**Risk:** `read`
+
+```ts
+await corsair.ablefy.api.seller.get({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sub` | `string \| number` | Yes | — |
+| `email` | `string \| number \| null` | No | — |
+| `email_verified` | `boolean \| number \| string \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `given_name` | `string \| number \| null` | No | — |
+| `family_name` | `string \| number \| null` | No | — |
+| `profile_picture` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## getMemberUsage
+
+`seller.getMemberUsage`
+
+Get how many members the seller has and how many the plan allows. counted is false when ablefy does not count this seller.
+
+**Risk:** `read`
+
+```ts
+await corsair.ablefy.api.seller.getMemberUsage({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  type?: string | number | null,
+  attributes?: {
+    counted?: boolean | number | string | null,
+    members_count?: number | string | null,
+    member_allowance?: number | string | null,
+    last_reconciled_at?: string | number | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getPlan
+
+`seller.getPlan`
+
+Get the ablefy plan of the seller. A seller without a plan has the state no_active_subscription.
+
+**Risk:** `read`
+
+```ts
+await corsair.ablefy.api.seller.getPlan({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `include` | `options_subscriptions[]` | No | Give options_subscriptions to add the Live App bookings |
+| `locale` | `string` | No | Language of option_name, such as en or de |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+| `included` | `object[] \| null` | No | — |
+| `meta` | `Record<string, JsonValue> \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  type?: string | number | null,
+  attributes?: {
+    seller_id?: string | number | null,
+    plan_id?: string | number | null,
+    plan_name?: string | number | null,
+    billing_cycle?: string | number | null,
+    state?: string | number | null,
+    next_billing_date?: string | number | null,
+    active_until?: JsonValue | null,
+    live_enabled?: boolean | number | string | null
+  } | null,
+  relationships?: {
+    options_subscriptions?: {
+      data?: {
+        id?: string | number | null,
+        type?: string | number | null
+      }[] | null
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="included full type">
+
+```text
+{
+  id?: string | number | null,
+  type?: string | number | null,
+  attributes?: {
+    option_id?: string | number | null,
+    option_key?: string | number | null,
+    option_name?: string | number | null,
+    option_price?: string | number | null,
+    currency?: string | number | null,
+    is_free?: boolean | number | string | null,
+    option_category_names?: (string | number)[] | null,
+    state?: string | number | null,
+    created_at?: string | number | null,
+    canceled_at?: string | number | null,
+    active_until?: string | number | null,
+    pending_option_key?: JsonValue | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

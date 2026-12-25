@@ -8,13 +8,241 @@ description: "API reference for the Gemini plugin in Corsair: every `gemini.api.
 **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
 </Info>
 
+## Audio
+
+### generateSpeech
+
+`audio.generateSpeech`
+
+Read text or a dialogue aloud and return the audio file
+
+**Risk:** `write`
+
+```ts
+await corsair.gemini.api.audio.generateSpeech({ text: 'Have a wonderful day!', style: 'cheerful and friendly' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `model` | `string` | No | Speech model: gemini-3.8-flash-lite-tts, gemini-3.8-flash-tts. Defaults to "gemini-3.8-flash-lite-tts". |
+| `text` | `string` | No | What to say, word for word. Tags such as &lt;laugh&gt; and &lt;short pause&gt; are acted out |
+| `style` | `string` | No | How to say it, for example "calm and slow" |
+| `voice` | `string` | No | A voice name or id from audio.listVoices. Defaults to "Kore". |
+| `turns` | `object[]` | No | A dialogue, one entry a turn, in place of text |
+| `speakers` | `object[]` | No | The voice of each speaker in turns |
+| `mimeType` | `audio/wav \| audio/mp3 \| audio/ogg_opus \| audio/l16 \| audio/mulaw \| audio/alaw` | No | Defaults to "audio/wav". |
+| `sampleRate` | `number` | No | In Hz, default 24000 |
+
+<AccordionGroup>
+<Accordion title="turns full type">
+
+```text
+{
+  speaker: string,
+  text: string,
+  style?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="speakers full type">
+
+```text
+{
+  speaker: string,
+  voice: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a file id (fil_…): pass it to another app wherever that app takes a file URL, or read its text a page at a time with corsair.files.api files.text. |
+| `sourceUrl` | `string` | No | The app's own short-lived link to this file, when it gives one. Anyone holding it can download the file until sourceUrlExpiresAt. |
+| `sourceUrlExpiresAt` | `string` | No | When sourceUrl stops working (ISO 8601), when the app says. Missing when the app gives no time. |
+| `model` | `string` | No | — |
+| `usage` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="usage full type">
+
+```text
+{
+  total_input_tokens?: number,
+  total_output_tokens?: number,
+  total_thought_tokens?: number,
+  total_cached_tokens?: number,
+  total_tokens?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### listVoices
+
+`audio.listVoices`
+
+Find voices for audio.generateSpeech by language, gender, pitch or a search word. Free
+
+**Risk:** `read`
+
+```ts
+await corsair.gemini.api.audio.listVoices({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `search` | `string` | No | Text to find in the name or description |
+| `language_code` | `string[]` | No | For example ["en-US", "en-GB"] |
+| `region_code` | `string[]` | No | — |
+| `accent` | `string[]` | No | — |
+| `gender` | `(female \| male \| neutral)[]` | No | — |
+| `pitch` | `(low \| medium \| high)[]` | No | — |
+| `persona` | `string[]` | No | — |
+| `context` | `string[]` | No | For example ["Audiobook"] |
+| `type` | `(prebuilt \| prompted \| replicated)[]` | No | Google's own voices, or ones made in the account |
+| `page_size` | `number` | No | Default 50, at most 1000 |
+| `page_token` | `string` | No | next_page_token from the page before |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `voices` | `object[]` | Yes | — |
+| `next_page_token` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="voices full type">
+
+```text
+{
+  id: string,
+  type?: string,
+  display_name?: string,
+  language_code?: string,
+  region_code?: string,
+  accent?: string,
+  persona?: string,
+  context?: string,
+  gender?: string,
+  pitch?: string,
+  description?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
 ## Content
+
+### batchEmbedContents
+
+`content.batchEmbedContents`
+
+Turn several texts into vectors in one call, one vector each
+
+**Risk:** `read`
+
+```ts
+await corsair.gemini.api.content.batchEmbedContents({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `model` | `string` | No | Embedding model: gemini-embedding-001, gemini-embedding-2. Vectors from different models can't be compared, so keep to one. Defaults to "gemini-embedding-001". |
+| `taskType` | `string` | No | Task hint for gemini-embedding-001: SEMANTIC_SIMILARITY, RETRIEVAL_QUERY, RETRIEVAL_DOCUMENT, CLASSIFICATION or CLUSTERING. gemini-embedding-2 ignores it: put the task in the text |
+| `title` | `string` | No | Title of the document, with taskType RETRIEVAL_DOCUMENT |
+| `outputDimensionality` | `number` | No | Length of the vector: 3072 (default), 1536 or 768. gemini-embedding-001 returns a shorter one unnormalized |
+| `contents` | `object[]` | Yes | What to embed: one vector for each entry, in the same order |
+
+<AccordionGroup>
+<Accordion title="contents full type">
+
+```text
+{
+  role?: user | model,
+  parts: {
+    text?: string,
+    thought?: boolean,
+    thoughtSignature?: string,
+    inlineData?: {
+      mimeType: string,
+      data: string
+    },
+    fileData?: {
+      mimeType?: string,
+      fileUri: string
+    },
+    functionCall?: {
+      id?: string,
+      name: string,
+      args?: Record<string, any>
+    },
+    functionResponse?: {
+      id?: string,
+      name: string,
+      response: Record<string, any>
+    }
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `embeddings` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="embeddings full type">
+
+```text
+{
+  values: number[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
 
 ### countTokens
 
 `content.countTokens`
 
-Count tokens in text using Gemini tokenization, for cost estimation and input limit checks
+Count the tokens a request would use, for cost estimates and input limits. Free
 
 **Risk:** `read`
 
@@ -26,8 +254,10 @@ await corsair.gemini.api.content.countTokens({});
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `model` | `string` | No | Gemini model to count tokens against, e.g. gemini-2.5-flash, gemini-2.5-pro. Defaults to "gemini-2.5-flash". |
+| `model` | `string` | No | Model to count for: gemini-3.5-flash-lite, gemini-3.8-flash, gemini-helium, gemini-4-hydrogen, gemini-4-neon, gemini-4-carbon. Defaults to "gemini-3.5-flash-lite". |
 | `contents` | `object[]` | Yes | The content to count tokens for |
+| `systemInstruction` | `object` | No | — |
+| `tools` | `object[]` | No | — |
 
 <AccordionGroup>
 <Accordion title="contents full type">
@@ -38,11 +268,77 @@ await corsair.gemini.api.content.countTokens({});
   parts: {
     text?: string,
     thought?: boolean,
+    thoughtSignature?: string,
     inlineData?: {
       mimeType: string,
       data: string
+    },
+    fileData?: {
+      mimeType?: string,
+      fileUri: string
+    },
+    functionCall?: {
+      id?: string,
+      name: string,
+      args?: Record<string, any>
+    },
+    functionResponse?: {
+      id?: string,
+      name: string,
+      response: Record<string, any>
     }
   }[]
+}[]
+```
+</Accordion>
+
+<Accordion title="systemInstruction full type">
+
+```text
+{
+  role?: user | model,
+  parts: {
+    text?: string,
+    thought?: boolean,
+    thoughtSignature?: string,
+    inlineData?: {
+      mimeType: string,
+      data: string
+    },
+    fileData?: {
+      mimeType?: string,
+      fileUri: string
+    },
+    functionCall?: {
+      id?: string,
+      name: string,
+      args?: Record<string, any>
+    },
+    functionResponse?: {
+      id?: string,
+      name: string,
+      response: Record<string, any>
+    }
+  }[]
+}
+```
+</Accordion>
+
+<Accordion title="tools full type">
+
+```text
+{
+  functionDeclarations?: {
+    name: string,
+    description?: string,
+    parameters?: Record<string, any>,
+    parametersJsonSchema?: Record<string, any>
+  }[],
+  googleSearch?: Record<string, any>,
+  googleMaps?: Record<string, any>,
+  urlContext?: Record<string, any>,
+  codeExecution?: Record<string, any>,
+  fileSearch?: Record<string, any>
 }[]
 ```
 </Accordion>
@@ -65,22 +361,28 @@ await corsair.gemini.api.content.countTokens({});
 
 `content.embedContent`
 
-Generate a numerical vector embedding for text, for semantic search and similarity comparison
+Turn text into a vector, for semantic search and similarity
 
 **Risk:** `read`
 
 ```ts
-await corsair.gemini.api.content.embedContent({});
+await corsair.gemini.api.content.embedContent({
+	content: {
+		parts: [{ text: 'hello' }],
+	},
+	outputDimensionality: 768,
+});
 ```
 
 **Input**
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `model` | `string` | No | Gemini embedding model, e.g. gemini-embedding-001. Defaults to "gemini-embedding-001". |
-| `content` | `object` | Yes | The content to embed |
-| `taskType` | `string` | No | Optional task type hint, e.g. SEMANTIC_SIMILARITY, RETRIEVAL_QUERY, RETRIEVAL_DOCUMENT, CLASSIFICATION, CLUSTERING |
-| `title` | `string` | No | Optional title, used with RETRIEVAL_DOCUMENT taskType |
+| `model` | `string` | No | Embedding model: gemini-embedding-001, gemini-embedding-2. Vectors from different models can't be compared, so keep to one. Defaults to "gemini-embedding-001". |
+| `taskType` | `string` | No | Task hint for gemini-embedding-001: SEMANTIC_SIMILARITY, RETRIEVAL_QUERY, RETRIEVAL_DOCUMENT, CLASSIFICATION or CLUSTERING. gemini-embedding-2 ignores it: put the task in the text |
+| `title` | `string` | No | Title of the document, with taskType RETRIEVAL_DOCUMENT |
+| `outputDimensionality` | `number` | No | Length of the vector: 3072 (default), 1536 or 768. gemini-embedding-001 returns a shorter one unnormalized |
+| `content` | `object` | Yes | The content to embed, as one vector |
 
 <AccordionGroup>
 <Accordion title="content full type">
@@ -91,9 +393,24 @@ await corsair.gemini.api.content.embedContent({});
   parts: {
     text?: string,
     thought?: boolean,
+    thoughtSignature?: string,
     inlineData?: {
       mimeType: string,
       data: string
+    },
+    fileData?: {
+      mimeType?: string,
+      fileUri: string
+    },
+    functionCall?: {
+      id?: string,
+      name: string,
+      args?: Record<string, any>
+    },
+    functionResponse?: {
+      id?: string,
+      name: string,
+      response: Record<string, any>
     }
   }[]
 }
@@ -128,7 +445,7 @@ await corsair.gemini.api.content.embedContent({});
 
 `content.generateContent`
 
-Generate text or speech audio from a prompt using a Gemini Flash/Pro model
+Generate text, JSON or a function call from a prompt, images, audio, video or PDFs, with Google Search, URL reading or code execution when asked
 
 **Risk:** `read`
 
@@ -140,12 +457,18 @@ await corsair.gemini.api.content.generateContent({});
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `model` | `string` | No | Gemini model to generate with, e.g. gemini-2.5-flash, gemini-2.5-pro. Defaults to "gemini-2.5-flash". |
+| `model` | `string` | No | Model to generate with: gemini-3.5-flash-lite, gemini-3.8-flash, gemini-helium, gemini-4-hydrogen, gemini-4-neon, gemini-4-carbon. Defaults to "gemini-3.5-flash-lite". |
 | `contents` | `object[]` | Yes | Conversation contents to generate a response for |
 | `stripFences` | `boolean` | No | Strip markdown code fences from the convenience text field |
 | `generationConfig` | `object` | No | — |
 | `safetySettings` | `object[]` | No | — |
 | `systemInstruction` | `object` | No | — |
+| `tools` | `object[]` | No | — |
+| `toolConfig` | `Record<string, any>` | No | — |
+| `cachedContent` | `string` | No | Name of a cached content, cachedContents/… |
+| `serviceTier` | `standard \| flex \| priority` | No | — |
+| `store` | `false` | No | false keeps the request out of the project logs. Paid projects made since October 2026 log it otherwise |
+| `labels` | `Record<string, string>` | No | — |
 
 <AccordionGroup>
 <Accordion title="contents full type">
@@ -156,9 +479,24 @@ await corsair.gemini.api.content.generateContent({});
   parts: {
     text?: string,
     thought?: boolean,
+    thoughtSignature?: string,
     inlineData?: {
       mimeType: string,
       data: string
+    },
+    fileData?: {
+      mimeType?: string,
+      fileUri: string
+    },
+    functionCall?: {
+      id?: string,
+      name: string,
+      args?: Record<string, any>
+    },
+    functionResponse?: {
+      id?: string,
+      name: string,
+      response: Record<string, any>
     }
   }[]
 }[]
@@ -175,7 +513,20 @@ await corsair.gemini.api.content.generateContent({});
   candidateCount?: number,
   maxOutputTokens?: number,
   stopSequences?: string[],
-  responseModalities?: (TEXT | IMAGE | AUDIO)[]
+  seed?: number,
+  responseModalities?: (TEXT | IMAGE | AUDIO)[],
+  responseMimeType?: string,
+  responseJsonSchema?: Record<string, any>,
+  thinkingConfig?: {
+    includeThoughts?: boolean,
+    thinkingLevel?: MINIMAL | LOW | MEDIUM | HIGH | XHIGH,
+    thinkingBudget?: number
+  },
+  imageConfig?: {
+    aspectRatio?: string,
+    imageSize?: string,
+    background?: AUTO | TRANSPARENT | OPAQUE
+  }
 }
 ```
 </Accordion>
@@ -198,12 +549,46 @@ await corsair.gemini.api.content.generateContent({});
   parts: {
     text?: string,
     thought?: boolean,
+    thoughtSignature?: string,
     inlineData?: {
       mimeType: string,
       data: string
+    },
+    fileData?: {
+      mimeType?: string,
+      fileUri: string
+    },
+    functionCall?: {
+      id?: string,
+      name: string,
+      args?: Record<string, any>
+    },
+    functionResponse?: {
+      id?: string,
+      name: string,
+      response: Record<string, any>
     }
   }[]
 }
+```
+</Accordion>
+
+<Accordion title="tools full type">
+
+```text
+{
+  functionDeclarations?: {
+    name: string,
+    description?: string,
+    parameters?: Record<string, any>,
+    parametersJsonSchema?: Record<string, any>
+  }[],
+  googleSearch?: Record<string, any>,
+  googleMaps?: Record<string, any>,
+  urlContext?: Record<string, any>,
+  codeExecution?: Record<string, any>,
+  fileSearch?: Record<string, any>
+}[]
 ```
 </Accordion>
 </AccordionGroup>
@@ -215,7 +600,10 @@ await corsair.gemini.api.content.generateContent({});
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `candidates` | `object[]` | No | — |
+| `promptFeedback` | `object` | No | Says why, when the prompt was blocked and nothing came back |
 | `usageMetadata` | `object` | No | — |
+| `modelVersion` | `string` | No | — |
+| `responseId` | `string` | No | — |
 | `text` | `string` | No | Convenience field: concatenated non-thought text from the first candidate |
 
 <AccordionGroup>
@@ -224,20 +612,45 @@ await corsair.gemini.api.content.generateContent({});
 ```text
 {
   content?: {
-    role?: user | model,
-    parts: {
+    role?: string,
+    parts?: {
       text?: string,
       thought?: boolean,
+      thoughtSignature?: string,
       inlineData?: {
         mimeType: string,
         data: string
+      },
+      fileData?: {
+        mimeType?: string,
+        fileUri: string
+      },
+      functionCall?: {
+        id?: string,
+        name: string,
+        args?: Record<string, any>
+      },
+      functionResponse?: {
+        id?: string,
+        name: string,
+        response: Record<string, any>
       }
     }[]
   },
   finishReason?: string,
+  finishMessage?: string,
   index?: number,
   safetyRatings?: any[]
 }[]
+```
+</Accordion>
+
+<Accordion title="promptFeedback full type">
+
+```text
+{
+  blockReason?: string
+}
 ```
 </Accordion>
 
@@ -247,12 +660,312 @@ await corsair.gemini.api.content.generateContent({});
 {
   promptTokenCount?: number,
   candidatesTokenCount?: number,
+  thoughtsTokenCount?: number,
+  toolUsePromptTokenCount?: number,
   totalTokenCount?: number,
-  cachedContentTokenCount?: number
+  cachedContentTokenCount?: number,
+  promptTokensDetails?: {
+    modality?: string,
+    tokenCount?: number
+  }[],
+  candidatesTokensDetails?: {
+    modality?: string,
+    tokenCount?: number
+  }[]
 }
 ```
 </Accordion>
 </AccordionGroup>
+
+
+
+---
+
+## Decisions
+
+### create
+
+`decisions.create`
+
+Judge text, an image, audio, video or a PDF against yes/no, multiple-choice or rating questions, many at once. Returns a probability for each answer instead of written text, to route, filter, check or rank
+
+**Risk:** `read`
+
+```ts
+await corsair.gemini.api.decisions.create({
+	input: 'The blue mug I ordered arrived cracked.',
+	questions: {
+		damaged: { type: 'noul', instructions: 'Did the item arrive damaged?' },
+		team: {
+			type: 'choice',
+			instructions: 'Which team handles it?',
+			criteria: { returns: 'Broken or wrong items', billing: 'Payments and refunds' },
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `model` | `string` | No | Decision model: gemini-decision-2, gemini-decision-1. Defaults to "gemini-decision-2". |
+| `input` | `string \| object[]` | Yes | What to judge: text, or a list with images, audio, video or PDFs |
+| `questions` | `object` | Yes | Up to 1,000 questions by a name of your own; the answers come back under the same names |
+
+<AccordionGroup>
+<Accordion title="input full type">
+
+```text
+string | {
+  type: text | image | audio | video | document,
+  text?: string,
+  uri?: string,
+  data?: string,
+  mime_type?: string,
+  resolution?: low | medium | high | ultra_high
+}[]
+```
+</Accordion>
+
+<Accordion title="questions full type">
+
+```text
+Record<string, {
+  type: noul,
+  instructions: string,
+  criteria?: {
+    true_description?: string,
+    false_description?: string
+  }
+} | {
+  type: choice,
+  instructions: string,
+  criteria: Record<string, string>
+} | {
+  type: score,
+  instructions: string,
+  criteria: string[]
+}>
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `answers` | `object` | Yes | — |
+| `usage` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="answers full type">
+
+```text
+Record<string, {
+  type: string,
+  confidence: number,
+  noul?: number,
+  choice?: string,
+  score?: number,
+  probabilities?: Record<string, number>
+}>
+```
+</Accordion>
+
+<Accordion title="usage full type">
+
+```text
+{
+  total_input_tokens?: number,
+  total_output_tokens?: number,
+  total_thought_tokens?: number,
+  total_cached_tokens?: number,
+  total_tokens?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Files
+
+### delete
+
+`files.delete`
+
+Delete an uploaded file
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.gemini.api.files.delete({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | The file name, for example files/abc-123 |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `deleted` | `boolean` | Yes | — |
+
+
+
+---
+
+### get
+
+`files.get`
+
+Read a file's details, such as whether it is ready to use (state ACTIVE)
+
+**Risk:** `read`
+
+```ts
+await corsair.gemini.api.files.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | The file name, for example files/abc-123 |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `displayName` | `string` | No | — |
+| `mimeType` | `string` | No | — |
+| `sizeBytes` | `string` | No | — |
+| `uri` | `string` | No | What generateContent and videos.generateVideos take |
+| `state` | `string` | No | PROCESSING, ACTIVE (ready to use) or FAILED |
+| `createTime` | `string` | No | — |
+| `updateTime` | `string` | No | — |
+| `expirationTime` | `string` | No | — |
+
+
+
+---
+
+### list
+
+`files.list`
+
+List the files uploaded to Gemini
+
+**Risk:** `read`
+
+```ts
+await corsair.gemini.api.files.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pageSize` | `number` | No | — |
+| `pageToken` | `string` | No | nextPageToken from the page before |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `files` | `object[]` | Yes | — |
+| `nextPageToken` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="files full type">
+
+```text
+{
+  name: string,
+  displayName?: string,
+  mimeType?: string,
+  sizeBytes?: string,
+  uri?: string,
+  state?: string,
+  createTime?: string,
+  updateTime?: string,
+  expirationTime?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### upload
+
+`files.upload`
+
+Upload a file to Gemini for prompts to use, up to 100 MB. Google deletes it after 48 hours. Takes a public link or base64; on Corsair, pass a Files id
+
+**Risk:** `write`
+
+```ts
+await corsair.gemini.api.files.upload({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file` | `string \| object` | Yes | A file: a public URL to it, or &#123;url, filename?, contentType?&#125;, or &#123;base64, filename?, contentType?&#125; for a small one. |
+| `displayName` | `string` | No | Name to show. Default: the name of the file |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `displayName` | `string` | No | — |
+| `mimeType` | `string` | No | — |
+| `sizeBytes` | `string` | No | — |
+| `uri` | `string` | No | What generateContent and videos.generateVideos take |
+| `state` | `string` | No | PROCESSING, ACTIVE (ready to use) or FAILED |
+| `createTime` | `string` | No | — |
+| `updateTime` | `string` | No | — |
+| `expirationTime` | `string` | No | — |
 
 
 
@@ -264,31 +977,46 @@ await corsair.gemini.api.content.generateContent({});
 
 `images.generateImage`
 
-Generate a raster image (JPG/PNG/WebP) from a prompt using a Nano Banana image model
+Generate or edit an image from a prompt and optional reference images, using a Nano Banana model. Takes a reference as a public link or base64; on Corsair, pass a Files id
 
 **Risk:** `write`
 
 ```ts
-await corsair.gemini.api.images.generateImage({});
+await corsair.gemini.api.images.generateImage({
+	prompt: 'A red bicycle against a white wall',
+	generationConfig: {
+		imageConfig: { aspectRatio: '16:9' },
+	},
+});
 ```
 
 **Input**
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `model` | `string` | No | Nano Banana image model, e.g. gemini-2.5-flash-image, gemini-3-pro-image-preview, gemini-2.0-flash-exp-image-generation. Defaults to "gemini-2.5-flash-image". |
+| `model` | `string` | No | Nano Banana image model: gemini-nano-banana-3, gemini-nano-banana-2.1, gemini-3.1-flash-lite-image, gemini-3-pro-image. Defaults to "gemini-nano-banana-3". |
 | `prompt` | `string` | Yes | Text prompt describing the image to generate |
-| `referenceImages` | `object[]` | No | Optional reference/input images for image editing or composition |
-| `generationConfig` | `object` | No | — |
+| `referenceImages` | `object[]` | No | Images to edit, combine or take a style from |
+| `generationConfig` | `object` | No | Size and shape go in imageConfig, for example &#123;imageConfig: &#123;aspectRatio: "16:9", imageSize: "2K"&#125;&#125; |
 
 <AccordionGroup>
 <Accordion title="referenceImages full type">
 
 ```text
-{
-  mimeType: string,
-  data: string
-}[]
+(
+  {
+    mimeType: string,
+    data: string
+  } | string | {
+    url: string,
+    filename?: string,
+    contentType?: string
+  } | {
+    base64: string,
+    filename?: string,
+    contentType?: string
+  }
+)[]
 ```
 </Accordion>
 
@@ -302,7 +1030,20 @@ await corsair.gemini.api.images.generateImage({});
   candidateCount?: number,
   maxOutputTokens?: number,
   stopSequences?: string[],
-  responseModalities?: (TEXT | IMAGE | AUDIO)[]
+  seed?: number,
+  responseModalities?: (TEXT | IMAGE | AUDIO)[],
+  responseMimeType?: string,
+  responseJsonSchema?: Record<string, any>,
+  thinkingConfig?: {
+    includeThoughts?: boolean,
+    thinkingLevel?: MINIMAL | LOW | MEDIUM | HIGH | XHIGH,
+    thinkingBudget?: number
+  },
+  imageConfig?: {
+    aspectRatio?: string,
+    imageSize?: string,
+    background?: AUTO | TRANSPARENT | OPAQUE
+  }
 }
 ```
 </Accordion>
@@ -334,17 +1075,33 @@ await corsair.gemini.api.images.generateImage({});
 ```text
 {
   content?: {
-    role?: user | model,
-    parts: {
+    role?: string,
+    parts?: {
       text?: string,
       thought?: boolean,
+      thoughtSignature?: string,
       inlineData?: {
         mimeType: string,
         data: string
+      },
+      fileData?: {
+        mimeType?: string,
+        fileUri: string
+      },
+      functionCall?: {
+        id?: string,
+        name: string,
+        args?: Record<string, any>
+      },
+      functionResponse?: {
+        id?: string,
+        name: string,
+        response: Record<string, any>
       }
     }[]
   },
   finishReason?: string,
+  finishMessage?: string,
   index?: number,
   safetyRatings?: any[]
 }[]
@@ -357,9 +1114,349 @@ await corsair.gemini.api.images.generateImage({});
 {
   promptTokenCount?: number,
   candidatesTokenCount?: number,
+  thoughtsTokenCount?: number,
+  toolUsePromptTokenCount?: number,
   totalTokenCount?: number,
-  cachedContentTokenCount?: number
+  cachedContentTokenCount?: number,
+  promptTokensDetails?: {
+    modality?: string,
+    tokenCount?: number
+  }[],
+  candidatesTokensDetails?: {
+    modality?: string,
+    tokenCount?: number
+  }[]
 }
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Interactions
+
+### cancel
+
+`interactions.cancel`
+
+Stop an interaction running in the background
+
+**Risk:** `write`
+
+```ts
+await corsair.gemini.api.interactions.cancel({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The id interactions.create returned |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | No | — |
+| `status` | `string` | Yes | One of in_progress, requires_action, completed, failed, cancelled, incomplete, requires_continuation |
+| `model` | `string` | No | — |
+| `agent` | `string` | No | — |
+| `steps` | `object[]` | No | — |
+| `usage` | `object` | No | — |
+| `errors` | `object[]` | No | — |
+| `created` | `string` | No | — |
+| `updated` | `string` | No | — |
+| `text` | `string` | No | Convenience field: the text of the answer, joined from the model_output steps |
+
+<AccordionGroup>
+<Accordion title="steps full type">
+
+```text
+{
+  type: string,
+  content?: {
+    type: string,
+    text?: string,
+    data?: string,
+    uri?: string,
+    mime_type?: string
+  }[]
+}[]
+```
+</Accordion>
+
+<Accordion title="usage full type">
+
+```text
+{
+  total_input_tokens?: number,
+  total_output_tokens?: number,
+  total_thought_tokens?: number,
+  total_cached_tokens?: number,
+  total_tokens?: number
+}
+```
+</Accordion>
+
+<Accordion title="errors full type">
+
+```text
+{
+  code?: string,
+  message?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### create
+
+`interactions.create`
+
+Run a model or an agent, such as Deep Research, with Google's Interactions API. Pass background true for long work and read it with interactions.get
+
+**Risk:** `write`
+
+```ts
+await corsair.gemini.api.interactions.create({
+	model: 'gemini-3.8-flash',
+	input: 'Summarize this week in space news',
+	tools: [{ type: 'google_search' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `model` | `string` | No | Model to run, for example gemini-3.5-flash-lite, gemini-3.8-flash, gemini-helium. Give this or agent |
+| `agent` | `string` | No | Agent to run instead of a model, for example deep-research-preview-04-2026 or antigravity-preview-09-2026 |
+| `input` | `string \| object[]` | Yes | The prompt, or a list such as [&#123;type: "image", uri, mime_type&#125;, &#123;type: "text", text&#125;] |
+| `system_instruction` | `string` | No | — |
+| `previous_interaction_id` | `string` | No | Continue a stored interaction. Its tools, system_instruction and generation_config are not carried over |
+| `tools` | `object[]` | No | For example [&#123;type: "google_search"&#125;], or url_context, code_execution, file_search, function, mcp_server |
+| `response_format` | `Record<string, any> \| Record<string, any>[]` | No | For JSON: &#123;type: "text", mime_type: "application/json", schema&#125;. Use videos.generateVideos for video and audio.generateSpeech for speech |
+| `generation_config` | `object` | No | — |
+| `agent_config` | `Record<string, any>` | No | — |
+| `continuation_token` | `string` | No | From an interaction that ended with status requires_continuation: send the same request again with it to go on |
+| `background` | `boolean` | No | Return at once with an id and read the result with interactions.get. For long work, agents above all. Needs store |
+| `store` | `boolean` | No | Default true: Google keeps the interaction (1 day on the free tier, 55 days on paid) so it can be read back or continued |
+| `service_tier` | `standard \| flex \| priority` | No | — |
+| `safety_settings` | `object[]` | No | — |
+| `labels` | `Record<string, string>` | No | — |
+
+<AccordionGroup>
+<Accordion title="input full type">
+
+```text
+string | {
+  type: string
+}[]
+```
+</Accordion>
+
+<Accordion title="tools full type">
+
+```text
+{
+  type: string
+}[]
+```
+</Accordion>
+
+<Accordion title="generation_config full type">
+
+```text
+{
+  thinking_level?: minimal | low | medium | high | xhigh,
+  max_output_tokens?: number
+}
+```
+</Accordion>
+
+<Accordion title="safety_settings full type">
+
+```text
+{
+  type: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | No | — |
+| `status` | `string` | Yes | One of in_progress, requires_action, completed, failed, cancelled, incomplete, requires_continuation |
+| `model` | `string` | No | — |
+| `agent` | `string` | No | — |
+| `steps` | `object[]` | No | — |
+| `usage` | `object` | No | — |
+| `errors` | `object[]` | No | — |
+| `created` | `string` | No | — |
+| `updated` | `string` | No | — |
+| `text` | `string` | No | Convenience field: the text of the answer, joined from the model_output steps |
+
+<AccordionGroup>
+<Accordion title="steps full type">
+
+```text
+{
+  type: string,
+  content?: {
+    type: string,
+    text?: string,
+    data?: string,
+    uri?: string,
+    mime_type?: string
+  }[]
+}[]
+```
+</Accordion>
+
+<Accordion title="usage full type">
+
+```text
+{
+  total_input_tokens?: number,
+  total_output_tokens?: number,
+  total_thought_tokens?: number,
+  total_cached_tokens?: number,
+  total_tokens?: number
+}
+```
+</Accordion>
+
+<Accordion title="errors full type">
+
+```text
+{
+  code?: string,
+  message?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### delete
+
+`interactions.delete`
+
+Delete a stored interaction. It can no longer be read or continued
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.gemini.api.interactions.delete({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The id interactions.create returned |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `deleted` | `boolean` | Yes | — |
+
+
+
+---
+
+### get
+
+`interactions.get`
+
+Read a stored interaction: its status and, once completed, its answer
+
+**Risk:** `read`
+
+```ts
+await corsair.gemini.api.interactions.get({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The id interactions.create returned |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | No | — |
+| `status` | `string` | Yes | One of in_progress, requires_action, completed, failed, cancelled, incomplete, requires_continuation |
+| `model` | `string` | No | — |
+| `agent` | `string` | No | — |
+| `steps` | `object[]` | No | — |
+| `usage` | `object` | No | — |
+| `errors` | `object[]` | No | — |
+| `created` | `string` | No | — |
+| `updated` | `string` | No | — |
+| `text` | `string` | No | Convenience field: the text of the answer, joined from the model_output steps |
+
+<AccordionGroup>
+<Accordion title="steps full type">
+
+```text
+{
+  type: string,
+  content?: {
+    type: string,
+    text?: string,
+    data?: string,
+    uri?: string,
+    mime_type?: string
+  }[]
+}[]
+```
+</Accordion>
+
+<Accordion title="usage full type">
+
+```text
+{
+  total_input_tokens?: number,
+  total_output_tokens?: number,
+  total_thought_tokens?: number,
+  total_cached_tokens?: number,
+  total_tokens?: number
+}
+```
+</Accordion>
+
+<Accordion title="errors full type">
+
+```text
+{
+  code?: string,
+  message?: string
+}[]
 ```
 </Accordion>
 </AccordionGroup>
@@ -370,11 +1467,53 @@ await corsair.gemini.api.images.generateImage({});
 
 ## Models
 
+### getModel
+
+`models.getModel`
+
+Read one model's details and limits
+
+**Risk:** `read`
+
+```ts
+await corsair.gemini.api.models.getModel({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `model` | `string` | Yes | For example gemini-3.8-flash |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `baseModelId` | `string` | No | — |
+| `version` | `string` | No | — |
+| `displayName` | `string` | No | — |
+| `description` | `string` | No | — |
+| `inputTokenLimit` | `number` | No | — |
+| `outputTokenLimit` | `number` | No | — |
+| `supportedGenerationMethods` | `string[]` | No | — |
+| `thinking` | `boolean` | No | — |
+| `temperature` | `number` | No | — |
+| `maxTemperature` | `number` | No | — |
+| `topP` | `number` | No | — |
+| `topK` | `number` | No | — |
+
+
+
+---
+
 ### listModels
 
 `models.listModels`
 
-List available Gemini and Veo models and their capabilities/limits
+List the models this key can use, with their limits
 
 **Risk:** `read`
 
@@ -387,7 +1526,7 @@ await corsair.gemini.api.models.listModels({});
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `pageSize` | `number` | No | — |
-| `pageToken` | `string` | No | — |
+| `pageToken` | `string` | No | nextPageToken from the page before |
 
 
 
@@ -411,7 +1550,9 @@ await corsair.gemini.api.models.listModels({});
   inputTokenLimit?: number,
   outputTokenLimit?: number,
   supportedGenerationMethods?: string[],
+  thinking?: boolean,
   temperature?: number,
+  maxTemperature?: number,
   topP?: number,
   topK?: number
 }[]
@@ -429,7 +1570,7 @@ await corsair.gemini.api.models.listModels({});
 
 `videos.generateVideos`
 
-Generate a text-to-video clip using a Veo model; returns an operation name for status tracking
+Start a video of 3 to 15 seconds with sound, from a prompt and optional images, or edit or extend an earlier one, using Gemini Omni. Returns an interactionId at once. Takes an image as a public link or base64; on Corsair, pass a Files id
 
 **Risk:** `write`
 
@@ -441,32 +1582,29 @@ await corsair.gemini.api.videos.generateVideos({});
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `model` | `string` | No | Veo video model, e.g. veo-2.0-generate-001. Defaults to "veo-2.0-generate-001". |
-| `prompt` | `string` | Yes | Text prompt describing the video to generate |
-| `image` | `object` | No | — |
-| `parameters` | `object` | No | — |
+| `model` | `string` | No | Gemini Omni video model: gemini-omni-1.2-flash. Defaults to "gemini-omni-1.2-flash". |
+| `prompt` | `string` | Yes | The video to generate, or the change to make to one |
+| `images` | `object[]` | No | Images to animate or keep to. Two images with a prompt that says so are the first and last frame |
+| `previousInteractionId` | `string` | No | Edit or extend a video generated before: the interactionId it had |
+| `videoUri` | `string` | No | Edit or extend a video of your own, at most 15 seconds: the uri files.upload returned, once the file is ACTIVE |
+| `aspectRatio` | `16:9 \| 9:16` | No | Default 16:9 |
+| `resolution` | `360p \| 720p \| 1080p \| 4k` | No | Default 720p. Google charges more for a higher one |
+| `durationSeconds` | `number` | No | 3 to 15, default 10. At most 10 when extending a video |
+| `task` | `text_to_video \| image_to_video \| reference_to_video \| edit \| extend` | No | Leave out unless the prompt alone picks the wrong one |
 
 <AccordionGroup>
-<Accordion title="image full type">
+<Accordion title="images full type">
 
 ```text
-{
-  bytesBase64Encoded: string,
-  mimeType: string
-}
-```
-</Accordion>
-
-<Accordion title="parameters full type">
-
-```text
-{
-  aspectRatio?: string,
-  personGeneration?: string,
-  numberOfVideos?: number,
-  durationSeconds?: number,
-  negativePrompt?: string
-}
+(string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+})[]
 ```
 </Accordion>
 </AccordionGroup>
@@ -477,8 +1615,40 @@ await corsair.gemini.api.videos.generateVideos({});
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `operationName` | `string` | Yes | Pass to GEMINI_GET_VIDEOS_OPERATION or GEMINI_WAIT_FOR_VIDEO |
-| `done` | `boolean` | No | — |
+| `interactionId` | `string` | Yes | Pass to videos.getVideosOperation or videos.waitForVideo, or as previousInteractionId to edit the video |
+| `state` | `RUNNING \| SUCCEEDED \| FAILED` | Yes | RUNNING until it ends; then SUCCEEDED with a video, or FAILED with an error or no video |
+| `status` | `string` | Yes | Google's own status |
+| `model` | `string` | No | — |
+| `text` | `string` | No | What the model said, often why there is no video |
+| `errors` | `object[]` | No | — |
+| `usage` | `object` | No | — |
+| `created` | `string` | No | — |
+| `updated` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="errors full type">
+
+```text
+{
+  code?: string,
+  message?: string
+}[]
+```
+</Accordion>
+
+<Accordion title="usage full type">
+
+```text
+{
+  total_input_tokens?: number,
+  total_output_tokens?: number,
+  total_thought_tokens?: number,
+  total_cached_tokens?: number,
+  total_tokens?: number
+}
+```
+</Accordion>
+</AccordionGroup>
 
 
 
@@ -488,7 +1658,7 @@ await corsair.gemini.api.videos.generateVideos({});
 
 `videos.getVideosOperation`
 
-Where a Veo video generation stands: state RUNNING, SUCCEEDED or FAILED. videos.waitForVideo waits for it and returns the file
+Where a video generation stands: state RUNNING, SUCCEEDED or FAILED. videos.waitForVideo waits for it and returns the file
 
 **Risk:** `read`
 
@@ -500,7 +1670,7 @@ await corsair.gemini.api.videos.getVideosOperation({});
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `operationName` | `string` | Yes | The operation name returned by GEMINI_GENERATE_VIDEOS |
+| `interactionId` | `string` | Yes | The interactionId videos.generateVideos returned |
 
 
 
@@ -508,35 +1678,36 @@ await corsair.gemini.api.videos.getVideosOperation({});
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `name` | `string` | Yes | — |
-| `done` | `boolean` | No | — |
-| `metadata` | `any` | No | — |
-| `error` | `object` | No | — |
-| `response` | `object` | No | — |
-| `state` | `RUNNING \| SUCCEEDED \| FAILED` | Yes | RUNNING until the operation is done; then SUCCEEDED with a generated video, or FAILED with an error or no video |
+| `interactionId` | `string` | Yes | Pass to videos.getVideosOperation or videos.waitForVideo, or as previousInteractionId to edit the video |
+| `state` | `RUNNING \| SUCCEEDED \| FAILED` | Yes | RUNNING until it ends; then SUCCEEDED with a video, or FAILED with an error or no video |
+| `status` | `string` | Yes | Google's own status |
+| `model` | `string` | No | — |
+| `text` | `string` | No | What the model said, often why there is no video |
+| `errors` | `object[]` | No | — |
+| `usage` | `object` | No | — |
+| `created` | `string` | No | — |
+| `updated` | `string` | No | — |
 
 <AccordionGroup>
-<Accordion title="error full type">
+<Accordion title="errors full type">
 
 ```text
 {
-  code?: number,
+  code?: string,
   message?: string
-}
+}[]
 ```
 </Accordion>
 
-<Accordion title="response full type">
+<Accordion title="usage full type">
 
 ```text
 {
-  generateVideoResponse?: {
-    generatedSamples?: {
-      video?: {
-        uri?: string
-      }
-    }[]
-  }
+  total_input_tokens?: number,
+  total_output_tokens?: number,
+  total_thought_tokens?: number,
+  total_cached_tokens?: number,
+  total_tokens?: number
 }
 ```
 </Accordion>
@@ -550,7 +1721,7 @@ await corsair.gemini.api.videos.getVideosOperation({});
 
 `videos.waitForVideo`
 
-Poll a Veo video generation operation until it completes and return the generated video. On Corsair up to about 700 KB comes back inline and a larger video comes back as fileId, a Files id; without a host that keeps files the video comes back inline up to 100 MB, or contentOmitted.
+Wait for a video generation to end and return the video. On Corsair up to about 700 KB comes back inline and a larger video comes back as fileId, a Files id; without a host that keeps files the video comes back inline up to 100 MB, or contentOmitted.
 
 **Risk:** `write`
 
@@ -562,7 +1733,7 @@ await corsair.gemini.api.videos.waitForVideo({});
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `operationName` | `string` | Yes | The operation name returned by GEMINI_GENERATE_VIDEOS |
+| `interactionId` | `string` | Yes | The interactionId videos.generateVideos returned |
 | `pollIntervalMs` | `number` | No | Delay between status checks. Defaults to 10000. |
 | `timeoutMs` | `number` | No | Give up and return done=false after this long. Defaults to 300000. |
 
@@ -572,7 +1743,7 @@ await corsair.gemini.api.videos.waitForVideo({});
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `operationName` | `string` | Yes | — |
+| `interactionId` | `string` | Yes | — |
 | `done` | `boolean` | Yes | — |
 | `data` | `object` | No | — |
 | `error` | `object` | No | — |
@@ -590,6 +1761,8 @@ await corsair.gemini.api.videos.waitForVideo({});
     filename?: string,
     contentOmitted?: not_requested | over_limit,
     fileId?: string,
+    sourceUrl?: string,
+    sourceUrlExpiresAt?: string,
     mimeType: string
   }
 }
@@ -600,7 +1773,7 @@ await corsair.gemini.api.videos.waitForVideo({});
 
 ```text
 {
-  code?: number,
+  code?: string,
   message?: string
 }
 ```

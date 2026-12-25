@@ -1,0 +1,227 @@
+---
+title: "Pipefy API: Audit Logs"
+sidebarTitle: "Audit Logs"
+description: "Pipefy API reference for Audit Logs: 5 `pipefy.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Pipefy API reference](/plugins/pipefy/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## exportOfOrganization
+
+`auditLogs.exportOfOrganization`
+
+Export what people did in an organization. auditLogs.getExport follows it by correlationId. The file goes out by email unless deliveryMethod says otherwise.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pipefy.api.auditLogs.exportOfOrganization({ orgUuid: '12345678-1234-1234-1234-123456789abc' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orgUuid` | `string` | Yes | — |
+| `outputFormat` | `CSV \| JSONL` | No | — |
+| `deliveryMethod` | `EMAIL \| WEBHOOK` | No | — |
+| `searchTerm` | `string` | No | Text to look for. |
+| `filterDateFrom` | `string` | No | — |
+| `filterDateTo` | `string` | No | — |
+| `columns` | `string[]` | No | The columns to include. All when left out. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| number \| string` | Yes | — |
+| `correlationId` | `string \| number \| null` | No | — |
+| `warning` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## exportOfPipe
+
+`auditLogs.exportOfPipe`
+
+Export what people did in a pipe, up to 30 days at a time and 6 times a day. auditLogs.getExport follows it by correlationId. The file goes out by email unless deliveryMethod says otherwise.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pipefy.api.auditLogs.exportOfPipe({ pipeUuid: '87654321-4321-4321-4321-cba987654321' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pipeUuid` | `string` | Yes | The uuid of the pipe, from pipes.get. |
+| `auditLogType` | `card_activity \| configuration_changes` | No | — |
+| `outputFormat` | `CSV \| JSONL` | No | — |
+| `deliveryMethod` | `EMAIL \| WEBHOOK` | No | — |
+| `searchTerm` | `string` | No | Text to look for. |
+| `filterDateFrom` | `string` | No | — |
+| `filterDateTo` | `string` | No | — |
+| `columns` | `string[]` | No | The columns to include. All when left out. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| number \| string` | Yes | — |
+| `correlationId` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## getExport
+
+`auditLogs.getExport`
+
+Get an audit log export, with the address of the file when there is one.
+
+**Risk:** `read`
+
+```ts
+await corsair.pipefy.api.auditLogs.getExport({ correlationId: 'a1b2c3d4-e5f6-7890-abcd-ef1234567890' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `correlationId` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `correlationId` | `string \| number` | Yes | — |
+| `status` | `string \| number \| null` | No | — |
+| `outputFormat` | `string \| number \| null` | No | — |
+| `deliveryMethod` | `string \| number \| null` | No | — |
+| `signedUrl` | `string \| number \| null` | No | — |
+| `signedUrlExpiresAt` | `string \| number \| null` | No | — |
+| `dateFrom` | `string \| number \| null` | No | — |
+| `dateTo` | `string \| number \| null` | No | — |
+| `observation` | `string \| number \| null` | No | — |
+| `createdAt` | `string \| number \| null` | No | — |
+| `finishedAt` | `string \| number \| null` | No | — |
+| `pipe` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="pipe full type">
+
+```text
+{
+  id?: string | number | null,
+  uuid?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listOrganizationColumns
+
+`auditLogs.listOrganizationColumns`
+
+List the columns an organization audit log export can hold.
+
+**Risk:** `read`
+
+```ts
+await corsair.pipefy.api.auditLogs.listOrganizationColumns({ orgUuid: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `orgUuid` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  value?: string | number | null,
+  label?: string | number | null,
+  pinned?: boolean | number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listPipeColumns
+
+`auditLogs.listPipeColumns`
+
+List the columns a pipe audit log export can hold.
+
+**Risk:** `read`
+
+```ts
+await corsair.pipefy.api.auditLogs.listPipeColumns({ pipeUuid: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pipeUuid` | `string` | Yes | The uuid of the pipe, from pipes.get. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  value?: string | number | null,
+  label?: string | number | null,
+  pinned?: boolean | number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

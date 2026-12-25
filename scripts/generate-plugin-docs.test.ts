@@ -56,6 +56,44 @@ test('overview and reference use configured arguments for inferred calls, prefer
 	}
 });
 
+test('a plugin that runs without a key says which operations need one', () => {
+	const connect = {
+		fields: { api_key: { needed_for: 'changes' } },
+		without_key: 'choice',
+		needs_key: ['contacts.update'],
+	} as const;
+	const docsConfig = {
+		connect: { ...connect, needs_key: [...connect.needs_key] },
+	};
+	const overview = buildMainMdx({ ...options, docsConfig });
+	assert.ok(
+		overview.includes('- 2 typed API operations, 1 of them without a key'),
+	);
+	assert.ok(overview.includes('For changes, store `api_key`'));
+	const reference = (connect?: typeof docsConfig.connect) =>
+		buildApiMdx(
+			'demo',
+			'Demo',
+			data,
+			{},
+			undefined,
+			undefined,
+			undefined,
+			connect,
+		).index;
+	assert.ok(
+		reference(docsConfig.connect).includes(
+			'**Risk:** `read` · **Key:** not needed',
+		),
+	);
+	assert.ok(
+		reference(docsConfig.connect).includes(
+			'**Risk:** `write` · **Key:** needed',
+		),
+	);
+	assert.ok(!reference().includes('**Key:**'));
+});
+
 test('an explicit empty overview example wins over configured API arguments', () => {
 	const overview = buildMainMdx({
 		...options,
@@ -386,7 +424,7 @@ test('invalid plugin YAML preserves existing pages and navigation in both modes'
 	const entry = join(pkg, 'index.mjs');
 	writeFileSync(
 		entry,
-		"export function demo(){return {id:'demo',options:{},schema:{version:'1.0.0',entities:{}},endpoints:{},webhooks:{}}}",
+		"export function demo(){return {id:'demo',options:{authType:'oauth_2'},schema:{version:'1.0.0',entities:{}},endpoints:{},webhooks:{}}}",
 	);
 	const yaml = join(pkg, 'plugin-docs.yaml');
 	const files = [
@@ -416,6 +454,11 @@ test('invalid plugin YAML preserves existing pages and navigation in both modes'
 		'- invalid',
 		'not a mapping',
 		'displayName: First\ndisplayName: Second',
+		'authInstructions: false',
+		'authInstructions: [private-fixture]',
+		'authInstructions: { api_key: false }',
+		'authInstructions: { oauth_2: [private-fixture] }',
+		'factory: { note: [private-fixture] }',
 	]) {
 		writeFileSync(yaml, invalid);
 		for (const skipMain of [false, true]) {
@@ -440,11 +483,71 @@ test('invalid plugin YAML preserves existing pages and navigation in both modes'
 	for (const path of files)
 		assert.equal(readFileSync(path, 'utf8'), 'original');
 	rmSync(yaml, { recursive: true });
-	for (const source of [undefined, '', '# No overrides']) {
+	for (const source of [
+		undefined,
+		'',
+		'# No overrides',
+		'authInstructions:\nfactory:\n  note:',
+		'authInstructions: { managed: , oauth_2: Use PKCE. }',
+	]) {
 		if (source !== undefined) writeFileSync(yaml, source);
 		const result = await generatePluginDocsForEntry(root, entry, {
 			skipMain: false,
 		});
 		assert.deepEqual(result, { ok: true, pluginId: 'demo' });
 	}
+});
+
+test('OAuth setup overrides are independent, escaped and leave API keys alone', () => {
+	const multi = { ...options, authTypes: ['managed', 'oauth_2', 'api_key'] };
+	const render = (authInstructions?: { managed?: string; oauth_2?: string }) =>
+		buildMainMdx({ ...multi, docsConfig: { authInstructions } });
+	const baseline = render();
+	assert.match(baseline, /Corsair hosts the OAuth app/);
+	assert.match(baseline, /\*\*client secret\*\*/);
+	assert.equal(render({ managed: '  ', oauth_2: '' }), baseline);
+	assert.equal(
+		render({ managed: 'Pending <review>' }),
+		baseline.replace(
+			'No setup required. Corsair hosts the OAuth app for **Demo** — your tenants connect through Hub when they sign in.',
+			'Pending &lt;review&gt;',
+		),
+	);
+	const publicClient = render({ oauth_2: 'Use `client_id` with {PKCE}.' });
+	assert.match(publicClient, /Use `client_id` with &#123;PKCE&#125;\./);
+	assert.match(publicClient, /Corsair hosts the OAuth app/);
+	assert.doesNotMatch(publicClient, /client secret/);
+	assert.match(
+		render({ oauth_2: '> Use your own <client>.\n> A > B.' }),
+		/^> Use your own &lt;client&gt;\.\n> A &gt; B\.$/m,
+	);
+	// Code keeps its own text: a literal &gt; is not turned into a quote.
+	assert.match(
+		render({ oauth_2: '```html\n&gt; <b>\n> c\n```' }),
+		/^```html\n&gt; <b>\n> c\n```$/m,
+	);
+	const both = render({ managed: 'Pending review.', oauth_2: 'Use PKCE.' });
+	assert.doesNotMatch(both, /Corsair hosts the OAuth app|client secret/);
+	assert.match(both, /Supply `api_key`/);
+	assert.match(both, /Pending review\./);
+	assert.match(both, /Use PKCE\./);
+});
+
+test('a shared factory note appears once before multiple tabs or inside the only tab', () => {
+	const docsConfig = { factory: { note: 'Use the <region> setting.' } };
+	const single = buildMainMdx({ ...options, docsConfig });
+	const multiple = buildMainMdx({
+		...options,
+		authTypes: ['api_key', 'managed', 'oauth_2'],
+		docsConfig,
+	});
+	for (const page of [single, multiple])
+		assert.equal(page.split('Use the &lt;region&gt; setting.').length, 2);
+	assert.ok(
+		single.indexOf('Use the &lt;region&gt;') > single.indexOf('<Tab title='),
+	);
+	assert.ok(
+		multiple.indexOf('Use the &lt;region&gt;') <
+			multiple.indexOf('<Tab title='),
+	);
 });

@@ -1,0 +1,241 @@
+---
+title: "TeamUp API: Signed Waivers"
+sidebarTitle: "Signed Waivers"
+description: "TeamUp API reference for Signed Waivers: 4 `teamup.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [TeamUp API reference](/plugins/teamup/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`signedWaivers.create`
+
+Add a signed waiver.
+
+**Risk:** `write`
+
+```ts
+await corsair.teamup.api.signedWaivers.create({
+	body: { waiver: 1, customer: 1 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `provider_id` | `number \| string` | No | — |
+| `expand` | `string[]` | No | — |
+| `fields` | `string[]` | No | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  waiver: number,
+  customer: number,
+  signature_image?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `object` | `JsonValue \| null` | No | — |
+| `waiver` | `number \| string \| object \| null` | No | — |
+| `customer` | `number \| string \| object \| null` | No | — |
+| `signed_at` | `string \| null` | No | — |
+| `signature_image` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="waiver full type">
+
+```text
+number | string | {
+  id?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="customer full type">
+
+```text
+number | string | {
+  id?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## downloadPdf
+
+`signedWaivers.downloadPdf`
+
+Download a signed waiver as a PDF.
+
+**Risk:** `read`
+
+```ts
+await corsair.teamup.api.signedWaivers.downloadPdf({ id: 123 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | — |
+| `provider_id` | `number \| string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a file id (fil_…): pass it to another app wherever that app takes a file URL, or read its text a page at a time with corsair.files.api files.text. |
+| `sourceUrl` | `string` | No | The app's own short-lived link to this file, when it gives one. Anyone holding it can download the file until sourceUrlExpiresAt. |
+| `sourceUrlExpiresAt` | `string` | No | When sourceUrl stops working (ISO 8601), when the app says. Missing when the app gives no time. |
+
+
+
+---
+
+## get
+
+`signedWaivers.get`
+
+Read one signed waiver.
+
+**Risk:** `read`
+
+```ts
+await corsair.teamup.api.signedWaivers.get({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `provider_id` | `number \| string` | No | — |
+| `expand` | `string[]` | No | — |
+| `fields` | `string[]` | No | — |
+| `id` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `object` | `JsonValue \| null` | No | — |
+| `waiver` | `number \| string \| object \| null` | No | — |
+| `customer` | `number \| string \| object \| null` | No | — |
+| `signed_at` | `string \| null` | No | — |
+| `signature_image` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="waiver full type">
+
+```text
+number | string | {
+  id?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="customer full type">
+
+```text
+number | string | {
+  id?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`signedWaivers.list`
+
+List signed waivers.
+
+**Risk:** `read`
+
+```ts
+await corsair.teamup.api.signedWaivers.list({ page: 1, page_size: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `provider_id` | `number \| string` | No | — |
+| `expand` | `string[]` | No | — |
+| `fields` | `string[]` | No | — |
+| `page` | `number` | No | — |
+| `page_size` | `number` | No | — |
+| `sort` | `(-signed_at \| signed_at)[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| string \| null` | No | — |
+| `next` | `string \| null` | No | — |
+| `previous` | `string \| null` | No | — |
+| `results` | `object[]` | Yes | — |
+| `page` | `number \| string \| null` | No | — |
+| `page_size` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  id?: number | string | null,
+  object?: JsonValue | null,
+  waiver?: number | string | {
+    id?: number | string | null
+  } | null,
+  customer?: number | string | {
+    id?: number | string | null
+  } | null,
+  signed_at?: string | null,
+  signature_image?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

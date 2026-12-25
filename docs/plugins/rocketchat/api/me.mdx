@@ -1,0 +1,591 @@
+---
+title: "Rocket.Chat API: Me"
+sidebarTitle: "Me"
+description: "Rocket.Chat API reference for Me: 9 `rocketchat.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Rocket.Chat API reference](/plugins/rocketchat/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`me.get`
+
+Read your own profile, roles, email addresses and settings.
+
+**Risk:** `read`
+
+```ts
+await corsair.rocketchat.api.me.get({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_id` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `emails` | `object[] \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `statusConnection` | `string \| null` | No | — |
+| `username` | `string \| null` | No | — |
+| `utcOffset` | `number \| null` | No | — |
+| `active` | `boolean \| null` | No | — |
+| `roles` | `string[] \| null` | No | — |
+| `settings` | `JsonValue \| null` | No | — |
+| `customFields` | `JsonValue \| null` | No | — |
+| `avatarUrl` | `string \| null` | No | — |
+| `success` | `boolean` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="emails full type">
+
+```text
+{
+  address?: string | null,
+  verified?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getPreferences
+
+`me.getPreferences`
+
+Read your own preferences.
+
+**Risk:** `read`
+
+```ts
+await corsair.rocketchat.api.me.getPreferences({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `preferences` | `object \| null` | No | — |
+| `success` | `boolean` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="preferences full type">
+
+```text
+{
+  newRoomNotification?: string | null,
+  newMessageNotification?: string | null,
+  muteFocusedConversations?: boolean | null,
+  useEmojis?: boolean | null,
+  convertAsciiEmoji?: boolean | null,
+  saveMobileBandwidth?: boolean | null,
+  collapseMediaByDefault?: boolean | null,
+  autoImageLoad?: boolean | null,
+  emailNotificationMode?: string | null,
+  roomsListExhibitionMode?: string | null,
+  unreadAlert?: JsonValue | null,
+  notificationsSoundVolume?: number | null,
+  desktopNotifications?: string | null,
+  mobileNotifications?: string | null,
+  enableAutoAway?: boolean | null,
+  highlights?: string[] | null,
+  desktopNotificationDuration?: number | null,
+  viewMode?: number | null,
+  hideUsernames?: boolean | null,
+  hideRoles?: boolean | null,
+  hideAvatars?: boolean | null,
+  hideFlexTab?: boolean | null,
+  sendOnEnter?: string | null,
+  roomCounterSidebar?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## resetAvatar
+
+`me.resetAvatar`
+
+Remove your own profile picture, so your initials show again.
+
+**Risk:** `write`
+
+```ts
+await corsair.rocketchat.api.me.resetAvatar({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+
+
+
+---
+
+## setAvatar
+
+`me.setAvatar`
+
+Set your own profile picture from a URL.
+
+**Risk:** `write`
+
+```ts
+await corsair.rocketchat.api.me.setAvatar({ avatarUrl: 'https://example.com/me.png' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `avatarUrl` | `string` | Yes | URL of the picture. Rocket.Chat downloads it. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+
+
+
+---
+
+## setPhones
+
+`me.setPhones`
+
+Replace your phone numbers. Numbers you leave out are removed.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.rocketchat.api.me.setPhones({
+	data: {
+		phones: [{ number: '+15550100', label: 'Work' }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | The fields to change |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  phones: {
+    number: string,
+    label?: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user` | `object \| null` | No | — |
+| `success` | `boolean` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="user full type">
+
+```text
+{
+  _id?: string | null,
+  createdAt?: string | null,
+  username?: string | null,
+  emails?: {
+    address?: string | null,
+    verified?: boolean | null
+  }[] | null,
+  type?: string | null,
+  status?: string | null,
+  active?: boolean | null,
+  _updatedAt?: string | null,
+  __rooms?: string[] | null,
+  roles?: string[] | null,
+  name?: string | null,
+  settings?: JsonValue | null,
+  lastLogin?: string | null,
+  statusConnection?: string | null,
+  utcOffset?: number | null,
+  banners?: {
+    versionUpdate-6_0_0?: {
+      id?: string | null,
+      priority?: JsonValue | null,
+      title?: string | null,
+      text?: string | null,
+      textArguments?: string[] | null,
+      link?: string | null,
+      modifiers?: Record<string, JsonValue>[] | null,
+      read?: boolean | null
+    } | null,
+    versionUpdate-6_2_8?: {
+      id?: string | null,
+      priority?: JsonValue | null,
+      title?: string | null,
+      text?: string | null,
+      textArguments?: string[] | null,
+      link?: string | null,
+      modifiers?: Record<string, JsonValue>[] | null
+    } | null
+  } | null,
+  statusDefault?: string | null,
+  statusText?: string | null,
+  operator?: boolean | null,
+  livechatStatusSystemModified?: boolean | null,
+  statusLivechat?: string | null,
+  livechatCount?: number | null,
+  livechat?: {
+    maxNumberSimultaneousChat?: JsonValue | null
+  } | null,
+  bio?: string | null,
+  nickname?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## setPreferenceLists
+
+`me.setPreferenceLists`
+
+Replace your highlight words, the people who can't see your status, your sidebar categories or your hidden warnings. Each list you send replaces the whole list.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.rocketchat.api.me.setPreferenceLists({
+	data: {
+		highlights: ['launch', 'outage'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | The lists to replace. Lists you leave out stay. |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  highlights?: string[],
+  statusVisibilityDenied?: string[],
+  sidebarCategories?: {
+    _id: string,
+    name: string,
+    default?: boolean,
+    showUnreads?: boolean,
+    keepUnreadsOnTop?: boolean
+  }[],
+  dontAskAgainList?: {
+    action?: string,
+    label?: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user` | `object \| null` | No | — |
+| `success` | `boolean` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="user full type">
+
+```text
+{
+  _id?: string | null,
+  settings?: JsonValue | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## setPreferences
+
+`me.setPreferences`
+
+Change your own preferences, such as notifications and language. Preferences you leave out stay.
+
+**Risk:** `write`
+
+```ts
+await corsair.rocketchat.api.me.setPreferences({
+	data: { language: 'en', desktopNotifications: 'mentions', enableAutoAway: true },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | The fields to change |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  language?: string,
+  newRoomNotification?: string,
+  newMessageNotification?: string,
+  muteFocusedConversations?: boolean,
+  clockMode?: number,
+  useEmojis?: boolean,
+  convertAsciiEmoji?: boolean,
+  saveMobileBandwidth?: boolean,
+  collapseMediaByDefault?: boolean,
+  autoImageLoad?: boolean,
+  emailNotificationMode?: string,
+  unreadAlert?: boolean,
+  notificationsSoundVolume?: number,
+  desktopNotifications?: string,
+  pushNotifications?: string,
+  enableAutoAway?: boolean,
+  hideUsernames?: boolean,
+  hideRoles?: boolean,
+  displayAvatars?: boolean,
+  hideFlexTab?: boolean,
+  sendOnEnter?: string,
+  idleTimeLimit?: number,
+  sidebarShowFavorites?: boolean,
+  sidebarShowUnread?: boolean,
+  sidebarSortby?: string,
+  sidebarViewMode?: string,
+  sidebarDisplayAvatar?: boolean,
+  sidebarGroupByType?: boolean,
+  notifyCalendarEvents?: boolean,
+  themeAppearence?: string,
+  masterVolume?: number,
+  alsoSendThreadToChannel?: default | always | never,
+  desktopNotificationRequireInteraction?: boolean,
+  showThreadsInMainChannel?: boolean,
+  fontSize?: string,
+  receiveLoginDetectionEmail?: boolean,
+  omnichannelTranscriptPDF?: boolean,
+  omnichannelHideConversationAfterClosing?: boolean,
+  enableMobileRinging?: boolean,
+  utcOffset?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user` | `object \| null` | No | — |
+| `success` | `boolean` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="user full type">
+
+```text
+{
+  _id?: string | null,
+  settings?: JsonValue | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## setStatus
+
+`me.setStatus`
+
+Set your own status and status text.
+
+**Risk:** `write`
+
+```ts
+await corsair.rocketchat.api.me.setStatus({ message: 'In a meeting', status: 'busy', expiresAt: '2026-12-01T18:00:00.000Z' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string` | No | Your status text. Leaving this out keeps the text, except with online. |
+| `status` | `online \| away \| busy \| offline` | No | Your status. Setting online without a message clears the text and any status you set by hand. |
+| `expiresAt` | `string \| string` | No | When the status ends, in ISO 8601. It must be in the future. Your earlier status then comes back. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+
+
+
+---
+
+## update
+
+`me.update`
+
+Change your own name, username, nickname, bio or status. Custom fields you leave out stay.
+
+**Risk:** `write`
+
+```ts
+await corsair.rocketchat.api.me.update({
+	data: { name: 'Kim Lee', bio: 'Support lead' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | The fields to change |
+| `customFields` | `Record<string, JsonValue>` | No | Custom fields by name, as defined in the workspace settings |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  nickname?: string,
+  bio?: string,
+  username?: string,
+  name?: string,
+  statusType?: online | away | busy | offline,
+  statusText?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user` | `object \| null` | No | — |
+| `success` | `boolean` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="user full type">
+
+```text
+{
+  _id?: string | null,
+  createdAt?: string | null,
+  username?: string | null,
+  emails?: {
+    address?: string | null,
+    verified?: boolean | null
+  }[] | null,
+  type?: string | null,
+  status?: string | null,
+  active?: boolean | null,
+  _updatedAt?: string | null,
+  __rooms?: string[] | null,
+  roles?: string[] | null,
+  name?: string | null,
+  settings?: JsonValue | null,
+  lastLogin?: string | null,
+  statusConnection?: string | null,
+  utcOffset?: number | null,
+  banners?: {
+    versionUpdate-6_0_0?: {
+      id?: string | null,
+      priority?: JsonValue | null,
+      title?: string | null,
+      text?: string | null,
+      textArguments?: string[] | null,
+      link?: string | null,
+      modifiers?: Record<string, JsonValue>[] | null,
+      read?: boolean | null
+    } | null,
+    versionUpdate-6_2_8?: {
+      id?: string | null,
+      priority?: JsonValue | null,
+      title?: string | null,
+      text?: string | null,
+      textArguments?: string[] | null,
+      link?: string | null,
+      modifiers?: Record<string, JsonValue>[] | null
+    } | null
+  } | null,
+  statusDefault?: string | null,
+  statusText?: string | null,
+  operator?: boolean | null,
+  livechatStatusSystemModified?: boolean | null,
+  statusLivechat?: string | null,
+  livechatCount?: number | null,
+  livechat?: {
+    maxNumberSimultaneousChat?: JsonValue | null
+  } | null,
+  bio?: string | null,
+  nickname?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

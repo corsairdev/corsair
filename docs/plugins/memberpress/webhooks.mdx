@@ -1,0 +1,117 @@
+---
+title: "MemberPress webhooks"
+sidebarTitle: "Webhooks"
+description: "MemberPress incoming webhooks in Corsair: the event paths to subscribe to, the payload each event carries, and the response data."
+robots: "noindex"
+---
+
+The MemberPress plugin handles incoming webhooks. Point your provider’s subscription URL at your Corsair HTTP handler (see [Overview](/plugins/memberpress/overview) for setup context and the exact URL shape).
+
+<Info>
+**New to Corsair?** See [webhooks](/concepts/webhooks) and [hooks](/concepts/hooks).
+</Info>
+
+## Webhook map
+
+- `courses`
+  - [`completed`](/plugins/memberpress/webhooks/courses#completed) (`courses.completed`)
+  - [`started`](/plugins/memberpress/webhooks/courses#started) (`courses.started`)
+- `lessons`
+  - [`completed`](/plugins/memberpress/webhooks/lessons#completed) (`lessons.completed`)
+  - [`started`](/plugins/memberpress/webhooks/lessons#started) (`lessons.started`)
+- `members`
+  - [`accountUpdated`](/plugins/memberpress/webhooks/members#account-updated) (`members.accountUpdated`)
+  - [`added`](/plugins/memberpress/webhooks/members#added) (`members.added`)
+  - [`deleted`](/plugins/memberpress/webhooks/members#deleted) (`members.deleted`)
+  - [`loggedIn`](/plugins/memberpress/webhooks/members#logged-in) (`members.loggedIn`)
+  - [`signupCompleted`](/plugins/memberpress/webhooks/members#signup-completed) (`members.signupCompleted`)
+- `offlinePayments`
+  - [`complete`](/plugins/memberpress/webhooks/offline-payments#complete) (`offlinePayments.complete`)
+  - [`pending`](/plugins/memberpress/webhooks/offline-payments#pending) (`offlinePayments.pending`)
+  - [`refunded`](/plugins/memberpress/webhooks/offline-payments#refunded) (`offlinePayments.refunded`)
+- `oneTimeTransactions`
+  - [`completed`](/plugins/memberpress/webhooks/one-time-transactions#completed) (`oneTimeTransactions.completed`)
+  - [`expired`](/plugins/memberpress/webhooks/one-time-transactions#expired) (`oneTimeTransactions.expired`)
+- `quizzes`
+  - [`attemptCompleted`](/plugins/memberpress/webhooks/quizzes#attempt-completed) (`quizzes.attemptCompleted`)
+- `recurringTransactions`
+  - [`completed`](/plugins/memberpress/webhooks/recurring-transactions#completed) (`recurringTransactions.completed`)
+  - [`expired`](/plugins/memberpress/webhooks/recurring-transactions#expired) (`recurringTransactions.expired`)
+  - [`failed`](/plugins/memberpress/webhooks/recurring-transactions#failed) (`recurringTransactions.failed`)
+- `reminders`
+  - [`afterCcExpires`](/plugins/memberpress/webhooks/reminders#after-cc-expires) (`reminders.afterCcExpires`)
+  - [`afterMemberSignup`](/plugins/memberpress/webhooks/reminders#after-member-signup) (`reminders.afterMemberSignup`)
+  - [`afterSignupAbandoned`](/plugins/memberpress/webhooks/reminders#after-signup-abandoned) (`reminders.afterSignupAbandoned`)
+  - [`afterSubExpires`](/plugins/memberpress/webhooks/reminders#after-sub-expires) (`reminders.afterSubExpires`)
+  - [`beforeCcExpires`](/plugins/memberpress/webhooks/reminders#before-cc-expires) (`reminders.beforeCcExpires`)
+  - [`beforeSubExpires`](/plugins/memberpress/webhooks/reminders#before-sub-expires) (`reminders.beforeSubExpires`)
+  - [`beforeSubRenews`](/plugins/memberpress/webhooks/reminders#before-sub-renews) (`reminders.beforeSubRenews`)
+  - [`beforeSubTrialEnds`](/plugins/memberpress/webhooks/reminders#before-sub-trial-ends) (`reminders.beforeSubTrialEnds`)
+- `renewals`
+  - [`completed`](/plugins/memberpress/webhooks/renewals#completed) (`renewals.completed`)
+- `subAccounts`
+  - [`added`](/plugins/memberpress/webhooks/sub-accounts#added) (`subAccounts.added`)
+  - [`removed`](/plugins/memberpress/webhooks/sub-accounts#removed) (`subAccounts.removed`)
+- `subscriptions`
+  - [`created`](/plugins/memberpress/webhooks/subscriptions#created) (`subscriptions.created`)
+  - [`downgraded`](/plugins/memberpress/webhooks/subscriptions#downgraded) (`subscriptions.downgraded`)
+  - [`downgradedToOneTime`](/plugins/memberpress/webhooks/subscriptions#downgraded-to-one-time) (`subscriptions.downgradedToOneTime`)
+  - [`downgradedToRecurring`](/plugins/memberpress/webhooks/subscriptions#downgraded-to-recurring) (`subscriptions.downgradedToRecurring`)
+  - [`expired`](/plugins/memberpress/webhooks/subscriptions#expired) (`subscriptions.expired`)
+  - [`paused`](/plugins/memberpress/webhooks/subscriptions#paused) (`subscriptions.paused`)
+  - [`resumed`](/plugins/memberpress/webhooks/subscriptions#resumed) (`subscriptions.resumed`)
+  - [`stopped`](/plugins/memberpress/webhooks/subscriptions#stopped) (`subscriptions.stopped`)
+  - [`upgraded`](/plugins/memberpress/webhooks/subscriptions#upgraded) (`subscriptions.upgraded`)
+  - [`upgradedToOneTime`](/plugins/memberpress/webhooks/subscriptions#upgraded-to-one-time) (`subscriptions.upgradedToOneTime`)
+  - [`upgradedToRecurring`](/plugins/memberpress/webhooks/subscriptions#upgraded-to-recurring) (`subscriptions.upgradedToRecurring`)
+- `transactions`
+  - [`completed`](/plugins/memberpress/webhooks/transactions#completed) (`transactions.completed`)
+  - [`expired`](/plugins/memberpress/webhooks/transactions#expired) (`transactions.expired`)
+  - [`failed`](/plugins/memberpress/webhooks/transactions#failed) (`transactions.failed`)
+  - [`refunded`](/plugins/memberpress/webhooks/transactions#refunded) (`transactions.refunded`)
+
+## HTTP handler setup
+
+```ts app/api/webhook/route.ts
+import { processWebhook } from "corsair";
+import { corsair } from "@/server/corsair";
+
+export async function POST(request: Request) {
+    const headers = Object.fromEntries(request.headers);
+    // With multiTenancy, give each tenant its own URL (/api/webhook?tenantId=acme):
+    // the query says whose account, secret and hooks handle the delivery.
+    const query = Object.fromEntries(new URL(request.url).searchParams);
+    // The raw text, not request.json(): signatures are checked over the exact bytes sent.
+    const body = await request.text();
+    const result = await processWebhook(corsair, headers, body, query);
+    if (!result.plugin) {
+        return Response.json({ success: false }, { status: 404 });
+    }
+    // Preserve explicit refusals such as 401. A refusal without a status defaults to 400.
+    const status =
+        result.response?.success === false ? (result.response.statusCode ?? 400) : 200;
+    return Response.json(result.response ?? { success: true }, {
+        status,
+        headers: result.responseHeaders,
+    });
+}
+```
+
+## Events
+
+MemberPress has 44 webhook events, too many for one page, so they are on the pages below, by group. The map above links every event to its reference.
+
+| Group | Events | Reference |
+|-------|-------:|-----------|
+| Courses | 2 | [Courses](/plugins/memberpress/webhooks/courses) |
+| Lessons | 2 | [Lessons](/plugins/memberpress/webhooks/lessons) |
+| Members | 5 | [Members](/plugins/memberpress/webhooks/members) |
+| Offline Payments | 3 | [Offline Payments](/plugins/memberpress/webhooks/offline-payments) |
+| One Time Transactions | 2 | [One Time Transactions](/plugins/memberpress/webhooks/one-time-transactions) |
+| Quizzes | 1 | [Quizzes](/plugins/memberpress/webhooks/quizzes) |
+| Recurring Transactions | 3 | [Recurring Transactions](/plugins/memberpress/webhooks/recurring-transactions) |
+| Reminders | 8 | [Reminders](/plugins/memberpress/webhooks/reminders) |
+| Renewals | 1 | [Renewals](/plugins/memberpress/webhooks/renewals) |
+| Sub Accounts | 2 | [Sub Accounts](/plugins/memberpress/webhooks/sub-accounts) |
+| Subscriptions | 11 | [Subscriptions](/plugins/memberpress/webhooks/subscriptions) |
+| Transactions | 4 | [Transactions](/plugins/memberpress/webhooks/transactions) |
