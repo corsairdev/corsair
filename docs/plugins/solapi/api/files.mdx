@@ -1,0 +1,218 @@
+---
+title: "SOLAPI API: Files"
+sidebarTitle: "Files"
+description: "SOLAPI API reference for Files: 4 `solapi.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [SOLAPI API reference](/plugins/solapi/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## delete
+
+`files.delete`
+
+Delete an uploaded file for good. SOLAPI refuses while a template or message still uses it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.solapi.api.files.delete({ fileId: 'ST01FZ_abc12345678901234567890' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fileId` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fileId` | `number \| string \| null` | No | — |
+| `accountId` | `number \| string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `originalName` | `string \| null` | No | — |
+| `url` | `string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `link` | `string \| null` | No | — |
+| `width` | `number \| string \| null` | No | — |
+| `height` | `number \| string \| null` | No | — |
+| `fileSize` | `number \| string \| null` | No | — |
+| `references` | `JsonValue[] \| null` | No | — |
+| `dateCreated` | `string \| null` | No | — |
+| `dateUpdated` | `string \| null` | No | — |
+
+
+
+---
+
+## get
+
+`files.get`
+
+Read one uploaded file with its link.
+
+**Risk:** `read`
+
+```ts
+await corsair.solapi.api.files.get({ fileId: 'ST01FZ_abc12345678901234567890' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fileId` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fileId` | `number \| string \| null` | No | — |
+| `accountId` | `number \| string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `originalName` | `string \| null` | No | — |
+| `url` | `string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `link` | `string \| null` | No | — |
+| `width` | `number \| string \| null` | No | — |
+| `height` | `number \| string \| null` | No | — |
+| `fileSize` | `number \| string \| null` | No | — |
+| `references` | `JsonValue[] \| null` | No | — |
+| `dateCreated` | `string \| null` | No | — |
+| `dateUpdated` | `string \| null` | No | — |
+
+
+
+---
+
+## list
+
+`files.list`
+
+List uploaded pictures and documents with their links. Pass nextKey back as startKey.
+
+**Risk:** `read`
+
+```ts
+await corsair.solapi.api.files.list({ type: 'KAKAO', limit: 20 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `startKey` | `string` | No | nextKey of the page before. |
+| `limit` | `number` | No | 20 by default. |
+| `createdFrom` | `string` | No | Made at this time or later. |
+| `createdTo` | `string` | No | Made at this time or earlier. |
+| `type` | `string` | No | — |
+| `name` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fileList` | `object[]` | Yes | — |
+| `startKey` | `string \| null` | No | — |
+| `nextKey` | `string \| null` | No | Pass it as startKey for the next page. Missing on the last one. |
+| `limit` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="fileList full type">
+
+```text
+{
+  fileId?: number | string | null,
+  accountId?: number | string | null,
+  name?: string | null,
+  originalName?: string | null,
+  url?: string | null,
+  type?: string | null,
+  link?: string | null,
+  width?: number | string | null,
+  height?: number | string | null,
+  fileSize?: number | string | null,
+  references?: JsonValue[] | null,
+  dateCreated?: string | null,
+  dateUpdated?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## upload
+
+`files.upload`
+
+Upload a picture or document and get the fileId that messages and templates take. Kakao checks the size and shape of pictures: ATA has to be exactly twice as wide as high.
+
+**Risk:** `write`
+
+```ts
+await corsair.solapi.api.files.upload({ file: 'https://example.org/banner.jpg', type: 'MMS' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file` | `string \| object` | Yes | A file: a public URL to it, or &#123;url, filename?, contentType?&#125;, or &#123;base64, filename?, contentType?&#125; for a small one. |
+| `type` | `DOCUMENT \| MMS \| KAKAO \| ATA \| KAKAO_HIGHLIGHT \| RCS \| FAX \| BMS \| BMS_WIDE` | No | What it is for. MMS takes a JPG up to 200 KB, ATA and KAKAO up to 500 KB, BMS and BMS_WIDE up to 5 MB, FAX a document up to 20 MB. Defaults to "DOCUMENT". |
+| `name` | `string` | No | — |
+| `link` | `string` | No | Opens when someone taps the picture. |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fileId` | `number \| string \| null` | No | — |
+| `accountId` | `number \| string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `originalName` | `string \| null` | No | — |
+| `url` | `string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `link` | `string \| null` | No | — |
+| `width` | `number \| string \| null` | No | — |
+| `height` | `number \| string \| null` | No | — |
+| `fileSize` | `number \| string \| null` | No | — |
+| `references` | `JsonValue[] \| null` | No | — |
+| `dateCreated` | `string \| null` | No | — |
+| `dateUpdated` | `string \| null` | No | — |
+
+
+
+---
+
