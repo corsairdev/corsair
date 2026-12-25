@@ -4,7 +4,7 @@ Work with bookmarks on your own Karakeep server or on Karakeep Cloud: save links
 
 ## Connect
 
-In Karakeep, open User Settings > API Keys and make a key. The server address is the one you open Karakeep at, such as https://karakeep.example.org, or https://cloud.karakeep.app for Karakeep Cloud. Corsair has to reach your own server over HTTPS from the internet.
+In Karakeep, open User Settings > API Keys and make a key. The server address is the one you open Karakeep at, such as https://karakeep.example.org, or https://cloud.karakeep.app for Karakeep Cloud. Corsair has to reach your own server over HTTPS, from the internet unless you run Corsair yourself.
 
 Install `@corsair-dev/karakeep` next to `corsair`. Keep credentials on your server.
 

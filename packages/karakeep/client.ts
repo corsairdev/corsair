@@ -122,10 +122,11 @@ export async function send(
 		return run(id, route, target, sent, problem);
 	};
 	if (id === 'lists.addBookmark') {
-		const list = await call('lists.get', { listId: args.listId });
-		if (Object(list).public !== false)
+		const list = Object(await call('lists.get', { listId: args.listId }));
+		// For a list of someone else the server always says that it is not public.
+		if (list.public !== false || list.userRole !== 'owner')
 			throw new Error(
-				'This list is public, so nothing was added. Use lists.addBookmarkToPublicList if anyone may see the bookmark.',
+				'This list is public or belongs to someone else, so nothing was added. Use lists.addBookmarkToPublicList if anyone may see the bookmark.',
 			);
 	}
 	return call(id, prepare(id, args));

@@ -170,7 +170,8 @@ export const routes = {
 		method: 'GET',
 		path: '/lists/{listId}',
 		riskLevel: 'read',
-		description: 'Gives one list.',
+		description:
+			'Gives one list. For a list of someone else, public is false in any case.',
 	},
 	'lists.update': {
 		method: 'PATCH',
@@ -219,7 +220,7 @@ export const routes = {
 		empty: true,
 		riskLevel: 'write',
 		description:
-			'Puts a bookmark on a list. People the list is shared with see it there. A public list is refused.',
+			'Puts a bookmark on a list. People the list is shared with see it there. A public list is refused, and so is a list of someone else, because Karakeep does not say whether that one is public.',
 	},
 	'lists.addBookmarkToPublicList': {
 		method: 'PUT',
@@ -227,7 +228,7 @@ export const routes = {
 		empty: true,
 		riskLevel: 'destructive',
 		description:
-			'Puts a bookmark on a list, also on a public one, where anyone can see it.',
+			'Puts a bookmark on a list, also on a public one, where anyone can see it, or on one of someone else.',
 	},
 	'lists.removeBookmark': {
 		method: 'DELETE',
@@ -344,7 +345,7 @@ export const routes = {
 		empty: true,
 		riskLevel: 'read',
 		description:
-			'Gives a file of a bookmark, or a finished backup by its assetId.',
+			'Gives a file of a bookmark, or a finished backup by its assetId, up to 100 MB. Get a larger one in the settings of Karakeep.',
 	},
 	'backups.list': {
 		method: 'GET',

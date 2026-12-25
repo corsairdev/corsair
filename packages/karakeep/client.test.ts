@@ -115,7 +115,7 @@ test.each([
 const add = { listId: 'l1', bookmarkId: 'b1' };
 test('puts a bookmark on a list that is not public', async () => {
 	replies = [
-		json({ id: 'l1', public: false }),
+		json({ id: 'l1', public: false, userRole: 'owner' }),
 		new Response(null, { status: 204 }),
 	];
 	await send(options, 'lists.addBookmark', add);
@@ -125,15 +125,18 @@ test('puts a bookmark on a list that is not public', async () => {
 	]);
 });
 
-test.each([[{ id: 'l1', public: true }], [{ id: 'l1' }], [[]]])(
-	'adds nothing when the list may be public: %j',
-	async (list) => {
-		replies = [json(list)];
-		const error = await failure(send(options, 'lists.addBookmark', add));
-		expect(error.message).toContain('nothing was added');
-		expect(calls).toHaveLength(1);
-	},
-);
+test.each([
+	[{ id: 'l1', public: true, userRole: 'owner' }],
+	[{ id: 'l1', public: false, userRole: 'editor' }],
+	[{ id: 'l1', public: false }],
+	[{ id: 'l1', userRole: 'owner' }],
+	[[]],
+])('adds nothing when the list may be public: %j', async (list) => {
+	replies = [json(list)];
+	const error = await failure(send(options, 'lists.addBookmark', add));
+	expect(error.message).toContain('nothing was added');
+	expect(calls).toHaveLength(1);
+});
 
 test('adds nothing when the list cannot be read', async () => {
 	replies = [new Response('List not found', { status: 404 })];
