@@ -32,6 +32,11 @@ export const DEFAULT_RATE_LIMIT_CONFIG: RateLimitConfig = {
 	},
 };
 
+// Node's setTimeout ceiling (2^31-1 ms, ~24.8 days). Larger delays fire
+// immediately instead of waiting, so they count as unusable and the reset-time
+// or backoff fallback applies.
+const MAX_TIMER_MS = 2_147_483_647;
+
 export function readRetryAfter(
 	response: Response,
 	config: RateLimitConfig,
@@ -41,14 +46,14 @@ export function readRetryAfter(
 	if (!value) return undefined;
 	if (/^\d+$/.test(value)) {
 		const delay = Number(value) * 1000;
-		return Number.isSafeInteger(delay) ? delay : undefined;
+		return delay <= MAX_TIMER_MS ? delay : undefined;
 	}
 	// All three HTTP date formats start with a weekday. asctime omits the UTC zone.
 	if (!/^(?:Mon|Tue|Wed|Thu|Fri|Sat|Sun)/.test(value)) return undefined;
 	const timestamp = Date.parse(value.includes(',') ? value : value + ' GMT');
-	return Number.isFinite(timestamp)
-		? Math.max(0, timestamp - Date.now())
-		: undefined;
+	if (!Number.isFinite(timestamp)) return undefined;
+	const delay = Math.max(0, timestamp - Date.now());
+	return delay <= MAX_TIMER_MS ? delay : undefined;
 }
 
 export function extractRateLimitInfo(
@@ -69,7 +74,14 @@ export function extractRateLimitInfo(
 				const resetMs =
 					timestamp > 1000000000000 ? timestamp : timestamp * 1000;
 				info.rateLimitReset = resetMs;
-				if (resetMs > now) {
+				// retry-after is the server's explicit instruction for this response;
+				// the window reset is only a fallback when it is absent (e.g. GitHub
+				// secondary limits send a short retry-after and a reset up to an hour out).
+				if (
+					info.retryAfter === undefined &&
+					resetMs > now &&
+					resetMs - now <= MAX_TIMER_MS
+				) {
 					info.retryAfter = resetMs - now;
 				}
 			}
