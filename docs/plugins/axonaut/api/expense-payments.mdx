@@ -1,0 +1,110 @@
+---
+title: "Axonaut API: Expense Payments"
+sidebarTitle: "Expense Payments"
+description: "Axonaut API reference for Expense Payments: 2 `axonaut.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Axonaut API reference](/plugins/axonaut/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`expensePayments.create`
+
+Record a payment of an expense that was already made. The API can't remove it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.axonaut.api.expensePayments.create({
+	body: {
+		expense_id: 55,
+		nature: 5,
+		amount: 20,
+		date_ts: 85126548465,
+		reference: 'KTR451',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  expense_id: string | number,
+  nature: 1 | 2 | 3 | 4 | 5 | 6,
+  amount: number,
+  date_ts?: number,
+  reference?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `amount` | `number \| string \| null` | No | — |
+| `date` | `string \| null` | No | — |
+| `reference` | `string \| null` | No | — |
+| `expense_id` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## list
+
+`expensePayments.list`
+
+List payments made on expenses.
+
+**Risk:** `read`
+
+```ts
+await corsair.axonaut.api.expensePayments.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `date_before` | `string` | No | Expense payment date prior to the given date (format DD/MM/YYYY) |
+| `date_after` | `string` | No | Expense payment date after the given date (format DD/MM/YYYY) |
+| `page` | `number` | No | Page number, from 1. An empty page means the last one was before it. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  amount?: number | string | null,
+  date?: string | null,
+  reference?: string | null,
+  expense_id?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

@@ -1,0 +1,85 @@
+---
+title: "Axonaut API: Bank Transactions"
+sidebarTitle: "Bank Transactions"
+description: "Axonaut API reference for Bank Transactions: 1 `axonaut.api.*` operation with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Axonaut API reference](/plugins/axonaut/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## list
+
+`bankTransactions.list`
+
+List bank transactions by date, account or whether they were processed.
+
+**Risk:** `read`
+
+```ts
+await corsair.axonaut.api.bankTransactions.list({ operation_date_after: '01/12/2026' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `created_before` | `string` | No | Transactions' creation date prior to the given date (format DD/MM/YYYY) |
+| `created_after` | `string` | No | Transactions' creation date after the given date (format DD/MM/YYYY) |
+| `operation_date_before` | `string` | No | Transactions' operation date prior to the given date (format DD/MM/YYYY) |
+| `operation_date_after` | `string` | No | Transactions' operation date after the given date (format DD/MM/YYYY) |
+| `processed_before` | `string` | No | Transactions' processed date before the given date (format DD/MM/YYYY) |
+| `processed_after` | `string` | No | Transactions' processed date after the given date (format DD/MM/YYYY) |
+| `bank_account_id` | `string \| number` | No | Filter by bank account ID |
+| `is_processed` | `boolean` | No | Filters all processed or unprocessed transactions (true or false) |
+| `include_hidden` | `boolean` | No | Also returns transactions of hidden or deleted bank accounts, excluded by default (true or false) |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  bank_account_id?: string | number | null,
+  operation_date?: string | null,
+  amount?: number | string | null,
+  counterparty_name?: string | null,
+  currency_code?: string | null,
+  description?: string | null,
+  comments?: string | null,
+  payment_nature_id?: string | number | null,
+  payment_nature_name?: string | null,
+  is_processed?: boolean | null,
+  processed_date?: string | null,
+  created_at?: string | null,
+  invoices?: {
+    id?: string | number | null,
+    payment_amount?: number | string | null,
+    payment_amount_main_currency?: number | string | null
+  }[] | null,
+  expenses?: {
+    id?: string | number | null,
+    payment_amount?: number | string | null,
+    payment_amount_main_currency?: number | string | null
+  }[] | null,
+  diverse_operations?: {
+    id?: string | number | null,
+    payment_amount?: number | string | null
+  }[] | null,
+  accounting_code?: {
+    code?: number | string | null,
+    name?: string | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

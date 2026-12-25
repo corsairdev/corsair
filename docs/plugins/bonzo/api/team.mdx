@@ -1,0 +1,460 @@
+---
+title: "Bonzo API: Team"
+sidebarTitle: "Team"
+description: "Bonzo API reference for Team: 7 `bonzo.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Bonzo API reference](/plugins/bonzo/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createMember
+
+`team.createMember`
+
+Create a user in the team, who can then sign in. Bonzo emails them unless send_password_email is false. purchase_number also buys a phone number.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.bonzo.api.team.createMember({
+	name: 'Ana Ruiz',
+	email: 'ana@example.com',
+	password: 'choose-a-long-one',
+	phone: '+14155550100',
+	role: 'team_member',
+	send_password_email: false,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `email` | `string` | Yes | — |
+| `password` | `string` | Yes | First password of the new user. |
+| `phone` | `string` | Yes | — |
+| `role` | `root \| admin \| moderator \| superuser \| team_lead \| team_member \| lite` | Yes | — |
+| `business_id` | `string \| number \| null` | No | — |
+| `external_id` | `string \| number \| null` | No | — |
+| `send_password_email` | `boolean` | Yes | Email the new user how to sign in. Bonzo does this unless you say false. |
+| `skip_onboarding` | `boolean` | No | Left out, Bonzo uses false. |
+| `purchase_number` | `boolean` | No | Buy a phone number for them. Default: false. |
+
+
+
+**Output:** `Record<string, JsonValue>`
+
+
+---
+
+## deleteLogo
+
+`team.deleteLogo`
+
+Delete the logo of a company.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.bonzo.api.team.deleteLogo({ company: 77 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company` | `string \| number` | Yes | The company ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `JsonValue` | Yes | — |
+
+
+
+---
+
+## deleteMember
+
+`team.deleteMember`
+
+Delete a user of the team.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.bonzo.api.team.deleteMember({ user: 12 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user` | `string \| number` | Yes | The user ID |
+
+
+
+**Output:** `null`
+
+
+---
+
+## getSettings
+
+`team.getSettings`
+
+Get the settings of a company.
+
+**Risk:** `read`
+
+```ts
+await corsair.bonzo.api.team.getSettings({ company: 77 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company` | `string \| number` | Yes | The company ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `JsonValue` | Yes | — |
+
+
+
+---
+
+## listMembers
+
+`team.listMembers`
+
+List or search the people of the team.
+
+**Risk:** `read`
+
+```ts
+await corsair.bonzo.api.team.listMembers({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `search` | `string` | No | — |
+| `page` | `number` | No | Page to read, from 1. meta.last_page in the reply is the last one. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `meta` | `object \| null` | No | — |
+| `links` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  external_id?: string | number | null,
+  business_id?: string | number | null,
+  name?: JsonValue | null,
+  email?: JsonValue | null,
+  phone_number?: string | number | null,
+  phone?: string | number | null,
+  disabled?: boolean | number | string | null,
+  round_robin?: boolean | number | string | null,
+  campaign_phone_number?: string | number | null,
+  avatar_url?: string | number | null,
+  roles?: {
+    id?: string | number | null,
+    name?: JsonValue | null,
+    description?: string | number | null,
+    guard_name?: JsonValue | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null,
+    business_entity_id?: string | number | null,
+    org_id?: string | number | null
+  }[] | null,
+  last_login_at?: string | number | null,
+  email_verified_at?: string | number | null,
+  phone_verified_at?: string | number | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null,
+  deleted_at?: string | number | null,
+  nmls?: {
+    id?: string | number | null,
+    org_id?: string | number | null,
+    model_type?: JsonValue | null,
+    model_id?: string | number | null,
+    nmls_number?: JsonValue | null,
+    last_synced_at?: string | number | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null,
+    states?: {
+      id?: string | number | null,
+      org_id?: string | number | null,
+      nmls_data_id?: string | number | null,
+      state?: JsonValue | null,
+      created_at?: string | number | null,
+      updated_at?: string | number | null
+    }[] | null
+  } | null,
+  two_factor?: {
+    id?: string | number | null,
+    user_id?: string | number | null,
+    method?: number | string | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null,
+    org_id?: string | number | null
+  } | null,
+  business?: {
+    id?: string | number | null,
+    external_id?: string | number | null,
+    name?: JsonValue | null
+  } | null
+}[]
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  current_page?: number | string | null,
+  from?: number | string | null,
+  last_page?: number | string | null,
+  links?: {
+    url?: string | number | null,
+    label?: JsonValue | null,
+    active?: boolean | number | string | null
+  }[] | null,
+  path?: string | number | null,
+  per_page?: number | string | null,
+  to?: number | string | null,
+  total?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  first?: string | number | null,
+  last?: string | number | null,
+  prev?: string | number | null,
+  next?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateMember
+
+`team.updateMember`
+
+Change a user of the team. role, permissions and password change what they can do and how they sign in. Send every value you want to keep, because Bonzo does not say what happens to those left out.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.bonzo.api.team.updateMember({
+	user: 12,
+	name: 'Ana Ruiz',
+	email: 'ana@example.com',
+	phone: '+14155550100',
+	role: 'team_member',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user` | `string \| number` | Yes | The user ID |
+| `name` | `string` | Yes | — |
+| `email` | `string` | Yes | — |
+| `password` | `string \| null` | No | — |
+| `phone` | `string` | Yes | — |
+| `role` | `root \| admin \| moderator \| superuser \| team_lead \| team_member \| lite` | Yes | — |
+| `external_id` | `string \| number \| null` | No | — |
+| `permissions` | `string[]` | No | — |
+| `custom_role` | `number \| null` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  external_id?: string | number | null,
+  business_id?: string | number | null,
+  name?: JsonValue | null,
+  email?: JsonValue | null,
+  phone_number?: string | number | null,
+  phone?: string | number | null,
+  disabled?: boolean | number | string | null,
+  round_robin?: boolean | number | string | null,
+  campaign_phone_number?: string | number | null,
+  avatar_url?: string | number | null,
+  roles?: {
+    id?: string | number | null,
+    name?: JsonValue | null,
+    description?: string | number | null,
+    guard_name?: JsonValue | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null,
+    business_entity_id?: string | number | null,
+    org_id?: string | number | null
+  }[] | null,
+  last_login_at?: string | number | null,
+  email_verified_at?: string | number | null,
+  phone_verified_at?: string | number | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null,
+  deleted_at?: string | number | null,
+  nmls?: {
+    id?: string | number | null,
+    org_id?: string | number | null,
+    model_type?: JsonValue | null,
+    model_id?: string | number | null,
+    nmls_number?: JsonValue | null,
+    last_synced_at?: string | number | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null,
+    states?: {
+      id?: string | number | null,
+      org_id?: string | number | null,
+      nmls_data_id?: string | number | null,
+      state?: JsonValue | null,
+      created_at?: string | number | null,
+      updated_at?: string | number | null
+    }[] | null
+  } | null,
+  two_factor?: {
+    id?: string | number | null,
+    user_id?: string | number | null,
+    method?: number | string | null,
+    created_at?: string | number | null,
+    updated_at?: string | number | null,
+    org_id?: string | number | null
+  } | null,
+  business?: {
+    id?: string | number | null,
+    external_id?: string | number | null,
+    name?: JsonValue | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateSettings
+
+`team.updateSettings`
+
+Change the settings of a company, among them the disclaimers in every email and text, who messages come from and call recording. Send every value you want to keep, because Bonzo does not say what happens to those left out. enable_email_unsubscribe_header decides whether emails carry the unsubscribe header.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.bonzo.api.team.updateSettings({
+	company: 77,
+	sequence_timezone: 'America/New_York',
+	default_sender: 'owner',
+	sender_identification: 'Example Loans',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company` | `string \| number` | Yes | The company ID |
+| `name` | `string` | No | — |
+| `internal_name` | `string` | No | — |
+| `email_disclaimer` | `string \| null` | No | — |
+| `sms_disclaimer` | `string \| null` | No | — |
+| `locked_disclaimer` | `boolean \| null` | No | — |
+| `incoming_call_prospect_owner` | `string \| null` | No | — |
+| `disallow_shared_duplicates` | `string \| null` | No | — |
+| `hide_prospect_source` | `boolean \| null` | No | — |
+| `sequence_timezone` | `string` | Yes | — |
+| `default_sender` | `owner \| me` | Yes | — |
+| `realtor_automation` | `number \| null` | No | — |
+| `sender_identification` | `string` | Yes | — |
+| `hide_bonzo_templates` | `boolean \| null` | No | — |
+| `disable_email_integration` | `boolean \| null` | No | — |
+| `disable_email_integration_for_automations` | `boolean \| null` | No | — |
+| `disable_call_recording` | `boolean \| null` | No | — |
+| `allow_inbound_email_attachments` | `boolean \| null` | No | — |
+| `global_email_disclaimer` | `boolean \| null` | No | — |
+| `external_url` | `string \| null` | No | — |
+| `nmls_id` | `string \| number \| null` | No | — |
+| `enable_email_unsubscribe_header` | `boolean \| null` | No | — |
+| `manage_tokens` | `boolean \| null` | No | — |
+| `email_archive_address` | `string \| null` | No | — |
+| `enable_ai_features` | `boolean \| null` | No | — |
+| `ai_feature_spark` | `boolean \| null` | No | — |
+| `ai_feature_transcriptions` | `boolean \| null` | No | — |
+| `address` | `object` | No | — |
+| `realtor_automation_stages_exclusion` | `number[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="address full type">
+
+```text
+{
+  country_code?: string | null,
+  street?: string | null,
+  city?: string | null,
+  postal?: string | null,
+  state?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `JsonValue` | Yes | — |
+
+
+
+---
+

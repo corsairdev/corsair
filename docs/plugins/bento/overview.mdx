@@ -1,0 +1,147 @@
+---
+title: "Bento plugin"
+sidebarTitle: "Overview"
+description: "Work with Bento, the email marketing platform: subscribers, tags, fields, events, broadcasts, sequences, workflows, segments, email templates, push, support chat and its AI agents, delivery reports and stats."
+---
+
+Use **Bento** through Corsair: one client, typed API calls.
+
+In Bento, open Settings &gt; API Keys and copy the publishable key, the secret key and the site UUID. The keys belong to a person and reach the sites that person can open.
+
+subscribers.import adds and changes people without starting workflows. subscribers.create and events.track can start workflows, which may email the person.
+
+To send a broadcast, make it with broadcasts.createDrafts, check it with emails.render and emails.sendTest, then approve it with broadcasts.update. A broadcast without a segment or tags goes to every subscriber: broadcasts.schedule does that only with everyone set to true.
+
+subscribers.search, subscribers.export and events.export need Allow Export and Search API in Settings &gt; Security. Stats are limited to 30 requests an hour.
+
+workflows.propose suggests a change to a workflow. A person accepts or rejects it in Bento.
+
+This plugin has no events: Bento sends webhooks only from a step in a workflow or a tool of a chat agent, and does not document how to check a signature.
+
+[Bento API reference](https://bentonow.com/docs/api/reference)
+
+**What you get:**
+
+- 94 typed API operations
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/bento better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/bento better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/bento better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/bento better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { bento } from '@corsair-dev/bento';
+
+export const corsair = createCorsair({
+	plugins: [
+		bento({
+			authType: 'api_key',
+		}),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="API Key (Recommended)">
+
+Before the first authenticated call, store the Bento credentials for the selected tenant and account. Supply `api_key`, `site_uuid` or `publishable_key`, `secret_key`, `site_uuid`. With Hub, enter the values together on the connect page. Keep secrets out of shell arguments. See [API key auth](/concepts/api-key).
+
+```ts
+bento({
+	authType: 'api_key',
+})
+```
+
+More: [API Key](/concepts/api-key)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'bento',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**Look up a person by email**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.bento.api.subscribers.find({ email: 'ann@example.org' });
+```
+
+
+**Add people without starting workflows**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.bento.api.subscribers.import({
+	subscribers: [{ email: 'ann@example.org', first_name: 'Ann', tags: 'customer' }],
+});
+```
+
+
+See the full list on the [API](/plugins/bento/api) page.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/bento/api">
+    Every `bento.api.*` operation with input and output types.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>

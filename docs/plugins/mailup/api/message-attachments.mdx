@@ -1,0 +1,153 @@
+---
+title: "MailUp API: Message Attachments"
+sidebarTitle: "Message Attachments"
+description: "MailUp API reference for Message Attachments: 3 `mailup.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [MailUp API reference](/plugins/mailup/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## add
+
+`messageAttachments.add`
+
+Add a file of up to 10 MB to an email message. It refuses a slot that holds a file already. The reply lists all attachments of the message.
+
+**Risk:** `write`
+
+```ts
+await corsair.mailup.api.messageAttachments.add({
+	list_id: 12,
+	message_id: 12,
+	slot: 1,
+	file: 'https://example.org/brochure.pdf',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `list_id` | `number \| string` | Yes | — |
+| `message_id` | `number \| string` | Yes | — |
+| `slot` | `number` | Yes | A message has five places for files. Look at messageAttachments.list for a free one. |
+| `file` | `string \| object` | Yes | A file: a public URL to it, or &#123;url, filename?, contentType?&#125;, or &#123;base64, filename?, contentType?&#125; for a small one. |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  Name?: string | null,
+  Path?: string | null,
+  Slot?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## delete
+
+`messageAttachments.delete`
+
+Take the attachment out of a slot of an email message.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mailup.api.messageAttachments.delete({ list_id: 12, message_id: 12, slot: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `list_id` | `number \| string` | Yes | — |
+| `message_id` | `number \| string` | Yes | — |
+| `slot` | `number` | Yes | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  Name?: string | null,
+  Path?: string | null,
+  Slot?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`messageAttachments.list`
+
+List the attachments of an email message with the slot each one is in.
+
+**Risk:** `read`
+
+```ts
+await corsair.mailup.api.messageAttachments.list({ list_id: 12, message_id: 12 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `list_id` | `number \| string` | Yes | — |
+| `message_id` | `number \| string` | Yes | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  Name?: string | null,
+  Path?: string | null,
+  Slot?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

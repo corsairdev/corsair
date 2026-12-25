@@ -1,0 +1,731 @@
+---
+title: "Vitally API: Projects"
+sidebarTitle: "Projects"
+description: "Vitally API reference for Projects: 13 `vitally.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Vitally API reference](/plugins/vitally/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`projects.create`
+
+Start a project from a template. What you leave out comes from the template. The template can add tasks and assign people.
+
+**Risk:** `write`
+
+```ts
+await corsair.vitally.api.projects.create({
+	body: {
+		templateId: '4d2e9a10-8b6c-4f3d-a1e7-2c5b9f0d6e38',
+		accountId: '0b6f1c2e-5d3a-4c7b-9e21-7a4f3c8d1e50',
+		name: 'Onboarding',
+		targetStartDate: '2027-01-04',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  templateId: string | number,
+  accountId?: string | number,
+  organizationId?: string | number,
+  name?: string,
+  targetStartDate?: string,
+  targetCompletionDate?: string,
+  projectStatusId?: string | number,
+  projectCategoryId?: string | number,
+  ownedByVitallyUserId?: string | number,
+  traits?: Record<string, JsonValue>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `accountId` | `string \| number \| null` | No | — |
+| `organizationId` | `string \| number \| null` | No | — |
+| `templateId` | `string \| number \| null` | No | — |
+| `durationInDays` | `number \| string \| null` | No | — |
+| `targetStartDate` | `string \| null` | No | — |
+| `actualStartDate` | `string \| null` | No | — |
+| `targetCompletionDate` | `string \| null` | No | — |
+| `actualCompletionDate` | `string \| null` | No | — |
+| `ownedByVitallyUserId` | `string \| number \| null` | No | — |
+| `projectCategoryId` | `string \| number \| null` | No | — |
+| `projectStatusId` | `string \| number \| null` | No | — |
+| `archivedAt` | `string \| null` | No | — |
+| `traits` | `JsonValue \| null` | No | — |
+
+
+
+---
+
+## get
+
+`projects.get`
+
+Get one project.
+
+**Risk:** `read`
+
+```ts
+await corsair.vitally.api.projects.get({ id: '0b6f1c2e-5d3a-4c7b-9e21-7a4f3c8d1e50' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Vitally ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `createdAt` | `string \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `accountId` | `string \| number \| null` | No | — |
+| `organizationId` | `string \| number \| null` | No | — |
+| `templateId` | `string \| number \| null` | No | — |
+| `durationInDays` | `number \| string \| null` | No | — |
+| `targetStartDate` | `string \| null` | No | — |
+| `actualStartDate` | `string \| null` | No | — |
+| `targetCompletionDate` | `string \| null` | No | — |
+| `actualCompletionDate` | `string \| null` | No | — |
+| `ownedByVitallyUserId` | `string \| number \| null` | No | — |
+| `projectCategoryId` | `string \| number \| null` | No | — |
+| `projectStatusId` | `string \| number \| null` | No | — |
+| `archivedAt` | `string \| null` | No | — |
+| `traits` | `JsonValue \| null` | No | — |
+
+
+
+---
+
+## linkTask
+
+`projects.linkTask`
+
+Put a task in a project, or move it to another milestone of it. created is false when it was there already.
+
+**Risk:** `write`
+
+```ts
+await corsair.vitally.api.projects.linkTask({
+	projectId: '0b6f1c2e-5d3a-4c7b-9e21-7a4f3c8d1e50',
+	taskId: '0b6f1c2e-5d3a-4c7b-9e21-7a4f3c8d1e50',
+	body: { milestone: 'Kickoff' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string \| number` | Yes | — |
+| `taskId` | `string \| number` | Yes | Vitally ID or your externalId of the task. |
+| `source` | `string` | No | Integration name. Send it when taskId is an externalId from that integration. |
+| `body` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  milestone?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `created` | `boolean` | Yes | — |
+
+
+
+---
+
+## list
+
+`projects.list`
+
+List projects, newest change first.
+
+**Risk:** `read`
+
+```ts
+await corsair.vitally.api.projects.list({ limit: 10, from: 'c29tZWJhc2U2NA==', archived: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | Records on a page, 100 at most. |
+| `from` | `string` | No | The next value of the last reply. |
+| `sortBy` | `createdAt \| updatedAt` | No | Send the same value for every page. |
+| `archived` | `boolean` | No | true lists only archived ones. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object[]` | Yes | — |
+| `next` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  id?: string | number | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  name?: string | null,
+  accountId?: string | number | null,
+  organizationId?: string | number | null,
+  templateId?: string | number | null,
+  durationInDays?: number | string | null,
+  targetStartDate?: string | null,
+  actualStartDate?: string | null,
+  targetCompletionDate?: string | null,
+  actualCompletionDate?: string | null,
+  ownedByVitallyUserId?: string | number | null,
+  projectCategoryId?: string | number | null,
+  projectStatusId?: string | number | null,
+  archivedAt?: string | null,
+  traits?: JsonValue | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listByAccount
+
+`projects.listByAccount`
+
+List the projects of one account.
+
+**Risk:** `read`
+
+```ts
+await corsair.vitally.api.projects.listByAccount({ accountId: '0b6f1c2e-5d3a-4c7b-9e21-7a4f3c8d1e50', limit: 10, from: 'c29tZWJhc2U2NA==' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string \| number` | Yes | Vitally ID or your externalId of the account. |
+| `limit` | `number` | No | Records on a page, 100 at most. |
+| `from` | `string` | No | The next value of the last reply. |
+| `sortBy` | `createdAt \| updatedAt` | No | Send the same value for every page. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object[]` | Yes | — |
+| `next` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  id?: string | number | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  name?: string | null,
+  accountId?: string | number | null,
+  organizationId?: string | number | null,
+  templateId?: string | number | null,
+  durationInDays?: number | string | null,
+  targetStartDate?: string | null,
+  actualStartDate?: string | null,
+  targetCompletionDate?: string | null,
+  actualCompletionDate?: string | null,
+  ownedByVitallyUserId?: string | number | null,
+  projectCategoryId?: string | number | null,
+  projectStatusId?: string | number | null,
+  archivedAt?: string | null,
+  traits?: JsonValue | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listByOrganization
+
+`projects.listByOrganization`
+
+List the projects of one organization.
+
+**Risk:** `read`
+
+```ts
+await corsair.vitally.api.projects.listByOrganization({ organizationId: '0b6f1c2e-5d3a-4c7b-9e21-7a4f3c8d1e50', limit: 10, from: 'c29tZWJhc2U2NA==' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organizationId` | `string \| number` | Yes | Vitally ID or your externalId of the organization. |
+| `limit` | `number` | No | Records on a page, 100 at most. |
+| `from` | `string` | No | The next value of the last reply. |
+| `sortBy` | `createdAt \| updatedAt` | No | Send the same value for every page. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object[]` | Yes | — |
+| `next` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  id?: string | number | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  name?: string | null,
+  accountId?: string | number | null,
+  organizationId?: string | number | null,
+  templateId?: string | number | null,
+  durationInDays?: number | string | null,
+  targetStartDate?: string | null,
+  actualStartDate?: string | null,
+  targetCompletionDate?: string | null,
+  actualCompletionDate?: string | null,
+  ownedByVitallyUserId?: string | number | null,
+  projectCategoryId?: string | number | null,
+  projectStatusId?: string | number | null,
+  archivedAt?: string | null,
+  traits?: JsonValue | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listCategories
+
+`projects.listCategories`
+
+List project categories.
+
+**Risk:** `read`
+
+```ts
+await corsair.vitally.api.projects.listCategories({ limit: 10, from: 'c29tZWJhc2U2NA==' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | Records on a page, 100 at most. |
+| `from` | `string` | No | The next value of the last reply. |
+| `sortBy` | `createdAt \| updatedAt` | No | Send the same value for every page. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object[]` | Yes | — |
+| `next` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  id?: string | number | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  name?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listTemplates
+
+`projects.listTemplates`
+
+List project templates.
+
+**Risk:** `read`
+
+```ts
+await corsair.vitally.api.projects.listTemplates({ limit: 10, from: 'c29tZWJhc2U2NA==', categoryId: '0b6f1c2e-5d3a-4c7b-9e21-7a4f3c8d1e50' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | Records on a page, 100 at most. |
+| `from` | `string` | No | The next value of the last reply. |
+| `sortBy` | `createdAt \| updatedAt` | No | Send the same value for every page. |
+| `categoryId` | `string \| number` | No | Only those of this category. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object[]` | Yes | — |
+| `next` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  id?: string | number | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  name?: string | null,
+  projectName?: string | null,
+  description?: string | null,
+  projectCategoryId?: string | number | null,
+  traits?: JsonValue | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## moveFromAccount
+
+`projects.moveFromAccount`
+
+Move a project and its tasks from an account to another account or an organization.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.vitally.api.projects.moveFromAccount({
+	accountId: '0b6f1c2e-5d3a-4c7b-9e21-7a4f3c8d1e50',
+	projectId: '0b6f1c2e-5d3a-4c7b-9e21-7a4f3c8d1e50',
+	body: { reparentTasks: true, accountId: '4d2e9a10-8b6c-4f3d-a1e7-2c5b9f0d6e38' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string \| number` | Yes | Vitally ID or your externalId of the account. |
+| `projectId` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  reparentTasks: true,
+  accountId?: string | number,
+  organizationId?: string | number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `accountId` | `string \| number \| null` | No | — |
+| `organizationId` | `string \| number \| null` | No | — |
+| `templateId` | `string \| number \| null` | No | — |
+| `durationInDays` | `number \| string \| null` | No | — |
+| `targetStartDate` | `string \| null` | No | — |
+| `actualStartDate` | `string \| null` | No | — |
+| `targetCompletionDate` | `string \| null` | No | — |
+| `actualCompletionDate` | `string \| null` | No | — |
+| `ownedByVitallyUserId` | `string \| number \| null` | No | — |
+| `projectCategoryId` | `string \| number \| null` | No | — |
+| `projectStatusId` | `string \| number \| null` | No | — |
+| `archivedAt` | `string \| null` | No | — |
+| `traits` | `JsonValue \| null` | No | — |
+
+
+
+---
+
+## moveFromOrganization
+
+`projects.moveFromOrganization`
+
+Move a project and its tasks from an organization to another organization or an account.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.vitally.api.projects.moveFromOrganization({
+	organizationId: '0b6f1c2e-5d3a-4c7b-9e21-7a4f3c8d1e50',
+	projectId: '0b6f1c2e-5d3a-4c7b-9e21-7a4f3c8d1e50',
+	body: { reparentTasks: true, accountId: '4d2e9a10-8b6c-4f3d-a1e7-2c5b9f0d6e38' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organizationId` | `string \| number` | Yes | Vitally ID or your externalId of the organization. |
+| `projectId` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  reparentTasks: true,
+  accountId?: string | number,
+  organizationId?: string | number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `accountId` | `string \| number \| null` | No | — |
+| `organizationId` | `string \| number \| null` | No | — |
+| `templateId` | `string \| number \| null` | No | — |
+| `durationInDays` | `number \| string \| null` | No | — |
+| `targetStartDate` | `string \| null` | No | — |
+| `actualStartDate` | `string \| null` | No | — |
+| `targetCompletionDate` | `string \| null` | No | — |
+| `actualCompletionDate` | `string \| null` | No | — |
+| `ownedByVitallyUserId` | `string \| number \| null` | No | — |
+| `projectCategoryId` | `string \| number \| null` | No | — |
+| `projectStatusId` | `string \| number \| null` | No | — |
+| `archivedAt` | `string \| null` | No | — |
+| `traits` | `JsonValue \| null` | No | — |
+
+
+
+---
+
+## remove
+
+`projects.remove`
+
+Archive a project. This API can't bring it back.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.vitally.api.projects.remove({ id: '0b6f1c2e-5d3a-4c7b-9e21-7a4f3c8d1e50' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Vitally ID. |
+
+
+
+**Output:** `object \| JsonValue[] \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null
+} | JsonValue[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## unlinkTask
+
+`projects.unlinkTask`
+
+Take a task out of a project. The task stays.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.vitally.api.projects.unlinkTask({ projectId: '0b6f1c2e-5d3a-4c7b-9e21-7a4f3c8d1e50', taskId: '0b6f1c2e-5d3a-4c7b-9e21-7a4f3c8d1e50' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `projectId` | `string \| number` | Yes | — |
+| `taskId` | `string \| number` | Yes | Vitally ID or your externalId of the task. |
+| `source` | `string` | No | Integration name. Send it when taskId is an externalId from that integration. |
+
+
+
+**Output:** `object \| JsonValue[] \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null
+} | JsonValue[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`projects.update`
+
+Change a project. The workspace's playbooks can react, for example with an email.
+
+**Risk:** `write`
+
+```ts
+await corsair.vitally.api.projects.update({
+	id: '0b6f1c2e-5d3a-4c7b-9e21-7a4f3c8d1e50',
+	body: { name: 'Onboarding', targetStartDate: '2027-01-04' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Vitally ID. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name?: string,
+  targetStartDate?: string,
+  targetCompletionDate?: string,
+  projectStatusId?: string | number,
+  projectCategoryId?: string | number,
+  ownedByVitallyUserId?: string | number,
+  traits?: Record<string, JsonValue>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `accountId` | `string \| number \| null` | No | — |
+| `organizationId` | `string \| number \| null` | No | — |
+| `templateId` | `string \| number \| null` | No | — |
+| `durationInDays` | `number \| string \| null` | No | — |
+| `targetStartDate` | `string \| null` | No | — |
+| `actualStartDate` | `string \| null` | No | — |
+| `targetCompletionDate` | `string \| null` | No | — |
+| `actualCompletionDate` | `string \| null` | No | — |
+| `ownedByVitallyUserId` | `string \| number \| null` | No | — |
+| `projectCategoryId` | `string \| number \| null` | No | — |
+| `projectStatusId` | `string \| number \| null` | No | — |
+| `archivedAt` | `string \| null` | No | — |
+| `traits` | `JsonValue \| null` | No | — |
+
+
+
+---
+

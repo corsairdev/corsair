@@ -1,0 +1,306 @@
+---
+title: "Matomo API: Tags"
+sidebarTitle: "Tags"
+description: "Matomo API reference for Tags: 7 `matomo.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Matomo API reference](/plugins/matomo/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`tags.create`
+
+Add a tag to a version of a container and return its id. Visitors get it once the version is published. A version that is live is refused.
+
+**Risk:** `write`
+
+```ts
+await corsair.matomo.api.tags.create({
+	idSite: 1,
+	idContainer: '6OMh6taM',
+	idContainerVersion: 12,
+	type: 'CustomHtml',
+	name: 'Hello',
+	parameters: { customHtml: '<script>/* hello */</script>' },
+	fireTriggerIds: [8],
+	blockTriggerIds: [],
+	fireLimit: 'unlimited',
+	fireDelay: 0,
+	priority: 999,
+	startDate: '2026-12-01 09:00:00',
+	endDate: '2026-12-31 18:00:00',
+	description: '',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idSite` | `number \| string` | Yes | Id of the website. |
+| `idContainer` | `string` | Yes | Id of the container, such as 6OMh6taM. |
+| `idContainerVersion` | `number \| string` | Yes | Id of the version. The draft has one too, under draft in containers.get. |
+| `type` | `string` | Yes | The type, such as CustomHtml or Matomo, from tagManager.listTagTypes. |
+| `name` | `string` | Yes | Name of the tag. |
+| `parameters` | `Record<string, string \| number \| boolean \| (string \| number \| boolean \| Record<string, string \| number \| boolean>)[]>` | Yes | The values of the tag type, by the names that tagManager.listTagTypes shows. |
+| `fireTriggerIds` | `(number \| string)[]` | Yes | Ids of the triggers that run the tag. |
+| `blockTriggerIds` | `(number \| string)[]` | No | Ids of the triggers that stop it. |
+| `fireLimit` | `string` | No | How often it may run. tagManager.listFireLimits has the values, such as unlimited. |
+| `fireDelay` | `number` | No | Milliseconds to wait before it runs. |
+| `priority` | `number` | No | Lower numbers run first. The default is 999. |
+| `startDate` | `string` | No | Do not run before this moment, in UTC, such as 2026-12-01 09:00:00. |
+| `endDate` | `string` | No | Do not run after this moment, in UTC. |
+| `description` | `string` | No | A note about the tag. It can be empty. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `value` | `number \| string` | Yes | — |
+
+
+
+---
+
+## delete
+
+`tags.delete`
+
+Delete a tag from a version of a container. A version that is live is refused.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.matomo.api.tags.delete({
+	idSite: 1,
+	idContainer: '6OMh6taM',
+	idContainerVersion: 12,
+	idTag: 7,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idSite` | `number \| string` | Yes | Id of the website. |
+| `idContainer` | `string` | Yes | Id of the container, such as 6OMh6taM. |
+| `idContainerVersion` | `number \| string` | Yes | Id of the version. The draft has one too, under draft in containers.get. |
+| `idTag` | `number \| string` | Yes | Id of the tag. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `done` | `true` | Yes | — |
+
+
+
+---
+
+## get
+
+`tags.get`
+
+Get the settings of one tag.
+
+**Risk:** `read`
+
+```ts
+await corsair.matomo.api.tags.get({
+	idSite: 1,
+	idContainer: '6OMh6taM',
+	idContainerVersion: 12,
+	idTag: 7,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idSite` | `number \| string` | Yes | Id of the website, several with commas between them, or all. |
+| `idContainer` | `string` | Yes | Id of the container, such as 6OMh6taM. |
+| `idContainerVersion` | `number \| string` | Yes | Id of the version. The draft has one too, under draft in containers.get. |
+| `idTag` | `number \| string` | Yes | Id of the tag. |
+
+
+
+**Output:** _empty object_
+
+
+---
+
+## list
+
+`tags.list`
+
+List the tags in a version of a container.
+
+**Risk:** `read`
+
+```ts
+await corsair.matomo.api.tags.list({ idSite: 1, idContainer: '6OMh6taM', idContainerVersion: 12 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idSite` | `number \| string` | Yes | Id of the website, several with commas between them, or all. |
+| `idContainer` | `string` | Yes | Id of the container, such as 6OMh6taM. |
+| `idContainerVersion` | `number \| string` | Yes | Id of the version. The draft has one too, under draft in containers.get. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `JsonValue[]` | Yes | — |
+
+
+
+---
+
+## pause
+
+`tags.pause`
+
+Pause a tag, so it no longer runs once the version is published. A version that is live is refused.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.matomo.api.tags.pause({
+	idSite: 1,
+	idContainer: '6OMh6taM',
+	idContainerVersion: 12,
+	idTag: 7,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idSite` | `number \| string` | Yes | Id of the website. |
+| `idContainer` | `string` | Yes | Id of the container, such as 6OMh6taM. |
+| `idContainerVersion` | `number \| string` | Yes | Id of the version. The draft has one too, under draft in containers.get. |
+| `idTag` | `number \| string` | Yes | Id of the tag. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `done` | `true` | Yes | — |
+
+
+
+---
+
+## resume
+
+`tags.resume`
+
+Let a paused tag run again once the version is published. A version that is live is refused.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.matomo.api.tags.resume({
+	idSite: 1,
+	idContainer: '6OMh6taM',
+	idContainerVersion: 12,
+	idTag: 7,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idSite` | `number \| string` | Yes | Id of the website. |
+| `idContainer` | `string` | Yes | Id of the container, such as 6OMh6taM. |
+| `idContainerVersion` | `number \| string` | Yes | Id of the version. The draft has one too, under draft in containers.get. |
+| `idTag` | `number \| string` | Yes | Id of the tag. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `done` | `true` | Yes | — |
+
+
+
+---
+
+## update
+
+`tags.update`
+
+Replace the settings of a tag. Read it with tags.get first. A version that is live is refused.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.matomo.api.tags.update({
+	idSite: 1,
+	idContainer: '6OMh6taM',
+	idContainerVersion: 12,
+	idTag: 7,
+	name: 'Hello',
+	parameters: { customHtml: '<script>/* hello */</script>' },
+	fireTriggerIds: [8],
+	blockTriggerIds: [],
+	fireLimit: 'unlimited',
+	fireDelay: 0,
+	priority: 999,
+	startDate: '2026-12-01 09:00:00',
+	endDate: '2026-12-31 18:00:00',
+	description: '',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `idSite` | `number \| string` | Yes | Id of the website. |
+| `idContainer` | `string` | Yes | Id of the container, such as 6OMh6taM. |
+| `idContainerVersion` | `number \| string` | Yes | Id of the version. The draft has one too, under draft in containers.get. |
+| `idTag` | `number \| string` | Yes | Id of the tag. |
+| `name` | `string` | Yes | Name of the tag. |
+| `parameters` | `Record<string, string \| number \| boolean \| (string \| number \| boolean \| Record<string, string \| number \| boolean>)[]>` | Yes | The values of the tag type, by the names that tagManager.listTagTypes shows. |
+| `fireTriggerIds` | `(number \| string)[]` | Yes | Ids of the triggers that run the tag. |
+| `blockTriggerIds` | `(number \| string)[]` | Yes | Ids of the triggers that stop it. |
+| `fireLimit` | `string` | Yes | How often it may run. tagManager.listFireLimits has the values, such as unlimited. |
+| `fireDelay` | `number` | Yes | Milliseconds to wait before it runs. |
+| `priority` | `number` | Yes | Lower numbers run first. The default is 999. |
+| `startDate` | `string \| null` | Yes | Do not run before this moment, in UTC, such as 2026-12-01 09:00:00. |
+| `endDate` | `string \| null` | Yes | Do not run after this moment, in UTC. |
+| `description` | `string` | Yes | A note about the tag. It can be empty. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `done` | `true` | Yes | — |
+
+
+
+---
+

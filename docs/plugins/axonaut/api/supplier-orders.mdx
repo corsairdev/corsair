@@ -1,0 +1,489 @@
+---
+title: "Axonaut API: Supplier Orders"
+sidebarTitle: "Supplier Orders"
+description: "Axonaut API reference for Supplier Orders: 3 `axonaut.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Axonaut API reference](/plugins/axonaut/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`supplierOrders.create`
+
+Add an order with a supplier. If your account counts stock from supplier orders, this also makes the delivery. It repeats every month unless you send 0 as frequency_in_months.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.axonaut.api.supplierOrders.create({
+	body: {
+		title: 'foo',
+		supplier_id: 1,
+		start_date: '2022-05-28T18:05:35+02:00',
+		end_date: '2022-05-28T18:05:35+02:00',
+		frequency_in_months: 1,
+		project_id: 78,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  title: string,
+  supplier_id: string | number,
+  start_date?: string,
+  end_date?: string,
+  frequency_in_months?: number,
+  comments?: string,
+  project_id?: string | number,
+  products?: {
+    id?: string | number,
+    internal_id?: string | number,
+    name?: string,
+    price: number,
+    quantity?: number,
+    tax_rate?: number,
+    accounting_code?: string
+  }[],
+  expenses?: {
+    supplier_id?: string | number,
+    workforce_id?: string | number,
+    supplier_thirdparty_code?: string,
+    title?: string,
+    project_id?: string | number,
+    date?: string,
+    pre_tax_amount?: number,
+    taxes?: {
+      tax_rate?: number,
+      accounting_code?: string | number,
+      amount?: number
+    }[]
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `title` | `string \| null` | No | — |
+| `supplier` | `object \| null` | No | — |
+| `start_date` | `string \| null` | No | — |
+| `end_date` | `string \| null` | No | — |
+| `frequency_in_months` | `number \| string \| null` | No | — |
+| `comments` | `string \| null` | No | — |
+| `pre_tax_amount` | `number \| string \| null` | No | — |
+| `total_amount` | `number \| string \| null` | No | — |
+| `project_id` | `string \| number \| null` | No | — |
+| `products` | `object[] \| null` | No | — |
+| `taxes` | `object[] \| null` | No | — |
+| `order_forms` | `object[] \| null` | No | — |
+| `supplier_delivery_id` | `string \| number \| null` | No | — |
+| `expenses` | `object[] \| null` | No | — |
+| `custom_fields` | `Record<string, JsonValue> \| JsonValue[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="supplier full type">
+
+```text
+{
+  id?: string | number | null,
+  company_id?: string | number | null,
+  name?: string | null,
+  prefered_tax_rate?: string | null,
+  thirdparty_code?: number | string | null,
+  custom_fields?: Record<string, JsonValue> | JsonValue[] | null,
+  categories?: (string | null)[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="products full type">
+
+```text
+{
+  id?: string | number | null,
+  product_id?: string | number | null,
+  name?: string | null,
+  price?: number | string | null,
+  quantity?: number | string | null,
+  pre_tax_amount?: number | string | null,
+  accounting_code?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="taxes full type">
+
+```text
+{
+  tax_rate?: number | string | null,
+  amount?: number | string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="order_forms full type">
+
+```text
+{
+  id?: string | number | null,
+  number?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="expenses full type">
+
+```text
+{
+  id?: string | number | null,
+  title?: string | null,
+  date?: string | null,
+  number?: string | null,
+  creation_date?: string | null,
+  last_update_date?: string | null,
+  paid_date?: string | null,
+  expected_payment_date?: string | null,
+  pre_tax_amount?: number | string | null,
+  pre_tax_amount_main_currency?: number | string | null,
+  tax_amount?: number | string | null,
+  total_amount?: number | string | null,
+  left_to_pay?: number | string | null,
+  to_process?: boolean | null,
+  is_electronic_invoice?: boolean | null,
+  is_refused?: boolean | null,
+  refused_date?: string | null,
+  rejection_reason?: string | null,
+  electronic_invoice_status?: string | null,
+  currency?: string | null,
+  accounting_code?: string | null,
+  accounting_code_name?: string | null,
+  supplier_contract_id?: string | number | null,
+  supplier_id?: string | number | null,
+  supplier_name?: string | null,
+  company_id?: string | number | null,
+  project_id?: string | number | null,
+  projects?: {
+    project_id?: string | number | null,
+    amount?: number | string | null
+  }[] | null,
+  workforce_id?: string | number | null,
+  payslip_id?: string | number | null,
+  public_path?: string | null,
+  expense_lines?: {
+    title?: string | null,
+    quantity?: number | string | null,
+    total_pre_tax_amount?: number | string | null,
+    accounting_code?: string | null,
+    product_id?: string | number | null
+  }[] | null,
+  tax_rates?: {
+    id?: string | number | null,
+    name?: string | null,
+    tax_rate?: number | string | null,
+    accounting_code?: number | string | null,
+    amount?: number | string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`supplierOrders.get`
+
+Get one supplier order.
+
+**Risk:** `read`
+
+```ts
+await corsair.axonaut.api.supplierOrders.get({ supplierContractId: 55 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `supplierContractId` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `title` | `string \| null` | No | — |
+| `supplier` | `object \| null` | No | — |
+| `start_date` | `string \| null` | No | — |
+| `end_date` | `string \| null` | No | — |
+| `frequency_in_months` | `number \| string \| null` | No | — |
+| `comments` | `string \| null` | No | — |
+| `pre_tax_amount` | `number \| string \| null` | No | — |
+| `total_amount` | `number \| string \| null` | No | — |
+| `project_id` | `string \| number \| null` | No | — |
+| `products` | `object[] \| null` | No | — |
+| `taxes` | `object[] \| null` | No | — |
+| `order_forms` | `object[] \| null` | No | — |
+| `supplier_delivery_id` | `string \| number \| null` | No | — |
+| `expenses` | `object[] \| null` | No | — |
+| `custom_fields` | `Record<string, JsonValue> \| JsonValue[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="supplier full type">
+
+```text
+{
+  id?: string | number | null,
+  company_id?: string | number | null,
+  name?: string | null,
+  prefered_tax_rate?: string | null,
+  thirdparty_code?: number | string | null,
+  custom_fields?: Record<string, JsonValue> | JsonValue[] | null,
+  categories?: (string | null)[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="products full type">
+
+```text
+{
+  id?: string | number | null,
+  product_id?: string | number | null,
+  name?: string | null,
+  price?: number | string | null,
+  quantity?: number | string | null,
+  pre_tax_amount?: number | string | null,
+  accounting_code?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="taxes full type">
+
+```text
+{
+  tax_rate?: number | string | null,
+  amount?: number | string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="order_forms full type">
+
+```text
+{
+  id?: string | number | null,
+  number?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="expenses full type">
+
+```text
+{
+  id?: string | number | null,
+  title?: string | null,
+  date?: string | null,
+  number?: string | null,
+  creation_date?: string | null,
+  last_update_date?: string | null,
+  paid_date?: string | null,
+  expected_payment_date?: string | null,
+  pre_tax_amount?: number | string | null,
+  pre_tax_amount_main_currency?: number | string | null,
+  tax_amount?: number | string | null,
+  total_amount?: number | string | null,
+  left_to_pay?: number | string | null,
+  to_process?: boolean | null,
+  is_electronic_invoice?: boolean | null,
+  is_refused?: boolean | null,
+  refused_date?: string | null,
+  rejection_reason?: string | null,
+  electronic_invoice_status?: string | null,
+  currency?: string | null,
+  accounting_code?: string | null,
+  accounting_code_name?: string | null,
+  supplier_contract_id?: string | number | null,
+  supplier_id?: string | number | null,
+  supplier_name?: string | null,
+  company_id?: string | number | null,
+  project_id?: string | number | null,
+  projects?: {
+    project_id?: string | number | null,
+    amount?: number | string | null
+  }[] | null,
+  workforce_id?: string | number | null,
+  payslip_id?: string | number | null,
+  public_path?: string | null,
+  expense_lines?: {
+    title?: string | null,
+    quantity?: number | string | null,
+    total_pre_tax_amount?: number | string | null,
+    accounting_code?: string | null,
+    product_id?: string | number | null
+  }[] | null,
+  tax_rates?: {
+    id?: string | number | null,
+    name?: string | null,
+    tax_rate?: number | string | null,
+    accounting_code?: number | string | null,
+    amount?: number | string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`supplierOrders.list`
+
+List supplier orders, which Axonaut calls supplier contracts.
+
+**Risk:** `read`
+
+```ts
+await corsair.axonaut.api.supplierOrders.list({ start_date_after: '2026-12-01' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `start_date_after` | `string` | No | Supplier contract start date after the given date (format YYYY-MM-DD) |
+| `page` | `number` | No | Page number, from 1. An empty page means the last one was before it. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  title?: string | null,
+  supplier?: {
+    id?: string | number | null,
+    company_id?: string | number | null,
+    name?: string | null,
+    prefered_tax_rate?: string | null,
+    thirdparty_code?: number | string | null,
+    custom_fields?: Record<string, JsonValue> | JsonValue[] | null,
+    categories?: (string | null)[] | null
+  } | null,
+  start_date?: string | null,
+  end_date?: string | null,
+  frequency_in_months?: number | string | null,
+  comments?: string | null,
+  pre_tax_amount?: number | string | null,
+  total_amount?: number | string | null,
+  project_id?: string | number | null,
+  products?: {
+    id?: string | number | null,
+    product_id?: string | number | null,
+    name?: string | null,
+    price?: number | string | null,
+    quantity?: number | string | null,
+    pre_tax_amount?: number | string | null,
+    accounting_code?: string | null
+  }[] | null,
+  taxes?: {
+    tax_rate?: number | string | null,
+    amount?: number | string | null
+  }[] | null,
+  order_forms?: {
+    id?: string | number | null,
+    number?: string | null
+  }[] | null,
+  supplier_delivery_id?: string | number | null,
+  expenses?: {
+    id?: string | number | null,
+    title?: string | null,
+    date?: string | null,
+    number?: string | null,
+    creation_date?: string | null,
+    last_update_date?: string | null,
+    paid_date?: string | null,
+    expected_payment_date?: string | null,
+    pre_tax_amount?: number | string | null,
+    pre_tax_amount_main_currency?: number | string | null,
+    tax_amount?: number | string | null,
+    total_amount?: number | string | null,
+    left_to_pay?: number | string | null,
+    to_process?: boolean | null,
+    is_electronic_invoice?: boolean | null,
+    is_refused?: boolean | null,
+    refused_date?: string | null,
+    rejection_reason?: string | null,
+    electronic_invoice_status?: string | null,
+    currency?: string | null,
+    accounting_code?: string | null,
+    accounting_code_name?: string | null,
+    supplier_contract_id?: string | number | null,
+    supplier_id?: string | number | null,
+    supplier_name?: string | null,
+    company_id?: string | number | null,
+    project_id?: string | number | null,
+    projects?: {
+      project_id?: string | number | null,
+      amount?: number | string | null
+    }[] | null,
+    workforce_id?: string | number | null,
+    payslip_id?: string | number | null,
+    public_path?: string | null,
+    expense_lines?: {
+      title?: string | null,
+      quantity?: number | string | null,
+      total_pre_tax_amount?: number | string | null,
+      accounting_code?: string | null,
+      product_id?: string | number | null
+    }[] | null,
+    tax_rates?: {
+      id?: string | number | null,
+      name?: string | null,
+      tax_rate?: number | string | null,
+      accounting_code?: number | string | null,
+      amount?: number | string | null
+    }[] | null
+  }[] | null,
+  custom_fields?: Record<string, JsonValue> | JsonValue[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

@@ -1,0 +1,246 @@
+---
+title: "Base44 API: Data History"
+sidebarTitle: "Data History"
+description: "Base44 API reference for Data History: 5 `base44.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Base44 API reference](/plugins/base44/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getRestore
+
+`dataHistory.getRestore`
+
+Check whether a restore has finished.
+
+**Risk:** `read`
+
+```ts
+await corsair.base44.api.dataHistory.getRestore({ batch_id: '3f1c9a52-7b4e-4d2a-9c61-5e8f0b7a2d14', app_id: '68b0c1d2e3f4a5b6c7d8e9f0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `batch_id` | `string \| number` | Yes | ID of the restore, as `batch_id` from Restore data to checkpoint. |
+| `app_id` | `string \| number` | Yes | App ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `operations` | `object[] \| null` | No | — |
+| `restore_to` | `string \| null \| null` | No | — |
+| `undo_checkpoint_id` | `string \| number \| null \| null` | No | — |
+| `account_id` | `string \| number \| null \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="operations full type">
+
+```text
+{
+  operation_id?: string | number | null,
+  entity_name?: string | null,
+  status?: string | null,
+  counts?: {
+    reverted?: number | string | null,
+    deleted?: number | string | null,
+    reinserted?: number | string | null
+  } | null,
+  pre_restore_checkpoint_id?: string | number | null | null,
+  error?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getSnapshot
+
+`dataHistory.getSnapshot`
+
+Read all records of an entity as they were at a point in time.
+
+**Risk:** `read`
+
+```ts
+await corsair.base44.api.dataHistory.getSnapshot({ checkpoint_id: '68a1c2d3e4f5a6b7c8d9e0f1', app_id: '68b0c1d2e3f4a5b6c7d8e9f0', entity_name: 'Invoice' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `checkpoint_id` | `string \| number` | Yes | ID of the checkpoint, as `checkpoint_id` from List data checkpoints. |
+| `app_id` | `string \| number` | Yes | App ID. |
+| `entity_name` | `string \| number` | Yes | Name of the entity, as entities.list gives it. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fields` | `(string \| null)[] \| null` | No | — |
+| `records` | `Record<string, JsonValue>[]` | Yes | — |
+
+
+
+---
+
+## getStatus
+
+`dataHistory.getStatus`
+
+See whether an app keeps a history of its data, and how far back it goes.
+
+**Risk:** `read`
+
+```ts
+await corsair.base44.api.dataHistory.getStatus({ app_id: '68b0c1d2e3f4a5b6c7d8e9f0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_id` | `string \| number` | Yes | App ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `state` | `string \| null` | No | — |
+| `retention_days` | `number \| string \| null \| null` | No | — |
+| `history_available_since` | `string \| null \| null` | No | — |
+
+
+
+---
+
+## list
+
+`dataHistory.list`
+
+List the points in time you can return the data to.
+
+**Risk:** `read`
+
+```ts
+await corsair.base44.api.dataHistory.list({ app_id: '68b0c1d2e3f4a5b6c7d8e9f0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_id` | `string \| number` | Yes | App ID. |
+| `entity_name` | `string[]` | No | Entity to list checkpoints for. Repeat it to list several, as in `?entity_name=Invoice&entity_name=Customer`, up to 200. Leave it out to list every entity's checkpoints. A name the app has no entity for matches nothing rather than failing. |
+| `cursor` | `string` | No | Pagination cursor from previous response. |
+| `limit` | `number` | No | Items per page. Max 200. Defaults to 50, and a larger value is treated as 200. |
+| `from` | `string` | No | Earliest `data_as_of` to include, as an ISO 8601 timestamp such as `2026-06-01T00:00:00Z`. A timestamp with no offset is read as UTC. |
+| `to` | `string` | No | Only include checkpoints whose `data_as_of` is before this moment, as an ISO 8601 timestamp such as `2026-06-08T00:00:00Z`. A timestamp with no offset is read as UTC. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `next_cursor` | `string \| null \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  checkpoint_id?: string | number | null,
+  entity_name?: string | null,
+  data_as_of?: string | null,
+  trigger_type?: string | null,
+  restore_batch_id?: string | number | null | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## restore
+
+`dataHistory.restore`
+
+Put the records of entities back to an earlier point. Changes made since then are gone from the live app.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.base44.api.dataHistory.restore({
+	checkpoint_id: '68a1c2d3e4f5a6b7c8d9e0f1',
+	app_id: '68b0c1d2e3f4a5b6c7d8e9f0',
+	body: {
+		entity_names: ['Invoice', 'Customer'],
+		account_id: '68a1c2f0e4f5a6b7c8d9e1c4',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `checkpoint_id` | `string \| number` | Yes | ID of the checkpoint, as `checkpoint_id` from List data checkpoints. |
+| `app_id` | `string \| number` | Yes | App ID. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  entity_names: string[],
+  account_id?: string | number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `batch_id` | `string \| number \| null` | No | — |
+| `launched` | `object[] \| null` | No | — |
+| `skipped_entities` | `(string \| null)[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="launched full type">
+
+```text
+{
+  entity_name?: string | null,
+  operation_id?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

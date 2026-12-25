@@ -1,0 +1,4072 @@
+{
+  "id": "snovio",
+  "displayName": "Snov.io",
+  "description": "Find and verify business emails with Snov.io, search its database of people and companies, and run outreach: campaigns, recipients, do-not-email lists, email accounts, warm-up, prospects and reports.",
+  "npmPackageName": "@corsair-dev/snovio",
+  "authTypes": ["api_key"],
+  "recommendedAuth": "api_key",
+  "counts": {
+    "api": 85,
+    "webhooks": 0,
+    "db": 0
+  },
+  "category": "crm",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": [
+        "api_key",
+        "webhook_signature",
+        "client_id",
+        "client_secret"
+      ]
+    }
+  ],
+  "connect": {
+    "fields": {
+      "client_id": {
+        "required": true,
+        "label": "API user ID",
+        "placeholder": "c57a0459f6"
+      },
+      "client_secret": {
+        "required": true,
+        "label": "API secret"
+      }
+    },
+    "instead_of_key": ["client_id", "client_secret"],
+    "check": {
+      "op": "account.getBalance"
+    }
+  },
+  "api": [
+    {
+      "path": "snovio.api.account.getBalance",
+      "shortPath": "account.getBalance",
+      "description": "Get the credits that are left.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ balance?: string | number | null, teamwork?: boolean | number | string | null, unique_recipients_used?: number | string | null, limit_resets_in?: number | string | null, expires_in?: number | string | null } | JsonValue[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "snovio.api.blocklists.addItems",
+      "shortPath": "blocklists.addItems",
+      "description": "Put emails, domains or LinkedIn profiles on a do-not-email list. Campaigns that use the list stop writing to them, and recipients who are blocked this way stay blocked.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "list_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "ID of the do-not-email list."
+          },
+          {
+            "key": "items",
+            "optional": false,
+            "type": "string[]",
+            "description": "1 to 100 emails, domains or addresses of LinkedIn profiles."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ added?: (string | number)[] | null, duplicates?: (string | number)[] | null, rejected?: { item?: string | number | null, reason?: string | number | null }[] | null } | JsonValue[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "snovio.api.blocklists.create",
+      "shortPath": "blocklists.create",
+      "description": "Create a do-not-email list.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string",
+            "description": "Name."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ list_id?: string | number | null, name?: string | number | null } | JsonValue[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "snovio.api.blocklists.delete",
+      "shortPath": "blocklists.delete",
+      "description": "Delete a do-not-email list. Campaigns that used it no longer skip the people on it.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "list_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "ID of the do-not-email list."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "snovio.api.blocklists.deleteItems",
+      "shortPath": "blocklists.deleteItems",
+      "description": "Take emails, domains or LinkedIn profiles off a do-not-email list. New campaigns can write to them again.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "list_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "ID of the do-not-email list."
+          },
+          {
+            "key": "items",
+            "optional": false,
+            "type": "string[]",
+            "description": "1 to 100 emails, domains or addresses of LinkedIn profiles."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ deleted?: (string | number)[] | null, not_found?: (string | number)[] | null, rejected?: { item?: string | number | null, reason?: string | number | null }[] | null } | JsonValue[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "snovio.api.blocklists.list",
+      "shortPath": "blocklists.list",
+      "description": "List do-not-email lists.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | number | null, name?: string | number | null, owner?: string | number | null, total?: number | string | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "snovio.api.blocklists.listItems",
+      "shortPath": "blocklists.listItems",
+      "description": "List the emails, domains and LinkedIn profiles on a do-not-email list.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "list_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "ID of the do-not-email list."
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Page number, from 1."
+          },
+          {
+            "key": "per_page",
+            "optional": true,
+            "type": "number",
+            "description": "Rows per page. 5000 when left out."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "{ list_id?: string | number | null, page?: number | string | null, per_page?: number | string | null, total?: number | string | null } | JsonValue[] | null"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ type?: string | number | null, value?: JsonValue | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "snovio.api.campaigns.changeState",
+      "shortPath": "campaigns.changeState",
+      "description": "Start, pause, resume, complete or archive a campaign. Starting and resuming send emails and LinkedIn messages to its recipients.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "campaign_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "ID of the campaign."
+          },
+          {
+            "key": "action",
+            "optional": false,
+            "type": "start | pause | resume | complete | archived",
+            "description": "What to do."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "boolean | number | string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "snovio.api.campaigns.create",
+      "shortPath": "campaigns.create",
+      "description": "Create a campaign with its steps. It stays a draft until campaigns.changeState starts it. The emails are empty: write them with steps.writeContent.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "title",
+            "optional": false,
+            "type": "string",
+            "description": "Name."
+          },
+          {
+            "key": "priority",
+            "optional": false,
+            "type": "low | medium | high",
+            "description": "Sending priority."
+          },
+          {
+            "key": "email_accounts",
+            "optional": true,
+            "type": "number[]",
+            "description": "IDs from senders.list. Only for campaigns with an email step."
+          },
+          {
+            "key": "linkedin_accounts",
+            "optional": true,
+            "type": "number[]",
+            "description": "IDs of LinkedIn accounts, up to 5. The ID is in the address when you open the account in Snov.io."
+          },
+          {
+            "key": "tracking",
+            "optional": true,
+            "type": "{ open?: boolean, link_click?: boolean }",
+            "description": "Needed for campaigns with an email step, and not allowed without one."
+          },
+          {
+            "key": "sending_settings",
+            "optional": true,
+            "type": "{ sending_priority?: first_email | follow_up, daily_sending_all?: number | null, daily_sending_new_recipients?: number | null, skip_unverifiable?: boolean, skip_unverified?: boolean, skip_who_replied?: boolean, skip_company_domain_who_replied?: boolean, skip_recipients_without_variables_data?: boolean, skip_other_recipients_email_addresses?: boolean, skip_recipients_added_to_my_another_campaign?: boolean, skip_recipients_added_to_team_another_campaign?: boolean, one_click_unsubscribe?: boolean, delay_type?: fixed | random, delay_fixed?: number, delay_from?: number, delay_to?: number }",
+            "description": "How emails go out, and who is skipped."
+          },
+          {
+            "key": "recipients",
+            "optional": false,
+            "type": "{ list_id: string | number, black_list_id?: string | number }",
+            "description": "Who gets the campaign."
+          },
+          {
+            "key": "schedule_id",
+            "optional": true,
+            "type": "string | number",
+            "description": "ID from campaigns.listSchedules."
+          },
+          {
+            "key": "complete_campaign_at",
+            "optional": true,
+            "type": "string",
+            "description": "When the campaign stops by itself."
+          },
+          {
+            "key": "timezone",
+            "optional": true,
+            "type": "string",
+            "description": "Time zone of the dates here, such as America/New_York. Snov.io uses it only for a campaign with a start time."
+          },
+          {
+            "key": "complete_campaign_after_last_step",
+            "optional": false,
+            "type": "boolean",
+            "description": "Stop once everyone passed the last step."
+          },
+          {
+            "key": "archive_in_months",
+            "optional": false,
+            "type": "1 | 2 | 3 | 6",
+            "description": "Archive after this many months."
+          },
+          {
+            "key": "provider_matching",
+            "optional": true,
+            "type": "boolean",
+            "description": "Send from the same mail provider as the recipient where possible. Needed for campaigns with an email step; true needs two email accounts."
+          },
+          {
+            "key": "deals",
+            "optional": true,
+            "type": "{ event: (open | click | reply)[], pipeline_id: string | number, stage_id: string | number, potential_value?: number, currency?: string } | null",
+            "description": "Create a CRM deal when something happens."
+          },
+          {
+            "key": "sequence",
+            "optional": false,
+            "type": "{ entry: string, steps: { _ref: string | number, type: email | delay | trigger | goal | linkedin, next?: string | null, yes?: string, no?: string, waiting_type?: minutes | hours | days, waiting_val?: number, action?: visit | like | follow | invite | message | in_mail | connected_on_linkedin | check_connection_level | endorse_skills | open | click | calendly | linkedin_in_mail_sent | null, goal_name?: string, content_slots?: number, content?: { id: string | number, plain_text?: boolean, usage?: string }[], subject?: string | null, body?: string, value?: number | number[] }[] }",
+            "description": "The steps of the campaign."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | number | null, status?: string | number | null, title?: string | number | null, email_accounts?: (number | string)[] | null, linkedin_accounts?: JsonValue | null, priority?: string | number | null, tracking?: { open?: boolean | number | string | null, link_click?: boolean | number | string | null } | JsonValue[] | null, sending_settings?: { sending_priority?: string | number | null, daily_sending_all?: number | string | null, daily_sending_new_recipients?: number | string | null, skip_unverifiable?: boolean | number | string | null, skip_unverified?: boolean | number | string | null, skip_who_replied?: boolean | number | string | null, skip_company_domain_who_replied?: boolean | number | string | null, skip_recipients_without_variables_data?: boolean | number | string | null, skip_other_recipients_email_addresses?: boolean | number | string | null, skip_recipients_added_to_my_another_campaign?: boolean | number | string | null, skip_recipients_added_to_team_another_campaign?: boolean | number | string | null, one_click_unsubscribe?: boolean | number | string | null, delay_type?: string | number | null, delay_from?: number | string | null, delay_to?: number | string | null } | JsonValue[] | null, recipients?: { list_id?: string | number | null, black_list_id?: string | number | null } | JsonValue[] | null, schedule_id?: string | number | null, start_campaign_at?: string | number | null, complete_campaign_at?: string | number | null, timezone?: string | number | null, complete_campaign_after_last_step?: boolean | number | string | null, archive_in_months?: number | string | null, provider_matching?: boolean | number | string | null, sequence?: { entry?: string | number | null, steps?: { _ref?: string | number | null, type?: string | number | null, content_slots?: number | string | null, content?: { id?: JsonValue | null, plain_text?: JsonValue | null, usage?: JsonValue | null }[] | null, next?: string | number | null }[] | null } | JsonValue[] | null } | JsonValue[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "snovio.api.campaigns.createScheduled",
+      "shortPath": "campaigns.createScheduled",
+      "description": "Create a campaign that starts by itself at start_campaign_at and then writes to everyone on the list. The emails are empty: write them with steps.writeContent before that time.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "title",
+            "optional": false,
+            "type": "string",
+            "description": "Name."
+          },
+          {
+            "key": "priority",
+            "optional": false,
+            "type": "low | medium | high",
+            "description": "Sending priority."
+          },
+          {
+            "key": "email_accounts",
+            "optional": true,
+            "type": "number[]",
+            "description": "IDs from senders.list. Only for campaigns with an email step."
+          },
+          {
+            "key": "linkedin_accounts",
+            "optional": true,
+            "type": "number[]",
+            "description": "IDs of LinkedIn accounts, up to 5. The ID is in the address when you open the account in Snov.io."
+          },
+          {
+            "key": "tracking",
+            "optional": true,
+            "type": "{ open?: boolean, link_click?: boolean }",
+            "description": "Needed for campaigns with an email step, and not allowed without one."
+          },
+          {
+            "key": "sending_settings",
+            "optional": true,
+            "type": "{ sending_priority?: first_email | follow_up, daily_sending_all?: number | null, daily_sending_new_recipients?: number | null, skip_unverifiable?: boolean, skip_unverified?: boolean, skip_who_replied?: boolean, skip_company_domain_who_replied?: boolean, skip_recipients_without_variables_data?: boolean, skip_other_recipients_email_addresses?: boolean, skip_recipients_added_to_my_another_campaign?: boolean, skip_recipients_added_to_team_another_campaign?: boolean, one_click_unsubscribe?: boolean, delay_type?: fixed | random, delay_fixed?: number, delay_from?: number, delay_to?: number }",
+            "description": "How emails go out, and who is skipped."
+          },
+          {
+            "key": "recipients",
+            "optional": false,
+            "type": "{ list_id: string | number, black_list_id?: string | number }",
+            "description": "Who gets the campaign."
+          },
+          {
+            "key": "schedule_id",
+            "optional": true,
+            "type": "string | number",
+            "description": "ID from campaigns.listSchedules."
+          },
+          {
+            "key": "start_campaign_at",
+            "optional": false,
+            "type": "string",
+            "description": "When the campaign starts by itself."
+          },
+          {
+            "key": "complete_campaign_at",
+            "optional": true,
+            "type": "string",
+            "description": "When the campaign stops by itself."
+          },
+          {
+            "key": "timezone",
+            "optional": false,
+            "type": "string",
+            "description": "Time zone of the dates here, such as America/New_York. Snov.io uses it only for a campaign with a start time."
+          },
+          {
+            "key": "complete_campaign_after_last_step",
+            "optional": false,
+            "type": "boolean",
+            "description": "Stop once everyone passed the last step."
+          },
+          {
+            "key": "archive_in_months",
+            "optional": false,
+            "type": "1 | 2 | 3 | 6",
+            "description": "Archive after this many months."
+          },
+          {
+            "key": "provider_matching",
+            "optional": true,
+            "type": "boolean",
+            "description": "Send from the same mail provider as the recipient where possible. Needed for campaigns with an email step; true needs two email accounts."
+          },
+          {
+            "key": "deals",
+            "optional": true,
+            "type": "{ event: (open | click | reply)[], pipeline_id: string | number, stage_id: string | number, potential_value?: number, currency?: string } | null",
+            "description": "Create a CRM deal when something happens."
+          },
+          {
+            "key": "sequence",
+            "optional": false,
+            "type": "{ entry: string, steps: { _ref: string | number, type: email | delay | trigger | goal | linkedin, next?: string | null, yes?: string, no?: string, waiting_type?: minutes | hours | days, waiting_val?: number, action?: visit | like | follow | invite | message | in_mail | connected_on_linkedin | check_connection_level | endorse_skills | open | click | calendly | linkedin_in_mail_sent | null, goal_name?: string, content_slots?: number, content?: { id: string | number, plain_text?: boolean, usage?: string }[], subject?: string | null, body?: string, value?: number | number[] }[] }",
+            "description": "The steps of the campaign."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | number | null, status?: string | number | null, title?: string | number | null, email_accounts?: (number | string)[] | null, linkedin_accounts?: JsonValue | null, priority?: string | number | null, tracking?: { open?: boolean | number | string | null, link_click?: boolean | number | string | null } | JsonValue[] | null, sending_settings?: { sending_priority?: string | number | null, daily_sending_all?: number | string | null, daily_sending_new_recipients?: number | string | null, skip_unverifiable?: boolean | number | string | null, skip_unverified?: boolean | number | string | null, skip_who_replied?: boolean | number | string | null, skip_company_domain_who_replied?: boolean | number | string | null, skip_recipients_without_variables_data?: boolean | number | string | null, skip_other_recipients_email_addresses?: boolean | number | string | null, skip_recipients_added_to_my_another_campaign?: boolean | number | string | null, skip_recipients_added_to_team_another_campaign?: boolean | number | string | null, one_click_unsubscribe?: boolean | number | string | null, delay_type?: string | number | null, delay_from?: number | string | null, delay_to?: number | string | null } | JsonValue[] | null, recipients?: { list_id?: string | number | null, black_list_id?: string | number | null } | JsonValue[] | null, schedule_id?: string | number | null, start_campaign_at?: string | number | null, complete_campaign_at?: string | number | null, timezone?: string | number | null, complete_campaign_after_last_step?: boolean | number | string | null, archive_in_months?: number | string | null, provider_matching?: boolean | number | string | null, sequence?: { entry?: string | number | null, steps?: { _ref?: string | number | null, type?: string | number | null, content_slots?: number | string | null, content?: { id?: JsonValue | null, plain_text?: JsonValue | null, usage?: JsonValue | null }[] | null, next?: string | number | null }[] | null } | JsonValue[] | null } | JsonValue[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "snovio.api.campaigns.delete",
+      "shortPath": "campaigns.delete",
+      "description": "Delete a campaign that is a draft, complete or archived.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "campaign_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "ID of the campaign."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "boolean | number | string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "snovio.api.campaigns.get",
+      "shortPath": "campaigns.get",
+      "description": "Get one campaign with its settings and steps.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "campaign_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "ID of the campaign."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ id?: string | number | null, status?: string | number | null, title?: string | number | null, email_accounts?: (number | string)[] | null, linkedin_accounts?: JsonValue | null, priority?: string | number | null, tracking?: { open?: boolean | number | string | null, link_click?: boolean | number | string | null } | JsonValue[] | null, sending_settings?: { sending_priority?: string | number | null, daily_sending_all?: number | string | null, daily_sending_new_recipients?: number | string | null, skip_unverifiable?: boolean | number | string | null, skip_unverified?: boolean | number | string | null, skip_who_replied?: boolean | number | string | null, skip_company_domain_who_replied?: boolean | number | string | null, skip_recipients_without_variables_data?: boolean | number | string | null, skip_other_recipients_email_addresses?: boolean | number | string | null, skip_recipients_added_to_my_another_campaign?: boolean | number | string | null, skip_recipients_added_to_team_another_campaign?: boolean | number | string | null, one_click_unsubscribe?: boolean | number | string | null } | JsonValue[] | null, recipients?: { list_id?: string | number | null, black_list_id?: string | number | null } | JsonValue[] | null, schedule_id?: string | number | null, start_campaign_at?: string | number | null, complete_campaign_at?: string | number | null, timezone?: string | number | null, complete_campaign_after_last_step?: boolean | number | string | null, archive_in_months?: number | string | null, provider_matching?: boolean | number | string | null, sequence?: { entry?: string | number | null, steps?: { _ref?: string | number | null, type?: string | number | null, content_slots?: number | string | null, content?: { id?: JsonValue | null, plain_text?: JsonValue | null, usage?: JsonValue | null }[] | null, next?: string | number | null }[] | null } | JsonValue[] | null } | JsonValue[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "snovio.api.campaigns.getAnalytics",
+      "shortPath": "campaigns.getAnalytics",
+      "description": "Get totals and rates for a period: sent, opened, clicked, replied, bounced and LinkedIn actions.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "campaign_id",
+            "optional": true,
+            "type": "(string | number)[]",
+            "description": "IDs of campaigns. All active ones when left out."
+          },
+          {
+            "key": "sender_email",
+            "optional": true,
+            "type": "number[]",
+            "description": "IDs of email accounts."
+          },
+          {
+            "key": "sender_linkedin",
+            "optional": true,
+            "type": "number[]",
+            "description": "IDs of LinkedIn accounts."
+          },
+          {
+            "key": "campaign_owner",
+            "optional": true,
+            "type": "string[]",
+            "description": "Email addresses of team members. It needs a Pro plan and the right to see team records."
+          },
+          {
+            "key": "date_from",
+            "optional": false,
+            "type": "string",
+            "description": "First day."
+          },
+          {
+            "key": "date_to",
+            "optional": false,
+            "type": "string",
+            "description": "Last day."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "total_contacted",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "emails_sent",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "first_emails",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "first_emails_rate",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "follow_ups",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "follow_ups_rate",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "delivered",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "delivered_rate",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "bounced",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "bounced_rate",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "contacted_by_email",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "email_opens",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "email_opens_rate",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "link_clicks",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "link_clicks_rate",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "email_replies",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "email_replies_rate",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "unsubscribed",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "unsubscribed_rate",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "auto_replied",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "auto_replied_rate",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "contacted_by_linkedin",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "linkedin_total_replies",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "linkedin_total_replies_rate",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "connection_request_replies",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "connection_request_replies_rate",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "message_replies",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "message_replies_rate",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "in_mail_replies",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "in_mail_replies_rate",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "connection_requests",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "accepted_requests",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "accepted_requests_rate",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "failed_connection_requests",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "messages_sent",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "linkedin_views",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "linkedin_likes",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "linkedin_follows",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "in_mail_sent",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "interested",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "interested_rate",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "maybe",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "maybe_rate",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "not_interested",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "not_interested_rate",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "snovio.api.campaigns.getProgress",
+      "shortPath": "campaigns.getProgress",
+      "description": "Get the status and progress of a campaign.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "campaign_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "ID of the campaign."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "unfinished",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "progress",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "snovio.api.campaigns.list",
+      "shortPath": "campaigns.list",
+      "description": "List campaigns.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: string | number | null, campaign?: string | number | null, list_id?: string | number | null, status?: string | number | null, created_at?: number | string | null, updated_at?: number | string | null, started_at?: number | string | null, hash?: string | number | null }[]"
+      }
+    },
+    {
+      "path": "snovio.api.campaigns.listClicks",
+      "shortPath": "campaigns.listClicks",
+      "description": "List the link clicks in the emails of a campaign.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "campaignId",
+            "optional": false,
+            "type": "string | number",
+            "description": "ID of the campaign."
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number",
+            "description": "How many of the newest to skip. A page has up to 10000."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ visitedAt?: { date?: string | number | null, timezone_type?: number | string | null, timezone?: string | number | null } | JsonValue[] | null, campaignId?: string | number | null, campaign?: string | number | null, prospectId?: string | number | null, prospectFirstName?: string | number | null, prospectLastName?: string | number | null, prospectName?: string | number | null, sourcePage?: string | number | null, source?: string | number | null, locality?: string | number | null, industry?: string | number | null, country?: string | number | null, prospectEmail?: string | number | null, hash?: string | number | null, emailSubject?: string | number | null, emailBody?: string | number | null, skills?: JsonValue | null, links?: JsonValue | null, customFields?: Record<string, JsonValue> | JsonValue[] | null, id?: string | number | null }[]"
+      }
+    },
+    {
+      "path": "snovio.api.campaigns.listEmailReplies",
+      "shortPath": "campaigns.listEmailReplies",
+      "description": "List the email replies to a campaign, with details of the person.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "campaignId",
+            "optional": false,
+            "type": "string | number",
+            "description": "ID of the campaign."
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number",
+            "description": "How many of the newest to skip. A page has up to 100."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ visitedAt?: { date?: string | number | null, timezone_type?: number | string | null, timezone?: string | number | null } | JsonValue[] | null, campaignId?: string | number | null, campaign?: string | number | null, prospectId?: string | number | null, prospectFirstName?: string | number | null, prospectLastName?: string | number | null, prospectName?: string | number | null, sourcePage?: string | number | null, source?: string | number | null, locality?: string | number | null, industry?: string | number | null, country?: string | number | null, prospectEmail?: string | number | null, hash?: string | number | null, emailSubject?: string | number | null, emailBody?: string | number | null, skills?: JsonValue | null, links?: JsonValue | null, customFields?: Record<string, JsonValue> | JsonValue[] | null, id?: string | number | null }[]"
+      }
+    },
+    {
+      "path": "snovio.api.campaigns.listOpens",
+      "shortPath": "campaigns.listOpens",
+      "description": "List the opens of the emails of a campaign.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "campaignId",
+            "optional": false,
+            "type": "string | number",
+            "description": "ID of the campaign."
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number",
+            "description": "How many of the newest to skip. A page has up to 10000."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ visitedAt?: { date?: string | number | null, timezone_type?: number | string | null, timezone?: string | number | null } | JsonValue[] | null, campaignId?: string | number | null, campaign?: string | number | null, prospectId?: string | number | null, prospectFirstName?: string | number | null, prospectLastName?: string | number | null, prospectName?: string | number | null, sourcePage?: string | number | null, source?: string | number | null, locality?: string | number | null, industry?: string | number | null, country?: string | number | null, prospectEmail?: string | number | null, hash?: string | number | null, emailSubject?: string | number | null, emailBody?: string | number | null, skills?: JsonValue | null, links?: JsonValue | null, customFields?: Record<string, JsonValue> | JsonValue[] | null, id?: string | number | null }[]"
+      }
+    },
+    {
+      "path": "snovio.api.campaigns.listReplies",
+      "shortPath": "campaigns.listReplies",
+      "description": "List the replies to a campaign, by email and on LinkedIn.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "campaign_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "ID of the campaign."
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number",
+            "description": "How many of the newest to skip. A page has up to 100."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ campaignId?: string | number | null, campaign?: string | number | null, prospectId?: string | number | null, prospectName?: string | number | null, prospectEmail?: string | number | null, linkedInProfile?: string | number | null, replyType?: string | number | null, receivedAt?: string | number | null, replies?: { subject?: string | number | null, message?: string | number | null, receivedAt?: string | number | null }[] | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "snovio.api.campaigns.listSchedules",
+      "shortPath": "campaigns.listSchedules",
+      "description": "List sending schedules: the days and hours when campaigns may send.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | number | null, name?: string | number | null, timezone?: string | number | null, days?: { day?: string | number | null, enabled?: boolean | number | string | null, start_time?: string | number | null, end_time?: string | number | null }[] | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "snovio.api.campaigns.listSent",
+      "shortPath": "campaigns.listSent",
+      "description": "List the emails a campaign sent.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "campaignId",
+            "optional": false,
+            "type": "string | number",
+            "description": "ID of the campaign."
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number",
+            "description": "How many of the newest to skip. A page has up to 10000."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ sentDate?: { date?: string | number | null, timezone_type?: number | string | null, timezone?: string | number | null } | JsonValue[] | null, userName?: string | number | null, userEmail?: string | number | null, campaign?: string | number | null, hash?: string | number | null, id?: string | number | null }[]"
+      }
+    },
+    {
+      "path": "snovio.api.campaigns.update",
+      "shortPath": "campaigns.update",
+      "description": "Change a campaign, also one that is running. What you leave out stays, but lists of accounts and the steps you send take the place of those there.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "campaign_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "ID of the campaign."
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string",
+            "description": "Name."
+          },
+          {
+            "key": "priority",
+            "optional": true,
+            "type": "low | medium | high",
+            "description": "Sending priority."
+          },
+          {
+            "key": "email_accounts",
+            "optional": true,
+            "type": "number[]",
+            "description": "IDs from senders.list. They take the place of those there."
+          },
+          {
+            "key": "linkedin_accounts",
+            "optional": true,
+            "type": "number[]",
+            "description": "IDs of LinkedIn accounts. They take the place of those there."
+          },
+          {
+            "key": "tracking",
+            "optional": true,
+            "type": "{ open?: boolean, link_click?: boolean }",
+            "description": "Needed for campaigns with an email step, and not allowed without one."
+          },
+          {
+            "key": "sending_settings",
+            "optional": true,
+            "type": "{ sending_priority?: first_email | follow_up, daily_sending_all?: number | null, daily_sending_new_recipients?: number | null, skip_unverifiable?: boolean, skip_unverified?: boolean, skip_who_replied?: boolean, skip_company_domain_who_replied?: boolean, skip_recipients_without_variables_data?: boolean, skip_other_recipients_email_addresses?: boolean, skip_recipients_added_to_my_another_campaign?: boolean, skip_recipients_added_to_team_another_campaign?: boolean, one_click_unsubscribe?: boolean, delay_type?: fixed | random, delay_fixed?: number, delay_from?: number, delay_to?: number }",
+            "description": "How emails go out, and who is skipped."
+          },
+          {
+            "key": "recipients",
+            "optional": true,
+            "type": "{ list_id?: string | number, black_list_id?: string | number | null }",
+            "description": "Who gets the campaign. Only for a draft."
+          },
+          {
+            "key": "schedule_id",
+            "optional": true,
+            "type": "string | number | null",
+            "description": "ID from campaigns.listSchedules."
+          },
+          {
+            "key": "start_campaign_at",
+            "optional": true,
+            "type": "string | null",
+            "description": "When the campaign starts by itself. It cannot be added when the campaign was created without one. null changes nothing."
+          },
+          {
+            "key": "complete_campaign_at",
+            "optional": true,
+            "type": "string | null",
+            "description": "When the campaign stops by itself. null changes nothing."
+          },
+          {
+            "key": "timezone",
+            "optional": true,
+            "type": "string | null",
+            "description": "Time zone of the dates here, such as America/New_York. Snov.io uses it only for a campaign with a start time."
+          },
+          {
+            "key": "complete_campaign_after_last_step",
+            "optional": true,
+            "type": "boolean",
+            "description": "Stop once everyone passed the last step."
+          },
+          {
+            "key": "archive_in_months",
+            "optional": true,
+            "type": "1 | 2 | 3 | 6",
+            "description": "Archive after this many months."
+          },
+          {
+            "key": "provider_matching",
+            "optional": true,
+            "type": "boolean",
+            "description": "Send from the same mail provider as the recipient where possible. Needed for campaigns with an email step; true needs two email accounts."
+          },
+          {
+            "key": "deals",
+            "optional": true,
+            "type": "{ event: (open | click | reply)[], pipeline_id: string | number, stage_id: string | number, potential_value?: number, currency?: string } | null",
+            "description": "Create a CRM deal when something happens. null takes the rule away."
+          },
+          {
+            "key": "sequence",
+            "optional": true,
+            "type": "{ entry: string, steps: { _ref: string | number, type: email | delay | trigger | goal | linkedin, next?: string | null, yes?: string, no?: string, waiting_type?: minutes | hours | days, waiting_val?: number, action?: visit | like | follow | invite | message | in_mail | connected_on_linkedin | check_connection_level | endorse_skills | open | click | calendly | linkedin_in_mail_sent | null, goal_name?: string, content_slots?: number, content?: { id: string | number, plain_text?: boolean, usage?: string }[], subject?: string | null, body?: string, value?: number | number[] }[] }",
+            "description": "All steps. They take the place of those there: a step you leave out is deleted. Keep the number in _ref of a step that stays."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ id?: string | number | null, status?: string | number | null, title?: string | number | null, email_accounts?: (number | string)[] | null, linkedin_accounts?: JsonValue | null, priority?: string | number | null, tracking?: { open?: boolean | number | string | null, link_click?: boolean | number | string | null } | JsonValue[] | null, sending_settings?: { sending_priority?: string | number | null, daily_sending_all?: JsonValue | null, daily_sending_new_recipients?: number | string | null, skip_unverifiable?: boolean | number | string | null, skip_unverified?: boolean | number | string | null, skip_who_replied?: boolean | number | string | null, skip_company_domain_who_replied?: boolean | number | string | null, skip_recipients_without_variables_data?: boolean | number | string | null, skip_other_recipients_email_addresses?: boolean | number | string | null, skip_recipients_added_to_my_another_campaign?: boolean | number | string | null, skip_recipients_added_to_team_another_campaign?: boolean | number | string | null, one_click_unsubscribe?: boolean | number | string | null } | JsonValue[] | null, recipients?: { list_id?: string | number | null, black_list_id?: string | number | null } | JsonValue[] | null, schedule_id?: string | number | null, start_campaign_at?: string | number | null, complete_campaign_at?: string | number | null, timezone?: string | number | null, complete_campaign_after_last_step?: boolean | number | string | null, archive_in_months?: number | string | null, provider_matching?: boolean | number | string | null, sequence?: { entry?: string | number | null, steps?: { _ref?: string | number | null, type?: string | number | null, content_slots?: number | string | null, content?: { id?: JsonValue | null, plain_text?: JsonValue | null, usage?: JsonValue | null }[] | null, next?: string | number | null }[] | null } | JsonValue[] | null } | JsonValue[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "snovio.api.companies.getDomains",
+      "shortPath": "companies.getDomains",
+      "description": "Get the domains of companies. Ask again until status is completed.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "task_hash",
+            "optional": false,
+            "type": "string",
+            "description": "The task_hash from the call that started the task."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ name?: string | number | null, result?: { domain?: string | number | null } | JsonValue[] | null }[] | null"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "{ names?: (string | number)[] | null, task_hash?: string | number | null } | JsonValue[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "snovio.api.companies.startDomains",
+      "shortPath": "companies.startDomains",
+      "description": "Start finding the domains of up to 10 companies by name. 1 credit for each domain found.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "names",
+            "optional": false,
+            "type": "string[]",
+            "description": "Up to 10 company names."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ task_hash?: string | number | null } | JsonValue[] | null"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "{ names?: (string | number)[] | null } | JsonValue[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "snovio.api.database.getCompanies",
+      "shortPath": "database.getCompanies",
+      "description": "Get the companies a search found. Ask again until status is completed.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "task_hash",
+            "optional": false,
+            "type": "string | number",
+            "description": "The task_hash from the call that started the task."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ total?: number | string | null, page?: number | string | null, total_pages?: number | string | null, companies?: { name?: string | number | null, domain?: string | number | null, location?: string | number | null, industry?: string | number | null, size?: string | number | null, revenue?: { min?: number | string | null, max?: number | string | null, reported?: number | string | null } | JsonValue[] | null, logo_url?: string | number | null }[] | null } | JsonValue[] | null"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "{ task_hash?: string | number | null, page?: number | string | null } | JsonValue[] | null"
+          },
+          {
+            "key": "links",
+            "optional": true,
+            "type": "JsonValue | null"
+          },
+          {
+            "key": "status",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "snovio.api.database.getProspectEmail",
+      "shortPath": "database.getProspectEmail",
+      "description": "Get the full name and email of a person. Ask again until status is completed.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "task_hash",
+            "optional": false,
+            "type": "string | number",
+            "description": "The task_hash from the call that started the task."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ searching_date?: string | number | null, first_name?: string | number | null, last_name?: string | number | null, linkedin_url?: string | number | null, emails?: { email?: string | number | null, smtp_status?: string | number | null }[] | null } | JsonValue[] | null"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "{ task_hash?: string | number | null } | JsonValue[] | null"
+          },
+          {
+            "key": "links",
+            "optional": true,
+            "type": "JsonValue | null"
+          },
+          {
+            "key": "status",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "snovio.api.database.getProspects",
+      "shortPath": "database.getProspects",
+      "description": "Get the people a search found. Ask again until status is completed.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "task_hash",
+            "optional": false,
+            "type": "string | number",
+            "description": "The task_hash from the call that started the task."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ total?: number | string | null, page?: number | string | null, total_pages?: number | string | null, prospects?: { first_name?: string | number | null, last_name?: string | number | null, job_title?: string | number | null, location?: string | number | null, linkedin_url?: string | number | null, industry?: string | number | null, list_id?: string | number | null, email_and_hidden_info_reveal?: string | number | null, company?: { name?: string | number | null, domain?: string | number | null, location?: string | number | null, industry?: string | number | null, size?: string | number | null } | JsonValue[] | null }[] | null } | JsonValue[] | null"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "{ task_hash?: string | number | null, page?: number | string | null } | JsonValue[] | null"
+          },
+          {
+            "key": "links",
+            "optional": true,
+            "type": "JsonValue | null"
+          },
+          {
+            "key": "status",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "snovio.api.database.startCompanies",
+      "shortPath": "database.startCompanies",
+      "description": "Start a search for companies by place, industry, size or revenue. 1 credit for each new request with results.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "filters",
+            "optional": false,
+            "type": "{ company?: { name?: { include?: string[], exclude?: string[] }, industries?: { include?: string[], exclude?: string[] }, size?: Self | 1-10 | 11-50 | 51-200 | 201-500 | 501-1000 | 1001-5000 | 5001-10000 | 10001+ | (Self | 1-10 | 11-50 | 51-200 | 201-500 | 501-1000 | 1001-5000 | 5001-10000 | 10001+)[], revenue?: { min?: 0 | 1 | 500000 | 1000000 | 2500000 | 5000000 | 10000000 | 20000000 | 50000000 | 100000000 | 500000000 | 1000000000, max?: 0 | 1 | 500000 | 1000000 | 2500000 | 5000000 | 10000000 | 20000000 | 50000000 | 100000000 | 500000000 | 1000000000 | 1000000000000 }, specialities?: string[], founded?: { from?: number, till?: number } }, locations?: { include?: { locality?: string, location_type?: city | state | country | region | subregion } | { locality?: string, location_type?: city | state | country | region | subregion }[], exclude?: { locality?: string, location_type?: city | state | country | region | subregion } | { locality?: string, location_type?: city | state | country | region | subregion }[] } }",
+            "description": "What to look for."
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Page number, from 1."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "JsonValue | null"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "{ task_hash?: string | number | null, page?: number | string | null } | JsonValue[] | null"
+          },
+          {
+            "key": "links",
+            "optional": true,
+            "type": "JsonValue | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "snovio.api.database.startProspectEmail",
+      "shortPath": "database.startProspectEmail",
+      "description": "Start finding the full name and email of a person from database.getProspects. 1 credit when there is an email.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "task_hash",
+            "optional": false,
+            "type": "string | number",
+            "description": "The last part of email_and_hidden_info_reveal of a person from database.getProspects."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "JsonValue | null"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "{ task_hash?: string | number | null } | JsonValue[] | null"
+          },
+          {
+            "key": "links",
+            "optional": true,
+            "type": "JsonValue | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "snovio.api.database.startProspects",
+      "shortPath": "database.startProspects",
+      "description": "Start a search for people by job, place, skills or company. Free. Names and links are partly hidden until database.startProspectEmail.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "filters",
+            "optional": false,
+            "type": "{ prospect?: { job_titles?: { include?: string[], exclude?: string[] }, management_levels?: { include?: (c_level | vp_level | director_level | manager_level | staff)[], exclude?: (c_level | vp_level | director_level | manager_level | staff)[] }, departments?: { include?: (engineering | human_resources | it_is | finance_administration | marketing | operations | sales | support | other)[], exclude?: (engineering | human_resources | it_is | finance_administration | marketing | operations | sales | support | other)[] }, locations?: { include?: { locality?: string, location_type?: city | state | country | region | subregion } | { locality?: JsonValue, location_type?: JsonValue }[], exclude?: { locality?: string, location_type?: city | state | country | region | subregion } | { locality?: JsonValue, location_type?: JsonValue }[] }, skills?: { include?: string[], exclude?: string[] }, first_name?: string, last_name?: string }, company?: { name?: { include?: string[], exclude?: string[] }, locations?: { include?: { locality?: string, location_type?: city | state | country | region | subregion } | { locality?: JsonValue, location_type?: JsonValue }[], exclude?: { locality?: string, location_type?: city | state | country | region | subregion } | { locality?: JsonValue, location_type?: JsonValue }[] }, industries?: { include?: string[], exclude?: string[] }, size?: Self | 1-10 | 11-50 | 51-200 | 201-500 | 501-1000 | 1001-5000 | 5001-10000 | 10001+ | (Self | 1-10 | 11-50 | 51-200 | 201-500 | 501-1000 | 1001-5000 | 5001-10000 | 10001+)[], revenue?: { min?: 0 | 1 | 500000 | 1000000 | 2500000 | 5000000 | 10000000 | 20000000 | 50000000 | 100000000 | 500000000 | 1000000000, max?: 0 | 1 | 500000 | 1000000 | 2500000 | 5000000 | 10000000 | 20000000 | 50000000 | 100000000 | 500000000 | 1000000000 | 1000000000000 }, specialities?: string[], founded?: { from?: number, till?: number } } }",
+            "description": "What to look for."
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Page number, from 1."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "JsonValue | null"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "{ task_hash?: string | number | null, page?: number | string | null } | JsonValue[] | null"
+          },
+          {
+            "key": "links",
+            "optional": true,
+            "type": "JsonValue | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "snovio.api.domains.countEmails",
+      "shortPath": "domains.countEmails",
+      "description": "Count the emails Snov.io has for a domain. Free.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "domain",
+            "optional": false,
+            "type": "string",
+            "description": "Domain, such as snov.io."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "domain",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "webmail",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "result",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "snovio.api.domains.getCompany",
+      "shortPath": "domains.getCompany",
+      "description": "Get the company behind a domain. Ask again until status is completed.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "task_hash",
+            "optional": false,
+            "type": "string | number",
+            "description": "The task_hash from the call that started the task."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ company_name?: string | number | null, city?: string | number | null, founded?: string | number | null, website?: string | number | null, hq_phone?: string | number | null, industry?: string | number | null, size?: string | number | null, related_domains?: (string | number)[] | null } | JsonValue[] | null"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "{ domain?: string | number | null, task_hash?: string | number | null, prospects_count?: number | string | null, emails_count?: number | string | null, generic_contacts_count?: number | string | null } | JsonValue[] | null"
+          },
+          {
+            "key": "links",
+            "optional": true,
+            "type": "JsonValue | null"
+          },
+          {
+            "key": "status",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "snovio.api.domains.getEmails",
+      "shortPath": "domains.getEmails",
+      "description": "Get the emails of a domain. Pass meta.next to domains.startEmails for more. Ask again until status is completed.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "task_hash",
+            "optional": false,
+            "type": "string | number",
+            "description": "The task_hash from the call that started the task."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ email?: string | number | null }[] | null"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "{ domain?: string | number | null, tab?: string | number | null, task_hash?: string | number | null, next?: string | number | null, total_count?: number | string | null } | JsonValue[] | null"
+          },
+          {
+            "key": "links",
+            "optional": true,
+            "type": "JsonValue | null"
+          },
+          {
+            "key": "status",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "snovio.api.domains.getGenericContacts",
+      "shortPath": "domains.getGenericContacts",
+      "description": "Get the general emails of a domain. Pass meta.next to domains.startGenericContacts for more. Ask again until status is completed.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "task_hash",
+            "optional": false,
+            "type": "string | number",
+            "description": "The task_hash from the call that started the task."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ email?: string | number | null }[] | null"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "{ domain?: string | number | null, tab?: string | number | null, task_hash?: string | number | null, next?: string | number | null, total_count?: number | string | null } | JsonValue[] | null"
+          },
+          {
+            "key": "links",
+            "optional": true,
+            "type": "JsonValue | null"
+          },
+          {
+            "key": "status",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "snovio.api.domains.getProspectEmail",
+      "shortPath": "domains.getProspectEmail",
+      "description": "Get the email of a person. Ask again until status is completed.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "task_hash",
+            "optional": false,
+            "type": "string | number",
+            "description": "The task_hash from the call that started the task."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ searching_date?: string | number | null, emails?: { email?: string | number | null, smtp_status?: string | number | null }[] | null } | JsonValue[] | null"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "{ task_hash?: string | number | null } | JsonValue[] | null"
+          },
+          {
+            "key": "links",
+            "optional": true,
+            "type": "JsonValue | null"
+          },
+          {
+            "key": "status",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "snovio.api.domains.getProspects",
+      "shortPath": "domains.getProspects",
+      "description": "Get the people found at a company. Their emails come from domains.startProspectEmail. Ask again until status is completed.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "task_hash",
+            "optional": false,
+            "type": "string | number",
+            "description": "The task_hash from the call that started the task."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ first_name?: string | number | null, last_name?: string | number | null, position?: string | number | null, source_page?: string | number | null, search_emails_start?: string | number | null }[] | null"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "{ domain?: string | number | null, tab?: string | number | null, task_hash?: string | number | null, page?: number | string | null, positions?: (string | number)[] | null, total_count?: number | string | null } | JsonValue[] | null"
+          },
+          {
+            "key": "links",
+            "optional": true,
+            "type": "JsonValue | null"
+          },
+          {
+            "key": "status",
+            "optional": false,
+            "type": "string | number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "snovio.api.domains.startCompany",
+      "shortPath": "domains.startCompany",
+      "description": "Start looking up the company behind a domain. 1 credit for each new request, and none without results.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "domain",
+            "optional": false,
+            "type": "string",
+            "description": "Domain of the company, such as snov.io."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "JsonValue | null"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "{ domain?: string | number | null, task_hash?: string | number | null } | JsonValue[] | null"
+          },
+          {
+            "key": "links",
+            "optional": true,
+            "type": "JsonValue | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "snovio.api.domains.startEmails",
+      "shortPath": "domains.startEmails",
+      "description": "Start listing the emails of a domain, 50 at a time. They are not verified. 1 credit for each new request, and none without results.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "domain",
+            "optional": false,
+            "type": "string",
+            "description": "Domain of the company, such as snov.io."
+          },
+          {
+            "key": "next",
+            "optional": true,
+            "type": "string",
+            "description": "meta.next of the page before, for more results."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "JsonValue | null"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "{ domain?: string | number | null, tab?: string | number | null, task_hash?: string | number | null, next?: string | number | null } | JsonValue[] | null"
+          },
+          {
+            "key": "links",
+            "optional": true,
+            "type": "JsonValue | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "snovio.api.domains.startGenericContacts",
+      "shortPath": "domains.startGenericContacts",
+      "description": "Start listing the general emails of a domain, such as sales@. They are not verified. 1 credit for each new request, and none without results.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "domain",
+            "optional": false,
+            "type": "string",
+            "description": "Domain of the company, such as snov.io."
+          },
+          {
+            "key": "next",
+            "optional": true,
+            "type": "string",
+            "description": "meta.next of the page before, for more results."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "JsonValue | null"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "{ domain?: string | number | null, tab?: string | number | null, task_hash?: string | number | null, next?: string | number | null } | JsonValue[] | null"
+          },
+          {
+            "key": "links",
+            "optional": true,
+            "type": "JsonValue | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "snovio.api.domains.startProspectEmail",
+      "shortPath": "domains.startProspectEmail",
+      "description": "Start finding the email of a person from domains.getProspects. 1 credit when there is an email.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "prospect_hash",
+            "optional": false,
+            "type": "string | number",
+            "description": "The last part of search_emails_start of a person from domains.getProspects."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "JsonValue | null"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "{ task_hash?: string | number | null } | JsonValue[] | null"
+          },
+          {
+            "key": "links",
+            "optional": true,
+            "type": "JsonValue | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "snovio.api.domains.startProspects",
+      "shortPath": "domains.startProspects",
+      "description": "Start finding people who work at the company of a domain. 1 credit for each new request, and none without results.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "domain",
+            "optional": false,
+            "type": "string",
+            "description": "Domain of the company, such as snov.io."
+          },
+          {
+            "key": "positions",
+            "optional": true,
+            "type": "string[]",
+            "description": "Only people with these job titles, up to 10."
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Page number, from 1. A page has up to 20 people."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "JsonValue | null"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "{ domain?: string | number | null, tab?: string | number | null, task_hash?: string | number | null, page?: number | string | null, positions?: (string | number)[] | null } | JsonValue[] | null"
+          },
+          {
+            "key": "links",
+            "optional": true,
+            "type": "JsonValue | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "snovio.api.emails.getFound",
+      "shortPath": "emails.getFound",
+      "description": "Get the emails found for names. Ask again until status is completed.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "task_hash",
+            "optional": false,
+            "type": "string",
+            "description": "The task_hash from the call that started the task."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ people?: string | number | null, result?: { email?: string | number | null, smtp_status?: string | number | null, is_valid_format?: boolean | number | string | null, is_disposable?: boolean | number | string | null, is_webmail?: boolean | number | string | null, is_gibberish?: boolean | number | string | null, unknown_status_reason?: string | number | null }[] | null }[] | null"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "{ rows?: { domain?: string | number | null, last_name?: string | number | null, first_name?: string | number | null }[] | null, task_hash?: string | number | null } | JsonValue[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "snovio.api.emails.getVerified",
+      "shortPath": "emails.getVerified",
+      "description": "Get the result of a verification: valid, not_valid or unknown. Ask again until status is completed.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "task_hash",
+            "optional": false,
+            "type": "string",
+            "description": "The task_hash from the call that started the task."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ email?: string | number | null, result?: { is_webmail?: boolean | number | string | null, smtp_status?: string | number | null, is_gibberish?: boolean | number | string | null, is_disposable?: boolean | number | string | null, is_valid_format?: boolean | number | string | null, unknown_status_reason?: string | number | null } | JsonValue[] | null }[] | null"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "{ emails?: (string | number)[] | null, task_hash?: string | number | null } | JsonValue[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "snovio.api.emails.startFind",
+      "shortPath": "emails.startFind",
+      "description": "Start finding emails from names and company domains, for up to 10 people. 1 credit for each email that is valid or unknown.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "rows",
+            "optional": false,
+            "type": "{ first_name: string, last_name: string, domain: string }[]",
+            "description": "Up to 10 people."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ task_hash?: string | number | null } | JsonValue[] | null"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "{ rows?: { first_name?: string | number | null, last_name?: string | number | null, domain?: string | number | null }[] | null } | JsonValue[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "snovio.api.emails.startVerify",
+      "shortPath": "emails.startVerify",
+      "description": "Start verifying up to 10 emails. It uses credits.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "emails",
+            "optional": false,
+            "type": "string[]",
+            "description": "Up to 10 email addresses."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ task_hash?: string | number | null } | JsonValue[] | null"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "{ emails?: (string | number)[] | null } | JsonValue[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "snovio.api.lists.create",
+      "shortPath": "lists.create",
+      "description": "Create an empty prospect list.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string",
+            "description": "Name."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ success?: boolean | number | string | null, data?: { id?: string | number | null } | JsonValue[] | null }[]"
+      }
+    },
+    {
+      "path": "snovio.api.lists.list",
+      "shortPath": "lists.list",
+      "description": "List prospect lists, also deleted ones (isDeleted).",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: string | number | null, name?: string | number | null, contacts?: number | string | null, isDeleted?: boolean | number | string | null, creationDate?: { date?: string | number | null, timezone_type?: number | string | null, timezone?: string | number | null } | JsonValue[] | null, deletionDate?: { date?: string | number | null, timezone_type?: number | string | null, timezone?: string | number | null } | JsonValue[] | null }[]"
+      }
+    },
+    {
+      "path": "snovio.api.lists.listProspects",
+      "shortPath": "lists.listProspects",
+      "description": "List the people on a list, newest first.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "listId",
+            "optional": false,
+            "type": "string | number",
+            "description": "ID of the list."
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Page number, from 1."
+          },
+          {
+            "key": "perPage",
+            "optional": true,
+            "type": "number",
+            "description": "People per page."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "list",
+            "optional": true,
+            "type": "{ name?: string | number | null, contacts?: number | string | null, creationDate?: { date?: string | number | null, timezone_type?: number | string | null, timezone?: string | number | null } | JsonValue[] | null, emailsCount?: JsonValue | null } | JsonValue[] | null"
+          },
+          {
+            "key": "prospects",
+            "optional": false,
+            "type": "{ id?: string | number | null, name?: string | number | null, firstName?: string | number | null, lastName?: string | number | null, emails?: { email?: string | number | null, probability?: number | string | null, isVerified?: boolean | number | string | null, jobStatus?: string | number | null, domainType?: string | number | null, isValidFormat?: boolean | number | string | null, isDisposable?: boolean | number | string | null, isWebmail?: boolean | number | string | null, isGibberish?: boolean | number | string | null, smtpStatus?: number | string | null }[] | null, customFields?: Record<string, JsonValue> | JsonValue[] | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "snovio.api.people.findByEmail",
+      "shortPath": "people.findByEmail",
+      "description": "Get the profile of the person behind an email. 1 credit, and none without a result.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "email",
+            "optional": false,
+            "type": "string",
+            "description": "Email address of the person."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "source",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "firstName",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "lastName",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "logo",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "industry",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "country",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "locality",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "social",
+            "optional": true,
+            "type": "{ link?: string | number | null, type?: string | number | null }[] | null"
+          },
+          {
+            "key": "currentJobs",
+            "optional": true,
+            "type": "{ companyName?: string | number | null, position?: string | number | null, socialLink?: string | number | null, site?: string | number | null, locality?: string | number | null, state?: string | number | null, city?: string | number | null, street?: string | number | null, street2?: string | number | null, postal?: string | number | null, founded?: string | number | null, startDate?: string | number | null, endDate?: string | number | null, size?: string | number | null, industry?: string | number | null, companyType?: string | number | null, country?: string | number | null }[] | null"
+          },
+          {
+            "key": "previousJobs",
+            "optional": true,
+            "type": "{ companyName?: string | number | null, position?: string | number | null, socialLink?: JsonValue | null, site?: JsonValue | null, locality?: string | number | null, state?: string | number | null, city?: string | number | null, street?: string | number | null, street2?: string | number | null, postal?: string | number | null, founded?: string | number | null, startDate?: string | number | null, endDate?: string | number | null, size?: string | number | null, industry?: string | number | null, companyType?: string | number | null, country?: string | number | null }[] | null"
+          },
+          {
+            "key": "lastUpdateDate",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "snovio.api.people.getLinkedIn",
+      "shortPath": "people.getLinkedIn",
+      "description": "Get the LinkedIn profiles. Ask again until status is completed.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "task_hash",
+            "optional": false,
+            "type": "string",
+            "description": "The task_hash from the call that started the task."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ url?: string | number | null, result?: { name?: string | number | null, first_name?: string | number | null, last_name?: string | number | null, location?: string | number | null, country?: string | number | null, skills?: JsonValue | null, positions?: { name?: string | number | null, title?: string | number | null, linkedin_url?: string | number | null, url?: string | number | null, industry?: string | number | null, country?: string | number | null, location?: string | number | null, specializations?: JsonValue[] | null }[] | null } | JsonValue[] | null }[] | null"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "{ urls?: (string | number)[] | null, task_hash?: string | number | null } | JsonValue[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "snovio.api.people.startLinkedIn",
+      "shortPath": "people.startLinkedIn",
+      "description": "Start reading up to 10 LinkedIn profiles. 1 credit for each profile found.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "urls",
+            "optional": false,
+            "type": "string[]",
+            "description": "Up to 10 addresses of LinkedIn profiles."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ task_hash?: string | number | null } | JsonValue[] | null"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "{ urls?: (string | number)[] | null } | JsonValue[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "snovio.api.pipelines.list",
+      "shortPath": "pipelines.list",
+      "description": "List the pipelines for deals.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | number | null, name?: string | number | null, deals_count?: number | string | null, deals_value?: number | string | null, created_at?: string | number | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "snovio.api.pipelines.listStages",
+      "shortPath": "pipelines.listStages",
+      "description": "List the stages of a pipeline.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "pipeline_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "ID of the pipeline."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | number | null, pipeline_id?: string | number | null, name?: string | number | null, order?: number | string | null, deals_count?: number | string | null, deals_value?: number | string | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "snovio.api.prospects.add",
+      "shortPath": "prospects.add",
+      "description": "Add a person to a list. If a running campaign uses the list, the campaign starts for this person and writes to them.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "listId",
+            "optional": false,
+            "type": "string | number",
+            "description": "ID of the list, from lists.list."
+          },
+          {
+            "key": "email",
+            "optional": true,
+            "type": "string",
+            "description": "Email address. Needed without a LinkedIn address."
+          },
+          {
+            "key": "fullName",
+            "optional": true,
+            "type": "string",
+            "description": "Full name."
+          },
+          {
+            "key": "firstName",
+            "optional": true,
+            "type": "string",
+            "description": "First name."
+          },
+          {
+            "key": "lastName",
+            "optional": true,
+            "type": "string",
+            "description": "Last name."
+          },
+          {
+            "key": "phones",
+            "optional": true,
+            "type": "string[]",
+            "description": "Phone numbers."
+          },
+          {
+            "key": "country",
+            "optional": true,
+            "type": "string",
+            "description": "Country, by a name Snov.io knows."
+          },
+          {
+            "key": "locality",
+            "optional": true,
+            "type": "string",
+            "description": "Place."
+          },
+          {
+            "key": "position",
+            "optional": true,
+            "type": "string",
+            "description": "Job title."
+          },
+          {
+            "key": "companyName",
+            "optional": true,
+            "type": "string",
+            "description": "Company."
+          },
+          {
+            "key": "companySite",
+            "optional": true,
+            "type": "string",
+            "description": "Website of the company, such as http://example.com."
+          },
+          {
+            "key": "updateContact",
+            "optional": true,
+            "type": "boolean",
+            "description": "true overwrites a person who is there with this email. false leaves them as they are, and is sent when you leave it out. Not together with createDuplicates. Defaults to false."
+          },
+          {
+            "key": "createDuplicates",
+            "optional": true,
+            "type": "boolean",
+            "description": "true adds a person who is there with this email a second time. false is sent when you leave it out. Defaults to false."
+          },
+          {
+            "key": "customFields",
+            "optional": true,
+            "type": "Record<string, string>",
+            "description": "Values of custom fields, by the label from prospects.listCustomFields."
+          },
+          {
+            "key": "socialLinks",
+            "optional": true,
+            "type": "Record<string, string>",
+            "description": "Addresses of social profiles by network: linkedIn, Facebook or X."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "boolean | number | string"
+          },
+          {
+            "key": "id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "added",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "updated",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "snovio.api.prospects.addTags",
+      "shortPath": "prospects.addTags",
+      "description": "Add tags to a person. Tags that are there stay.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "prospect_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "ID of the person, from prospects.get or prospects.findByEmail."
+          },
+          {
+            "key": "tags",
+            "optional": false,
+            "type": "string[]",
+            "description": "1 to 100 names, up to 50 characters each."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | number | null, tags?: (string | number)[] | null } | JsonValue[]"
+          },
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "snovio.api.prospects.findByEmail",
+      "shortPath": "prospects.findByEmail",
+      "description": "Find the people in your lists who have an email address.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "email",
+            "optional": false,
+            "type": "string",
+            "description": "Email address."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ id?: string | number | null, name?: string | number | null, firstName?: string | number | null, lastName?: string | number | null, industry?: string | number | null, country?: string | number | null, locality?: string | number | null, social?: { link?: string | number | null, type?: string | number | null }[] | null, emails?: { email?: string | number | null, probability?: number | string | null, smtpStatus?: number | string | null, isVerified?: boolean | number | string | null, jobStatus?: string | number | null, domainType?: string | number | null, isValidFormat?: boolean | number | string | null, isDisposable?: boolean | number | string | null, isWebmail?: boolean | number | string | null, isGibberish?: boolean | number | string | null }[] | null, lastUpdateDate?: { date?: string | number | null, timezone_type?: number | string | null, timezone?: string | number | null } | JsonValue[] | null, currentJob?: { companyName?: string | number | null, position?: string | number | null, socialLink?: string | number | null, site?: string | number | null, locality?: string | number | null, state?: string | number | null, city?: string | number | null, street?: string | number | null, street2?: string | number | null, postal?: string | number | null, founded?: string | number | null, startDate?: string | number | null, endDate?: string | number | null, size?: string | number | null, industry?: string | number | null, companyType?: string | number | null, country?: string | number | null }[] | null, previousJob?: { companyName?: string | number | null, position?: string | number | null, socialLink?: string | number | null, site?: string | number | null, locality?: string | number | null, state?: string | number | null, city?: string | number | null, street?: string | number | null, street2?: string | number | null, postal?: string | number | null, founded?: string | number | null, startDate?: string | number | null, endDate?: string | number | null, size?: string | number | null, industry?: string | number | null, companyType?: string | number | null, country?: string | number | null }[] | null, lists?: JsonValue | null, campaigns?: JsonValue | null, customFields?: Record<string, JsonValue> | JsonValue[] | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "snovio.api.prospects.get",
+      "shortPath": "prospects.get",
+      "description": "Get one person from your lists, with their lists and campaigns.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number",
+            "description": "ID of the person."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ id?: string | number | null, name?: string | number | null, firstName?: string | number | null, lastName?: string | number | null, industry?: string | number | null, country?: string | number | null, locality?: string | number | null, social?: { link?: string | number | null, type?: string | number | null }[] | null, emails?: { email?: string | number | null, probability?: number | string | null, smtpStatus?: number | string | null, isVerified?: boolean | number | string | null, jobStatus?: string | number | null, domainType?: string | number | null, isValidFormat?: boolean | number | string | null, isDisposable?: boolean | number | string | null, isWebmail?: boolean | number | string | null, isGibberish?: boolean | number | string | null }[] | null, lastUpdateDate?: { date?: string | number | null, timezone_type?: number | string | null, timezone?: string | number | null } | JsonValue[] | null, currentJob?: { companyName?: string | number | null, position?: string | number | null, socialLink?: string | number | null, site?: string | number | null, locality?: string | number | null, state?: string | number | null, city?: string | number | null, street?: string | number | null, street2?: string | number | null, postal?: string | number | null, founded?: string | number | null, startDate?: string | number | null, endDate?: string | number | null, size?: string | number | null, industry?: string | number | null, companyType?: string | number | null, country?: string | number | null }[] | null, previousJob?: { companyName?: string | number | null, position?: string | number | null, socialLink?: string | number | null, site?: string | number | null, locality?: string | number | null, state?: string | number | null, city?: string | number | null, street?: string | number | null, street2?: string | number | null, postal?: string | number | null, founded?: string | number | null, startDate?: string | number | null, endDate?: string | number | null, size?: string | number | null, industry?: string | number | null, companyType?: string | number | null, country?: string | number | null }[] | null, lists?: JsonValue | null, campaigns?: JsonValue | null, customFields?: Record<string, JsonValue> | JsonValue[] | null } | JsonValue[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "snovio.api.prospects.listCustomFields",
+      "shortPath": "prospects.listCustomFields",
+      "description": "List the custom fields for people.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ key?: string | number | null, label?: string | number | null, required?: boolean | number | string | null, type?: string | number | null }[]"
+      }
+    },
+    {
+      "path": "snovio.api.prospects.removeTags",
+      "shortPath": "prospects.removeTags",
+      "description": "Take tags off a person. A tag nobody has any more is removed from the account.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "prospect_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "ID of the person, from prospects.get or prospects.findByEmail."
+          },
+          {
+            "key": "tags",
+            "optional": false,
+            "type": "string[]",
+            "description": "1 to 100 names, up to 50 characters each."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | number | null, tags?: (string | number)[] | null } | JsonValue[]"
+          },
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "snovio.api.recipients.check",
+      "shortPath": "recipients.check",
+      "description": "Check whether people are in a campaign, and their status.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "campaign_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "ID of the campaign."
+          },
+          {
+            "key": "emails",
+            "optional": false,
+            "type": "string[]",
+            "description": "1 to 100 email addresses."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ email?: string | number | null, exist?: boolean | number | string | null, status?: string | number | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "snovio.api.recipients.listActivity",
+      "shortPath": "recipients.listActivity",
+      "description": "List what happened in a campaign: sent, opened, clicked, replied, bounced and unsubscribed. Give a period, or one person.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "campaignId",
+            "optional": false,
+            "type": "string | number",
+            "description": "ID of the campaign."
+          },
+          {
+            "key": "date_from",
+            "optional": true,
+            "type": "string",
+            "description": "First day, UTC. Needed without email and linkedin_url, for at most 31 days."
+          },
+          {
+            "key": "date_to",
+            "optional": true,
+            "type": "string",
+            "description": "Last day, UTC."
+          },
+          {
+            "key": "email",
+            "optional": true,
+            "type": "string",
+            "description": "Only this person. Not together with linkedin_url."
+          },
+          {
+            "key": "linkedin_url",
+            "optional": true,
+            "type": "string",
+            "description": "Only this person, by the address of the LinkedIn profile."
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number",
+            "description": "Rows to skip."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Rows per page. 100 when left out."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ event_time?: string | number | null, event_type?: string | number | null, sender_email?: string | number | null, email_subject?: string | number | null, recipient_email?: string | number | null, recipient_name?: string | number | null, phone?: string | number | null, industry?: string | number | null, country?: string | number | null, location?: string | number | null, company?: string | number | null, job_position?: string | number | null, hq_phone?: string | number | null, website?: string | number | null }[]"
+          },
+          {
+            "key": "pagination",
+            "optional": true,
+            "type": "{ total?: number | string | null, offset?: number | string | null, limit?: number | string | null, has_more?: boolean | number | string | null } | JsonValue[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "snovio.api.recipients.listFinished",
+      "shortPath": "recipients.listFinished",
+      "description": "List the people who finished a campaign.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "campaignId",
+            "optional": false,
+            "type": "string | number",
+            "description": "ID of the campaign."
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ id?: string | number | null, prospectId?: string | number | null, userName?: string | number | null, userEmail?: string | number | null, campaign?: string | number | null, hash?: string | number | null }[]"
+      }
+    },
+    {
+      "path": "snovio.api.recipients.moveToStep",
+      "shortPath": "recipients.moveToStep",
+      "description": "Move recipients of a paused campaign to a step. When the campaign goes on, they get that step, also if they had it before, and finished recipients become active again.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "campaign_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "ID of the campaign."
+          },
+          {
+            "key": "step_ref",
+            "optional": false,
+            "type": "string | number",
+            "description": "The step: its _ref in campaigns.get, as it comes. sequence.entry starts from the beginning."
+          },
+          {
+            "key": "emails",
+            "optional": true,
+            "type": "string[]",
+            "description": "Email addresses."
+          },
+          {
+            "key": "linkedin_urls",
+            "optional": true,
+            "type": "string[]",
+            "description": "Addresses of LinkedIn profiles."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ moved?: number | string | null, skipped?: (string | number)[] | null, not_found?: (string | number)[] | null } | JsonValue[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "snovio.api.recipients.setStatus",
+      "shortPath": "recipients.setStatus",
+      "description": "Set one recipient of a campaign to active, paused or unsubscribed. An active recipient gets the next emails. Active also brings back someone who unsubscribed: only do that when they asked for it. Snov.io refuses the change for people who finished or moved.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "email",
+            "optional": false,
+            "type": "string",
+            "description": "Email address of the person."
+          },
+          {
+            "key": "campaign_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "ID of the campaign."
+          },
+          {
+            "key": "status",
+            "optional": false,
+            "type": "Active | Paused | Unsubscribed",
+            "description": "New status."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": false,
+            "type": "boolean | number | string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "snovio.api.senders.checkConnection",
+      "shortPath": "senders.checkConnection",
+      "description": "Check whether the SMTP and IMAP connections of an email account work.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "sender_account_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "ID of the email account."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ smtp?: { status?: string | number | null } | JsonValue[] | null, imap?: Record<string, JsonValue> | JsonValue[] | null } | JsonValue[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "snovio.api.senders.create",
+      "shortPath": "senders.create",
+      "description": "Connect a mailbox by SMTP and IMAP so that campaigns can send from it. The connection check goes on afterwards: see senders.checkConnection.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "sender_name",
+            "optional": false,
+            "type": "string",
+            "description": "Name recipients see."
+          },
+          {
+            "key": "email_from",
+            "optional": false,
+            "type": "string",
+            "description": "Email address that sends."
+          },
+          {
+            "key": "password",
+            "optional": false,
+            "type": "string",
+            "description": "Password or app password of the mailbox. Snov.io keeps it encrypted, and no reply shows it."
+          },
+          {
+            "key": "smtp",
+            "optional": false,
+            "type": "{ host: string, port: 25 | 465 | 587, encryption: ssl | tls | none }",
+            "description": "SMTP settings."
+          },
+          {
+            "key": "imap",
+            "optional": true,
+            "type": "{ host: string, port: 143 | 993, encryption: ssl | tls | none }",
+            "description": "IMAP settings."
+          },
+          {
+            "key": "reply_to",
+            "optional": true,
+            "type": "string",
+            "description": "Address for replies."
+          },
+          {
+            "key": "limitation",
+            "optional": true,
+            "type": "number",
+            "description": "Most emails a day. 50 for a new account when left out."
+          },
+          {
+            "key": "delay_type",
+            "optional": true,
+            "type": "fixed | random",
+            "description": "How the time between two emails is chosen."
+          },
+          {
+            "key": "delay_fixed",
+            "optional": true,
+            "type": "number",
+            "description": "Seconds, for delay_type fixed."
+          },
+          {
+            "key": "delay_from",
+            "optional": true,
+            "type": "number",
+            "description": "Fewest seconds, for delay_type random."
+          },
+          {
+            "key": "delay_to",
+            "optional": true,
+            "type": "number",
+            "description": "Most seconds, for delay_type random. More than delay_from."
+          },
+          {
+            "key": "signature",
+            "optional": true,
+            "type": "string",
+            "description": "HTML signature."
+          },
+          {
+            "key": "bcc_email",
+            "optional": true,
+            "type": "string",
+            "description": "Address that gets a hidden copy."
+          },
+          {
+            "key": "tags",
+            "optional": true,
+            "type": "string[]",
+            "description": "Tags. New names are created."
+          },
+          {
+            "key": "timezoneId",
+            "optional": true,
+            "type": "string | number",
+            "description": "ID of a time zone from the list in the API reference."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | number | null, sender_name?: string | number | null, email_from?: string | number | null, smtp?: { host?: string | number | null, port?: number | string | null, encryption?: string | number | null, status?: string | number | null } | JsonValue[] | null, imap?: Record<string, JsonValue> | JsonValue[] | null, limitation?: number | string | null, delay_type?: string | number | null, delay_from?: number | string | null, delay_to?: number | string | null, reply_to?: string | number | null, bcc_email?: string | number | null, tags?: (string | number)[] | null, created_at?: string | number | null } | JsonValue[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "snovio.api.senders.delete",
+      "shortPath": "senders.delete",
+      "description": "Delete an email account. Its emails leave the shared inbox, and its warm-up stops.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number",
+            "description": "ID of the email account."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ success?: boolean | number | string | null } | JsonValue[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "snovio.api.senders.list",
+      "shortPath": "senders.list",
+      "description": "List the email accounts that send campaigns.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | number | null, sender_name?: string | number | null, email_from?: string | number | null, valid?: boolean | number | string | null, suspended?: boolean | number | string | null, limitation?: number | string | null, provider?: string | number | null, tags?: (string | number)[] | null, imap?: Record<string, JsonValue> | JsonValue[] | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "snovio.api.senders.update",
+      "shortPath": "senders.update",
+      "description": "Change an email account. What you leave out stays. New SMTP or IMAP settings are checked again.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number",
+            "description": "ID of the email account."
+          },
+          {
+            "key": "sender_name",
+            "optional": true,
+            "type": "string",
+            "description": "Name recipients see."
+          },
+          {
+            "key": "email_from",
+            "optional": true,
+            "type": "string",
+            "description": "Email address that sends."
+          },
+          {
+            "key": "password",
+            "optional": true,
+            "type": "string",
+            "description": "Password or app password of the mailbox. Snov.io keeps it encrypted, and no reply shows it."
+          },
+          {
+            "key": "smtp",
+            "optional": true,
+            "type": "{ host: string, port: 25 | 465 | 587, encryption: ssl | tls | none }",
+            "description": "SMTP settings."
+          },
+          {
+            "key": "imap",
+            "optional": true,
+            "type": "{ host: string, port: 143 | 993, encryption: ssl | tls | none }",
+            "description": "IMAP settings."
+          },
+          {
+            "key": "reply_to",
+            "optional": true,
+            "type": "string | null",
+            "description": "Address for replies. null clears it."
+          },
+          {
+            "key": "limitation",
+            "optional": true,
+            "type": "number",
+            "description": "Most emails a day."
+          },
+          {
+            "key": "delay_type",
+            "optional": true,
+            "type": "fixed | random",
+            "description": "How the time between two emails is chosen."
+          },
+          {
+            "key": "delay_fixed",
+            "optional": true,
+            "type": "number",
+            "description": "Seconds, for delay_type fixed."
+          },
+          {
+            "key": "delay_from",
+            "optional": true,
+            "type": "number",
+            "description": "Fewest seconds, for delay_type random."
+          },
+          {
+            "key": "delay_to",
+            "optional": true,
+            "type": "number",
+            "description": "Most seconds, for delay_type random. More than delay_from."
+          },
+          {
+            "key": "signature",
+            "optional": true,
+            "type": "string | null",
+            "description": "HTML signature. null clears it."
+          },
+          {
+            "key": "bcc_email",
+            "optional": true,
+            "type": "string | null",
+            "description": "Address that gets a hidden copy. null clears it."
+          },
+          {
+            "key": "tags",
+            "optional": true,
+            "type": "string[] | null",
+            "description": "Tags. New names are created. The list you send takes the place of the one there. null clears it."
+          },
+          {
+            "key": "timezoneId",
+            "optional": true,
+            "type": "string | number",
+            "description": "ID of a time zone from the list in the API reference."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | number | null, sender_name?: string | number | null, email_from?: string | number | null, smtp?: { host?: string | number | null, port?: number | string | null, encryption?: string | number | null, status?: string | number | null } | JsonValue[] | null, imap?: Record<string, JsonValue> | JsonValue[] | null, limitation?: number | string | null, delay_type?: string | number | null, delay_fixed?: number | string | null, reply_to?: string | number | null, bcc_email?: string | number | null, tags?: (string | number)[] | null, updated_at?: string | number | null } | JsonValue[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "snovio.api.steps.deleteContent",
+      "shortPath": "steps.deleteContent",
+      "description": "Delete one version of the email of a step. The last version cannot be deleted. Only while the campaign is a draft, paused or scheduled.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "campaign_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "ID of the campaign."
+          },
+          {
+            "key": "step_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "ID of the email step: its _ref in campaigns.get."
+          },
+          {
+            "key": "content_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "ID of the version, from content in campaigns.get."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ success?: boolean | number | string | null } | JsonValue[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "snovio.api.steps.getContent",
+      "shortPath": "steps.getContent",
+      "description": "Get one version of the email of a step.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "campaign_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "ID of the campaign."
+          },
+          {
+            "key": "step_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "ID of the email step: its _ref in campaigns.get."
+          },
+          {
+            "key": "content_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "ID of the version, from content in campaigns.get."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | number | null, subject?: string | number | null, body?: string | number | null, plain_text?: boolean | number | string | null, usage?: string | number | null } | JsonValue[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "snovio.api.steps.updateContent",
+      "shortPath": "steps.updateContent",
+      "description": "Change parts of one version of the email of a step. What you leave out stays. A campaign that is scheduled sends the new text. Only while the campaign is a draft, paused or scheduled.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "campaign_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "ID of the campaign."
+          },
+          {
+            "key": "step_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "ID of the email step: its _ref in campaigns.get."
+          },
+          {
+            "key": "content_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "ID of the version, from content in campaigns.get."
+          },
+          {
+            "key": "subject",
+            "optional": true,
+            "type": "string",
+            "description": "Subject. It can hold {{variables}}."
+          },
+          {
+            "key": "body",
+            "optional": true,
+            "type": "string",
+            "description": "HTML text."
+          },
+          {
+            "key": "plain_text",
+            "optional": true,
+            "type": "boolean",
+            "description": "true sends plain text."
+          },
+          {
+            "key": "usage",
+            "optional": true,
+            "type": "active | pause",
+            "description": "Whether this version is used."
+          },
+          {
+            "key": "list_id",
+            "optional": true,
+            "type": "string | number | null",
+            "description": "ID of the list whose variables are checked, for a draft. Leave it out for the list of the campaign."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ id?: string | number | null, subject?: string | number | null, body?: string | number | null, plain_text?: boolean | number | string | null, usage?: string | number | null } | JsonValue[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "snovio.api.steps.writeContent",
+      "shortPath": "steps.writeContent",
+      "description": "Write one version of the email of a step. It overwrites what that version holds. Only while the campaign is a draft, paused or scheduled.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "campaign_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "ID of the campaign."
+          },
+          {
+            "key": "step_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "ID of the email step: its _ref in campaigns.get."
+          },
+          {
+            "key": "content_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "ID of the version, from content in campaigns.get."
+          },
+          {
+            "key": "subject",
+            "optional": false,
+            "type": "string",
+            "description": "Subject. It can hold {{variables}}."
+          },
+          {
+            "key": "body",
+            "optional": false,
+            "type": "string",
+            "description": "HTML text."
+          },
+          {
+            "key": "plain_text",
+            "optional": false,
+            "type": "boolean",
+            "description": "true sends plain text."
+          },
+          {
+            "key": "usage",
+            "optional": false,
+            "type": "active | pause",
+            "description": "Whether this version is used."
+          },
+          {
+            "key": "list_id",
+            "optional": true,
+            "type": "string | number | null",
+            "description": "ID of the list whose variables are checked, for a draft. Leave it out for the list of the campaign."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | number | null, subject?: string | number | null, body?: string | number | null, plain_text?: boolean | number | string | null, usage?: string | number | null } | JsonValue[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "snovio.api.warmups.create",
+      "shortPath": "warmups.create",
+      "description": "Create and start a warm-up campaign. It sends emails from the account every day until it is stopped.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "email_account_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "ID of the email account to warm up."
+          },
+          {
+            "key": "strategy",
+            "optional": true,
+            "type": "progressive | steady",
+            "description": "progressive grows from a small number, steady sends the same number each day. progressive when left out."
+          },
+          {
+            "key": "per_day",
+            "optional": false,
+            "type": "number",
+            "description": "Emails a day. The most depends on the plan."
+          },
+          {
+            "key": "increase",
+            "optional": true,
+            "type": "number",
+            "description": "Emails to add each day, for progressive."
+          },
+          {
+            "key": "email_content",
+            "optional": true,
+            "type": "autogenerated | specific",
+            "description": "specific uses subject and body. autogenerated when left out."
+          },
+          {
+            "key": "subject",
+            "optional": true,
+            "type": "string",
+            "description": "Subject, for specific."
+          },
+          {
+            "key": "body",
+            "optional": true,
+            "type": "string",
+            "description": "Text, for specific."
+          },
+          {
+            "key": "reply_rate",
+            "optional": true,
+            "type": "number",
+            "description": "Percent of emails that get a reply. 30 when left out."
+          },
+          {
+            "key": "campaign_deadline",
+            "optional": true,
+            "type": "string",
+            "description": "Last day."
+          },
+          {
+            "key": "providers",
+            "optional": true,
+            "type": "(gmail | microsoft | other)[]",
+            "description": "Mail providers of the recipients."
+          },
+          {
+            "key": "send_to_paid_domain",
+            "optional": true,
+            "type": "boolean",
+            "description": "Send to paid domains too."
+          },
+          {
+            "key": "enable_ctd",
+            "optional": true,
+            "type": "boolean",
+            "description": "Use the custom tracking domain."
+          },
+          {
+            "key": "enable_proxy",
+            "optional": true,
+            "type": "boolean",
+            "description": "Use the dynamic proxy."
+          },
+          {
+            "key": "schedule_id",
+            "optional": true,
+            "type": "string | number",
+            "description": "ID of a sending schedule from campaigns.listSchedules."
+          },
+          {
+            "key": "template_name",
+            "optional": true,
+            "type": "string",
+            "description": "Name of a saved email template."
+          },
+          {
+            "key": "inbox_filter_tag",
+            "optional": true,
+            "type": "string",
+            "description": "Two words of 3 to 15 small letters with a hyphen, such as purple-tractor."
+          },
+          {
+            "key": "inbox_filter_tag_placement",
+            "optional": true,
+            "type": "body | subject",
+            "description": "Where the tag goes."
+          },
+          {
+            "key": "from",
+            "optional": true,
+            "type": "number",
+            "description": "Emails on the first day, for progressive. At most per_day."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | number | null } | JsonValue[]"
+          },
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "snovio.api.warmups.delete",
+      "shortPath": "warmups.delete",
+      "description": "Delete a warm-up campaign with its statistics.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number",
+            "description": "ID of the warm-up campaign."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ id?: string | number | null } | JsonValue[] | null"
+          },
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "snovio.api.warmups.get",
+      "shortPath": "warmups.get",
+      "description": "Get one warm-up campaign.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number",
+            "description": "ID of the warm-up campaign."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ id?: string | number | null, status?: string | number | null, reply_rate?: number | string | null, send_to_paid_domain?: boolean | number | string | null, start_date?: string | number | null, campaign_deadline?: string | number | null, strategy?: string | number | null, per_day?: number | string | null, from?: number | string | null, increase?: number | string | null, subject?: string | number | null, body?: string | number | null, template_name?: string | number | null, enable_ctd?: boolean | number | string | null, schedule?: JsonValue | null, email_account?: { id?: string | number | null, email_from?: string | number | null, type?: string | number | null, delay?: number | string | null, limit?: number | string | null, per_day?: number | string | null, schedule_required?: boolean | number | string | null, provider?: string | number | null, custom_tracking_domain?: string | number | null } | JsonValue[] | null, enable_proxy?: boolean | number | string | null, inbox_filter_tag?: string | number | null, inbox_filter_tag_placement?: string | number | null, global_inbox_filter_tag?: string | number | null, sent_today?: number | string | null, daily_limit?: number | string | null, total_saved_from_spam?: number | string | null, deliverability?: number | string | null, warm_up_error?: string | number | null } | JsonValue[] | null"
+          },
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "snovio.api.warmups.getFilterTag",
+      "shortPath": "warmups.getFilterTag",
+      "description": "Get the tag that all warm-up emails carry, for filters in a mailbox.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ enabled?: boolean | number | string | null, tag?: string | number | null, placement?: string | number | null } | JsonValue[] | null"
+          },
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "snovio.api.warmups.getStatistics",
+      "shortPath": "warmups.getStatistics",
+      "description": "Get what a warm-up campaign sent each day and how much reached the inbox.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number",
+            "description": "ID of the warm-up campaign."
+          },
+          {
+            "key": "period",
+            "optional": true,
+            "type": "two_weeks | month",
+            "description": "A fixed period. Give this, or date_from and date_to."
+          },
+          {
+            "key": "date_from",
+            "optional": true,
+            "type": "string",
+            "description": "First day."
+          },
+          {
+            "key": "date_to",
+            "optional": true,
+            "type": "string",
+            "description": "Last day."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ daily_statistics?: Record<string, { emails_sent?: number | string | null, replies?: number | string | null, bounces?: number | string | null, spam_emails?: number | string | null, inbox_emails?: number | string | null, categories_emails?: number | string | null, scheduled?: number | string | null }> | JsonValue[] | null, provider_statistics?: { google?: { id?: string | number | null, count?: number | string | null, spam?: number | string | null, percent?: number | string | null, categories?: number | string | null } | JsonValue[] | null, outlook?: { id?: string | number | null, count?: number | string | null, spam?: number | string | null, percent?: number | string | null } | JsonValue[] | null, hostinger?: { id?: string | number | null, count?: number | string | null, spam?: number | string | null, percent?: number | string | null } | JsonValue[] | null, other?: { id?: string | number | null, count?: number | string | null, spam?: number | string | null, percent?: number | string | null } | JsonValue[] | null } | JsonValue[] | null, deliverability?: { inbox?: { count?: number | string | null, percent?: number | string | null } | JsonValue[] | null, spam?: { count?: number | string | null, percent?: number | string | null } | JsonValue[] | null, categories?: { count?: number | string | null, percent?: number | string | null } | JsonValue[] | null } | JsonValue[] | null, is_calculated?: boolean | number | string | null } | JsonValue[] | null"
+          },
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "snovio.api.warmups.list",
+      "shortPath": "warmups.list",
+      "description": "List warm-up campaigns.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Page number, from 1."
+          },
+          {
+            "key": "per_page",
+            "optional": true,
+            "type": "20 | 50 | 100",
+            "description": "Rows per page."
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "active | paused | completed | error",
+            "description": "Only campaigns with this status."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | number | null, status?: string | number | null, reply_rate?: number | string | null, send_to_paid_domain?: boolean | number | string | null, start_date?: string | number | null, campaign_deadline?: string | number | null, strategy?: string | number | null, per_day?: number | string | null, from?: number | string | null, increase?: number | string | null, subject?: string | number | null, body?: string | number | null, template_name?: string | number | null, enable_ctd?: boolean | number | string | null, schedule?: JsonValue | null, email_account?: { id?: string | number | null, email_from?: string | number | null, type?: string | number | null, delay?: number | string | null, limit?: number | string | null, per_day?: number | string | null, schedule_required?: boolean | number | string | null, provider?: string | number | null, custom_tracking_domain?: string | number | null } | JsonValue[] | null, enable_proxy?: boolean | number | string | null, inbox_filter_tag?: string | number | null, inbox_filter_tag_placement?: string | number | null, global_inbox_filter_tag?: string | number | null, sent_today?: number | string | null, daily_limit?: number | string | null, total_saved_from_spam?: number | string | null, deliverability?: number | string | null, warm_up_error?: string | number | null }[]"
+          },
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "{ total_items?: number | string | null, page?: number | string | null, per_page?: number | string | null, total_pages?: number | string | null } | JsonValue[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "snovio.api.warmups.setFilterTag",
+      "shortPath": "warmups.setFilterTag",
+      "description": "Turn the shared tag of all warm-up campaigns on or off, or change it. While it is on, it replaces the tag of each campaign.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "enabled",
+            "optional": false,
+            "type": "boolean",
+            "description": "true turns the tag on, false off."
+          },
+          {
+            "key": "tag",
+            "optional": true,
+            "type": "string",
+            "description": "Needed to turn the tag on. Two words of 3 to 15 small letters with a hyphen, such as purple-tractor."
+          },
+          {
+            "key": "placement",
+            "optional": true,
+            "type": "body | subject",
+            "description": "Where the tag goes."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ enabled?: boolean | number | string | null, tag?: string | number | null, placement?: string | number | null } | JsonValue[] | null"
+          },
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "snovio.api.warmups.update",
+      "shortPath": "warmups.update",
+      "description": "Change, pause, resume or end a warm-up campaign. What you leave out stays.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number",
+            "description": "ID of the warm-up campaign."
+          },
+          {
+            "key": "strategy",
+            "optional": true,
+            "type": "progressive | steady",
+            "description": "progressive grows from a small number, steady sends the same number each day."
+          },
+          {
+            "key": "per_day",
+            "optional": true,
+            "type": "number",
+            "description": "Emails a day. The most depends on the plan."
+          },
+          {
+            "key": "increase",
+            "optional": true,
+            "type": "number",
+            "description": "Emails to add each day, for progressive."
+          },
+          {
+            "key": "email_content",
+            "optional": true,
+            "type": "autogenerated | specific",
+            "description": "specific uses subject and body."
+          },
+          {
+            "key": "subject",
+            "optional": true,
+            "type": "string",
+            "description": "Subject, for specific."
+          },
+          {
+            "key": "body",
+            "optional": true,
+            "type": "string",
+            "description": "Text, for specific."
+          },
+          {
+            "key": "reply_rate",
+            "optional": true,
+            "type": "number",
+            "description": "Percent of emails that get a reply."
+          },
+          {
+            "key": "campaign_deadline",
+            "optional": true,
+            "type": "string",
+            "description": "Last day."
+          },
+          {
+            "key": "providers",
+            "optional": true,
+            "type": "(gmail | microsoft | other)[]",
+            "description": "Mail providers of the recipients."
+          },
+          {
+            "key": "send_to_paid_domain",
+            "optional": true,
+            "type": "boolean",
+            "description": "Send to paid domains too."
+          },
+          {
+            "key": "enable_ctd",
+            "optional": true,
+            "type": "boolean",
+            "description": "Use the custom tracking domain."
+          },
+          {
+            "key": "enable_proxy",
+            "optional": true,
+            "type": "boolean",
+            "description": "Use the dynamic proxy."
+          },
+          {
+            "key": "schedule_id",
+            "optional": true,
+            "type": "string | number",
+            "description": "ID of a sending schedule from campaigns.listSchedules."
+          },
+          {
+            "key": "template_name",
+            "optional": true,
+            "type": "string",
+            "description": "Name of a saved email template."
+          },
+          {
+            "key": "inbox_filter_tag",
+            "optional": true,
+            "type": "string | null",
+            "description": "Two words of 3 to 15 small letters with a hyphen, such as purple-tractor. null takes it away."
+          },
+          {
+            "key": "inbox_filter_tag_placement",
+            "optional": true,
+            "type": "body | subject",
+            "description": "Where the tag goes."
+          },
+          {
+            "key": "from",
+            "optional": true,
+            "type": "number",
+            "description": "Emails on the first day. Needed with strategy progressive."
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "active | paused | completed",
+            "description": "New status. Delete with warmups.delete."
+          },
+          {
+            "key": "make_endless",
+            "optional": true,
+            "type": "boolean",
+            "description": "true takes the last day away."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ id?: string | number | null } | JsonValue[] | null"
+          },
+          {
+            "key": "success",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "snovio.api.webhooks.create",
+      "shortPath": "webhooks.create",
+      "description": "Send an event of the account to a web address from now on. Snov.io does not sign what it sends.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event_object",
+            "optional": false,
+            "type": "string",
+            "description": "What it is about: campaign_email, campaign_reply, campaign_li_reply, campaign_li, company, prospect, email_verification, email or database_search."
+          },
+          {
+            "key": "event_action",
+            "optional": false,
+            "type": "string",
+            "description": "What happened. campaign_email: sent, first_sent, opened, bounced, clicked. campaign_reply: received, first_received, autoreply_received. campaign_li_reply: received, first_received. campaign_li: connection_request_accepted. prospect: campaign_finished, unsubscribed, found_by_li_url, found_emails_by_name_by_domain, found_company_by_domain. company: found_domains_by_names, found_company_by_domain. email_verification: verified. email: found_emails_by_domain, found_generic_contacts_by_domain, found_prospect_emails. database_search: task_result."
+          },
+          {
+            "key": "endpoint_url",
+            "optional": false,
+            "type": "string",
+            "description": "HTTPS address that gets the events."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | number | null, end_point?: string | number | null, event_object?: string | number | null, event_action?: string | number | null, created_at?: number | string | null, status?: string | number | null } | JsonValue[]"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "{ user_id?: string | number | null } | JsonValue[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "snovio.api.webhooks.delete",
+      "shortPath": "webhooks.delete",
+      "description": "Delete a webhook.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number",
+            "description": "ID of the webhook."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ success?: boolean | number | string | null } | JsonValue[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "snovio.api.webhooks.list",
+      "shortPath": "webhooks.list",
+      "description": "List the webhooks of the account. Only the host of each address is shown.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ data?: { id?: string | number | null, end_point?: string | number | null, event_object?: string | number | null, event_action?: string | number | null, status?: string | number | null, created_at?: number | string | null } | JsonValue[] | null }[]"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "{ webhooks_count?: number | string | null, user_id?: string | number | null } | JsonValue[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "snovio.api.webhooks.setStatus",
+      "shortPath": "webhooks.setStatus",
+      "description": "Turn a webhook on or off.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number",
+            "description": "ID of the webhook."
+          },
+          {
+            "key": "status",
+            "optional": false,
+            "type": "active | deactivated",
+            "description": "New status."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | number | null, end_point?: string | number | null, event_object?: string | number | null, event_action?: string | number | null, created_at?: number | string | null, status?: string | number | null } | JsonValue[]"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "{ user_id?: string | number | null } | JsonValue[] | null"
+          }
+        ]
+      }
+    }
+  ],
+  "webhooks": [],
+  "db": []
+}

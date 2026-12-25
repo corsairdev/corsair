@@ -1,0 +1,1149 @@
+---
+title: "ablefy API: Classic"
+sidebarTitle: "Classic"
+description: "ablefy API reference for Classic: 39 `ablefy.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [ablefy API reference](/plugins/ablefy/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## cancelOrder
+
+`classic.cancelOrder`
+
+Cancel an order by its token. The customer can get an email.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.ablefy.api.classic.cancelOrder({ token: 'n9uewVbvngfz-AGyp4AQ' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `token` | `string \| number` | Yes | Order token |
+
+
+
+**Output:** `JsonValue`
+
+
+---
+
+## createFreeOrder
+
+`classic.createFreeOrder`
+
+Give someone access to a product with a free order. ablefy can email them.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.ablefy.api.classic.createFreeOrder({
+	product_id: 52817,
+	email: 'ann@example.com',
+	first_name: 'Ann',
+	last_name: 'Example',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `product_id` | `string \| number` | Yes | — |
+| `email` | `string` | Yes | — |
+| `first_name` | `string` | Yes | — |
+| `last_name` | `string` | Yes | — |
+| `ticket_date_id` | `string \| number` | No | For an event: the id of the date |
+
+
+
+**Output:** `JsonValue`
+
+
+---
+
+## createFunnel
+
+`classic.createFunnel`
+
+Create a sales funnel with its first page or link. Buyers see it once a product uses it: classic.createProductFunnel.
+
+**Risk:** `write`
+
+```ts
+await corsair.ablefy.api.classic.createFunnel({
+	funnel_node_attributes: { content_page_id: 'abc123', form: 'node_page', redirection_url: 'https://example.org/page' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | No | funnel name |
+| `forward_url_params` | `boolean` | No | Forward checkout URL params to the funnel pages |
+| `funnel_node_attributes` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="funnel_node_attributes full type">
+
+```text
+{
+  content_page_id?: string | number,
+  form?: node_page | node_link,
+  redirection_url?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `JsonValue`
+
+
+---
+
+## createFunnelNode
+
+`classic.createFunnelNode`
+
+Add a page or link after another node, for buyers who said yes or no there. Buyers see it at once when the funnel is in use.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.ablefy.api.classic.createFunnelNode({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `parent_id` | `string \| number` | No | — |
+| `direction` | `yes \| no` | No | Funnel node direction |
+| `content_page_id` | `string \| number` | No | Required postsell id |
+| `form` | `node_page \| node_link` | No | Funnel node form |
+| `redirection_url` | `string` | No | Redirection url if type is link |
+
+
+
+**Output:** `JsonValue`
+
+
+---
+
+## createProduct
+
+`classic.createProduct`
+
+Create a product that is private and not active. Put it on sale with classic.updateProduct.
+
+**Risk:** `write`
+
+```ts
+await corsair.ablefy.api.classic.createProduct({ name: 'Example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Product name |
+| `success_url` | `string` | No | — |
+| `cancel_url` | `string` | No | — |
+| `error_url` | `string` | No | — |
+| `page_header` | `string` | No | — |
+| `page_footer` | `string` | No | — |
+| `free` | `boolean` | No | — |
+| `performance_period` | `boolean` | No | — |
+| `performance_period_type` | `purchase_date \| custom_text \| relative_date` | No | — |
+| `performance_period_text` | `string` | No | — |
+| `form` | `download \| course \| event \| service` | No | — |
+| `forward` | `object` | No | — |
+| `prices_attributes` | `object[]` | No | An array of prices |
+| `success_email` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="forward full type">
+
+```text
+{
+  first_name?: string,
+  last_name?: string,
+  email?: string,
+  coupon?: string,
+  campaign_id?: string | number
+}
+```
+</Accordion>
+
+<Accordion title="prices_attributes full type">
+
+```text
+{
+  id?: string | number,
+  position?: number,
+  pricing_plan_id: string | number
+}[]
+```
+</Accordion>
+
+<Accordion title="success_email full type">
+
+```text
+{
+  subject_en?: string,
+  subject_de?: string,
+  body_en?: string,
+  body_de?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `JsonValue`
+
+
+---
+
+## createProductFunnel
+
+`classic.createProductFunnel`
+
+Use a funnel for a product, so its buyers go through it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.ablefy.api.classic.createProductFunnel({ product_id: 52817, funnel_id: 95 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `product_id` | `string \| number` | Yes | — |
+| `funnel_id` | `string \| number` | Yes | — |
+
+
+
+**Output:** `JsonValue`
+
+
+---
+
+## createWebhookEndpoint
+
+`classic.createWebhookEndpoint`
+
+Send events of the seller account to an address. They can hold customer data and are not signed.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.ablefy.api.classic.createWebhookEndpoint({ name: 'Example', url: 'https://yourapp.com/webhooks/ablefy' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Webhook endpoint name |
+| `url` | `string` | Yes | The whole https address. Replies show it only as far as the host, so keep it in your own records |
+| `event_form` | `all_events \| selected_events` | No | — |
+| `event_ids` | `(string \| number)[]` | No | Ids of the events, for selected_events |
+| `request_format` | `x_www_form_urlencoded \| json` | No | — |
+
+
+
+**Output:** `JsonValue`
+
+
+---
+
+## deleteFunnel
+
+`classic.deleteFunnel`
+
+Delete a sales funnel.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.ablefy.api.classic.deleteFunnel({ id: 201734 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Id |
+
+
+
+**Output:** `null`
+
+
+---
+
+## deleteFunnelNode
+
+`classic.deleteFunnelNode`
+
+Delete a funnel node.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.ablefy.api.classic.deleteFunnelNode({ id: 201734 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Id |
+
+
+
+**Output:** `null`
+
+
+---
+
+## deletePricingPlan
+
+`classic.deletePricingPlan`
+
+Delete a pricing plan.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.ablefy.api.classic.deletePricingPlan({ id: 201734 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Id |
+
+
+
+**Output:** `null`
+
+
+---
+
+## deleteProductFunnel
+
+`classic.deleteProductFunnel`
+
+Stop using a funnel for a product.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.ablefy.api.classic.deleteProductFunnel({ id: 201734 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Id |
+
+
+
+**Output:** `null`
+
+
+---
+
+## deleteWebhookEndpoint
+
+`classic.deleteWebhookEndpoint`
+
+Delete a webhook endpoint of the seller account.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.ablefy.api.classic.deleteWebhookEndpoint({ id: 201734 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Id |
+
+
+
+**Output:** `null`
+
+
+---
+
+## enrollPublisher
+
+`classic.enrollPublisher`
+
+Add a publisher to an affiliate program, so they can earn commission.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.ablefy.api.classic.enrollPublisher({ id: 201734, affiliate_program_id: 4410 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Id |
+| `affiliate_program_id` | `string \| number` | Yes | Affilaite program ID |
+
+
+
+**Output:** `JsonValue`
+
+
+---
+
+## getFunnel
+
+`classic.getFunnel`
+
+Get one sales funnel.
+
+**Risk:** `read`
+
+```ts
+await corsair.ablefy.api.classic.getFunnel({ id: 201734 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Id |
+
+
+
+**Output:** `JsonValue`
+
+
+---
+
+## getFunnelNode
+
+`classic.getFunnelNode`
+
+Get one funnel node.
+
+**Risk:** `read`
+
+```ts
+await corsair.ablefy.api.classic.getFunnelNode({ id: 201734 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Id |
+
+
+
+**Output:** `JsonValue`
+
+
+---
+
+## getOrder
+
+`classic.getOrder`
+
+Get one order by its id or token.
+
+**Risk:** `read`
+
+```ts
+await corsair.ablefy.api.classic.getOrder({ id: 201734 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Order ID or order token |
+
+
+
+**Output:** `JsonValue`
+
+
+---
+
+## getPayment
+
+`classic.getPayment`
+
+Get one payment.
+
+**Risk:** `read`
+
+```ts
+await corsair.ablefy.api.classic.getPayment({ id: 201734 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Payment ID |
+
+
+
+**Output:** `JsonValue`
+
+
+---
+
+## getPricingPlan
+
+`classic.getPricingPlan`
+
+Get one pricing plan with its prices, intervals and splitting type.
+
+**Risk:** `read`
+
+```ts
+await corsair.ablefy.api.classic.getPricingPlan({ id: 201734 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Id |
+
+
+
+**Output:** `JsonValue`
+
+
+---
+
+## getProduct
+
+`classic.getProduct`
+
+Get one product with its pricing plans and authors.
+
+**Risk:** `read`
+
+```ts
+await corsair.ablefy.api.classic.getProduct({ id: 201734 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | PaymentLink ID |
+
+
+
+**Output:** `JsonValue`
+
+
+---
+
+## getProductFunnel
+
+`classic.getProductFunnel`
+
+Get one link between a product and a funnel.
+
+**Risk:** `read`
+
+```ts
+await corsair.ablefy.api.classic.getProductFunnel({ id: 201734 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Id |
+
+
+
+**Output:** `JsonValue`
+
+
+---
+
+## getTransfer
+
+`classic.getTransfer`
+
+Get one transfer of money by its id.
+
+**Risk:** `read`
+
+```ts
+await corsair.ablefy.api.classic.getTransfer({ id: 201734 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Transfer ID |
+
+
+
+**Output:** `JsonValue`
+
+
+---
+
+## getWebhookEndpoint
+
+`classic.getWebhookEndpoint`
+
+Get one webhook endpoint of the seller account.
+
+**Risk:** `read`
+
+```ts
+await corsair.ablefy.api.classic.getWebhookEndpoint({ id: 201734 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Id |
+
+
+
+**Output:** `JsonValue`
+
+
+---
+
+## listAffiliateRedirections
+
+`classic.listAffiliateRedirections`
+
+List affiliate redirections.
+
+**Risk:** `read`
+
+```ts
+await corsair.ablefy.api.classic.listAffiliateRedirections({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `JsonValue`
+
+
+---
+
+## listFunnelNodes
+
+`classic.listFunnelNodes`
+
+List funnel nodes, the pages and links of funnels.
+
+**Risk:** `read`
+
+```ts
+await corsair.ablefy.api.classic.listFunnelNodes({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `JsonValue`
+
+
+---
+
+## listFunnels
+
+`classic.listFunnels`
+
+List sales funnels.
+
+**Risk:** `read`
+
+```ts
+await corsair.ablefy.api.classic.listFunnels({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `JsonValue`
+
+
+---
+
+## listInvoices
+
+`classic.listInvoices`
+
+List invoices, page by page.
+
+**Risk:** `read`
+
+```ts
+await corsair.ablefy.api.classic.listInvoices({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | Page number |
+| `date_from` | `string \| string` | No | Date "from" in ISO8601 format |
+| `date_to` | `string \| string` | No | Date "to" in ISO8601 format |
+| `predefined_date_range` | `last_month \| current_year \| last_year` | No | Predifined date range, overrides "date_from" and "date_to" |
+| `invoice_state` | `unpaid \| paid \| canceled \| non_payable \| issued` | No | Filter by Invoice status. This API reports credit notes as "issued" and keeps doing so; "non_payable" is accepted as an alias on input |
+| `payment_state` | `payment_waiting \| paying \| paid \| payment_paused \| payment_canceled \| payment_refunded \| payment_not_completed \| payment_chargebacked \| payment_pending` | No | Filter by Order status |
+| `product_id` | `string \| number` | No | Filter by Product ID |
+
+
+
+**Output:** `JsonValue`
+
+
+---
+
+## listPricingPlans
+
+`classic.listPricingPlans`
+
+List pricing plans.
+
+**Risk:** `read`
+
+```ts
+await corsair.ablefy.api.classic.listPricingPlans({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `JsonValue`
+
+
+---
+
+## listProductFunnels
+
+`classic.listProductFunnels`
+
+List which product uses which funnel.
+
+**Risk:** `read`
+
+```ts
+await corsair.ablefy.api.classic.listProductFunnels({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `JsonValue`
+
+
+---
+
+## listProducts
+
+`classic.listProducts`
+
+List products.
+
+**Risk:** `read`
+
+```ts
+await corsair.ablefy.api.classic.listProducts({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `JsonValue`
+
+
+---
+
+## listPublishers
+
+`classic.listPublishers`
+
+List publishers, the affiliates who promote your products.
+
+**Risk:** `read`
+
+```ts
+await corsair.ablefy.api.classic.listPublishers({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `JsonValue`
+
+
+---
+
+## listTickets
+
+`classic.listTickets`
+
+List the tickets sold for an event, oldest change first. For the next page send the highest updated_at as last_updated_date, until a page has fewer than count.
+
+**Risk:** `read`
+
+```ts
+await corsair.ablefy.api.classic.listTickets({ id: 201734 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Event ID |
+| `last_updated_date` | `string \| string` | No | Last updated date of the tickets |
+| `count` | `number` | No | Number of records to return, at most 5000 |
+
+
+
+**Output:** `JsonValue`
+
+
+---
+
+## listWebhookEndpoints
+
+`classic.listWebhookEndpoints`
+
+List the webhook endpoints of the seller account.
+
+**Risk:** `read`
+
+```ts
+await corsair.ablefy.api.classic.listWebhookEndpoints({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `JsonValue`
+
+
+---
+
+## refundPayment
+
+`classic.refundPayment`
+
+Pay a payment back. Give the whole amount to refund all of it.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.ablefy.api.classic.refundPayment({ id: 201734, amount: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Id |
+| `amount` | `number` | Yes | Amount to pay back. Give the whole amount of the payment to refund all of it |
+
+
+
+**Output:** `JsonValue`
+
+
+---
+
+## unenrollPublisher
+
+`classic.unenrollPublisher`
+
+Take a publisher out of an affiliate program.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.ablefy.api.classic.unenrollPublisher({ id: 201734, affiliate_program_id: 4410 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Id |
+| `affiliate_program_id` | `string \| number` | Yes | Affilaite program ID |
+
+
+
+**Output:** `JsonValue`
+
+
+---
+
+## updateFunnel
+
+`classic.updateFunnel`
+
+Change a sales funnel, which buyers may be going through now.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.ablefy.api.classic.updateFunnel({
+	id: 201734,
+	funnel_node_attributes: { content_page_id: 'abc123', form: 'node_page', redirection_url: 'https://example.org/page' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Id |
+| `name` | `string` | No | funnel name |
+| `forward_url_params` | `boolean` | No | Forward checkout URL params to the funnel pages |
+| `funnel_node_attributes` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="funnel_node_attributes full type">
+
+```text
+{
+  content_page_id?: string | number,
+  form?: node_page | node_link,
+  redirection_url?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `JsonValue`
+
+
+---
+
+## updateFunnelNode
+
+`classic.updateFunnelNode`
+
+Change a funnel node, which buyers may see now.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.ablefy.api.classic.updateFunnelNode({ id: 201734 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Id |
+| `parent_id` | `string \| number` | No | — |
+| `direction` | `yes \| no` | No | Funnel node direction |
+| `content_page_id` | `string \| number` | No | Required postsell id |
+| `form` | `node_page \| node_link` | No | Funnel node form |
+| `redirection_url` | `string` | No | Redirection url if type is link |
+
+
+
+**Output:** `JsonValue`
+
+
+---
+
+## updateProduct
+
+`classic.updateProduct`
+
+Change a product, also whether it is on sale. ablefy sets active, private, performance_period and form to their defaults when they are missing, so give all four: read them first with classic.getProduct.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.ablefy.api.classic.updateProduct({
+	id: 201734,
+	name: 'Example',
+	active: false,
+	private: true,
+	performance_period: false,
+	form: 'download',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Id |
+| `name` | `string` | Yes | Product name |
+| `success_url` | `string` | No | — |
+| `cancel_url` | `string` | No | — |
+| `error_url` | `string` | No | — |
+| `webhook_endpoint_ids` | `(string \| number)[]` | No | — |
+| `webhook_url` | `string` | No | — |
+| `page_header` | `string` | No | — |
+| `page_footer` | `string` | No | — |
+| `free` | `boolean` | No | — |
+| `active` | `boolean` | Yes | — |
+| `private` | `boolean` | Yes | — |
+| `performance_period` | `boolean` | Yes | — |
+| `performance_period_type` | `purchase_date \| custom_text \| relative_date` | No | — |
+| `performance_period_text` | `string` | No | — |
+| `form` | `download \| course \| event \| service` | Yes | — |
+| `webhook_endpoint_form` | `all_webhook_endpoints \| selected_webhook_endpoints \| no_webhook_endpoints` | No | — |
+| `forward` | `object` | No | — |
+| `team_members` | `object[]` | No | — |
+| `prices_attributes` | `object[]` | No | An array of prices |
+| `success_email` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="forward full type">
+
+```text
+{
+  first_name?: string,
+  last_name?: string,
+  email?: string,
+  coupon?: string,
+  campaign_id?: string | number
+}
+```
+</Accordion>
+
+<Accordion title="team_members full type">
+
+```text
+{
+  id: string | number,
+  commission?: number
+}[]
+```
+</Accordion>
+
+<Accordion title="prices_attributes full type">
+
+```text
+{
+  id?: string | number,
+  position?: number,
+  pricing_plan_id: string | number
+}[]
+```
+</Accordion>
+
+<Accordion title="success_email full type">
+
+```text
+{
+  subject_en?: string,
+  subject_de?: string,
+  body_en?: string,
+  body_de?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `JsonValue`
+
+
+---
+
+## updateProductFunnel
+
+`classic.updateProductFunnel`
+
+Change which product uses which funnel.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.ablefy.api.classic.updateProductFunnel({ id: 201734, product_id: 52817, funnel_id: 95 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Id |
+| `product_id` | `string \| number` | Yes | — |
+| `funnel_id` | `string \| number` | Yes | — |
+
+
+
+**Output:** `JsonValue`
+
+
+---
+
+## updateWebhookEndpoint
+
+`classic.updateWebhookEndpoint`
+
+Change a webhook endpoint of the seller account. ablefy does not say what happens to values that are left out, so read it first and send all of them. Replies show url only as far as the host, so send the address from your own records.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.ablefy.api.classic.updateWebhookEndpoint({ id: 201734, name: 'Example', url: 'https://yourapp.com/webhooks/ablefy' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Id |
+| `name` | `string` | Yes | Webhook endpoint name |
+| `url` | `string` | Yes | The whole https address. Replies show it only as far as the host, so keep it in your own records |
+| `event_form` | `all_events \| selected_events` | No | — |
+| `event_ids` | `(string \| number)[]` | No | Ids of the events, for selected_events |
+| `request_format` | `x_www_form_urlencoded \| json` | No | — |
+
+
+
+**Output:** `JsonValue`
+
+
+---
+

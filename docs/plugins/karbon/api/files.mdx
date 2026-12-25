@@ -1,0 +1,288 @@
+---
+title: "Karbon API: Files"
+sidebarTitle: "Files"
+description: "Karbon API reference for Files: 6 `karbon.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Karbon API reference](/plugins/karbon/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## download
+
+`files.download`
+
+Download a file by its FileContextKey.
+
+**Risk:** `read`
+
+```ts
+await corsair.karbon.api.files.download({ FileContextKey: 'S8bsBjvCRJ3' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `FileContextKey` | `string \| number` | Yes | The FileContextKey of the file to download. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a file id (fil_…): pass it to another app wherever that app takes a file URL, or read its text a page at a time with corsair.files.api files.text. |
+| `sourceUrl` | `string` | No | The app's own short-lived link to this file, when it gives one. Anyone holding it can download the file until sourceUrlExpiresAt. |
+| `sourceUrlExpiresAt` | `string` | No | When sourceUrl stops working (ISO 8601), when the app says. Missing when the app gives no time. |
+
+
+
+---
+
+## downloadByUrl
+
+`files.downloadByUrl`
+
+Download a file or an invoice PDF from the link another call returned. The link works for 15 minutes.
+
+**Risk:** `read`
+
+```ts
+await corsair.karbon.api.files.downloadByUrl({ DownloadUrl: '/v3/Files?token=eyJ0eXAiOiJKV1Qi' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `DownloadUrl` | `string` | Yes | DownloadUrl of a file or InvoicePdfUrl of an invoice. It works for 15 minutes. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a file id (fil_…): pass it to another app wherever that app takes a file URL, or read its text a page at a time with corsair.files.api files.text. |
+| `sourceUrl` | `string` | No | The app's own short-lived link to this file, when it gives one. Anyone holding it can download the file until sourceUrlExpiresAt. |
+| `sourceUrlExpiresAt` | `string` | No | When sourceUrl stops working (ISO 8601), when the app says. Missing when the app gives no time. |
+
+
+
+---
+
+## get
+
+`files.get`
+
+Get the details of one file.
+
+**Risk:** `read`
+
+```ts
+await corsair.karbon.api.files.get({ FileContextKey: 'S8bsBjvCRJ3' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `FileContextKey` | `string \| number` | Yes | The FileContextKey of the file to retrieve. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `FileContextKey` | `string` | Yes | — |
+| `Source` | `string \| null` | No | — |
+| `FileName` | `string \| null` | No | — |
+| `FileSize` | `number \| string \| null` | No | — |
+| `MimeType` | `string \| null` | No | — |
+| `DownloadUrl` | `string \| null` | No | — |
+| `DateCreated` | `string \| null` | No | — |
+| `IsArchived` | `boolean \| null` | No | — |
+| `IsShared` | `boolean \| null` | No | — |
+| `FolderPath` | `string \| null` | No | — |
+
+
+
+---
+
+## list
+
+`files.list`
+
+List the files on a client, work item or other record, with their total. Without top it returns all of them.
+
+**Risk:** `read`
+
+```ts
+await corsair.karbon.api.files.list({
+	EntityType: 'WorkItem',
+	EntityKey: '3bXVhdMHgc9P',
+	filter: 'IsShared eq true',
+	top: 50,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `EntityType` | `Contact \| Organization \| WorkItem` | Yes | What the key belongs to. For a client group, use clientGroups.listFiles. |
+| `EntityKey` | `string` | Yes | The unique key to list files for. |
+| `filter` | `string` | No | An OData filter. Put text in single quotes and double any quote inside it. Fields: IsArchived, IsShared, Source, MimeType, all with eq. Join with and. Example: IsArchived eq false and MimeType eq 'application/pdf' |
+| `orderBy` | `DateCreated \| DateCreated desc` | No | Property to sort by. Add " desc" for newest or highest first. |
+| `skip` | `number` | No | Files to skip. Add top until you reach TotalCount. |
+| `top` | `number` | No | Records to return, up to 500. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `EntityKey` | `string \| null` | No | — |
+| `EntityType` | `string \| null` | No | — |
+| `TotalCount` | `number \| string \| null` | No | — |
+| `Attachments` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="Attachments full type">
+
+```text
+{
+  FileContextKey?: string | null,
+  Source?: string | null,
+  FileName?: string | null,
+  FileSize?: number | string | null,
+  MimeType?: string | null,
+  DownloadUrl?: string | null,
+  DateCreated?: string | null,
+  IsArchived?: boolean | null,
+  IsShared?: boolean | null,
+  FolderPath?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`files.update`
+
+Move a work item file to another folder, or archive or restore a file. A file moved out of a client portal folder can't be moved back. Archiving hides a shared file from the client, and restoring shows it again.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.karbon.api.files.update({
+	FileContextKey: '2S3RNjkR66Ln',
+	body: { FolderPath: 'Received' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `FileContextKey` | `string \| number` | Yes | The FileContextKey of the file to move, archive or unarchive. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  FolderPath?: string | null,
+  IsArchived?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+
+## upload
+
+`files.upload`
+
+Upload a file to a client or work item.
+
+**Risk:** `write`
+
+```ts
+await corsair.karbon.api.files.upload({
+	EntityType: 'WorkItem',
+	EntityKey: 'RXq4mD62PXg',
+	file: { base64: 'JVBERi0xLjc=', filename: 'proposal.pdf', contentType: 'application/pdf' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `EntityType` | `Contact \| Organization \| ClientGroup \| WorkItem` | Yes | What the key belongs to. |
+| `EntityKey` | `string` | Yes | — |
+| `FolderPath` | `string` | No | A Path from workItems.listFolders. Only for a work item. |
+| `file` | `string \| object` | Yes | The file, as a public link, a Corsair file ID or base64. Karbon refuses programs, scripts and HTML. |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Id` | `string \| number` | Yes | The FileContextKey to use in files.get and files.download. |
+| `Name` | `string \| null` | No | — |
+| `MimeType` | `string \| null` | No | — |
+| `Size` | `number \| string \| null` | No | — |
+| `FolderPath` | `string \| null` | No | — |
+
+
+
+---
+

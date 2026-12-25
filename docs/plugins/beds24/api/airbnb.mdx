@@ -1,0 +1,411 @@
+---
+title: "Beds24 API: Airbnb"
+sidebarTitle: "Airbnb"
+description: "Beds24 API reference for Airbnb: 6 `beds24.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Beds24 API reference](/plugins/beds24/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## connectRoom
+
+`airbnb.connectRoom`
+
+Connect an Airbnb listing to a room. Beds24 then sends prices and availability to Airbnb, as connect says.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.beds24.api.airbnb.connectRoom({
+	airbnbUserId: '123456',
+	airbnbListingId: '789012',
+	connect: 'none',
+	roomId: 'abc123',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `airbnbUserId` | `string \| number` | Yes | Airbnb user id, from airbnb.listUsers |
+| `airbnbListingId` | `string \| number` | Yes | Airbnb listing id, from airbnb.listListings |
+| `connect` | `none \| inventory \| limited \| full` | Yes | What to keep in step with Airbnb: none, only prices and availability, limited, or full |
+| `roomId` | `string \| number` | Yes | Room that takes over the listing |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success?: boolean | number | string | null,
+  new?: JsonValue | null,
+  modified?: JsonValue | null,
+  errors?: {
+    action?: string | number | null,
+    field?: string | number | null,
+    message?: string | number | null
+  }[] | null,
+  warnings?: {
+    action?: string | number | null,
+    field?: string | number | null,
+    message?: string | number | null
+  }[] | null,
+  info?: {
+    action?: string | number | null,
+    field?: string | number | null,
+    message?: string | number | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## disconnectRoom
+
+`airbnb.disconnectRoom`
+
+Disconnect a room from Airbnb. Prices and availability are no longer kept in step.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.beds24.api.airbnb.disconnectRoom({ roomId: 'abc123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `roomId` | `string \| number` | Yes | Room to disconnect |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success?: boolean | number | string | null,
+  new?: JsonValue | null,
+  modified?: JsonValue | null,
+  errors?: {
+    action?: string | number | null,
+    field?: string | number | null,
+    message?: string | number | null
+  }[] | null,
+  warnings?: {
+    action?: string | number | null,
+    field?: string | number | null,
+    message?: string | number | null
+  }[] | null,
+  info?: {
+    action?: string | number | null,
+    field?: string | number | null,
+    message?: string | number | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## importListing
+
+`airbnb.importListing`
+
+Import an Airbnb listing as a new property, or into a property you have. connect decides whether Beds24 then controls the listing.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.beds24.api.airbnb.importListing({
+	airbnbUserId: '123456',
+	airbnbListingId: '789012',
+	connect: 'full',
+	propertyId: '3456789',
+	importBookings: true,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `airbnbUserId` | `string \| number` | Yes | Airbnb user id, from airbnb.listUsers |
+| `airbnbListingId` | `string \| number` | Yes | Airbnb listing id, from airbnb.listListings |
+| `connect` | `none \| inventory \| limited \| full` | Yes | What to keep in step with Airbnb: none, only prices and availability, limited, or full |
+| `propertyId` | `string \| number` | No | Property to import into. A new property is made when it is left out |
+| `importBlockedDates` | `boolean` | No | Import dates that are blocked at Airbnb |
+| `importBookings` | `boolean` | No | Import the bookings from Airbnb |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  success?: boolean | number | string | null,
+  new?: JsonValue | null,
+  modified?: JsonValue | null,
+  errors?: {
+    action?: string | number | null,
+    field?: string | number | null,
+    message?: string | number | null
+  }[] | null,
+  warnings?: {
+    action?: string | number | null,
+    field?: string | number | null,
+    message?: string | number | null
+  }[] | null,
+  info?: {
+    action?: string | number | null,
+    field?: string | number | null,
+    message?: string | number | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listListings
+
+`airbnb.listListings`
+
+List the Airbnb listings of a connected user.
+
+**Risk:** `read`
+
+```ts
+await corsair.beds24.api.airbnb.listListings({ airbnbUserId: '123456' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `airbnbUserId` | `string \| number` | Yes | — |
+| `airbnbListingId` | `string \| number` | No | If the airbnbListingId is not specified then all listings will be returned. Must be included to see room data. |
+| `airbnbApiVersion` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| number \| string \| null` | No | — |
+| `type` | `string \| number \| null` | No | — |
+| `count` | `number \| string \| null` | No | — |
+| `pages` | `object \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="pages full type">
+
+```text
+{
+  nextPageExists?: boolean | number | string | null,
+  nextPageLink?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  roomId?: string | number | null,
+  name?: string | number | null,
+  enabled?: boolean | number | string | null,
+  airbnbListing?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    property_type_category?: string | number | null,
+    room_type_category?: string | number | null,
+    bedrooms?: number | string | null,
+    bathrooms?: number | string | null,
+    beds?: number | string | null,
+    check_in_option?: {
+      category?: string | number | null
+    } | null,
+    has_availability?: boolean | number | string | null,
+    street?: string | number | null,
+    city?: string | number | null,
+    state?: string | number | null,
+    zipcode?: string | number | null,
+    country_code?: string | number | null,
+    lat?: number | string | null,
+    lng?: number | string | null,
+    directions?: string | number | null,
+    person_capacity?: number | string | null,
+    synchronization_category?: string | number | null,
+    listing_nickname?: string | number | null,
+    tier?: string | number | null,
+    display_exact_location_to_guest?: boolean | number | string | null,
+    house_manual?: string | number | null,
+    amenities?: {
+      AMENITY_NAME?: {
+        instruction?: string | number | null,
+        is_present?: boolean | number | string | null
+      } | null
+    }[] | null,
+    rate_plan_enabled?: boolean | number | string | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listReviews
+
+`airbnb.listReviews`
+
+List guest reviews of a room from Airbnb, up to 100.
+
+**Risk:** `read`
+
+```ts
+await corsair.beds24.api.airbnb.listReviews({ roomId: 1234567 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `roomId` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| number \| string \| null` | No | — |
+| `type` | `string \| number \| null` | No | — |
+| `count` | `number \| string \| null` | No | — |
+| `pages` | `object \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="pages full type">
+
+```text
+{
+  nextPageExists?: boolean | number | string | null,
+  nextPageLink?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  category_ratings?: {
+    category?: string | number | null,
+    comment?: string | number | null,
+    rating?: number | string | null,
+    review_category_tags?: (string | number)[] | null
+  }[] | null,
+  expires_at?: number | string | null,
+  first_completed_at?: string | number | null,
+  hidden?: boolean | number | string | null,
+  overall_rating?: number | string | null,
+  private_feedback?: string | number | null,
+  public_review?: string | number | null,
+  responded_at?: string | number | null,
+  reviewee_id?: string | number | null,
+  reviewee_response?: string | number | null,
+  reviewee_role?: string | number | null,
+  reviewer_id?: string | number | null,
+  reviewer_role?: string | number | null,
+  submitted?: boolean | number | string | null,
+  submitted_at?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listUsers
+
+`airbnb.listUsers`
+
+List the Airbnb users connected to the account.
+
+**Risk:** `read`
+
+```ts
+await corsair.beds24.api.airbnb.listUsers({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| number \| string \| null` | No | — |
+| `type` | `string \| number \| null` | No | — |
+| `count` | `number \| string \| null` | No | — |
+| `pages` | `object \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="pages full type">
+
+```text
+{
+  nextPageExists?: boolean | number | string | null,
+  nextPageLink?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  airbnbUser?: {
+    airbnbUserId?: string | number | null,
+    firstName?: string | number | null,
+    picture?: string | number | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

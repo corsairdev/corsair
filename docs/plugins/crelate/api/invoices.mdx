@@ -1,0 +1,350 @@
+---
+title: "Crelate API: Invoices"
+sidebarTitle: "Invoices"
+description: "Crelate API reference for Invoices: 2 `crelate.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Crelate API reference](/plugins/crelate/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`invoices.get`
+
+Get one invoice.
+
+**Risk:** `read`
+
+```ts
+await corsair.crelate.api.invoices.get({ id: '62bae789-24c8-4407-3f13-deab8172db08' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | The Id of the record to retrieve. |
+| `fields` | `string[]` | No | Names of the fields to return. Left out, all of them come back. |
+| `total_count` | `boolean` | No | Count all matching records too, in Metadata.TotalRecords. |
+| `filter_operator` | `and \| or` | No | The logical operator to use when combining filters. Supported values are: and, or. Only one value may be specified; the default value is and if not specified. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Data` | `object \| null` | Yes | — |
+| `Errors` | `object[] \| null` | No | — |
+| `Metadata` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="Data full type">
+
+```text
+{
+  AccountId?: {
+    Id?: string | number | null,
+    Title?: string | number | null
+  } | null,
+  Balance?: number | string | null,
+  BalanceChangedOn?: string | number | null,
+  CreatedById?: {
+    Id?: string | number | null,
+    Title?: string | number | null
+  } | null,
+  CreatedOn?: string | number | null,
+  Credits?: number | string | null,
+  Discounts?: number | string | null,
+  DueOn?: string | number | null,
+  EmployeeId?: {
+    Id?: string | number | null,
+    Title?: string | number | null
+  } | null,
+  EntityStatus?: number | string | null,
+  ExternalInvoiceId?: string | number | null,
+  ExternalInvoiceUrl?: string | number | null,
+  ExternalSystemName?: string | number | null,
+  FirstSentById?: {
+    Id?: string | number | null,
+    Title?: string | number | null
+  } | null,
+  FirstSentOn?: string | number | null,
+  HasError?: boolean | number | string | null,
+  HasUnsentChanges?: boolean | number | string | null,
+  Id?: string | number | null,
+  InvoiceDate?: string | number | null,
+  InvoiceNum?: number | string | null,
+  IsLate?: boolean | number | string | null,
+  IsSentToExternal?: boolean | number | string | null,
+  JobId?: {
+    Id?: string | number | null,
+    Title?: string | number | null
+  } | null,
+  LastSentById?: {
+    Id?: string | number | null,
+    Title?: string | number | null
+  } | null,
+  LastSentOn?: string | number | null,
+  ModifiedOn?: string | number | null,
+  Name?: string | number | null,
+  Payments?: number | string | null,
+  PrimaryDocumentAttachmentId?: {
+    Id?: string | number | null,
+    Title?: string | number | null
+  } | null,
+  SendToExternalById?: {
+    Id?: string | number | null,
+    Title?: string | number | null
+  } | null,
+  SentToExternalOn?: string | number | null,
+  Subtotal?: number | string | null,
+  Taxes?: number | string | null,
+  TermsOption?: number | string | null,
+  Total?: number | string | null,
+  UpdatedById?: {
+    Id?: string | number | null,
+    Title?: string | number | null
+  } | null,
+  VoidDate?: string | number | null,
+  VoidedById?: {
+    Id?: string | number | null,
+    Title?: string | number | null
+  } | null,
+  VoidedOn?: string | number | null,
+  WasSent?: boolean | number | string | null,
+  WriteOffs?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="Errors full type">
+
+```text
+{
+  AdditionalData?: Record<string, JsonValue | null> | null,
+  Code?: number | string | null,
+  HelpLink?: string | number | null,
+  Message?: string | number | null,
+  Status?: string | number | null,
+  Type?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="Metadata full type">
+
+```text
+{
+  CorrelationId?: string | number | null,
+  Links?: {
+    First?: {
+      Href?: string | number | null
+    } | null,
+    Last?: {
+      Href?: string | number | null
+    } | null,
+    Next?: {
+      Href?: string | number | null
+    } | null,
+    Prev?: {
+      Href?: string | number | null
+    } | null,
+    Self?: {
+      Href?: string | number | null
+    } | null
+  } | null,
+  MoreRecords?: boolean | number | string | null,
+  TimeStamp?: string | number | null,
+  TotalRecords?: number | string | null,
+  Url?: string | number | null,
+  Verb?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`invoices.list`
+
+List invoices.
+
+**Risk:** `read`
+
+```ts
+await corsair.crelate.api.invoices.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_ids` | `(string \| number)[]` | No | List of comma-separated job Ids to filter on. |
+| `due_after` | `string \| string` | No | Filter invoices that are due after this date. |
+| `due_before` | `string \| string` | No | Filter invoices that are due before this date. |
+| `ids` | `(string \| number)[]` | No | The Ids of InvoiceEntity to retrieve. |
+| `invoiced_after` | `string \| string` | No | Filter invoices that are invoiced after this date. |
+| `invoiced_before` | `string \| string` | No | Filter invoices that are invoiced before this date. |
+| `invoice_numbers` | `number[]` | No | List of comma-separated Invoice Numbers/InvoiceId Titles to retrieve records for (Not the PrimaryId). |
+| `is_late` | `boolean` | No | Filter invoices are/are not late. |
+| `limit` | `number` | No | Records per page, at most 200. Default: 100. |
+| `modified_after` | `string \| string` | No | InvoiceEntity that have been modified after this date. |
+| `modified_before` | `string \| string` | No | InvoiceEntity that have been modified before this date. |
+| `offset` | `number` | No | Number of records to offset the retrieve by. It is highly recommended to set sort_by if setting this. |
+| `recent` | `number` | No | InvoiceEntity that have been modified in the lastrecent minutes. |
+| `recipient_ids` | `(string \| number)[]` | No | List of comma-separated Recipient Contact Ids to filter on. |
+| `sent_after` | `string \| string` | No | Filter invoices that are first sent after this date. |
+| `sent_before` | `string \| string` | No | Filter invoices that are first sent before this date. |
+| `sort_by` | `string[]` | No | Comma separated sort options. Each option is an attribute with an optional direction (e.g., "FirstName asc"). Default direction of ascending if not provided. |
+| `statuses` | `number[]` | No | List of comma-separated status Ids to filter on. |
+| `fields` | `string[]` | No | Names of the fields to return. Left out, all of them come back. |
+| `total_count` | `boolean` | No | Count all matching records too, in Metadata.TotalRecords. |
+| `filter_operator` | `and \| or` | No | The logical operator to use when combining filters. Supported values are: and, or. Only one value may be specified; the default value is and if not specified. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Data` | `object[] \| null` | Yes | — |
+| `Errors` | `object[] \| null` | No | — |
+| `Metadata` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="Data full type">
+
+```text
+{
+  AccountId?: {
+    Id?: string | number | null,
+    Title?: string | number | null
+  } | null,
+  Balance?: number | string | null,
+  BalanceChangedOn?: string | number | null,
+  CreatedById?: {
+    Id?: string | number | null,
+    Title?: string | number | null
+  } | null,
+  CreatedOn?: string | number | null,
+  Credits?: number | string | null,
+  Discounts?: number | string | null,
+  DueOn?: string | number | null,
+  EmployeeId?: {
+    Id?: string | number | null,
+    Title?: string | number | null
+  } | null,
+  EntityStatus?: number | string | null,
+  ExternalInvoiceId?: string | number | null,
+  ExternalInvoiceUrl?: string | number | null,
+  ExternalSystemName?: string | number | null,
+  FirstSentById?: {
+    Id?: string | number | null,
+    Title?: string | number | null
+  } | null,
+  FirstSentOn?: string | number | null,
+  HasError?: boolean | number | string | null,
+  HasUnsentChanges?: boolean | number | string | null,
+  Id?: string | number | null,
+  InvoiceDate?: string | number | null,
+  InvoiceNum?: number | string | null,
+  IsLate?: boolean | number | string | null,
+  IsSentToExternal?: boolean | number | string | null,
+  JobId?: {
+    Id?: string | number | null,
+    Title?: string | number | null
+  } | null,
+  LastSentById?: {
+    Id?: string | number | null,
+    Title?: string | number | null
+  } | null,
+  LastSentOn?: string | number | null,
+  ModifiedOn?: string | number | null,
+  Name?: string | number | null,
+  Payments?: number | string | null,
+  PrimaryDocumentAttachmentId?: {
+    Id?: string | number | null,
+    Title?: string | number | null
+  } | null,
+  SendToExternalById?: {
+    Id?: string | number | null,
+    Title?: string | number | null
+  } | null,
+  SentToExternalOn?: string | number | null,
+  Subtotal?: number | string | null,
+  Taxes?: number | string | null,
+  TermsOption?: number | string | null,
+  Total?: number | string | null,
+  UpdatedById?: {
+    Id?: string | number | null,
+    Title?: string | number | null
+  } | null,
+  VoidDate?: string | number | null,
+  VoidedById?: {
+    Id?: string | number | null,
+    Title?: string | number | null
+  } | null,
+  VoidedOn?: string | number | null,
+  WasSent?: boolean | number | string | null,
+  WriteOffs?: number | string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="Errors full type">
+
+```text
+{
+  AdditionalData?: Record<string, JsonValue | null> | null,
+  Code?: number | string | null,
+  HelpLink?: string | number | null,
+  Message?: string | number | null,
+  Status?: string | number | null,
+  Type?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="Metadata full type">
+
+```text
+{
+  CorrelationId?: string | number | null,
+  Links?: {
+    First?: {
+      Href?: string | number | null
+    } | null,
+    Last?: {
+      Href?: string | number | null
+    } | null,
+    Next?: {
+      Href?: string | number | null
+    } | null,
+    Prev?: {
+      Href?: string | number | null
+    } | null,
+    Self?: {
+      Href?: string | number | null
+    } | null
+  } | null,
+  MoreRecords?: boolean | number | string | null,
+  TimeStamp?: string | number | null,
+  TotalRecords?: number | string | null,
+  Url?: string | number | null,
+  Verb?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

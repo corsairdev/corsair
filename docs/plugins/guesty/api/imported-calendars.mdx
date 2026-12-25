@@ -1,0 +1,317 @@
+---
+title: "Guesty API: Imported Calendars"
+sidebarTitle: "Imported Calendars"
+description: "Guesty API reference for Imported Calendars: 7 `guesty.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Guesty API reference](/plugins/guesty/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`importedCalendars.create`
+
+Import an outside calendar by its iCal link. Its events block dates of the listing at once.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.guesty.api.importedCalendars.create({
+	body: {
+		name: 'Acme',
+		url: 'https://example.org/page',
+		listingId: 'a1b2c3',
+		adjustmentValueStart: -2,
+		adjustmentValueEnd: -2,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string,
+  url: string,
+  listingId: number | string,
+  adjustmentValueStart: -2 | -1 | 0 | 1 | 2,
+  adjustmentValueEnd: -2 | -1 | 0 | 1 | 2
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `listingId` | `number \| string \| null` | No | — |
+| `accountId` | `number \| string \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `url` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `lastSyncedAt` | `string \| null` | No | — |
+| `adjustmentValueStart` | `number \| string \| null` | No | — |
+| `adjustmentValueEnd` | `number \| string \| null` | No | — |
+
+
+
+---
+
+## delete
+
+`importedCalendars.delete`
+
+Remove an imported calendar. The strategy decides what happens to the events it brought in.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.guesty.api.importedCalendars.delete({ strategy: 'remove_all_channel_events', importedCalendarId: 'a1b2c3' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `strategy` | `remove_all_channel_events \| remove_past_channel_events \| remove_future_channel_events \| preserve_channel_events` | Yes | One of allowed approaches for deletion of imported calendar |
+| `importedCalendarId` | `number \| string` | Yes | Id of an imported calendars |
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`importedCalendars.get`
+
+Read one imported calendar with its state.
+
+**Risk:** `read`
+
+```ts
+await corsair.guesty.api.importedCalendars.get({ importedCalendarId: 'a1b2c3' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `importedCalendarId` | `number \| string` | Yes | Id of an imported calendars |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `listingId` | `number \| string \| null` | No | — |
+| `accountId` | `number \| string \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `url` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `lastSyncedAt` | `string \| null` | No | — |
+| `adjustmentValueStart` | `number \| string \| null` | No | — |
+| `adjustmentValueEnd` | `number \| string \| null` | No | — |
+
+
+
+---
+
+## list
+
+`importedCalendars.list`
+
+List the outside calendars that block dates of a listing.
+
+**Risk:** `read`
+
+```ts
+await corsair.guesty.api.importedCalendars.list({ listingId: 'a1b2c3' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `listingId` | `number \| string` | Yes | Id of a listing to get imported calendars for |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `listingId` | `number \| string \| null` | No | — |
+| `accountId` | `number \| string \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `url` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `lastSyncedAt` | `string \| null` | No | — |
+| `adjustmentValueStart` | `number \| string \| null` | No | — |
+| `adjustmentValueEnd` | `number \| string \| null` | No | — |
+
+
+
+---
+
+## pause
+
+`importedCalendars.pause`
+
+Stop importing an outside calendar. New bookings there no longer block dates here.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.guesty.api.importedCalendars.pause({ importedCalendarId: 'a1b2c3' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `importedCalendarId` | `number \| string` | Yes | Id of an imported calendars |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `listingId` | `number \| string \| null` | No | — |
+| `accountId` | `number \| string \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `url` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `lastSyncedAt` | `string \| null` | No | — |
+| `adjustmentValueStart` | `number \| string \| null` | No | — |
+| `adjustmentValueEnd` | `number \| string \| null` | No | — |
+
+
+
+---
+
+## resume
+
+`importedCalendars.resume`
+
+Start importing a paused calendar again.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.guesty.api.importedCalendars.resume({ importedCalendarId: 'a1b2c3' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `importedCalendarId` | `number \| string` | Yes | Id of an imported calendars |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `listingId` | `number \| string \| null` | No | — |
+| `accountId` | `number \| string \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `url` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `lastSyncedAt` | `string \| null` | No | — |
+| `adjustmentValueStart` | `number \| string \| null` | No | — |
+| `adjustmentValueEnd` | `number \| string \| null` | No | — |
+
+
+
+---
+
+## update
+
+`importedCalendars.update`
+
+Rename an imported calendar or move its events by some days. The import starts again if you move them.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.guesty.api.importedCalendars.update({
+	importedCalendarId: 'a1b2c3',
+	body: { name: 'Acme', adjustmentValueStart: -2, adjustmentValueEnd: -2 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `importedCalendarId` | `number \| string` | Yes | Id of an imported calendars |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string,
+  adjustmentValueStart: -2 | -1 | 0 | 1 | 2,
+  adjustmentValueEnd: -2 | -1 | 0 | 1 | 2
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `listingId` | `number \| string \| null` | No | — |
+| `accountId` | `number \| string \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `updatedAt` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `url` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `lastSyncedAt` | `string \| null` | No | — |
+| `adjustmentValueStart` | `number \| string \| null` | No | — |
+| `adjustmentValueEnd` | `number \| string \| null` | No | — |
+
+
+
+---
+

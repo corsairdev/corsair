@@ -1,0 +1,482 @@
+---
+title: "Base44 API: Branches"
+sidebarTitle: "Branches"
+description: "Base44 API reference for Branches: 8 `base44.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Base44 API reference](/plugins/base44/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`branches.create`
+
+Make a branch of an app from main.
+
+**Risk:** `write`
+
+```ts
+await corsair.base44.api.branches.create({
+	app_id: '68b0c1d2e3f4a5b6c7d8e9f0',
+	body: { branch_name: 'add-contact-form', from_checkpoint_id: '6a1f0c2e9b8d4a7f3c5e1d20', is_private: true },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_id` | `string \| number` | Yes | App ID. |
+| `branch_id` | `string` | No | Branch to use. Leave it out for main. |
+| `body` | `object` | Yes | — |
+| `idempotencyKey` | `string` | No | Your own text for this request. Send the same one when you retry, so it runs and is charged once. |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  branch_name?: string | null,
+  from_checkpoint_id?: string | number | null,
+  is_private?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `app_id` | `string \| number \| null` | No | — |
+| `branch_name` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `run_state` | `object \| null` | No | — |
+| `code_state` | `string \| null` | No | — |
+| `base_checkpoint_id` | `string \| number \| null \| null` | No | — |
+| `last_restore` | `object \| null` | No | — |
+| `session_id` | `string \| number \| null \| null` | No | — |
+| `session_sandbox` | `boolean \| null` | No | — |
+| `created_by_id` | `string \| number \| null` | No | — |
+| `created_by_name` | `string \| null \| null` | No | — |
+| `created_date` | `string \| null` | No | — |
+| `merged_at` | `string \| null \| null` | No | — |
+| `merged_by_id` | `string \| number \| null \| null` | No | — |
+| `static_preview_url` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="run_state full type">
+
+```text
+{
+  state?: string | null,
+  details?: string | null | null,
+  last_updated_date?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="last_restore full type">
+
+```text
+{
+  hash?: string | null,
+  restored_hash?: string | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`branches.get`
+
+Get one branch.
+
+**Risk:** `read`
+
+```ts
+await corsair.base44.api.branches.get({ branch_id: '68f1a2b3c4d5e6f708192a3b', app_id: '68b0c1d2e3f4a5b6c7d8e9f0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `branch_id` | `string \| number` | Yes | ID of the branch, as returned by List branches. |
+| `app_id` | `string \| number` | Yes | App ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `app_id` | `string \| number \| null` | No | — |
+| `branch_name` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `run_state` | `object \| null` | No | — |
+| `code_state` | `string \| null` | No | — |
+| `base_checkpoint_id` | `string \| number \| null \| null` | No | — |
+| `last_restore` | `object \| null` | No | — |
+| `session_id` | `string \| number \| null \| null` | No | — |
+| `session_sandbox` | `boolean \| null` | No | — |
+| `created_by_id` | `string \| number \| null` | No | — |
+| `created_by_name` | `string \| null \| null` | No | — |
+| `created_date` | `string \| null` | No | — |
+| `merged_at` | `string \| null \| null` | No | — |
+| `merged_by_id` | `string \| number \| null \| null` | No | — |
+| `static_preview_url` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="run_state full type">
+
+```text
+{
+  state?: string | null,
+  details?: string | null | null,
+  last_updated_date?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="last_restore full type">
+
+```text
+{
+  hash?: string | null,
+  restored_hash?: string | null
+} | null | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getSyncStatus
+
+`branches.getSyncStatus`
+
+See how far a branch is behind main and whether an update would conflict.
+
+**Risk:** `read`
+
+```ts
+await corsair.base44.api.branches.getSyncStatus({ branch_id: '68f1a2b3c4d5e6f708192a3b', app_id: '68b0c1d2e3f4a5b6c7d8e9f0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `branch_id` | `string \| number` | Yes | ID of the branch, as returned by List branches. |
+| `app_id` | `string \| number` | Yes | App ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `new_main_message_count` | `number \| string \| null` | No | — |
+| `main_code_changed` | `boolean \| null` | No | — |
+| `conflict_state` | `string \| null` | No | — |
+| `sync_state` | `string \| null` | No | — |
+| `blocked_reason` | `string \| null \| null` | No | — |
+
+
+
+---
+
+## list
+
+`branches.list`
+
+List the branches of an app, newest first.
+
+**Risk:** `read`
+
+```ts
+await corsair.base44.api.branches.list({ app_id: '68b0c1d2e3f4a5b6c7d8e9f0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_id` | `string \| number` | Yes | App ID. |
+| `include_merged` | `boolean` | No | Set to `true` to also return branches already merged into main. |
+| `mine` | `boolean` | No | Set to `true` for only the caller's branches; merged ones are capped to the newest 30 (the rest page through `GET /branches/merged`). |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  app_id?: string | number | null,
+  branch_name?: string | null,
+  status?: string | null,
+  run_state?: {
+    state?: string | null,
+    details?: string | null | null,
+    last_updated_date?: string | null
+  } | null,
+  code_state?: string | null,
+  base_checkpoint_id?: string | number | null | null,
+  last_restore?: {
+    hash?: string | null,
+    restored_hash?: string | null
+  } | null | null,
+  session_id?: string | number | null | null,
+  session_sandbox?: boolean | null,
+  created_by_id?: string | number | null,
+  created_by_name?: string | null | null,
+  created_date?: string | null,
+  merged_at?: string | null | null,
+  merged_by_id?: string | number | null | null,
+  static_preview_url?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## merge
+
+`branches.merge`
+
+Merge a branch into main.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.base44.api.branches.merge({ branch_id: '68f1a2b3c4d5e6f708192a3b', app_id: '68b0c1d2e3f4a5b6c7d8e9f0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `branch_id` | `string \| number` | Yes | ID of the branch, as returned by List branches. |
+| `app_id` | `string \| number` | Yes | App ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `branch` | `object \| null` | No | — |
+| `merge_message_id` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="branch full type">
+
+```text
+{
+  id?: string | number | null,
+  app_id?: string | number | null,
+  branch_name?: string | null,
+  status?: string | null,
+  run_state?: {
+    state?: string | null,
+    details?: string | null | null,
+    last_updated_date?: string | null
+  } | null,
+  code_state?: string | null,
+  base_checkpoint_id?: string | number | null | null,
+  last_restore?: {
+    hash?: string | null,
+    restored_hash?: string | null
+  } | null | null,
+  session_id?: string | number | null | null,
+  session_sandbox?: boolean | null,
+  created_by_id?: string | number | null,
+  created_by_name?: string | null | null,
+  created_date?: string | null,
+  merged_at?: string | null | null,
+  merged_by_id?: string | number | null | null,
+  static_preview_url?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## remove
+
+`branches.remove`
+
+Delete a branch. Changes that are only on it are gone.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.base44.api.branches.remove({ branch_id: '68f1a2b3c4d5e6f708192a3b', app_id: '68b0c1d2e3f4a5b6c7d8e9f0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `branch_id` | `string \| number` | Yes | ID of the branch, as returned by List branches. |
+| `app_id` | `string \| number` | Yes | App ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+
+
+
+---
+
+## setMainProtection
+
+`branches.setMainProtection`
+
+Choose whether changes to main have to go through a branch.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.base44.api.branches.setMainProtection({
+	app_id: '68b0c1d2e3f4a5b6c7d8e9f0',
+	body: { protected: true },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_id` | `string \| number` | Yes | App ID. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  protected: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `protected` | `boolean \| null` | No | — |
+
+
+
+---
+
+## updateFromMain
+
+`branches.updateFromMain`
+
+Bring the latest changes of main into a branch. The AI does it, so it uses credits.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.base44.api.branches.updateFromMain({ branch_id: '68f1a2b3c4d5e6f708192a3b', app_id: '68b0c1d2e3f4a5b6c7d8e9f0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `branch_id` | `string \| number` | Yes | ID of the branch, as returned by List branches. |
+| `app_id` | `string \| number` | Yes | App ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `branch` | `object \| null` | No | — |
+| `sync_status` | `object \| null` | No | — |
+| `updated` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="branch full type">
+
+```text
+{
+  id?: string | number | null,
+  app_id?: string | number | null,
+  branch_name?: string | null,
+  status?: string | null,
+  run_state?: {
+    state?: string | null,
+    details?: string | null | null,
+    last_updated_date?: string | null
+  } | null,
+  code_state?: string | null,
+  base_checkpoint_id?: string | number | null | null,
+  last_restore?: {
+    hash?: string | null,
+    restored_hash?: string | null
+  } | null | null,
+  session_id?: string | number | null | null,
+  session_sandbox?: boolean | null,
+  created_by_id?: string | number | null,
+  created_by_name?: string | null | null,
+  created_date?: string | null,
+  merged_at?: string | null | null,
+  merged_by_id?: string | number | null | null,
+  static_preview_url?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="sync_status full type">
+
+```text
+{
+  new_main_message_count?: number | string | null,
+  main_code_changed?: boolean | null,
+  conflict_state?: string | null,
+  sync_state?: string | null,
+  blocked_reason?: string | null | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

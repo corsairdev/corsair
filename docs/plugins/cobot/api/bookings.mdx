@@ -1,0 +1,2797 @@
+---
+title: "Cobot API: Bookings"
+sidebarTitle: "Bookings"
+description: "Cobot API reference for Bookings: 13 `cobot.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Cobot API reference](/plugins/cobot/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`bookings.create`
+
+Book a resource as an admin, for a member or for the space itself. Cobot checks the price and can use booking credits or charge the member. People in attendees get an email, unless the space has turned that off.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cobot.api.bookings.create({
+	body: {
+		from: '2027-01-04T12:00:00Z',
+		to: '2027-01-04T14:00:00Z',
+		title: 'Team meeting',
+		resource_id: '99da6cb66b5e6b39007690854fd66df9',
+		membership_id: '89da3cb66b5e6b39007690854fd66da4',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  units?: number,
+  from: string,
+  to: string,
+  title?: string | null,
+  url?: string | null,
+  customPrice?: {
+    net: string
+  } | null,
+  comments?: string | null,
+  attendeesMessage?: string | null,
+  recurrence?: {
+    rule: {
+      frequency: daily | weekly | monthly | yearly,
+      from?: string,
+      until?: string,
+      count?: number,
+      interval?: number,
+      weekdays?: number[] | null
+    }
+  },
+  bookingExtras?: (
+    {
+      id: number | string,
+      quantity: string
+    } | {
+      productId: number | string,
+      quantity: string
+    }
+  )[],
+  attendees?: {
+    email: string
+  }[],
+  resource_id: string,
+  membership_id?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `included` | `Record<string, JsonValue>[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  type?: string | null,
+  attributes?: {
+    name?: string | null,
+    title?: string | null,
+    url?: string | null,
+    comments?: string | null,
+    attendeesMessage?: string | null,
+    hasCustomPrice?: boolean | null,
+    price?: {
+      net?: string | null,
+      gross?: string | null,
+      currency?: string | null,
+      taxes?: {
+        name?: string | null,
+        rate?: string | null,
+        amount?: string | null
+      }[] | null,
+      $ref?: string | null
+    } | null,
+    estimatedPayablePrice?: {
+      net?: string | null,
+      gross?: string | null,
+      currency?: string | null,
+      taxes?: {
+        name?: string | null,
+        rate?: string | null,
+        amount?: string | null
+      }[] | null,
+      $ref?: string | null
+    } | null,
+    recurrence?: {
+      rule?: {
+        frequency?: JsonValue | null,
+        from?: string | null,
+        until?: string | null,
+        interval?: number | string | null,
+        count?: number | string | null,
+        weekdays?: (number | string)[] | null
+      } | null
+    } | null,
+    recurringId?: number | string | null,
+    from?: string | null,
+    to?: string | null,
+    units?: number | string | null,
+    canUpdate?: boolean | null,
+    cancellationPeriod?: number | string | null,
+    bookingCredits?: {
+      estimatedMinutesUsed?: number | string | null,
+      estimatedAmountUsed?: {
+        net?: string | null,
+        gross?: string | null,
+        currency?: string | null,
+        taxes?: {
+          name?: string | null,
+          rate?: string | null,
+          amount?: string | null
+        }[] | null,
+        $ref?: string | null
+      } | null
+    } | null,
+    bookingPasses?: {
+      estimatedMinutesUsed?: number | string | null
+    } | null,
+    bookingExtras?: {
+      name?: string | null,
+      description?: string | null,
+      accountingCode?: string | null,
+      id?: number | string | null,
+      productId?: number | string | null,
+      pricing?: {
+        amount?: {
+          net?: string | null,
+          gross?: string | null,
+          currency?: string | null,
+          taxes?: {
+            name?: string | null,
+            rate?: string | null,
+            amount?: string | null
+          }[] | null,
+          $ref?: string | null
+        } | null,
+        totalAmount?: {
+          net?: string | null,
+          gross?: string | null,
+          currency?: string | null,
+          taxes?: {
+            name?: string | null,
+            rate?: string | null,
+            amount?: string | null
+          }[] | null,
+          $ref?: string | null
+        } | null,
+        unit?: string | null,
+        quantity?: string | null
+      } | null
+    }[] | null,
+    attendees?: {
+      email?: string | null
+    }[] | null
+  } | null,
+  relationships?: {
+    membership?: {
+      data?: {
+        type?: string | null,
+        id?: number | string | null
+      } | null
+    } | {
+      data?: JsonValue | null
+    } | null,
+    space?: {
+      data?: {
+        type?: string | null,
+        id?: number | string | null
+      } | null
+    } | null,
+    resource?: {
+      data?: {
+        type?: string | null,
+        id?: number | string | null
+      } | null
+    } | null,
+    event?: {
+      data?: {
+        type?: string | null,
+        id?: number | string | null
+      } | null
+    } | null,
+    externalBooking?: {
+      data?: {
+        type?: string | null,
+        id?: number | string | null
+      } | null
+    } | null,
+    recurringBookings?: {
+      links?: {
+        related?: string | null
+      } | null
+    } | null,
+    followingRecurringBookings?: {
+      links?: {
+        related?: string | null
+      } | null
+    } | null
+  } | null,
+  meta?: Record<string, JsonValue> | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createAsMember
+
+`bookings.createAsMember`
+
+Book a resource as the member you are signed in as. Cobot checks the price and can use booking credits or charge the member. People in attendees get an email, unless the space has turned that off.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cobot.api.bookings.createAsMember({
+	membership_id: '99da6cb66b5e6b39007690854fd66df9',
+	body: {
+		from: '2027-01-04T12:00:00Z',
+		to: '2027-01-04T14:00:00Z',
+		title: 'Team meeting',
+		resource_id: '99da6cb66b5e6b39007690854fd66df9',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `membership_id` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  units?: number,
+  from: string,
+  to: string,
+  title?: string | null,
+  url?: string | null,
+  comments?: string | null,
+  attendeesMessage?: string | null,
+  recurrence?: {
+    rule: {
+      frequency: daily | weekly | monthly | yearly,
+      from?: string,
+      until?: string,
+      count?: number,
+      interval?: number,
+      weekdays?: number[] | null
+    }
+  },
+  bookingExtras?: (
+    {
+      id: number | string,
+      quantity: string
+    } | {
+      productId: number | string,
+      quantity: string
+    }
+  )[],
+  attendees?: {
+    email: string
+  }[],
+  resource_id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `included` | `Record<string, JsonValue>[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  type?: string | null,
+  attributes?: {
+    name?: string | null,
+    title?: string | null,
+    url?: string | null,
+    comments?: string | null,
+    attendeesMessage?: string | null,
+    hasCustomPrice?: boolean | null,
+    price?: {
+      net?: string | null,
+      gross?: string | null,
+      currency?: string | null,
+      taxes?: {
+        name?: string | null,
+        rate?: string | null,
+        amount?: string | null
+      }[] | null,
+      $ref?: string | null
+    } | null,
+    estimatedPayablePrice?: {
+      net?: string | null,
+      gross?: string | null,
+      currency?: string | null,
+      taxes?: {
+        name?: string | null,
+        rate?: string | null,
+        amount?: string | null
+      }[] | null,
+      $ref?: string | null
+    } | null,
+    recurrence?: {
+      rule?: {
+        frequency?: JsonValue | null,
+        from?: string | null,
+        until?: string | null,
+        interval?: number | string | null,
+        count?: number | string | null,
+        weekdays?: (number | string)[] | null
+      } | null
+    } | null,
+    recurringId?: number | string | null,
+    from?: string | null,
+    to?: string | null,
+    units?: number | string | null,
+    canUpdate?: boolean | null,
+    cancellationPeriod?: number | string | null,
+    bookingCredits?: {
+      estimatedMinutesUsed?: number | string | null,
+      estimatedAmountUsed?: {
+        net?: string | null,
+        gross?: string | null,
+        currency?: string | null,
+        taxes?: {
+          name?: string | null,
+          rate?: string | null,
+          amount?: string | null
+        }[] | null,
+        $ref?: string | null
+      } | null
+    } | null,
+    bookingPasses?: {
+      estimatedMinutesUsed?: number | string | null
+    } | null,
+    bookingExtras?: {
+      name?: string | null,
+      description?: string | null,
+      accountingCode?: string | null,
+      id?: number | string | null,
+      productId?: number | string | null,
+      pricing?: {
+        amount?: {
+          net?: string | null,
+          gross?: string | null,
+          currency?: string | null,
+          taxes?: {
+            name?: string | null,
+            rate?: string | null,
+            amount?: string | null
+          }[] | null,
+          $ref?: string | null
+        } | null,
+        totalAmount?: {
+          net?: string | null,
+          gross?: string | null,
+          currency?: string | null,
+          taxes?: {
+            name?: string | null,
+            rate?: string | null,
+            amount?: string | null
+          }[] | null,
+          $ref?: string | null
+        } | null,
+        unit?: string | null,
+        quantity?: string | null
+      } | null
+    }[] | null,
+    attendees?: {
+      email?: string | null
+    }[] | null
+  } | null,
+  relationships?: {
+    membership?: {
+      data?: {
+        type?: string | null,
+        id?: number | string | null
+      } | null
+    } | {
+      data?: JsonValue | null
+    } | null,
+    space?: {
+      data?: {
+        type?: string | null,
+        id?: number | string | null
+      } | null
+    } | null,
+    resource?: {
+      data?: {
+        type?: string | null,
+        id?: number | string | null
+      } | null
+    } | null,
+    event?: {
+      data?: {
+        type?: string | null,
+        id?: number | string | null
+      } | null
+    } | null,
+    externalBooking?: {
+      data?: {
+        type?: string | null,
+        id?: number | string | null
+      } | null
+    } | null,
+    recurringBookings?: {
+      links?: {
+        related?: string | null
+      } | null
+    } | null,
+    followingRecurringBookings?: {
+      links?: {
+        related?: string | null
+      } | null
+    } | null
+  } | null,
+  meta?: Record<string, JsonValue> | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`bookings.delete`
+
+Delete one booking. Cobot emails its attendees, unless the space has turned that off. A member can only delete their own bookings that are still to come.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cobot.api.bookings.delete({ booking_id: '99da6cb66b5e6b39007690854fd66df9' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `booking_id` | `string` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## deleteSeries
+
+`bookings.deleteSeries`
+
+Delete a booking and all that follow it in the series. Cobot emails their attendees, unless the space has turned that off.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cobot.api.bookings.deleteSeries({ booking_id: '99da6cb66b5e6b39007690854fd66df9' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `booking_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `included` | `Record<string, JsonValue>[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  type?: string | null,
+  attributes?: {
+    name?: string | null,
+    title?: string | null,
+    url?: string | null,
+    comments?: string | null,
+    attendeesMessage?: string | null,
+    hasCustomPrice?: boolean | null,
+    price?: {
+      net?: string | null,
+      gross?: string | null,
+      currency?: string | null,
+      taxes?: {
+        name?: string | null,
+        rate?: string | null,
+        amount?: string | null
+      }[] | null,
+      $ref?: string | null
+    } | null,
+    estimatedPayablePrice?: {
+      net?: string | null,
+      gross?: string | null,
+      currency?: string | null,
+      taxes?: {
+        name?: string | null,
+        rate?: string | null,
+        amount?: string | null
+      }[] | null,
+      $ref?: string | null
+    } | null,
+    recurrence?: {
+      rule?: {
+        frequency?: JsonValue | null,
+        from?: string | null,
+        until?: string | null,
+        interval?: number | string | null,
+        count?: number | string | null,
+        weekdays?: (number | string)[] | null
+      } | null
+    } | null,
+    recurringId?: number | string | null,
+    from?: string | null,
+    to?: string | null,
+    units?: number | string | null,
+    canUpdate?: boolean | null,
+    cancellationPeriod?: number | string | null,
+    bookingCredits?: {
+      estimatedMinutesUsed?: number | string | null,
+      estimatedAmountUsed?: {
+        net?: string | null,
+        gross?: string | null,
+        currency?: string | null,
+        taxes?: {
+          name?: string | null,
+          rate?: string | null,
+          amount?: string | null
+        }[] | null,
+        $ref?: string | null
+      } | null
+    } | null,
+    bookingPasses?: {
+      estimatedMinutesUsed?: number | string | null
+    } | null,
+    bookingExtras?: {
+      name?: string | null,
+      description?: string | null,
+      accountingCode?: string | null,
+      id?: number | string | null,
+      productId?: number | string | null,
+      pricing?: {
+        amount?: {
+          net?: string | null,
+          gross?: string | null,
+          currency?: string | null,
+          taxes?: {
+            name?: string | null,
+            rate?: string | null,
+            amount?: string | null
+          }[] | null,
+          $ref?: string | null
+        } | null,
+        totalAmount?: {
+          net?: string | null,
+          gross?: string | null,
+          currency?: string | null,
+          taxes?: {
+            name?: string | null,
+            rate?: string | null,
+            amount?: string | null
+          }[] | null,
+          $ref?: string | null
+        } | null,
+        unit?: string | null,
+        quantity?: string | null
+      } | null
+    }[] | null,
+    attendees?: {
+      email?: string | null
+    }[] | null
+  } | null,
+  relationships?: {
+    membership?: {
+      data?: {
+        type?: string | null,
+        id?: number | string | null
+      } | null
+    } | {
+      data?: JsonValue | null
+    } | null,
+    space?: {
+      data?: {
+        type?: string | null,
+        id?: number | string | null
+      } | null
+    } | null,
+    resource?: {
+      data?: {
+        type?: string | null,
+        id?: number | string | null
+      } | null
+    } | null,
+    event?: {
+      data?: {
+        type?: string | null,
+        id?: number | string | null
+      } | null
+    } | null,
+    externalBooking?: {
+      data?: {
+        type?: string | null,
+        id?: number | string | null
+      } | null
+    } | null,
+    recurringBookings?: {
+      links?: {
+        related?: string | null
+      } | null
+    } | null,
+    followingRecurringBookings?: {
+      links?: {
+        related?: string | null
+      } | null
+    } | null
+  } | null,
+  meta?: Record<string, JsonValue> | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`bookings.get`
+
+Read one booking.
+
+**Risk:** `read`
+
+```ts
+await corsair.cobot.api.bookings.get({ booking_id: '99da6cb66b5e6b39007690854fd66df9' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `booking_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `included` | `Record<string, JsonValue>[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  type?: string | null,
+  attributes?: {
+    name?: string | null,
+    title?: string | null,
+    url?: string | null,
+    comments?: string | null,
+    attendeesMessage?: string | null,
+    hasCustomPrice?: boolean | null,
+    price?: {
+      net?: string | null,
+      gross?: string | null,
+      currency?: string | null,
+      taxes?: {
+        name?: string | null,
+        rate?: string | null,
+        amount?: string | null
+      }[] | null,
+      $ref?: string | null
+    } | null,
+    estimatedPayablePrice?: {
+      net?: string | null,
+      gross?: string | null,
+      currency?: string | null,
+      taxes?: {
+        name?: string | null,
+        rate?: string | null,
+        amount?: string | null
+      }[] | null,
+      $ref?: string | null
+    } | null,
+    recurrence?: {
+      rule?: {
+        frequency?: JsonValue | null,
+        from?: string | null,
+        until?: string | null,
+        interval?: number | string | null,
+        count?: number | string | null,
+        weekdays?: (number | string)[] | null
+      } | null
+    } | null,
+    recurringId?: number | string | null,
+    from?: string | null,
+    to?: string | null,
+    units?: number | string | null,
+    canUpdate?: boolean | null,
+    cancellationPeriod?: number | string | null,
+    bookingCredits?: {
+      estimatedMinutesUsed?: number | string | null,
+      estimatedAmountUsed?: {
+        net?: string | null,
+        gross?: string | null,
+        currency?: string | null,
+        taxes?: {
+          name?: string | null,
+          rate?: string | null,
+          amount?: string | null
+        }[] | null,
+        $ref?: string | null
+      } | null
+    } | null,
+    bookingPasses?: {
+      estimatedMinutesUsed?: number | string | null
+    } | null,
+    bookingExtras?: {
+      name?: string | null,
+      description?: string | null,
+      accountingCode?: string | null,
+      id?: number | string | null,
+      productId?: number | string | null,
+      pricing?: {
+        amount?: {
+          net?: string | null,
+          gross?: string | null,
+          currency?: string | null,
+          taxes?: {
+            name?: string | null,
+            rate?: string | null,
+            amount?: string | null
+          }[] | null,
+          $ref?: string | null
+        } | null,
+        totalAmount?: {
+          net?: string | null,
+          gross?: string | null,
+          currency?: string | null,
+          taxes?: {
+            name?: string | null,
+            rate?: string | null,
+            amount?: string | null
+          }[] | null,
+          $ref?: string | null
+        } | null,
+        unit?: string | null,
+        quantity?: string | null
+      } | null
+    }[] | null,
+    attendees?: {
+      email?: string | null
+    }[] | null
+  } | null,
+  relationships?: {
+    membership?: {
+      data?: {
+        type?: string | null,
+        id?: number | string | null
+      } | null
+    } | {
+      data?: JsonValue | null
+    } | null,
+    space?: {
+      data?: {
+        type?: string | null,
+        id?: number | string | null
+      } | null
+    } | null,
+    resource?: {
+      data?: {
+        type?: string | null,
+        id?: number | string | null
+      } | null
+    } | null,
+    event?: {
+      data?: {
+        type?: string | null,
+        id?: number | string | null
+      } | null
+    } | null,
+    externalBooking?: {
+      data?: {
+        type?: string | null,
+        id?: number | string | null
+      } | null
+    } | null,
+    recurringBookings?: {
+      links?: {
+        related?: string | null
+      } | null
+    } | null,
+    followingRecurringBookings?: {
+      links?: {
+        related?: string | null
+      } | null
+    } | null
+  } | null,
+  meta?: Record<string, JsonValue> | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`bookings.list`
+
+List the bookings of a space in a period.
+
+**Risk:** `read`
+
+```ts
+await corsair.cobot.api.bookings.list({
+	space_id: '99da6cb66b5e6b39007690854fd66df9',
+	from: '2027-01-04T09:00:00Z',
+	to: '2027-01-04T17:00:00Z',
+	page_size: 50,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `space_id` | `string` | Yes | — |
+| `from` | `string` | Yes | Start of the time range. |
+| `to` | `string` | Yes | End of the time range. |
+| `include` | `string[]` | No | List of related resources to include in response. When requesting events, the access token needs the read_events scope. When requesting external bookings, the access token needs the read_external_bookings scope. |
+| `page_size` | `number` | No | How many to return. The default is 72. |
+| `page_number` | `number` | No | The next page while currentPage is below totalPages in meta. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meta` | `object \| null` | No | — |
+| `links` | `object \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+| `included` | `Record<string, JsonValue>[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```text
+{
+  recurrence?: boolean | null,
+  totalPages?: number | string | null,
+  totalBookings?: number | string | null,
+  currentPage?: number | string | null,
+  consistent?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  first?: string | null,
+  prev?: string | null,
+  self?: string | null,
+  next?: string | null,
+  last?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  type?: string | null,
+  attributes?: {
+    name?: string | null,
+    title?: string | null,
+    url?: string | null,
+    comments?: string | null,
+    attendeesMessage?: string | null,
+    hasCustomPrice?: boolean | null,
+    price?: {
+      net?: string | null,
+      gross?: string | null,
+      currency?: string | null,
+      taxes?: {
+        name?: string | null,
+        rate?: string | null,
+        amount?: string | null
+      }[] | null,
+      $ref?: string | null
+    } | null,
+    estimatedPayablePrice?: {
+      net?: string | null,
+      gross?: string | null,
+      currency?: string | null,
+      taxes?: {
+        name?: string | null,
+        rate?: string | null,
+        amount?: string | null
+      }[] | null,
+      $ref?: string | null
+    } | null,
+    recurrence?: {
+      rule?: {
+        frequency?: JsonValue | null,
+        from?: string | null,
+        until?: string | null,
+        interval?: number | string | null,
+        count?: number | string | null,
+        weekdays?: (number | string)[] | null
+      } | null
+    } | null,
+    recurringId?: number | string | null,
+    from?: string | null,
+    to?: string | null,
+    units?: number | string | null,
+    canUpdate?: boolean | null,
+    cancellationPeriod?: number | string | null,
+    bookingCredits?: {
+      estimatedMinutesUsed?: number | string | null,
+      estimatedAmountUsed?: {
+        net?: string | null,
+        gross?: string | null,
+        currency?: string | null,
+        taxes?: {
+          name?: string | null,
+          rate?: string | null,
+          amount?: string | null
+        }[] | null,
+        $ref?: string | null
+      } | null
+    } | null,
+    bookingPasses?: {
+      estimatedMinutesUsed?: number | string | null
+    } | null,
+    bookingExtras?: {
+      name?: string | null,
+      description?: string | null,
+      accountingCode?: string | null,
+      id?: number | string | null,
+      productId?: number | string | null,
+      pricing?: {
+        amount?: {
+          net?: string | null,
+          gross?: string | null,
+          currency?: string | null,
+          taxes?: {
+            name?: string | null,
+            rate?: string | null,
+            amount?: string | null
+          }[] | null,
+          $ref?: string | null
+        } | null,
+        totalAmount?: {
+          net?: string | null,
+          gross?: string | null,
+          currency?: string | null,
+          taxes?: {
+            name?: string | null,
+            rate?: string | null,
+            amount?: string | null
+          }[] | null,
+          $ref?: string | null
+        } | null,
+        unit?: string | null,
+        quantity?: string | null
+      } | null
+    }[] | null,
+    attendees?: {
+      email?: string | null
+    }[] | null
+  } | null,
+  relationships?: {
+    membership?: {
+      data?: {
+        type?: string | null,
+        id?: number | string | null
+      } | null
+    } | {
+      data?: JsonValue | null
+    } | null,
+    space?: {
+      data?: {
+        type?: string | null,
+        id?: number | string | null
+      } | null
+    } | null,
+    resource?: {
+      data?: {
+        type?: string | null,
+        id?: number | string | null
+      } | null
+    } | null,
+    event?: {
+      data?: {
+        type?: string | null,
+        id?: number | string | null
+      } | null
+    } | null,
+    externalBooking?: {
+      data?: {
+        type?: string | null,
+        id?: number | string | null
+      } | null
+    } | null,
+    recurringBookings?: {
+      links?: {
+        related?: string | null
+      } | null
+    } | null,
+    followingRecurringBookings?: {
+      links?: {
+        related?: string | null
+      } | null
+    } | null
+  } | null,
+  meta?: Record<string, JsonValue> | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listForMember
+
+`bookings.listForMember`
+
+List the bookings of a member in a period.
+
+**Risk:** `read`
+
+```ts
+await corsair.cobot.api.bookings.listForMember({
+	membership_id: '99da6cb66b5e6b39007690854fd66df9',
+	from: '2027-01-04T09:00:00Z',
+	to: '2027-01-04T17:00:00Z',
+	page_size: 50,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `membership_id` | `string` | Yes | — |
+| `from` | `string` | Yes | Start of the time range. |
+| `to` | `string` | Yes | End of the time range. |
+| `page_size` | `number` | No | How many to return. The default is 72. |
+| `page_number` | `number` | No | The next page while currentPage is below totalPages in meta. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meta` | `object \| null` | No | — |
+| `links` | `object \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+| `included` | `Record<string, JsonValue>[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```text
+{
+  recurrence?: boolean | null,
+  totalPages?: number | string | null,
+  totalBookings?: number | string | null,
+  currentPage?: number | string | null,
+  consistent?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  first?: string | null,
+  prev?: string | null,
+  self?: string | null,
+  next?: string | null,
+  last?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  type?: string | null,
+  attributes?: {
+    name?: string | null,
+    title?: string | null,
+    url?: string | null,
+    comments?: string | null,
+    attendeesMessage?: string | null,
+    hasCustomPrice?: boolean | null,
+    price?: {
+      net?: string | null,
+      gross?: string | null,
+      currency?: string | null,
+      taxes?: {
+        name?: string | null,
+        rate?: string | null,
+        amount?: string | null
+      }[] | null,
+      $ref?: string | null
+    } | null,
+    estimatedPayablePrice?: {
+      net?: string | null,
+      gross?: string | null,
+      currency?: string | null,
+      taxes?: {
+        name?: string | null,
+        rate?: string | null,
+        amount?: string | null
+      }[] | null,
+      $ref?: string | null
+    } | null,
+    recurrence?: {
+      rule?: {
+        frequency?: JsonValue | null,
+        from?: string | null,
+        until?: string | null,
+        interval?: number | string | null,
+        count?: number | string | null,
+        weekdays?: (number | string)[] | null
+      } | null
+    } | null,
+    recurringId?: number | string | null,
+    from?: string | null,
+    to?: string | null,
+    units?: number | string | null,
+    canUpdate?: boolean | null,
+    cancellationPeriod?: number | string | null,
+    bookingCredits?: {
+      estimatedMinutesUsed?: number | string | null,
+      estimatedAmountUsed?: {
+        net?: string | null,
+        gross?: string | null,
+        currency?: string | null,
+        taxes?: {
+          name?: string | null,
+          rate?: string | null,
+          amount?: string | null
+        }[] | null,
+        $ref?: string | null
+      } | null
+    } | null,
+    bookingPasses?: {
+      estimatedMinutesUsed?: number | string | null
+    } | null,
+    bookingExtras?: {
+      name?: string | null,
+      description?: string | null,
+      accountingCode?: string | null,
+      id?: number | string | null,
+      productId?: number | string | null,
+      pricing?: {
+        amount?: {
+          net?: string | null,
+          gross?: string | null,
+          currency?: string | null,
+          taxes?: {
+            name?: string | null,
+            rate?: string | null,
+            amount?: string | null
+          }[] | null,
+          $ref?: string | null
+        } | null,
+        totalAmount?: {
+          net?: string | null,
+          gross?: string | null,
+          currency?: string | null,
+          taxes?: {
+            name?: string | null,
+            rate?: string | null,
+            amount?: string | null
+          }[] | null,
+          $ref?: string | null
+        } | null,
+        unit?: string | null,
+        quantity?: string | null
+      } | null
+    }[] | null,
+    attendees?: {
+      email?: string | null
+    }[] | null
+  } | null,
+  relationships?: {
+    membership?: {
+      data?: {
+        type?: string | null,
+        id?: number | string | null
+      } | null
+    } | {
+      data?: JsonValue | null
+    } | null,
+    space?: {
+      data?: {
+        type?: string | null,
+        id?: number | string | null
+      } | null
+    } | null,
+    resource?: {
+      data?: {
+        type?: string | null,
+        id?: number | string | null
+      } | null
+    } | null,
+    event?: {
+      data?: {
+        type?: string | null,
+        id?: number | string | null
+      } | null
+    } | null,
+    externalBooking?: {
+      data?: {
+        type?: string | null,
+        id?: number | string | null
+      } | null
+    } | null,
+    recurringBookings?: {
+      links?: {
+        related?: string | null
+      } | null
+    } | null,
+    followingRecurringBookings?: {
+      links?: {
+        related?: string | null
+      } | null
+    } | null
+  } | null,
+  meta?: Record<string, JsonValue> | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listSeries
+
+`bookings.listSeries`
+
+List the bookings of a repeating series. recurring_id is on each booking of it.
+
+**Risk:** `read`
+
+```ts
+await corsair.cobot.api.bookings.listSeries({ recurring_id: '99da6cb66b5e6b39007690854fd66df9', page_size: 50 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `recurring_id` | `string` | Yes | — |
+| `page_size` | `number` | No | How many to return. The default is 72. |
+| `page_number` | `number` | No | The next page while currentPage is below totalPages in meta. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meta` | `object \| null` | No | — |
+| `links` | `object \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+| `included` | `Record<string, JsonValue>[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```text
+{
+  recurrence?: boolean | null,
+  totalPages?: number | string | null,
+  currentPage?: number | string | null,
+  consistent?: boolean | null
+} | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  first?: string | null,
+  prev?: string | null,
+  self?: string | null,
+  next?: string | null,
+  last?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  type?: string | null,
+  attributes?: {
+    name?: string | null,
+    title?: string | null,
+    url?: string | null,
+    comments?: string | null,
+    attendeesMessage?: string | null,
+    hasCustomPrice?: boolean | null,
+    price?: {
+      net?: string | null,
+      gross?: string | null,
+      currency?: string | null,
+      taxes?: {
+        name?: string | null,
+        rate?: string | null,
+        amount?: string | null
+      }[] | null,
+      $ref?: string | null
+    } | null,
+    estimatedPayablePrice?: {
+      net?: string | null,
+      gross?: string | null,
+      currency?: string | null,
+      taxes?: {
+        name?: string | null,
+        rate?: string | null,
+        amount?: string | null
+      }[] | null,
+      $ref?: string | null
+    } | null,
+    recurrence?: {
+      rule?: {
+        frequency?: JsonValue | null,
+        from?: string | null,
+        until?: string | null,
+        interval?: number | string | null,
+        count?: number | string | null,
+        weekdays?: (number | string)[] | null
+      } | null
+    } | null,
+    recurringId?: number | string | null,
+    from?: string | null,
+    to?: string | null,
+    units?: number | string | null,
+    canUpdate?: boolean | null,
+    cancellationPeriod?: number | string | null,
+    bookingCredits?: {
+      estimatedMinutesUsed?: number | string | null,
+      estimatedAmountUsed?: {
+        net?: string | null,
+        gross?: string | null,
+        currency?: string | null,
+        taxes?: {
+          name?: string | null,
+          rate?: string | null,
+          amount?: string | null
+        }[] | null,
+        $ref?: string | null
+      } | null
+    } | null,
+    bookingPasses?: {
+      estimatedMinutesUsed?: number | string | null
+    } | null,
+    bookingExtras?: {
+      name?: string | null,
+      description?: string | null,
+      accountingCode?: string | null,
+      id?: number | string | null,
+      productId?: number | string | null,
+      pricing?: {
+        amount?: {
+          net?: string | null,
+          gross?: string | null,
+          currency?: string | null,
+          taxes?: {
+            name?: string | null,
+            rate?: string | null,
+            amount?: string | null
+          }[] | null,
+          $ref?: string | null
+        } | null,
+        totalAmount?: {
+          net?: string | null,
+          gross?: string | null,
+          currency?: string | null,
+          taxes?: {
+            name?: string | null,
+            rate?: string | null,
+            amount?: string | null
+          }[] | null,
+          $ref?: string | null
+        } | null,
+        unit?: string | null,
+        quantity?: string | null
+      } | null
+    }[] | null,
+    attendees?: {
+      email?: string | null
+    }[] | null
+  } | null,
+  relationships?: {
+    membership?: {
+      data?: {
+        type?: string | null,
+        id?: number | string | null
+      } | null
+    } | {
+      data?: JsonValue | null
+    } | null,
+    space?: {
+      data?: {
+        type?: string | null,
+        id?: number | string | null
+      } | null
+    } | null,
+    resource?: {
+      data?: {
+        type?: string | null,
+        id?: number | string | null
+      } | null
+    } | null,
+    event?: {
+      data?: {
+        type?: string | null,
+        id?: number | string | null
+      } | null
+    } | null,
+    externalBooking?: {
+      data?: {
+        type?: string | null,
+        id?: number | string | null
+      } | null
+    } | null,
+    recurringBookings?: {
+      links?: {
+        related?: string | null
+      } | null
+    } | null,
+    followingRecurringBookings?: {
+      links?: {
+        related?: string | null
+      } | null
+    } | null
+  } | null,
+  meta?: Record<string, JsonValue> | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## preview
+
+`bookings.preview`
+
+Work out the price of a booking, and whether the resource is free. Nothing is booked. For a change to a booking, send its booking_id, or the credits it shows are wrong.
+
+**Risk:** `read`
+
+```ts
+await corsair.cobot.api.bookings.preview({
+	body: {
+		from: '2027-01-04T12:00:00Z',
+		to: '2027-01-04T14:00:00Z',
+		resource_ids: ['99da6cb66b5e6b39007690854fd66df9'],
+		membership_id: '89da3cb66b5e6b39007690854fd66da4',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  from: string,
+  to: string,
+  units?: number,
+  recurrence?: {
+    rule: {
+      frequency: daily | weekly | monthly | yearly,
+      from?: string,
+      until?: string,
+      count?: number,
+      interval?: number,
+      weekdays?: number[] | null
+    }
+  },
+  bookingExtras?: (
+    {
+      id: number | string,
+      quantity: string
+    } | {
+      productId: number | string,
+      quantity: string
+    }
+  )[],
+  resource_ids: string[],
+  membership_id?: string,
+  booking_id?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `meta` | `object \| null` | No | — |
+| `links` | `object \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+| `included` | `Record<string, JsonValue>[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```text
+{
+  totalPages?: number | string | null,
+  currentPage?: number | string | null,
+  totalBookings?: number | string | null,
+  totalPrice?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  first?: string | null,
+  prev?: string | null,
+  self?: string | null,
+  next?: string | null,
+  last?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  type?: string | null,
+  attributes?: {
+    name?: string | null,
+    title?: string | null,
+    comments?: string | null,
+    hasCustomPrice?: boolean | null,
+    price?: {
+      net?: string | null,
+      gross?: string | null,
+      currency?: string | null,
+      taxes?: {
+        name?: string | null,
+        rate?: string | null,
+        amount?: string | null
+      }[] | null,
+      $ref?: string | null
+    } | null,
+    estimatedPayablePrice?: {
+      net?: string | null,
+      gross?: string | null,
+      currency?: string | null,
+      taxes?: {
+        name?: string | null,
+        rate?: string | null,
+        amount?: string | null
+      }[] | null,
+      $ref?: string | null
+    } | null,
+    errors?: {
+      conflict?: boolean | null
+    } | null,
+    recurrence?: {
+      rule?: {
+        frequency?: JsonValue | null,
+        from?: string | null,
+        until?: string | null,
+        interval?: number | string | null,
+        count?: number | string | null,
+        weekdays?: (number | string)[] | null
+      } | null
+    } | null,
+    recurringId?: number | string | null,
+    appliedDiscounts?: {
+      pricePerHour?: {
+        net?: string | null,
+        gross?: string | null,
+        currency?: string | null,
+        taxes?: {
+          name?: string | null,
+          rate?: string | null,
+          amount?: string | null
+        }[] | null,
+        $ref?: string | null
+      } | null,
+      minimumDuration?: {
+        hours?: number | string | null,
+        minutes?: number | string | null
+      } | null
+    }[] | null,
+    appliedFixedRates?: {
+      price?: string | null,
+      maximumDuration?: {
+        hours?: number | string | null,
+        minutes?: number | string | null
+      } | null,
+      count?: number | string | null
+    }[] | null,
+    appliedPriceCap?: {
+      maximumDuration?: {
+        hours?: number | string | null,
+        minutes?: number | string | null
+      } | null
+    } | null,
+    from?: string | null,
+    to?: string | null,
+    effectiveDuration?: {
+      value?: number | string | null,
+      unit?: string | null
+    } | null,
+    units?: number | string | null,
+    canUpdate?: boolean | null,
+    cancellationPeriod?: number | string | null,
+    bookingCredits?: {
+      estimatedMinutesUsed?: number | string | null,
+      estimatedAmountUsed?: {
+        net?: string | null,
+        gross?: string | null,
+        currency?: string | null,
+        taxes?: {
+          name?: string | null,
+          rate?: string | null,
+          amount?: string | null
+        }[] | null,
+        $ref?: string | null
+      } | null
+    } | null,
+    bookingPasses?: {
+      estimatedMinutesUsed?: number | string | null
+    } | null,
+    bookingExtras?: {
+      name?: string | null,
+      description?: string | null,
+      accountingCode?: string | null,
+      id?: number | string | null,
+      productId?: number | string | null,
+      pricing?: {
+        amount?: {
+          net?: string | null,
+          gross?: string | null,
+          currency?: string | null,
+          taxes?: {
+            name?: string | null,
+            rate?: string | null,
+            amount?: string | null
+          }[] | null,
+          $ref?: string | null
+        } | null,
+        totalAmount?: {
+          net?: string | null,
+          gross?: string | null,
+          currency?: string | null,
+          taxes?: {
+            name?: string | null,
+            rate?: string | null,
+            amount?: string | null
+          }[] | null,
+          $ref?: string | null
+        } | null,
+        unit?: string | null,
+        quantity?: string | null
+      } | null
+    }[] | null,
+    attendees?: {
+      email?: string | null
+    }[] | null,
+    attendeesMessage?: string | null
+  } | null,
+  relationships?: {
+    membership?: {
+      data?: {
+        type?: string | null,
+        id?: number | string | null
+      } | null
+    } | {
+      data?: JsonValue | null
+    } | null,
+    space?: {
+      data?: {
+        type?: string | null,
+        id?: number | string | null
+      } | null
+    } | null,
+    resource?: {
+      data?: {
+        type?: string | null,
+        id?: number | string | null
+      } | null
+    } | null,
+    event?: {
+      data?: {
+        type?: string | null,
+        id?: number | string | null
+      } | null
+    } | null,
+    externalBooking?: {
+      data?: {
+        type?: string | null,
+        id?: number | string | null
+      } | null
+    } | null,
+    recurringBookings?: {
+      links?: {
+        related?: string | null
+      } | null
+    } | null,
+    followingRecurringBookings?: {
+      links?: {
+        related?: string | null
+      } | null
+    } | null
+  } | null,
+  meta?: Record<string, JsonValue> | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## previewSeriesChange
+
+`bookings.previewSeriesChange`
+
+Work out what changing a booking and all that follow it in the series would do to times, prices and conflicts. Nothing is saved.
+
+**Risk:** `read`
+
+```ts
+await corsair.cobot.api.bookings.previewSeriesChange({
+	booking_id: '99da6cb66b5e6b39007690854fd66df9',
+	body: { from: '2027-01-04T13:00:00Z', to: '2027-01-04T15:00:00Z' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `booking_id` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  from?: string,
+  to?: string,
+  title?: string | null,
+  url?: string | null,
+  comments?: string | null,
+  bookingExtras?: (
+    {
+      id: number | string,
+      quantity: string
+    } | {
+      productId: number | string,
+      quantity: string
+    }
+  )[],
+  attendees?: {
+    email: string
+  }[],
+  recurrence?: {
+    rule: {
+      frequency: daily | weekly | monthly | yearly,
+      from?: string,
+      until?: string,
+      count?: number,
+      interval?: number,
+      weekdays?: number[] | null
+    }
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `meta` | `object \| null` | No | — |
+| `links` | `object \| null` | No | — |
+| `included` | `Record<string, JsonValue>[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  type?: string | null,
+  attributes?: {
+    name?: string | null,
+    title?: string | null,
+    comments?: string | null,
+    hasCustomPrice?: boolean | null,
+    price?: {
+      net?: string | null,
+      gross?: string | null,
+      currency?: string | null,
+      taxes?: {
+        name?: string | null,
+        rate?: string | null,
+        amount?: string | null
+      }[] | null,
+      $ref?: string | null
+    } | null,
+    estimatedPayablePrice?: {
+      net?: string | null,
+      gross?: string | null,
+      currency?: string | null,
+      taxes?: {
+        name?: string | null,
+        rate?: string | null,
+        amount?: string | null
+      }[] | null,
+      $ref?: string | null
+    } | null,
+    errors?: {
+      conflict?: boolean | null
+    } | null,
+    recurrence?: {
+      rule?: {
+        frequency?: JsonValue | null,
+        from?: string | null,
+        until?: string | null,
+        interval?: number | string | null,
+        count?: number | string | null,
+        weekdays?: (number | string)[] | null
+      } | null
+    } | null,
+    recurringId?: number | string | null,
+    appliedDiscounts?: {
+      pricePerHour?: {
+        net?: string | null,
+        gross?: string | null,
+        currency?: string | null,
+        taxes?: {
+          name?: string | null,
+          rate?: string | null,
+          amount?: string | null
+        }[] | null,
+        $ref?: string | null
+      } | null,
+      minimumDuration?: {
+        hours?: number | string | null,
+        minutes?: number | string | null
+      } | null
+    }[] | null,
+    appliedFixedRates?: {
+      price?: string | null,
+      maximumDuration?: {
+        hours?: number | string | null,
+        minutes?: number | string | null
+      } | null,
+      count?: number | string | null
+    }[] | null,
+    appliedPriceCap?: {
+      maximumDuration?: {
+        hours?: number | string | null,
+        minutes?: number | string | null
+      } | null
+    } | null,
+    from?: string | null,
+    to?: string | null,
+    effectiveDuration?: {
+      value?: number | string | null,
+      unit?: string | null
+    } | null,
+    units?: number | string | null,
+    canUpdate?: boolean | null,
+    cancellationPeriod?: number | string | null,
+    bookingCredits?: {
+      estimatedMinutesUsed?: number | string | null,
+      estimatedAmountUsed?: {
+        net?: string | null,
+        gross?: string | null,
+        currency?: string | null,
+        taxes?: {
+          name?: string | null,
+          rate?: string | null,
+          amount?: string | null
+        }[] | null,
+        $ref?: string | null
+      } | null
+    } | null,
+    bookingPasses?: {
+      estimatedMinutesUsed?: number | string | null
+    } | null,
+    bookingExtras?: {
+      name?: string | null,
+      description?: string | null,
+      accountingCode?: string | null,
+      id?: number | string | null,
+      productId?: number | string | null,
+      pricing?: {
+        amount?: {
+          net?: string | null,
+          gross?: string | null,
+          currency?: string | null,
+          taxes?: {
+            name?: string | null,
+            rate?: string | null,
+            amount?: string | null
+          }[] | null,
+          $ref?: string | null
+        } | null,
+        totalAmount?: {
+          net?: string | null,
+          gross?: string | null,
+          currency?: string | null,
+          taxes?: {
+            name?: string | null,
+            rate?: string | null,
+            amount?: string | null
+          }[] | null,
+          $ref?: string | null
+        } | null,
+        unit?: string | null,
+        quantity?: string | null
+      } | null
+    }[] | null,
+    attendees?: {
+      email?: string | null
+    }[] | null,
+    attendeesMessage?: string | null
+  } | null,
+  relationships?: {
+    membership?: {
+      data?: {
+        type?: string | null,
+        id?: number | string | null
+      } | null
+    } | {
+      data?: JsonValue | null
+    } | null,
+    space?: {
+      data?: {
+        type?: string | null,
+        id?: number | string | null
+      } | null
+    } | null,
+    resource?: {
+      data?: {
+        type?: string | null,
+        id?: number | string | null
+      } | null
+    } | null,
+    event?: {
+      data?: {
+        type?: string | null,
+        id?: number | string | null
+      } | null
+    } | null,
+    externalBooking?: {
+      data?: {
+        type?: string | null,
+        id?: number | string | null
+      } | null
+    } | null,
+    recurringBookings?: {
+      links?: {
+        related?: string | null
+      } | null
+    } | null,
+    followingRecurringBookings?: {
+      links?: {
+        related?: string | null
+      } | null
+    } | null
+  } | null,
+  meta?: Record<string, JsonValue> | null
+}[]
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  totalBookings?: number | string | null,
+  totalPrice?: number | string | null,
+  skippedBookingIds?: string[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  first?: string | null,
+  prev?: string | null,
+  self?: string | null,
+  next?: string | null,
+  last?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`bookings.update`
+
+Change the time, resource, price or attendees of a booking. Cobot checks the price and can use booking credits or charge the member. People in attendees get an email, unless the space has turned that off.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cobot.api.bookings.update({
+	booking_id: '99da6cb66b5e6b39007690854fd66df9',
+	body: { from: '2027-01-04T13:00:00Z', to: '2027-01-04T15:00:00Z' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `booking_id` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  from?: string,
+  to?: string,
+  units?: number,
+  customPrice?: {
+    net: string
+  } | null,
+  attendeesMessage?: string | null,
+  bookingExtras?: (
+    {
+      id: number | string,
+      quantity: string
+    } | {
+      productId: number | string,
+      quantity: string
+    }
+  )[],
+  attendees?: {
+    email: string
+  }[],
+  resource_id?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `included` | `Record<string, JsonValue>[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  type?: string | null,
+  attributes?: {
+    name?: string | null,
+    title?: string | null,
+    url?: string | null,
+    comments?: string | null,
+    attendeesMessage?: string | null,
+    hasCustomPrice?: boolean | null,
+    price?: {
+      net?: string | null,
+      gross?: string | null,
+      currency?: string | null,
+      taxes?: {
+        name?: string | null,
+        rate?: string | null,
+        amount?: string | null
+      }[] | null,
+      $ref?: string | null
+    } | null,
+    estimatedPayablePrice?: {
+      net?: string | null,
+      gross?: string | null,
+      currency?: string | null,
+      taxes?: {
+        name?: string | null,
+        rate?: string | null,
+        amount?: string | null
+      }[] | null,
+      $ref?: string | null
+    } | null,
+    recurrence?: {
+      rule?: {
+        frequency?: JsonValue | null,
+        from?: string | null,
+        until?: string | null,
+        interval?: number | string | null,
+        count?: number | string | null,
+        weekdays?: (number | string)[] | null
+      } | null
+    } | null,
+    recurringId?: number | string | null,
+    from?: string | null,
+    to?: string | null,
+    units?: number | string | null,
+    canUpdate?: boolean | null,
+    cancellationPeriod?: number | string | null,
+    bookingCredits?: {
+      estimatedMinutesUsed?: number | string | null,
+      estimatedAmountUsed?: {
+        net?: string | null,
+        gross?: string | null,
+        currency?: string | null,
+        taxes?: {
+          name?: string | null,
+          rate?: string | null,
+          amount?: string | null
+        }[] | null,
+        $ref?: string | null
+      } | null
+    } | null,
+    bookingPasses?: {
+      estimatedMinutesUsed?: number | string | null
+    } | null,
+    bookingExtras?: {
+      name?: string | null,
+      description?: string | null,
+      accountingCode?: string | null,
+      id?: number | string | null,
+      productId?: number | string | null,
+      pricing?: {
+        amount?: {
+          net?: string | null,
+          gross?: string | null,
+          currency?: string | null,
+          taxes?: {
+            name?: string | null,
+            rate?: string | null,
+            amount?: string | null
+          }[] | null,
+          $ref?: string | null
+        } | null,
+        totalAmount?: {
+          net?: string | null,
+          gross?: string | null,
+          currency?: string | null,
+          taxes?: {
+            name?: string | null,
+            rate?: string | null,
+            amount?: string | null
+          }[] | null,
+          $ref?: string | null
+        } | null,
+        unit?: string | null,
+        quantity?: string | null
+      } | null
+    }[] | null,
+    attendees?: {
+      email?: string | null
+    }[] | null
+  } | null,
+  relationships?: {
+    membership?: {
+      data?: {
+        type?: string | null,
+        id?: number | string | null
+      } | null
+    } | {
+      data?: JsonValue | null
+    } | null,
+    space?: {
+      data?: {
+        type?: string | null,
+        id?: number | string | null
+      } | null
+    } | null,
+    resource?: {
+      data?: {
+        type?: string | null,
+        id?: number | string | null
+      } | null
+    } | null,
+    event?: {
+      data?: {
+        type?: string | null,
+        id?: number | string | null
+      } | null
+    } | null,
+    externalBooking?: {
+      data?: {
+        type?: string | null,
+        id?: number | string | null
+      } | null
+    } | null,
+    recurringBookings?: {
+      links?: {
+        related?: string | null
+      } | null
+    } | null,
+    followingRecurringBookings?: {
+      links?: {
+        related?: string | null
+      } | null
+    } | null
+  } | null,
+  meta?: Record<string, JsonValue> | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateSeries
+
+`bookings.updateSeries`
+
+Change a booking and all that follow it in the series. What you send goes to every one of them. Cobot emails the attendees when the time changes, unless the space has turned that off. It runs in the background, and skips a booking that is in the way of another one. A new recurrence cancels this booking and all that follow and makes new ones, so skipped ones are lost. Look at bookings.previewSeriesChange first.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cobot.api.bookings.updateSeries({
+	booking_id: '99da6cb66b5e6b39007690854fd66df9',
+	body: { title: 'Board meeting' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `booking_id` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  from?: string,
+  to?: string,
+  title?: string | null,
+  url?: string | null,
+  comments?: string | null,
+  bookingExtras?: (
+    {
+      id: number | string,
+      quantity: string
+    } | {
+      productId: number | string,
+      quantity: string
+    }
+  )[],
+  attendees?: {
+    email: string
+  }[],
+  recurrence?: {
+    rule: {
+      frequency: daily | weekly | monthly | yearly,
+      from?: string,
+      until?: string,
+      count?: number,
+      interval?: number,
+      weekdays?: number[] | null
+    }
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `meta` | `object \| null` | No | — |
+| `included` | `Record<string, JsonValue>[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  type?: string | null,
+  attributes?: {
+    name?: string | null,
+    title?: string | null,
+    url?: string | null,
+    comments?: string | null,
+    attendeesMessage?: string | null,
+    hasCustomPrice?: boolean | null,
+    price?: {
+      net?: string | null,
+      gross?: string | null,
+      currency?: string | null,
+      taxes?: {
+        name?: string | null,
+        rate?: string | null,
+        amount?: string | null
+      }[] | null,
+      $ref?: string | null
+    } | null,
+    estimatedPayablePrice?: {
+      net?: string | null,
+      gross?: string | null,
+      currency?: string | null,
+      taxes?: {
+        name?: string | null,
+        rate?: string | null,
+        amount?: string | null
+      }[] | null,
+      $ref?: string | null
+    } | null,
+    recurrence?: {
+      rule?: {
+        frequency?: JsonValue | null,
+        from?: string | null,
+        until?: string | null,
+        interval?: number | string | null,
+        count?: number | string | null,
+        weekdays?: (number | string)[] | null
+      } | null
+    } | null,
+    recurringId?: number | string | null,
+    from?: string | null,
+    to?: string | null,
+    units?: number | string | null,
+    canUpdate?: boolean | null,
+    cancellationPeriod?: number | string | null,
+    bookingCredits?: {
+      estimatedMinutesUsed?: number | string | null,
+      estimatedAmountUsed?: {
+        net?: string | null,
+        gross?: string | null,
+        currency?: string | null,
+        taxes?: {
+          name?: string | null,
+          rate?: string | null,
+          amount?: string | null
+        }[] | null,
+        $ref?: string | null
+      } | null
+    } | null,
+    bookingPasses?: {
+      estimatedMinutesUsed?: number | string | null
+    } | null,
+    bookingExtras?: {
+      name?: string | null,
+      description?: string | null,
+      accountingCode?: string | null,
+      id?: number | string | null,
+      productId?: number | string | null,
+      pricing?: {
+        amount?: {
+          net?: string | null,
+          gross?: string | null,
+          currency?: string | null,
+          taxes?: {
+            name?: string | null,
+            rate?: string | null,
+            amount?: string | null
+          }[] | null,
+          $ref?: string | null
+        } | null,
+        totalAmount?: {
+          net?: string | null,
+          gross?: string | null,
+          currency?: string | null,
+          taxes?: {
+            name?: string | null,
+            rate?: string | null,
+            amount?: string | null
+          }[] | null,
+          $ref?: string | null
+        } | null,
+        unit?: string | null,
+        quantity?: string | null
+      } | null
+    }[] | null,
+    attendees?: {
+      email?: string | null
+    }[] | null
+  } | null,
+  relationships?: {
+    membership?: {
+      data?: {
+        type?: string | null,
+        id?: number | string | null
+      } | null
+    } | {
+      data?: JsonValue | null
+    } | null,
+    space?: {
+      data?: {
+        type?: string | null,
+        id?: number | string | null
+      } | null
+    } | null,
+    resource?: {
+      data?: {
+        type?: string | null,
+        id?: number | string | null
+      } | null
+    } | null,
+    event?: {
+      data?: {
+        type?: string | null,
+        id?: number | string | null
+      } | null
+    } | null,
+    externalBooking?: {
+      data?: {
+        type?: string | null,
+        id?: number | string | null
+      } | null
+    } | null,
+    recurringBookings?: {
+      links?: {
+        related?: string | null
+      } | null
+    } | null,
+    followingRecurringBookings?: {
+      links?: {
+        related?: string | null
+      } | null
+    } | null
+  } | null,
+  meta?: Record<string, JsonValue> | null
+}
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  newRecurrenceId?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateText
+
+`bookings.updateText`
+
+Change the title, link or comments of a booking. Cobot then removes the message to attendees that is saved with the booking: bookings.get shows it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cobot.api.bookings.updateText({
+	booking_id: '99da6cb66b5e6b39007690854fd66df9',
+	body: { title: 'Board meeting' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `booking_id` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  title?: string | null,
+  url?: string | null,
+  comments?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `included` | `Record<string, JsonValue>[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | string | null,
+  type?: string | null,
+  attributes?: {
+    name?: string | null,
+    title?: string | null,
+    url?: string | null,
+    comments?: string | null,
+    attendeesMessage?: string | null,
+    hasCustomPrice?: boolean | null,
+    price?: {
+      net?: string | null,
+      gross?: string | null,
+      currency?: string | null,
+      taxes?: {
+        name?: string | null,
+        rate?: string | null,
+        amount?: string | null
+      }[] | null,
+      $ref?: string | null
+    } | null,
+    estimatedPayablePrice?: {
+      net?: string | null,
+      gross?: string | null,
+      currency?: string | null,
+      taxes?: {
+        name?: string | null,
+        rate?: string | null,
+        amount?: string | null
+      }[] | null,
+      $ref?: string | null
+    } | null,
+    recurrence?: {
+      rule?: {
+        frequency?: JsonValue | null,
+        from?: string | null,
+        until?: string | null,
+        interval?: number | string | null,
+        count?: number | string | null,
+        weekdays?: (number | string)[] | null
+      } | null
+    } | null,
+    recurringId?: number | string | null,
+    from?: string | null,
+    to?: string | null,
+    units?: number | string | null,
+    canUpdate?: boolean | null,
+    cancellationPeriod?: number | string | null,
+    bookingCredits?: {
+      estimatedMinutesUsed?: number | string | null,
+      estimatedAmountUsed?: {
+        net?: string | null,
+        gross?: string | null,
+        currency?: string | null,
+        taxes?: {
+          name?: string | null,
+          rate?: string | null,
+          amount?: string | null
+        }[] | null,
+        $ref?: string | null
+      } | null
+    } | null,
+    bookingPasses?: {
+      estimatedMinutesUsed?: number | string | null
+    } | null,
+    bookingExtras?: {
+      name?: string | null,
+      description?: string | null,
+      accountingCode?: string | null,
+      id?: number | string | null,
+      productId?: number | string | null,
+      pricing?: {
+        amount?: {
+          net?: string | null,
+          gross?: string | null,
+          currency?: string | null,
+          taxes?: {
+            name?: string | null,
+            rate?: string | null,
+            amount?: string | null
+          }[] | null,
+          $ref?: string | null
+        } | null,
+        totalAmount?: {
+          net?: string | null,
+          gross?: string | null,
+          currency?: string | null,
+          taxes?: {
+            name?: string | null,
+            rate?: string | null,
+            amount?: string | null
+          }[] | null,
+          $ref?: string | null
+        } | null,
+        unit?: string | null,
+        quantity?: string | null
+      } | null
+    }[] | null,
+    attendees?: {
+      email?: string | null
+    }[] | null
+  } | null,
+  relationships?: {
+    membership?: {
+      data?: {
+        type?: string | null,
+        id?: number | string | null
+      } | null
+    } | {
+      data?: JsonValue | null
+    } | null,
+    space?: {
+      data?: {
+        type?: string | null,
+        id?: number | string | null
+      } | null
+    } | null,
+    resource?: {
+      data?: {
+        type?: string | null,
+        id?: number | string | null
+      } | null
+    } | null,
+    event?: {
+      data?: {
+        type?: string | null,
+        id?: number | string | null
+      } | null
+    } | null,
+    externalBooking?: {
+      data?: {
+        type?: string | null,
+        id?: number | string | null
+      } | null
+    } | null,
+    recurringBookings?: {
+      links?: {
+        related?: string | null
+      } | null
+    } | null,
+    followingRecurringBookings?: {
+      links?: {
+        related?: string | null
+      } | null
+    } | null
+  } | null,
+  meta?: Record<string, JsonValue> | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,958 @@
+---
+title: "WeTravel API: Bookings"
+sidebarTitle: "Bookings"
+description: "WeTravel API reference for Bookings: 7 `wetravel.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [WeTravel API reference](/plugins/wetravel/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`bookings.get`
+
+Get one order with its options, installments and amounts.
+
+**Risk:** `read`
+
+```ts
+await corsair.wetravel.api.bookings.get({ trip_uuid: '4255559840', order_id: '8812034' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `trip_uuid` | `string \| number` | Yes | Trip uuid |
+| `order_id` | `string \| number` | Yes | Order id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pending_amount` | `number \| string \| null` | No | — |
+| `paid_amount` | `number \| string \| null` | No | — |
+| `failed_amount` | `number \| string \| null` | No | — |
+| `disputed_amount` | `number \| string \| null` | No | — |
+| `cash_amount` | `number \| string \| null` | No | — |
+| `refunded_amount` | `number \| string \| null` | No | — |
+| `cash_refunded_amount` | `number \| string \| null` | No | — |
+| `adjusted_amount` | `number \| string \| null` | No | — |
+| `due_amount` | `number \| string \| null` | No | — |
+| `past_due_amount` | `number \| string \| null` | No | — |
+| `due_later_amount` | `number \| string \| null` | No | — |
+| `total_due_amount` | `number \| string \| null` | No | — |
+| `total_amount` | `number \| string \| null` | No | — |
+| `total_next_installment` | `number \| string \| null` | No | — |
+| `id` | `string \| number` | Yes | — |
+| `rebooked_from_order_id` | `string \| number \| null` | No | — |
+| `trip_uuid` | `string \| number \| null` | No | — |
+| `buyer_id` | `string \| number \| null` | No | — |
+| `trip_length` | `number \| string \| null` | No | — |
+| `departure_date` | `string \| number \| null` | No | — |
+| `currency` | `string \| number \| null` | No | — |
+| `total_deposit_due` | `number \| string \| null` | No | — |
+| `overpaid_amount` | `number \| string \| null` | No | — |
+| `already_paid` | `number \| string \| null` | No | — |
+| `has_payment_plan` | `boolean \| number \| string \| null` | No | — |
+| `allow_auto_payment` | `boolean \| number \| string \| null` | No | — |
+| `allow_partial_payment` | `boolean \| number \| string \| null` | No | — |
+| `active_participants_count` | `number \| string \| null` | No | — |
+| `cancelled_participants_count` | `number \| string \| null` | No | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `esign_document` | `object \| null` | No | — |
+| `options` | `object[] \| null` | No | — |
+| `donations` | `object[] \| null` | No | — |
+| `installments` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="esign_document full type">
+
+```text
+{
+  document_id?: string | number | null,
+  signed_at?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="options full type">
+
+```text
+{
+  id?: string | number | null,
+  trip_option_id?: string | number | null,
+  price?: number | string | null,
+  name?: string | number | null,
+  type?: string | number | null,
+  active_count?: number | string | null,
+  cancelled_count?: number | string | null,
+  discounted_amount?: number | string | null,
+  deposit_amount?: number | string | null,
+  has_deposit?: boolean | number | string | null,
+  participants?: {
+    id?: string | number | null,
+    email?: string | number | null,
+    first_name?: string | number | null,
+    last_name?: string | number | null,
+    cancelled?: boolean | number | string | null,
+    survey?: {
+      question_id?: string | number | null,
+      question?: string | number | null,
+      type?: string | number | null,
+      answers?: JsonValue[] | null,
+      files?: JsonValue[] | null
+    }[] | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="donations full type">
+
+```text
+{
+  id?: string | number | null,
+  price?: number | string | null,
+  name?: string | number | null,
+  type?: string | number | null,
+  active_count?: number | string | null,
+  amount?: number | string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="installments full type">
+
+```text
+{
+  type?: string | number | null,
+  total?: number | string | null,
+  previous_payment?: number | string | null,
+  due?: number | string | null,
+  paid?: boolean | number | string | null,
+  date?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`bookings.list`
+
+List the buyers of a trip with what they paid and still owe.
+
+**Risk:** `read`
+
+```ts
+await corsair.wetravel.api.bookings.list({ trip_uuid: '4255559840' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `trip_uuid` | `string \| number` | Yes | Trip uuid |
+| `page` | `number` | No | Page Number |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `pagination` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  pending_amount?: number | string | null,
+  paid_amount?: number | string | null,
+  failed_amount?: number | string | null,
+  disputed_amount?: number | string | null,
+  cash_amount?: number | string | null,
+  refunded_amount?: number | string | null,
+  cash_refunded_amount?: number | string | null,
+  adjusted_amount?: number | string | null,
+  due_amount?: number | string | null,
+  past_due_amount?: number | string | null,
+  due_later_amount?: number | string | null,
+  total_due_amount?: number | string | null,
+  total_amount?: number | string | null,
+  buyer_id?: string | number | null,
+  departure_date?: string | number | null,
+  active_count?: number | string | null,
+  cancelled_count?: number | string | null,
+  has_bookings_with_plan?: boolean | number | string | null,
+  has_bookings_without_plan?: boolean | number | string | null,
+  created_at?: string | number | null,
+  trip_package_ids?: (string | number)[] | null,
+  buyer?: {
+    id?: string | number | null,
+    email?: string | number | null,
+    full_name?: string | number | null
+  } | null
+}[]
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  total_count?: number | string | null,
+  page?: number | string | null,
+  per_page?: number | string | null,
+  total_pages?: number | string | null,
+  has_previous?: boolean | number | string | null,
+  has_next?: boolean | number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listByBuyer
+
+`bookings.listByBuyer`
+
+List the orders of one buyer for a trip.
+
+**Risk:** `read`
+
+```ts
+await corsair.wetravel.api.bookings.listByBuyer({ trip_uuid: '4255559840', buyer_id: 90211 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `trip_uuid` | `string \| number` | Yes | Trip uuid |
+| `buyer_id` | `string \| number` | Yes | Id of the buyer |
+| `departure_date` | `string` | No | Departure date |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `buyer_id` | `string \| number \| null` | No | — |
+| `buyer` | `object \| null` | No | — |
+| `orders` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="buyer full type">
+
+```text
+{
+  id?: string | number | null,
+  email?: string | number | null,
+  full_name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="orders full type">
+
+```text
+{
+  pending_amount?: number | string | null,
+  paid_amount?: number | string | null,
+  failed_amount?: number | string | null,
+  disputed_amount?: number | string | null,
+  cash_amount?: number | string | null,
+  refunded_amount?: number | string | null,
+  cash_refunded_amount?: number | string | null,
+  adjusted_amount?: number | string | null,
+  due_amount?: number | string | null,
+  past_due_amount?: number | string | null,
+  due_later_amount?: number | string | null,
+  total_due_amount?: number | string | null,
+  total_amount?: number | string | null,
+  total_next_installment?: number | string | null,
+  id?: string | number | null,
+  rebooked_from_order_id?: string | number | null,
+  trip_uuid?: string | number | null,
+  buyer_id?: string | number | null,
+  trip_length?: number | string | null,
+  departure_date?: string | number | null,
+  currency?: string | number | null,
+  total_deposit_due?: number | string | null,
+  overpaid_amount?: number | string | null,
+  already_paid?: number | string | null,
+  has_payment_plan?: boolean | number | string | null,
+  allow_auto_payment?: boolean | number | string | null,
+  allow_partial_payment?: boolean | number | string | null,
+  active_participants_count?: number | string | null,
+  cancelled_participants_count?: number | string | null,
+  created_at?: string | number | null,
+  esign_document?: {
+    document_id?: string | number | null,
+    signed_at?: string | number | null
+  } | null,
+  options?: {
+    id?: string | number | null,
+    trip_option_id?: string | number | null,
+    price?: number | string | null,
+    name?: string | number | null,
+    type?: string | number | null,
+    active_count?: number | string | null,
+    cancelled_count?: number | string | null,
+    discounted_amount?: number | string | null,
+    deposit_amount?: number | string | null,
+    has_deposit?: boolean | number | string | null,
+    participants?: {
+      id?: string | number | null,
+      email?: string | number | null,
+      first_name?: string | number | null,
+      last_name?: string | number | null,
+      cancelled?: boolean | number | string | null,
+      survey?: {
+        question_id?: string | number | null,
+        question?: string | number | null,
+        type?: string | number | null,
+        answers?: JsonValue[] | null,
+        files?: JsonValue[] | null
+      }[] | null
+    }[] | null
+  }[] | null,
+  donations?: {
+    id?: string | number | null,
+    price?: number | string | null,
+    name?: string | number | null,
+    type?: string | number | null,
+    active_count?: number | string | null,
+    amount?: number | string | null
+  }[] | null,
+  installments?: {
+    type?: string | number | null,
+    total?: number | string | null,
+    previous_payment?: number | string | null,
+    due?: number | string | null,
+    paid?: boolean | number | string | null,
+    date?: string | number | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## setCustomPrice
+
+`bookings.setCustomPrice`
+
+Set another price for an option of an order. WeTravel does not say which unit the price has: read the order with bookings.get and use the unit its prices have. The amounts of its payment plan are adjusted. With notification_message, WeTravel sends the participant that message.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.wetravel.api.bookings.setCustomPrice({ order_id: '8812034', option_id: 41, price: 100000 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `order_id` | `string \| number` | Yes | Order id |
+| `option_id` | `string \| number` | Yes | Id of the option: options[].id in bookings.get, not trip_option_id |
+| `price` | `number` | Yes | New price of the option. WeTravel does not say which unit it has: use the unit of the prices in bookings.get |
+| `notification_message` | `string` | No | Message to be sent to the participant |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pending_amount` | `number \| string \| null` | No | — |
+| `paid_amount` | `number \| string \| null` | No | — |
+| `failed_amount` | `number \| string \| null` | No | — |
+| `disputed_amount` | `number \| string \| null` | No | — |
+| `cash_amount` | `number \| string \| null` | No | — |
+| `refunded_amount` | `number \| string \| null` | No | — |
+| `cash_refunded_amount` | `number \| string \| null` | No | — |
+| `adjusted_amount` | `number \| string \| null` | No | — |
+| `due_amount` | `number \| string \| null` | No | — |
+| `past_due_amount` | `number \| string \| null` | No | — |
+| `due_later_amount` | `number \| string \| null` | No | — |
+| `total_due_amount` | `number \| string \| null` | No | — |
+| `total_amount` | `number \| string \| null` | No | — |
+| `total_next_installment` | `number \| string \| null` | No | — |
+| `id` | `string \| number \| null` | No | — |
+| `rebooked_from_order_id` | `string \| number \| null` | No | — |
+| `trip_uuid` | `string \| number \| null` | No | — |
+| `buyer_id` | `string \| number \| null` | No | — |
+| `trip_length` | `number \| string \| null` | No | — |
+| `departure_date` | `string \| number \| null` | No | — |
+| `currency` | `string \| number \| null` | No | — |
+| `total_deposit_due` | `number \| string \| null` | No | — |
+| `overpaid_amount` | `number \| string \| null` | No | — |
+| `already_paid` | `number \| string \| null` | No | — |
+| `has_payment_plan` | `boolean \| number \| string \| null` | No | — |
+| `allow_auto_payment` | `boolean \| number \| string \| null` | No | — |
+| `allow_partial_payment` | `boolean \| number \| string \| null` | No | — |
+| `active_participants_count` | `number \| string \| null` | No | — |
+| `cancelled_participants_count` | `number \| string \| null` | No | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `esign_document` | `object \| null` | No | — |
+| `options` | `object[] \| null` | No | — |
+| `donations` | `object[] \| null` | No | — |
+| `installments` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="esign_document full type">
+
+```text
+{
+  document_id?: string | number | null,
+  signed_at?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="options full type">
+
+```text
+{
+  id?: string | number | null,
+  trip_option_id?: string | number | null,
+  price?: number | string | null,
+  name?: string | number | null,
+  type?: string | number | null,
+  active_count?: number | string | null,
+  cancelled_count?: number | string | null,
+  discounted_amount?: number | string | null,
+  deposit_amount?: number | string | null,
+  has_deposit?: boolean | number | string | null,
+  participants?: {
+    id?: string | number | null,
+    email?: string | number | null,
+    first_name?: string | number | null,
+    last_name?: string | number | null,
+    cancelled?: boolean | number | string | null,
+    survey?: {
+      question_id?: string | number | null,
+      question?: string | number | null,
+      type?: string | number | null,
+      answers?: JsonValue[] | null,
+      files?: JsonValue[] | null
+    }[] | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="donations full type">
+
+```text
+{
+  id?: string | number | null,
+  price?: number | string | null,
+  name?: string | number | null,
+  type?: string | number | null,
+  active_count?: number | string | null,
+  amount?: number | string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="installments full type">
+
+```text
+{
+  type?: string | number | null,
+  total?: number | string | null,
+  previous_payment?: number | string | null,
+  due?: number | string | null,
+  paid?: boolean | number | string | null,
+  date?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## setCustomPrices
+
+`bookings.setCustomPrices`
+
+Set another price for options of several orders. An error may not name its order, so read each order with bookings.get before you try one again. WeTravel does not say which unit the price has: read the order with bookings.get and use the unit its prices have. Some can fail: compare successful_count and errors. With notification_message, WeTravel sends the participant that message.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.wetravel.api.bookings.setCustomPrices({
+	batches: [{
+		order_id: '8812034',
+		option_id: 41,
+		price: 100000,
+		notification_message: 'Hello, this is a notification message',
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `batches` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="batches full type">
+
+```text
+{
+  order_id: string | number,
+  option_id: string | number,
+  price: number,
+  notification_message?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `successful_count` | `number \| string \| null` | No | — |
+| `failed_count` | `number \| string \| null` | No | — |
+| `data` | `object[] \| null` | No | — |
+| `errors` | `JsonValue[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  pending_amount?: number | string | null,
+  paid_amount?: number | string | null,
+  failed_amount?: number | string | null,
+  disputed_amount?: number | string | null,
+  cash_amount?: number | string | null,
+  refunded_amount?: number | string | null,
+  cash_refunded_amount?: number | string | null,
+  adjusted_amount?: number | string | null,
+  due_amount?: number | string | null,
+  past_due_amount?: number | string | null,
+  due_later_amount?: number | string | null,
+  total_due_amount?: number | string | null,
+  total_amount?: number | string | null,
+  total_next_installment?: number | string | null,
+  id?: string | number | null,
+  rebooked_from_order_id?: string | number | null,
+  trip_uuid?: string | number | null,
+  buyer_id?: string | number | null,
+  trip_length?: number | string | null,
+  departure_date?: string | number | null,
+  currency?: string | number | null,
+  total_deposit_due?: number | string | null,
+  overpaid_amount?: number | string | null,
+  already_paid?: number | string | null,
+  has_payment_plan?: boolean | number | string | null,
+  allow_auto_payment?: boolean | number | string | null,
+  allow_partial_payment?: boolean | number | string | null,
+  active_participants_count?: number | string | null,
+  cancelled_participants_count?: number | string | null,
+  created_at?: string | number | null,
+  esign_document?: {
+    document_id?: string | number | null,
+    signed_at?: string | number | null
+  } | null,
+  options?: {
+    id?: string | number | null,
+    trip_option_id?: string | number | null,
+    price?: number | string | null,
+    name?: string | number | null,
+    type?: string | number | null,
+    active_count?: number | string | null,
+    cancelled_count?: number | string | null,
+    discounted_amount?: number | string | null,
+    deposit_amount?: number | string | null,
+    has_deposit?: boolean | number | string | null,
+    participants?: {
+      id?: string | number | null,
+      email?: string | number | null,
+      first_name?: string | number | null,
+      last_name?: string | number | null,
+      cancelled?: boolean | number | string | null,
+      survey?: {
+        question_id?: string | number | null,
+        question?: string | number | null,
+        type?: string | number | null,
+        answers?: JsonValue[] | null,
+        files?: JsonValue[] | null
+      }[] | null
+    }[] | null
+  }[] | null,
+  donations?: {
+    id?: string | number | null,
+    price?: number | string | null,
+    name?: string | number | null,
+    type?: string | number | null,
+    active_count?: number | string | null,
+    amount?: number | string | null
+  }[] | null,
+  installments?: {
+    type?: string | number | null,
+    total?: number | string | null,
+    previous_payment?: number | string | null,
+    due?: number | string | null,
+    paid?: boolean | number | string | null,
+    date?: string | number | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## setPaymentPlan
+
+`bookings.setPaymentPlan`
+
+Change the payment plan of an order: when which amount is due, and whether it is charged by itself. Send every installment: WeTravel does not say what happens to the ones left out. WeTravel does not say which unit amount has: read the order with bookings.get first and use the unit of total in its installments. With notification_message, WeTravel sends the participant that message.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.wetravel.api.bookings.setPaymentPlan({
+	order_id: '8812034',
+	payment_plan: {
+		installments: [{ amount: 100000, type: 'installment', days_before_departure: 60 }],
+		allow_partial_payment: true,
+		enable_auto_payment: true,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `order_id` | `string \| number` | Yes | Order id |
+| `payment_plan` | `object` | Yes | — |
+| `notification_message` | `string` | No | Message to be sent to the participant |
+
+<AccordionGroup>
+<Accordion title="payment_plan full type">
+
+```text
+{
+  installments: {
+    amount: number,
+    type: deposit | due_at_booking | installment,
+    days_before_departure: number
+  }[],
+  allow_partial_payment: boolean,
+  enable_auto_payment: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pending_amount` | `number \| string \| null` | No | — |
+| `paid_amount` | `number \| string \| null` | No | — |
+| `failed_amount` | `number \| string \| null` | No | — |
+| `disputed_amount` | `number \| string \| null` | No | — |
+| `cash_amount` | `number \| string \| null` | No | — |
+| `refunded_amount` | `number \| string \| null` | No | — |
+| `cash_refunded_amount` | `number \| string \| null` | No | — |
+| `adjusted_amount` | `number \| string \| null` | No | — |
+| `due_amount` | `number \| string \| null` | No | — |
+| `past_due_amount` | `number \| string \| null` | No | — |
+| `due_later_amount` | `number \| string \| null` | No | — |
+| `total_due_amount` | `number \| string \| null` | No | — |
+| `total_amount` | `number \| string \| null` | No | — |
+| `total_next_installment` | `number \| string \| null` | No | — |
+| `id` | `string \| number \| null` | No | — |
+| `rebooked_from_order_id` | `string \| number \| null` | No | — |
+| `trip_uuid` | `string \| number \| null` | No | — |
+| `buyer_id` | `string \| number \| null` | No | — |
+| `trip_length` | `number \| string \| null` | No | — |
+| `departure_date` | `string \| number \| null` | No | — |
+| `currency` | `string \| number \| null` | No | — |
+| `total_deposit_due` | `number \| string \| null` | No | — |
+| `overpaid_amount` | `number \| string \| null` | No | — |
+| `already_paid` | `number \| string \| null` | No | — |
+| `has_payment_plan` | `boolean \| number \| string \| null` | No | — |
+| `allow_auto_payment` | `boolean \| number \| string \| null` | No | — |
+| `allow_partial_payment` | `boolean \| number \| string \| null` | No | — |
+| `active_participants_count` | `number \| string \| null` | No | — |
+| `cancelled_participants_count` | `number \| string \| null` | No | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `esign_document` | `object \| null` | No | — |
+| `options` | `object[] \| null` | No | — |
+| `donations` | `object[] \| null` | No | — |
+| `installments` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="esign_document full type">
+
+```text
+{
+  document_id?: string | number | null,
+  signed_at?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="options full type">
+
+```text
+{
+  id?: string | number | null,
+  trip_option_id?: string | number | null,
+  price?: number | string | null,
+  name?: string | number | null,
+  type?: string | number | null,
+  active_count?: number | string | null,
+  cancelled_count?: number | string | null,
+  discounted_amount?: number | string | null,
+  deposit_amount?: number | string | null,
+  has_deposit?: boolean | number | string | null,
+  participants?: {
+    id?: string | number | null,
+    email?: string | number | null,
+    first_name?: string | number | null,
+    last_name?: string | number | null,
+    cancelled?: boolean | number | string | null,
+    survey?: {
+      question_id?: string | number | null,
+      question?: string | number | null,
+      type?: string | number | null,
+      answers?: JsonValue[] | null,
+      files?: JsonValue[] | null
+    }[] | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="donations full type">
+
+```text
+{
+  id?: string | number | null,
+  price?: number | string | null,
+  name?: string | number | null,
+  type?: string | number | null,
+  active_count?: number | string | null,
+  amount?: number | string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="installments full type">
+
+```text
+{
+  type?: string | number | null,
+  total?: number | string | null,
+  previous_payment?: number | string | null,
+  due?: number | string | null,
+  paid?: boolean | number | string | null,
+  date?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## setPaymentPlans
+
+`bookings.setPaymentPlans`
+
+Change the payment plans of several orders. An error may not name its order, so read each order with bookings.get before you try one again. Send every installment: WeTravel does not say what happens to the ones left out. WeTravel does not say which unit amount has: read the order with bookings.get first and use the unit of total in its installments. Some can fail: compare successful_count and errors. With notification_message, WeTravel sends the participant that message.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.wetravel.api.bookings.setPaymentPlans({
+	batches: [{
+		order_id: '8812034',
+		payment_plan: {
+			installments: [{ amount: 100000, type: 'installment', days_before_departure: 60 }],
+			allow_partial_payment: true,
+			enable_auto_payment: true,
+		},
+		notification_message: 'Hello, this is a notification message',
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `batches` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="batches full type">
+
+```text
+{
+  order_id: string | number,
+  payment_plan: {
+    installments: {
+      amount: number,
+      type: deposit | due_at_booking | installment,
+      days_before_departure: number
+    }[],
+    allow_partial_payment: boolean,
+    enable_auto_payment: boolean
+  },
+  notification_message?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `successful_count` | `number \| string \| null` | No | — |
+| `failed_count` | `number \| string \| null` | No | — |
+| `data` | `object[] \| null` | No | — |
+| `errors` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  pending_amount?: number | string | null,
+  paid_amount?: number | string | null,
+  failed_amount?: number | string | null,
+  disputed_amount?: number | string | null,
+  cash_amount?: number | string | null,
+  refunded_amount?: number | string | null,
+  cash_refunded_amount?: number | string | null,
+  adjusted_amount?: number | string | null,
+  due_amount?: number | string | null,
+  past_due_amount?: number | string | null,
+  due_later_amount?: number | string | null,
+  total_due_amount?: number | string | null,
+  total_amount?: number | string | null,
+  total_next_installment?: number | string | null,
+  id?: string | number | null,
+  rebooked_from_order_id?: string | number | null,
+  trip_uuid?: string | number | null,
+  buyer_id?: string | number | null,
+  trip_length?: number | string | null,
+  departure_date?: string | number | null,
+  currency?: string | number | null,
+  total_deposit_due?: number | string | null,
+  overpaid_amount?: number | string | null,
+  already_paid?: number | string | null,
+  has_payment_plan?: boolean | number | string | null,
+  allow_auto_payment?: boolean | number | string | null,
+  allow_partial_payment?: boolean | number | string | null,
+  active_participants_count?: number | string | null,
+  cancelled_participants_count?: number | string | null,
+  created_at?: string | number | null,
+  esign_document?: {
+    document_id?: string | number | null,
+    signed_at?: string | number | null
+  } | null,
+  options?: {
+    id?: string | number | null,
+    trip_option_id?: string | number | null,
+    price?: number | string | null,
+    name?: string | number | null,
+    type?: string | number | null,
+    active_count?: number | string | null,
+    cancelled_count?: number | string | null,
+    discounted_amount?: number | string | null,
+    deposit_amount?: number | string | null,
+    has_deposit?: boolean | number | string | null,
+    participants?: {
+      id?: string | number | null,
+      email?: string | number | null,
+      first_name?: string | number | null,
+      last_name?: string | number | null,
+      cancelled?: boolean | number | string | null,
+      survey?: {
+        question_id?: string | number | null,
+        question?: string | number | null,
+        type?: string | number | null,
+        answers?: JsonValue[] | null,
+        files?: JsonValue[] | null
+      }[] | null
+    }[] | null
+  }[] | null,
+  donations?: {
+    id?: string | number | null,
+    price?: number | string | null,
+    name?: string | number | null,
+    type?: string | number | null,
+    active_count?: number | string | null,
+    amount?: number | string | null
+  }[] | null,
+  installments?: {
+    type?: string | number | null,
+    total?: number | string | null,
+    previous_payment?: number | string | null,
+    due?: number | string | null,
+    paid?: boolean | number | string | null,
+    date?: string | number | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="errors full type">
+
+```text
+{
+  message?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
