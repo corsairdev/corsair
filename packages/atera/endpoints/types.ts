@@ -2239,7 +2239,9 @@ export const ateraEndpointInputSchemas = {
 			RateID: id
 				.nullable()
 				.optional()
-				.describe('Id of a product, from products.list'),
+				.describe(
+					'Id of the rate the time is billed at. Atera does not document which rates it takes here. In its app, a ticket needs a contract with rates before time is billable, so give the RateID of a rate in that contract, from contracts.get, and check RateAmount with tickets.listWorkHours. Time without a rate counts as not billable in its reports',
+				),
 		})
 		.refine(
 			(value) => value.TechnicianContactID || value.TechnicianEmail,

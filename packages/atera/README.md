@@ -22,7 +22,7 @@ pnpm add @corsair-dev/atera
 | `agents.listInstalledPatches` | `atera.api.agents.listInstalledPatches` | `read` | List the patches installed on an agent, by its DeviceGuid. |
 | `agents.listInstalledSoftware` | `atera.api.agents.listInstalledSoftware` | `read` | List the software on an agent, by its DeviceGuid. An empty list can also mean that there is no inventory. |
 | `agents.setRelations` | `atera.api.agents.setRelations` | `destructive` | Move an agent to a customer, and to a folder if you give one. Another customer unlinks all contacts that are linked to the agent. |
-| `alerts.create` | `atera.api.alerts.create` | `write` | Create an alert for a device. The alert settings of the account may notify people. |
+| `alerts.create` | `atera.api.alerts.create` | `write` | Create an alert for a device. Atera sends no email about an alert that is made through the API, so tell people yourself when somebody has to act. |
 | `alerts.delete` | `atera.api.alerts.delete` | `destructive` | Delete an alert. |
 | `alerts.get` | `atera.api.alerts.get` | `read` | Get one alert. |
 | `alerts.list` | `atera.api.alerts.list` | `read` | List alerts, or only those with a status. |
@@ -117,7 +117,7 @@ pnpm add @corsair-dev/atera
 | `tickets.addContactComment` | `atera.api.tickets.addContactComment` | `destructive` | Add a comment in the name of a contact. The account's automation rules may message the contact. |
 | `tickets.addInternalNote` | `atera.api.tickets.addInternalNote` | `write` | Add an internal comment of a technician to a ticket. The contact does not see it. |
 | `tickets.addRelation` | `atera.api.tickets.addRelation` | `write` | Link a ticket to another one as parent or child. |
-| `tickets.addWorkHours` | `atera.api.tickets.addWorkHours` | `destructive` | Record work on a ticket. With Billiable true it counts towards what the customer is billed. The API cannot take it back. Atera does not say in which time zone it reads the times, so check with tickets.listWorkHours what was stored. |
+| `tickets.addWorkHours` | `atera.api.tickets.addWorkHours` | `destructive` | Record work on a ticket. With Billiable true it counts towards what the customer is billed, at the rate of RateID. The API cannot take it back. Atera does not say in which time zone it reads the times, so check with tickets.listWorkHours what was stored. |
 | `tickets.create` | `atera.api.tickets.create` | `destructive` | Create a ticket for a contact. Atera has a preset rule that emails the contact about a new ticket. With EndUserEmail and a name instead of EndUserID, a new contact is made. TechnicianContactID -1 hands the ticket to Autopilot, which then answers the contact by itself. |
 | `tickets.delete` | `atera.api.tickets.delete` | `destructive` | Delete a ticket. |
 | `tickets.get` | `atera.api.tickets.get` | `read` | Get one ticket. |

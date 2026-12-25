@@ -87,7 +87,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'write',
 		description:
-			'Create an alert for a device. The alert settings of the account may notify people.',
+			'Create an alert for a device. Atera sends no email about an alert that is made through the API, so tell people yourself when somebody has to act.',
 	},
 	'alerts.get': {
 		method: 'GET',
@@ -911,7 +911,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			'Record work on a ticket. With Billiable true it counts towards what the customer is billed. The API cannot take it back. Atera does not say in which time zone it reads the times, so check with tickets.listWorkHours what was stored.',
+			'Record work on a ticket. With Billiable true it counts towards what the customer is billed, at the rate of RateID. The API cannot take it back. Atera does not say in which time zone it reads the times, so check with tickets.listWorkHours what was stored.',
 	},
 	'tickets.summarizeSiteDurations': {
 		method: 'POST',

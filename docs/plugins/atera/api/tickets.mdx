@@ -112,7 +112,7 @@ await corsair.atera.api.tickets.addRelation({ ticketId: 8841, RelatedTicketId: 8
 
 `tickets.addWorkHours`
 
-Record work on a ticket. With Billiable true it counts towards what the customer is billed. The API cannot take it back. Atera does not say in which time zone it reads the times, so check with tickets.listWorkHours what was stored.
+Record work on a ticket. With Billiable true it counts towards what the customer is billed, at the rate of RateID. The API cannot take it back. Atera does not say in which time zone it reads the times, so check with tickets.listWorkHours what was stored.
 
 **Risk:** `destructive`
 
@@ -139,7 +139,7 @@ await corsair.atera.api.tickets.addWorkHours({
 | `Billiable` | `boolean` | Yes | true counts the time towards what the customer is billed. Atera spells it this way |
 | `OnCustomerSite` | `boolean` | Yes | true for work at the customer |
 | `Description` | `string \| null` | No | — |
-| `RateID` | `string \| number \| null` | No | Id of a product, from products.list |
+| `RateID` | `string \| number \| null` | No | Id of the rate the time is billed at. Atera does not document which rates it takes here. In its app, a ticket needs a contract with rates before time is billable, so give the RateID of a rate in that contract, from contracts.get, and check RateAmount with tickets.listWorkHours. Time without a rate counts as not billable in its reports |
 
 
 
