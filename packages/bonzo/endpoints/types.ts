@@ -2135,11 +2135,7 @@ export const bonzoEndpointInputSchemas = {
 		manage_tokens: z.boolean().nullable().optional(),
 		email_archive_address: email.nullable().optional(),
 		enable_ai_features: z.boolean().nullable().optional(),
-		ai_feature_spark: z
-			.boolean()
-			.nullable()
-			.optional()
-			.describe("'ai_feature_tavus' => ['nullable', 'bool'],"),
+		ai_feature_spark: z.boolean().nullable().optional(),
 		ai_feature_transcriptions: z.boolean().nullable().optional(),
 		address: z
 			.strictObject({
