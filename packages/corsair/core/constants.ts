@@ -562,6 +562,7 @@ export const BaseProviders = [
 	'fiberai',
 	'fibery',
 	'fidel',
+	'fieldpulse',
 	'figma',
 	'filescom',
 	'filevine',
@@ -2363,6 +2364,7 @@ export const ProviderDisplayNames = {
 	fiberai: 'Fiber AI',
 	fibery: 'Fibery',
 	fidel: 'Fidel',
+	fieldpulse: 'FieldPulse',
 	figma: 'Figma',
 	filescom: 'Files.com',
 	filevine: 'Filevine',
@@ -4171,6 +4173,7 @@ export type AllProviders =
 	| 'fiberai'
 	| 'fibery'
 	| 'fidel'
+	| 'fieldpulse'
 	| 'figma'
 	| 'filescom'
 	| 'filevine'
