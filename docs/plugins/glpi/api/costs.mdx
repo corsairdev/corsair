@@ -1,0 +1,361 @@
+---
+title: "GLPI API: Costs"
+sidebarTitle: "Costs"
+description: "GLPI API reference for Costs: 5 `glpi.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [GLPI API reference](/plugins/glpi/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`costs.create`
+
+Adds a cost to a ticket, change or problem.
+
+**Risk:** `write`
+
+```ts
+await corsair.glpi.api.costs.create({ itemtype: 'Ticket', items_id: 41, name: 'Fuser unit' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `itemtype` | `Ticket \| Change \| Problem` | Yes | Type of the record |
+| `items_id` | `string \| number` | Yes | Id of the ticket, change or problem |
+| `name` | `string` | Yes | Name |
+| `cost_fixed` | `number` | No | Fixed cost, in the currency your GLPI is kept in |
+| `cost_material` | `number` | No | Cost of material |
+| `cost_time` | `number` | No | Cost of one hour of work |
+| `duration` | `number` | No | Work in seconds, for cost_time |
+| `date_begin` | `string` | No | First day |
+| `date_end` | `string` | No | Last day |
+| `budget` | `number` | No | Id of the budget, from budgets.list |
+| `comment` | `string` | No | Comment |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `href` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## delete
+
+`costs.delete`
+
+Deletes a cost of a ticket, change or problem for good.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.glpi.api.costs.delete({ itemtype: 'Ticket', items_id: 41, id: 7 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `itemtype` | `Ticket \| Change \| Problem` | Yes | Type of the record |
+| `items_id` | `string \| number` | Yes | Id of the ticket, change or problem |
+| `id` | `string \| number` | Yes | Id from costs.list |
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`costs.get`
+
+Gives one cost.
+
+**Risk:** `read`
+
+```ts
+await corsair.glpi.api.costs.get({ itemtype: 'Ticket', items_id: 41, id: 7 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `itemtype` | `Ticket \| Change \| Problem` | Yes | Type of the record |
+| `items_id` | `string \| number` | Yes | Id of the ticket, change or problem |
+| `id` | `string \| number` | Yes | Id from costs.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `ticket` | `object \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `comment` | `string \| number \| null` | No | — |
+| `date_begin` | `string \| number \| null` | No | — |
+| `date_end` | `string \| number \| null` | No | — |
+| `duration` | `number \| string \| null` | No | — |
+| `cost_time` | `number \| string \| null` | No | — |
+| `cost_fixed` | `number \| string \| null` | No | — |
+| `cost_material` | `number \| string \| null` | No | — |
+| `budget` | `object \| null` | No | — |
+| `entity` | `object \| null` | No | — |
+| `change` | `object \| null` | No | — |
+| `problem` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="ticket full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="budget full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="entity full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="change full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="problem full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`costs.list`
+
+Lists the costs of a ticket, change or problem.
+
+**Risk:** `read`
+
+```ts
+await corsair.glpi.api.costs.list({ itemtype: 'Ticket', items_id: 41 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `itemtype` | `Ticket \| Change \| Problem` | Yes | Type of the record |
+| `items_id` | `string \| number` | Yes | Id of the ticket, change or problem |
+| `start` | `number` | No | How many records to skip. For the next page, add the number of items you got |
+| `limit` | `number` | No | Records on one page. Left out, 100 |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `start` | `number \| string \| null` | No | — |
+| `total` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: string | number | null,
+  ticket?: {
+    id?: string | number | null,
+    name?: string | number | null
+  } | null,
+  name?: string | number | null,
+  comment?: string | number | null,
+  date_begin?: string | number | null,
+  date_end?: string | number | null,
+  duration?: number | string | null,
+  cost_time?: number | string | null,
+  cost_fixed?: number | string | null,
+  cost_material?: number | string | null,
+  budget?: {
+    id?: string | number | null,
+    name?: string | number | null
+  } | null,
+  entity?: {
+    id?: string | number | null,
+    name?: string | number | null
+  } | null,
+  change?: {
+    id?: string | number | null,
+    name?: string | number | null
+  } | null,
+  problem?: {
+    id?: string | number | null,
+    name?: string | number | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`costs.update`
+
+Changes a cost. Fields left out stay.
+
+**Risk:** `write`
+
+```ts
+await corsair.glpi.api.costs.update({
+	itemtype: 'Ticket',
+	items_id: 41,
+	id: 7,
+	name: 'Fuser unit',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `itemtype` | `Ticket \| Change \| Problem` | Yes | Type of the record |
+| `items_id` | `string \| number` | Yes | Id of the ticket, change or problem |
+| `id` | `string \| number` | Yes | Id from costs.list |
+| `name` | `string` | No | Name |
+| `cost_fixed` | `number` | No | Fixed cost, in the currency your GLPI is kept in |
+| `cost_material` | `number` | No | Cost of material |
+| `cost_time` | `number` | No | Cost of one hour of work |
+| `duration` | `number` | No | Work in seconds, for cost_time |
+| `date_begin` | `string` | No | First day |
+| `date_end` | `string` | No | Last day |
+| `budget` | `number \| null` | No | Id of the budget, from budgets.list. null empties it |
+| `comment` | `string` | No | Comment |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `ticket` | `object \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `comment` | `string \| number \| null` | No | — |
+| `date_begin` | `string \| number \| null` | No | — |
+| `date_end` | `string \| number \| null` | No | — |
+| `duration` | `number \| string \| null` | No | — |
+| `cost_time` | `number \| string \| null` | No | — |
+| `cost_fixed` | `number \| string \| null` | No | — |
+| `cost_material` | `number \| string \| null` | No | — |
+| `budget` | `object \| null` | No | — |
+| `entity` | `object \| null` | No | — |
+| `change` | `object \| null` | No | — |
+| `problem` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="ticket full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="budget full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="entity full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="change full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="problem full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

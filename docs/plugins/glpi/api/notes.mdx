@@ -1,0 +1,261 @@
+---
+title: "GLPI API: Notes"
+sidebarTitle: "Notes"
+description: "GLPI API reference for Notes: 5 `glpi.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [GLPI API reference](/plugins/glpi/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`notes.create`
+
+Adds a note to a record. Only people with the right to notes see it.
+
+**Risk:** `write`
+
+```ts
+await corsair.glpi.api.notes.create({ itemtype: 'Computer', items_id: 41, content: 'The fan is loud, watch it.' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `itemtype` | `Computer \| Monitor \| NetworkEquipment \| Peripheral \| Phone \| Printer \| Appliance \| Software \| SoftwareLicense \| Certificate \| Supplier \| Budget \| Change \| Problem \| Project \| ProjectTask \| Group \| Entity` | Yes | Type of the record |
+| `items_id` | `string \| number` | Yes | Id of the record |
+| `content` | `string` | Yes | Text. HTML, or plain text |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `href` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## delete
+
+`notes.delete`
+
+Deletes a note of a record for good.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.glpi.api.notes.delete({ itemtype: 'Computer', items_id: 41, id: 7 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `itemtype` | `Computer \| Monitor \| NetworkEquipment \| Peripheral \| Phone \| Printer \| Appliance \| Software \| SoftwareLicense \| Certificate \| Supplier \| Budget \| Change \| Problem \| Project \| ProjectTask \| Group \| Entity` | Yes | Type of the record |
+| `items_id` | `string \| number` | Yes | Id of the record |
+| `id` | `string \| number` | Yes | Id from notes.list |
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`notes.get`
+
+Gives one note.
+
+**Risk:** `read`
+
+```ts
+await corsair.glpi.api.notes.get({ itemtype: 'Computer', items_id: 41, id: 7 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `itemtype` | `Computer \| Monitor \| NetworkEquipment \| Peripheral \| Phone \| Printer \| Appliance \| Software \| SoftwareLicense \| Certificate \| Supplier \| Budget \| Change \| Problem \| Project \| ProjectTask \| Group \| Entity` | Yes | Type of the record |
+| `items_id` | `string \| number` | Yes | Id of the record |
+| `id` | `string \| number` | Yes | Id from notes.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `itemtype` | `string \| number \| null` | No | — |
+| `items_id` | `string \| number \| null` | No | — |
+| `user` | `object \| null` | No | — |
+| `user_editor` | `object \| null` | No | — |
+| `content` | `string \| number \| null` | No | — |
+| `visible_from_ticket` | `boolean \| number \| string \| null` | No | — |
+| `date_creation` | `string \| number \| null` | No | — |
+| `date_mod` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="user full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="user_editor full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`notes.list`
+
+Lists the internal notes on an asset, contract partner, project or other record.
+
+**Risk:** `read`
+
+```ts
+await corsair.glpi.api.notes.list({ itemtype: 'Computer', items_id: 41 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `itemtype` | `Computer \| Monitor \| NetworkEquipment \| Peripheral \| Phone \| Printer \| Appliance \| Software \| SoftwareLicense \| Certificate \| Supplier \| Budget \| Change \| Problem \| Project \| ProjectTask \| Group \| Entity` | Yes | Type of the record |
+| `items_id` | `string \| number` | Yes | Id of the record |
+| `start` | `number` | No | How many records to skip. For the next page, add the number of items you got |
+| `limit` | `number` | No | Records on one page. Left out, 100 |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `start` | `number \| string \| null` | No | — |
+| `total` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: string | number | null,
+  itemtype?: string | number | null,
+  items_id?: string | number | null,
+  user?: {
+    id?: string | number | null,
+    name?: string | number | null
+  } | null,
+  user_editor?: {
+    id?: string | number | null,
+    name?: string | number | null
+  } | null,
+  content?: string | number | null,
+  visible_from_ticket?: boolean | number | string | null,
+  date_creation?: string | number | null,
+  date_mod?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`notes.update`
+
+Changes a note. Fields left out stay.
+
+**Risk:** `write`
+
+```ts
+await corsair.glpi.api.notes.update({
+	itemtype: 'Computer',
+	items_id: 41,
+	id: 7,
+	content: 'The fan was replaced.',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `itemtype` | `Computer \| Monitor \| NetworkEquipment \| Peripheral \| Phone \| Printer \| Appliance \| Software \| SoftwareLicense \| Certificate \| Supplier \| Budget \| Change \| Problem \| Project \| ProjectTask \| Group \| Entity` | Yes | Type of the record |
+| `items_id` | `string \| number` | Yes | Id of the record |
+| `id` | `string \| number` | Yes | Id from notes.list |
+| `content` | `string` | Yes | The whole new text. HTML, or plain text |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `itemtype` | `string \| number \| null` | No | — |
+| `items_id` | `string \| number \| null` | No | — |
+| `user` | `object \| null` | No | — |
+| `user_editor` | `object \| null` | No | — |
+| `content` | `string \| number \| null` | No | — |
+| `visible_from_ticket` | `boolean \| number \| string \| null` | No | — |
+| `date_creation` | `string \| number \| null` | No | — |
+| `date_mod` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="user full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="user_editor full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

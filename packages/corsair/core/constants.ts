@@ -673,6 +673,7 @@ export const BaseProviders = [
 	'glean',
 	'gleap',
 	'globalping',
+	'glpi',
 	'gmail',
 	'gmicloud',
 	'gocanvas',
@@ -2542,6 +2543,7 @@ export const ProviderDisplayNames = {
 	glean: 'Glean',
 	gleap: 'Gleap',
 	globalping: 'Globalping',
+	glpi: 'GLPI',
 	gmail: 'Gmail',
 	gmicloud: 'GMI Cloud',
 	gocanvas: 'GoCanvas',
@@ -4418,6 +4420,7 @@ export type AllProviders =
 	| 'glean'
 	| 'gleap'
 	| 'globalping'
+	| 'glpi'
 	| 'gmail'
 	| 'gmicloud'
 	| 'gocanvas'

@@ -1,0 +1,128 @@
+---
+title: "GLPI API: Team"
+sidebarTitle: "Team"
+description: "GLPI API reference for Team: 3 `glpi.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [GLPI API reference](/plugins/glpi/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## add
+
+`team.add`
+
+Adds a person, group or supplier to a ticket, change or problem. A new ticket counts as assigned once someone works on it. Your GLPI can email the people on it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.glpi.api.team.add({
+	itemtype: 'Ticket',
+	items_id: 41,
+	member_type: 'User',
+	member_id: 4,
+	role: 'assigned',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `itemtype` | `Ticket \| Change \| Problem` | Yes | Type of the record |
+| `items_id` | `string \| number` | Yes | Id of the ticket, change or problem |
+| `member_type` | `User \| Group \| Supplier` | Yes | What the member is. A supplier can only be assigned |
+| `member_id` | `number` | Yes | Id of the person, group or supplier |
+| `role` | `assigned \| requester \| observer` | Yes | requester asked for it, assigned works on it, observer follows it |
+
+
+
+**Output:** `null`
+
+
+---
+
+## list
+
+`team.list`
+
+Lists who asked for a ticket, change or problem, who works on it and who follows it.
+
+**Risk:** `read`
+
+```ts
+await corsair.glpi.api.team.list({ itemtype: 'Ticket', items_id: 41 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `itemtype` | `Ticket \| Change \| Problem` | Yes | Type of the record |
+| `items_id` | `string \| number` | Yes | Id of the ticket, change or problem |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `start` | `number \| string \| null` | No | — |
+| `total` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  type?: string | number | null,
+  role?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## remove
+
+`team.remove`
+
+Takes a person, group or supplier off a ticket, change or problem. Your GLPI can email the people on it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.glpi.api.team.remove({
+	itemtype: 'Ticket',
+	items_id: 41,
+	member_type: 'User',
+	member_id: 4,
+	role: 'assigned',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `itemtype` | `Ticket \| Change \| Problem` | Yes | Type of the record |
+| `items_id` | `string \| number` | Yes | Id of the ticket, change or problem |
+| `member_type` | `User \| Group \| Supplier` | Yes | What the member is. A supplier can only be assigned |
+| `member_id` | `number` | Yes | Id of the person, group or supplier |
+| `role` | `assigned \| requester \| observer` | Yes | requester asked for it, assigned works on it, observer follows it |
+
+
+
+**Output:** `null`
+
+
+---
+

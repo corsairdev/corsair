@@ -1,0 +1,178 @@
+---
+title: "GLPI plugin"
+sidebarTitle: "Overview"
+description: "Run the help desk and the inventory on your own GLPI server: work on tickets, changes and problems, look up computers, software, contracts and people, manage projects and the knowledge base, and get events when tickets change."
+---
+
+Use **GLPI** through Corsair: one client, typed API calls, and incoming webhooks.
+
+An administrator first switches the API on under Setup &gt; General &gt; API ("Enable API"), then adds a client under Setup &gt; OAuth Clients with the grant type Password and the scope api. Enter its client ID and client secret with the username and password of the GLPI account Corsair should act as. The server address is the one you open GLPI at, such as https://glpi.example.org. Corsair has to reach it over HTTPS from the internet.
+
+Made for GLPI 11.0.7 and later. Corsair sees and changes what the GLPI account may, so an account of its own with a fitting profile is best. If your GLPI refuses passwords for people with a second factor, that account must not have one.
+
+Records point to each other by id. Lists leave out what is in the trash and templates. Changes to tickets, changes, problems and projects can send emails, as the notifications of your GLPI are set up, so those operations are marked as destructive.
+
+Times are in the time zone of the server, which session.get shows. GLPI takes them without a zone. A time or date that is set cannot be emptied over the API, only changed.
+
+For events, Corsair adds the webhooks in GLPI itself, for which the account needs the right to change the setup. GLPI sends them about once a minute.
+
+The API has no upload of files, does not say which tickets a person is assigned to in a filter, and does not show group members. In your own code you can also sign people in with OAuth: add the grant type Authorization code and your redirect URL to the client, and set authType to oauth_2.
+
+[GLPI API reference](https://help.glpi-project.org/documentation/modules/configuration/general/api)
+
+**What you get:**
+
+- 187 typed API operations
+- 17 incoming webhook event types
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/glpi better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/glpi better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/glpi better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/glpi better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { glpi } from '@corsair-dev/glpi';
+
+export const corsair = createCorsair({
+	plugins: [
+		glpi({
+			authType: 'api_key',
+		}),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="API Key (Recommended)">
+
+Before the first authenticated call, store the GLPI credentials for the selected tenant and account. Supply `api_key`, `base_url`, `client_id`, `client_secret`, `username`. With Hub, enter the values together on the connect page. Keep secrets out of shell arguments. See [API key auth](/concepts/api-key).
+
+```ts
+glpi({
+	authType: 'api_key',
+})
+```
+
+More: [API Key](/concepts/api-key)
+
+</Tab>
+<Tab title="OAuth 2.0">
+
+On your GLPI server, add a client under Setup &gt; OAuth Clients with the grant type Authorization code, the scope api and the redirect URL shown here. The client belongs to that one server, so also pass its address to the plugin: `glpi({ authType: "oauth_2", baseUrl: "https://glpi.example.org" })`.
+
+```ts
+glpi({
+	authType: 'oauth_2',
+})
+```
+
+More: [OAuth 2.0](/concepts/oauth)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'glpi',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**Find new urgent tickets**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.glpi.api.tickets.list({
+	filter: [{ field: 'status.id', op: 'eq', value: 1 }, { field: 'urgency', op: 'gte', value: 4 }],
+	sort: 'date_creation',
+	order: 'desc',
+	limit: 20,
+});
+```
+
+
+**Leave a note for the technicians**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.glpi.api.followups.create({
+	itemtype: 'Ticket',
+	items_id: 41,
+	content: 'The spare part is ordered.',
+	is_private: true,
+});
+```
+
+
+See the full list on the [API](/plugins/glpi/api) page.
+
+## Webhooks
+
+This plugin registers **17** webhook event types. Configure the provider to POST to your Corsair HTTP handler, then use `webhookHooks` on the plugin factory.
+
+See [Webhooks](/plugins/glpi/webhooks) for every event path and payload shape, and [Webhooks concept](/concepts/webhooks) for routing.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/glpi/api">
+    Every `glpi.api.*` operation with input and output types.
+  </Card>
+  <Card title="Webhooks" href="/plugins/glpi/webhooks">
+    Event paths, payloads, and `webhookHooks` examples.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>

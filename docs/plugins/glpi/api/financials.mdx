@@ -1,0 +1,303 @@
+---
+title: "GLPI API: Financials"
+sidebarTitle: "Financials"
+description: "GLPI API reference for Financials: 4 `glpi.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [GLPI API reference](/plugins/glpi/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`financials.create`
+
+Adds price, dates, supplier and warranty to an asset that has none of it yet.
+
+**Risk:** `write`
+
+```ts
+await corsair.glpi.api.financials.create({ itemtype: 'Computer', items_id: 41, value: 950 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `itemtype` | `Computer \| Monitor \| NetworkEquipment \| Peripheral \| Phone \| Printer \| Appliance \| Software \| Certificate` | Yes | Type of the record |
+| `items_id` | `string \| number` | Yes | Id of the record |
+| `value` | `number` | No | Price, in the currency your GLPI is kept in |
+| `supplier` | `number` | No | Id of the supplier, from suppliers.list |
+| `budget` | `number` | No | Id of the budget, from budgets.list |
+| `order_number` | `string` | No | Order number |
+| `delivery_number` | `string` | No | Number of the delivery note |
+| `invoice_number` | `string` | No | Invoice number |
+| `immo_number` | `string` | No | Number in the asset ledger |
+| `date_order` | `string` | No | Day it was ordered |
+| `date_buy` | `string` | No | Day it was bought |
+| `date_delivery` | `string` | No | Day it came |
+| `date_use` | `string` | No | First day in use |
+| `date_inventory` | `string` | No | Day of the last stocktaking |
+| `date_decommission` | `string` | No | Day it was taken out of use |
+| `date_warranty` | `string` | No | First day of the warranty |
+| `warranty_duration` | `number` | No | Warranty in months. -1 is for life |
+| `warranty_info` | `string` | No | About the warranty |
+| `warranty_value` | `number` | No | Price of the warranty |
+| `comment` | `string` | No | Comment |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `href` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## delete
+
+`financials.delete`
+
+Deletes price, dates, supplier and warranty of an asset for good. The asset stays.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.glpi.api.financials.delete({ itemtype: 'Computer', items_id: 41 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `itemtype` | `Computer \| Monitor \| NetworkEquipment \| Peripheral \| Phone \| Printer \| Appliance \| Software \| Certificate` | Yes | Type of the record |
+| `items_id` | `string \| number` | Yes | Id of the record |
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`financials.get`
+
+Gives the price, dates, supplier and warranty of an asset.
+
+**Risk:** `read`
+
+```ts
+await corsair.glpi.api.financials.get({ itemtype: 'Computer', items_id: 41 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `itemtype` | `Computer \| Monitor \| NetworkEquipment \| Peripheral \| Phone \| Printer \| Appliance \| Software \| Certificate` | Yes | Type of the record |
+| `items_id` | `string \| number` | Yes | Id of the record |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `itemtype` | `string \| number \| null` | No | — |
+| `items_id` | `string \| number \| null` | No | — |
+| `comment` | `string \| number \| null` | No | — |
+| `entity` | `object \| null` | No | — |
+| `is_recursive` | `boolean \| number \| string \| null` | No | — |
+| `date_buy` | `string \| number \| null` | No | — |
+| `date_use` | `string \| number \| null` | No | — |
+| `date_order` | `string \| number \| null` | No | — |
+| `date_delivery` | `string \| number \| null` | No | — |
+| `date_inventory` | `string \| number \| null` | No | — |
+| `date_warranty` | `string \| number \| null` | No | — |
+| `date_decommission` | `string \| number \| null` | No | — |
+| `warranty_info` | `string \| number \| null` | No | — |
+| `warranty_value` | `number \| string \| null` | No | — |
+| `warranty_duration` | `number \| string \| null` | No | — |
+| `budget` | `object \| null` | No | — |
+| `supplier` | `object \| null` | No | — |
+| `order_number` | `string \| number \| null` | No | — |
+| `delivery_number` | `string \| number \| null` | No | — |
+| `immo_number` | `string \| number \| null` | No | — |
+| `invoice_number` | `string \| number \| null` | No | — |
+| `value` | `number \| string \| null` | No | — |
+| `amortization_type` | `string \| number \| null` | No | — |
+| `amortization_time` | `number \| string \| null` | No | — |
+| `amortization_coeff` | `number \| string \| null` | No | — |
+| `business_criticity` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="entity full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="budget full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="supplier full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="business_criticity full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`financials.update`
+
+Changes price, dates, supplier or warranty of an asset. Fields left out stay.
+
+**Risk:** `write`
+
+```ts
+await corsair.glpi.api.financials.update({ itemtype: 'Computer', items_id: 41, value: 950 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `itemtype` | `Computer \| Monitor \| NetworkEquipment \| Peripheral \| Phone \| Printer \| Appliance \| Software \| Certificate` | Yes | Type of the record |
+| `items_id` | `string \| number` | Yes | Id of the record |
+| `value` | `number` | No | Price, in the currency your GLPI is kept in |
+| `supplier` | `number \| null` | No | Id of the supplier, from suppliers.list. null empties it |
+| `budget` | `number \| null` | No | Id of the budget, from budgets.list. null empties it |
+| `order_number` | `string` | No | Order number |
+| `delivery_number` | `string` | No | Number of the delivery note |
+| `invoice_number` | `string` | No | Invoice number |
+| `immo_number` | `string` | No | Number in the asset ledger |
+| `date_order` | `string` | No | Day it was ordered |
+| `date_buy` | `string` | No | Day it was bought |
+| `date_delivery` | `string` | No | Day it came |
+| `date_use` | `string` | No | First day in use |
+| `date_inventory` | `string` | No | Day of the last stocktaking |
+| `date_decommission` | `string` | No | Day it was taken out of use |
+| `date_warranty` | `string` | No | First day of the warranty |
+| `warranty_duration` | `number` | No | Warranty in months. -1 is for life |
+| `warranty_info` | `string` | No | About the warranty |
+| `warranty_value` | `number` | No | Price of the warranty |
+| `comment` | `string` | No | Comment |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `itemtype` | `string \| number \| null` | No | — |
+| `items_id` | `string \| number \| null` | No | — |
+| `comment` | `string \| number \| null` | No | — |
+| `entity` | `object \| null` | No | — |
+| `is_recursive` | `boolean \| number \| string \| null` | No | — |
+| `date_buy` | `string \| number \| null` | No | — |
+| `date_use` | `string \| number \| null` | No | — |
+| `date_order` | `string \| number \| null` | No | — |
+| `date_delivery` | `string \| number \| null` | No | — |
+| `date_inventory` | `string \| number \| null` | No | — |
+| `date_warranty` | `string \| number \| null` | No | — |
+| `date_decommission` | `string \| number \| null` | No | — |
+| `warranty_info` | `string \| number \| null` | No | — |
+| `warranty_value` | `number \| string \| null` | No | — |
+| `warranty_duration` | `number \| string \| null` | No | — |
+| `budget` | `object \| null` | No | — |
+| `supplier` | `object \| null` | No | — |
+| `order_number` | `string \| number \| null` | No | — |
+| `delivery_number` | `string \| number \| null` | No | — |
+| `immo_number` | `string \| number \| null` | No | — |
+| `invoice_number` | `string \| number \| null` | No | — |
+| `value` | `number \| string \| null` | No | — |
+| `amortization_type` | `string \| number \| null` | No | — |
+| `amortization_time` | `number \| string \| null` | No | — |
+| `amortization_coeff` | `number \| string \| null` | No | — |
+| `business_criticity` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="entity full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="budget full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="supplier full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="business_criticity full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,280 @@
+---
+title: "GLPI API: Approvals"
+sidebarTitle: "Approvals"
+description: "GLPI API reference for Approvals: 5 `glpi.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [GLPI API reference](/plugins/glpi/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## answer
+
+`approvals.answer`
+
+Accepts or refuses an approval you were asked for. The answer cannot be changed later. Your GLPI can email the people on it.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.glpi.api.approvals.answer({
+	itemtype: 'Ticket',
+	items_id: 41,
+	id: 7,
+	decision: 'accept',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `itemtype` | `Ticket \| Change` | Yes | Type of the record |
+| `items_id` | `string \| number` | Yes | Id of the ticket or change |
+| `id` | `string \| number` | Yes | Id from approvals.list |
+| `decision` | `accept \| refuse` | Yes | Your answer |
+| `approval_comment` | `string` | No | Why, which is best given with a refusal. HTML, or plain text |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `requester` | `object \| null` | No | — |
+| `approver` | `object \| null` | No | — |
+| `requested_approver_type` | `string \| number \| null` | No | — |
+| `requested_approver_id` | `string \| number \| null` | No | — |
+| `submission_comment` | `string \| number \| null` | No | — |
+| `approval_comment` | `string \| number \| null` | No | — |
+| `status` | `number \| string \| null` | No | — |
+| `submission_date` | `string \| number \| null` | No | — |
+| `approval_date` | `string \| number \| null` | No | — |
+| `timeline_position` | `number \| string \| null` | No | — |
+| `tickets_id` | `string \| number \| null` | No | — |
+| `changes_id` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="requester full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="approver full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`approvals.delete`
+
+Deletes an approval for good, with its answer.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.glpi.api.approvals.delete({ itemtype: 'Ticket', items_id: 41, id: 7 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `itemtype` | `Ticket \| Change` | Yes | Type of the record |
+| `items_id` | `string \| number` | Yes | Id of the ticket or change |
+| `id` | `string \| number` | Yes | Id from approvals.list |
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`approvals.get`
+
+Gives one approval.
+
+**Risk:** `read`
+
+```ts
+await corsair.glpi.api.approvals.get({ itemtype: 'Ticket', items_id: 41, id: 7 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `itemtype` | `Ticket \| Change` | Yes | Type of the record |
+| `items_id` | `string \| number` | Yes | Id of the ticket or change |
+| `id` | `string \| number` | Yes | Id from approvals.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `requester` | `object \| null` | No | — |
+| `approver` | `object \| null` | No | — |
+| `requested_approver_type` | `string \| number \| null` | No | — |
+| `requested_approver_id` | `string \| number \| null` | No | — |
+| `submission_comment` | `string \| number \| null` | No | — |
+| `approval_comment` | `string \| number \| null` | No | — |
+| `status` | `number \| string \| null` | No | — |
+| `submission_date` | `string \| number \| null` | No | — |
+| `approval_date` | `string \| number \| null` | No | — |
+| `timeline_position` | `number \| string \| null` | No | — |
+| `tickets_id` | `string \| number \| null` | No | — |
+| `changes_id` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="requester full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="approver full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`approvals.list`
+
+Lists the approvals of a ticket or change. Status 2 waits, 3 is accepted, 4 is refused.
+
+**Risk:** `read`
+
+```ts
+await corsair.glpi.api.approvals.list({ itemtype: 'Ticket', items_id: 41 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `itemtype` | `Ticket \| Change` | Yes | Type of the record |
+| `items_id` | `string \| number` | Yes | Id of the ticket or change |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `start` | `number \| string \| null` | No | — |
+| `total` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: string | number | null,
+  requester?: {
+    id?: string | number | null,
+    name?: string | number | null
+  } | null,
+  approver?: {
+    id?: string | number | null,
+    name?: string | number | null
+  } | null,
+  requested_approver_type?: string | number | null,
+  requested_approver_id?: string | number | null,
+  submission_comment?: string | number | null,
+  approval_comment?: string | number | null,
+  status?: number | string | null,
+  submission_date?: string | number | null,
+  approval_date?: string | number | null,
+  timeline_position?: number | string | null,
+  tickets_id?: string | number | null,
+  changes_id?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## request
+
+`approvals.request`
+
+Asks a person or a group to approve a ticket or change. Your GLPI can email the people on it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.glpi.api.approvals.request({
+	itemtype: 'Ticket',
+	items_id: 41,
+	requested_approver_type: 'User',
+	requested_approver_id: 2,
+	submission_comment: 'New fuser unit for 129.50, please approve.',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `itemtype` | `Ticket \| Change` | Yes | Type of the record |
+| `items_id` | `string \| number` | Yes | Id of the ticket or change |
+| `requested_approver_type` | `User \| Group` | Yes | Who is asked |
+| `requested_approver_id` | `number` | Yes | Id of the person or group, from users.list or groups.list |
+| `submission_comment` | `string` | Yes | What to approve. HTML, or plain text |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `href` | `string \| number \| null` | No | — |
+
+
+
+---
+

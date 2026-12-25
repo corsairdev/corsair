@@ -1,0 +1,789 @@
+displayName: GLPI
+domain: glpi-project.org
+description: 'Run the help desk and the inventory on your own GLPI server: work on tickets, changes and problems,
+  look up computers, software, contracts and people, manage projects and the knowledge base, and get events when
+  tickets change.'
+category: support
+readmeAuthLine: An administrator first switches the API on under Setup > General > API ("Enable API"), then adds
+  a client under Setup > OAuth Clients with the grant type Password and the scope api. Enter its client ID and client
+  secret with the username and password of the GLPI account Corsair should act as. The server address is the one
+  you open GLPI at, such as https://glpi.example.org. Corsair has to reach it over HTTPS from the internet.
+recommendedAuth: api_key
+authInstructions:
+  oauth_2: 'On your GLPI server, add a client under Setup > OAuth Clients with the grant type Authorization code,
+    the scope api and the redirect URL shown here. The client belongs to that one server, so also pass its address
+    to the plugin: `glpi({ authType: "oauth_2", baseUrl: "https://glpi.example.org" })`.'
+connect:
+  fields:
+    base_url:
+      required: true
+      label: Server address
+      placeholder: https://glpi.example.org
+    client_id:
+      required: true
+      label: Client ID
+      placeholder: From Setup > OAuth Clients
+    client_secret:
+      required: true
+      label: Client secret
+      placeholder: From the same client
+    username:
+      required: true
+      label: Username
+      placeholder: corsair
+    api_key:
+      required: true
+      label: Password of this user
+      placeholder: The password in GLPI
+  check:
+    op: session.get
+overviewNote: 'An administrator first switches the API on under Setup > General > API ("Enable API"), then adds
+  a client under Setup > OAuth Clients with the grant type Password and the scope api. Enter its client ID and client
+  secret with the username and password of the GLPI account Corsair should act as. The server address is the one
+  you open GLPI at, such as https://glpi.example.org. Corsair has to reach it over HTTPS from the internet.
+
+
+  Made for GLPI 11.0.7 and later. Corsair sees and changes what the GLPI account may, so an account of its own with
+  a fitting profile is best. If your GLPI refuses passwords for people with a second factor, that account must not
+  have one.
+
+
+  Records point to each other by id. Lists leave out what is in the trash and templates. Changes to tickets, changes,
+  problems and projects can send emails, as the notifications of your GLPI are set up, so those operations are marked
+  as destructive.
+
+
+  Times are in the time zone of the server, which session.get shows. GLPI takes them without a zone. A time or date
+  that is set cannot be emptied over the API, only changed.
+
+
+  For events, Corsair adds the webhooks in GLPI itself, for which the account needs the right to change the setup.
+  GLPI sends them about once a minute.
+
+
+  The API has no upload of files, does not say which tickets a person is assigned to in a filter, and does not show
+  group members. In your own code you can also sign people in with OAuth: add the grant type Authorization code
+  and your redirect URL to the client, and set authType to oauth_2.
+
+
+  [GLPI API reference](https://help.glpi-project.org/documentation/modules/configuration/general/api)'
+examples:
+  read:
+    path: tickets.list
+    title: Find new urgent tickets
+    args:
+      filter:
+      - field: status.id
+        op: eq
+        value: 1
+      - field: urgency
+        op: gte
+        value: 4
+      sort: date_creation
+      order: desc
+      limit: 20
+  write:
+    path: followups.create
+    title: Leave a note for the technicians
+    args:
+      itemtype: Ticket
+      items_id: 41
+      content: The spare part is ordered.
+      is_private: true
+apiExamples:
+  session.get:
+    args: {}
+  entities.list:
+    args: {}
+  entities.get:
+    args:
+      id: 7
+  tickets.list:
+    args: {}
+  tickets.create:
+    args:
+      name: Printer on floor 2 is offline
+      content: It shows a paper jam, but there is none.
+  tickets.get:
+    args:
+      id: 7
+  tickets.update:
+    args:
+      id: 7
+      name: Printer on floor 2 is offline
+  tickets.delete:
+    args:
+      id: 7
+  changes.list:
+    args: {}
+  changes.create:
+    args:
+      name: Printer on floor 2 is offline
+      content: It shows a paper jam, but there is none.
+  changes.get:
+    args:
+      id: 7
+  changes.update:
+    args:
+      id: 7
+      name: Printer on floor 2 is offline
+  changes.delete:
+    args:
+      id: 7
+  problems.list:
+    args: {}
+  problems.create:
+    args:
+      name: Printer on floor 2 is offline
+      content: It shows a paper jam, but there is none.
+  problems.get:
+    args:
+      id: 7
+  problems.update:
+    args:
+      id: 7
+      name: Printer on floor 2 is offline
+  problems.delete:
+    args:
+      id: 7
+  timeline.list:
+    args:
+      itemtype: Ticket
+      items_id: 41
+  followups.list:
+    args:
+      itemtype: Ticket
+      items_id: 41
+  followups.create:
+    args:
+      itemtype: Ticket
+      items_id: 41
+      content: The spare part is ordered.
+      is_private: true
+  followups.get:
+    args:
+      itemtype: Ticket
+      items_id: 41
+      id: 7
+  followups.update:
+    args:
+      itemtype: Ticket
+      items_id: 41
+      id: 7
+      content: The spare part is here.
+  followups.delete:
+    args:
+      itemtype: Ticket
+      items_id: 41
+      id: 7
+  ticketTasks.list:
+    args:
+      itemtype: Ticket
+      items_id: 41
+  ticketTasks.create:
+    args:
+      itemtype: Ticket
+      items_id: 41
+      content: Replace the fuser unit.
+      is_private: true
+  ticketTasks.get:
+    args:
+      itemtype: Ticket
+      items_id: 41
+      id: 7
+  ticketTasks.update:
+    args:
+      itemtype: Ticket
+      items_id: 41
+      id: 7
+      content: Replace the fuser unit.
+  ticketTasks.delete:
+    args:
+      itemtype: Ticket
+      items_id: 41
+      id: 7
+  solutions.list:
+    args:
+      itemtype: Ticket
+      items_id: 41
+  solutions.create:
+    args:
+      itemtype: Ticket
+      items_id: 41
+      content: Replaced the fuser unit.
+  solutions.get:
+    args:
+      itemtype: Ticket
+      items_id: 41
+      id: 7
+  solutions.update:
+    args:
+      itemtype: Ticket
+      items_id: 41
+      id: 7
+      content: Replaced the fuser unit and cleaned the rollers.
+  solutions.delete:
+    args:
+      itemtype: Ticket
+      items_id: 41
+      id: 7
+  approvals.list:
+    args:
+      itemtype: Ticket
+      items_id: 41
+  approvals.request:
+    args:
+      itemtype: Ticket
+      items_id: 41
+      requested_approver_type: User
+      requested_approver_id: 2
+      submission_comment: New fuser unit for 129.50, please approve.
+  approvals.get:
+    args:
+      itemtype: Ticket
+      items_id: 41
+      id: 7
+  approvals.answer:
+    args:
+      itemtype: Ticket
+      items_id: 41
+      id: 7
+      decision: accept
+  approvals.delete:
+    args:
+      itemtype: Ticket
+      items_id: 41
+      id: 7
+  attachments.list:
+    args:
+      itemtype: Ticket
+      items_id: 41
+  team.list:
+    args:
+      itemtype: Ticket
+      items_id: 41
+  team.add:
+    args:
+      itemtype: Ticket
+      items_id: 41
+      member_type: User
+      member_id: 4
+      role: assigned
+  team.remove:
+    args:
+      itemtype: Ticket
+      items_id: 41
+      member_type: User
+      member_id: 4
+      role: assigned
+  costs.list:
+    args:
+      itemtype: Ticket
+      items_id: 41
+  costs.create:
+    args:
+      itemtype: Ticket
+      items_id: 41
+      name: Fuser unit
+  costs.get:
+    args:
+      itemtype: Ticket
+      items_id: 41
+      id: 7
+  costs.update:
+    args:
+      itemtype: Ticket
+      items_id: 41
+      id: 7
+      name: Fuser unit
+  costs.delete:
+    args:
+      itemtype: Ticket
+      items_id: 41
+      id: 7
+  linkedArticles.list:
+    args:
+      itemtype: Ticket
+      items_id: 41
+  linkedArticles.link:
+    args:
+      itemtype: Ticket
+      items_id: 41
+      kbarticle: 3
+  linkedArticles.unlink:
+    args:
+      itemtype: Ticket
+      items_id: 41
+      id: 7
+  pendingReasons.get:
+    args:
+      itemtype: Ticket
+      items_id: 41
+  stats.listReports:
+    args: {}
+  stats.getOverTime:
+    args:
+      itemtype: Ticket
+  stats.groupByField:
+    args:
+      itemtype: Ticket
+      field: technician
+  stats.groupByAsset:
+    args:
+      itemtype: Ticket
+  stats.groupByAssetField:
+    args:
+      itemtype: Ticket
+      field: ComputerType
+  users.list:
+    args: {}
+  users.create:
+    args:
+      username: kim
+  users.get:
+    args:
+      id: 7
+  users.update:
+    args:
+      id: 7
+      realname: Lee
+  users.setActive:
+    args:
+      id: 7
+      is_active: false
+  users.delete:
+    args:
+      id: 7
+  users.listUsedItems:
+    args:
+      id: 7
+  users.listManagedItems:
+    args:
+      id: 7
+  groups.list:
+    args: {}
+  groups.get:
+    args:
+      id: 7
+  profiles.list:
+    args: {}
+  assets.search:
+    args: {}
+  assets.list:
+    args:
+      itemtype: Computer
+  assets.create:
+    args:
+      itemtype: Computer
+      name: PC-041
+  assets.get:
+    args:
+      itemtype: Computer
+      id: 7
+  assets.update:
+    args:
+      itemtype: Computer
+      id: 7
+      name: PC-041
+  assets.delete:
+    args:
+      itemtype: Computer
+      id: 7
+  installations.list:
+    args:
+      itemtype: Computer
+      items_id: 41
+  installations.add:
+    args:
+      itemtype: Computer
+      items_id: 41
+      softwareversion: 2
+  installations.remove:
+    args:
+      itemtype: Computer
+      items_id: 41
+      id: 7
+  assetDetails.listVolumes:
+    args:
+      itemtype: Computer
+      items_id: 41
+  assetDetails.listOperatingSystems:
+    args:
+      itemtype: Computer
+      items_id: 41
+  assetDetails.listAntivirus:
+    args:
+      itemtype: Computer
+      items_id: 41
+  assetDetails.listVirtualMachines:
+    args:
+      itemtype: Computer
+      items_id: 41
+  assetDetails.listComponents:
+    args:
+      itemtype: Computer
+      items_id: 41
+      component: Memory
+  financials.get:
+    args:
+      itemtype: Computer
+      items_id: 41
+  financials.create:
+    args:
+      itemtype: Computer
+      items_id: 41
+      value: 950
+  financials.update:
+    args:
+      itemtype: Computer
+      items_id: 41
+      value: 950
+  financials.delete:
+    args:
+      itemtype: Computer
+      items_id: 41
+  assetContracts.list:
+    args:
+      itemtype: Computer
+      items_id: 41
+  assetContracts.link:
+    args:
+      itemtype: Computer
+      items_id: 41
+      contract: 2
+  assetContracts.unlink:
+    args:
+      itemtype: Computer
+      items_id: 41
+      id: 7
+  software.list:
+    args: {}
+  software.create:
+    args:
+      name: LibreOffice
+  software.get:
+    args:
+      id: 7
+  software.update:
+    args:
+      id: 7
+      name: LibreOffice
+  software.delete:
+    args:
+      id: 7
+  softwareVersions.list:
+    args:
+      software_id: 7
+  softwareVersions.create:
+    args:
+      software_id: 7
+      name: '26.2'
+  softwareVersions.update:
+    args:
+      software_id: 7
+      id: 7
+      name: 26.2.1
+  softwareVersions.delete:
+    args:
+      software_id: 7
+      id: 7
+  licenses.list:
+    args: {}
+  licenses.create:
+    args:
+      name: Office suite, 25 seats
+  licenses.get:
+    args:
+      id: 7
+  licenses.update:
+    args:
+      id: 7
+      name: Office suite, 25 seats
+  licenses.delete:
+    args:
+      id: 7
+  contracts.list:
+    args: {}
+  contracts.create:
+    args:
+      name: Printer service 2027
+  contracts.get:
+    args:
+      id: 7
+  contracts.update:
+    args:
+      id: 7
+      name: Printer service 2027
+  contracts.delete:
+    args:
+      id: 7
+  suppliers.list:
+    args: {}
+  suppliers.create:
+    args:
+      name: Nordic Print AB
+  suppliers.get:
+    args:
+      id: 7
+  suppliers.update:
+    args:
+      id: 7
+      name: Nordic Print AB
+  suppliers.delete:
+    args:
+      id: 7
+  budgets.list:
+    args: {}
+  budgets.create:
+    args:
+      name: IT 2027
+  budgets.get:
+    args:
+      id: 7
+  budgets.update:
+    args:
+      id: 7
+      name: IT 2027
+  budgets.delete:
+    args:
+      id: 7
+  domains.list:
+    args: {}
+  domains.create:
+    args:
+      name: example.org
+  domains.get:
+    args:
+      id: 7
+  domains.update:
+    args:
+      id: 7
+      name: example.org
+  domains.delete:
+    args:
+      id: 7
+  documents.list:
+    args: {}
+  documents.create:
+    args:
+      name: Printer manual
+      link: https://example.org/manual.pdf
+  documents.get:
+    args:
+      id: 7
+  documents.update:
+    args:
+      id: 7
+      name: Printer manual
+  documents.delete:
+    args:
+      id: 7
+  certificates.list:
+    args: {}
+  certificates.create:
+    args:
+      name: www.example.org
+  certificates.get:
+    args:
+      id: 7
+  certificates.update:
+    args:
+      id: 7
+      name: www.example.org
+  certificates.delete:
+    args:
+      id: 7
+  documents.download:
+    args:
+      id: 7
+  dropdowns.list:
+    args:
+      itemtype: ComputerType
+  dropdowns.create:
+    args:
+      itemtype: ComputerType
+      name: Laptop
+  dropdowns.get:
+    args:
+      itemtype: ComputerType
+      id: 7
+  dropdowns.update:
+    args:
+      itemtype: ComputerType
+      id: 7
+      name: Laptop
+  dropdowns.delete:
+    args:
+      itemtype: ComputerType
+      id: 7
+  locations.list:
+    args: {}
+  locations.create:
+    args:
+      name: Floor 2
+  locations.get:
+    args:
+      id: 7
+  locations.update:
+    args:
+      id: 7
+      name: Floor 2
+  locations.delete:
+    args:
+      id: 7
+  itilCategories.list:
+    args: {}
+  itilCategories.create:
+    args:
+      name: Printers
+  itilCategories.get:
+    args:
+      id: 7
+  itilCategories.update:
+    args:
+      id: 7
+      name: Printers
+  itilCategories.delete:
+    args:
+      id: 7
+  projects.list:
+    args: {}
+  projects.create:
+    args:
+      name: Office move
+  projects.get:
+    args:
+      id: 7
+  projects.update:
+    args:
+      id: 7
+      name: Office move
+  projects.delete:
+    args:
+      id: 7
+  projectTasks.list:
+    args: {}
+  projectTasks.create:
+    args:
+      project: 1
+      name: Order desks
+  projectTasks.get:
+    args:
+      id: 7
+  projectTasks.update:
+    args:
+      id: 7
+      name: Order desks
+  projectTasks.delete:
+    args:
+      id: 7
+  projectTeam.list:
+    args:
+      project_id: 7
+  projectTeam.add:
+    args:
+      project_id: 7
+      itemtype: User
+      items_id: 4
+  projectTeam.remove:
+    args:
+      project_id: 7
+      id: 7
+  projectItems.list:
+    args:
+      project_id: 7
+      itemtype: Ticket
+  projectItems.link:
+    args:
+      project_id: 7
+      itemtype: Ticket
+      items_id: 41
+  projectItems.unlink:
+    args:
+      project_id: 7
+      itemtype: Ticket
+      items_id: 41
+  articles.list:
+    args: {}
+  articles.create:
+    args:
+      name: How to clear a paper jam
+      content: <p>Open the front door and pull the paper out.</p>
+  articles.get:
+    args:
+      id: 7
+  articles.update:
+    args:
+      id: 7
+      name: How to clear a paper jam
+  articles.setFaq:
+    args:
+      id: 7
+      is_faq: true
+  articles.delete:
+    args:
+      id: 7
+  articleComments.list:
+    args:
+      article_id: 7
+  articleComments.create:
+    args:
+      article_id: 7
+      comment: Works for the new model too.
+  articleComments.get:
+    args:
+      article_id: 7
+      id: 7
+  articleComments.update:
+    args:
+      article_id: 7
+      id: 7
+      comment: Works for the new models too.
+  articleComments.delete:
+    args:
+      article_id: 7
+      id: 7
+  articleRevisions.list:
+    args:
+      article_id: 7
+  articleRevisions.get:
+    args:
+      article_id: 7
+      revision: 7
+  articleCategories.list:
+    args: {}
+  notes.list:
+    args:
+      itemtype: Computer
+      items_id: 41
+  notes.create:
+    args:
+      itemtype: Computer
+      items_id: 41
+      content: The fan is loud, watch it.
+  notes.get:
+    args:
+      itemtype: Computer
+      items_id: 41
+      id: 7
+  notes.update:
+    args:
+      itemtype: Computer
+      items_id: 41
+      id: 7
+      content: The fan was replaced.
+  notes.delete:
+    args:
+      itemtype: Computer
+      items_id: 41
+      id: 7
+  slas.list:
+    args: {}
+  trash.restore:
+    args:
+      itemtype: Computer
+      id: 7
+  trash.purge:
+    args:
+      itemtype: Computer
+      id: 7

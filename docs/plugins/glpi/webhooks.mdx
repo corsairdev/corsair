@@ -1,0 +1,1307 @@
+---
+title: "GLPI webhooks"
+sidebarTitle: "Webhooks"
+description: "GLPI incoming webhooks in Corsair: the event paths to subscribe to, the payload each event carries, and the response data."
+robots: "noindex"
+---
+
+The GLPI plugin handles incoming webhooks. Point your provider’s subscription URL at your Corsair HTTP handler (see [Overview](/plugins/glpi/overview) for setup context and the exact URL shape).
+
+<Info>
+**New to Corsair?** See [webhooks](/concepts/webhooks) and [hooks](/concepts/hooks).
+</Info>
+
+## Webhook map
+
+- `approvals`
+  - `created` (`approvals.created`)
+  - `updated` (`approvals.updated`)
+- `changes`
+  - `created` (`changes.created`)
+  - `deleted` (`changes.deleted`)
+  - `updated` (`changes.updated`)
+- `followups`
+  - `created` (`followups.created`)
+  - `updated` (`followups.updated`)
+- `problems`
+  - `created` (`problems.created`)
+  - `deleted` (`problems.deleted`)
+  - `updated` (`problems.updated`)
+- `solutions`
+  - `created` (`solutions.created`)
+  - `updated` (`solutions.updated`)
+- `tickets`
+  - `created` (`tickets.created`)
+  - `deleted` (`tickets.deleted`)
+  - `updated` (`tickets.updated`)
+- `ticketTasks`
+  - `created` (`ticketTasks.created`)
+  - `updated` (`ticketTasks.updated`)
+
+## HTTP handler setup
+
+```ts app/api/webhook/route.ts
+import { processWebhook } from "corsair";
+import { corsair } from "@/server/corsair";
+
+export async function POST(request: Request) {
+    const headers = Object.fromEntries(request.headers);
+    // With multiTenancy, give each tenant its own URL (/api/webhook?tenantId=acme):
+    // the query says whose account, secret and hooks handle the delivery.
+    const query = Object.fromEntries(new URL(request.url).searchParams);
+    // The raw text, not request.json(): signatures are checked over the exact bytes sent.
+    const body = await request.text();
+    const result = await processWebhook(corsair, headers, body, query);
+    if (!result.plugin) {
+        return Response.json({ success: false }, { status: 404 });
+    }
+    // Preserve explicit refusals such as 401. A refusal without a status defaults to 400.
+    const status =
+        result.response?.success === false ? (result.response.statusCode ?? 400) : 200;
+    return Response.json(result.response ?? { success: true }, {
+        status,
+        headers: result.responseHeaders,
+    });
+}
+```
+
+## Events
+
+## Approvals
+
+### Created
+
+`approvals.created`
+
+An approval on a ticket was asked for.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `TicketValidation.new` | Yes | — |
+| `id` | `number` | Yes | — |
+| `status` | `number` | No | — |
+| `state` | `number` | No | — |
+| `entity` | `number` | No | — |
+| `private` | `boolean` | No | — |
+| `parent` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="parent full type">
+
+```text
+{
+  type: string,
+  id: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: Ticket.new | Ticket.update | Ticket.delete | Change.new | Change.update | Change.delete | Problem.new | Problem.update | Problem.delete | ITILFollowup.new | ITILFollowup.update | ITILSolution.new | ITILSolution.update | TicketTask.new | TicketTask.update | TicketValidation.new | TicketValidation.update,
+  id: number,
+  status?: number,
+  state?: number,
+  entity?: number,
+  private?: boolean,
+  parent?: {
+    type: string,
+    id: number
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+glpi({
+    webhookHooks: {
+        approvals: {
+            created: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Updated
+
+`approvals.updated`
+
+An approval on a ticket changed, such as when it was answered.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `TicketValidation.update` | Yes | — |
+| `id` | `number` | Yes | — |
+| `status` | `number` | No | — |
+| `state` | `number` | No | — |
+| `entity` | `number` | No | — |
+| `private` | `boolean` | No | — |
+| `parent` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="parent full type">
+
+```text
+{
+  type: string,
+  id: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: Ticket.new | Ticket.update | Ticket.delete | Change.new | Change.update | Change.delete | Problem.new | Problem.update | Problem.delete | ITILFollowup.new | ITILFollowup.update | ITILSolution.new | ITILSolution.update | TicketTask.new | TicketTask.update | TicketValidation.new | TicketValidation.update,
+  id: number,
+  status?: number,
+  state?: number,
+  entity?: number,
+  private?: boolean,
+  parent?: {
+    type: string,
+    id: number
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+glpi({
+    webhookHooks: {
+        approvals: {
+            updated: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Changes
+
+### Created
+
+`changes.created`
+
+A change was added.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `Change.new` | Yes | — |
+| `id` | `number` | Yes | — |
+| `status` | `number` | No | — |
+| `state` | `number` | No | — |
+| `entity` | `number` | No | — |
+| `private` | `boolean` | No | — |
+| `parent` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="parent full type">
+
+```text
+{
+  type: string,
+  id: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: Ticket.new | Ticket.update | Ticket.delete | Change.new | Change.update | Change.delete | Problem.new | Problem.update | Problem.delete | ITILFollowup.new | ITILFollowup.update | ITILSolution.new | ITILSolution.update | TicketTask.new | TicketTask.update | TicketValidation.new | TicketValidation.update,
+  id: number,
+  status?: number,
+  state?: number,
+  entity?: number,
+  private?: boolean,
+  parent?: {
+    type: string,
+    id: number
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+glpi({
+    webhookHooks: {
+        changes: {
+            created: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Deleted
+
+`changes.deleted`
+
+A change was moved to the trash.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `Change.delete` | Yes | — |
+| `id` | `number` | Yes | — |
+| `status` | `number` | No | — |
+| `state` | `number` | No | — |
+| `entity` | `number` | No | — |
+| `private` | `boolean` | No | — |
+| `parent` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="parent full type">
+
+```text
+{
+  type: string,
+  id: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: Ticket.new | Ticket.update | Ticket.delete | Change.new | Change.update | Change.delete | Problem.new | Problem.update | Problem.delete | ITILFollowup.new | ITILFollowup.update | ITILSolution.new | ITILSolution.update | TicketTask.new | TicketTask.update | TicketValidation.new | TicketValidation.update,
+  id: number,
+  status?: number,
+  state?: number,
+  entity?: number,
+  private?: boolean,
+  parent?: {
+    type: string,
+    id: number
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+glpi({
+    webhookHooks: {
+        changes: {
+            deleted: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Updated
+
+`changes.updated`
+
+A change changed. This also fires when a followup, task, solution or approval is added to it.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `Change.update` | Yes | — |
+| `id` | `number` | Yes | — |
+| `status` | `number` | No | — |
+| `state` | `number` | No | — |
+| `entity` | `number` | No | — |
+| `private` | `boolean` | No | — |
+| `parent` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="parent full type">
+
+```text
+{
+  type: string,
+  id: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: Ticket.new | Ticket.update | Ticket.delete | Change.new | Change.update | Change.delete | Problem.new | Problem.update | Problem.delete | ITILFollowup.new | ITILFollowup.update | ITILSolution.new | ITILSolution.update | TicketTask.new | TicketTask.update | TicketValidation.new | TicketValidation.update,
+  id: number,
+  status?: number,
+  state?: number,
+  entity?: number,
+  private?: boolean,
+  parent?: {
+    type: string,
+    id: number
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+glpi({
+    webhookHooks: {
+        changes: {
+            updated: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Followups
+
+### Created
+
+`followups.created`
+
+A followup was added.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `ITILFollowup.new` | Yes | — |
+| `id` | `number` | Yes | — |
+| `status` | `number` | No | — |
+| `state` | `number` | No | — |
+| `entity` | `number` | No | — |
+| `private` | `boolean` | No | — |
+| `parent` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="parent full type">
+
+```text
+{
+  type: string,
+  id: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: Ticket.new | Ticket.update | Ticket.delete | Change.new | Change.update | Change.delete | Problem.new | Problem.update | Problem.delete | ITILFollowup.new | ITILFollowup.update | ITILSolution.new | ITILSolution.update | TicketTask.new | TicketTask.update | TicketValidation.new | TicketValidation.update,
+  id: number,
+  status?: number,
+  state?: number,
+  entity?: number,
+  private?: boolean,
+  parent?: {
+    type: string,
+    id: number
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+glpi({
+    webhookHooks: {
+        followups: {
+            created: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Updated
+
+`followups.updated`
+
+A followup changed.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `ITILFollowup.update` | Yes | — |
+| `id` | `number` | Yes | — |
+| `status` | `number` | No | — |
+| `state` | `number` | No | — |
+| `entity` | `number` | No | — |
+| `private` | `boolean` | No | — |
+| `parent` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="parent full type">
+
+```text
+{
+  type: string,
+  id: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: Ticket.new | Ticket.update | Ticket.delete | Change.new | Change.update | Change.delete | Problem.new | Problem.update | Problem.delete | ITILFollowup.new | ITILFollowup.update | ITILSolution.new | ITILSolution.update | TicketTask.new | TicketTask.update | TicketValidation.new | TicketValidation.update,
+  id: number,
+  status?: number,
+  state?: number,
+  entity?: number,
+  private?: boolean,
+  parent?: {
+    type: string,
+    id: number
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+glpi({
+    webhookHooks: {
+        followups: {
+            updated: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Problems
+
+### Created
+
+`problems.created`
+
+A problem was added.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `Problem.new` | Yes | — |
+| `id` | `number` | Yes | — |
+| `status` | `number` | No | — |
+| `state` | `number` | No | — |
+| `entity` | `number` | No | — |
+| `private` | `boolean` | No | — |
+| `parent` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="parent full type">
+
+```text
+{
+  type: string,
+  id: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: Ticket.new | Ticket.update | Ticket.delete | Change.new | Change.update | Change.delete | Problem.new | Problem.update | Problem.delete | ITILFollowup.new | ITILFollowup.update | ITILSolution.new | ITILSolution.update | TicketTask.new | TicketTask.update | TicketValidation.new | TicketValidation.update,
+  id: number,
+  status?: number,
+  state?: number,
+  entity?: number,
+  private?: boolean,
+  parent?: {
+    type: string,
+    id: number
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+glpi({
+    webhookHooks: {
+        problems: {
+            created: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Deleted
+
+`problems.deleted`
+
+A problem was moved to the trash.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `Problem.delete` | Yes | — |
+| `id` | `number` | Yes | — |
+| `status` | `number` | No | — |
+| `state` | `number` | No | — |
+| `entity` | `number` | No | — |
+| `private` | `boolean` | No | — |
+| `parent` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="parent full type">
+
+```text
+{
+  type: string,
+  id: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: Ticket.new | Ticket.update | Ticket.delete | Change.new | Change.update | Change.delete | Problem.new | Problem.update | Problem.delete | ITILFollowup.new | ITILFollowup.update | ITILSolution.new | ITILSolution.update | TicketTask.new | TicketTask.update | TicketValidation.new | TicketValidation.update,
+  id: number,
+  status?: number,
+  state?: number,
+  entity?: number,
+  private?: boolean,
+  parent?: {
+    type: string,
+    id: number
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+glpi({
+    webhookHooks: {
+        problems: {
+            deleted: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Updated
+
+`problems.updated`
+
+A problem changed. This also fires when a followup, task, solution or approval is added to it.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `Problem.update` | Yes | — |
+| `id` | `number` | Yes | — |
+| `status` | `number` | No | — |
+| `state` | `number` | No | — |
+| `entity` | `number` | No | — |
+| `private` | `boolean` | No | — |
+| `parent` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="parent full type">
+
+```text
+{
+  type: string,
+  id: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: Ticket.new | Ticket.update | Ticket.delete | Change.new | Change.update | Change.delete | Problem.new | Problem.update | Problem.delete | ITILFollowup.new | ITILFollowup.update | ITILSolution.new | ITILSolution.update | TicketTask.new | TicketTask.update | TicketValidation.new | TicketValidation.update,
+  id: number,
+  status?: number,
+  state?: number,
+  entity?: number,
+  private?: boolean,
+  parent?: {
+    type: string,
+    id: number
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+glpi({
+    webhookHooks: {
+        problems: {
+            updated: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Solutions
+
+### Created
+
+`solutions.created`
+
+A solution was added.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `ITILSolution.new` | Yes | — |
+| `id` | `number` | Yes | — |
+| `status` | `number` | No | — |
+| `state` | `number` | No | — |
+| `entity` | `number` | No | — |
+| `private` | `boolean` | No | — |
+| `parent` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="parent full type">
+
+```text
+{
+  type: string,
+  id: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: Ticket.new | Ticket.update | Ticket.delete | Change.new | Change.update | Change.delete | Problem.new | Problem.update | Problem.delete | ITILFollowup.new | ITILFollowup.update | ITILSolution.new | ITILSolution.update | TicketTask.new | TicketTask.update | TicketValidation.new | TicketValidation.update,
+  id: number,
+  status?: number,
+  state?: number,
+  entity?: number,
+  private?: boolean,
+  parent?: {
+    type: string,
+    id: number
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+glpi({
+    webhookHooks: {
+        solutions: {
+            created: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Updated
+
+`solutions.updated`
+
+A solution changed.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `ITILSolution.update` | Yes | — |
+| `id` | `number` | Yes | — |
+| `status` | `number` | No | — |
+| `state` | `number` | No | — |
+| `entity` | `number` | No | — |
+| `private` | `boolean` | No | — |
+| `parent` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="parent full type">
+
+```text
+{
+  type: string,
+  id: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: Ticket.new | Ticket.update | Ticket.delete | Change.new | Change.update | Change.delete | Problem.new | Problem.update | Problem.delete | ITILFollowup.new | ITILFollowup.update | ITILSolution.new | ITILSolution.update | TicketTask.new | TicketTask.update | TicketValidation.new | TicketValidation.update,
+  id: number,
+  status?: number,
+  state?: number,
+  entity?: number,
+  private?: boolean,
+  parent?: {
+    type: string,
+    id: number
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+glpi({
+    webhookHooks: {
+        solutions: {
+            updated: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Tickets
+
+### Created
+
+`tickets.created`
+
+A ticket was added.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `Ticket.new` | Yes | — |
+| `id` | `number` | Yes | — |
+| `status` | `number` | No | — |
+| `state` | `number` | No | — |
+| `entity` | `number` | No | — |
+| `private` | `boolean` | No | — |
+| `parent` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="parent full type">
+
+```text
+{
+  type: string,
+  id: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: Ticket.new | Ticket.update | Ticket.delete | Change.new | Change.update | Change.delete | Problem.new | Problem.update | Problem.delete | ITILFollowup.new | ITILFollowup.update | ITILSolution.new | ITILSolution.update | TicketTask.new | TicketTask.update | TicketValidation.new | TicketValidation.update,
+  id: number,
+  status?: number,
+  state?: number,
+  entity?: number,
+  private?: boolean,
+  parent?: {
+    type: string,
+    id: number
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+glpi({
+    webhookHooks: {
+        tickets: {
+            created: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Deleted
+
+`tickets.deleted`
+
+A ticket was moved to the trash.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `Ticket.delete` | Yes | — |
+| `id` | `number` | Yes | — |
+| `status` | `number` | No | — |
+| `state` | `number` | No | — |
+| `entity` | `number` | No | — |
+| `private` | `boolean` | No | — |
+| `parent` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="parent full type">
+
+```text
+{
+  type: string,
+  id: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: Ticket.new | Ticket.update | Ticket.delete | Change.new | Change.update | Change.delete | Problem.new | Problem.update | Problem.delete | ITILFollowup.new | ITILFollowup.update | ITILSolution.new | ITILSolution.update | TicketTask.new | TicketTask.update | TicketValidation.new | TicketValidation.update,
+  id: number,
+  status?: number,
+  state?: number,
+  entity?: number,
+  private?: boolean,
+  parent?: {
+    type: string,
+    id: number
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+glpi({
+    webhookHooks: {
+        tickets: {
+            deleted: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Updated
+
+`tickets.updated`
+
+A ticket changed. This also fires when a followup, task, solution or approval is added to it.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `Ticket.update` | Yes | — |
+| `id` | `number` | Yes | — |
+| `status` | `number` | No | — |
+| `state` | `number` | No | — |
+| `entity` | `number` | No | — |
+| `private` | `boolean` | No | — |
+| `parent` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="parent full type">
+
+```text
+{
+  type: string,
+  id: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: Ticket.new | Ticket.update | Ticket.delete | Change.new | Change.update | Change.delete | Problem.new | Problem.update | Problem.delete | ITILFollowup.new | ITILFollowup.update | ITILSolution.new | ITILSolution.update | TicketTask.new | TicketTask.update | TicketValidation.new | TicketValidation.update,
+  id: number,
+  status?: number,
+  state?: number,
+  entity?: number,
+  private?: boolean,
+  parent?: {
+    type: string,
+    id: number
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+glpi({
+    webhookHooks: {
+        tickets: {
+            updated: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Ticket Tasks
+
+### Created
+
+`ticketTasks.created`
+
+A task on a ticket was added.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `TicketTask.new` | Yes | — |
+| `id` | `number` | Yes | — |
+| `status` | `number` | No | — |
+| `state` | `number` | No | — |
+| `entity` | `number` | No | — |
+| `private` | `boolean` | No | — |
+| `parent` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="parent full type">
+
+```text
+{
+  type: string,
+  id: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: Ticket.new | Ticket.update | Ticket.delete | Change.new | Change.update | Change.delete | Problem.new | Problem.update | Problem.delete | ITILFollowup.new | ITILFollowup.update | ITILSolution.new | ITILSolution.update | TicketTask.new | TicketTask.update | TicketValidation.new | TicketValidation.update,
+  id: number,
+  status?: number,
+  state?: number,
+  entity?: number,
+  private?: boolean,
+  parent?: {
+    type: string,
+    id: number
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+glpi({
+    webhookHooks: {
+        ticketTasks: {
+            created: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Updated
+
+`ticketTasks.updated`
+
+A task on a ticket changed.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event` | `TicketTask.update` | Yes | — |
+| `id` | `number` | Yes | — |
+| `status` | `number` | No | — |
+| `state` | `number` | No | — |
+| `entity` | `number` | No | — |
+| `private` | `boolean` | No | — |
+| `parent` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="parent full type">
+
+```text
+{
+  type: string,
+  id: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  event: Ticket.new | Ticket.update | Ticket.delete | Change.new | Change.update | Change.delete | Problem.new | Problem.update | Problem.delete | ITILFollowup.new | ITILFollowup.update | ITILSolution.new | ITILSolution.update | TicketTask.new | TicketTask.update | TicketValidation.new | TicketValidation.update,
+  id: number,
+  status?: number,
+  state?: number,
+  entity?: number,
+  private?: boolean,
+  parent?: {
+    type: string,
+    id: number
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+glpi({
+    webhookHooks: {
+        ticketTasks: {
+            updated: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+

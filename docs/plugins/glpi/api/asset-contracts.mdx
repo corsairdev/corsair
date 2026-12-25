@@ -1,0 +1,123 @@
+---
+title: "GLPI API: Asset Contracts"
+sidebarTitle: "Asset Contracts"
+description: "GLPI API reference for Asset Contracts: 3 `glpi.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [GLPI API reference](/plugins/glpi/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## link
+
+`assetContracts.link`
+
+Links an asset to a contract.
+
+**Risk:** `write`
+
+```ts
+await corsair.glpi.api.assetContracts.link({ itemtype: 'Computer', items_id: 41, contract: 2 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `itemtype` | `Computer \| Monitor \| NetworkEquipment \| Peripheral \| Phone \| Printer \| Appliance \| Software \| Certificate` | Yes | Type of the record |
+| `items_id` | `string \| number` | Yes | Id of the record |
+| `contract` | `number` | Yes | Id of the contract, from contracts.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `href` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## list
+
+`assetContracts.list`
+
+Lists the contracts that cover an asset.
+
+**Risk:** `read`
+
+```ts
+await corsair.glpi.api.assetContracts.list({ itemtype: 'Computer', items_id: 41 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `itemtype` | `Computer \| Monitor \| NetworkEquipment \| Peripheral \| Phone \| Printer \| Appliance \| Software \| Certificate` | Yes | Type of the record |
+| `items_id` | `string \| number` | Yes | Id of the record |
+| `start` | `number` | No | How many records to skip. For the next page, add the number of items you got |
+| `limit` | `number` | No | Records on one page. Left out, 100 |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `start` | `number \| string \| null` | No | — |
+| `total` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: string | number | null,
+  contract?: {
+    id?: string | number | null,
+    name?: string | number | null
+  } | null,
+  itemtype?: string | number | null,
+  items_id?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## unlink
+
+`assetContracts.unlink`
+
+Removes the link between an asset and a contract. Both stay.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.glpi.api.assetContracts.unlink({ itemtype: 'Computer', items_id: 41, id: 7 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `itemtype` | `Computer \| Monitor \| NetworkEquipment \| Peripheral \| Phone \| Printer \| Appliance \| Software \| Certificate` | Yes | Type of the record |
+| `items_id` | `string \| number` | Yes | Id of the record |
+| `id` | `string \| number` | Yes | Id of the link, from assetContracts.list |
+
+
+
+**Output:** `null`
+
+
+---
+

@@ -1,0 +1,339 @@
+---
+title: "GLPI API: Solutions"
+sidebarTitle: "Solutions"
+description: "GLPI API reference for Solutions: 5 `glpi.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [GLPI API reference](/plugins/glpi/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`solutions.create`
+
+Adds a solution to a ticket, change or problem. The ticket, change or problem is solved with it. Your GLPI can email the people on it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.glpi.api.solutions.create({ itemtype: 'Ticket', items_id: 41, content: 'Replaced the fuser unit.' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `itemtype` | `Ticket \| Change \| Problem` | Yes | Type of the record |
+| `items_id` | `string \| number` | Yes | Id of the ticket, change or problem |
+| `content` | `string` | Yes | What solved it. HTML, or plain text |
+| `type` | `number` | No | Id of the type, from dropdowns.list with SolutionType |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `href` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## delete
+
+`solutions.delete`
+
+Deletes a solution of a ticket, change or problem for good.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.glpi.api.solutions.delete({ itemtype: 'Ticket', items_id: 41, id: 7 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `itemtype` | `Ticket \| Change \| Problem` | Yes | Type of the record |
+| `items_id` | `string \| number` | Yes | Id of the ticket, change or problem |
+| `id` | `string \| number` | Yes | Id from solutions.list |
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`solutions.get`
+
+Gives one solution.
+
+**Risk:** `read`
+
+```ts
+await corsair.glpi.api.solutions.get({ itemtype: 'Ticket', items_id: 41, id: 7 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `itemtype` | `Ticket \| Change \| Problem` | Yes | Type of the record |
+| `items_id` | `string \| number` | Yes | Id of the ticket, change or problem |
+| `id` | `string \| number` | Yes | Id from solutions.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `itemtype` | `string \| number \| null` | No | — |
+| `items_id` | `string \| number \| null` | No | — |
+| `type` | `object \| null` | No | — |
+| `content` | `string \| number \| null` | No | — |
+| `user` | `object \| null` | No | — |
+| `user_editor` | `object \| null` | No | — |
+| `approver` | `object \| null` | No | — |
+| `status` | `number \| string \| null` | No | — |
+| `approval_followup` | `object \| null` | No | — |
+| `date_creation` | `string \| number \| null` | No | — |
+| `date_mod` | `string \| number \| null` | No | — |
+| `date_approval` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="type full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="user full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="user_editor full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="approver full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="approval_followup full type">
+
+```text
+{
+  id?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`solutions.list`
+
+Lists the solutions of a ticket, change or problem.
+
+**Risk:** `read`
+
+```ts
+await corsair.glpi.api.solutions.list({ itemtype: 'Ticket', items_id: 41 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `itemtype` | `Ticket \| Change \| Problem` | Yes | Type of the record |
+| `items_id` | `string \| number` | Yes | Id of the ticket, change or problem |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `start` | `number \| string \| null` | No | — |
+| `total` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: string | number | null,
+  itemtype?: string | number | null,
+  items_id?: string | number | null,
+  type?: {
+    id?: string | number | null,
+    name?: string | number | null
+  } | null,
+  content?: string | number | null,
+  user?: {
+    id?: string | number | null,
+    name?: string | number | null
+  } | null,
+  user_editor?: {
+    id?: string | number | null,
+    name?: string | number | null
+  } | null,
+  approver?: {
+    id?: string | number | null,
+    name?: string | number | null
+  } | null,
+  status?: number | string | null,
+  approval_followup?: {
+    id?: string | number | null
+  } | null,
+  date_creation?: string | number | null,
+  date_mod?: string | number | null,
+  date_approval?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`solutions.update`
+
+Changes a solution. Fields left out stay. Your GLPI can email the people on it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.glpi.api.solutions.update({
+	itemtype: 'Ticket',
+	items_id: 41,
+	id: 7,
+	content: 'Replaced the fuser unit and cleaned the rollers.',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `itemtype` | `Ticket \| Change \| Problem` | Yes | Type of the record |
+| `items_id` | `string \| number` | Yes | Id of the ticket, change or problem |
+| `id` | `string \| number` | Yes | Id from solutions.list |
+| `content` | `string` | No | What solved it. HTML, or plain text |
+| `type` | `number \| null` | No | Id of the type, from dropdowns.list with SolutionType. null empties it |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `itemtype` | `string \| number \| null` | No | — |
+| `items_id` | `string \| number \| null` | No | — |
+| `type` | `object \| null` | No | — |
+| `content` | `string \| number \| null` | No | — |
+| `user` | `object \| null` | No | — |
+| `user_editor` | `object \| null` | No | — |
+| `approver` | `object \| null` | No | — |
+| `status` | `number \| string \| null` | No | — |
+| `approval_followup` | `object \| null` | No | — |
+| `date_creation` | `string \| number \| null` | No | — |
+| `date_mod` | `string \| number \| null` | No | — |
+| `date_approval` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="type full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="user full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="user_editor full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="approver full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="approval_followup full type">
+
+```text
+{
+  id?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

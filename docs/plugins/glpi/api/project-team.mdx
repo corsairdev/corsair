@@ -1,0 +1,121 @@
+---
+title: "GLPI API: Project Team"
+sidebarTitle: "Project Team"
+description: "GLPI API reference for Project Team: 3 `glpi.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [GLPI API reference](/plugins/glpi/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## add
+
+`projectTeam.add`
+
+Adds a person, group or supplier to the team of a project. Your GLPI can email the people on it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.glpi.api.projectTeam.add({ project_id: 7, itemtype: 'User', items_id: 4 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string \| number` | Yes | Id of the project |
+| `itemtype` | `User \| Group \| Supplier` | Yes | What the member is |
+| `items_id` | `number` | Yes | Id of the person, group or supplier |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `href` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## list
+
+`projectTeam.list`
+
+Lists the team of a project.
+
+**Risk:** `read`
+
+```ts
+await corsair.glpi.api.projectTeam.list({ project_id: 7 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string \| number` | Yes | Id of the project |
+| `start` | `number` | No | How many records to skip. For the next page, add the number of items you got |
+| `limit` | `number` | No | Records on one page. Left out, 100 |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `start` | `number \| string \| null` | No | — |
+| `total` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: string | number | null,
+  project?: {
+    id?: string | number | null,
+    name?: string | number | null
+  } | null,
+  itemtype?: string | number | null,
+  items_id?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## remove
+
+`projectTeam.remove`
+
+Takes a member out of the team of a project. Your GLPI can email the people on it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.glpi.api.projectTeam.remove({ project_id: 7, id: 7 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string \| number` | Yes | Id of the project |
+| `id` | `string \| number` | Yes | Id of the membership, from projectTeam.list |
+
+
+
+**Output:** `null`
+
+
+---
+

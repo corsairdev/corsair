@@ -1,0 +1,268 @@
+---
+title: "GLPI API: Stats"
+sidebarTitle: "Stats"
+description: "GLPI API reference for Stats: 5 `glpi.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [GLPI API reference](/plugins/glpi/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getOverTime
+
+`stats.getOverTime`
+
+Counts opened, solved, late and closed tickets, changes or problems per month, with average times in seconds.
+
+**Risk:** `read`
+
+```ts
+await corsair.glpi.api.stats.getOverTime({ itemtype: 'Ticket' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `itemtype` | `Ticket \| Change \| Problem` | Yes | Type of the record |
+| `date_start` | `string` | No | First day. Left out, a year before date_end |
+| `date_end` | `string` | No | Last day. Left out, today |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sample_dates` | `(string \| number)[] \| null` | No | — |
+| `number_open` | `(number \| string)[] \| null` | No | — |
+| `number_solved` | `(number \| string)[] \| null` | No | — |
+| `number_late` | `(number \| string)[] \| null` | No | — |
+| `number_closed` | `(number \| string)[] \| null` | No | — |
+| `satisfaction_surveys_open` | `(number \| string)[] \| null` | No | — |
+| `satisfaction_surveys_answered` | `(number \| string)[] \| null` | No | — |
+| `satisfaction_surveys_avg_rating` | `(number \| string)[] \| null` | No | — |
+| `time_solve_avg` | `(number \| string)[] \| null` | No | — |
+| `time_close_avg` | `(number \| string)[] \| null` | No | — |
+| `time_treatment_avg` | `(number \| string)[] \| null` | No | — |
+
+
+
+---
+
+## groupByAsset
+
+`stats.groupByAsset`
+
+Counts tickets, changes or problems for each asset they are about.
+
+**Risk:** `read`
+
+```ts
+await corsair.glpi.api.stats.groupByAsset({ itemtype: 'Ticket' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `itemtype` | `Ticket \| Change \| Problem` | Yes | Type of the record |
+| `date_start` | `string` | No | First day. Left out, a year before date_end |
+| `date_end` | `string` | No | Last day. Left out, today |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `start` | `number \| string \| null` | No | — |
+| `total` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  item?: {
+    itemtype?: string | number | null,
+    id?: string | number | null,
+    name?: string | number | null,
+    entity?: {
+      id?: string | number | null,
+      name?: string | number | null
+    } | null,
+    is_deleted?: boolean | number | string | null
+  } | null,
+  number_open?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## groupByAssetField
+
+`stats.groupByAssetField`
+
+Counts tickets, changes or problems by the type, model, system, place or parts of the assets they are about.
+
+**Risk:** `read`
+
+```ts
+await corsair.glpi.api.stats.groupByAssetField({ itemtype: 'Ticket', field: 'ComputerType' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `itemtype` | `Ticket \| Change \| Problem` | Yes | Type of the record |
+| `date_start` | `string` | No | First day. Left out, a year before date_end |
+| `date_end` | `string` | No | Last day. Left out, today |
+| `field` | `ComputerType \| ComputerModel \| OperatingSystem \| Location \| DeviceBattery \| DeviceCamera \| DeviceCase \| DeviceControl \| DeviceDrive \| DeviceFirmware \| DeviceGeneric \| DeviceGraphicCard \| DeviceHardDrive \| DeviceMemory \| DeviceNetworkCard \| DevicePci \| DevicePowerSupply \| DeviceProcessor \| DeviceSensor \| DeviceSimcard \| DeviceSoundCard \| DeviceMotherboard` | Yes | What to group by. stats.listReports explains the fields |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `start` | `number \| string \| null` | No | — |
+| `total` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  characteristic?: string | number | null,
+  number_open?: number | string | null,
+  number_solved?: number | string | null,
+  number_late?: number | string | null,
+  number_closed?: number | string | null,
+  satisfaction_surveys_open?: number | string | null,
+  satisfaction_surveys_answered?: number | string | null,
+  satisfaction_surveys_avg_rating?: number | string | null,
+  time_take_into_account_avg?: number | string | null,
+  time_solve_avg?: number | string | null,
+  time_close_avg?: number | string | null,
+  time_treatment_avg?: number | string | null,
+  time_treatment_total?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## groupByField
+
+`stats.groupByField`
+
+Counts tickets, changes or problems for each technician, requester, category, priority and more.
+
+**Risk:** `read`
+
+```ts
+await corsair.glpi.api.stats.groupByField({ itemtype: 'Ticket', field: 'technician' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `itemtype` | `Ticket \| Change \| Problem` | Yes | Type of the record |
+| `date_start` | `string` | No | First day. Left out, a year before date_end |
+| `date_end` | `string` | No | Last day. Left out, today |
+| `field` | `technician \| technician_followup \| groups_id_assign \| groups_tree_assign \| suppliers_id_assign \| user \| users_id_recipient \| group \| group_tree \| usertitles_id \| usercategories_id \| itilcategories_id \| itilcategories_tree \| urgency \| impact \| priority \| solutiontypes_id` | Yes | What to group by. stats.listReports explains the fields |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `start` | `number \| string \| null` | No | — |
+| `total` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  item?: {
+    id?: string | number | null,
+    name?: string | number | null
+  } | null,
+  number_open?: number | string | null,
+  number_solved?: number | string | null,
+  number_late?: number | string | null,
+  number_closed?: number | string | null,
+  satisfaction_surveys_open?: number | string | null,
+  satisfaction_surveys_answered?: number | string | null,
+  satisfaction_surveys_avg_rating?: number | string | null,
+  time_take_into_account_avg?: number | string | null,
+  time_solve_avg?: number | string | null,
+  time_close_avg?: number | string | null,
+  time_treatment_avg?: number | string | null,
+  time_treatment_total?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listReports
+
+`stats.listReports`
+
+Lists the statistics there are, with the fields each one can be grouped by.
+
+**Risk:** `read`
+
+```ts
+await corsair.glpi.api.stats.listReports({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `start` | `number \| string \| null` | No | — |
+| `total` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  assistance_type?: string | number | null,
+  report_type?: string | number | null,
+  report_title?: string | number | null,
+  report_group_fields?: JsonValue | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,649 @@
+---
+title: "GLPI API: Tickets"
+sidebarTitle: "Tickets"
+description: "GLPI API reference for Tickets: 5 `glpi.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [GLPI API reference](/plugins/glpi/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`tickets.create`
+
+Adds a ticket. Add the person who asked and the technicians with team.add. Your GLPI can email the people on it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.glpi.api.tickets.create({ name: 'Printer on floor 2 is offline', content: 'It shows a paper jam, but there is none.' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Title |
+| `content` | `string` | Yes | Description. HTML, or plain text |
+| `category` | `number` | No | Id of the category, from itilCategories.list |
+| `location` | `number` | No | Id of the location, from locations.list |
+| `urgency` | `number` | No | How urgent it is for the person who asked: 1 very low, 2 low, 3 medium, 4 high, 5 very high |
+| `impact` | `number` | No | How many people or how much work it touches: 1 very low, 2 low, 3 medium, 4 high, 5 very high |
+| `priority` | `number` | No | Left out, GLPI works it out from urgency and impact: 1 very low, 2 low, 3 medium, 4 high, 5 very high |
+| `status` | `number` | No | State: 1 new, 2 assigned, 3 planned, 4 pending, 5 solved, 6 closed |
+| `date` | `string` | No | When it was opened. Left out, now |
+| `resolution_date` | `string` | No | Until when it should be solved |
+| `type` | `number` | No | 1 incident, 2 request |
+| `request_type` | `number` | No | Id of how it came in, from dropdowns.list with RequestType |
+| `external_id` | `string` | No | Number in another system |
+| `sla_ttr` | `number` | No | Id of the SLA with the time to resolve, from slas.list |
+| `sla_tto` | `number` | No | Id of the SLA with the time to own, from slas.list |
+| `entity` | `number` | No | Id of the entity it belongs to, from entities.list. 0 is the root entity. Left out, the default entity of the account |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `href` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## delete
+
+`tickets.delete`
+
+Moves a ticket to the trash. trash.restore brings it back. Your GLPI can email the people on it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.glpi.api.tickets.delete({ id: 7 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Id from tickets.list |
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`tickets.get`
+
+Gives one ticket.
+
+**Risk:** `read`
+
+```ts
+await corsair.glpi.api.tickets.get({ id: 7 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Id from tickets.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `name` | `string \| number \| null` | No | — |
+| `content` | `string \| number \| null` | No | — |
+| `user_recipient` | `object \| null` | No | — |
+| `user_editor` | `object \| null` | No | — |
+| `is_deleted` | `boolean \| number \| string \| null` | No | — |
+| `category` | `object \| null` | No | — |
+| `location` | `object \| null` | No | — |
+| `urgency` | `number \| string \| null` | No | — |
+| `impact` | `number \| string \| null` | No | — |
+| `priority` | `number \| string \| null` | No | — |
+| `actiontime` | `number \| string \| null` | No | — |
+| `begin_waiting_date` | `string \| number \| null` | No | — |
+| `waiting_duration` | `number \| string \| null` | No | — |
+| `resolution_duration` | `number \| string \| null` | No | — |
+| `close_duration` | `number \| string \| null` | No | — |
+| `resolution_date` | `string \| number \| null` | No | — |
+| `date_creation` | `string \| number \| null` | No | — |
+| `date_mod` | `string \| number \| null` | No | — |
+| `date` | `string \| number \| null` | No | — |
+| `date_solve` | `string \| number \| null` | No | — |
+| `date_close` | `string \| number \| null` | No | — |
+| `type` | `number \| string \| null` | No | — |
+| `external_id` | `string \| number \| null` | No | — |
+| `request_type` | `object \| null` | No | — |
+| `take_into_account_date` | `string \| number \| null` | No | — |
+| `take_into_account_duration` | `number \| string \| null` | No | — |
+| `sla_ttr` | `object \| null` | No | — |
+| `sla_tto` | `object \| null` | No | — |
+| `sla_level_ttr` | `object \| null` | No | — |
+| `ola_level_ttr` | `object \| null` | No | — |
+| `sla_waiting_duration` | `number \| string \| null` | No | — |
+| `ola_waiting_duration` | `number \| string \| null` | No | — |
+| `ola_ttr_begin_date` | `string \| number \| null` | No | — |
+| `ola_tto_begin_date` | `string \| number \| null` | No | — |
+| `internal_resolution_date` | `string \| number \| null` | No | — |
+| `internal_take_into_account_date` | `string \| number \| null` | No | — |
+| `global_validation` | `number \| string \| null` | No | — |
+| `status` | `object \| null` | No | — |
+| `entity` | `object \| null` | No | — |
+| `team` | `object[] \| null` | No | — |
+| `costs` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="user_recipient full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="user_editor full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="category full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="location full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="request_type full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="sla_ttr full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="sla_tto full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="sla_level_ttr full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="ola_level_ttr full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="status full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="entity full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  completename?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="team full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  type?: string | number | null,
+  role?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="costs full type">
+
+```text
+{
+  id?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`tickets.list`
+
+Lists tickets. The team in the reply shows who asked and who works on it. A filter on the team is not possible.
+
+**Risk:** `read`
+
+```ts
+await corsair.glpi.api.tickets.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filter` | `object[]` | No | Conditions that all have to hold. op: eq, ne, lt, lte, gt, gte, contains (part of a text), in (a list), isEmpty and isNotEmpty (no value). Upper and lower case count as the same. A date without a time means its first moment. status.id: 1 new, 2 assigned, 3 planned, 4 pending, 5 solved, 6 closed |
+| `sort` | `id \| name \| user_recipient.id \| user_recipient.name \| is_deleted \| category.id \| category.name \| location.id \| location.name \| urgency \| impact \| priority \| actiontime \| resolution_date \| date_creation \| date_mod \| date \| date_solve \| date_close \| type \| external_id \| request_type.id \| request_type.name \| sla_ttr.id \| sla_ttr.name \| sla_tto.id \| sla_tto.name \| global_validation \| status.id \| entity.id \| entity.name` | No | Field to sort by |
+| `order` | `asc \| desc` | No | asc, or desc for the newest or highest first. Left out, asc |
+| `start` | `number` | No | How many records to skip. For the next page, add the number of items you got |
+| `limit` | `number` | No | Records on one page. Left out, 100 |
+
+<AccordionGroup>
+<Accordion title="filter full type">
+
+```text
+{
+  field: id | name | user_recipient.id | user_recipient.name | is_deleted | category.id | category.name | location.id | location.name | urgency | impact | priority | actiontime | resolution_date | date_creation | date_mod | date | date_solve | date_close | type | external_id | request_type.id | request_type.name | sla_ttr.id | sla_ttr.name | sla_tto.id | sla_tto.name | global_validation | status.id | entity.id | entity.name,
+  op: eq | ne | lt | lte | gt | gte | contains | in | isEmpty | isNotEmpty,
+  value?: string | number | boolean | (string | number)[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `start` | `number \| string \| null` | No | — |
+| `total` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  content?: string | number | null,
+  user_recipient?: {
+    id?: string | number | null,
+    name?: string | number | null
+  } | null,
+  user_editor?: {
+    id?: string | number | null,
+    name?: string | number | null
+  } | null,
+  is_deleted?: boolean | number | string | null,
+  category?: {
+    id?: string | number | null,
+    name?: string | number | null
+  } | null,
+  location?: {
+    id?: string | number | null,
+    name?: string | number | null
+  } | null,
+  urgency?: number | string | null,
+  impact?: number | string | null,
+  priority?: number | string | null,
+  actiontime?: number | string | null,
+  begin_waiting_date?: string | number | null,
+  waiting_duration?: number | string | null,
+  resolution_duration?: number | string | null,
+  close_duration?: number | string | null,
+  resolution_date?: string | number | null,
+  date_creation?: string | number | null,
+  date_mod?: string | number | null,
+  date?: string | number | null,
+  date_solve?: string | number | null,
+  date_close?: string | number | null,
+  type?: number | string | null,
+  external_id?: string | number | null,
+  request_type?: {
+    id?: string | number | null,
+    name?: string | number | null
+  } | null,
+  take_into_account_date?: string | number | null,
+  take_into_account_duration?: number | string | null,
+  sla_ttr?: {
+    id?: string | number | null,
+    name?: string | number | null
+  } | null,
+  sla_tto?: {
+    id?: string | number | null,
+    name?: string | number | null
+  } | null,
+  sla_level_ttr?: {
+    id?: string | number | null,
+    name?: string | number | null
+  } | null,
+  ola_level_ttr?: {
+    id?: string | number | null,
+    name?: string | number | null
+  } | null,
+  sla_waiting_duration?: number | string | null,
+  ola_waiting_duration?: number | string | null,
+  ola_ttr_begin_date?: string | number | null,
+  ola_tto_begin_date?: string | number | null,
+  internal_resolution_date?: string | number | null,
+  internal_take_into_account_date?: string | number | null,
+  global_validation?: number | string | null,
+  status?: {
+    id?: string | number | null,
+    name?: string | number | null
+  } | null,
+  entity?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    completename?: string | number | null
+  } | null,
+  team?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    type?: string | number | null,
+    role?: string | number | null
+  }[] | null,
+  costs?: {
+    id?: string | number | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`tickets.update`
+
+Changes a ticket. Fields left out stay. Your GLPI can email the people on it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.glpi.api.tickets.update({ id: 7, name: 'Printer on floor 2 is offline' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Id from tickets.list |
+| `name` | `string` | No | Title |
+| `content` | `string` | No | Description. HTML, or plain text |
+| `category` | `number \| null` | No | Id of the category, from itilCategories.list. null empties it |
+| `location` | `number \| null` | No | Id of the location, from locations.list. null empties it |
+| `urgency` | `number` | No | How urgent it is for the person who asked: 1 very low, 2 low, 3 medium, 4 high, 5 very high |
+| `impact` | `number` | No | How many people or how much work it touches: 1 very low, 2 low, 3 medium, 4 high, 5 very high |
+| `priority` | `number` | No | Left out, GLPI works it out from urgency and impact: 1 very low, 2 low, 3 medium, 4 high, 5 very high |
+| `status` | `number` | No | State: 1 new, 2 assigned, 3 planned, 4 pending, 5 solved, 6 closed |
+| `date` | `string` | No | When it was opened. Left out, now |
+| `resolution_date` | `string` | No | Until when it should be solved |
+| `type` | `number` | No | 1 incident, 2 request |
+| `request_type` | `number \| null` | No | Id of how it came in, from dropdowns.list with RequestType. null empties it |
+| `external_id` | `string` | No | Number in another system |
+| `sla_ttr` | `number \| null` | No | Id of the SLA with the time to resolve, from slas.list. null empties it |
+| `sla_tto` | `number \| null` | No | Id of the SLA with the time to own, from slas.list. null empties it |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `name` | `string \| number \| null` | No | — |
+| `content` | `string \| number \| null` | No | — |
+| `user_recipient` | `object \| null` | No | — |
+| `user_editor` | `object \| null` | No | — |
+| `is_deleted` | `boolean \| number \| string \| null` | No | — |
+| `category` | `object \| null` | No | — |
+| `location` | `object \| null` | No | — |
+| `urgency` | `number \| string \| null` | No | — |
+| `impact` | `number \| string \| null` | No | — |
+| `priority` | `number \| string \| null` | No | — |
+| `actiontime` | `number \| string \| null` | No | — |
+| `begin_waiting_date` | `string \| number \| null` | No | — |
+| `waiting_duration` | `number \| string \| null` | No | — |
+| `resolution_duration` | `number \| string \| null` | No | — |
+| `close_duration` | `number \| string \| null` | No | — |
+| `resolution_date` | `string \| number \| null` | No | — |
+| `date_creation` | `string \| number \| null` | No | — |
+| `date_mod` | `string \| number \| null` | No | — |
+| `date` | `string \| number \| null` | No | — |
+| `date_solve` | `string \| number \| null` | No | — |
+| `date_close` | `string \| number \| null` | No | — |
+| `type` | `number \| string \| null` | No | — |
+| `external_id` | `string \| number \| null` | No | — |
+| `request_type` | `object \| null` | No | — |
+| `take_into_account_date` | `string \| number \| null` | No | — |
+| `take_into_account_duration` | `number \| string \| null` | No | — |
+| `sla_ttr` | `object \| null` | No | — |
+| `sla_tto` | `object \| null` | No | — |
+| `sla_level_ttr` | `object \| null` | No | — |
+| `ola_level_ttr` | `object \| null` | No | — |
+| `sla_waiting_duration` | `number \| string \| null` | No | — |
+| `ola_waiting_duration` | `number \| string \| null` | No | — |
+| `ola_ttr_begin_date` | `string \| number \| null` | No | — |
+| `ola_tto_begin_date` | `string \| number \| null` | No | — |
+| `internal_resolution_date` | `string \| number \| null` | No | — |
+| `internal_take_into_account_date` | `string \| number \| null` | No | — |
+| `global_validation` | `number \| string \| null` | No | — |
+| `status` | `object \| null` | No | — |
+| `entity` | `object \| null` | No | — |
+| `team` | `object[] \| null` | No | — |
+| `costs` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="user_recipient full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="user_editor full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="category full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="location full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="request_type full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="sla_ttr full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="sla_tto full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="sla_level_ttr full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="ola_level_ttr full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="status full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="entity full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  completename?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="team full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  type?: string | number | null,
+  role?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="costs full type">
+
+```text
+{
+  id?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,269 @@
+---
+title: "GLPI API: Article Comments"
+sidebarTitle: "Article Comments"
+description: "GLPI API reference for Article Comments: 5 `glpi.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [GLPI API reference](/plugins/glpi/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`articleComments.create`
+
+Adds a comment to a knowledge article. Everyone who can read the article sees it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.glpi.api.articleComments.create({ article_id: 7, comment: 'Works for the new model too.' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `article_id` | `string \| number` | Yes | Id of the article, from articles.list |
+| `comment` | `string` | Yes | Text |
+| `parent` | `number` | No | Id of the comment this one answers |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `href` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## delete
+
+`articleComments.delete`
+
+Deletes a comment of a knowledge article for good.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.glpi.api.articleComments.delete({ article_id: 7, id: 7 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `article_id` | `string \| number` | Yes | Id of the article, from articles.list |
+| `id` | `string \| number` | Yes | Id from articleComments.list |
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`articleComments.get`
+
+Gives one comment.
+
+**Risk:** `read`
+
+```ts
+await corsair.glpi.api.articleComments.get({ article_id: 7, id: 7 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `article_id` | `string \| number` | Yes | Id of the article, from articles.list |
+| `id` | `string \| number` | Yes | Id from articleComments.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `kbarticle` | `object \| null` | No | — |
+| `user` | `object \| null` | No | — |
+| `language` | `string \| number \| null` | No | — |
+| `comment` | `string \| number \| null` | No | — |
+| `parent` | `object \| null` | No | — |
+| `date_creation` | `string \| number \| null` | No | — |
+| `date_mod` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="kbarticle full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="user full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="parent full type">
+
+```text
+{
+  id?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`articleComments.list`
+
+Lists the comments on an article.
+
+**Risk:** `read`
+
+```ts
+await corsair.glpi.api.articleComments.list({ article_id: 7 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `article_id` | `string \| number` | Yes | Id of the article, from articles.list |
+| `start` | `number` | No | How many records to skip. For the next page, add the number of items you got |
+| `limit` | `number` | No | Records on one page. Left out, 100 |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `start` | `number \| string \| null` | No | — |
+| `total` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: string | number | null,
+  kbarticle?: {
+    id?: string | number | null,
+    name?: string | number | null
+  } | null,
+  user?: {
+    id?: string | number | null,
+    name?: string | number | null
+  } | null,
+  language?: string | number | null,
+  comment?: string | number | null,
+  parent?: {
+    id?: string | number | null
+  } | null,
+  date_creation?: string | number | null,
+  date_mod?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`articleComments.update`
+
+Changes a comment. Fields left out stay. Everyone who can read the article sees it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.glpi.api.articleComments.update({ article_id: 7, id: 7, comment: 'Works for the new models too.' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `article_id` | `string \| number` | Yes | Id of the article, from articles.list |
+| `id` | `string \| number` | Yes | Id from articleComments.list |
+| `comment` | `string` | Yes | The whole new text |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `kbarticle` | `object \| null` | No | — |
+| `user` | `object \| null` | No | — |
+| `language` | `string \| number \| null` | No | — |
+| `comment` | `string \| number \| null` | No | — |
+| `parent` | `object \| null` | No | — |
+| `date_creation` | `string \| number \| null` | No | — |
+| `date_mod` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="kbarticle full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="user full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="parent full type">
+
+```text
+{
+  id?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

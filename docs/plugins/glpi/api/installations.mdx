@@ -1,0 +1,130 @@
+---
+title: "GLPI API: Installations"
+sidebarTitle: "Installations"
+description: "GLPI API reference for Installations: 3 `glpi.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [GLPI API reference](/plugins/glpi/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## add
+
+`installations.add`
+
+Notes that a software version is installed on an asset. Nothing is installed on the machine.
+
+**Risk:** `write`
+
+```ts
+await corsair.glpi.api.installations.add({ itemtype: 'Computer', items_id: 41, softwareversion: 2 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `itemtype` | `Computer \| Monitor \| NetworkEquipment \| Peripheral \| Phone \| Printer \| Appliance` | Yes | Type of the record |
+| `items_id` | `string \| number` | Yes | Id of the asset |
+| `softwareversion` | `number` | Yes | Id of the version, from softwareVersions.list |
+| `date_install` | `string` | No | Day it was installed |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `href` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## list
+
+`installations.list`
+
+Lists the software versions installed on an asset.
+
+**Risk:** `read`
+
+```ts
+await corsair.glpi.api.installations.list({ itemtype: 'Computer', items_id: 41 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `itemtype` | `Computer \| Monitor \| NetworkEquipment \| Peripheral \| Phone \| Printer \| Appliance` | Yes | Type of the record |
+| `items_id` | `string \| number` | Yes | Id of the asset |
+| `start` | `number` | No | How many records to skip. For the next page, add the number of items you got |
+| `limit` | `number` | No | Records on one page. Left out, 100 |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `start` | `number \| string \| null` | No | — |
+| `total` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: string | number | null,
+  itemtype?: string | number | null,
+  items_id?: string | number | null,
+  softwareversion?: {
+    id?: string | number | null,
+    name?: string | number | null
+  } | null,
+  date_install?: string | number | null,
+  entity?: {
+    id?: string | number | null,
+    name?: string | number | null
+  } | null,
+  is_dynamic?: boolean | number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## remove
+
+`installations.remove`
+
+Removes the note that a version is installed. The machine is not touched.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.glpi.api.installations.remove({ itemtype: 'Computer', items_id: 41, id: 7 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `itemtype` | `Computer \| Monitor \| NetworkEquipment \| Peripheral \| Phone \| Printer \| Appliance` | Yes | Type of the record |
+| `items_id` | `string \| number` | Yes | Id of the asset |
+| `id` | `string \| number` | Yes | Id of the entry, from installations.list |
+
+
+
+**Output:** `null`
+
+
+---
+

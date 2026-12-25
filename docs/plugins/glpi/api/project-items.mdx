@@ -1,0 +1,123 @@
+---
+title: "GLPI API: Project Items"
+sidebarTitle: "Project Items"
+description: "GLPI API reference for Project Items: 3 `glpi.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [GLPI API reference](/plugins/glpi/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## link
+
+`projectItems.link`
+
+Links a ticket, change or problem to a project.
+
+**Risk:** `write`
+
+```ts
+await corsair.glpi.api.projectItems.link({ project_id: 7, itemtype: 'Ticket', items_id: 41 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string \| number` | Yes | Id of the project |
+| `itemtype` | `Ticket \| Change \| Problem` | Yes | Type of the record |
+| `items_id` | `number` | Yes | Id of the ticket, change or problem |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `href` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## list
+
+`projectItems.list`
+
+Lists the tickets, changes or problems linked to a project.
+
+**Risk:** `read`
+
+```ts
+await corsair.glpi.api.projectItems.list({ project_id: 7, itemtype: 'Ticket' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string \| number` | Yes | Id of the project |
+| `itemtype` | `Ticket \| Change \| Problem` | Yes | Type of the record |
+| `start` | `number` | No | How many records to skip. For the next page, add the number of items you got |
+| `limit` | `number` | No | Records on one page. Left out, 100 |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `start` | `number \| string \| null` | No | — |
+| `total` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: string | number | null,
+  project?: {
+    id?: string | number | null,
+    name?: string | number | null
+  } | null,
+  itemtype?: string | number | null,
+  items_id?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## unlink
+
+`projectItems.unlink`
+
+Removes the link between a project and a ticket, change or problem. Both stay.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.glpi.api.projectItems.unlink({ project_id: 7, itemtype: 'Ticket', items_id: 41 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string \| number` | Yes | Id of the project |
+| `itemtype` | `Ticket \| Change \| Problem` | Yes | Type of the record |
+| `items_id` | `string \| number` | Yes | Id of the ticket, change or problem |
+
+
+
+**Output:** `null`
+
+
+---
+

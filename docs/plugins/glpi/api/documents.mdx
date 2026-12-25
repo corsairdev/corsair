@@ -1,0 +1,357 @@
+---
+title: "GLPI API: Documents"
+sidebarTitle: "Documents"
+description: "GLPI API reference for Documents: 6 `glpi.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [GLPI API reference](/plugins/glpi/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`documents.create`
+
+Adds a document. A document added this way is a link to a web address, because the API takes no files.
+
+**Risk:** `write`
+
+```ts
+await corsair.glpi.api.documents.create({ name: 'Printer manual', link: 'https://example.org/manual.pdf' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Name |
+| `link` | `string` | Yes | Address of the document |
+| `category` | `number` | No | Id of the category, from dropdowns.list with DocumentCategory |
+| `comment` | `string` | No | Comment |
+| `entity` | `number` | No | Id of the entity it belongs to, from entities.list. 0 is the root entity. Left out, the default entity of the account |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `href` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## delete
+
+`documents.delete`
+
+Moves a document to the trash. trash.restore brings it back.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.glpi.api.documents.delete({ id: 7 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Id from documents.list |
+
+
+
+**Output:** `null`
+
+
+---
+
+## download
+
+`documents.download`
+
+Gives the file of a document. A document that is only a link has none.
+
+**Risk:** `read`
+
+```ts
+await corsair.glpi.api.documents.download({ id: 7 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Id from documents.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a file id (fil_…): pass it to another app wherever that app takes a file URL, or read its text a page at a time with corsair.files.api files.text. |
+| `sourceUrl` | `string` | No | The app's own short-lived link to this file, when it gives one. Anyone holding it can download the file until sourceUrlExpiresAt. |
+| `sourceUrlExpiresAt` | `string` | No | When sourceUrl stops working (ISO 8601), when the app says. Missing when the app gives no time. |
+
+
+
+---
+
+## get
+
+`documents.get`
+
+Gives one document.
+
+**Risk:** `read`
+
+```ts
+await corsair.glpi.api.documents.get({ id: 7 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Id from documents.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `name` | `string \| number \| null` | No | — |
+| `comment` | `string \| number \| null` | No | — |
+| `entity` | `object \| null` | No | — |
+| `date_creation` | `string \| number \| null` | No | — |
+| `date_mod` | `string \| number \| null` | No | — |
+| `is_deleted` | `boolean \| number \| string \| null` | No | — |
+| `filename` | `string \| number \| null` | No | — |
+| `filepath` | `string \| number \| null` | No | — |
+| `download_url` | `string \| number \| null` | No | — |
+| `mime` | `string \| number \| null` | No | — |
+| `sha1sum` | `string \| number \| null` | No | — |
+| `category` | `object \| null` | No | — |
+| `link` | `string \| number \| null` | No | — |
+| `user` | `object \| null` | No | — |
+| `checksum_sha1` | `string \| number \| null` | No | — |
+| `is_import_denied` | `boolean \| number \| string \| null` | No | — |
+| `tag` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="entity full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="category full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="user full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`documents.list`
+
+Lists the documents.
+
+**Risk:** `read`
+
+```ts
+await corsair.glpi.api.documents.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filter` | `object[]` | No | Conditions that all have to hold. op: eq, ne, lt, lte, gt, gte, contains (part of a text), in (a list), isEmpty and isNotEmpty (no value). Upper and lower case count as the same. A date without a time means its first moment |
+| `sort` | `id \| name \| comment \| entity.id \| entity.name \| date_creation \| date_mod \| is_deleted \| filename \| mime \| category.id \| category.name \| link \| user.id \| user.name` | No | Field to sort by |
+| `order` | `asc \| desc` | No | asc, or desc for the newest or highest first. Left out, asc |
+| `start` | `number` | No | How many records to skip. For the next page, add the number of items you got |
+| `limit` | `number` | No | Records on one page. Left out, 100 |
+
+<AccordionGroup>
+<Accordion title="filter full type">
+
+```text
+{
+  field: id | name | comment | entity.id | entity.name | date_creation | date_mod | is_deleted | filename | mime | category.id | category.name | link | user.id | user.name,
+  op: eq | ne | lt | lte | gt | gte | contains | in | isEmpty | isNotEmpty,
+  value?: string | number | boolean | (string | number)[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `start` | `number \| string \| null` | No | — |
+| `total` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  comment?: string | number | null,
+  entity?: {
+    id?: string | number | null,
+    name?: string | number | null
+  } | null,
+  date_creation?: string | number | null,
+  date_mod?: string | number | null,
+  is_deleted?: boolean | number | string | null,
+  filename?: string | number | null,
+  filepath?: string | number | null,
+  download_url?: string | number | null,
+  mime?: string | number | null,
+  sha1sum?: string | number | null,
+  category?: {
+    id?: string | number | null,
+    name?: string | number | null
+  } | null,
+  link?: string | number | null,
+  user?: {
+    id?: string | number | null,
+    name?: string | number | null
+  } | null,
+  checksum_sha1?: string | number | null,
+  is_import_denied?: boolean | number | string | null,
+  tag?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`documents.update`
+
+Changes a document. Fields left out stay.
+
+**Risk:** `write`
+
+```ts
+await corsair.glpi.api.documents.update({ id: 7, name: 'Printer manual' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Id from documents.list |
+| `name` | `string` | No | Name |
+| `link` | `string` | No | Address of the document |
+| `category` | `number \| null` | No | Id of the category, from dropdowns.list with DocumentCategory. null empties it |
+| `comment` | `string` | No | Comment |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `name` | `string \| number \| null` | No | — |
+| `comment` | `string \| number \| null` | No | — |
+| `entity` | `object \| null` | No | — |
+| `date_creation` | `string \| number \| null` | No | — |
+| `date_mod` | `string \| number \| null` | No | — |
+| `is_deleted` | `boolean \| number \| string \| null` | No | — |
+| `filename` | `string \| number \| null` | No | — |
+| `filepath` | `string \| number \| null` | No | — |
+| `download_url` | `string \| number \| null` | No | — |
+| `mime` | `string \| number \| null` | No | — |
+| `sha1sum` | `string \| number \| null` | No | — |
+| `category` | `object \| null` | No | — |
+| `link` | `string \| number \| null` | No | — |
+| `user` | `object \| null` | No | — |
+| `checksum_sha1` | `string \| number \| null` | No | — |
+| `is_import_denied` | `boolean \| number \| string \| null` | No | — |
+| `tag` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="entity full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="category full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="user full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

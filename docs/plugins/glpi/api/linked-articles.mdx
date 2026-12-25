@@ -1,0 +1,125 @@
+---
+title: "GLPI API: Linked Articles"
+sidebarTitle: "Linked Articles"
+description: "GLPI API reference for Linked Articles: 3 `glpi.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [GLPI API reference](/plugins/glpi/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## link
+
+`linkedArticles.link`
+
+Links a knowledge article to a ticket, change or problem.
+
+**Risk:** `write`
+
+```ts
+await corsair.glpi.api.linkedArticles.link({ itemtype: 'Ticket', items_id: 41, kbarticle: 3 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `itemtype` | `Ticket \| Change \| Problem` | Yes | Type of the record |
+| `items_id` | `string \| number` | Yes | Id of the ticket, change or problem |
+| `kbarticle` | `number` | Yes | Id of the article, from articles.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `href` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## list
+
+`linkedArticles.list`
+
+Lists the knowledge articles linked to a ticket, change or problem.
+
+**Risk:** `read`
+
+```ts
+await corsair.glpi.api.linkedArticles.list({ itemtype: 'Ticket', items_id: 41 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `itemtype` | `Ticket \| Change \| Problem` | Yes | Type of the record |
+| `items_id` | `string \| number` | Yes | Id of the ticket, change or problem |
+| `start` | `number` | No | How many records to skip. For the next page, add the number of items you got |
+| `limit` | `number` | No | Records on one page. Left out, 100 |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `start` | `number \| string \| null` | No | — |
+| `total` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: string | number | null,
+  kbarticle?: {
+    id?: string | number | null,
+    name?: string | number | null
+  } | null,
+  itemtype?: string | number | null,
+  items_id?: string | number | null,
+  date_creation?: string | number | null,
+  date_mod?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## unlink
+
+`linkedArticles.unlink`
+
+Removes the link to a knowledge article. The article stays.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.glpi.api.linkedArticles.unlink({ itemtype: 'Ticket', items_id: 41, id: 7 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `itemtype` | `Ticket \| Change \| Problem` | Yes | Type of the record |
+| `items_id` | `string \| number` | Yes | Id of the ticket, change or problem |
+| `id` | `string \| number` | Yes | Id of the link, from linkedArticles.list |
+
+
+
+**Output:** `null`
+
+
+---
+

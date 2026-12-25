@@ -1,0 +1,86 @@
+---
+title: "GLPI API: Article Categories"
+sidebarTitle: "Article Categories"
+description: "GLPI API reference for Article Categories: 1 `glpi.api.*` operation with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [GLPI API reference](/plugins/glpi/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## list
+
+`articleCategories.list`
+
+Lists the categories of the knowledge base.
+
+**Risk:** `read`
+
+```ts
+await corsair.glpi.api.articleCategories.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filter` | `object[]` | No | Conditions that all have to hold. op: eq, ne, lt, lte, gt, gte, contains (part of a text), in (a list), isEmpty and isNotEmpty (no value). Upper and lower case count as the same. A date without a time means its first moment |
+| `sort` | `id \| name \| entity.id \| entity.name \| is_recursive \| date_creation \| date_mod` | No | Field to sort by |
+| `order` | `asc \| desc` | No | asc, or desc for the newest or highest first. Left out, asc |
+| `start` | `number` | No | How many records to skip. For the next page, add the number of items you got |
+| `limit` | `number` | No | Records on one page. Left out, 100 |
+
+<AccordionGroup>
+<Accordion title="filter full type">
+
+```text
+{
+  field: id | name | entity.id | entity.name | is_recursive | date_creation | date_mod,
+  op: eq | ne | lt | lte | gt | gte | contains | in | isEmpty | isNotEmpty,
+  value?: string | number | boolean | (string | number)[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `start` | `number \| string \| null` | No | — |
+| `total` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  completename?: string | number | null,
+  comment?: string | number | null,
+  entity?: {
+    id?: string | number | null,
+    name?: string | number | null
+  } | null,
+  is_recursive?: boolean | number | string | null,
+  parent?: {
+    id?: string | number | null,
+    name?: string | number | null
+  } | null,
+  level?: number | string | null,
+  date_creation?: string | number | null,
+  date_mod?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,388 @@
+---
+title: "GLPI API: Ticket Tasks"
+sidebarTitle: "Ticket Tasks"
+description: "GLPI API reference for Ticket Tasks: 5 `glpi.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [GLPI API reference](/plugins/glpi/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`ticketTasks.create`
+
+Adds a task to a ticket, change or problem. Your GLPI can email the people on it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.glpi.api.ticketTasks.create({
+	itemtype: 'Ticket',
+	items_id: 41,
+	content: 'Replace the fuser unit.',
+	is_private: true,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `itemtype` | `Ticket \| Change \| Problem` | Yes | Type of the record |
+| `items_id` | `string \| number` | Yes | Id of the ticket, change or problem |
+| `content` | `string` | Yes | What is to do. HTML, or plain text |
+| `is_private` | `boolean` | Yes | true shows it to technicians only, false also to the person who asked |
+| `state` | `number` | No | 0 information, 1 to do, 2 done |
+| `user_tech` | `number` | No | Id of the technician who does it, from users.list |
+| `group_tech` | `number` | No | Id of the group that does it, from groups.list |
+| `category` | `number` | No | Id of the category, from dropdowns.list with TaskCategory |
+| `duration` | `number` | No | Time spent in seconds |
+| `planned_begin` | `string` | No | Planned start, for the calendar. Needs planned_end |
+| `planned_end` | `string` | No | Planned end. Needs planned_begin |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `href` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## delete
+
+`ticketTasks.delete`
+
+Deletes a task of a ticket, change or problem for good.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.glpi.api.ticketTasks.delete({ itemtype: 'Ticket', items_id: 41, id: 7 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `itemtype` | `Ticket \| Change \| Problem` | Yes | Type of the record |
+| `items_id` | `string \| number` | Yes | Id of the ticket, change or problem |
+| `id` | `string \| number` | Yes | Id from ticketTasks.list |
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`ticketTasks.get`
+
+Gives one task.
+
+**Risk:** `read`
+
+```ts
+await corsair.glpi.api.ticketTasks.get({ itemtype: 'Ticket', items_id: 41, id: 7 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `itemtype` | `Ticket \| Change \| Problem` | Yes | Type of the record |
+| `items_id` | `string \| number` | Yes | Id of the ticket, change or problem |
+| `id` | `string \| number` | Yes | Id from ticketTasks.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `uuid` | `string \| number \| null` | No | — |
+| `content` | `string \| number \| null` | No | — |
+| `is_private` | `boolean \| number \| string \| null` | No | — |
+| `user` | `object \| null` | No | — |
+| `user_editor` | `object \| null` | No | — |
+| `user_tech` | `object \| null` | No | — |
+| `group_tech` | `object \| null` | No | — |
+| `date` | `string \| number \| null` | No | — |
+| `date_creation` | `string \| number \| null` | No | — |
+| `date_mod` | `string \| number \| null` | No | — |
+| `duration` | `number \| string \| null` | No | — |
+| `planned_begin` | `string \| number \| null` | No | — |
+| `planned_end` | `string \| number \| null` | No | — |
+| `state` | `number \| string \| null` | No | — |
+| `category` | `object \| null` | No | — |
+| `timeline_position` | `number \| string \| null` | No | — |
+| `tickets_id` | `string \| number \| null` | No | — |
+| `source_item_id` | `string \| number \| null` | No | — |
+| `source_of_item_id` | `string \| number \| null` | No | — |
+| `changes_id` | `string \| number \| null` | No | — |
+| `problems_id` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="user full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="user_editor full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="user_tech full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="group_tech full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="category full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`ticketTasks.list`
+
+Lists the tasks of a ticket, change or problem.
+
+**Risk:** `read`
+
+```ts
+await corsair.glpi.api.ticketTasks.list({ itemtype: 'Ticket', items_id: 41 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `itemtype` | `Ticket \| Change \| Problem` | Yes | Type of the record |
+| `items_id` | `string \| number` | Yes | Id of the ticket, change or problem |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `start` | `number \| string \| null` | No | — |
+| `total` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: string | number | null,
+  uuid?: string | number | null,
+  content?: string | number | null,
+  is_private?: boolean | number | string | null,
+  user?: {
+    id?: string | number | null,
+    name?: string | number | null
+  } | null,
+  user_editor?: {
+    id?: string | number | null,
+    name?: string | number | null
+  } | null,
+  user_tech?: {
+    id?: string | number | null,
+    name?: string | number | null
+  } | null,
+  group_tech?: {
+    id?: string | number | null,
+    name?: string | number | null
+  } | null,
+  date?: string | number | null,
+  date_creation?: string | number | null,
+  date_mod?: string | number | null,
+  duration?: number | string | null,
+  planned_begin?: string | number | null,
+  planned_end?: string | number | null,
+  state?: number | string | null,
+  category?: {
+    id?: string | number | null,
+    name?: string | number | null
+  } | null,
+  timeline_position?: number | string | null,
+  tickets_id?: string | number | null,
+  source_item_id?: string | number | null,
+  source_of_item_id?: string | number | null,
+  changes_id?: string | number | null,
+  problems_id?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`ticketTasks.update`
+
+Changes a task. Fields left out stay. Your GLPI can email the people on it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.glpi.api.ticketTasks.update({
+	itemtype: 'Ticket',
+	items_id: 41,
+	id: 7,
+	content: 'Replace the fuser unit.',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `itemtype` | `Ticket \| Change \| Problem` | Yes | Type of the record |
+| `items_id` | `string \| number` | Yes | Id of the ticket, change or problem |
+| `id` | `string \| number` | Yes | Id from ticketTasks.list |
+| `content` | `string` | No | What is to do. HTML, or plain text |
+| `is_private` | `boolean` | No | true shows it to technicians only, false also to the person who asked |
+| `state` | `number` | No | 0 information, 1 to do, 2 done |
+| `user_tech` | `number \| null` | No | Id of the technician who does it, from users.list. null empties it |
+| `group_tech` | `number \| null` | No | Id of the group that does it, from groups.list. null empties it |
+| `category` | `number \| null` | No | Id of the category, from dropdowns.list with TaskCategory. null empties it |
+| `duration` | `number` | No | Time spent in seconds |
+| `planned_begin` | `string` | No | Planned start, for the calendar. Needs planned_end |
+| `planned_end` | `string` | No | Planned end. Needs planned_begin |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `uuid` | `string \| number \| null` | No | — |
+| `content` | `string \| number \| null` | No | — |
+| `is_private` | `boolean \| number \| string \| null` | No | — |
+| `user` | `object \| null` | No | — |
+| `user_editor` | `object \| null` | No | — |
+| `user_tech` | `object \| null` | No | — |
+| `group_tech` | `object \| null` | No | — |
+| `date` | `string \| number \| null` | No | — |
+| `date_creation` | `string \| number \| null` | No | — |
+| `date_mod` | `string \| number \| null` | No | — |
+| `duration` | `number \| string \| null` | No | — |
+| `planned_begin` | `string \| number \| null` | No | — |
+| `planned_end` | `string \| number \| null` | No | — |
+| `state` | `number \| string \| null` | No | — |
+| `category` | `object \| null` | No | — |
+| `timeline_position` | `number \| string \| null` | No | — |
+| `tickets_id` | `string \| number \| null` | No | — |
+| `source_item_id` | `string \| number \| null` | No | — |
+| `source_of_item_id` | `string \| number \| null` | No | — |
+| `changes_id` | `string \| number \| null` | No | — |
+| `problems_id` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="user full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="user_editor full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="user_tech full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="group_tech full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="category full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,304 @@
+---
+title: "GLPI API: Followups"
+sidebarTitle: "Followups"
+description: "GLPI API reference for Followups: 5 `glpi.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [GLPI API reference](/plugins/glpi/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`followups.create`
+
+Adds a followup to a ticket, change or problem. With is_private false the person who asked can read it. Your GLPI can email the people on it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.glpi.api.followups.create({
+	itemtype: 'Ticket',
+	items_id: 41,
+	content: 'The spare part is ordered.',
+	is_private: true,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `itemtype` | `Ticket \| Change \| Problem` | Yes | Type of the record |
+| `items_id` | `string \| number` | Yes | Id of the ticket, change or problem |
+| `content` | `string` | Yes | Text. HTML, or plain text |
+| `is_private` | `boolean` | Yes | true shows it to technicians only, false also to the person who asked |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `href` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## delete
+
+`followups.delete`
+
+Deletes a followup of a ticket, change or problem for good.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.glpi.api.followups.delete({ itemtype: 'Ticket', items_id: 41, id: 7 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `itemtype` | `Ticket \| Change \| Problem` | Yes | Type of the record |
+| `items_id` | `string \| number` | Yes | Id of the ticket, change or problem |
+| `id` | `string \| number` | Yes | Id from followups.list |
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`followups.get`
+
+Gives one followup.
+
+**Risk:** `read`
+
+```ts
+await corsair.glpi.api.followups.get({ itemtype: 'Ticket', items_id: 41, id: 7 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `itemtype` | `Ticket \| Change \| Problem` | Yes | Type of the record |
+| `items_id` | `string \| number` | Yes | Id of the ticket, change or problem |
+| `id` | `string \| number` | Yes | Id from followups.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `itemtype` | `string \| number \| null` | No | — |
+| `items_id` | `string \| number \| null` | No | — |
+| `content` | `string \| number \| null` | No | — |
+| `is_private` | `boolean \| number \| string \| null` | No | — |
+| `user` | `object \| null` | No | — |
+| `user_editor` | `object \| null` | No | — |
+| `request_type` | `object \| null` | No | — |
+| `date` | `string \| number \| null` | No | — |
+| `date_creation` | `string \| number \| null` | No | — |
+| `date_mod` | `string \| number \| null` | No | — |
+| `timeline_position` | `number \| string \| null` | No | — |
+| `source_item_id` | `string \| number \| null` | No | — |
+| `source_of_item_id` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="user full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="user_editor full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="request_type full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`followups.list`
+
+Lists the followups of a ticket, change or problem.
+
+**Risk:** `read`
+
+```ts
+await corsair.glpi.api.followups.list({ itemtype: 'Ticket', items_id: 41 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `itemtype` | `Ticket \| Change \| Problem` | Yes | Type of the record |
+| `items_id` | `string \| number` | Yes | Id of the ticket, change or problem |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `start` | `number \| string \| null` | No | — |
+| `total` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: string | number | null,
+  itemtype?: string | number | null,
+  items_id?: string | number | null,
+  content?: string | number | null,
+  is_private?: boolean | number | string | null,
+  user?: {
+    id?: string | number | null,
+    name?: string | number | null
+  } | null,
+  user_editor?: {
+    id?: string | number | null,
+    name?: string | number | null
+  } | null,
+  request_type?: {
+    id?: string | number | null,
+    name?: string | number | null
+  } | null,
+  date?: string | number | null,
+  date_creation?: string | number | null,
+  date_mod?: string | number | null,
+  timeline_position?: number | string | null,
+  source_item_id?: string | number | null,
+  source_of_item_id?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`followups.update`
+
+Changes a followup. Fields left out stay. Your GLPI can email the people on it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.glpi.api.followups.update({
+	itemtype: 'Ticket',
+	items_id: 41,
+	id: 7,
+	content: 'The spare part is here.',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `itemtype` | `Ticket \| Change \| Problem` | Yes | Type of the record |
+| `items_id` | `string \| number` | Yes | Id of the ticket, change or problem |
+| `id` | `string \| number` | Yes | Id from followups.list |
+| `content` | `string` | No | Text. HTML, or plain text |
+| `is_private` | `boolean` | No | true shows it to technicians only, false also to the person who asked |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `itemtype` | `string \| number \| null` | No | — |
+| `items_id` | `string \| number \| null` | No | — |
+| `content` | `string \| number \| null` | No | — |
+| `is_private` | `boolean \| number \| string \| null` | No | — |
+| `user` | `object \| null` | No | — |
+| `user_editor` | `object \| null` | No | — |
+| `request_type` | `object \| null` | No | — |
+| `date` | `string \| number \| null` | No | — |
+| `date_creation` | `string \| number \| null` | No | — |
+| `date_mod` | `string \| number \| null` | No | — |
+| `timeline_position` | `number \| string \| null` | No | — |
+| `source_item_id` | `string \| number \| null` | No | — |
+| `source_of_item_id` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="user full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="user_editor full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="request_type full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

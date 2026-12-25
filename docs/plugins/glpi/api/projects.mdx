@@ -1,0 +1,589 @@
+---
+title: "GLPI API: Projects"
+sidebarTitle: "Projects"
+description: "GLPI API reference for Projects: 5 `glpi.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [GLPI API reference](/plugins/glpi/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`projects.create`
+
+Adds a project. Your GLPI can email the people on it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.glpi.api.projects.create({ name: 'Office move' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Name |
+| `code` | `string` | No | Short code |
+| `content` | `string` | No | Description. HTML, or plain text |
+| `comment` | `string` | No | Comment |
+| `priority` | `number` | No | 1 very low, 2 low, 3 medium, 4 high, 5 very high, 6 major |
+| `status` | `number` | No | Id of the project state, as other projects show it |
+| `type` | `number` | No | Id of the type, from dropdowns.list with ProjectType |
+| `parent` | `number` | No | Id of the project it is part of |
+| `user` | `number` | No | Id of the manager, from users.list |
+| `group` | `number` | No | Id of the group in charge, from groups.list |
+| `plan_start_date` | `string` | No | Planned start |
+| `plan_end_date` | `string` | No | Planned end |
+| `real_start_date` | `string` | No | Real start |
+| `real_end_date` | `string` | No | Real end |
+| `percent_done` | `number` | No | How much is done, in percent |
+| `is_recursive` | `boolean` | No | true shows it in the entities below too |
+| `entity` | `number` | No | Id of the entity it belongs to, from entities.list. 0 is the root entity. Left out, the default entity of the account |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `href` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## delete
+
+`projects.delete`
+
+Moves a project to the trash. trash.restore brings it back. Your GLPI can email the people on it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.glpi.api.projects.delete({ id: 7 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Id from projects.list |
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`projects.get`
+
+Gives one project.
+
+**Risk:** `read`
+
+```ts
+await corsair.glpi.api.projects.get({ id: 7 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Id from projects.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `name` | `string \| number \| null` | No | — |
+| `comment` | `string \| number \| null` | No | — |
+| `content` | `string \| number \| null` | No | — |
+| `code` | `string \| number \| null` | No | — |
+| `priority` | `number \| string \| null` | No | — |
+| `entity` | `object \| null` | No | — |
+| `tasks` | `object[] \| null` | No | — |
+| `costs` | `object[] \| null` | No | — |
+| `status` | `object \| null` | No | — |
+| `is_recursive` | `boolean \| number \| string \| null` | No | — |
+| `parent` | `object \| null` | No | — |
+| `type` | `object \| null` | No | — |
+| `date` | `string \| number \| null` | No | — |
+| `date_creation` | `string \| number \| null` | No | — |
+| `date_mod` | `string \| number \| null` | No | — |
+| `user` | `object \| null` | No | — |
+| `group` | `object \| null` | No | — |
+| `plan_start_date` | `string \| number \| null` | No | — |
+| `plan_end_date` | `string \| number \| null` | No | — |
+| `real_start_date` | `string \| number \| null` | No | — |
+| `real_end_date` | `string \| number \| null` | No | — |
+| `percent_done` | `number \| string \| null` | No | — |
+| `auto_percent_done` | `boolean \| number \| string \| null` | No | — |
+| `show_on_global_gantt` | `boolean \| number \| string \| null` | No | — |
+| `is_deleted` | `boolean \| number \| string \| null` | No | — |
+| `template_name` | `string \| number \| null` | No | — |
+| `is_template` | `boolean \| number \| string \| null` | No | — |
+| `tickets` | `object[] \| null` | No | — |
+| `changes` | `object[] \| null` | No | — |
+| `problems` | `object[] \| null` | No | — |
+| `team` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="entity full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="tasks full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  comment?: string | number | null,
+  content?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="costs full type">
+
+```text
+{
+  id?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="status full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="parent full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="type full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="user full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="group full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="tickets full type">
+
+```text
+{
+  id?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="changes full type">
+
+```text
+{
+  id?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="problems full type">
+
+```text
+{
+  id?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="team full type">
+
+```text
+{
+  id?: string | number | null,
+  itemtype?: string | number | null,
+  items_id?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`projects.list`
+
+Lists the projects.
+
+**Risk:** `read`
+
+```ts
+await corsair.glpi.api.projects.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filter` | `object[]` | No | Conditions that all have to hold. op: eq, ne, lt, lte, gt, gte, contains (part of a text), in (a list), isEmpty and isNotEmpty (no value). Upper and lower case count as the same. A date without a time means its first moment |
+| `sort` | `id \| name \| comment \| code \| priority \| entity.id \| entity.name \| status.id \| status.name \| is_recursive \| parent.id \| parent.name \| type.id \| type.name \| date \| date_creation \| date_mod \| user.id \| user.name \| group.id \| group.name \| plan_start_date \| plan_end_date \| real_start_date \| real_end_date \| percent_done \| auto_percent_done \| is_deleted \| team.id \| team.itemtype \| team.items_id` | No | Field to sort by |
+| `order` | `asc \| desc` | No | asc, or desc for the newest or highest first. Left out, asc |
+| `start` | `number` | No | How many records to skip. For the next page, add the number of items you got |
+| `limit` | `number` | No | Records on one page. Left out, 100 |
+
+<AccordionGroup>
+<Accordion title="filter full type">
+
+```text
+{
+  field: id | name | comment | code | priority | entity.id | entity.name | status.id | status.name | is_recursive | parent.id | parent.name | type.id | type.name | date | date_creation | date_mod | user.id | user.name | group.id | group.name | plan_start_date | plan_end_date | real_start_date | real_end_date | percent_done | auto_percent_done | is_deleted | team.id | team.itemtype | team.items_id,
+  op: eq | ne | lt | lte | gt | gte | contains | in | isEmpty | isNotEmpty,
+  value?: string | number | boolean | (string | number)[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `start` | `number \| string \| null` | No | — |
+| `total` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  comment?: string | number | null,
+  content?: string | number | null,
+  code?: string | number | null,
+  priority?: number | string | null,
+  entity?: {
+    id?: string | number | null,
+    name?: string | number | null
+  } | null,
+  tasks?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    comment?: string | number | null,
+    content?: string | number | null
+  }[] | null,
+  costs?: {
+    id?: string | number | null
+  }[] | null,
+  status?: {
+    id?: string | number | null,
+    name?: string | number | null
+  } | null,
+  is_recursive?: boolean | number | string | null,
+  parent?: {
+    id?: string | number | null,
+    name?: string | number | null
+  } | null,
+  type?: {
+    id?: string | number | null,
+    name?: string | number | null
+  } | null,
+  date?: string | number | null,
+  date_creation?: string | number | null,
+  date_mod?: string | number | null,
+  user?: {
+    id?: string | number | null,
+    name?: string | number | null
+  } | null,
+  group?: {
+    id?: string | number | null,
+    name?: string | number | null
+  } | null,
+  plan_start_date?: string | number | null,
+  plan_end_date?: string | number | null,
+  real_start_date?: string | number | null,
+  real_end_date?: string | number | null,
+  percent_done?: number | string | null,
+  auto_percent_done?: boolean | number | string | null,
+  show_on_global_gantt?: boolean | number | string | null,
+  is_deleted?: boolean | number | string | null,
+  template_name?: string | number | null,
+  is_template?: boolean | number | string | null,
+  tickets?: {
+    id?: string | number | null
+  }[] | null,
+  changes?: {
+    id?: string | number | null
+  }[] | null,
+  problems?: {
+    id?: string | number | null
+  }[] | null,
+  team?: {
+    id?: string | number | null,
+    itemtype?: string | number | null,
+    items_id?: string | number | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`projects.update`
+
+Changes a project. Fields left out stay. Your GLPI can email the people on it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.glpi.api.projects.update({ id: 7, name: 'Office move' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Id from projects.list |
+| `name` | `string` | No | Name |
+| `code` | `string` | No | Short code |
+| `content` | `string` | No | Description. HTML, or plain text |
+| `comment` | `string` | No | Comment |
+| `priority` | `number` | No | 1 very low, 2 low, 3 medium, 4 high, 5 very high, 6 major |
+| `status` | `number \| null` | No | Id of the project state, as other projects show it. null empties it |
+| `type` | `number \| null` | No | Id of the type, from dropdowns.list with ProjectType. null empties it |
+| `parent` | `number \| null` | No | Id of the project it is part of. null empties it |
+| `user` | `number \| null` | No | Id of the manager, from users.list. null empties it |
+| `group` | `number \| null` | No | Id of the group in charge, from groups.list. null empties it |
+| `plan_start_date` | `string` | No | Planned start |
+| `plan_end_date` | `string` | No | Planned end |
+| `real_start_date` | `string` | No | Real start |
+| `real_end_date` | `string` | No | Real end |
+| `percent_done` | `number` | No | How much is done, in percent |
+| `is_recursive` | `boolean` | No | true shows it in the entities below too |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `name` | `string \| number \| null` | No | — |
+| `comment` | `string \| number \| null` | No | — |
+| `content` | `string \| number \| null` | No | — |
+| `code` | `string \| number \| null` | No | — |
+| `priority` | `number \| string \| null` | No | — |
+| `entity` | `object \| null` | No | — |
+| `tasks` | `object[] \| null` | No | — |
+| `costs` | `object[] \| null` | No | — |
+| `status` | `object \| null` | No | — |
+| `is_recursive` | `boolean \| number \| string \| null` | No | — |
+| `parent` | `object \| null` | No | — |
+| `type` | `object \| null` | No | — |
+| `date` | `string \| number \| null` | No | — |
+| `date_creation` | `string \| number \| null` | No | — |
+| `date_mod` | `string \| number \| null` | No | — |
+| `user` | `object \| null` | No | — |
+| `group` | `object \| null` | No | — |
+| `plan_start_date` | `string \| number \| null` | No | — |
+| `plan_end_date` | `string \| number \| null` | No | — |
+| `real_start_date` | `string \| number \| null` | No | — |
+| `real_end_date` | `string \| number \| null` | No | — |
+| `percent_done` | `number \| string \| null` | No | — |
+| `auto_percent_done` | `boolean \| number \| string \| null` | No | — |
+| `show_on_global_gantt` | `boolean \| number \| string \| null` | No | — |
+| `is_deleted` | `boolean \| number \| string \| null` | No | — |
+| `template_name` | `string \| number \| null` | No | — |
+| `is_template` | `boolean \| number \| string \| null` | No | — |
+| `tickets` | `object[] \| null` | No | — |
+| `changes` | `object[] \| null` | No | — |
+| `problems` | `object[] \| null` | No | — |
+| `team` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="entity full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="tasks full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  comment?: string | number | null,
+  content?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="costs full type">
+
+```text
+{
+  id?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="status full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="parent full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="type full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="user full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="group full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="tickets full type">
+
+```text
+{
+  id?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="changes full type">
+
+```text
+{
+  id?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="problems full type">
+
+```text
+{
+  id?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="team full type">
+
+```text
+{
+  id?: string | number | null,
+  itemtype?: string | number | null,
+  items_id?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
