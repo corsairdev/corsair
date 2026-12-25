@@ -1,0 +1,1243 @@
+---
+title: "Crelate API: Artifacts"
+sidebarTitle: "Artifacts"
+description: "Crelate API reference for Artifacts: 7 `crelate.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Crelate API reference](/plugins/crelate/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## delete
+
+`artifacts.delete`
+
+Delete a file or document for good.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.crelate.api.artifacts.delete({ id: '62bae789-24c8-4407-3f13-deab8172db08' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | The Id of the record to delete. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Data` | `boolean \| number \| string` | Yes | — |
+| `Errors` | `object[] \| null` | No | — |
+| `Metadata` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="Errors full type">
+
+```text
+{
+  AdditionalData?: Record<string, JsonValue> | null,
+  Code?: number | string | null,
+  HelpLink?: string | number | null,
+  Message?: string | number | null,
+  Status?: string | number | null,
+  Type?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="Metadata full type">
+
+```text
+{
+  CorrelationId?: string | number | null,
+  Links?: {
+    First?: {
+      Href?: string | number | null
+    } | null,
+    Last?: {
+      Href?: string | number | null
+    } | null,
+    Next?: {
+      Href?: string | number | null
+    } | null,
+    Prev?: {
+      Href?: string | number | null
+    } | null,
+    Self?: {
+      Href?: string | number | null
+    } | null
+  } | null,
+  MoreRecords?: boolean | number | string | null,
+  TimeStamp?: string | number | null,
+  TotalRecords?: number | string | null,
+  Url?: string | number | null,
+  Verb?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## download
+
+`artifacts.download`
+
+Download a file.
+
+**Risk:** `read`
+
+```ts
+await corsair.crelate.api.artifacts.download({ id: '62bae789-24c8-4407-3f13-deab8172db08' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Id of the Artifact record. |
+| `content_mode` | `0 \| 1 \| 2 \| 4` | No | Which version of the file to return, given by name or by integer value: Original (0) is the uploaded file, Preview (1) the generated PDF, Thumbnail (2) a JPEG thumbnail image, and PreviewText (4) the text of the document. Preview and PreviewText are produced only for document files, and Thumbnail only for document and image files. 0 = Original 1 = Preview 2 = Thumbnail 4 = PreviewText |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a file id (fil_…): pass it to another app wherever that app takes a file URL, or read its text a page at a time with corsair.files.api files.text. |
+| `sourceUrl` | `string` | No | The app's own short-lived link to this file, when it gives one. Anyone holding it can download the file until sourceUrlExpiresAt. |
+| `sourceUrlExpiresAt` | `string` | No | When sourceUrl stops working (ISO 8601), when the app says. Missing when the app gives no time. |
+
+
+
+---
+
+## get
+
+`artifacts.get`
+
+Get one file or document.
+
+**Risk:** `read`
+
+```ts
+await corsair.crelate.api.artifacts.get({ id: '62bae789-24c8-4407-3f13-deab8172db08' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `fields` | `string[]` | No | Names of the fields to return. Left out, all of them come back. |
+| `total_count` | `boolean` | No | Count all matching records too, in Metadata.TotalRecords. |
+| `filter_operator` | `and \| or` | No | The logical operator to use when combining filters. Supported values are: and, or. Only one value may be specified; the default value is and if not specified. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Data` | `object \| null` | Yes | — |
+| `Errors` | `object[] \| null` | No | — |
+| `Metadata` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="Data full type">
+
+```text
+{
+  ExternalPrimaryKey?: string | number | null,
+  FileName?: string | number | null,
+  Addresses_Business?: {
+    City?: string | number | null,
+    IsPrimary?: boolean | number | string | null,
+    Line1?: string | number | null,
+    Line2?: string | number | null,
+    Location?: {
+      Lat?: number | string | null,
+      Lon?: number | string | null
+    } | null,
+    State?: string | number | null,
+    ZipCode?: string | number | null,
+    CountryId?: {
+      Id?: string | number | null,
+      Title?: string | number | null
+    } | null,
+    CreatedOnSystem?: string | number | null,
+    Id?: string | number | null
+  } | null,
+  Addresses_Headquarters?: {
+    City?: string | number | null,
+    IsPrimary?: boolean | number | string | null,
+    Line1?: string | number | null,
+    Line2?: string | number | null,
+    Location?: {
+      Lat?: number | string | null,
+      Lon?: number | string | null
+    } | null,
+    State?: string | number | null,
+    ZipCode?: string | number | null,
+    CountryId?: {
+      Id?: string | number | null,
+      Title?: string | number | null
+    } | null,
+    CreatedOnSystem?: string | number | null,
+    Id?: string | number | null
+  } | null,
+  Addresses_Home?: {
+    City?: string | number | null,
+    IsPrimary?: boolean | number | string | null,
+    Line1?: string | number | null,
+    Line2?: string | number | null,
+    Location?: {
+      Lat?: number | string | null,
+      Lon?: number | string | null
+    } | null,
+    State?: string | number | null,
+    ZipCode?: string | number | null,
+    CountryId?: {
+      Id?: string | number | null,
+      Title?: string | number | null
+    } | null,
+    CreatedOnSystem?: string | number | null,
+    Id?: string | number | null
+  } | null,
+  Addresses_Other?: {
+    City?: string | number | null,
+    IsPrimary?: boolean | number | string | null,
+    Line1?: string | number | null,
+    Line2?: string | number | null,
+    Location?: {
+      Lat?: number | string | null,
+      Lon?: number | string | null
+    } | null,
+    State?: string | number | null,
+    ZipCode?: string | number | null,
+    CountryId?: {
+      Id?: string | number | null,
+      Title?: string | number | null
+    } | null,
+    CreatedOnSystem?: string | number | null,
+    Id?: string | number | null
+  } | null,
+  ApplicationId?: {
+    Id?: string | number | null,
+    Title?: string | number | null
+  } | null,
+  AttachmentTypeId?: {
+    Id?: string | number | null,
+    Title?: string | number | null
+  } | null,
+  BackgroundCheckProviderType?: number | string | null,
+  BankName?: string | number | null,
+  BankNameAttestationType?: number | string | null,
+  CitizenshipId?: {
+    Id?: string | number | null,
+    Title?: string | number | null
+  } | null,
+  Class?: string | number | null,
+  Code?: string | number | null,
+  CompletedOn?: string | number | null,
+  ContentLength?: number | string | null,
+  ContentType?: string | number | null,
+  CreatedById?: {
+    Id?: string | number | null,
+    Title?: string | number | null
+  } | null,
+  CreatedOn?: string | number | null,
+  CredentialId?: {
+    Id?: string | number | null,
+    Title?: string | number | null
+  } | null,
+  DateOfBirth?: string | number | null,
+  DepositAccountIdNumber?: string | number | null,
+  DepositAccountRoutingNumber?: string | number | null,
+  DepositAccountType?: number | string | null,
+  DepositType?: number | string | null,
+  Details?: string | number | null,
+  EffectiveOn?: string | number | null,
+  EmailAddresses_Other?: {
+    IsPrimary?: boolean | number | string | null,
+    Value?: string | number | null,
+    CreatedOnSystem?: string | number | null,
+    EmailFlagError?: string | number | null,
+    EmailFlaggedOn?: string | number | null,
+    EmailFlagTypeId?: {
+      Id?: string | number | null,
+      Title?: string | number | null
+    } | null,
+    Id?: string | number | null
+  } | null,
+  EmailAddresses_Personal?: {
+    IsPrimary?: boolean | number | string | null,
+    Value?: string | number | null,
+    CreatedOnSystem?: string | number | null,
+    EmailFlagError?: string | number | null,
+    EmailFlaggedOn?: string | number | null,
+    EmailFlagTypeId?: {
+      Id?: string | number | null,
+      Title?: string | number | null
+    } | null,
+    Id?: string | number | null
+  } | null,
+  EmailAddresses_Work?: {
+    IsPrimary?: boolean | number | string | null,
+    Value?: string | number | null,
+    CreatedOnSystem?: string | number | null,
+    EmailFlagError?: string | number | null,
+    EmailFlaggedOn?: string | number | null,
+    EmailFlagTypeId?: {
+      Id?: string | number | null,
+      Title?: string | number | null
+    } | null,
+    Id?: string | number | null
+  } | null,
+  EsignatureId?: {
+    Id?: string | number | null,
+    Title?: string | number | null
+  } | null,
+  EthnicityId?: {
+    Id?: string | number | null,
+    Title?: string | number | null
+  } | null,
+  ExpiresOn?: string | number | null,
+  ExternalLinks_Blog?: {
+    IsPrimary?: boolean | number | string | null,
+    Value?: string | number | null,
+    CreatedOnSystem?: string | number | null,
+    Id?: string | number | null
+  } | null,
+  ExternalLinks_Business?: {
+    IsPrimary?: boolean | number | string | null,
+    Value?: string | number | null,
+    CreatedOnSystem?: string | number | null,
+    Id?: string | number | null
+  } | null,
+  ExternalLinks_Description?: {
+    IsPrimary?: boolean | number | string | null,
+    Value?: string | number | null,
+    CreatedOnSystem?: string | number | null,
+    Id?: string | number | null
+  } | null,
+  ExternalLinks_Other?: {
+    IsPrimary?: boolean | number | string | null,
+    Value?: string | number | null,
+    CreatedOnSystem?: string | number | null,
+    Id?: string | number | null
+  } | null,
+  ExternalLinks_Personal?: {
+    IsPrimary?: boolean | number | string | null,
+    Value?: string | number | null,
+    CreatedOnSystem?: string | number | null,
+    Id?: string | number | null
+  } | null,
+  FirstName?: string | number | null,
+  From?: string | number | null,
+  Height?: string | number | null,
+  Id?: string | number | null,
+  IsDocument?: boolean | number | string | null,
+  IsImage?: boolean | number | string | null,
+  IssuedBy?: string | number | null,
+  IssuedOn?: string | number | null,
+  IssuingCountryId?: {
+    Id?: string | number | null,
+    Title?: string | number | null
+  } | null,
+  IssuingState?: string | number | null,
+  LastName?: string | number | null,
+  MiddleName?: string | number | null,
+  ModifiedOn?: string | number | null,
+  Name?: string | number | null,
+  NationalityId?: {
+    Id?: string | number | null,
+    Title?: string | number | null
+  } | null,
+  Owners?: {
+    Id?: string | number | null,
+    IsPrimary?: boolean | number | string | null,
+    Title?: string | number | null
+  }[] | null,
+  ParentAttachmentId?: {
+    Id?: string | number | null,
+    Title?: string | number | null
+  } | null,
+  PayCardIdNumber?: string | number | null,
+  PayCardRoutingNumber?: string | number | null,
+  PhoneNumbers_Home?: {
+    Extension?: string | number | null,
+    IsPrimary?: boolean | number | string | null,
+    Value?: string | number | null,
+    CreatedOnSystem?: string | number | null,
+    Id?: string | number | null,
+    PhoneFlaggedOn?: string | number | null,
+    PhoneFlagTypeId?: {
+      Id?: string | number | null,
+      Title?: string | number | null
+    } | null
+  } | null,
+  PhoneNumbers_Mobile?: {
+    Extension?: string | number | null,
+    IsPrimary?: boolean | number | string | null,
+    Value?: string | number | null,
+    CreatedOnSystem?: string | number | null,
+    Id?: string | number | null,
+    PhoneFlaggedOn?: string | number | null,
+    PhoneFlagTypeId?: {
+      Id?: string | number | null,
+      Title?: string | number | null
+    } | null
+  } | null,
+  PhoneNumbers_Other?: {
+    Extension?: string | number | null,
+    IsPrimary?: boolean | number | string | null,
+    Value?: string | number | null,
+    CreatedOnSystem?: string | number | null,
+    Id?: string | number | null,
+    PhoneFlaggedOn?: string | number | null,
+    PhoneFlagTypeId?: {
+      Id?: string | number | null,
+      Title?: string | number | null
+    } | null
+  } | null,
+  PhoneNumbers_Work_Direct?: {
+    Extension?: string | number | null,
+    IsPrimary?: boolean | number | string | null,
+    Value?: string | number | null,
+    CreatedOnSystem?: string | number | null,
+    Id?: string | number | null,
+    PhoneFlaggedOn?: string | number | null,
+    PhoneFlagTypeId?: {
+      Id?: string | number | null,
+      Title?: string | number | null
+    } | null
+  } | null,
+  PlaceOfBirth?: string | number | null,
+  PrimaryArtifactIdentifier?: string | number | null,
+  RevokedById?: {
+    Id?: string | number | null,
+    Title?: string | number | null
+  } | null,
+  RevokedOn?: string | number | null,
+  SecondaryArtifactIdentifier?: string | number | null,
+  SentOn?: string | number | null,
+  SexId?: {
+    Id?: string | number | null,
+    Title?: string | number | null
+  } | null,
+  SourceId?: {
+    Id?: string | number | null,
+    Title?: string | number | null
+  } | null,
+  StatusId?: {
+    Id?: string | number | null,
+    Title?: string | number | null
+  } | null,
+  Subject?: string | number | null,
+  SubStatus?: string | number | null,
+  SubType?: string | number | null,
+  TargetEntityId?: {
+    EntityName?: string | number | null,
+    Id?: string | number | null,
+    Title?: string | number | null
+  } | null,
+  To?: string | number | null,
+  TypeCode?: number | string | null,
+  UpdatedById?: {
+    Id?: string | number | null,
+    Title?: string | number | null
+  } | null,
+  VerifiedById?: {
+    Id?: string | number | null,
+    Title?: string | number | null
+  } | null,
+  VerifiedOn?: string | number | null,
+  Weight?: string | number | null,
+  WorkAuthorizationProviderType?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="Errors full type">
+
+```text
+{
+  AdditionalData?: Record<string, JsonValue> | null,
+  Code?: number | string | null,
+  HelpLink?: string | number | null,
+  Message?: string | number | null,
+  Status?: string | number | null,
+  Type?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="Metadata full type">
+
+```text
+{
+  CorrelationId?: string | number | null,
+  Links?: {
+    First?: {
+      Href?: string | number | null
+    } | null,
+    Last?: {
+      Href?: string | number | null
+    } | null,
+    Next?: {
+      Href?: string | number | null
+    } | null,
+    Prev?: {
+      Href?: string | number | null
+    } | null,
+    Self?: {
+      Href?: string | number | null
+    } | null
+  } | null,
+  MoreRecords?: boolean | number | string | null,
+  TimeStamp?: string | number | null,
+  TotalRecords?: number | string | null,
+  Url?: string | number | null,
+  Verb?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`artifacts.list`
+
+List files and documents.
+
+**Risk:** `read`
+
+```ts
+await corsair.crelate.api.artifacts.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `artifact_type_ids` | `(string \| number)[]` | No | Filter Artifacts by the specified Artifact types. |
+| `content_types` | `string[]` | No | Artifacts with matching content types. |
+| `file_names` | `string[]` | No | Artifacts with matching file names. |
+| `form_ids` | `(string \| number)[]` | No | Filter Artifacts by completed form IDs. |
+| `ids` | `(string \| number)[]` | No | The Ids of Artifacts to retrieve. |
+| `is_document` | `boolean` | No | Artifacts that are documents. One of is_document or is_image may be provided. |
+| `is_image` | `boolean` | No | Artifacts that are images. One of is_image or is_document may be provided. |
+| `limit` | `number` | No | Records per page, at most 200. Default: 100. |
+| `modified_after` | `string \| string` | No | Artifacts that have been modified after this date. |
+| `modified_before` | `string \| string` | No | Artifacts that have been modified before this date. |
+| `offset` | `number` | No | Number of records to offset the retrieve by. It is highly recommended to set sort_by if setting this. |
+| `owners_ids` | `(string \| number)[]` | No | Artifacts owned by the specified users. |
+| `parent_ids` | `(string \| number)[]` | No | Artifacts for the specified parents. |
+| `recent` | `number` | No | Artifacts that have been modified in the last recent minutes. |
+| `sort_by` | `string[]` | No | Comma separated sort options. Each option is an attribute with an optional direction (e.g., "FirstName asc"). Default direction of ascending if not provided. |
+| `fields` | `string[]` | No | Names of the fields to return. Left out, all of them come back. |
+| `total_count` | `boolean` | No | Count all matching records too, in Metadata.TotalRecords. |
+| `filter_operator` | `and \| or` | No | The logical operator to use when combining filters. Supported values are: and, or. Only one value may be specified; the default value is and if not specified. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Data` | `object[] \| null` | Yes | — |
+| `Errors` | `object[] \| null` | No | — |
+| `Metadata` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="Data full type">
+
+```text
+{
+  ExternalPrimaryKey?: string | number | null,
+  FileName?: string | number | null,
+  Addresses_Business?: {
+    City?: string | number | null,
+    IsPrimary?: boolean | number | string | null,
+    Line1?: string | number | null,
+    Line2?: string | number | null,
+    Location?: {
+      Lat?: number | string | null,
+      Lon?: number | string | null
+    } | null,
+    State?: string | number | null,
+    ZipCode?: string | number | null,
+    CountryId?: {
+      Id?: string | number | null,
+      Title?: string | number | null
+    } | null,
+    CreatedOnSystem?: string | number | null,
+    Id?: string | number | null
+  } | null,
+  Addresses_Headquarters?: {
+    City?: string | number | null,
+    IsPrimary?: boolean | number | string | null,
+    Line1?: string | number | null,
+    Line2?: string | number | null,
+    Location?: {
+      Lat?: number | string | null,
+      Lon?: number | string | null
+    } | null,
+    State?: string | number | null,
+    ZipCode?: string | number | null,
+    CountryId?: {
+      Id?: string | number | null,
+      Title?: string | number | null
+    } | null,
+    CreatedOnSystem?: string | number | null,
+    Id?: string | number | null
+  } | null,
+  Addresses_Home?: {
+    City?: string | number | null,
+    IsPrimary?: boolean | number | string | null,
+    Line1?: string | number | null,
+    Line2?: string | number | null,
+    Location?: {
+      Lat?: number | string | null,
+      Lon?: number | string | null
+    } | null,
+    State?: string | number | null,
+    ZipCode?: string | number | null,
+    CountryId?: {
+      Id?: string | number | null,
+      Title?: string | number | null
+    } | null,
+    CreatedOnSystem?: string | number | null,
+    Id?: string | number | null
+  } | null,
+  Addresses_Other?: {
+    City?: string | number | null,
+    IsPrimary?: boolean | number | string | null,
+    Line1?: string | number | null,
+    Line2?: string | number | null,
+    Location?: {
+      Lat?: number | string | null,
+      Lon?: number | string | null
+    } | null,
+    State?: string | number | null,
+    ZipCode?: string | number | null,
+    CountryId?: {
+      Id?: string | number | null,
+      Title?: string | number | null
+    } | null,
+    CreatedOnSystem?: string | number | null,
+    Id?: string | number | null
+  } | null,
+  ApplicationId?: {
+    Id?: string | number | null,
+    Title?: string | number | null
+  } | null,
+  AttachmentTypeId?: {
+    Id?: string | number | null,
+    Title?: string | number | null
+  } | null,
+  BackgroundCheckProviderType?: number | string | null,
+  BankName?: string | number | null,
+  BankNameAttestationType?: number | string | null,
+  CitizenshipId?: {
+    Id?: string | number | null,
+    Title?: string | number | null
+  } | null,
+  Class?: string | number | null,
+  Code?: string | number | null,
+  CompletedOn?: string | number | null,
+  ContentLength?: number | string | null,
+  ContentType?: string | number | null,
+  CreatedById?: {
+    Id?: string | number | null,
+    Title?: string | number | null
+  } | null,
+  CreatedOn?: string | number | null,
+  CredentialId?: {
+    Id?: string | number | null,
+    Title?: string | number | null
+  } | null,
+  DateOfBirth?: string | number | null,
+  DepositAccountIdNumber?: string | number | null,
+  DepositAccountRoutingNumber?: string | number | null,
+  DepositAccountType?: number | string | null,
+  DepositType?: number | string | null,
+  Details?: string | number | null,
+  EffectiveOn?: string | number | null,
+  EmailAddresses_Other?: {
+    IsPrimary?: boolean | number | string | null,
+    Value?: string | number | null,
+    CreatedOnSystem?: string | number | null,
+    EmailFlagError?: string | number | null,
+    EmailFlaggedOn?: string | number | null,
+    EmailFlagTypeId?: {
+      Id?: string | number | null,
+      Title?: string | number | null
+    } | null,
+    Id?: string | number | null
+  } | null,
+  EmailAddresses_Personal?: {
+    IsPrimary?: boolean | number | string | null,
+    Value?: string | number | null,
+    CreatedOnSystem?: string | number | null,
+    EmailFlagError?: string | number | null,
+    EmailFlaggedOn?: string | number | null,
+    EmailFlagTypeId?: {
+      Id?: string | number | null,
+      Title?: string | number | null
+    } | null,
+    Id?: string | number | null
+  } | null,
+  EmailAddresses_Work?: {
+    IsPrimary?: boolean | number | string | null,
+    Value?: string | number | null,
+    CreatedOnSystem?: string | number | null,
+    EmailFlagError?: string | number | null,
+    EmailFlaggedOn?: string | number | null,
+    EmailFlagTypeId?: {
+      Id?: string | number | null,
+      Title?: string | number | null
+    } | null,
+    Id?: string | number | null
+  } | null,
+  EsignatureId?: {
+    Id?: string | number | null,
+    Title?: string | number | null
+  } | null,
+  EthnicityId?: {
+    Id?: string | number | null,
+    Title?: string | number | null
+  } | null,
+  ExpiresOn?: string | number | null,
+  ExternalLinks_Blog?: {
+    IsPrimary?: boolean | number | string | null,
+    Value?: string | number | null,
+    CreatedOnSystem?: string | number | null,
+    Id?: string | number | null
+  } | null,
+  ExternalLinks_Business?: {
+    IsPrimary?: boolean | number | string | null,
+    Value?: string | number | null,
+    CreatedOnSystem?: string | number | null,
+    Id?: string | number | null
+  } | null,
+  ExternalLinks_Description?: {
+    IsPrimary?: boolean | number | string | null,
+    Value?: string | number | null,
+    CreatedOnSystem?: string | number | null,
+    Id?: string | number | null
+  } | null,
+  ExternalLinks_Other?: {
+    IsPrimary?: boolean | number | string | null,
+    Value?: string | number | null,
+    CreatedOnSystem?: string | number | null,
+    Id?: string | number | null
+  } | null,
+  ExternalLinks_Personal?: {
+    IsPrimary?: boolean | number | string | null,
+    Value?: string | number | null,
+    CreatedOnSystem?: string | number | null,
+    Id?: string | number | null
+  } | null,
+  FirstName?: string | number | null,
+  From?: string | number | null,
+  Height?: string | number | null,
+  Id?: string | number | null,
+  IsDocument?: boolean | number | string | null,
+  IsImage?: boolean | number | string | null,
+  IssuedBy?: string | number | null,
+  IssuedOn?: string | number | null,
+  IssuingCountryId?: {
+    Id?: string | number | null,
+    Title?: string | number | null
+  } | null,
+  IssuingState?: string | number | null,
+  LastName?: string | number | null,
+  MiddleName?: string | number | null,
+  ModifiedOn?: string | number | null,
+  Name?: string | number | null,
+  NationalityId?: {
+    Id?: string | number | null,
+    Title?: string | number | null
+  } | null,
+  Owners?: {
+    Id?: string | number | null,
+    IsPrimary?: boolean | number | string | null,
+    Title?: string | number | null
+  }[] | null,
+  ParentAttachmentId?: {
+    Id?: string | number | null,
+    Title?: string | number | null
+  } | null,
+  PayCardIdNumber?: string | number | null,
+  PayCardRoutingNumber?: string | number | null,
+  PhoneNumbers_Home?: {
+    Extension?: string | number | null,
+    IsPrimary?: boolean | number | string | null,
+    Value?: string | number | null,
+    CreatedOnSystem?: string | number | null,
+    Id?: string | number | null,
+    PhoneFlaggedOn?: string | number | null,
+    PhoneFlagTypeId?: {
+      Id?: string | number | null,
+      Title?: string | number | null
+    } | null
+  } | null,
+  PhoneNumbers_Mobile?: {
+    Extension?: string | number | null,
+    IsPrimary?: boolean | number | string | null,
+    Value?: string | number | null,
+    CreatedOnSystem?: string | number | null,
+    Id?: string | number | null,
+    PhoneFlaggedOn?: string | number | null,
+    PhoneFlagTypeId?: {
+      Id?: string | number | null,
+      Title?: string | number | null
+    } | null
+  } | null,
+  PhoneNumbers_Other?: {
+    Extension?: string | number | null,
+    IsPrimary?: boolean | number | string | null,
+    Value?: string | number | null,
+    CreatedOnSystem?: string | number | null,
+    Id?: string | number | null,
+    PhoneFlaggedOn?: string | number | null,
+    PhoneFlagTypeId?: {
+      Id?: string | number | null,
+      Title?: string | number | null
+    } | null
+  } | null,
+  PhoneNumbers_Work_Direct?: {
+    Extension?: string | number | null,
+    IsPrimary?: boolean | number | string | null,
+    Value?: string | number | null,
+    CreatedOnSystem?: string | number | null,
+    Id?: string | number | null,
+    PhoneFlaggedOn?: string | number | null,
+    PhoneFlagTypeId?: {
+      Id?: string | number | null,
+      Title?: string | number | null
+    } | null
+  } | null,
+  PlaceOfBirth?: string | number | null,
+  PrimaryArtifactIdentifier?: string | number | null,
+  RevokedById?: {
+    Id?: string | number | null,
+    Title?: string | number | null
+  } | null,
+  RevokedOn?: string | number | null,
+  SecondaryArtifactIdentifier?: string | number | null,
+  SentOn?: string | number | null,
+  SexId?: {
+    Id?: string | number | null,
+    Title?: string | number | null
+  } | null,
+  SourceId?: {
+    Id?: string | number | null,
+    Title?: string | number | null
+  } | null,
+  StatusId?: {
+    Id?: string | number | null,
+    Title?: string | number | null
+  } | null,
+  Subject?: string | number | null,
+  SubStatus?: string | number | null,
+  SubType?: string | number | null,
+  TargetEntityId?: {
+    EntityName?: string | number | null,
+    Id?: string | number | null,
+    Title?: string | number | null
+  } | null,
+  To?: string | number | null,
+  TypeCode?: number | string | null,
+  UpdatedById?: {
+    Id?: string | number | null,
+    Title?: string | number | null
+  } | null,
+  VerifiedById?: {
+    Id?: string | number | null,
+    Title?: string | number | null
+  } | null,
+  VerifiedOn?: string | number | null,
+  Weight?: string | number | null,
+  WorkAuthorizationProviderType?: number | string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="Errors full type">
+
+```text
+{
+  AdditionalData?: Record<string, JsonValue> | null,
+  Code?: number | string | null,
+  HelpLink?: string | number | null,
+  Message?: string | number | null,
+  Status?: string | number | null,
+  Type?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="Metadata full type">
+
+```text
+{
+  CorrelationId?: string | number | null,
+  Links?: {
+    First?: {
+      Href?: string | number | null
+    } | null,
+    Last?: {
+      Href?: string | number | null
+    } | null,
+    Next?: {
+      Href?: string | number | null
+    } | null,
+    Prev?: {
+      Href?: string | number | null
+    } | null,
+    Self?: {
+      Href?: string | number | null
+    } | null
+  } | null,
+  MoreRecords?: boolean | number | string | null,
+  TimeStamp?: string | number | null,
+  TotalRecords?: number | string | null,
+  Url?: string | number | null,
+  Verb?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## upload
+
+`artifacts.upload`
+
+Add a file to a record. Give the record with target_entity_name, such as Contacts, and target_record_id.
+
+**Risk:** `write`
+
+```ts
+await corsair.crelate.api.artifacts.upload({
+	target_entity_name: 'Contacts',
+	target_record_id: '62bae789-24c8-4407-3f13-deab8172db08',
+	file: { base64: 'SGVsbG8=', filename: 'note.txt', contentType: 'text/plain' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `target_entity_name` | `string` | Yes | The name of the type of entity the artifact belongs to; the parent record. |
+| `target_record_id` | `string \| number` | Yes | The Id of the entity the artifact belongs to; the parent record. |
+| `file` | `string \| object` | Yes | The file, up to 25 MB. |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Data` | `string \| number` | Yes | — |
+| `Errors` | `object[] \| null` | No | — |
+| `Metadata` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="Errors full type">
+
+```text
+{
+  AdditionalData?: Record<string, JsonValue> | null,
+  Code?: number | string | null,
+  HelpLink?: string | number | null,
+  Message?: string | number | null,
+  Status?: string | number | null,
+  Type?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="Metadata full type">
+
+```text
+{
+  CorrelationId?: string | number | null,
+  Links?: {
+    First?: {
+      Href?: string | number | null
+    } | null,
+    Last?: {
+      Href?: string | number | null
+    } | null,
+    Next?: {
+      Href?: string | number | null
+    } | null,
+    Prev?: {
+      Href?: string | number | null
+    } | null,
+    Self?: {
+      Href?: string | number | null
+    } | null
+  } | null,
+  MoreRecords?: boolean | number | string | null,
+  TimeStamp?: string | number | null,
+  TotalRecords?: number | string | null,
+  Url?: string | number | null,
+  Verb?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## uploadPrimary
+
+`artifacts.uploadPrimary`
+
+Add a file as the main document of a record, such as the resume of a contact. It takes the place of the one before. Give the record with target_entity_name, such as Contacts, and target_record_id.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.crelate.api.artifacts.uploadPrimary({
+	target_entity_name: 'Contacts',
+	target_record_id: '62bae789-24c8-4407-3f13-deab8172db08',
+	file: { base64: 'SGVsbG8=', filename: 'note.txt', contentType: 'text/plain' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `target_entity_name` | `string` | Yes | The name of the type of entity the artifact belongs to; the parent record. |
+| `target_record_id` | `string \| number` | Yes | The Id of the entity the artifact belongs to; the parent record. |
+| `file` | `string \| object` | Yes | The file, up to 25 MB. |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Data` | `string \| number` | Yes | — |
+| `Errors` | `object[] \| null` | No | — |
+| `Metadata` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="Errors full type">
+
+```text
+{
+  AdditionalData?: Record<string, JsonValue> | null,
+  Code?: number | string | null,
+  HelpLink?: string | number | null,
+  Message?: string | number | null,
+  Status?: string | number | null,
+  Type?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="Metadata full type">
+
+```text
+{
+  CorrelationId?: string | number | null,
+  Links?: {
+    First?: {
+      Href?: string | number | null
+    } | null,
+    Last?: {
+      Href?: string | number | null
+    } | null,
+    Next?: {
+      Href?: string | number | null
+    } | null,
+    Prev?: {
+      Href?: string | number | null
+    } | null,
+    Self?: {
+      Href?: string | number | null
+    } | null
+  } | null,
+  MoreRecords?: boolean | number | string | null,
+  TimeStamp?: string | number | null,
+  TotalRecords?: number | string | null,
+  Url?: string | number | null,
+  Verb?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## uploadPrimaryImage
+
+`artifacts.uploadPrimaryImage`
+
+Set the picture of a record. It takes the place of the one before. Give the record with target_entity_name, such as Contacts, and target_record_id.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.crelate.api.artifacts.uploadPrimaryImage({
+	target_entity_name: 'Contacts',
+	target_record_id: '62bae789-24c8-4407-3f13-deab8172db08',
+	file: { base64: 'SGVsbG8=', filename: 'note.txt', contentType: 'text/plain' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `target_entity_name` | `string` | Yes | The name of the type of entity the artifact belongs to; the parent record. |
+| `target_record_id` | `string \| number` | Yes | The Id of the entity the artifact belongs to; the parent record. |
+| `file` | `string \| object` | Yes | The file, up to 25 MB. |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Data` | `string \| number` | Yes | — |
+| `Errors` | `object[] \| null` | No | — |
+| `Metadata` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="Errors full type">
+
+```text
+{
+  AdditionalData?: Record<string, JsonValue> | null,
+  Code?: number | string | null,
+  HelpLink?: string | number | null,
+  Message?: string | number | null,
+  Status?: string | number | null,
+  Type?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="Metadata full type">
+
+```text
+{
+  CorrelationId?: string | number | null,
+  Links?: {
+    First?: {
+      Href?: string | number | null
+    } | null,
+    Last?: {
+      Href?: string | number | null
+    } | null,
+    Next?: {
+      Href?: string | number | null
+    } | null,
+    Prev?: {
+      Href?: string | number | null
+    } | null,
+    Self?: {
+      Href?: string | number | null
+    } | null
+  } | null,
+  MoreRecords?: boolean | number | string | null,
+  TimeStamp?: string | number | null,
+  TotalRecords?: number | string | null,
+  Url?: string | number | null,
+  Verb?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,609 @@
+displayName: Crelate
+domain: crelate.com
+description: 'Work a recruiting desk in Crelate: contacts, companies, jobs, candidates and their stages, applications,
+  placements, activities, notes and tasks, forms, files and invoices.'
+category: hr
+readmeAuthLine: In Crelate, open Manage Your Profile and Preferences and copy your API key. An administrator has
+  to allow API access for people who are not administrators. The key does what you may do, and changes show under
+  your name. The API comes with the Business plan.
+recommendedAuth: api_key
+connect:
+  fields:
+    api_key:
+      required: true
+      label: API key
+      placeholder: a1b2c3d4e5
+  check:
+    op: account.get
+overviewNote: 'In Crelate, open Manage Your Profile and Preferences and copy your API key. An administrator has
+  to allow API access for people who are not administrators. The key does what you may do, and changes show under
+  your name. The API comes with the Business plan.
+
+
+  Which fields a new record needs differs per account: read contacts.getFields, companies.getFields or jobs.getFields
+  before you create one. The same reply lists the custom fields, the statuses and the values of picklists. Custom
+  fields go in CustomFields by their logical name.
+
+
+  Links to other records are objects: {"Id": "..."} and, where several kinds are possible, {"EntityName": "Contacts",
+  "Id": "..."}.
+
+
+  A change replaces only the fields you send. Emails, phone numbers and websites are merged. Tags are different:
+  a list of tags replaces every tag of the record, so contacts.replaceTags, companies.replaceTags and jobs.replaceTags
+  are operations of their own.
+
+
+  Lists hold up to 200 records. Set sort_by, and raise offset while Metadata.MoreRecords is true. To follow changes,
+  ask for modified_after. Crelate allows about 120 calls a minute, 60 on the Business plan.
+
+
+  Data holds the result. When Errors has entries beside it, a part did not work. Fields that Crelate masks stay
+  masked. Crelate does not sign its webhooks, so this plugin has no events; webhooks manages the addresses that
+  get them.
+
+
+  [Crelate API reference](https://app.crelate.com/api3/docs/index.html)'
+examples:
+  read:
+    path: contacts.search
+    title: Find a contact
+    args:
+      query: Ana Ruiz
+  write:
+    path: notes.create
+    title: Add a note to a contact
+    args:
+      Display: Prefers calls after 5 pm.
+      ParentId:
+        EntityName: Contacts
+        Id: 62bae789-24c8-4407-3f13-deab8172db08
+apiExamples:
+  activities.list:
+    args: {}
+  activities.create:
+    args:
+      Display: Called about the offer
+      ParentId:
+        EntityName: Contacts
+        Id: 62bae789-24c8-4407-3f13-deab8172db08
+      VerbId:
+        Id: 0b6e2d14-7c3a-4f58-9e21-a4d8c7b6f301
+  activities.get:
+    args:
+      id: 62bae789-24c8-4407-3f13-deab8172db08
+  activities.update:
+    args:
+      id: 62bae789-24c8-4407-3f13-deab8172db08
+      Display: Called back
+  activities.delete:
+    args:
+      id: 62bae789-24c8-4407-3f13-deab8172db08
+  activities.getFields:
+    args: {}
+  activityTypes.list:
+    args: {}
+  emails.list:
+    args: {}
+  emails.create:
+    args:
+      To: ana@example.com
+      From: sam@example.org
+      Subject: Your interview
+      ParentId:
+        EntityName: Contacts
+        Id: 62bae789-24c8-4407-3f13-deab8172db08
+  emails.get:
+    args:
+      id: 62bae789-24c8-4407-3f13-deab8172db08
+  notes.list:
+    args: {}
+  notes.create:
+    args:
+      Display: Prefers calls after 5 pm.
+      ParentId:
+        EntityName: Contacts
+        Id: 62bae789-24c8-4407-3f13-deab8172db08
+  notes.get:
+    args:
+      id: 62bae789-24c8-4407-3f13-deab8172db08
+  notes.update:
+    args:
+      id: 62bae789-24c8-4407-3f13-deab8172db08
+      Display: Prefers calls after 5 pm.
+  notes.delete:
+    args:
+      id: 62bae789-24c8-4407-3f13-deab8172db08
+  tasks.list:
+    args: {}
+  tasks.create:
+    args:
+      Display: Send the contract
+      ParentId:
+        EntityName: Contacts
+        Id: 62bae789-24c8-4407-3f13-deab8172db08
+      When: '2027-06-01T12:00:00Z'
+  tasks.get:
+    args:
+      id: 62bae789-24c8-4407-3f13-deab8172db08
+  tasks.update:
+    args:
+      id: 62bae789-24c8-4407-3f13-deab8172db08
+      Display: Send the contract
+  tasks.delete:
+    args:
+      id: 62bae789-24c8-4407-3f13-deab8172db08
+  account.getOrganization:
+    args: {}
+  users.list:
+    args: {}
+  users.get:
+    args:
+      id: 62bae789-24c8-4407-3f13-deab8172db08
+  account.get:
+    args: {}
+  webhooks.list:
+    args: {}
+  webhooks.create:
+    args:
+      entityName: Contacts
+      name: Contact changes
+      operationName: Update
+      status: 1
+      url: https://hooks.example.com/crelate
+  webhooks.get:
+    args:
+      id: 62bae789-24c8-4407-3f13-deab8172db08
+  webhooks.delete:
+    args:
+      id: 62bae789-24c8-4407-3f13-deab8172db08
+  webhooks.listDefinitions:
+    args: {}
+  academicHonors.list:
+    args: {}
+  academicHonors.create:
+    args:
+      Name: Cum laude
+  accreditations.list:
+    args: {}
+  accreditations.create:
+    args:
+      Value: Bachelor of Arts
+  accreditingInstitutions.list:
+    args: {}
+  accreditingInstitutions.create:
+    args:
+      Name: State University
+  companies.list:
+    args: {}
+  companies.create:
+    args:
+      Name: Crelate Retail
+  companies.listContacts:
+    args:
+      companyId: 62bae789-24c8-4407-3f13-deab8172db08
+  companies.get:
+    args:
+      id: 62bae789-24c8-4407-3f13-deab8172db08
+  companies.update:
+    args:
+      id: 62bae789-24c8-4407-3f13-deab8172db08
+      Name: Crelate Retail
+  companies.replaceTags:
+    args:
+      id: 62bae789-24c8-4407-3f13-deab8172db08
+      Tags:
+        00000000-0000-0000-0000-000000000000:
+        - Id: 2af526dd-8169-4557-a355-965cdd2dda08
+  companies.delete:
+    args:
+      id: 62bae789-24c8-4407-3f13-deab8172db08
+  companies.createMany:
+    args:
+      entities:
+      - Name: Crelate Retail
+  companies.updateMany:
+    args:
+      entities:
+      - Id: 62bae789-24c8-4407-3f13-deab8172db08
+        Name: Crelate Retail
+  companies.deleteMany:
+    args:
+      ids:
+      - 62bae789-24c8-4407-3f13-deab8172db08
+  companies.setStatus:
+    args:
+      id: 62bae789-24c8-4407-3f13-deab8172db08
+      newStatusName: Active
+  companies.setStatusMany:
+    args:
+      ids:
+      - 62bae789-24c8-4407-3f13-deab8172db08
+      newStatusName: Active
+  companies.getFields:
+    args: {}
+  companies.listInList:
+    args:
+      listId: 3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12
+  companies.search:
+    args:
+      query: Ana Ruiz
+  companySources.list:
+    args: {}
+  contactSources.list:
+    args: {}
+  contactSources.create:
+    args:
+      Name: Job fair
+  contactSources.get:
+    args:
+      id: 62bae789-24c8-4407-3f13-deab8172db08
+  contactSources.update:
+    args:
+      id: 62bae789-24c8-4407-3f13-deab8172db08
+      Name: Job fair
+  contactSources.delete:
+    args:
+      id: 62bae789-24c8-4407-3f13-deab8172db08
+  contacts.list:
+    args: {}
+  contacts.create:
+    args:
+      FirstName: Ana
+      LastName: Ruiz
+  contacts.get:
+    args:
+      id: 62bae789-24c8-4407-3f13-deab8172db08
+  contacts.update:
+    args:
+      id: 62bae789-24c8-4407-3f13-deab8172db08
+      FirstName: Ana
+  contacts.replaceTags:
+    args:
+      id: 62bae789-24c8-4407-3f13-deab8172db08
+      Tags:
+        00000000-0000-0000-0000-000000000000:
+        - Id: 2af526dd-8169-4557-a355-965cdd2dda08
+  contacts.delete:
+    args:
+      id: 62bae789-24c8-4407-3f13-deab8172db08
+  contacts.createMany:
+    args:
+      entities:
+      - FirstName: Ana
+        LastName: Ruiz
+  contacts.updateMany:
+    args:
+      entities:
+      - Id: 62bae789-24c8-4407-3f13-deab8172db08
+        FirstName: Ana
+        LastName: Ruiz
+  contacts.deleteMany:
+    args:
+      ids:
+      - 62bae789-24c8-4407-3f13-deab8172db08
+  contacts.setStatus:
+    args:
+      id: 62bae789-24c8-4407-3f13-deab8172db08
+      newStatusName: Active
+  contacts.setStatusMany:
+    args:
+      ids:
+      - 62bae789-24c8-4407-3f13-deab8172db08
+      newStatusName: Active
+  contacts.listStageHistory:
+    args: {}
+  contacts.getFields:
+    args: {}
+  contacts.listInList:
+    args:
+      listId: 3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12
+  contacts.search:
+    args:
+      query: Ana Ruiz
+  countries.list:
+    args: {}
+  picklistItems.list:
+    args: {}
+  picklistItems.create:
+    args:
+      Value: Remote
+      CustomPicklistSetId:
+        Id: 0b6e2d14-7c3a-4f58-9e21-a4d8c7b6f301
+  picklistItems.update:
+    args:
+      id: 62bae789-24c8-4407-3f13-deab8172db08
+      Value: Remote
+  picklistItems.delete:
+    args:
+      id: 62bae789-24c8-4407-3f13-deab8172db08
+  picklists.list:
+    args: {}
+  jobTitles.list:
+    args: {}
+  jobTypes.list:
+    args: {}
+  jobs.list:
+    args: {}
+  jobs.create:
+    args:
+      Name: Store manager
+      AccountId:
+        Id: 62bae789-24c8-4407-3f13-deab8172db08
+  jobs.get:
+    args:
+      id: 62bae789-24c8-4407-3f13-deab8172db08
+  jobs.update:
+    args:
+      id: 62bae789-24c8-4407-3f13-deab8172db08
+      NumberOfOpenings: 2
+  jobs.replaceTags:
+    args:
+      id: 62bae789-24c8-4407-3f13-deab8172db08
+      Tags:
+        00000000-0000-0000-0000-000000000000:
+        - Id: 2af526dd-8169-4557-a355-965cdd2dda08
+  jobs.delete:
+    args:
+      id: 62bae789-24c8-4407-3f13-deab8172db08
+  jobs.addCandidate:
+    args:
+      contactId: 62bae789-24c8-4407-3f13-deab8172db08
+      jobId: 0b6e2d14-7c3a-4f58-9e21-a4d8c7b6f301
+      statusName: New
+  jobs.addCandidates:
+    args:
+      jobId: 0b6e2d14-7c3a-4f58-9e21-a4d8c7b6f301
+      contact_ids:
+      - 62bae789-24c8-4407-3f13-deab8172db08
+      statusName: New
+  jobs.moveCandidate:
+    args:
+      contactId: 62bae789-24c8-4407-3f13-deab8172db08
+      jobId: 0b6e2d14-7c3a-4f58-9e21-a4d8c7b6f301
+      statusName: New
+  jobs.removeCandidate:
+    args:
+      contactId: 62bae789-24c8-4407-3f13-deab8172db08
+      jobId: 0b6e2d14-7c3a-4f58-9e21-a4d8c7b6f301
+  jobs.listCandidateHistory:
+    args:
+      jobId: 0b6e2d14-7c3a-4f58-9e21-a4d8c7b6f301
+  jobs.updatePosting:
+    args:
+      jobId: 0b6e2d14-7c3a-4f58-9e21-a4d8c7b6f301
+      PortalTitle: Store manager
+  jobs.removePosting:
+    args:
+      jobId: 0b6e2d14-7c3a-4f58-9e21-a4d8c7b6f301
+  jobs.createApplyLink:
+    args:
+      jobId: 0b6e2d14-7c3a-4f58-9e21-a4d8c7b6f301
+      contactId: 62bae789-24c8-4407-3f13-deab8172db08
+  jobs.createMany:
+    args:
+      entities:
+      - Name: Store manager
+        AccountId:
+          Id: 62bae789-24c8-4407-3f13-deab8172db08
+  jobs.updateMany:
+    args:
+      entities:
+      - Id: 62bae789-24c8-4407-3f13-deab8172db08
+        Name: Store manager
+  jobs.deleteMany:
+    args:
+      ids:
+      - 62bae789-24c8-4407-3f13-deab8172db08
+  jobs.listStageHistory:
+    args: {}
+  jobs.getFields:
+    args: {}
+  jobs.listInList:
+    args:
+      listId: 3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12
+  jobs.searchPostings:
+    args:
+      query: Ana Ruiz
+  jobs.search:
+    args:
+      query: Ana Ruiz
+  lossReasons.list:
+    args: {}
+  opportunityTypes.list:
+    args: {}
+  passReasons.list:
+    args: {}
+  placements.list:
+    args: {}
+  placements.get:
+    args:
+      id: 62bae789-24c8-4407-3f13-deab8172db08
+  placements.setStatus:
+    args:
+      id: 62bae789-24c8-4407-3f13-deab8172db08
+      newStatusName: Active
+  placements.setStatusMany:
+    args:
+      ids:
+      - 62bae789-24c8-4407-3f13-deab8172db08
+      newStatusName: Active
+  placements.getFields:
+    args: {}
+  relationships.list:
+    args: {}
+  artifactTypes.list:
+    args: {}
+  artifacts.list:
+    args: {}
+  artifacts.upload:
+    args:
+      target_entity_name: Contacts
+      target_record_id: 62bae789-24c8-4407-3f13-deab8172db08
+      file:
+        base64: SGVsbG8=
+        filename: note.txt
+        contentType: text/plain
+  artifacts.get:
+    args:
+      id: 62bae789-24c8-4407-3f13-deab8172db08
+  artifacts.delete:
+    args:
+      id: 62bae789-24c8-4407-3f13-deab8172db08
+  artifacts.download:
+    args:
+      id: 62bae789-24c8-4407-3f13-deab8172db08
+  artifacts.uploadPrimaryImage:
+    args:
+      target_entity_name: Contacts
+      target_record_id: 62bae789-24c8-4407-3f13-deab8172db08
+      file:
+        base64: SGVsbG8=
+        filename: note.txt
+        contentType: text/plain
+  artifacts.uploadPrimary:
+    args:
+      target_entity_name: Contacts
+      target_record_id: 62bae789-24c8-4407-3f13-deab8172db08
+      file:
+        base64: SGVsbG8=
+        filename: note.txt
+        contentType: text/plain
+  billableItems.list:
+    args: {}
+  expenseTypes.list:
+    args: {}
+  invoices.list:
+    args: {}
+  invoices.get:
+    args:
+      id: 62bae789-24c8-4407-3f13-deab8172db08
+  ledgers.listAccounts:
+    args: {}
+  ledgers.list:
+    args: {}
+  payments.list:
+    args: {}
+  payments.recognize:
+    args:
+      InvoicePaymentOptions:
+      - Amount: 25
+        ExternalPaymentId: abc123
+        InvoiceId: 3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12
+        Note: example
+      PaymentMethodOption: 0
+      ReceivedOn: '2026-12-01T10:00:00Z'
+  payments.recognizeZeroAmount:
+    args:
+      InvoicePaymentOptions:
+      - Amount: 25
+        ExternalPaymentId: abc123
+        InvoiceId: 3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12
+        Note: example
+      PaymentMethodOption: 0
+      ReceivedOn: '2026-12-01T10:00:00Z'
+  timeTypes.list:
+    args: {}
+  formRequests.get:
+    args:
+      form_request_id: 3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12
+  formRequests.resend:
+    args:
+      form_request_id: 3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12
+  formRequests.revoke:
+    args:
+      form_request_id: 3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12
+  formRequests.send:
+    args:
+      contactId: 62bae789-24c8-4407-3f13-deab8172db08
+      activityFormId: 0b6e2d14-7c3a-4f58-9e21-a4d8c7b6f301
+  forms.listTemplates:
+    args: {}
+  forms.listResponses:
+    args: {}
+  forms.getTemplateLayout:
+    args:
+      id: 62bae789-24c8-4407-3f13-deab8172db08
+  forms.list:
+    args: {}
+  worksites.list:
+    args: {}
+  worksites.create:
+    args:
+      Name: North office
+      ParentAccountId:
+        Id: 62bae789-24c8-4407-3f13-deab8172db08
+  worksites.get:
+    args:
+      id: 62bae789-24c8-4407-3f13-deab8172db08
+  worksites.update:
+    args:
+      id: 62bae789-24c8-4407-3f13-deab8172db08
+      Name: North office
+  lists.list:
+    args: {}
+  savedSearches.list:
+    args: {}
+  teams.list:
+    args: {}
+  applications.list:
+    args: {}
+  applications.approve:
+    args:
+      applicationId: 0b6e2d14-7c3a-4f58-9e21-a4d8c7b6f301
+  applications.block:
+    args:
+      applicationId: 0b6e2d14-7c3a-4f58-9e21-a4d8c7b6f301
+  applications.findMatches:
+    args:
+      applicationId: 0b6e2d14-7c3a-4f58-9e21-a4d8c7b6f301
+  applications.reject:
+    args:
+      applicationId: 0b6e2d14-7c3a-4f58-9e21-a4d8c7b6f301
+  applications.get:
+    args:
+      id: 62bae789-24c8-4407-3f13-deab8172db08
+  applications.getFields:
+    args: {}
+  losses.list:
+    args: {}
+  losses.get:
+    args:
+      id: 62bae789-24c8-4407-3f13-deab8172db08
+  tagCategories.list:
+    args: {}
+  tagCategories.create:
+    args:
+      Name: Skills
+  tagCategories.get:
+    args:
+      id: 62bae789-24c8-4407-3f13-deab8172db08
+  tags.list:
+    args: {}
+  tags.create:
+    args:
+      Name: Manager
+  tags.get:
+    args:
+      id: 62bae789-24c8-4407-3f13-deab8172db08
+  tags.update:
+    args:
+      id: 62bae789-24c8-4407-3f13-deab8172db08
+      Name: Manager
+  workflowStatuses.getBusinessDevelopmentRules:
+    args:
+      workflowStageId: 3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12
+  workflowStatuses.getEmploymentSearchRules:
+    args:
+      workflowStageId: 3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12
+  workflowStatuses.getRecruitingRules:
+    args:
+      workflowStageId: 3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12
+  workflowStatuses.getSalesRules:
+    args:
+      workflowStageId: 3f1b6c0e-7a52-4c8d-9b1e-2d4f6a8c0e12
+  workflowStatuses.list:
+    args: {}
+  workflowStatuses.get:
+    args:
+      id: 62bae789-24c8-4407-3f13-deab8172db08
