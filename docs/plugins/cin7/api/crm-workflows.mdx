@@ -1,0 +1,310 @@
+---
+title: "Cin7 Core API: Crm Workflows"
+sidebarTitle: "Crm Workflows"
+description: "Cin7 Core API reference for Crm Workflows: 4 `cin7.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Cin7 Core API reference](/plugins/cin7/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`crmWorkflows.create`
+
+Add a CRM workflow.
+
+**Risk:** `write`
+
+```ts
+await corsair.cin7.api.crmWorkflows.create({
+	body: {
+		Name: 'my task workflow 2',
+		IsActive: true,
+		EntityType: 'Sale',
+		DueDaysType: 'COMPLETED_DATE',
+		Steps: [{
+			Name: 'Task 1',
+			Category: null,
+			Days: 0,
+			StartTime: '03:00:00',
+			EndTime: '06:00:00',
+			UserName: 'niknav@yandex.ru',
+			SkipHoliday: 'move_previous',
+		}, {
+			Name: 'Task 2',
+			Category: 'API test category',
+			Days: 0,
+			StartTime: null,
+			EndTime: null,
+			UserName: null,
+			SkipHoliday: 'leave',
+		}],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  Name?: string | null,
+  IsActive?: boolean | null,
+  EntityType?: string | null,
+  DueDaysType?: string | null,
+  Steps?: Record<string, JsonValue>[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Total` | `number \| string \| null` | No | — |
+| `Page` | `number \| string \| null` | No | — |
+| `Workflows` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="Workflows full type">
+
+```text
+{
+  ID?: string | null,
+  Name?: string | null,
+  IsActive?: boolean | null,
+  EntityType?: string | null,
+  DueDaysType?: string | null,
+  Steps?: {
+    ID?: string | null,
+    Name?: string | null,
+    Category?: string | null,
+    Days?: number | string | null,
+    StartTime?: string | null,
+    EndTime?: string | null,
+    UserName?: string | null,
+    SkipHoliday?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`crmWorkflows.list`
+
+List CRM workflows.
+
+**Risk:** `read`
+
+```ts
+await corsair.cin7.api.crmWorkflows.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Page` | `number` | No | Page |
+| `Limit` | `number` | No | Specifies the page size for pagination. Default page size is 100. |
+| `ID` | `string` | No | Only return Workflow with the specific ID |
+| `Name` | `string` | No | Only return Workflows which name starts with the specific name |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Total` | `number \| string \| null` | No | — |
+| `Page` | `number \| string \| null` | No | — |
+| `Workflows` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="Workflows full type">
+
+```text
+{
+  ID?: string | null,
+  Name?: string | null,
+  IsActive?: boolean | null,
+  EntityType?: string | null,
+  DueDaysType?: string | null,
+  Steps?: {
+    ID?: string | null,
+    Name?: string | null,
+    Category?: string | null,
+    Days?: number | string | null,
+    StartTime?: string | null,
+    EndTime?: string | null,
+    UserName?: string | null,
+    SkipHoliday?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## start
+
+`crmWorkflows.start`
+
+Start a CRM workflow for a customer, lead or opportunity, which creates its tasks.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cin7.api.crmWorkflows.start({
+	StartDate: '2027-01-15T09:00:00Z',
+	EnityType: '0bd90aa9-72f9-4f9c-bb0d-9f7cc406b07a',
+	EntityID: '0bd90aa9-72f9-4f9c-bb0d-9f7cc406b07a',
+	body: {},
+	Name: 'New customer',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ID` | `string` | No | — |
+| `Name` | `string` | No | — |
+| `StartDate` | `string` | Yes | Start date |
+| `EnityType` | `string` | Yes | Enity Type |
+| `EntityID` | `string` | Yes | Entity ID |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `JsonValue`
+
+
+---
+
+## update
+
+`crmWorkflows.update`
+
+Change a CRM workflow. Cin7 does not say whether fields you leave out stay, so read the record first.
+
+**Risk:** `write`
+
+```ts
+await corsair.cin7.api.crmWorkflows.update({
+	body: {
+		ID: '66364c4f-0480-4db0-8848-d224fffd543a',
+		Name: 'my task workflow 3',
+		IsActive: true,
+		EntityType: 'Sale',
+		DueDaysType: 'COMPLETED_DATE',
+		Steps: [{
+			Name: 'Task 1',
+			Category: null,
+			Days: 0,
+			StartTime: '03:00:00',
+			EndTime: '06:00:00',
+			UserName: 'niknav@yandex.ru',
+			SkipHoliday: 'move_previous',
+		}, {
+			Name: 'Task 2',
+			Category: 'API test category',
+			Days: 0,
+			StartTime: '07:00:00',
+			EndTime: '10:00:00',
+			UserName: 'niknav@yandex.ru',
+			SkipHoliday: 'leave',
+		}],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  ID: string,
+  Name?: string | null,
+  IsActive?: boolean | null,
+  EntityType?: string | null,
+  DueDaysType?: string | null,
+  Steps?: Record<string, JsonValue>[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Total` | `number \| string \| null` | No | — |
+| `Page` | `number \| string \| null` | No | — |
+| `Workflows` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="Workflows full type">
+
+```text
+{
+  ID?: string | null,
+  Name?: string | null,
+  IsActive?: boolean | null,
+  EntityType?: string | null,
+  DueDaysType?: string | null,
+  Steps?: {
+    Name?: string | null,
+    Category?: string | null,
+    Days?: number | string | null,
+    StartTime?: string | null,
+    EndTime?: string | null,
+    UserName?: string | null,
+    SkipHoliday?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

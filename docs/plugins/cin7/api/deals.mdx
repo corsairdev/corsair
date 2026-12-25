@@ -1,0 +1,343 @@
+---
+title: "Cin7 Core API: Deals"
+sidebarTitle: "Deals"
+description: "Cin7 Core API reference for Deals: 3 `cin7.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Cin7 Core API reference](/plugins/cin7/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`deals.create`
+
+Add a product deal, such as buy two and get one free. Sales in its period use it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cin7.api.deals.create({
+	body: {
+		Name: 'Product Deal 1',
+		CustomersGroup: 'POS',
+		DealDiscounts: [{
+			DiscountName: 'Test 12555',
+			DiscountType: 'Simple',
+			DiscountID: 'da9bdb07-484e-4a1b-bfdb-5ab49c252d8b',
+			Sequence: 2,
+			IsOrderLevel: false,
+			BuyType: '',
+			BuyValue: null,
+			BuyValueType: '',
+			BuyMore: false,
+			GetType: '',
+			GetValue: null,
+			GetValueType: '',
+			DealDiscountBrands: [],
+			DealDiscountCategories: [],
+			DealDiscountTags: [],
+			DealDiscountProducts: [{ ProductID: '1cd995b0-a8f1-456c-9784-ecf3a8fc2804', ProductName: 'Screws Drive Cross', IsFamily: false }, { ProductSKU: 'Screws-SKU - 001' }],
+		}, {
+			DiscountName: 'Alles fur Freunde',
+			DiscountType: 'Simple',
+			DiscountID: '98fcb436-988d-437c-b135-7dcf19c94719',
+			Sequence: 1,
+			IsOrderLevel: false,
+			BuyType: '',
+			BuyValue: null,
+			BuyValueType: '',
+			BuyMore: false,
+			GetType: '',
+			GetValue: null,
+			GetValueType: '',
+			DealDiscountBrands: [{ BrandID: '9a04feb2-fee6-48de-9cbb-fbd4679adb8f', BrandName: 'Microsoft' }],
+			DealDiscountCategories: [{ CategoryID: 'b749d1be-01e6-49ee-8a3e-5bc75d9fea93', CategoryName: 'Other' }],
+			DealDiscountTags: [{ TagName: 'Kuku1' }],
+			DealDiscountProducts: [],
+		}, {
+			DiscountName: 'Free shiping',
+			DiscountType: 'FreeShipping',
+			DiscountID: '7ba8cd3f-db4a-4a28-8f79-9246a027ef0a',
+			Sequence: 0,
+			IsOrderLevel: true,
+			BuyType: 'brand',
+			BuyValue: null,
+			BuyValueType: '',
+			BuyMore: false,
+			GetType: 'brand',
+			GetValue: null,
+			GetValueType: '',
+			DealDiscountBrands: [],
+			DealDiscountCategories: [],
+			DealDiscountTags: [],
+			DealDiscountProducts: [],
+		}],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  Name?: string | null,
+  CustomersGroup?: string | null,
+  DealDiscounts?: Record<string, JsonValue>[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Deals` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="Deals full type">
+
+```text
+{
+  ID?: string | null,
+  Name?: string | null,
+  DateFrom?: JsonValue | null,
+  DateTo?: JsonValue | null,
+  IsActive?: boolean | null,
+  AllowCoupons?: boolean | null,
+  SingleCouponCodeUsage?: boolean | null,
+  CustomersGroup?: string | null,
+  CouponCodes?: JsonValue | null,
+  DealCustomers?: JsonValue[] | null,
+  DealCustomerTags?: JsonValue[] | null,
+  DealDiscounts?: {
+    ID?: string | null,
+    DiscountName?: string | null,
+    DiscountType?: string | null,
+    DiscountID?: string | null,
+    Sequence?: number | string | null,
+    IsOrderLevel?: boolean | null,
+    BuyType?: string | null,
+    BuyValue?: JsonValue | null,
+    BuyValueType?: string | null,
+    BuyMore?: boolean | null,
+    GetType?: string | null,
+    GetValue?: JsonValue | null,
+    GetValueType?: string | null,
+    DealDiscountBrands?: {
+      ID?: string | null,
+      BrandID?: string | null,
+      BrandName?: string | null
+    }[] | null,
+    DealDiscountCategories?: {
+      ID?: string | null,
+      CategoryID?: string | null,
+      CategoryName?: string | null
+    }[] | null,
+    DealDiscountTags?: {
+      ID?: string | null,
+      TagName?: string | null
+    }[] | null,
+    DealDiscountProducts?: {
+      ID?: string | null,
+      ProductID?: string | null,
+      ProductName?: string | null,
+      ProductSKU?: string | null,
+      IsFamily?: boolean | null
+    }[] | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`deals.list`
+
+List product deals.
+
+**Risk:** `read`
+
+```ts
+await corsair.cin7.api.deals.list({ page: 1, limit: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | No | Returns detailed info of a particular Product Deal |
+| `page` | `number` | No | Page (Default: 1) |
+| `limit` | `number` | No | Specifies the page size for pagination. Default page size is 25 (Default: 25) |
+| `search` | `string` | No | Only return Product Deal that have the provided text in Name (Default: not set) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Deals` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="Deals full type">
+
+```text
+{
+  ID?: string | null,
+  Name?: string | null,
+  DateFrom?: string | null,
+  DateTo?: string | null,
+  IsActive?: boolean | null,
+  AllowCoupons?: boolean | null,
+  SingleCouponCodeUsage?: boolean | null,
+  CustomersGroup?: string | null,
+  CouponCodes?: string | null,
+  DealCustomers?: JsonValue[] | null,
+  DealCustomerTags?: JsonValue[] | null,
+  DealDiscounts?: {
+    ID?: string | null,
+    DiscountName?: string | null,
+    DiscountType?: string | null,
+    DiscountID?: string | null,
+    Sequence?: number | string | null,
+    IsOrderLevel?: boolean | null,
+    BuyType?: string | null,
+    BuyValue?: JsonValue | null,
+    BuyValueType?: string | null,
+    BuyMore?: boolean | null,
+    GetType?: string | null,
+    GetValue?: JsonValue | null,
+    GetValueType?: string | null,
+    DealDiscountBrands?: JsonValue[] | null,
+    DealDiscountCategories?: JsonValue[] | null,
+    DealDiscountTags?: {
+      ID?: string | null,
+      TagName?: string | null
+    }[] | null,
+    DealDiscountProducts?: {
+      ID?: string | null,
+      ProductID?: string | null,
+      ProductName?: string | null,
+      ProductSKU?: string | null,
+      IsFamily?: boolean | null
+    }[] | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`deals.update`
+
+Change a product deal, such as buy two and get one free. Sales in its period use it. Cin7 does not say whether fields you leave out stay, so read the record first.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cin7.api.deals.update({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  ID?: string | null,
+  Name?: string | null,
+  CustomersGroup?: string | null,
+  DealDiscounts?: Record<string, JsonValue>[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Deals` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="Deals full type">
+
+```text
+{
+  ID?: string | null,
+  Name?: string | null,
+  DateFrom?: JsonValue | null,
+  DateTo?: JsonValue | null,
+  IsActive?: boolean | null,
+  AllowCoupons?: boolean | null,
+  SingleCouponCodeUsage?: boolean | null,
+  CustomersGroup?: string | null,
+  CouponCodes?: string | null,
+  DealCustomers?: JsonValue[] | null,
+  DealCustomerTags?: JsonValue[] | null,
+  DealDiscounts?: {
+    ID?: string | null,
+    DiscountName?: string | null,
+    DiscountType?: string | null,
+    DiscountID?: string | null,
+    Sequence?: number | string | null,
+    IsOrderLevel?: boolean | null,
+    BuyType?: string | null,
+    BuyValue?: JsonValue | null,
+    BuyValueType?: string | null,
+    BuyMore?: boolean | null,
+    GetType?: string | null,
+    GetValue?: JsonValue | null,
+    GetValueType?: string | null,
+    DealDiscountBrands?: JsonValue[] | null,
+    DealDiscountCategories?: JsonValue[] | null,
+    DealDiscountTags?: {
+      ID?: string | null,
+      TagName?: string | null
+    }[] | null,
+    DealDiscountProducts?: {
+      ID?: string | null,
+      ProductID?: string | null,
+      ProductName?: string | null,
+      ProductSKU?: string | null,
+      IsFamily?: boolean | null
+    }[] | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,346 @@
+---
+title: "Cin7 Core API: Product Suppliers"
+sidebarTitle: "Product Suppliers"
+description: "Cin7 Core API reference for Product Suppliers: 4 `cin7.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Cin7 Core API reference](/plugins/cin7/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`productSuppliers.create`
+
+Link suppliers to products.
+
+**Risk:** `write`
+
+```ts
+await corsair.cin7.api.productSuppliers.create({
+	body: {
+		ProductSuppliers: [{
+			SupplierID: '33a22f89-c8a2-43e1-8b4a-f677b39f521b',
+			ProductID: '2fcb8c53-9183-4bd3-aefa-b8f78167e159',
+			Cost: 1,
+			FixedCost: 2,
+			SupplierInventoryCode: 'SupplierInventoryCode',
+			SupplierProductName: 'SupplierProductName',
+			SupplierProductURL: 'SupplierProductURL',
+			DropShip: false,
+			IncludeInPricing: true,
+			ProductSupplierOptions: [{
+				LocationID: null,
+				LocationName: null,
+				ReorderQuantity: 4,
+				Lead: 5,
+				Safety: 6,
+				MinimumToReorder: 7,
+				SupplyIntervals: [],
+			}, {
+				LocationID: '1e1efdc6-3e76-4b96-9159-026a7e3be233',
+				LocationName: 'Remote Warehouse',
+				ReorderQuantity: 11,
+				Lead: 11,
+				Safety: 11,
+				SupplyIntervals: [],
+			}, {
+				LocationID: 'f54e58e6-5f75-4829-a924-5b7ae16ae7d1',
+				LocationName: 'Larek',
+				ReorderQuantity: 12,
+				Lead: 12,
+				Safety: 12,
+				SupplyIntervals: [{
+					DeliveryMethod: 'interval',
+					IntervalDays: 2,
+					IntervalStartDate: '2022-01-19T00:00:00',
+					IsMonday: false,
+					IsTuesday: false,
+					IsWednesday: false,
+					IsThursday: false,
+					IsFriday: false,
+					IsSaturday: false,
+					IsSunday: false,
+				}],
+			}, {
+				LocationID: 'e822dd3f-f24d-4724-a938-6adcf126228d',
+				LocationName: 'Larek 2',
+				ReorderQuantity: 13,
+				Lead: 13,
+				Safety: 13,
+				SupplyIntervals: [{
+					DeliveryMethod: 'fixed',
+					IntervalDays: 0,
+					IntervalStartDate: null,
+					IsMonday: true,
+					IsTuesday: false,
+					IsWednesday: true,
+					IsThursday: false,
+					IsFriday: true,
+					IsSaturday: false,
+					IsSunday: false,
+				}],
+			}, {
+				LocationID: '4710c076-fde9-4baa-b7b2-683200eeb9e8',
+				LocationName: 'Main Warehouse',
+				ReorderQuantity: 0,
+				Lead: 0,
+				Safety: 0,
+				SupplyIntervals: [],
+			}],
+		}],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  ProductSuppliers?: {
+    SupplierID?: string | null,
+    SupplierName?: string | null,
+    ProductID?: string | null,
+    ProductSKU?: string | null,
+    ProductSupplierID?: string | null,
+    SupplierInventoryCode?: string | null,
+    SupplierProductName?: string | null,
+    Cost?: number | null,
+    FixedCost?: number | null,
+    DropShip?: boolean | null,
+    IncludeInPricing?: boolean | null,
+    SupplierProductURL?: string | null,
+    LastSupplied?: string | null,
+    ProductSupplierOptions?: {
+      ID?: string | null,
+      LocationID?: string | null,
+      LocationName?: string | null,
+      ReorderQuantity?: number | null,
+      Lead?: number | null,
+      Safety?: number | null,
+      MinimumToReorder?: number | null,
+      SupplyIntervals?: {
+        ID?: string | null,
+        DeliveryMethod?: string | null,
+        IntervalDays?: number | null,
+        IntervalStartDate?: string | null,
+        IsMonday?: boolean | null,
+        IsTuesday?: boolean | null,
+        IsWednesday?: boolean | null,
+        IsThursday?: boolean | null,
+        IsFriday?: boolean | null,
+        IsSaturday?: boolean | null,
+        IsSunday?: boolean | null
+      }[]
+    }[]
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Success` | `boolean \| null` | No | — |
+
+
+
+---
+
+## delete
+
+`productSuppliers.delete`
+
+Take a supplier off a product, with its options and reorder rules.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cin7.api.productSuppliers.delete({ productID: '0bd90aa9-72f9-4f9c-bb0d-9f7cc406b07a', supplierID: '0bd90aa9-72f9-4f9c-bb0d-9f7cc406b07a' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `productID` | `string` | Yes | Identifier of the Product |
+| `supplierID` | `string` | Yes | Identifier of a Supplier |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Success` | `boolean \| null` | No | — |
+
+
+
+---
+
+## list
+
+`productSuppliers.list`
+
+List who supplies a product, with price, lead time and reorder rules.
+
+**Risk:** `read`
+
+```ts
+await corsair.cin7.api.productSuppliers.list({ productID: '0bd90aa9-72f9-4f9c-bb0d-9f7cc406b07a' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `productID` | `string` | Yes | Return product suppliers of a particular Product |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ProductSuppliers` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="ProductSuppliers full type">
+
+```text
+{
+  ProductSupplierID?: string | null,
+  SupplierID?: string | null,
+  SupplierName?: string | null,
+  ProductID?: string | null,
+  ProductSKU?: string | null,
+  Cost?: number | string | null,
+  FixedCost?: number | string | null,
+  SupplierInventoryCode?: string | null,
+  SupplierProductName?: string | null,
+  SupplierProductURL?: string | null,
+  DropShip?: boolean | null,
+  IncludeInPricing?: boolean | null,
+  Currency?: string | null,
+  PurchaseCost?: number | string | null,
+  LastSupplied?: string | null,
+  ProductSupplierOptions?: {
+    ID?: string | null,
+    LocationID?: string | null,
+    LocationName?: string | null,
+    ReorderQuantity?: number | string | null,
+    Lead?: number | string | null,
+    Safety?: number | string | null,
+    MinimumToReorder?: number | string | null,
+    SupplyIntervals?: {
+      ID?: string | null,
+      DeliveryMethod?: string | null,
+      IntervalDays?: number | string | null,
+      IntervalStartDate?: string | null,
+      IsMonday?: boolean | null,
+      IsTuesday?: boolean | null,
+      IsWednesday?: boolean | null,
+      IsThursday?: boolean | null,
+      IsFriday?: boolean | null,
+      IsSaturday?: boolean | null,
+      IsSunday?: boolean | null
+    }[] | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`productSuppliers.update`
+
+Change the prices, lead times or reorder rules that a supplier has for products. Cin7 does not say whether fields you leave out stay, so read the record first.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cin7.api.productSuppliers.update({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  ProductSuppliers?: {
+    SupplierID?: string | null,
+    SupplierName?: string | null,
+    ProductID?: string | null,
+    ProductSKU?: string | null,
+    ProductSupplierID?: string | null,
+    SupplierInventoryCode?: string | null,
+    SupplierProductName?: string | null,
+    Cost?: number | null,
+    FixedCost?: number | null,
+    DropShip?: boolean | null,
+    IncludeInPricing?: boolean | null,
+    SupplierProductURL?: string | null,
+    LastSupplied?: string | null,
+    ProductSupplierOptions?: {
+      ID?: string | null,
+      LocationID?: string | null,
+      LocationName?: string | null,
+      ReorderQuantity?: number | null,
+      Lead?: number | null,
+      Safety?: number | null,
+      MinimumToReorder?: number | null,
+      SupplyIntervals?: {
+        ID?: string | null,
+        DeliveryMethod?: string | null,
+        IntervalDays?: number | null,
+        IntervalStartDate?: string | null,
+        IsMonday?: boolean | null,
+        IsTuesday?: boolean | null,
+        IsWednesday?: boolean | null,
+        IsThursday?: boolean | null,
+        IsFriday?: boolean | null,
+        IsSaturday?: boolean | null,
+        IsSunday?: boolean | null
+      }[]
+    }[]
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Success` | `boolean \| null` | No | — |
+
+
+
+---
+

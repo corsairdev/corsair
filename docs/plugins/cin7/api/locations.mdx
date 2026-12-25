@@ -1,0 +1,272 @@
+---
+title: "Cin7 Core API: Locations"
+sidebarTitle: "Locations"
+description: "Cin7 Core API reference for Locations: 4 `cin7.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Cin7 Core API reference](/plugins/cin7/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`locations.create`
+
+Add a location or a bin. Bins can be added and deleted, but not changed.
+
+**Risk:** `write`
+
+```ts
+await corsair.cin7.api.locations.create({
+	body: {
+		Name: 'Test new location',
+		AddressLine1: 'Test address line',
+		AddressLine2: 'Test address line 2',
+		AddressCitySuburb: 'Test address city',
+		AddressStateProvince: 'Test address state',
+		AddressZipPostCode: 'Test address ZIP',
+		AddressCountry: 'Test address country',
+		IsShopfloor: false,
+		IsCoMan: false,
+		IsStaging: false,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  Name?: string | null,
+  IsDefault?: boolean | null,
+  Deprecated?: boolean | null,
+  Bins?: string[],
+  FixedAssetsLocation?: boolean | null,
+  ParentID?: string | null,
+  ReferenceCount?: number | null,
+  AddressLine1?: string | null,
+  AddressLine2?: string | null,
+  AddressCitySuburb?: string | null,
+  AddressStateProvince?: string | null,
+  AddressZipPostCode?: string | null,
+  AddressCountry?: string | null,
+  PickZones?: string | null,
+  IsShopfloor?: boolean | null,
+  IsCoMan?: boolean | null,
+  IsStaging?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ID` | `string \| null` | No | — |
+| `Name` | `string \| null` | No | — |
+| `IsDefault` | `boolean \| null` | No | — |
+| `AllowReorder` | `boolean \| null` | No | — |
+| `Bins` | `JsonValue[] \| null` | No | — |
+| `PickZones` | `JsonValue \| null` | No | — |
+| `IsDeprecated` | `boolean \| null` | No | — |
+| `IsShopfloor` | `boolean \| null` | No | — |
+| `IsCoMan` | `boolean \| null` | No | — |
+| `IsStaging` | `boolean \| null` | No | — |
+
+
+
+---
+
+## delete
+
+`locations.delete`
+
+Delete a location or a bin.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cin7.api.locations.delete({ ID: '0bd90aa9-72f9-4f9c-bb0d-9f7cc406b07a' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ID` | `string` | Yes | ID of Location to Delete |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Success` | `boolean \| null` | No | — |
+
+
+
+---
+
+## list
+
+`locations.list`
+
+List locations with their bins.
+
+**Risk:** `read`
+
+```ts
+await corsair.cin7.api.locations.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ID` | `string` | No | Only return location that with the specific ID |
+| `Page` | `number` | No | Page |
+| `Limit` | `number` | No | Specifies the page size for pagination. Default page size is 100. |
+| `Deprecated` | `boolean` | No | Only return deprecated locations |
+| `Name` | `string` | No | Only return locations that start with the specific name |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Total` | `number \| string \| null` | No | — |
+| `Page` | `number \| string \| null` | No | — |
+| `LocationList` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="LocationList full type">
+
+```text
+{
+  ID?: string | null,
+  Name?: string | null,
+  IsDefault?: boolean | null,
+  IsDeprecated?: boolean | null,
+  Bins?: {
+    ID?: string | null,
+    Name?: string | null,
+    IsDeprecated?: boolean | null,
+    IsStaging?: boolean | null
+  }[] | null,
+  FixedAssetsLocation?: boolean | null,
+  ParentID?: string | null,
+  ParentName?: string | null,
+  ReferenceCount?: number | string | null,
+  AddressLine1?: string | null,
+  AddressLine2?: string | null,
+  AddressCitySuburb?: string | null,
+  AddressStateProvince?: string | null,
+  AddressZipPostCode?: string | null,
+  AddressCountry?: string | null,
+  PickZones?: string | null,
+  IsShopfloor?: boolean | null,
+  IsCoMan?: boolean | null,
+  IsStaging?: boolean | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`locations.update`
+
+Change a location or a bin. Bins can be added and deleted, but not changed. Cin7 does not say whether fields you leave out stay, so read the record first.
+
+**Risk:** `write`
+
+```ts
+await corsair.cin7.api.locations.update({
+	body: {
+		ID: '7e1e7cdc-eb4a-45d4-ae7f-e8999bb9dd8a',
+		Name: 'Test new location edit',
+		AddressLine1: 'Test address line',
+		AddressLine2: 'Test address line 2',
+		AddressCitySuburb: 'Test address city',
+		AddressStateProvince: 'Test address state',
+		AddressZipPostCode: 'Test address ZIP',
+		AddressCountry: 'Test address country',
+		IsShopfloor: false,
+		IsCoMan: false,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  ID: string,
+  Name?: string | null,
+  IsDefault?: boolean | null,
+  Deprecated?: boolean | null,
+  Bins?: string[],
+  FixedAssetsLocation?: boolean | null,
+  ParentID?: string | null,
+  ReferenceCount?: number | null,
+  AddressLine1?: string | null,
+  AddressLine2?: string | null,
+  AddressCitySuburb?: string | null,
+  AddressStateProvince?: string | null,
+  AddressZipPostCode?: string | null,
+  AddressCountry?: string | null,
+  PickZones?: string | null,
+  IsShopfloor?: boolean | null,
+  IsCoMan?: boolean | null,
+  IsStaging?: boolean | null,
+  AllowReorder?: boolean,
+  IsDeprecated?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ID` | `string \| null` | No | — |
+| `Name` | `string \| null` | No | — |
+| `IsDefault` | `boolean \| null` | No | — |
+| `AllowReorder` | `boolean \| null` | No | — |
+| `Bins` | `JsonValue[] \| null` | No | — |
+| `PickZones` | `JsonValue \| null` | No | — |
+| `IsDeprecated` | `boolean \| null` | No | — |
+| `IsShopfloor` | `boolean \| null` | No | — |
+| `IsCoMan` | `boolean \| null` | No | — |
+| `IsStaging` | `boolean \| null` | No | — |
+
+
+
+---
+

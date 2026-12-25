@@ -1,0 +1,645 @@
+---
+title: "Cin7 Core API: Money Tasks"
+sidebarTitle: "Money Tasks"
+description: "Cin7 Core API reference for Money Tasks: 7 `cin7.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Cin7 Core API reference](/plugins/cin7/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`moneyTasks.create`
+
+Record money spent or received. A completed record is booked. No money moves.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cin7.api.moneyTasks.create({
+	body: {
+		TaskType: 'Receive Money',
+		Status: 'DRAFT',
+		BankAccount: '198489',
+		CurrencyConversionRate: 45.35668,
+		SupplierCustomer: '',
+		Reference: '',
+		Date: '2018-01-17T00:00:00',
+		TaxInclusive: false,
+		Lines: [{
+			Name: 'G4059114:Gund Ginger Bear 15 Inches',
+			Comment: '',
+			Quantity: 3,
+			Price: 2,
+			Discount: 0,
+			Tax: 0.6,
+			TaxRuleName: 'Tax Exempt',
+			AccountCode: '800',
+			Total: 6,
+		}],
+		Transactions: [],
+		Attachments: [],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  TaskType?: string | null,
+  Status?: DRAFT | COMPLETED | VOIDED | null,
+  BankAccount?: string | null,
+  CurrencyConversionRate?: number | null,
+  SupplierCustomerName?: string | null,
+  SupplierID?: string | null,
+  CustomerID?: string | null,
+  Reference?: string | null,
+  Date?: string | null,
+  TaxInclusive?: boolean | null,
+  Note?: string | null,
+  Lines?: {
+    Name?: string | null,
+    Comment?: string | null,
+    Quantity?: number | null,
+    Price?: number | null,
+    Discount?: number | null,
+    Tax?: number | null,
+    TaxRule?: string | null,
+    Account?: string | null,
+    Total?: number | null,
+    TaxRuleName?: string,
+    AccountCode?: string
+  }[],
+  Transactions?: {
+    ID?: string | null,
+    Debit?: string | null,
+    Credit?: string | null,
+    Amount?: number | null,
+    EffectiveDate?: string | null
+  }[],
+  Attachments?: {
+    ID?: string | null,
+    ContentType?: string | null,
+    IsDefault?: boolean | null,
+    FileName?: string | null,
+    DownloadUrl?: string | null
+  }[],
+  SupplierCustomer?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `TaskID` | `string \| null` | No | — |
+| `TaskType` | `string \| null` | No | — |
+| `Status` | `string \| null` | No | — |
+| `BankAccount` | `string \| null` | No | — |
+| `CurrencyConversionRate` | `number \| string \| null` | No | — |
+| `SupplierCustomer` | `string \| null` | No | — |
+| `SupplierID` | `JsonValue \| null` | No | — |
+| `CustomerID` | `JsonValue \| null` | No | — |
+| `Reference` | `string \| null` | No | — |
+| `Date` | `string \| null` | No | — |
+| `TaxInclusive` | `boolean \| null` | No | — |
+| `Note` | `JsonValue \| null` | No | — |
+| `Lines` | `object[] \| null` | No | — |
+| `Transactions` | `JsonValue[] \| null` | No | — |
+| `Attachments` | `JsonValue[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="Lines full type">
+
+```text
+{
+  Name?: string | null,
+  Comment?: string | null,
+  Quantity?: number | string | null,
+  Price?: number | string | null,
+  Discount?: number | string | null,
+  Tax?: number | string | null,
+  TaxRuleName?: string | null,
+  AccountCode?: string | null,
+  Total?: number | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createDraft
+
+`moneyTasks.createDraft`
+
+Record money spent or received as a draft.
+
+**Risk:** `write`
+
+```ts
+await corsair.cin7.api.moneyTasks.createDraft({
+	body: {
+		TaskType: 'Receive Money',
+		BankAccount: '198489',
+		Reference: '',
+		Date: '2018-01-17T00:00:00',
+		TaxInclusive: false,
+		Note: '',
+		Lines: [{
+			Name: 'G4059114:Gund Ginger Bear 15 Inches',
+			Comment: '',
+			Quantity: 3,
+			Price: 2,
+			Discount: 0,
+			Tax: 0.6,
+			TaxRuleName: 'Tax Exempt',
+			AccountCode: '800',
+			Total: 6,
+		}],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  TaskType?: string | null,
+  BankAccount?: string | null,
+  CurrencyConversionRate?: number | null,
+  SupplierCustomerName?: string | null,
+  SupplierID?: string | null,
+  CustomerID?: string | null,
+  Reference?: string | null,
+  Date?: string | null,
+  TaxInclusive?: boolean | null,
+  Note?: string | null,
+  Lines?: {
+    Name?: string | null,
+    Comment?: string | null,
+    Quantity?: number | null,
+    Price?: number | null,
+    Discount?: number | null,
+    Tax?: number | null,
+    TaxRule?: string | null,
+    Account?: string | null,
+    Total?: number | null,
+    TaxRuleName?: string,
+    AccountCode?: string
+  }[],
+  Transactions?: {
+    ID?: string | null,
+    Debit?: string | null,
+    Credit?: string | null,
+    Amount?: number | null,
+    EffectiveDate?: string | null
+  }[],
+  Attachments?: {
+    ID?: string | null,
+    ContentType?: string | null,
+    IsDefault?: boolean | null,
+    FileName?: string | null,
+    DownloadUrl?: string | null
+  }[],
+  SupplierCustomer?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `TaskID` | `string \| null` | No | — |
+| `TaskType` | `string \| null` | No | — |
+| `Status` | `string \| null` | No | — |
+| `BankAccount` | `string \| null` | No | — |
+| `CurrencyConversionRate` | `number \| string \| null` | No | — |
+| `SupplierCustomer` | `string \| null` | No | — |
+| `SupplierID` | `JsonValue \| null` | No | — |
+| `CustomerID` | `JsonValue \| null` | No | — |
+| `Reference` | `string \| null` | No | — |
+| `Date` | `string \| null` | No | — |
+| `TaxInclusive` | `boolean \| null` | No | — |
+| `Note` | `JsonValue \| null` | No | — |
+| `Lines` | `object[] \| null` | No | — |
+| `Transactions` | `JsonValue[] \| null` | No | — |
+| `Attachments` | `JsonValue[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="Lines full type">
+
+```text
+{
+  Name?: string | null,
+  Comment?: string | null,
+  Quantity?: number | string | null,
+  Price?: number | string | null,
+  Discount?: number | string | null,
+  Tax?: number | string | null,
+  TaxRuleName?: string | null,
+  AccountCode?: string | null,
+  Total?: number | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`moneyTasks.get`
+
+Read a record of money spent or received.
+
+**Risk:** `read`
+
+```ts
+await corsair.cin7.api.moneyTasks.get({ TaskID: '0bd90aa9-72f9-4f9c-bb0d-9f7cc406b07a' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `TaskID` | `string` | Yes | Returns detailed info of a particular Money Task |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `TaskID` | `string \| null` | No | — |
+| `TaskType` | `string \| null` | No | — |
+| `Status` | `string \| null` | No | — |
+| `BankAccount` | `string \| null` | No | — |
+| `CurrencyConversionRate` | `number \| string \| null` | No | — |
+| `SupplierCustomer` | `string \| null` | No | — |
+| `SupplierID` | `string \| null` | No | — |
+| `CustomerID` | `JsonValue \| null` | No | — |
+| `Reference` | `string \| null` | No | — |
+| `Date` | `string \| null` | No | — |
+| `TaxInclusive` | `boolean \| null` | No | — |
+| `Note` | `string \| null` | No | — |
+| `Lines` | `object[] \| null` | No | — |
+| `Transactions` | `object[] \| null` | No | — |
+| `Attachments` | `JsonValue[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="Lines full type">
+
+```text
+{
+  Name?: string | null,
+  Comment?: string | null,
+  Quantity?: number | string | null,
+  Price?: number | string | null,
+  Discount?: number | string | null,
+  Tax?: number | string | null,
+  TaxRuleName?: string | null,
+  AccountCode?: string | null,
+  Total?: number | string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="Transactions full type">
+
+```text
+{
+  ID?: string | null,
+  EffectiveDate?: string | null,
+  Debit?: string | null,
+  Credit?: string | null,
+  Amount?: number | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`moneyTasks.list`
+
+List money spent, money received and bank transfers.
+
+**Risk:** `read`
+
+```ts
+await corsair.cin7.api.moneyTasks.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Page` | `number` | No | Page (Default: 1) |
+| `Limit` | `number` | No | Specifies the page size for pagination. Default page size is 100. (Default: 100) |
+| `Status` | `string` | No | "Only return Money Task with specified status (Default: null) |
+| `Search` | `string` | No | Only return Money Task with search value contained in one of these fields: SupplierCustomerName, Reference, BankAccountCode, Memo, TotalAmount, CustomField(1-10) (Default: null) |
+| `TaskType` | `string` | No | "Only return Money Task with specified TaskType (Default: null) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Total` | `number \| string \| null` | No | — |
+| `Page` | `number \| string \| null` | No | — |
+| `MoneyTasks` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="MoneyTasks full type">
+
+```text
+{
+  TaskID?: string | null,
+  Date?: string | null,
+  TaskType?: string | null,
+  Status?: string | null,
+  SupplierCustomerName?: string | null,
+  SupplierID?: string | null,
+  CustomerID?: JsonValue | null,
+  Reference?: string | null,
+  TotalAmount?: number | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## undo
+
+`moneyTasks.undo`
+
+Undo a record of money spent or received, so it goes back to a draft that can be changed. What it did to stock and accounts is taken back.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cin7.api.moneyTasks.undo({ ID: '0bd90aa9-72f9-4f9c-bb0d-9f7cc406b07a' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ID` | `string` | Yes | ID of Money Task to Void or Undo |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `TaskID` | `string \| null` | No | — |
+| `TaskType` | `string \| null` | No | — |
+| `Status` | `string \| null` | No | — |
+| `BankAccount` | `string \| null` | No | — |
+| `CurrencyConversionRate` | `number \| string \| null` | No | — |
+| `SupplierCustomer` | `string \| null` | No | — |
+| `SupplierID` | `JsonValue \| null` | No | — |
+| `CustomerID` | `JsonValue \| null` | No | — |
+| `Reference` | `string \| null` | No | — |
+| `Date` | `string \| null` | No | — |
+| `TaxInclusive` | `boolean \| null` | No | — |
+| `Note` | `JsonValue \| null` | No | — |
+| `Lines` | `JsonValue[] \| null` | No | — |
+| `Transactions` | `JsonValue[] \| null` | No | — |
+| `Attachments` | `JsonValue[] \| null` | No | — |
+
+
+
+---
+
+## update
+
+`moneyTasks.update`
+
+Change a record of money spent or received, or complete it so it is booked. Lines you send replace the lines it has.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cin7.api.moneyTasks.update({
+	body: {
+		TaskID: '2fff0881-baf1-4b0a-a8fa-4e4fe73ff628',
+		TaskType: 'Receive Money',
+		Status: 'COMPLETED',
+		BankAccount: '198489',
+		CurrencyConversionRate: 45.35668,
+		Reference: '',
+		Date: '2018-01-17T00:00:00',
+		TaxInclusive: false,
+		Lines: [{
+			Name: 'G4059114:Gund Ginger Bear 15 Inches',
+			Comment: '',
+			Quantity: 3,
+			Price: 2,
+			Discount: 0,
+			Tax: 0.6,
+			TaxRuleName: 'Tax Exempt',
+			AccountCode: '800',
+			Total: 6,
+		}],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  TaskID: string,
+  TaskType?: string | null,
+  Status?: DRAFT | COMPLETED | VOIDED | null,
+  BankAccount?: string | null,
+  CurrencyConversionRate?: number | null,
+  SupplierCustomerName?: string | null,
+  SupplierID?: string | null,
+  CustomerID?: string | null,
+  Reference?: string | null,
+  Date?: string | null,
+  TaxInclusive?: boolean | null,
+  Note?: string | null,
+  Lines?: {
+    Name?: string | null,
+    Comment?: string | null,
+    Quantity?: number | null,
+    Price?: number | null,
+    Discount?: number | null,
+    Tax?: number | null,
+    TaxRule?: string | null,
+    Account?: string | null,
+    Total?: number | null,
+    TaxRuleName?: string,
+    AccountCode?: string
+  }[],
+  Transactions?: {
+    ID?: string | null,
+    Debit?: string | null,
+    Credit?: string | null,
+    Amount?: number | null,
+    EffectiveDate?: string | null
+  }[],
+  Attachments?: {
+    ID?: string | null,
+    ContentType?: string | null,
+    IsDefault?: boolean | null,
+    FileName?: string | null,
+    DownloadUrl?: string | null
+  }[],
+  SupplierCustomer?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `TaskID` | `string \| null` | No | — |
+| `TaskType` | `string \| null` | No | — |
+| `Status` | `string \| null` | No | — |
+| `BankAccount` | `string \| null` | No | — |
+| `CurrencyConversionRate` | `number \| string \| null` | No | — |
+| `SupplierCustomer` | `string \| null` | No | — |
+| `SupplierID` | `JsonValue \| null` | No | — |
+| `CustomerID` | `JsonValue \| null` | No | — |
+| `Reference` | `string \| null` | No | — |
+| `Date` | `string \| null` | No | — |
+| `TaxInclusive` | `boolean \| null` | No | — |
+| `Note` | `JsonValue \| null` | No | — |
+| `Lines` | `object[] \| null` | No | — |
+| `Transactions` | `object[] \| null` | No | — |
+| `Attachments` | `JsonValue[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="Lines full type">
+
+```text
+{
+  Name?: string | null,
+  Comment?: string | null,
+  Quantity?: number | string | null,
+  Price?: number | string | null,
+  Discount?: number | string | null,
+  Tax?: number | string | null,
+  TaxRuleName?: string | null,
+  AccountCode?: string | null,
+  Total?: number | string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="Transactions full type">
+
+```text
+{
+  ID?: string | null,
+  EffectiveDate?: string | null,
+  Debit?: string | null,
+  Credit?: string | null,
+  Amount?: number | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## void
+
+`moneyTasks.void`
+
+Void a record of money spent or received. What it did to stock and accounts is taken back.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cin7.api.moneyTasks.void({ ID: '0bd90aa9-72f9-4f9c-bb0d-9f7cc406b07a' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ID` | `string` | Yes | ID of Money Task to Void or Undo |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `TaskID` | `string \| null` | No | — |
+| `TaskType` | `string \| null` | No | — |
+| `Status` | `string \| null` | No | — |
+| `BankAccount` | `string \| null` | No | — |
+| `CurrencyConversionRate` | `number \| string \| null` | No | — |
+| `SupplierCustomer` | `string \| null` | No | — |
+| `SupplierID` | `JsonValue \| null` | No | — |
+| `CustomerID` | `JsonValue \| null` | No | — |
+| `Reference` | `string \| null` | No | — |
+| `Date` | `string \| null` | No | — |
+| `TaxInclusive` | `boolean \| null` | No | — |
+| `Note` | `JsonValue \| null` | No | — |
+| `Lines` | `JsonValue[] \| null` | No | — |
+| `Transactions` | `JsonValue[] \| null` | No | — |
+| `Attachments` | `JsonValue[] \| null` | No | — |
+
+
+
+---
+

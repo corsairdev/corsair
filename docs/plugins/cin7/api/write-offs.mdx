@@ -1,0 +1,610 @@
+---
+title: "Cin7 Core API: Write Offs"
+sidebarTitle: "Write Offs"
+description: "Cin7 Core API reference for Write Offs: 7 `cin7.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Cin7 Core API reference](/plugins/cin7/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`writeOffs.create`
+
+Write an inventory write-off. If its status is completed, the goods leave stock at once.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cin7.api.writeOffs.create({
+	body: {
+		InventoryWriteOffNumber: 'FG-00034',
+		Status: 'DRAFT',
+		LocationID: '19aeca31-bd49-4fbe-8abd-37a6169cc2cb',
+		Location: 'Main Warehouse',
+		Account: '404',
+		EffectiveDate: '2018-01-12T00:00:00',
+		Notes: 'Test',
+		Lines: [{
+			ProductID: '524c20a3-a8ec-44f2-9685-311f1f7d1498',
+			ProductCode: 'Bread',
+			BinID: '19aeca31-bd49-4fbe-8abd-37a6169cc2cb',
+			Bin: 'Main Warehouse',
+			BatchSN: 'FG-00014',
+			ExpiryDate: '2018-01-10T00:00:00',
+			ExpenseAccount: null,
+			Quantity: 2,
+			Cost: 0,
+		}, {
+			ProductID: '524c20a3-a8ec-44f2-9685-311f1f7d1498',
+			ProductCode: 'Bread',
+			BinID: '19aeca31-bd49-4fbe-8abd-37a6169cc2cb',
+			Bin: 'Main Warehouse',
+			BatchSN: 'FG-00014',
+			ExpiryDate: '2018-01-10T00:00:00',
+			ExpenseAccount: null,
+			Quantity: 2,
+			Cost: 0,
+		}, {
+			ProductID: '5c6a9204-275f-4a8b-8a90-317d674a4504',
+			ProductCode: 'Train-MS',
+			BinID: '19aeca31-bd49-4fbe-8abd-37a6169cc2cb',
+			Bin: 'Main Warehouse',
+			BatchSN: null,
+			ExpiryDate: null,
+			ExpenseAccount: '404',
+			Quantity: 1,
+			Cost: -1,
+		}],
+		Transactions: [],
+		Errors: [],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  Status?: DRAFT | COMPLETED | null,
+  LocationID?: string | null,
+  Location?: number | string | null,
+  Account?: string | null,
+  EffectiveDate?: string | null,
+  Notes?: string | null,
+  Lines?: {
+    ProductID?: string | null,
+    ProductCode?: string | null,
+    BinID?: string | null,
+    Bin?: string | null,
+    BatchSN?: string | null,
+    ExpiryDate?: string | null,
+    ExpenseAccount?: string | null,
+    Quantity?: number | null,
+    Cost?: number | null
+  }[],
+  InventoryWriteOffNumber?: string,
+  Transactions?: JsonValue[],
+  Errors?: JsonValue[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `TaskID` | `string \| null` | No | — |
+| `InventoryWriteOffNumber` | `string \| null` | No | — |
+| `Status` | `string \| null` | No | — |
+| `LocationID` | `string \| null` | No | — |
+| `Location` | `string \| null` | No | — |
+| `Account` | `string \| null` | No | — |
+| `EffectiveDate` | `string \| null` | No | — |
+| `Notes` | `string \| null` | No | — |
+| `Lines` | `object[] \| null` | No | — |
+| `Transactions` | `JsonValue[] \| null` | No | — |
+| `Errors` | `JsonValue[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="Lines full type">
+
+```text
+{
+  ProductID?: string | null,
+  ProductCode?: string | null,
+  Name?: string | null,
+  BinID?: string | null,
+  Bin?: string | null,
+  BatchSN?: string | null,
+  ExpiryDate?: string | null,
+  ExpenseAccount?: string | null,
+  Quantity?: number | string | null,
+  Cost?: number | string | null,
+  TotalCost?: number | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createDraft
+
+`writeOffs.createDraft`
+
+Write an inventory write-off as a draft. The goods leave stock only when it is completed.
+
+**Risk:** `write`
+
+```ts
+await corsair.cin7.api.writeOffs.createDraft({
+	body: {
+		LocationID: '19aeca31-bd49-4fbe-8abd-37a6169cc2cb',
+		Location: 'Main Warehouse',
+		Account: '404',
+		EffectiveDate: '2018-01-12T00:00:00',
+		Notes: 'Test',
+		Lines: [{
+			ProductID: '5c6a9204-275f-4a8b-8a90-317d674a4504',
+			ProductCode: 'Train-MS',
+			BinID: null,
+			Bin: null,
+			BatchSN: null,
+			ExpiryDate: null,
+			ExpenseAccount: '404',
+			Quantity: 1,
+			Cost: -1,
+		}, {
+			ProductID: '524c20a3-a8ec-44f2-9685-311f1f7d1498',
+			ProductCode: 'Bread',
+			BinID: null,
+			Bin: null,
+			BatchSN: 'FG-00014',
+			ExpiryDate: '2018-01-10T00:00:00',
+			ExpenseAccount: '',
+			Quantity: 2,
+			Cost: 24,
+		}, {
+			ProductID: '524c20a3-a8ec-44f2-9685-311f1f7d1498',
+			ProductCode: 'Bread',
+			BinID: null,
+			Bin: null,
+			BatchSN: 'FG-00014',
+			ExpiryDate: '2018-01-10T00:00:00',
+			ExpenseAccount: '',
+			Quantity: 2,
+			Cost: 24,
+		}],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  LocationID?: string | null,
+  Location?: number | string | null,
+  Account?: string | null,
+  EffectiveDate?: string | null,
+  Notes?: string | null,
+  Lines?: {
+    ProductID?: string | null,
+    ProductCode?: string | null,
+    BinID?: string | null,
+    Bin?: string | null,
+    BatchSN?: string | null,
+    ExpiryDate?: string | null,
+    ExpenseAccount?: string | null,
+    Quantity?: number | null,
+    Cost?: number | null
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `TaskID` | `string \| null` | No | — |
+| `InventoryWriteOffNumber` | `string \| null` | No | — |
+| `Status` | `string \| null` | No | — |
+| `LocationID` | `string \| null` | No | — |
+| `Location` | `string \| null` | No | — |
+| `Account` | `string \| null` | No | — |
+| `EffectiveDate` | `string \| null` | No | — |
+| `Notes` | `string \| null` | No | — |
+| `Lines` | `object[] \| null` | No | — |
+| `Transactions` | `JsonValue[] \| null` | No | — |
+| `Errors` | `JsonValue[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="Lines full type">
+
+```text
+{
+  ProductID?: string | null,
+  ProductCode?: string | null,
+  Name?: string | null,
+  BinID?: string | null,
+  Bin?: string | null,
+  BatchSN?: string | null,
+  ExpiryDate?: string | null,
+  ExpenseAccount?: string | null,
+  Quantity?: number | string | null,
+  Cost?: number | string | null,
+  TotalCost?: number | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`writeOffs.get`
+
+Read an inventory write-off with its lines.
+
+**Risk:** `read`
+
+```ts
+await corsair.cin7.api.writeOffs.get({ TaskID: '0bd90aa9-72f9-4f9c-bb0d-9f7cc406b07a' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `TaskID` | `string` | Yes | Returns detailed info of a particular Inventory Write-Off |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `TaskID` | `string \| null` | No | — |
+| `InventoryWriteOffNumber` | `string \| null` | No | — |
+| `Status` | `string \| null` | No | — |
+| `LocationID` | `string \| null` | No | — |
+| `Location` | `string \| null` | No | — |
+| `Account` | `string \| null` | No | — |
+| `EffectiveDate` | `string \| null` | No | — |
+| `Notes` | `string \| null` | No | — |
+| `Lines` | `object[] \| null` | No | — |
+| `Transactions` | `JsonValue[] \| null` | No | — |
+| `Errors` | `JsonValue[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="Lines full type">
+
+```text
+{
+  ProductID?: string | null,
+  ProductCode?: string | null,
+  Name?: string | null,
+  BinID?: string | null,
+  Bin?: string | null,
+  BatchSN?: string | null,
+  ExpiryDate?: string | null,
+  ExpenseAccount?: string | null,
+  Quantity?: number | string | null,
+  Cost?: number | string | null,
+  TotalCost?: number | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`writeOffs.list`
+
+List inventory write-offs.
+
+**Risk:** `read`
+
+```ts
+await corsair.cin7.api.writeOffs.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Page` | `number` | No | Page (Default: 1) |
+| `Limit` | `number` | No | Specifies the page size for pagination. Default page size is 100. (Default: 100) |
+| `Status` | `string` | No | Only return Inventory Write-Off with specified status (Default: null) |
+| `Search` | `string` | No | Only return Inventory Write-Off with search value contained in one of these fields: InventoryWriteOffNumber, Location, Status, Notes (Default: null) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Total` | `number \| string \| null` | No | — |
+| `Page` | `number \| string \| null` | No | — |
+| `InventoryWriteOffs` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="InventoryWriteOffs full type">
+
+```text
+{
+  TaskID?: string | null,
+  InventoryWriteOffNumber?: string | null,
+  Status?: string | null,
+  LocationID?: string | null,
+  Location?: string | null,
+  Date?: string | null,
+  Notes?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## undo
+
+`writeOffs.undo`
+
+Undo an inventory write-off, so it goes back to a draft that can be changed. What it did to stock and accounts is taken back.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cin7.api.writeOffs.undo({ ID: '0bd90aa9-72f9-4f9c-bb0d-9f7cc406b07a' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ID` | `string` | Yes | ID of Inventory Write-Off to Void or Undo |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `TaskID` | `string \| null` | No | — |
+| `InventoryWriteOffNumber` | `string \| null` | No | — |
+| `Status` | `string \| null` | No | — |
+| `LocationID` | `string \| null` | No | — |
+| `Location` | `string \| null` | No | — |
+| `Account` | `string \| null` | No | — |
+| `EffectiveDate` | `string \| null` | No | — |
+| `Notes` | `string \| null` | No | — |
+| `Lines` | `JsonValue[] \| null` | No | — |
+| `Transactions` | `JsonValue[] \| null` | No | — |
+| `Errors` | `JsonValue[] \| null` | No | — |
+
+
+
+---
+
+## update
+
+`writeOffs.update`
+
+Change an inventory write-off, or complete it: the goods leave stock then. Lines you send replace the lines it has.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cin7.api.writeOffs.update({
+	body: {
+		TaskID: 'bf0cd3c6-a525-4105-a5a9-067bf4dbb43e',
+		Status: 'COMPLETED',
+		LocationID: '19aeca31-bd49-4fbe-8abd-37a6169cc2cb',
+		Location: 'Main Warehouse',
+		Account: '404',
+		EffectiveDate: '2018-01-12T00:00:00',
+		Notes: 'Test',
+		Lines: [{
+			ProductID: '524c20a3-a8ec-44f2-9685-311f1f7d1498',
+			ProductCode: 'Bread',
+			BinID: '19aeca31-bd49-4fbe-8abd-37a6169cc2cb',
+			Bin: 'Main Warehouse',
+			BatchSN: 'FG-00014',
+			ExpiryDate: '2018-01-10T00:00:00',
+			ExpenseAccount: null,
+			Quantity: 2,
+			Cost: 0,
+		}, {
+			ProductID: '524c20a3-a8ec-44f2-9685-311f1f7d1498',
+			ProductCode: 'Bread',
+			BinID: '19aeca31-bd49-4fbe-8abd-37a6169cc2cb',
+			Bin: 'Main Warehouse',
+			BatchSN: 'FG-00014',
+			ExpiryDate: '2018-01-10T00:00:00',
+			ExpenseAccount: null,
+			Quantity: 2,
+			Cost: 0,
+		}, {
+			ProductID: '5c6a9204-275f-4a8b-8a90-317d674a4504',
+			ProductCode: 'Train-MS',
+			BinID: '19aeca31-bd49-4fbe-8abd-37a6169cc2cb',
+			Bin: 'Main Warehouse',
+			BatchSN: null,
+			ExpiryDate: null,
+			ExpenseAccount: '404',
+			Quantity: 1,
+			Cost: -1,
+		}],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  TaskID: string,
+  Status?: DRAFT | COMPLETED | null,
+  LocationID?: string | null,
+  Location?: number | string | null,
+  Account?: string | null,
+  EffectiveDate?: string | null,
+  Notes?: string | null,
+  Lines?: {
+    ProductID?: string | null,
+    ProductCode?: string | null,
+    BinID?: string | null,
+    Bin?: string | null,
+    BatchSN?: string | null,
+    ExpiryDate?: string | null,
+    ExpenseAccount?: string | null,
+    Quantity?: number | null,
+    Cost?: number | null
+  }[],
+  InventoryWriteOffNumber?: string,
+  Transactions?: JsonValue[],
+  Errors?: JsonValue[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `TaskID` | `string \| null` | No | — |
+| `InventoryWriteOffNumber` | `string \| null` | No | — |
+| `Status` | `string \| null` | No | — |
+| `LocationID` | `string \| null` | No | — |
+| `Location` | `string \| null` | No | — |
+| `Account` | `string \| null` | No | — |
+| `EffectiveDate` | `string \| null` | No | — |
+| `Notes` | `string \| null` | No | — |
+| `Lines` | `object[] \| null` | No | — |
+| `Transactions` | `object[] \| null` | No | — |
+| `Errors` | `JsonValue[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="Lines full type">
+
+```text
+{
+  ProductID?: string | null,
+  ProductCode?: string | null,
+  Name?: string | null,
+  BinID?: string | null,
+  Bin?: string | null,
+  BatchSN?: string | null,
+  ExpiryDate?: string | null,
+  ExpenseAccount?: string | null,
+  Quantity?: number | string | null,
+  Cost?: number | string | null,
+  TotalCost?: number | string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="Transactions full type">
+
+```text
+{
+  ID?: string | null,
+  EffectiveDate?: string | null,
+  Debit?: string | null,
+  Credit?: string | null,
+  Amount?: number | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## void
+
+`writeOffs.void`
+
+Void an inventory write-off. What it did to stock and accounts is taken back.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cin7.api.writeOffs.void({ ID: '0bd90aa9-72f9-4f9c-bb0d-9f7cc406b07a' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ID` | `string` | Yes | ID of Inventory Write-Off to Void or Undo |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `TaskID` | `string \| null` | No | — |
+| `InventoryWriteOffNumber` | `string \| null` | No | — |
+| `Status` | `string \| null` | No | — |
+| `LocationID` | `string \| null` | No | — |
+| `Location` | `string \| null` | No | — |
+| `Account` | `string \| null` | No | — |
+| `EffectiveDate` | `string \| null` | No | — |
+| `Notes` | `string \| null` | No | — |
+| `Lines` | `JsonValue[] \| null` | No | — |
+| `Transactions` | `JsonValue[] \| null` | No | — |
+| `Errors` | `JsonValue[] \| null` | No | — |
+
+
+
+---
+

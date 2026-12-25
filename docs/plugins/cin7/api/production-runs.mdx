@@ -1,0 +1,1472 @@
+---
+title: "Cin7 Core API: Production Runs"
+sidebarTitle: "Production Runs"
+description: "Cin7 Core API reference for Production Runs: 11 `cin7.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Cin7 Core API reference](/plugins/cin7/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## complete
+
+`productionRuns.complete`
+
+Complete a run, which adds the products to stock.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cin7.api.productionRuns.complete({
+	body: {
+		ProductionOrderID: '1c634596-eb51-4ff1-828b-ee1b42a9a5f1',
+		ProductionRunID: '1c634596-eb51-4ff1-828b-ee1b42a9a5f1',
+		EffectiveDate: '2021-03-05T00:00:00',
+		FinishedProducts: [{
+			Quantity: 4920,
+			WastageQuantity: 0,
+			Received: true,
+			ReceivedDate: '2022-05-12T00:00:00',
+			LocationID: '70c7737c-4233-4655-a960-f7cd742bab4b',
+			ProductID: '27670203-9136-4ef8-96c3-33ffc41149da',
+			BatchSN: 'MO-01753/1-1',
+			ExpiryDate: null,
+		}],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  ProductionOrderID?: string | null,
+  ProductionRunID?: string | null,
+  EffectiveDate?: string | null,
+  FinishedProducts?: Record<string, JsonValue>[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Warnings` | `JsonValue[] \| null` | No | — |
+| `ProductionOrderID` | `string \| null` | No | — |
+| `OrderNumber` | `string \| null` | No | — |
+| `Runs` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="Runs full type">
+
+```text
+{
+  RunID?: string | null,
+  Number?: number | string | null,
+  Status?: string | null,
+  Quantity?: number | string | null,
+  WIPAccount?: string | null,
+  StartDate?: string | null,
+  EndDate?: string | null,
+  DueDate?: JsonValue | null,
+  ReceivedDate?: string | null,
+  ScheduleStart?: string | null,
+  ScheduleDue?: string | null,
+  IssueMethodParameter?: number | string | null,
+  Operations?: {
+    OperationID?: string | null,
+    Status?: string | null,
+    Order?: number | string | null,
+    Name?: string | null,
+    PlannedTime?: number | string | null,
+    ActualTime?: number | string | null,
+    UnitsPerCycle?: number | string | null,
+    WorkCenterID?: string | null,
+    WorkCenterName?: string | null,
+    OperationType?: string | null,
+    WorkCenterCode?: string | null,
+    StartDate?: string | null,
+    EndDate?: string | null,
+    DueDate?: JsonValue | null,
+    IsDropShip?: boolean | null,
+    Components?: {
+      RunComponentID?: string | null,
+      ProductID?: string | null,
+      ProductName?: string | null,
+      ProductCode?: string | null,
+      Quantity?: number | string | null,
+      ExpectedQuantity?: number | string | null,
+      WastageQty?: number | string | null,
+      WastagePercent?: number | string | null,
+      BatchSN?: string | null,
+      ExpiryDate?: JsonValue | null,
+      UnitCost?: number | string | null,
+      LocationID?: string | null,
+      LocationName?: string | null,
+      ProductCost?: number | string | null,
+      Available?: number | string | null,
+      CostingMethod?: string | null,
+      Unit?: string | null,
+      ReservedQuantity?: number | string | null,
+      IsReserved?: boolean | null,
+      IsBackflush?: boolean | null
+    }[] | null,
+    Resources?: JsonValue[] | null,
+    ResourceCosts?: JsonValue[] | null,
+    FinishedProducts?: JsonValue[] | null,
+    OutputProducts?: JsonValue[] | null,
+    InputProducts?: JsonValue[] | null,
+    CoManTasks?: JsonValue[] | null,
+    CoManTaskLines?: JsonValue[] | null,
+    Attachments?: JsonValue[] | null,
+    Notes?: JsonValue[] | null,
+    SuspendReason?: JsonValue | null,
+    CoManStatus?: JsonValue | null,
+    IsBackflush?: boolean | null,
+    ManualStartDate?: JsonValue | null,
+    ManualEndDate?: JsonValue | null
+  }[] | null,
+  Output?: {
+    ProductName?: string | null,
+    Unit?: string | null,
+    UnitCost?: number | string | null,
+    CostingMethod?: string | null,
+    Quantity?: number | string | null,
+    WastageQuantity?: number | string | null,
+    Received?: boolean | null,
+    ReceivedDate?: string | null,
+    LocationID?: string | null,
+    LocationName?: string | null,
+    ProductID?: string | null,
+    ProductCode?: string | null,
+    BatchSN?: string | null,
+    ExpiryDate?: JsonValue | null
+  }[] | null,
+  PendingOutput?: JsonValue[] | null,
+  ManualJournals?: JsonValue[] | null,
+  Traceability?: JsonValue[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## completeOperation
+
+`productionRuns.completeOperation`
+
+Complete an operation of a run.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cin7.api.productionRuns.completeOperation({
+	body: {
+		ProductionOrderID: '0230bf59-59b3-4a3e-9fc8-aedcbb6b2815',
+		ProductionRunID: 'a093ae70-c620-2318-c470-db45feb1ebf9',
+		RunOperationID: 'e7659fbb-f5e4-0fd8-3b55-9a53bbf842ea',
+		WithAutoConsume: false,
+		WithoutOutput: true,
+		AutoGenerateBatchSerialNumbers: false,
+		ManualEndDate: '2022-07-07',
+		FinishedProducts: [{
+			Quantity: 5,
+			WastageQuantity: 0,
+			BatchSN: 'MO-00485/1-1',
+			ExpiryDate: null,
+			ReceivedDate: '2021-03-01T05:26:25.08Z',
+			LocationID: '1bdcc906-fddd-4205-959b-720dea24af72',
+			ProductID: '48dc7ed4-6c31-4db5-b9f3-951b3d638cd0',
+		}, {
+			Quantity: 1,
+			WastageQuantity: 0,
+			BatchSN: 'MO-00485/1-2',
+			ExpiryDate: '2021-03-03T00:00:00',
+			ReceivedDate: '2021-03-01T05:26:25.08Z',
+			LocationID: '1bdcc906-fddd-4205-959b-720dea24af72',
+			ProductID: '188a5e9c-59cb-4de9-8656-2ac2d13ad7e0',
+		}, {
+			Quantity: 1,
+			WastageQuantity: 0,
+			BatchSN: 'MO-00485/1-4',
+			ExpiryDate: '2021-03-03T00:00:00',
+			ReceivedDate: '2021-03-01T05:26:25.08Z',
+			LocationID: '1bdcc906-fddd-4205-959b-720dea24af72',
+			ProductID: '188a5e9c-59cb-4de9-8656-2ac2d13ad7e0',
+		}, {
+			Quantity: 0,
+			WastageQuantity: 1,
+			BatchSN: 'MO-00485/1-3',
+			ExpiryDate: '2021-03-03T00:00:00',
+			ReceivedDate: '2021-03-01T05:26:25.08Z',
+			Received: true,
+			LocationID: '1bdcc906-fddd-4205-959b-720dea24af72',
+			ProductID: '188a5e9c-59cb-4de9-8656-2ac2d13ad7e0',
+		}],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  ProductionOrderID?: string | null,
+  ProductionRunID?: string | null,
+  RunOperationID?: string | null,
+  WithAutoConsume?: boolean | null,
+  WithoutOutput?: boolean | null,
+  AutoGenerateBatchSerialNumbers?: boolean | null,
+  ManualEndDate?: string | null,
+  FinishedProducts?: Record<string, JsonValue>[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Warnings` | `JsonValue[] \| null` | No | — |
+| `ProductionOrderID` | `string \| null` | No | — |
+| `OrderNumber` | `string \| null` | No | — |
+| `Runs` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="Runs full type">
+
+```text
+{
+  RunID?: string | null,
+  Number?: number | string | null,
+  Status?: string | null,
+  Quantity?: number | string | null,
+  WIPAccount?: string | null,
+  StartDate?: string | null,
+  EndDate?: string | null,
+  DueDate?: JsonValue | null,
+  ReceivedDate?: string | null,
+  IssueMethodParameter?: number | string | null,
+  Operations?: {
+    OperationID?: string | null,
+    Status?: string | null,
+    Order?: number | string | null,
+    Name?: string | null,
+    PlannedTime?: number | string | null,
+    ActualTime?: number | string | null,
+    UnitsPerCycle?: number | string | null,
+    WorkCenterID?: string | null,
+    WorkCenterName?: string | null,
+    OperationType?: string | null,
+    WorkCenterCode?: string | null,
+    StartDate?: string | null,
+    EndDate?: string | null,
+    DueDate?: JsonValue | null,
+    IsDropShip?: boolean | null,
+    IsBackflush?: boolean | null,
+    Components?: {
+      RunComponentID?: string | null,
+      ProductID?: string | null,
+      ProductName?: string | null,
+      ProductCode?: string | null,
+      Quantity?: number | string | null,
+      ExpectedQuantity?: number | string | null,
+      WastageQty?: number | string | null,
+      WastagePercent?: number | string | null,
+      BatchSN?: string | null,
+      ExpiryDate?: JsonValue | null,
+      UnitCost?: number | string | null,
+      LocationID?: string | null,
+      LocationName?: string | null,
+      ProductCost?: number | string | null,
+      Available?: number | string | null,
+      CostingMethod?: JsonValue | null,
+      Unit?: string | null,
+      ReservedQuantity?: number | string | null,
+      IsReserved?: boolean | null,
+      IsBackflush?: boolean | null
+    }[] | null,
+    Resources?: {
+      ResourceID?: string | null,
+      ResourceName?: string | null,
+      ResourceCode?: string | null,
+      UnitCost?: number | string | null,
+      Quantity?: number | string | null,
+      Cost?: number | string | null,
+      CycleTime?: number | string | null,
+      Available?: number | string | null
+    }[] | null,
+    ResourceCosts?: {
+      RunCostID?: string | null,
+      ProductID?: string | null,
+      ProductName?: string | null,
+      AccountName?: string | null,
+      ExpenseAccount?: string | null,
+      Comments?: JsonValue | null,
+      Cost?: number | string | null
+    }[] | null,
+    FinishedProducts?: JsonValue[] | null,
+    OutputProducts?: JsonValue[] | null,
+    InputProducts?: JsonValue[] | null,
+    CoManTasks?: JsonValue[] | null,
+    CoManTaskLines?: JsonValue[] | null,
+    Attachments?: {
+      AttachmentID?: string | null,
+      FileName?: string | null,
+      Date?: string | null,
+      ContentType?: string | null,
+      Content?: string | null,
+      Position?: number | string | null
+    }[] | null,
+    Notes?: JsonValue[] | null,
+    SuspendReason?: JsonValue | null,
+    CoManStatus?: JsonValue | null,
+    ManualStartDate?: string | null,
+    ManualEndDate?: string | null
+  }[] | null,
+  Output?: JsonValue[] | null,
+  PendingOutput?: JsonValue[] | null,
+  ManualJournals?: JsonValue[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`productionRuns.create`
+
+Start new runs of a production order.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cin7.api.productionRuns.create({
+	body: {
+		ProductionOrderID: '1c634596-eb51-4ff1-828b-ee1b42a9a5f1',
+		IncreaseOrderQuantity: true,
+		Runs: [{ Quantity: 5, WIPAccount: '12345' }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  ProductionOrderID?: string | null,
+  IncreaseOrderQuantity?: boolean | null,
+  Runs?: Record<string, JsonValue>[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Warnings` | `JsonValue[] \| null` | No | — |
+| `ProductionOrderID` | `string \| null` | No | — |
+| `OrderNumber` | `string \| null` | No | — |
+| `Runs` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="Runs full type">
+
+```text
+{
+  RunID?: string | null,
+  Number?: number | string | null,
+  Status?: string | null,
+  Quantity?: number | string | null,
+  WIPAccount?: string | null,
+  StartDate?: JsonValue | null,
+  EndDate?: JsonValue | null,
+  DueDate?: JsonValue | null,
+  ReceivedDate?: JsonValue | null,
+  IssueMethodParameter?: number | string | null,
+  Operations?: {
+    OperationID?: string | null,
+    Status?: string | null,
+    Order?: number | string | null,
+    Name?: string | null,
+    PlannedTime?: number | string | null,
+    ActualTime?: JsonValue | null,
+    UnitsPerCycle?: number | string | null,
+    WorkCenterID?: string | null,
+    WorkCenterName?: string | null,
+    OperationType?: string | null,
+    WorkCenterCode?: string | null,
+    StartDate?: JsonValue | null,
+    EndDate?: JsonValue | null,
+    DueDate?: JsonValue | null,
+    IsDropShip?: boolean | null,
+    IsBackflush?: boolean | null,
+    Components?: {
+      RunComponentID?: string | null,
+      ProductID?: string | null,
+      ProductName?: string | null,
+      ProductCode?: string | null,
+      Quantity?: number | string | null,
+      ExpectedQuantity?: number | string | null,
+      WastageQty?: number | string | null,
+      WastagePercent?: number | string | null,
+      BatchSN?: JsonValue | null,
+      ExpiryDate?: JsonValue | null,
+      UnitCost?: number | string | null,
+      LocationID?: string | null,
+      LocationName?: string | null,
+      ProductCost?: number | string | null,
+      Available?: number | string | null,
+      CostingMethod?: string | null,
+      Unit?: string | null,
+      ReservedQuantity?: JsonValue | null,
+      IsReserved?: boolean | null,
+      IsBackflush?: boolean | null
+    }[] | null,
+    Resources?: {
+      ResourceID?: string | null,
+      ResourceName?: string | null,
+      ResourceCode?: string | null,
+      UnitCost?: number | string | null,
+      Quantity?: number | string | null,
+      Cost?: number | string | null,
+      CycleTime?: number | string | null,
+      Available?: number | string | null
+    }[] | null,
+    ResourceCosts?: JsonValue[] | null,
+    FinishedProducts?: JsonValue[] | null,
+    OutputProducts?: JsonValue[] | null,
+    InputProducts?: JsonValue[] | null,
+    CoManTasks?: JsonValue[] | null,
+    CoManTaskLines?: JsonValue[] | null,
+    Attachments?: JsonValue[] | null,
+    Notes?: JsonValue[] | null,
+    SuspendReason?: JsonValue | null,
+    CoManStatus?: JsonValue | null,
+    ManualStartDate?: JsonValue | null,
+    ManualEndDate?: JsonValue | null
+  }[] | null,
+  Output?: JsonValue[] | null,
+  PendingOutput?: JsonValue[] | null,
+  ManualJournals?: JsonValue[] | null,
+  Traceability?: JsonValue[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`productionRuns.list`
+
+Read the runs of a production order.
+
+**Risk:** `read`
+
+```ts
+await corsair.cin7.api.productionRuns.list({ ProductionOrderID: '0bd90aa9-72f9-4f9c-bb0d-9f7cc406b07a' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ProductionOrderID` | `string` | Yes | Production Order identifier |
+| `IncludeAttachmentContent` | `boolean` | No | Will be returned content for attachments. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ProductionOrderID` | `string \| null` | No | — |
+| `OrderNumber` | `string \| null` | No | — |
+| `Runs` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="Runs full type">
+
+```text
+{
+  RunID?: string | null,
+  Number?: number | string | null,
+  Status?: string | null,
+  Quantity?: number | string | null,
+  WIPAccount?: string | null,
+  StartDate?: JsonValue | null,
+  EndDate?: JsonValue | null,
+  DueDate?: JsonValue | null,
+  ReceivedDate?: JsonValue | null,
+  ScheduleStart?: JsonValue | null,
+  ScheduleDue?: JsonValue | null,
+  IssueMethodParameter?: number | string | null,
+  Operations?: {
+    OperationID?: string | null,
+    Status?: string | null,
+    Order?: number | string | null,
+    Name?: string | null,
+    PlannedTime?: number | string | null,
+    ActualTime?: JsonValue | null,
+    UnitsPerCycle?: number | string | null,
+    WorkCenterID?: string | null,
+    WorkCenterName?: string | null,
+    OperationType?: string | null,
+    WorkCenterCode?: string | null,
+    StartDate?: JsonValue | null,
+    EndDate?: JsonValue | null,
+    DueDate?: JsonValue | null,
+    IsDropShip?: boolean | null,
+    IsBackflush?: boolean | null,
+    Components?: {
+      RunComponentID?: string | null,
+      ProductID?: string | null,
+      ProductName?: string | null,
+      ProductCode?: string | null,
+      Quantity?: number | string | null,
+      ExpectedQuantity?: number | string | null,
+      WastageQty?: number | string | null,
+      WastagePercent?: number | string | null,
+      BatchSN?: JsonValue | null,
+      ExpiryDate?: JsonValue | null,
+      UnitCost?: number | string | null,
+      LocationID?: string | null,
+      LocationName?: string | null,
+      ProductCost?: number | string | null,
+      Available?: number | string | null,
+      CostingMethod?: string | null,
+      Unit?: string | null,
+      ReservedQuantity?: JsonValue | null,
+      IsReserved?: boolean | null,
+      IsBackflush?: boolean | null
+    }[] | null,
+    Resources?: {
+      ResourceID?: string | null,
+      ResourceName?: string | null,
+      ResourceCode?: string | null,
+      UnitCost?: number | string | null,
+      Quantity?: number | string | null,
+      Cost?: number | string | null,
+      CycleTime?: number | string | null,
+      Available?: number | string | null
+    }[] | null,
+    ResourceCosts?: JsonValue[] | null,
+    FinishedProducts?: JsonValue[] | null,
+    OutputProducts?: JsonValue[] | null,
+    InputProducts?: JsonValue[] | null,
+    CoManTasks?: JsonValue[] | null,
+    CoManTaskLines?: JsonValue[] | null,
+    Attachments?: JsonValue[] | null,
+    Notes?: JsonValue[] | null,
+    SuspendReason?: JsonValue | null,
+    CoManStatus?: JsonValue | null,
+    ManualStartDate?: JsonValue | null,
+    ManualEndDate?: JsonValue | null
+  }[] | null,
+  Output?: JsonValue[] | null,
+  PendingOutput?: JsonValue[] | null,
+  ManualJournals?: JsonValue[] | null,
+  Traceability?: {
+    TraceabilityID?: string | null,
+    ProducedProductID?: string | null,
+    ProducedProductBatchSN?: string | null,
+    ProducedProductExpiryDate?: JsonValue | null,
+    UsedProductID?: string | null,
+    UsedProductBatchSN?: string | null,
+    UsedProductExpiryDate?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## resumeOperation
+
+`productionRuns.resumeOperation`
+
+Go on with a paused operation of a run.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cin7.api.productionRuns.resumeOperation({
+	body: { ProductionOrderID: '0230bf59-59b3-4a3e-9fc8-aedcbb6b2815', ProductionRunID: 'a093ae70-c620-2318-c470-db45feb1ebf9', RunOperationID: 'e7659fbb-f5e4-0fd8-3b55-9a53bbf842ea' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  ProductionOrderID?: string | null,
+  ProductionRunID?: string | null,
+  RunOperationID?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Warnings` | `JsonValue[] \| null` | No | — |
+| `ProductionOrderID` | `string \| null` | No | — |
+| `OrderNumber` | `string \| null` | No | — |
+| `Runs` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="Runs full type">
+
+```text
+{
+  RunID?: string | null,
+  Number?: number | string | null,
+  Status?: string | null,
+  Quantity?: number | string | null,
+  WIPAccount?: string | null,
+  StartDate?: string | null,
+  EndDate?: JsonValue | null,
+  DueDate?: JsonValue | null,
+  ReceivedDate?: string | null,
+  IssueMethodParameter?: number | string | null,
+  Operations?: {
+    OperationID?: string | null,
+    Status?: string | null,
+    Order?: number | string | null,
+    Name?: string | null,
+    PlannedTime?: number | string | null,
+    ActualTime?: JsonValue | null,
+    UnitsPerCycle?: number | string | null,
+    WorkCenterID?: string | null,
+    WorkCenterName?: string | null,
+    OperationType?: string | null,
+    WorkCenterCode?: string | null,
+    StartDate?: string | null,
+    EndDate?: JsonValue | null,
+    DueDate?: JsonValue | null,
+    IsDropShip?: boolean | null,
+    IsBackflush?: boolean | null,
+    Components?: {
+      RunComponentID?: string | null,
+      ProductID?: string | null,
+      ProductName?: string | null,
+      ProductCode?: string | null,
+      Quantity?: number | string | null,
+      ExpectedQuantity?: number | string | null,
+      WastageQty?: number | string | null,
+      WastagePercent?: number | string | null,
+      BatchSN?: string | null,
+      ExpiryDate?: JsonValue | null,
+      UnitCost?: number | string | null,
+      LocationID?: string | null,
+      LocationName?: string | null,
+      ProductCost?: number | string | null,
+      Available?: number | string | null,
+      CostingMethod?: JsonValue | null,
+      Unit?: string | null,
+      ReservedQuantity?: number | string | null,
+      IsReserved?: boolean | null,
+      IsBackflush?: boolean | null
+    }[] | null,
+    Resources?: {
+      ResourceID?: string | null,
+      ResourceName?: string | null,
+      ResourceCode?: string | null,
+      UnitCost?: number | string | null,
+      Quantity?: number | string | null,
+      Cost?: number | string | null,
+      CycleTime?: number | string | null,
+      Available?: number | string | null
+    }[] | null,
+    ResourceCosts?: {
+      RunCostID?: string | null,
+      ProductID?: string | null,
+      ProductName?: string | null,
+      AccountName?: string | null,
+      ExpenseAccount?: string | null,
+      Comments?: JsonValue | null,
+      Cost?: number | string | null
+    }[] | null,
+    FinishedProducts?: JsonValue[] | null,
+    OutputProducts?: JsonValue[] | null,
+    InputProducts?: JsonValue[] | null,
+    CoManTasks?: JsonValue[] | null,
+    CoManTaskLines?: JsonValue[] | null,
+    Attachments?: {
+      AttachmentID?: string | null,
+      FileName?: string | null,
+      Date?: string | null,
+      ContentType?: string | null,
+      Content?: string | null,
+      Position?: number | string | null
+    }[] | null,
+    Notes?: JsonValue[] | null,
+    SuspendReason?: JsonValue | null,
+    CoManStatus?: JsonValue | null,
+    ManualStartDate?: JsonValue | null,
+    ManualEndDate?: JsonValue | null
+  }[] | null,
+  Output?: JsonValue[] | null,
+  PendingOutput?: JsonValue[] | null,
+  ManualJournals?: JsonValue[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## saveJournals
+
+`productionRuns.saveJournals`
+
+Write the manual journals of a run, which adds costs to it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cin7.api.productionRuns.saveJournals({
+	ProductionOrderID: '0bd90aa9-72f9-4f9c-bb0d-9f7cc406b07a',
+	body: { ProducedProductBatchSN: 'Produced product batch sn' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ProductionOrderID` | `string` | Yes | Production Order identifier |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  TraceabilityID?: string | null,
+  ProducedProductID?: string | null,
+  ProducedProductBatchSN?: string | null,
+  ProducedProductExpiryDate?: string | null,
+  UsedProductID?: string | null,
+  UsedProductBatchSN?: string | null,
+  UsedProductExpiryDate?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Warnings` | `JsonValue[] \| null` | No | — |
+| `ProductionOrderID` | `string \| null` | No | — |
+| `OrderNumber` | `string \| null` | No | — |
+| `Runs` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="Runs full type">
+
+```text
+{
+  RunID?: string | null,
+  Number?: number | string | null,
+  Status?: string | null,
+  Quantity?: number | string | null,
+  WIPAccount?: string | null,
+  StartDate?: string | null,
+  EndDate?: string | null,
+  DueDate?: JsonValue | null,
+  ReceivedDate?: string | null,
+  Operations?: {
+    OperationID?: string | null,
+    Status?: string | null,
+    Order?: number | string | null,
+    Name?: string | null,
+    PlannedTime?: number | string | null,
+    ActualTime?: number | string | null,
+    UnitsPerCycle?: number | string | null,
+    WorkCenterID?: string | null,
+    WorkCenterName?: string | null,
+    OperationType?: string | null,
+    WorkCenterCode?: string | null,
+    StartDate?: string | null,
+    EndDate?: string | null,
+    DueDate?: JsonValue | null,
+    IsDropShip?: boolean | null,
+    Components?: {
+      RunComponentID?: string | null,
+      ProductID?: string | null,
+      ProductName?: string | null,
+      ProductCode?: string | null,
+      Quantity?: number | string | null,
+      ExpectedQuantity?: number | string | null,
+      WastageQty?: number | string | null,
+      WastagePercent?: number | string | null,
+      BatchSN?: JsonValue | null,
+      ExpiryDate?: JsonValue | null,
+      UnitCost?: number | string | null,
+      LocationID?: string | null,
+      LocationName?: string | null,
+      ProductCost?: number | string | null,
+      Available?: number | string | null,
+      CostingMethod?: JsonValue | null,
+      Unit?: string | null,
+      ReservedQuantity?: number | string | null,
+      IsReserved?: boolean | null
+    }[] | null,
+    Resources?: JsonValue[] | null,
+    ResourceCosts?: JsonValue[] | null,
+    FinishedProducts?: JsonValue[] | null,
+    OutputProducts?: JsonValue[] | null,
+    InputProducts?: JsonValue[] | null,
+    CoManTasks?: JsonValue[] | null,
+    CoManTaskLines?: JsonValue[] | null,
+    Attachments?: JsonValue[] | null,
+    Notes?: JsonValue[] | null,
+    SuspendReason?: JsonValue | null,
+    CoManStatus?: JsonValue | null,
+    ManualStartDate?: JsonValue | null,
+    ManualEndDate?: JsonValue | null
+  }[] | null,
+  Output?: {
+    ProductName?: string | null,
+    Unit?: string | null,
+    UnitCost?: number | string | null,
+    CostingMethod?: string | null,
+    Quantity?: number | string | null,
+    WastageQuantity?: number | string | null,
+    Received?: boolean | null,
+    ReceivedDate?: string | null,
+    LocationID?: string | null,
+    LocationName?: string | null,
+    ProductID?: string | null,
+    ProductCode?: string | null,
+    BatchSN?: string | null,
+    ExpiryDate?: JsonValue | null
+  }[] | null,
+  PendingOutput?: JsonValue[] | null,
+  ManualJournals?: {
+    Reference?: string | null,
+    Amount?: number | string | null,
+    Date?: string | null,
+    Debit?: string | null,
+    Credit?: string | null,
+    OperationID?: string | null,
+    OperationName?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## startOperation
+
+`productionRuns.startOperation`
+
+Start an operation of a run. It uses up its materials.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cin7.api.productionRuns.startOperation({
+	body: {
+		ProductionOrderID: '0230bf59-59b3-4a3e-9fc8-aedcbb6b2815',
+		ProductionRunID: 'a093ae70-c620-2318-c470-db45feb1ebf9',
+		RunOperationID: 'e7659fbb-f5e4-0fd8-3b55-9a53bbf842ea',
+		WithAutoConsume: false,
+		ManualStartDate: '2022-07-07',
+		InputProducts: [{
+			ProductID: null,
+			ProductCode: 'T-2',
+			BatchSN: '1234',
+			Quantity: 2,
+		}],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  ProductionOrderID?: string | null,
+  ProductionRunID?: string | null,
+  RunOperationID?: string | null,
+  WithAutoConsume?: boolean | null,
+  ManualStartDate?: string | null,
+  InputProducts?: Record<string, JsonValue>[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Warnings` | `JsonValue[] \| null` | No | — |
+| `ProductionOrderID` | `string \| null` | No | — |
+| `OrderNumber` | `string \| null` | No | — |
+| `Runs` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="Runs full type">
+
+```text
+{
+  RunID?: string | null,
+  Number?: number | string | null,
+  Status?: string | null,
+  Quantity?: number | string | null,
+  WIPAccount?: string | null,
+  StartDate?: string | null,
+  EndDate?: JsonValue | null,
+  DueDate?: JsonValue | null,
+  ReceivedDate?: string | null,
+  IssueMethodParameter?: number | string | null,
+  Operations?: {
+    OperationID?: string | null,
+    Status?: string | null,
+    Order?: number | string | null,
+    Name?: string | null,
+    PlannedTime?: number | string | null,
+    ActualTime?: JsonValue | null,
+    UnitsPerCycle?: number | string | null,
+    WorkCenterID?: string | null,
+    WorkCenterName?: string | null,
+    OperationType?: string | null,
+    WorkCenterCode?: string | null,
+    StartDate?: string | null,
+    EndDate?: JsonValue | null,
+    DueDate?: JsonValue | null,
+    IsDropShip?: boolean | null,
+    IsBackflush?: boolean | null,
+    Components?: {
+      RunComponentID?: string | null,
+      ProductID?: string | null,
+      ProductName?: string | null,
+      ProductCode?: string | null,
+      Quantity?: number | string | null,
+      ExpectedQuantity?: number | string | null,
+      WastageQty?: number | string | null,
+      WastagePercent?: number | string | null,
+      BatchSN?: string | null,
+      ExpiryDate?: JsonValue | null,
+      UnitCost?: number | string | null,
+      LocationID?: string | null,
+      LocationName?: string | null,
+      ProductCost?: number | string | null,
+      Available?: number | string | null,
+      CostingMethod?: JsonValue | null,
+      Unit?: string | null,
+      ReservedQuantity?: number | string | null,
+      IsReserved?: boolean | null,
+      IsBackflush?: boolean | null
+    }[] | null,
+    Resources?: {
+      ResourceID?: string | null,
+      ResourceName?: string | null,
+      ResourceCode?: string | null,
+      UnitCost?: number | string | null,
+      Quantity?: number | string | null,
+      Cost?: number | string | null,
+      CycleTime?: number | string | null,
+      Available?: number | string | null
+    }[] | null,
+    ResourceCosts?: {
+      RunCostID?: string | null,
+      ProductID?: string | null,
+      ProductName?: string | null,
+      AccountName?: string | null,
+      ExpenseAccount?: string | null,
+      Comments?: JsonValue | null,
+      Cost?: number | string | null
+    }[] | null,
+    FinishedProducts?: JsonValue[] | null,
+    OutputProducts?: JsonValue[] | null,
+    InputProducts?: JsonValue[] | null,
+    CoManTasks?: JsonValue[] | null,
+    CoManTaskLines?: JsonValue[] | null,
+    Attachments?: {
+      AttachmentID?: string | null,
+      FileName?: string | null,
+      Date?: string | null,
+      ContentType?: string | null,
+      Content?: string | null,
+      Position?: number | string | null
+    }[] | null,
+    Notes?: JsonValue[] | null,
+    SuspendReason?: JsonValue | null,
+    CoManStatus?: JsonValue | null,
+    ManualStartDate?: string | null,
+    ManualEndDate?: JsonValue | null
+  }[] | null,
+  Output?: JsonValue[] | null,
+  PendingOutput?: JsonValue[] | null,
+  ManualJournals?: JsonValue[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## suspendOperation
+
+`productionRuns.suspendOperation`
+
+Pause an operation of a run.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cin7.api.productionRuns.suspendOperation({
+	body: {
+		ProductionOrderID: '0230bf59-59b3-4a3e-9fc8-aedcbb6b2815',
+		ProductionRunID: 'a093ae70-c620-2318-c470-db45feb1ebf9',
+		RunOperationID: 'e7659fbb-f5e4-0fd8-3b55-9a53bbf842ea',
+		SuspendReasonID: '68D56636-1B47-4780-BFFD-4202C4C2DA1B',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  ProductionOrderID?: string | null,
+  ProductionRunID?: string | null,
+  RunOperationID?: string | null,
+  SuspendReasonID?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Warnings` | `JsonValue[] \| null` | No | — |
+| `ProductionOrderID` | `string \| null` | No | — |
+| `OrderNumber` | `string \| null` | No | — |
+| `Runs` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="Runs full type">
+
+```text
+{
+  RunID?: string | null,
+  Number?: number | string | null,
+  Status?: string | null,
+  Quantity?: number | string | null,
+  WIPAccount?: string | null,
+  StartDate?: string | null,
+  EndDate?: JsonValue | null,
+  DueDate?: JsonValue | null,
+  ReceivedDate?: string | null,
+  IssueMethodParameter?: number | string | null,
+  Operations?: {
+    OperationID?: string | null,
+    Status?: string | null,
+    Order?: number | string | null,
+    Name?: string | null,
+    PlannedTime?: number | string | null,
+    ActualTime?: JsonValue | null,
+    UnitsPerCycle?: number | string | null,
+    WorkCenterID?: string | null,
+    WorkCenterName?: string | null,
+    OperationType?: string | null,
+    WorkCenterCode?: string | null,
+    StartDate?: string | null,
+    EndDate?: JsonValue | null,
+    DueDate?: JsonValue | null,
+    IsDropShip?: boolean | null,
+    IsBackflush?: boolean | null,
+    Components?: {
+      RunComponentID?: string | null,
+      ProductID?: string | null,
+      ProductName?: string | null,
+      ProductCode?: string | null,
+      Quantity?: number | string | null,
+      ExpectedQuantity?: number | string | null,
+      WastageQty?: number | string | null,
+      WastagePercent?: number | string | null,
+      BatchSN?: string | null,
+      ExpiryDate?: JsonValue | null,
+      UnitCost?: number | string | null,
+      LocationID?: string | null,
+      LocationName?: string | null,
+      ProductCost?: number | string | null,
+      Available?: number | string | null,
+      CostingMethod?: JsonValue | null,
+      Unit?: string | null,
+      ReservedQuantity?: number | string | null,
+      IsReserved?: boolean | null,
+      IsBackflush?: boolean | null
+    }[] | null,
+    Resources?: {
+      ResourceID?: string | null,
+      ResourceName?: string | null,
+      ResourceCode?: string | null,
+      UnitCost?: number | string | null,
+      Quantity?: number | string | null,
+      Cost?: number | string | null,
+      CycleTime?: number | string | null,
+      Available?: number | string | null
+    }[] | null,
+    ResourceCosts?: {
+      RunCostID?: string | null,
+      ProductID?: string | null,
+      ProductName?: string | null,
+      AccountName?: string | null,
+      ExpenseAccount?: string | null,
+      Comments?: JsonValue | null,
+      Cost?: number | string | null
+    }[] | null,
+    FinishedProducts?: JsonValue[] | null,
+    OutputProducts?: JsonValue[] | null,
+    InputProducts?: JsonValue[] | null,
+    CoManTasks?: JsonValue[] | null,
+    CoManTaskLines?: JsonValue[] | null,
+    Attachments?: {
+      AttachmentID?: string | null,
+      FileName?: string | null,
+      Date?: string | null,
+      ContentType?: string | null,
+      Content?: string | null,
+      Position?: number | string | null
+    }[] | null,
+    Notes?: JsonValue[] | null,
+    SuspendReason?: JsonValue | null,
+    CoManStatus?: JsonValue | null,
+    ManualStartDate?: JsonValue | null,
+    ManualEndDate?: JsonValue | null
+  }[] | null,
+  Output?: JsonValue[] | null,
+  PendingOutput?: JsonValue[] | null,
+  ManualJournals?: JsonValue[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## undo
+
+`productionRuns.undo`
+
+Undo a run. What it did to stock is taken back.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cin7.api.productionRuns.undo({
+	body: { ProductionOrderID: '1c634596-eb51-4ff1-828b-ee1b42a9a5f1', ProductionRunID: '1c634596-eb51-4ff1-828b-ee1b42a9a5f1', ApplyToRelatedTasks: true },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  ProductionOrderID?: string | null,
+  ProductionRunID?: string | null,
+  ApplyToRelatedTasks?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ProductionOrderID` | `string \| null` | No | — |
+| `ProductionRunID` | `string \| null` | No | — |
+| `ApplyToRelatedTasks` | `boolean \| null` | No | — |
+| `ErrorMessage` | `string \| null` | No | — |
+
+
+
+---
+
+## update
+
+`productionRuns.update`
+
+Change the quantity of a run.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cin7.api.productionRuns.update({
+	ProductionOrderID: '0bd90aa9-72f9-4f9c-bb0d-9f7cc406b07a',
+	IncreaseOrderQuantity: true,
+	body: { ProducedProductBatchSN: 'Produced product batch sn' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ProductionOrderID` | `string` | Yes | Production Order identifier |
+| `IncreaseOrderQuantity` | `boolean` | Yes | Will increase order quantity if sum all run's quantity more then order quantity. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  TraceabilityID?: string | null,
+  ProducedProductID?: string | null,
+  ProducedProductBatchSN?: string | null,
+  ProducedProductExpiryDate?: string | null,
+  UsedProductID?: string | null,
+  UsedProductBatchSN?: string | null,
+  UsedProductExpiryDate?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `RunID` | `string \| null` | No | — |
+| `Number` | `number \| string \| null` | No | — |
+| `Status` | `string \| null` | No | — |
+| `Quantity` | `number \| string \| null` | No | — |
+| `WIPAccount` | `string \| null` | No | — |
+| `StartDate` | `string \| null` | No | — |
+| `EndDate` | `JsonValue \| null` | No | — |
+| `DueDate` | `JsonValue \| null` | No | — |
+| `ReceivedDate` | `string \| null` | No | — |
+| `IssueMethodParameter` | `number \| string \| null` | No | — |
+| `Operations` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="Operations full type">
+
+```text
+{
+  OperationID?: string | null,
+  Status?: string | null,
+  Order?: number | string | null,
+  Name?: string | null,
+  PlannedTime?: number | string | null,
+  ActualTime?: number | string | null,
+  UnitsPerCycle?: number | string | null,
+  WorkCenterID?: string | null,
+  WorkCenterName?: string | null,
+  OperationType?: string | null,
+  WorkCenterCode?: string | null,
+  StartDate?: string | null,
+  EndDate?: JsonValue | null,
+  DueDate?: JsonValue | null,
+  IsDropShip?: boolean | null,
+  IsBackflush?: boolean | null,
+  Components?: {
+    RunComponentID?: string | null,
+    ProductID?: string | null,
+    ProductName?: string | null,
+    ProductCode?: string | null,
+    Quantity?: number | string | null,
+    ExpectedQuantity?: number | string | null,
+    WastageQty?: number | string | null,
+    WastagePercent?: number | string | null,
+    BatchSN?: string | null,
+    ExpiryDate?: JsonValue | null,
+    UnitCost?: number | string | null,
+    LocationID?: string | null,
+    LocationName?: string | null,
+    ProductCost?: number | string | null,
+    Available?: number | string | null,
+    CostingMethod?: JsonValue | null,
+    Unit?: string | null,
+    ReservedQuantity?: number | string | null,
+    IsReserved?: boolean | null,
+    IsBackflush?: boolean | null
+  }[] | null,
+  Resources?: {
+    RunResourceID?: string | null,
+    ResourceID?: string | null,
+    ResourceName?: string | null,
+    ResourceCode?: string | null,
+    UnitCost?: number | string | null,
+    Quantity?: number | string | null,
+    Cost?: number | string | null,
+    CycleTime?: number | string | null,
+    Available?: number | string | null
+  }[] | null,
+  Attachments?: {
+    AttachmentID?: string | null,
+    FileName?: string | null,
+    Date?: string | null,
+    ContentType?: string | null,
+    Content?: string | null,
+    Position?: number | string | null
+  }[] | null,
+  Notes?: JsonValue[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## void
+
+`productionRuns.void`
+
+Void a run. What it did to stock is taken back.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cin7.api.productionRuns.void({
+	body: { ProductionOrderID: '1c634596-eb51-4ff1-828b-ee1b42a9a5f1', ProductionRunID: '1c634596-eb51-4ff1-828b-ee1b42a9a5f1', ApplyToRelatedTasks: true },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  ProductionOrderID?: string | null,
+  ProductionRunID?: string | null,
+  ApplyToRelatedTasks?: boolean | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ProductionOrderID` | `string \| null` | No | — |
+| `ProductionRunID` | `string \| null` | No | — |
+| `ApplyToRelatedTasks` | `boolean \| null` | No | — |
+| `ErrorMessage` | `string \| null` | No | — |
+
+
+
+---
+

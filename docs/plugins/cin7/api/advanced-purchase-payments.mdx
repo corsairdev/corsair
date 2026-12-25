@@ -1,0 +1,233 @@
+---
+title: "Cin7 Core API: Advanced Purchase Payments"
+sidebarTitle: "Advanced Purchase Payments"
+description: "Cin7 Core API reference for Advanced Purchase Payments: 4 `cin7.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Cin7 Core API reference](/plugins/cin7/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`advancedPurchasePayments.create`
+
+Record a payment, refund or prepayment of an advanced purchase. No money moves.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cin7.api.advancedPurchasePayments.create({
+	body: {
+		TaskID: '02b08cd2-51d2-41e6-ab97-85bcd13e7136',
+		Type: 'Payment',
+		Reference: '',
+		Amount: 1,
+		DatePaid: '2017-12-21T00:00:00',
+		Account: '718',
+		CurrencyRate: 1,
+		DateCreated: '2017-12-05T06:54:54.9289846Z',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  TaskID?: string | null,
+  Type?: string | null,
+  Reference?: string | null,
+  Amount?: number | null,
+  DatePaid?: string | null,
+  Account?: string | null,
+  CurrencyRate?: number | null,
+  DateCreated?: string | null,
+  DepositID?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `PurchaseID` | `string \| null` | No | — |
+| `TaskID` | `string \| null` | No | — |
+| `ID` | `string \| null` | No | — |
+| `Type` | `string \| null` | No | — |
+| `Reference` | `string \| null` | No | — |
+| `Amount` | `number \| string \| null` | No | — |
+| `DatePaid` | `string \| null` | No | — |
+| `Account` | `string \| null` | No | — |
+| `CurrencyRate` | `number \| string \| null` | No | — |
+| `DateCreated` | `string \| null` | No | — |
+| `DepositID` | `JsonValue \| null` | No | — |
+
+
+
+---
+
+## delete
+
+`advancedPurchasePayments.delete`
+
+Delete a recorded payment of an advanced purchase, with what it was used for unless DeleteAllocation is false.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cin7.api.advancedPurchasePayments.delete({ ID: '0bd90aa9-72f9-4f9c-bb0d-9f7cc406b07a' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ID` | `string` | Yes | ID of Payment to Delete |
+| `DeleteAllocation` | `boolean` | No | Delete allocated payments (Default = true) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Success` | `boolean \| null` | No | — |
+
+
+
+---
+
+## list
+
+`advancedPurchasePayments.list`
+
+Read the payments, refunds and prepayments of an advanced purchase.
+
+**Risk:** `read`
+
+```ts
+await corsair.cin7.api.advancedPurchasePayments.list({ PurchaseID: '0bd90aa9-72f9-4f9c-bb0d-9f7cc406b07a' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `PurchaseID` | `string` | Yes | Returns detailed info of a particular Purchase Payments |
+| `OrderNumber` | `string` | No | Returns detailed info of a particular Purchase Payments with Purchase Order Number |
+| `InvoiceNumber` | `string` | No | Returns detailed info of a particular Purchase Payments with Invoice Number |
+| `CreditNoteNumber` | `string` | No | Returns detailed info of a particular Purchase Payments with Credit Note Number |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  PurchaseID?: string | null,
+  TaskID?: string | null,
+  ID?: string | null,
+  Type?: string | null,
+  Reference?: string | null,
+  Amount?: number | string | null,
+  DatePaid?: string | null,
+  Account?: string | null,
+  CurrencyRate?: number | string | null,
+  DateCreated?: string | null,
+  DepositID?: JsonValue | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`advancedPurchasePayments.update`
+
+Change a recorded payment of an advanced purchase. A prepayment cannot be changed.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cin7.api.advancedPurchasePayments.update({
+	body: {
+		TaskID: '02b08cd2-51d2-41e6-ab97-85bcd13e7136',
+		ID: 'd3d96860-648f-462a-9e19-eb61e03da136',
+		Type: 'Payment',
+		Reference: '',
+		Amount: 1,
+		DatePaid: '2017-12-21T00:00:00',
+		Account: '718',
+		CurrencyRate: 1,
+		DateCreated: '2017-12-12T04:16:39.5685412Z',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  TaskID?: string | null,
+  ID: string,
+  Type?: string | null,
+  Reference?: string | null,
+  Amount?: number | null,
+  DatePaid?: string | null,
+  Account?: string | null,
+  CurrencyRate?: number | null,
+  DateCreated?: string | null,
+  DepositID?: string | null,
+  PurchaseID?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `PurchaseID` | `string \| null` | No | — |
+| `TaskID` | `string \| null` | No | — |
+| `ID` | `string \| null` | No | — |
+| `Type` | `string \| null` | No | — |
+| `Reference` | `string \| null` | No | — |
+| `Amount` | `number \| string \| null` | No | — |
+| `DatePaid` | `string \| null` | No | — |
+| `Account` | `string \| null` | No | — |
+| `CurrencyRate` | `number \| string \| null` | No | — |
+| `DateCreated` | `string \| null` | No | — |
+
+
+
+---
+

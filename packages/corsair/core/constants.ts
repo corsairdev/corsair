@@ -282,6 +282,7 @@ export const BaseProviders = [
 	'checkvist',
 	'chilipiper',
 	'chmeetings',
+	'cin7',
 	'cincopa',
 	'circleback',
 	'circleci',
@@ -2119,6 +2120,7 @@ export const ProviderDisplayNames = {
 	checkvist: 'Checkvist',
 	chilipiper: 'Chili Piper',
 	chmeetings: 'ChMeetings',
+	cin7: 'Cin7 Core',
 	cincopa: 'Cincopa',
 	circleback: 'Circleback',
 	circleci: 'CircleCI',
@@ -3963,6 +3965,7 @@ export type AllProviders =
 	| 'checkvist'
 	| 'chilipiper'
 	| 'chmeetings'
+	| 'cin7'
 	| 'cincopa'
 	| 'circleback'
 	| 'circleci'

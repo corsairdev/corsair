@@ -1,0 +1,817 @@
+---
+title: "Cin7 Core API: Disassemblies"
+sidebarTitle: "Disassemblies"
+description: "Cin7 Core API reference for Disassemblies: 8 `cin7.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Cin7 Core API reference](/plugins/cin7/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`disassemblies.create`
+
+Write a disassembly of a product into its parts. If its status is completed, the product leaves stock and its parts come in at once.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cin7.api.disassemblies.create({
+	body: {
+		DisassemblyNumber: 'FG-00027',
+		Status: 'COMPLETED',
+		ProductID: '524c20a3-a8ec-44f2-9685-311f1f7d1498',
+		ProductCode: 'Bread',
+		ProductName: 'Baked Bread',
+		LocationID: '19aeca31-bd49-4fbe-8abd-37a6169cc2cb',
+		Location: 'Main Warehouse',
+		CompletionDate: '2017-12-21T00:00:00',
+		WIPAccount: '715',
+		Quantity: 1,
+		AssemblyInstructionURL: '',
+		PickLines: [{
+			BinID: null,
+			Bin: null,
+			Date: '2017-12-27T00:00:00',
+			BatchSN: '3',
+			ExpiryDate: '2017-12-21T00:00:00',
+			Available: 49,
+			UnitCost: 5,
+			Quantity: 1,
+			TotalCost: 5,
+		}],
+		OrderLines: [{
+			ProductID: '8879b7f5-3aa7-4c7c-ba2c-d0bcc48ba7c3',
+			ProductCode: 'GB3-White',
+			Name: 'Golf balls white 3-pack',
+			BinID: null,
+			Bin: null,
+			Unit: 'Item',
+			BatchSN: null,
+			ExpiryDate: null,
+			Account: '715',
+			Quantity: 1,
+			Cost: 5,
+		}],
+		OrderServiceLines: [{
+			ProductID: '5c6a9204-275f-4a8b-8a90-317d674a4504',
+			Name: 'Half day training - Microsoft Office',
+			Account: '416',
+			Comments: '',
+			Amount: 600,
+		}],
+		Transactions: [{
+			ID: '81140682-6504-4799-b54e-368d8fae2253',
+			EffectiveDate: '2018-01-12T00:00:00',
+			Debit: '715',
+			Credit: '416',
+			Amount: 600,
+		}],
+		Errors: [],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  Status?: DRAFT | AUTHORISED | IN PROGRESS | COMPLETED | null,
+  ProductID?: string | null,
+  ProductCode?: string | null,
+  LocationID?: string | null,
+  Location?: number | string | null,
+  WIPAccount?: string | null,
+  Quantity?: number | null,
+  DisassemblyNumber?: string,
+  ProductName?: string,
+  CompletionDate?: string,
+  AssemblyInstructionURL?: string,
+  PickLines?: {
+    BinID?: JsonValue,
+    Bin?: JsonValue,
+    Date?: string,
+    BatchSN?: string,
+    ExpiryDate?: string,
+    Available?: number,
+    UnitCost?: number,
+    Quantity?: number,
+    TotalCost?: number
+  }[],
+  OrderLines?: {
+    ProductID?: string,
+    ProductCode?: string,
+    Name?: string,
+    BinID?: JsonValue,
+    Bin?: JsonValue,
+    Unit?: string,
+    BatchSN?: JsonValue,
+    ExpiryDate?: JsonValue,
+    Account?: string,
+    Quantity?: number,
+    Cost?: number
+  }[],
+  OrderServiceLines?: {
+    ProductID?: string,
+    Name?: string,
+    Account?: string,
+    Comments?: string,
+    Amount?: number
+  }[],
+  Transactions?: {
+    ID?: string,
+    EffectiveDate?: string,
+    Debit?: string,
+    Credit?: string,
+    Amount?: number
+  }[],
+  Errors?: JsonValue[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `TaskID` | `string \| null` | No | — |
+| `DisassemblyNumber` | `string \| null` | No | — |
+| `Status` | `string \| null` | No | — |
+| `ProductID` | `string \| null` | No | — |
+| `ProductCode` | `string \| null` | No | — |
+| `ProductName` | `string \| null` | No | — |
+| `LocationID` | `string \| null` | No | — |
+| `Location` | `string \| null` | No | — |
+| `CompletionDate` | `string \| null` | No | — |
+| `WIPAccount` | `string \| null` | No | — |
+| `Quantity` | `number \| string \| null` | No | — |
+| `AssemblyInstructionURL` | `string \| null` | No | — |
+| `PickLines` | `object[] \| null` | No | — |
+| `OrderLines` | `object[] \| null` | No | — |
+| `OrderServiceLines` | `object[] \| null` | No | — |
+| `Transactions` | `object[] \| null` | No | — |
+| `Errors` | `JsonValue[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="PickLines full type">
+
+```text
+{
+  BinID?: JsonValue | null,
+  Bin?: JsonValue | null,
+  Date?: string | null,
+  BatchSN?: string | null,
+  ExpiryDate?: string | null,
+  Available?: number | string | null,
+  UnitCost?: number | string | null,
+  Quantity?: number | string | null,
+  TotalCost?: number | string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="OrderLines full type">
+
+```text
+{
+  ProductID?: string | null,
+  ProductCode?: string | null,
+  Name?: string | null,
+  BinID?: JsonValue | null,
+  Bin?: JsonValue | null,
+  Unit?: string | null,
+  BatchSN?: JsonValue | null,
+  ExpiryDate?: JsonValue | null,
+  Account?: string | null,
+  Quantity?: number | string | null,
+  Cost?: number | string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="OrderServiceLines full type">
+
+```text
+{
+  ProductID?: string | null,
+  Name?: string | null,
+  Account?: string | null,
+  Comments?: string | null,
+  Amount?: number | string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="Transactions full type">
+
+```text
+{
+  ID?: string | null,
+  EffectiveDate?: string | null,
+  Debit?: string | null,
+  Credit?: string | null,
+  Amount?: number | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createDraft
+
+`disassemblies.createDraft`
+
+Write a disassembly of a product into its parts as a draft. The product leaves stock and its parts come in only when it is completed.
+
+**Risk:** `write`
+
+```ts
+await corsair.cin7.api.disassemblies.createDraft({
+	body: {
+		ProductID: '524c20a3-a8ec-44f2-9685-311f1f7d1498',
+		ProductCode: 'Bread',
+		LocationID: '19aeca31-bd49-4fbe-8abd-37a6169cc2cb',
+		Location: 'Main Warehouse',
+		WIPAccount: '715',
+		Quantity: 1,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  ProductID?: string | null,
+  ProductCode?: string | null,
+  LocationID?: string | null,
+  Location?: number | string | null,
+  WIPAccount?: string | null,
+  Quantity?: number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `TaskID` | `string \| null` | No | — |
+| `DisassemblyNumber` | `string \| null` | No | — |
+| `Status` | `string \| null` | No | — |
+| `ProductID` | `string \| null` | No | — |
+| `ProductCode` | `string \| null` | No | — |
+| `ProductName` | `string \| null` | No | — |
+| `LocationID` | `string \| null` | No | — |
+| `Location` | `string \| null` | No | — |
+| `CompletionDate` | `string \| null` | No | — |
+| `WIPAccount` | `string \| null` | No | — |
+| `Quantity` | `number \| string \| null` | No | — |
+| `AssemblyInstructionURL` | `string \| null` | No | — |
+| `PickLines` | `object[] \| null` | No | — |
+| `OrderLines` | `object[] \| null` | No | — |
+| `OrderServiceLines` | `object[] \| null` | No | — |
+| `Transactions` | `object[] \| null` | No | — |
+| `Errors` | `JsonValue[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="PickLines full type">
+
+```text
+{
+  BinID?: JsonValue | null,
+  Bin?: JsonValue | null,
+  Date?: string | null,
+  BatchSN?: string | null,
+  ExpiryDate?: string | null,
+  Available?: number | string | null,
+  UnitCost?: number | string | null,
+  Quantity?: number | string | null,
+  TotalCost?: number | string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="OrderLines full type">
+
+```text
+{
+  ProductID?: string | null,
+  ProductCode?: string | null,
+  Name?: string | null,
+  BinID?: JsonValue | null,
+  Bin?: JsonValue | null,
+  Unit?: string | null,
+  BatchSN?: JsonValue | null,
+  ExpiryDate?: JsonValue | null,
+  Account?: string | null,
+  Quantity?: number | string | null,
+  Cost?: number | string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="OrderServiceLines full type">
+
+```text
+{
+  ProductID?: string | null,
+  Name?: string | null,
+  Account?: string | null,
+  Comments?: string | null,
+  Amount?: number | string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="Transactions full type">
+
+```text
+{
+  ID?: string | null,
+  EffectiveDate?: string | null,
+  Debit?: string | null,
+  Credit?: string | null,
+  Amount?: number | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`disassemblies.get`
+
+Read a disassembly of a product into its parts with its lines.
+
+**Risk:** `read`
+
+```ts
+await corsair.cin7.api.disassemblies.get({ TaskID: '0bd90aa9-72f9-4f9c-bb0d-9f7cc406b07a' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `TaskID` | `string` | Yes | Returns detailed info of a particular Disassembly |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `TaskID` | `string \| null` | No | — |
+| `DisassemblyNumber` | `string \| null` | No | — |
+| `Status` | `string \| null` | No | — |
+| `ProductID` | `string \| null` | No | — |
+| `ProductCode` | `string \| null` | No | — |
+| `ProductName` | `string \| null` | No | — |
+| `LocationID` | `string \| null` | No | — |
+| `Location` | `string \| null` | No | — |
+| `CompletionDate` | `string \| null` | No | — |
+| `WIPAccount` | `string \| null` | No | — |
+| `Quantity` | `number \| string \| null` | No | — |
+| `AssemblyInstructionURL` | `string \| null` | No | — |
+| `PickLines` | `object[] \| null` | No | — |
+| `OrderLines` | `object[] \| null` | No | — |
+| `OrderServiceLines` | `object[] \| null` | No | — |
+| `Transactions` | `object[] \| null` | No | — |
+| `Errors` | `JsonValue[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="PickLines full type">
+
+```text
+{
+  BinID?: JsonValue | null,
+  Bin?: JsonValue | null,
+  Date?: string | null,
+  BatchSN?: string | null,
+  ExpiryDate?: string | null,
+  Available?: number | string | null,
+  UnitCost?: number | string | null,
+  Quantity?: number | string | null,
+  TotalCost?: number | string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="OrderLines full type">
+
+```text
+{
+  ProductID?: string | null,
+  ProductCode?: string | null,
+  Name?: string | null,
+  BinID?: JsonValue | null,
+  Bin?: JsonValue | null,
+  Unit?: string | null,
+  BatchSN?: JsonValue | null,
+  ExpiryDate?: JsonValue | null,
+  Account?: string | null,
+  Quantity?: number | string | null,
+  Cost?: number | string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="OrderServiceLines full type">
+
+```text
+{
+  ProductID?: string | null,
+  Name?: string | null,
+  Account?: string | null,
+  Comments?: string | null,
+  Amount?: number | string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="Transactions full type">
+
+```text
+{
+  ID?: string | null,
+  EffectiveDate?: string | null,
+  Debit?: string | null,
+  Credit?: string | null,
+  Amount?: number | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getOrder
+
+`disassemblies.getOrder`
+
+Read the parts of a disassembly.
+
+**Risk:** `read`
+
+```ts
+await corsair.cin7.api.disassemblies.getOrder({ TaskID: '0bd90aa9-72f9-4f9c-bb0d-9f7cc406b07a' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `TaskID` | `string` | Yes | Returns Order info of a particular Disassembly |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `TaskID` | `string \| null` | No | — |
+| `Status` | `string \| null` | No | — |
+| `CompletionDate` | `string \| null` | No | — |
+| `OrderLines` | `object[] \| null` | No | — |
+| `OrderServiceLines` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="OrderLines full type">
+
+```text
+{
+  ProductID?: string | null,
+  ProductCode?: string | null,
+  Name?: string | null,
+  BinID?: JsonValue | null,
+  Bin?: JsonValue | null,
+  Unit?: string | null,
+  BatchSN?: JsonValue | null,
+  ExpiryDate?: JsonValue | null,
+  Account?: string | null,
+  Quantity?: number | string | null,
+  Cost?: number | string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="OrderServiceLines full type">
+
+```text
+{
+  ProductID?: string | null,
+  Name?: string | null,
+  Account?: string | null,
+  Comments?: string | null,
+  Amount?: number | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`disassemblies.list`
+
+List disassemblies.
+
+**Risk:** `read`
+
+```ts
+await corsair.cin7.api.disassemblies.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Page` | `number` | No | Page (Default: 1) |
+| `Limit` | `number` | No | Specifies the page size for pagination. Default page size is 100. (Default: 100) |
+| `Status` | `string` | No | Only return Disassembly with specified status (Default: null) |
+| `Search` | `string` | No | Only return Disassembly with search value contained in one of these fields: DisassemblyNumber, Location, Status, Name, ProductCode (Default: null) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Total` | `number \| string \| null` | No | — |
+| `Page` | `number \| string \| null` | No | — |
+| `Disassemblies` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="Disassemblies full type">
+
+```text
+{
+  TaskID?: string | null,
+  DisassemblyNumber?: string | null,
+  ProductID?: string | null,
+  ProductCode?: string | null,
+  ProductName?: string | null,
+  Quantity?: number | string | null,
+  LocationID?: string | null,
+  Location?: string | null,
+  Date?: string | null,
+  Status?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## saveOrder
+
+`disassemblies.saveOrder`
+
+Write the parts of a disassembly, start it or complete it, which changes stock. Lines you send replace the lines it has.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cin7.api.disassemblies.saveOrder({
+	body: {
+		TaskID: '122df91c-1ce5-46e2-86f7-52cc14e7964b',
+		Status: 'COMPLETED',
+		CompletionDate: '2017-12-21T00:00:00',
+		OrderLines: [{
+			ProductID: '8879b7f5-3aa7-4c7c-ba2c-d0bcc48ba7c3',
+			ProductCode: 'GB3-White',
+			BinID: null,
+			Bin: null,
+			BatchSN: null,
+			ExpiryDate: null,
+			Account: '715',
+			Quantity: 1,
+			Cost: 5,
+		}],
+		OrderServiceLines: [{
+			ProductID: '5c6a9204-275f-4a8b-8a90-317d674a4504',
+			Name: 'Half day training - Microsoft Office',
+			Account: '416',
+			Comments: 'Test',
+			Amount: 600,
+		}],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  TaskID?: string | null,
+  Status?: DRAFT | WORK IN PROGRESS | COMPLETED | VOIDED | null,
+  OrderLines?: {
+    ProductID?: string | null,
+    ProductCode?: string | null,
+    BinID?: string | null,
+    Bin?: string | null,
+    BatchSN?: string | null,
+    ExpiryDate?: string | null,
+    Account?: string | null,
+    Quantity?: number | null,
+    Cost?: number | null
+  }[],
+  CompletionDate?: string,
+  OrderServiceLines?: {
+    ProductID?: string,
+    Name?: string,
+    Account?: string,
+    Comments?: string,
+    Amount?: number
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `TaskID` | `string \| null` | No | — |
+| `Status` | `string \| null` | No | — |
+| `CompletionDate` | `string \| null` | No | — |
+| `OrderLines` | `object[] \| null` | No | — |
+| `OrderServiceLines` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="OrderLines full type">
+
+```text
+{
+  ProductID?: string | null,
+  ProductCode?: string | null,
+  Name?: string | null,
+  BinID?: JsonValue | null,
+  Bin?: JsonValue | null,
+  Unit?: string | null,
+  BatchSN?: JsonValue | null,
+  ExpiryDate?: JsonValue | null,
+  Account?: string | null,
+  Quantity?: number | string | null,
+  Cost?: number | string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="OrderServiceLines full type">
+
+```text
+{
+  ProductID?: string | null,
+  Name?: string | null,
+  Account?: string | null,
+  Comments?: string | null,
+  Amount?: number | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## undo
+
+`disassemblies.undo`
+
+Undo a disassembly of a product into its parts, so it goes back to a draft that can be changed. What it did to stock and accounts is taken back.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cin7.api.disassemblies.undo({ ID: '0bd90aa9-72f9-4f9c-bb0d-9f7cc406b07a' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ID` | `string` | Yes | ID of Disassembly to Void or Undo |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `TaskID` | `string \| null` | No | — |
+| `DisassemblyNumber` | `string \| null` | No | — |
+| `Status` | `string \| null` | No | — |
+| `ProductID` | `string \| null` | No | — |
+| `ProductCode` | `string \| null` | No | — |
+| `ProductName` | `string \| null` | No | — |
+| `LocationID` | `string \| null` | No | — |
+| `Location` | `string \| null` | No | — |
+| `CompletionDate` | `string \| null` | No | — |
+| `WIPAccount` | `string \| null` | No | — |
+| `Quantity` | `number \| string \| null` | No | — |
+| `AssemblyInstructionURL` | `string \| null` | No | — |
+| `PickLines` | `JsonValue[] \| null` | No | — |
+| `OrderLines` | `JsonValue[] \| null` | No | — |
+| `OrderServiceLines` | `JsonValue[] \| null` | No | — |
+| `Transactions` | `JsonValue[] \| null` | No | — |
+| `Errors` | `JsonValue[] \| null` | No | — |
+
+
+
+---
+
+## void
+
+`disassemblies.void`
+
+Void a disassembly of a product into its parts. What it did to stock and accounts is taken back.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cin7.api.disassemblies.void({ ID: '0bd90aa9-72f9-4f9c-bb0d-9f7cc406b07a' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ID` | `string` | Yes | ID of Disassembly to Void or Undo |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `TaskID` | `string \| null` | No | — |
+| `DisassemblyNumber` | `string \| null` | No | — |
+| `Status` | `string \| null` | No | — |
+| `ProductID` | `string \| null` | No | — |
+| `ProductCode` | `string \| null` | No | — |
+| `ProductName` | `string \| null` | No | — |
+| `LocationID` | `string \| null` | No | — |
+| `Location` | `string \| null` | No | — |
+| `CompletionDate` | `string \| null` | No | — |
+| `WIPAccount` | `string \| null` | No | — |
+| `Quantity` | `number \| string \| null` | No | — |
+| `AssemblyInstructionURL` | `string \| null` | No | — |
+| `PickLines` | `JsonValue[] \| null` | No | — |
+| `OrderLines` | `JsonValue[] \| null` | No | — |
+| `OrderServiceLines` | `JsonValue[] \| null` | No | — |
+| `Transactions` | `JsonValue[] \| null` | No | — |
+| `Errors` | `JsonValue[] \| null` | No | — |
+
+
+
+---
+

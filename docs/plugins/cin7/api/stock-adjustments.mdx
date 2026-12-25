@@ -1,0 +1,725 @@
+---
+title: "Cin7 Core API: Stock Adjustments"
+sidebarTitle: "Stock Adjustments"
+description: "Cin7 Core API reference for Stock Adjustments: 7 `cin7.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Cin7 Core API reference](/plugins/cin7/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`stockAdjustments.create`
+
+Write a stock adjustment. If its status is completed, stock changes at once.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cin7.api.stockAdjustments.create({
+	body: {
+		EffectiveDate: '2017-12-01T00:00:00',
+		StocktakeNumber: 'ST-00024',
+		Status: 'DRAFT',
+		Account: '403',
+		Reference: '',
+		Comment: 'Test Comment',
+		ExistingStockLines: [{
+			ProductID: '1845a9cd-e523-4a69-993b-d35f5ec31fb8',
+			SKU: 'AF308',
+			ProductName: 'AF308 Ombré Tide Pool to Navy',
+			QuantityOnHand: 601,
+			Available: 601,
+			Adjustment: 600,
+			LocationID: 'cd3ed3bb-673a-4d48-b47b-5f92a973ae8c',
+			Location: 'Main Warehouse',
+			BatchSN: null,
+			ExpiryDate: null,
+			Comments: '',
+			ProductLength: 4,
+			ProductWidth: 4,
+			ProductHeight: 0.75,
+			ProductWeight: 2.128,
+			ProductCustomField1: null,
+			ProductCustomField2: null,
+			ProductCustomField3: null,
+			ProductCustomField4: null,
+			ProductCustomField5: null,
+			ProductCustomField6: null,
+			ProductCustomField7: null,
+			ProductCustomField8: null,
+			ProductCustomField9: null,
+			ProductCustomField10: null,
+		}],
+		NewStockLines: [],
+		Transactions: [],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  EffectiveDate?: string | null,
+  Status?: DRAFT | COMPLETED | null,
+  Account?: string | null,
+  Reference?: string | null,
+  Comment?: string | null,
+  UpdateOnHand?: boolean | null,
+  Lines?: {
+    ProductID?: string | null,
+    SKU?: string | null,
+    ProductName?: string | null,
+    Quantity?: number | null,
+    UnitCost?: number | null,
+    LocationID?: string | null,
+    Location?: string | null,
+    BatchSN?: string | null,
+    ExpiryDate?: string | null,
+    ReceivedDate?: string | null,
+    Comments?: string | null,
+    WeightUnits?: string | null,
+    DimensionsUnits?: string | null,
+    Image?: {
+      ID?: string | null,
+      ContentType?: string | null,
+      IsDefault?: boolean | null,
+      FileName?: string | null,
+      DownloadUrl?: string | null
+    }
+  }[],
+  StocktakeNumber?: string,
+  ExistingStockLines?: {
+    ProductID?: string,
+    SKU?: string,
+    ProductName?: string,
+    QuantityOnHand?: number,
+    Available?: number,
+    Adjustment?: number,
+    LocationID?: string,
+    Location?: string,
+    BatchSN?: JsonValue,
+    ExpiryDate?: JsonValue,
+    Comments?: string,
+    ProductLength?: number,
+    ProductWidth?: number,
+    ProductHeight?: number,
+    ProductWeight?: number,
+    ProductCustomField1?: JsonValue,
+    ProductCustomField2?: JsonValue,
+    ProductCustomField3?: JsonValue,
+    ProductCustomField4?: JsonValue,
+    ProductCustomField5?: JsonValue,
+    ProductCustomField6?: JsonValue,
+    ProductCustomField7?: JsonValue,
+    ProductCustomField8?: JsonValue,
+    ProductCustomField9?: JsonValue,
+    ProductCustomField10?: JsonValue
+  }[],
+  NewStockLines?: JsonValue[],
+  Transactions?: JsonValue[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `TaskID` | `string \| null` | No | — |
+| `EffectiveDate` | `string \| null` | No | — |
+| `StocktakeNumber` | `string \| null` | No | — |
+| `Status` | `string \| null` | No | — |
+| `Account` | `string \| null` | No | — |
+| `Reference` | `string \| null` | No | — |
+| `Comment` | `string \| null` | No | — |
+| `ExistingStockLines` | `object[] \| null` | No | — |
+| `NewStockLines` | `JsonValue[] \| null` | No | — |
+| `Transactions` | `JsonValue[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="ExistingStockLines full type">
+
+```text
+{
+  ProductID?: string | null,
+  SKU?: string | null,
+  ProductName?: string | null,
+  QuantityOnHand?: number | string | null,
+  Available?: number | string | null,
+  Adjustment?: number | string | null,
+  LocationID?: string | null,
+  Location?: string | null,
+  BatchSN?: JsonValue | null,
+  ExpiryDate?: JsonValue | null,
+  Comments?: string | null,
+  ProductLength?: number | string | null,
+  ProductWidth?: number | string | null,
+  ProductHeight?: number | string | null,
+  ProductWeight?: number | string | null,
+  ProductCustomField1?: JsonValue | null,
+  ProductCustomField2?: JsonValue | null,
+  ProductCustomField3?: JsonValue | null,
+  ProductCustomField4?: JsonValue | null,
+  ProductCustomField5?: JsonValue | null,
+  ProductCustomField6?: JsonValue | null,
+  ProductCustomField7?: JsonValue | null,
+  ProductCustomField8?: JsonValue | null,
+  ProductCustomField9?: JsonValue | null,
+  ProductCustomField10?: JsonValue | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createDraft
+
+`stockAdjustments.createDraft`
+
+Write a stock adjustment as a draft. Stock changes only when it is completed.
+
+**Risk:** `write`
+
+```ts
+await corsair.cin7.api.stockAdjustments.createDraft({
+	body: {
+		EffectiveDate: '2017-12-01T00:00:00',
+		Account: '403',
+		Reference: '',
+		Comment: 'Test Comment',
+		Lines: [{
+			ProductID: '1845a9cd-e523-4a69-993b-d35f5ec31fb8',
+			SKU: 'AF308',
+			ProductName: 'AF308 Ombré Tide Pool to Navy',
+			Quantity: 600,
+			UnitCost: 1,
+			LocationID: 'cd3ed3bb-673a-4d48-b47b-5f92a973ae8c',
+			Location: 'Main Warehouse',
+			BatchSN: null,
+			ExpiryDate: null,
+			ReceivedDate: '2017-12-01T00:00:00',
+			Comments: '',
+			WeightUnits: '',
+			DimensionsUnits: '',
+		}],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  EffectiveDate?: string | null,
+  Account?: string | null,
+  Reference?: string | null,
+  Comment?: string | null,
+  UpdateOnHand?: boolean | null,
+  Lines?: {
+    ProductID?: string | null,
+    SKU?: string | null,
+    ProductName?: string | null,
+    Quantity?: number | null,
+    UnitCost?: number | null,
+    LocationID?: string | null,
+    Location?: string | null,
+    BatchSN?: string | null,
+    ExpiryDate?: string | null,
+    ReceivedDate?: string | null,
+    Comments?: string | null,
+    WeightUnits?: string | null,
+    DimensionsUnits?: string | null,
+    Image?: {
+      ID?: string | null,
+      ContentType?: string | null,
+      IsDefault?: boolean | null,
+      FileName?: string | null,
+      DownloadUrl?: string | null
+    }
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `TaskID` | `string \| null` | No | — |
+| `EffectiveDate` | `string \| null` | No | — |
+| `StocktakeNumber` | `string \| null` | No | — |
+| `Status` | `string \| null` | No | — |
+| `Account` | `string \| null` | No | — |
+| `Reference` | `string \| null` | No | — |
+| `Comment` | `string \| null` | No | — |
+| `ExistingStockLines` | `object[] \| null` | No | — |
+| `NewStockLines` | `JsonValue[] \| null` | No | — |
+| `Transactions` | `JsonValue[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="ExistingStockLines full type">
+
+```text
+{
+  ProductID?: string | null,
+  SKU?: string | null,
+  ProductName?: string | null,
+  QuantityOnHand?: number | string | null,
+  Available?: number | string | null,
+  Adjustment?: number | string | null,
+  LocationID?: string | null,
+  Location?: string | null,
+  BatchSN?: JsonValue | null,
+  ExpiryDate?: JsonValue | null,
+  Comments?: string | null,
+  ProductLength?: number | string | null,
+  ProductWidth?: number | string | null,
+  ProductHeight?: number | string | null,
+  ProductWeight?: number | string | null,
+  ProductCustomField1?: JsonValue | null,
+  ProductCustomField2?: JsonValue | null,
+  ProductCustomField3?: JsonValue | null,
+  ProductCustomField4?: JsonValue | null,
+  ProductCustomField5?: JsonValue | null,
+  ProductCustomField6?: JsonValue | null,
+  ProductCustomField7?: JsonValue | null,
+  ProductCustomField8?: JsonValue | null,
+  ProductCustomField9?: JsonValue | null,
+  ProductCustomField10?: JsonValue | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`stockAdjustments.get`
+
+Read a stock adjustment with its lines.
+
+**Risk:** `read`
+
+```ts
+await corsair.cin7.api.stockAdjustments.get({ TaskID: '0bd90aa9-72f9-4f9c-bb0d-9f7cc406b07a' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `TaskID` | `string` | Yes | Returns detailed info of a particular Stock Adjustment |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `TaskID` | `string \| null` | No | — |
+| `EffectiveDate` | `string \| null` | No | — |
+| `StocktakeNumber` | `string \| null` | No | — |
+| `Status` | `string \| null` | No | — |
+| `Account` | `string \| null` | No | — |
+| `Reference` | `string \| null` | No | — |
+| `Comment` | `string \| null` | No | — |
+| `ExistingStockLines` | `JsonValue[] \| null` | No | — |
+| `NewStockLines` | `object[] \| null` | No | — |
+| `Transactions` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="NewStockLines full type">
+
+```text
+{
+  ProductID?: string | null,
+  SKU?: string | null,
+  ProductName?: string | null,
+  Quantity?: number | string | null,
+  UnitCost?: number | string | null,
+  LocationID?: string | null,
+  Location?: string | null,
+  BatchSN?: JsonValue | null,
+  ExpiryDate?: JsonValue | null,
+  ReceivedDate?: string | null,
+  Comments?: string | null,
+  ProductLength?: number | string | null,
+  ProductWidth?: number | string | null,
+  ProductHeight?: number | string | null,
+  ProductWeight?: number | string | null,
+  WeightUnits?: string | null,
+  DimensionsUnits?: string | null,
+  ProductCustomField1?: JsonValue | null,
+  ProductCustomField2?: JsonValue | null,
+  ProductCustomField3?: JsonValue | null,
+  ProductCustomField4?: JsonValue | null,
+  ProductCustomField5?: JsonValue | null,
+  ProductCustomField6?: JsonValue | null,
+  ProductCustomField7?: JsonValue | null,
+  ProductCustomField8?: JsonValue | null,
+  ProductCustomField9?: JsonValue | null,
+  ProductCustomField10?: JsonValue | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="Transactions full type">
+
+```text
+{
+  ID?: string | null,
+  Debit?: string | null,
+  Credit?: string | null,
+  Amount?: number | string | null,
+  EffectiveDate?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`stockAdjustments.list`
+
+List stock adjustments.
+
+**Risk:** `read`
+
+```ts
+await corsair.cin7.api.stockAdjustments.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Page` | `number` | No | Page |
+| `Limit` | `number` | No | Specifies the page size for pagination. Default page size is 100. |
+| `Status` | `string` | No | Only return stock adjustments with specified status |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Total` | `number \| string \| null` | No | — |
+| `Page` | `number \| string \| null` | No | — |
+| `StockAdjustmentList` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="StockAdjustmentList full type">
+
+```text
+{
+  TaskID?: string | null,
+  EffectiveDate?: string | null,
+  StocktakeNumber?: string | null,
+  Status?: string | null,
+  Account?: string | null,
+  Reference?: string | null,
+  Comment?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## undo
+
+`stockAdjustments.undo`
+
+Undo a stock adjustment, so it goes back to a draft that can be changed. What it did to stock and accounts is taken back.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cin7.api.stockAdjustments.undo({ ID: '0bd90aa9-72f9-4f9c-bb0d-9f7cc406b07a' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ID` | `string` | Yes | ID of Stock Adjustment to Void |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `TaskID` | `string \| null` | No | — |
+| `EffectiveDate` | `string \| null` | No | — |
+| `StocktakeNumber` | `string \| null` | No | — |
+| `Status` | `string \| null` | No | — |
+| `Account` | `string \| null` | No | — |
+| `Reference` | `string \| null` | No | — |
+| `Comment` | `string \| null` | No | — |
+| `ExistingStockLines` | `JsonValue[] \| null` | No | — |
+| `NewStockLines` | `JsonValue[] \| null` | No | — |
+| `Transactions` | `JsonValue[] \| null` | No | — |
+
+
+
+---
+
+## update
+
+`stockAdjustments.update`
+
+Change a stock adjustment, or complete it: stock changes then. Lines you send replace the lines it has.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cin7.api.stockAdjustments.update({
+	body: {
+		TaskID: '107e8ba9-418c-4233-bf80-369036867144',
+		EffectiveDate: '2017-12-01T00:00:00',
+		StocktakeNumber: 'ST-00022',
+		Status: 'COMPLETED',
+		Account: '403',
+		Reference: '',
+		Comment: 'Test Comment',
+		Lines: [{
+			ProductID: '1845a9cd-e523-4a69-993b-d35f5ec31fb8',
+			SKU: 'AF308',
+			ProductName: 'AF308 Ombré Tide Pool to Navy',
+			Quantity: 600,
+			UnitCost: 1,
+			LocationID: 'cd3ed3bb-673a-4d48-b47b-5f92a973ae8c',
+			Location: 'Main Warehouse',
+			BatchSN: null,
+			ExpiryDate: null,
+			ReceivedDate: '2017-12-01T00:00:00',
+			Comments: '',
+			WeightUnits: '',
+			DimensionsUnits: '',
+		}],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  TaskID: string,
+  EffectiveDate?: string | null,
+  Status?: DRAFT | COMPLETED | null,
+  Account?: string | null,
+  Reference?: string | null,
+  Comment?: string | null,
+  UpdateOnHand?: boolean | null,
+  Lines?: {
+    ProductID?: string | null,
+    SKU?: string | null,
+    ProductName?: string | null,
+    Quantity?: number | null,
+    UnitCost?: number | null,
+    LocationID?: string | null,
+    Location?: string | null,
+    BatchSN?: string | null,
+    ExpiryDate?: string | null,
+    ReceivedDate?: string | null,
+    Comments?: string | null,
+    WeightUnits?: string | null,
+    DimensionsUnits?: string | null,
+    Image?: {
+      ID?: string | null,
+      ContentType?: string | null,
+      IsDefault?: boolean | null,
+      FileName?: string | null,
+      DownloadUrl?: string | null
+    }
+  }[],
+  StocktakeNumber?: string,
+  ExistingStockLines?: {
+    ProductID?: string,
+    SKU?: string,
+    ProductName?: string,
+    QuantityOnHand?: number,
+    Available?: number,
+    Adjustment?: number,
+    LocationID?: string,
+    Location?: string,
+    BatchSN?: JsonValue,
+    ExpiryDate?: JsonValue,
+    Comments?: string,
+    ProductLength?: number,
+    ProductWidth?: number,
+    ProductHeight?: number,
+    ProductWeight?: number,
+    ProductCustomField1?: JsonValue,
+    ProductCustomField2?: JsonValue,
+    ProductCustomField3?: JsonValue,
+    ProductCustomField4?: JsonValue,
+    ProductCustomField5?: JsonValue,
+    ProductCustomField6?: JsonValue,
+    ProductCustomField7?: JsonValue,
+    ProductCustomField8?: JsonValue,
+    ProductCustomField9?: JsonValue,
+    ProductCustomField10?: JsonValue
+  }[],
+  NewStockLines?: JsonValue[],
+  Transactions?: JsonValue[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `TaskID` | `string \| null` | No | — |
+| `EffectiveDate` | `string \| null` | No | — |
+| `StocktakeNumber` | `string \| null` | No | — |
+| `Status` | `string \| null` | No | — |
+| `Account` | `string \| null` | No | — |
+| `Reference` | `string \| null` | No | — |
+| `Comment` | `string \| null` | No | — |
+| `ExistingStockLines` | `object[] \| null` | No | — |
+| `NewStockLines` | `JsonValue[] \| null` | No | — |
+| `Transactions` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="ExistingStockLines full type">
+
+```text
+{
+  ProductID?: string | null,
+  SKU?: string | null,
+  ProductName?: string | null,
+  QuantityOnHand?: number | string | null,
+  Available?: number | string | null,
+  Adjustment?: number | string | null,
+  LocationID?: string | null,
+  Location?: string | null,
+  BatchSN?: JsonValue | null,
+  ExpiryDate?: JsonValue | null,
+  Comments?: string | null,
+  ProductLength?: number | string | null,
+  ProductWidth?: number | string | null,
+  ProductHeight?: number | string | null,
+  ProductWeight?: number | string | null,
+  WeightUnits?: string | null,
+  DimensionsUnits?: string | null,
+  ProductCustomField1?: JsonValue | null,
+  ProductCustomField2?: JsonValue | null,
+  ProductCustomField3?: JsonValue | null,
+  ProductCustomField4?: JsonValue | null,
+  ProductCustomField5?: JsonValue | null,
+  ProductCustomField6?: JsonValue | null,
+  ProductCustomField7?: JsonValue | null,
+  ProductCustomField8?: JsonValue | null,
+  ProductCustomField9?: JsonValue | null,
+  ProductCustomField10?: JsonValue | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="Transactions full type">
+
+```text
+{
+  ID?: string | null,
+  Debit?: string | null,
+  Credit?: string | null,
+  Amount?: number | string | null,
+  EffectiveDate?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## void
+
+`stockAdjustments.void`
+
+Void a stock adjustment. What it did to stock and accounts is taken back.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cin7.api.stockAdjustments.void({ ID: '0bd90aa9-72f9-4f9c-bb0d-9f7cc406b07a' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ID` | `string` | Yes | ID of Stock Adjustment to Void |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `TaskID` | `string \| null` | No | — |
+| `EffectiveDate` | `string \| null` | No | — |
+| `StocktakeNumber` | `string \| null` | No | — |
+| `Status` | `string \| null` | No | — |
+| `Account` | `string \| null` | No | — |
+| `Reference` | `string \| null` | No | — |
+| `Comment` | `string \| null` | No | — |
+| `ExistingStockLines` | `JsonValue[] \| null` | No | — |
+| `NewStockLines` | `JsonValue[] \| null` | No | — |
+| `Transactions` | `JsonValue[] \| null` | No | — |
+
+
+
+---
+
