@@ -1242,6 +1242,7 @@ export const BaseProviders = [
 	'openalex',
 	'opencage',
 	'openexchangerates',
+	'openfda',
 	'opengraph',
 	'openlayer',
 	'openlibrary',
@@ -3160,6 +3161,7 @@ export const ProviderDisplayNames = {
 	openalex: 'OpenAlex',
 	opencage: 'OpenCage',
 	openexchangerates: 'OpenExchangeRates',
+	openfda: 'openFDA',
 	opengraph: 'OpenGraph.io',
 	openlayer: 'Openlayer',
 	openlibrary: 'Open Library',
@@ -5085,6 +5087,7 @@ export type AllProviders =
 	| 'openalex'
 	| 'opencage'
 	| 'openexchangerates'
+	| 'openfda'
 	| 'opengraph'
 	| 'openlayer'
 	| 'openlibrary'
