@@ -58,7 +58,8 @@ const WORDS: Record<number, string> = {
 	429: 'too many requests, wait before the next one',
 };
 
-function retryAfter(response: Response) {
+/** The wait a refusal asks for, in milliseconds. */
+export function retryAfter(response: Response) {
 	const header = response.headers.get('Retry-After');
 	if (!header) return undefined;
 	const ms = Number.isFinite(Number(header))

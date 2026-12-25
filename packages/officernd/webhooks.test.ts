@@ -102,6 +102,12 @@ test('hands on ids, without card details and names', async () => {
 			},
 			{ id: 'b1', memberId: 'm1', locationId: 'l1', resourceId: 'r1' },
 		],
+		[
+			'invoice.charge.removed',
+			'charge.deleted',
+			{ object: { _id: 'c1', payment: 'i1', amount: 100 } },
+			{ id: 'c1', paymentId: 'i1' },
+		],
 	];
 	for (const [eventType, name, data, more] of cases) {
 		const [group, verb] = name.split('.');

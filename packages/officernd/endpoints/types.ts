@@ -396,6 +396,12 @@ const addResourceInput = z.strictObject({
 			'Shows if the price is increased for this resource when the contract is rolling.',
 		),
 });
+const socialProfilesRequestInput = z.strictObject({
+	linkedin: z.string().optional().describe('LinkedIn profile URL or handle'),
+	twitter: z.string().optional().describe('Twitter/X profile URL or handle'),
+	instagram: z.string().optional().describe('Instagram profile URL or handle'),
+	facebook: z.string().optional().describe('Facebook profile URL'),
+});
 const memberBillingDetailsRequestInput = z.strictObject({
 	billingName: z
 		.string()
@@ -427,12 +433,12 @@ const memberBillingDetailsRequestInput = z.strictObject({
 	billingAddress: addressRequestInput
 		.optional()
 		.describe('The billing address of the member.'),
-});
-const socialProfilesRequestInput = z.strictObject({
-	linkedin: z.string().optional().describe('LinkedIn profile URL or handle'),
-	twitter: z.string().optional().describe('Twitter/X profile URL or handle'),
-	instagram: z.string().optional().describe('Instagram profile URL or handle'),
-	facebook: z.string().optional().describe('Facebook profile URL'),
+	taxRate: z
+		.string()
+		.optional()
+		.describe(
+			'The id of the tax rate for the member, from accounting.listTaxRates. Send the one members.get shows, because it may be cleared without it.',
+		),
 });
 const accountingResultInput = z.strictObject({
 	provider: z
@@ -1196,7 +1202,7 @@ const locationResultReply = z.looseObject({
 	properties: map.nullish(),
 	_id: text.nullish(),
 	name: text.nullish(),
-	address: addressReply.nullish(),
+	address: z.union([addressReply, text]).nullish(),
 	timezone: text.nullish(),
 	isOpen: flag.nullish(),
 	isPublic: flag.nullish(),
@@ -1380,14 +1386,14 @@ const planResultDto2ReplySchema = z.looseObject({
 	shouldProrate: flag.nullish(),
 	credits: z.array(map).nullish(),
 	useCoins: flag.nullish(),
-	passesForLocations: z.array(count).nullish(),
+	passesForLocations: z.union([z.array(count), count]).nullish(),
 	extras: z.array(map).nullish(),
 	requiresApproval: flag.nullish(),
 	allowsCancellation: flag.nullish(),
 	forMembers: flag.nullish(),
 	forTeamMembers: flag.nullish(),
 	forNonMembers: flag.nullish(),
-	markupPercent: count.nullish(),
+	markupPercent: z.union([count, flag]).nullish(),
 	shouldPassesGrantActiveStatus: flag.nullish(),
 	amenities: z.array(text).nullish(),
 });
@@ -1822,79 +1828,84 @@ export const officerndEndpointInputSchemas = {
 			.optional()
 			.describe('Records per page, at most 50. Default: 50.'),
 	}),
-	'bookings.create': z.strictObject({
-		isSilent: z
-			.boolean()
-			.optional()
-			.describe(
-				'Whether to send notifications to the member. If true, a notification will not be sent. If false or not passed at all, the notification will be sent as normal.',
+	'bookings.create': z
+		.strictObject({
+			isSilent: z
+				.boolean()
+				.optional()
+				.describe(
+					'Whether to send notifications to the member. If true, a notification will not be sent. If false or not passed at all, the notification will be sent as normal.',
+				),
+			enforceBookingPolicy: z
+				.boolean()
+				.optional()
+				.describe(
+					'Whether to enforce the booking policy and member validation rules for this request. If true, member validations (business hours, min/max duration, future-booking limits, credits-only rule, recurrence span) and booking-policy-driven tentative/approval flagging are applied. If false or not passed at all, the request behaves as it does today, with no additional validation or policy-driven flagging.',
+				),
+			properties: map
+				.optional()
+				.describe(
+					'An object that contains all custom properties that can be applied to the item.',
+				),
+			start: z.string().describe('The start date of the booking.'),
+			end: z.string().describe('The end date of the booking.'),
+			resource: id.describe(
+				'The _id of the resource associated with the booking.',
 			),
-		enforceBookingPolicy: z
-			.boolean()
-			.optional()
-			.describe(
-				'Whether to enforce the booking policy and member validation rules for this request. If true, member validations (business hours, min/max duration, future-booking limits, credits-only rule, recurrence span) and booking-policy-driven tentative/approval flagging are applied. If false or not passed at all, the request behaves as it does today, with no additional validation or policy-driven flagging.',
-			),
-		properties: map
-			.optional()
-			.describe(
-				'An object that contains all custom properties that can be applied to the item.',
-			),
-		start: z.string().describe('The start date of the booking.'),
-		end: z.string().describe('The end date of the booking.'),
-		resource: id.describe(
-			'The _id of the resource associated with the booking.',
+			description: z
+				.string()
+				.optional()
+				.describe('The description of the booking.'),
+			title: z.string().optional().describe('The title of the booking.'),
+			isTentative: z
+				.boolean()
+				.optional()
+				.describe('Determines whether the booking is confirmed or not.'),
+			serviceSlots: map
+				.optional()
+				.describe(
+					'Determines whether the booking has buffer slots before and after.',
+				),
+			extras: z
+				.array(map)
+				.optional()
+				.describe(
+					'Contains all the extra fees associated with the booking. You can enter the id of the one-off that will be used as an extra and its quantity.',
+				),
+			isFree: z
+				.boolean()
+				.optional()
+				.describe('Determines whether the booking is free or not.'),
+			member: id
+				.optional()
+				.describe('The _id of the member associated with the booking.'),
+			company: id
+				.optional()
+				.describe('The _id of the company associated with the booking.'),
+			members: z
+				.array(id)
+				.optional()
+				.describe(
+					'An array containing a list of all the _ids of teammates associated with the booking. This is possible if the member associated with the booking is part of a company - these company members can be added here.',
+				),
+			visitors: z
+				.array(id)
+				.optional()
+				.describe(
+					'An array containg a list of all the _ids of external visitors associated with the booking.',
+				),
+			recurrence: map
+				.optional()
+				.describe('Determines the recurrence rules for the booking.'),
+			source: z
+				.string()
+				.optional()
+				.describe('Shows where the booking was created'),
+		})
+		.refine(
+			(value) => value.member !== undefined || value.company !== undefined,
+			'Give the member or company it is for',
 		),
-		description: z
-			.string()
-			.optional()
-			.describe('The description of the booking.'),
-		title: z.string().optional().describe('The title of the booking.'),
-		isTentative: z
-			.boolean()
-			.optional()
-			.describe('Determines whether the booking is confirmed or not.'),
-		serviceSlots: map
-			.optional()
-			.describe(
-				'Determines whether the booking has buffer slots before and after.',
-			),
-		extras: z
-			.array(map)
-			.optional()
-			.describe(
-				'Contains all the extra fees associated with the booking. You can enter the id of the one-off that will be used as an extra and its quantity.',
-			),
-		isFree: z
-			.boolean()
-			.optional()
-			.describe('Determines whether the booking is free or not.'),
-		member: id
-			.optional()
-			.describe('The _id of the member associated with the booking.'),
-		company: id
-			.optional()
-			.describe('The _id of the company associated with the booking.'),
-		members: z
-			.array(id)
-			.optional()
-			.describe(
-				'An array containing a list of all the _ids of teammates associated with the booking. This is possible if the member associated with the booking is part of a company - these company members can be added here.',
-			),
-		visitors: z
-			.array(id)
-			.optional()
-			.describe(
-				'An array containg a list of all the _ids of external visitors associated with the booking.',
-			),
-		recurrence: map
-			.optional()
-			.describe('Determines the recurrence rules for the booking.'),
-		source: z
-			.string()
-			.optional()
-			.describe('Shows where the booking was created'),
-	}),
 	'bookings.cancel': z.strictObject({
 		bookingId: segment.describe('booking id'),
 		isSilent: z
@@ -2173,7 +2184,7 @@ export const officerndEndpointInputSchemas = {
 	'charges.create': z.strictObject({
 		payment: id.describe('The payment for which the charge should be created'),
 		date: z.string().describe('The date of the charge'),
-		amount: z.number().describe('The amount of the charge.'),
+		amount: z.number().positive().describe('The amount of the charge.'),
 		account: z
 			.string()
 			.describe('The account with which the charge will be associated.'),
@@ -2191,7 +2202,7 @@ export const officerndEndpointInputSchemas = {
 			.enum(['pending', 'fail', 'success', 'refund'])
 			.optional()
 			.describe(
-				'The status of the charge. If not specified the default status is "Success".',
+				'success counts as money received, and is what OfficeRnD sets when you give none.',
 			),
 		source: z
 			.string()
@@ -2206,7 +2217,11 @@ export const officerndEndpointInputSchemas = {
 			'The id of the payment for which the charge should be updated',
 		),
 		date: z.string().optional().describe('The date of the charge'),
-		amount: z.number().optional().describe('The amount of the charge.'),
+		amount: z
+			.number()
+			.positive()
+			.optional()
+			.describe('The amount of the charge.'),
 		reference: z
 			.string()
 			.optional()
@@ -2219,9 +2234,8 @@ export const officerndEndpointInputSchemas = {
 			),
 		status: z
 			.enum(['pending', 'fail', 'success', 'refund'])
-			.optional()
 			.describe(
-				'The status of the charge. If not specified the default status is "Success".',
+				'Send the status the charge has, as charges.list shows it, unless you want to change it. success counts as money received.',
 			),
 	}),
 	'charges.delete': z.strictObject({
@@ -2373,11 +2387,9 @@ export const officerndEndpointInputSchemas = {
 				.describe(
 					'Payment provider configuration for processing charges. Required when shouldChargeImmediatelly is true. Currently only Stripe is supported.',
 				),
-			notifications: notificationSettingsInput
-				.optional()
-				.describe(
-					'Controls which email notifications are sent after the checkout completes.',
-				),
+			notifications: notificationSettingsInput.describe(
+				'Controls which email notifications are sent after the checkout completes.',
+			),
 			signatureMeta: z
 				.string()
 				.optional()
@@ -2577,12 +2589,6 @@ export const officerndEndpointInputSchemas = {
 		address: addressRequestInput
 			.optional()
 			.describe('The address of the company.'),
-		billingDetails: companyBillingDetailsRequestInput
-			.optional()
-			.describe('The billing details of the company.'),
-		portalPrivacy: portalPrivacyRequestInput
-			.optional()
-			.describe('The portal privacy settings of the company.'),
 		hasActiveMembersAllowance: z
 			.boolean()
 			.optional()
@@ -2614,7 +2620,6 @@ export const officerndEndpointInputSchemas = {
 				.string()
 				.optional()
 				.describe('The description of the company.'),
-			email: z.string().optional().describe('The email of the company.'),
 			image: z
 				.string()
 				.optional()
@@ -2631,6 +2636,7 @@ export const officerndEndpointInputSchemas = {
 	'companies.setBilling': z
 		.strictObject({
 			companyId: segment.describe('company id'),
+			email: z.string().optional().describe('The email of the company.'),
 			billingDetails: companyBillingDetailsRequestInput
 				.optional()
 				.describe('The billing details of the company.'),
@@ -2870,54 +2876,75 @@ export const officerndEndpointInputSchemas = {
 			.optional()
 			.describe('Records per page, at most 50. Default: 50.'),
 	}),
-	'credits.create': z.strictObject({
-		count: z.number().describe('The number of credits granted.'),
-		validFor: z
-			.enum(['rates', 'resourceTypes', 'all'])
-			.optional()
-			.describe('The valid for of the credits.'),
-		resourceTypes: z
-			.array(z.string())
-			.optional()
-			.describe('The resource types for which the credits are applied.'),
-		company: id
-			.optional()
-			.describe(
-				'The _id of the company with which the credits are associated.',
-			),
-		member: id
-			.optional()
-			.describe('The _id of the member with which the credits are associated.'),
-		resourceRates: z
-			.array(z.string())
-			.optional()
-			.describe(
-				'An array that contains the _ids of the resource rates for which the credits will be valid. If left empty the credits will be valid for all rates.',
-			),
-		intervalLength: z
-			.enum(['month', 'once'])
-			.optional()
-			.describe(
-				'Determines the recurrence of the credits. Can be either "month" or "once". If unspecified the credits issued will be set as "once".',
-			),
-		startDate: z
-			.string()
-			.optional()
-			.describe(
-				'The start date of the monthly recurring credits. Should be used only for credits with "intervalLength" set to "month".',
-			),
-		endDate: z
-			.string()
-			.optional()
-			.describe(
-				'The end date of the monthly recurring credits. Should be used only for credits with "intervalLength" set to "month".',
-			),
-	}),
+	'credits.create': z
+		.strictObject({
+			count: z.number().positive().describe('The number of credits granted.'),
+			validFor: z
+				.enum(['rates', 'resourceTypes', 'all'])
+				.optional()
+				.describe('The valid for of the credits.'),
+			resourceTypes: z
+				.array(z.string())
+				.optional()
+				.describe('The resource types for which the credits are applied.'),
+			company: id
+				.optional()
+				.describe(
+					'The _id of the company with which the credits are associated.',
+				),
+			member: id
+				.optional()
+				.describe(
+					'The _id of the member with which the credits are associated.',
+				),
+			resourceRates: z
+				.array(z.string())
+				.optional()
+				.describe(
+					'An array that contains the _ids of the resource rates for which the credits will be valid. If left empty the credits will be valid for all rates.',
+				),
+			intervalLength: z
+				.enum(['month', 'once'])
+				.optional()
+				.describe(
+					'Determines the recurrence of the credits. Can be either "month" or "once". If unspecified the credits issued will be set as "once".',
+				),
+			startDate: z
+				.string()
+				.optional()
+				.describe(
+					'The start date of the monthly recurring credits. Should be used only for credits with "intervalLength" set to "month".',
+				),
+			endDate: z
+				.string()
+				.optional()
+				.describe(
+					'The end date of the monthly recurring credits. Should be used only for credits with "intervalLength" set to "month".',
+				),
+			validFrom: z
+				.string()
+				.optional()
+				.describe('From when the credits can be used.'),
+			validTo: z
+				.string()
+				.optional()
+				.describe(
+					'Until when the credits can be used, for monthly credits and for those given once.',
+				),
+		})
+		.refine(
+			(value) => value.member !== undefined || value.company !== undefined,
+			'Give the member or company it is for',
+		),
 	'credits.get': z.strictObject({ creditsId: segment.describe('credits id') }),
 	'credits.update': z
 		.strictObject({
 			creditsId: segment.describe('Id of the credits.'),
-			count: z.number().optional().describe('The number of credits granted.'),
+			count: z
+				.number()
+				.min(0)
+				.optional()
+				.describe('The number of credits granted.'),
 		})
 		.refine(
 			(value) => Object.keys(value).length > 1,
@@ -3089,48 +3116,53 @@ export const officerndEndpointInputSchemas = {
 			.optional()
 			.describe('Records per page, at most 50. Default: 50.'),
 	}),
-	'fees.create': z.strictObject({
-		shouldUseCoins: z
-			.boolean()
-			.optional()
-			.describe(
-				"Used to determine whether the fee you want to add should use coins valid for one-off fees. In order for this to work the fee you're adding must have a plan selected.",
-			),
-		properties: map
-			.optional()
-			.describe(
-				'An object that contains all custom properties that can be applied to the item.',
-			),
-		name: z.string().describe('The name of the fee.'),
-		issueDate: z.string().describe('The issue date of the fee.'),
-		location: id.describe('The _id of the location of the fee.'),
-		plan: id.describe('The _id of the plan of the fee.'),
-		price: z.number().describe('The price of the fee.'),
-		member: id
-			.optional()
-			.describe('The _id of the member associated with the fee.'),
-		company: id
-			.optional()
-			.describe('The _id of the company associated with the fee.'),
-		quantity: z
-			.number()
-			.optional()
-			.describe(
-				'The quantity of the fee. If ommited, the quantity will be set to 1.',
-			),
-		shouldBillInAdvance: z
-			.boolean()
-			.optional()
-			.describe(
-				'If true, the one-off charge is billed in advance (respecting its date). By default one-off charges are not billed in advance.',
-			),
-		isPersonal: z
-			.boolean()
-			.optional()
-			.describe(
-				'If true, the one-off charge is billed to the assigned member and not to the company.',
-			),
-	}),
+	'fees.create': z
+		.strictObject({
+			shouldUseCoins: z
+				.boolean()
+				.optional()
+				.describe(
+					"Used to determine whether the fee you want to add should use coins valid for one-off fees. In order for this to work the fee you're adding must have a plan selected.",
+				),
+			properties: map
+				.optional()
+				.describe(
+					'An object that contains all custom properties that can be applied to the item.',
+				),
+			name: z.string().describe('The name of the fee.'),
+			issueDate: z.string().describe('The issue date of the fee.'),
+			location: id.describe('The _id of the location of the fee.'),
+			plan: id.describe('The _id of the plan of the fee.'),
+			price: z.number().describe('The price of the fee.'),
+			member: id
+				.optional()
+				.describe('The _id of the member associated with the fee.'),
+			company: id
+				.optional()
+				.describe('The _id of the company associated with the fee.'),
+			quantity: z
+				.number()
+				.optional()
+				.describe(
+					'The quantity of the fee. If ommited, the quantity will be set to 1.',
+				),
+			shouldBillInAdvance: z
+				.boolean()
+				.optional()
+				.describe(
+					'If true, the one-off charge is billed in advance (respecting its date). By default one-off charges are not billed in advance.',
+				),
+			isPersonal: z
+				.boolean()
+				.optional()
+				.describe(
+					'If true, the one-off charge is billed to the assigned member and not to the company.',
+				),
+		})
+		.refine(
+			(value) => value.member !== undefined || value.company !== undefined,
+			'Give the member or company it is for',
+		),
 	'fees.count': z.strictObject({}),
 	'fees.get': z.strictObject({ feeId: segment.describe('fee id') }),
 	'fees.update': z
@@ -3359,12 +3391,6 @@ export const officerndEndpointInputSchemas = {
 		address: addressRequestInput
 			.optional()
 			.describe('The address of the member.'),
-		billingDetails: memberBillingDetailsRequestInput
-			.optional()
-			.describe('The billing details of the member.'),
-		portalPrivacy: portalPrivacyRequestInput
-			.optional()
-			.describe('The portal privacy settings of the member.'),
 		socialProfiles: socialProfilesRequestInput
 			.optional()
 			.describe('Social media profiles of the member.'),
@@ -3456,10 +3482,6 @@ export const officerndEndpointInputSchemas = {
 			startDate: instant
 				.optional()
 				.describe('The starting date of the member.'),
-			email: z
-				.string()
-				.optional()
-				.describe('The email the member will be associated with.'),
 			phone: z
 				.string()
 				.optional()
@@ -3478,6 +3500,10 @@ export const officerndEndpointInputSchemas = {
 	'members.setBilling': z
 		.strictObject({
 			memberId: segment.describe('member id'),
+			email: z
+				.string()
+				.optional()
+				.describe('The email the member will be associated with.'),
 			isBillingPerson: z
 				.boolean()
 				.optional()
@@ -3599,45 +3625,53 @@ export const officerndEndpointInputSchemas = {
 			.optional()
 			.describe('Records per page, at most 50. Default: 50.'),
 	}),
-	'memberships.create': z.strictObject({
-		properties: map
-			.optional()
-			.describe(
-				'An object that contains all custom properties that can be applied to the item.',
-			),
-		name: z.string().describe('The name of the membership.'),
-		startDate: z.string().describe('The start date of the membership.'),
-		location: id.describe('The location of the membership.'),
-		plan: id.describe('The _id of the plan associated with the membership.'),
-		endDate: z.string().optional().describe('The end date of the membership.'),
-		member: id
-			.optional()
-			.describe('The _id of the member associated with the membership.'),
-		company: id
-			.optional()
-			.describe('The _id of the company associated with the membership.'),
-		isPersonal: z
-			.boolean()
-			.optional()
-			.describe('If enabled, the membership will be charged to the member.'),
-		type: z
-			.enum(['month_to_month', 'fixed'])
-			.optional()
-			.describe(
-				'The type of the membership. If "fixed", the membership will be charged for a fixed period of time and the end date is required.',
-			),
-		intervalLength: z
-			.enum(['once', 'hour', 'day', 'month'])
-			.optional()
-			.describe(
-				'The membership interval. It could be "once", "hour", "day", or "month".',
-			),
-		price: z.number().optional().describe('The price of the membership.'),
-		deposit: z
-			.number()
-			.optional()
-			.describe('The deposit amount for the membership.'),
-	}),
+	'memberships.create': z
+		.strictObject({
+			properties: map
+				.optional()
+				.describe(
+					'An object that contains all custom properties that can be applied to the item.',
+				),
+			name: z.string().describe('The name of the membership.'),
+			startDate: z.string().describe('The start date of the membership.'),
+			location: id.describe('The location of the membership.'),
+			plan: id.describe('The _id of the plan associated with the membership.'),
+			endDate: z
+				.string()
+				.optional()
+				.describe('The end date of the membership.'),
+			member: id
+				.optional()
+				.describe('The _id of the member associated with the membership.'),
+			company: id
+				.optional()
+				.describe('The _id of the company associated with the membership.'),
+			isPersonal: z
+				.boolean()
+				.optional()
+				.describe('If enabled, the membership will be charged to the member.'),
+			type: z
+				.enum(['month_to_month', 'fixed'])
+				.optional()
+				.describe(
+					'The type of the membership. If "fixed", the membership will be charged for a fixed period of time and the end date is required.',
+				),
+			intervalLength: z
+				.enum(['once', 'hour', 'day', 'month'])
+				.optional()
+				.describe(
+					'The membership interval. It could be "once", "hour", "day", or "month".',
+				),
+			price: z.number().optional().describe('The price of the membership.'),
+			deposit: z
+				.number()
+				.optional()
+				.describe('The deposit amount for the membership.'),
+		})
+		.refine(
+			(value) => value.member !== undefined || value.company !== undefined,
+			'Give the member or company it is for',
+		),
 	'memberships.count': z.strictObject({}),
 	'memberships.get': z.strictObject({
 		membershipId: segment.describe('membership id'),
@@ -3832,42 +3866,52 @@ export const officerndEndpointInputSchemas = {
 			.optional()
 			.describe('Records per page, at most 50. Default: 50.'),
 	}),
-	'dayPasses.create': z.strictObject({
-		startDate: instant.describe(
-			'The start date of the monthly recurring passes. Should be used only for credits with "intervalLength" set to "month".',
+	'dayPasses.create': z
+		.strictObject({
+			startDate: instant.describe(
+				'The start date of the monthly recurring passes. Should be used only for credits with "intervalLength" set to "month".',
+			),
+			count: z.number().positive().describe('The number of passes granted.'),
+			intervalLength: z
+				.enum(['month', 'once'])
+				.describe(
+					'month gives the passes again each month, once gives them one time.',
+				),
+			endDate: instant
+				.optional()
+				.describe(
+					'The end date of the monthly recurring passes. Should be used only for credits with "intervalLength" set to "month".',
+				),
+			company: id
+				.optional()
+				.describe(
+					'The _id of the company with which the passes are associated.',
+				),
+			member: id
+				.optional()
+				.describe(
+					'The _id of the member with which the passes are associated.',
+				),
+			isPersonal: z
+				.boolean()
+				.describe(
+					'Shows if the set of passes is for a single member or if its shared for a company.',
+				),
+			resourceType: z
+				.string()
+				.describe('The type of the resource associated to the set of passes.'),
+		})
+		.refine(
+			(value) => value.member !== undefined || value.company !== undefined,
+			'Give the member or company it is for',
 		),
-		count: z.number().describe('The number of passes granted.'),
-		intervalLength: z
-			.enum(['month', 'once'])
-			.describe(
-				'month gives the passes again each month, once gives them one time.',
-			),
-		endDate: instant
-			.optional()
-			.describe(
-				'The end date of the monthly recurring passes. Should be used only for credits with "intervalLength" set to "month".',
-			),
-		company: id
-			.optional()
-			.describe('The _id of the company with which the passes are associated.'),
-		member: id
-			.optional()
-			.describe('The _id of the member with which the passes are associated.'),
-		isPersonal: z
-			.boolean()
-			.describe(
-				'Shows if the set of passes is for a single member or if its shared for a company.',
-			),
-		resourceType: z
-			.string()
-			.describe('The type of the resource associated to the set of passes.'),
-	}),
 	'dayPasses.get': z.strictObject({ passesId: segment.describe('passes id') }),
 	'dayPasses.update': z
 		.strictObject({
 			passesId: segment.describe('passes id'),
 			count: z
 				.number()
+				.min(0)
 				.optional()
 				.describe('The updated number of passes granted.'),
 		})
@@ -3917,7 +3961,7 @@ export const officerndEndpointInputSchemas = {
 			.describe(
 				'If payment is an invoice, a reference to the credit note, sourcing the credit. If payment is a credit note, a reference to the invoice the credit is allocated to.',
 			),
-		amount: z.number().describe('The allocated amount.'),
+		amount: z.number().positive().describe('The allocated amount.'),
 		accounting: accountingResultInput
 			.optional()
 			.describe('The accounting data for the allocation.'),
@@ -3981,42 +4025,48 @@ export const officerndEndpointInputSchemas = {
 			.optional()
 			.describe('Field and direction, such as createdAt:desc.'),
 	}),
-	'invoices.createOverpayment': z.strictObject({
-		date: z.string().describe('The issue date of the overpayment.'),
-		location: id.describe(
-			'A reference to the location the overpayment is issued for.',
-		),
-		lines: z
-			.array(addOverpaymentLineInput)
-			.describe('The line items of the overpayment.'),
-		member: id
-			.optional()
-			.describe('A reference to the member the payment is issued for.'),
-		company: id
-			.optional()
-			.describe('A reference to the company the overpayment is issued for.'),
-		currency: z
-			.string()
-			.optional()
-			.describe('The currency of the overpayment.'),
-		currencyConversionRate: z
-			.number()
-			.optional()
-			.describe(
-				"The conversion rate for the currency of the payment. If the payment's currency is different from the default currency, this rate will be used to convert the payment amount to the default currency.",
+	'invoices.createOverpayment': z
+		.strictObject({
+			date: z.string().describe('The issue date of the overpayment.'),
+			location: id.describe(
+				'A reference to the location the overpayment is issued for.',
 			),
-		chargeMethod: z
-			.string()
-			.optional()
-			.describe('The charge method of the overpayment.'),
-		number: z
-			.string()
-			.optional()
-			.describe('The payment number of the overpayment.'),
-		accounting: accountingRequestInput
-			.optional()
-			.describe('The accounting data of the overpayment.'),
-	}),
+			lines: z
+				.array(addOverpaymentLineInput)
+				.min(1)
+				.describe('The line items of the overpayment.'),
+			member: id
+				.optional()
+				.describe('A reference to the member the payment is issued for.'),
+			company: id
+				.optional()
+				.describe('A reference to the company the overpayment is issued for.'),
+			currency: z
+				.string()
+				.optional()
+				.describe('The currency of the overpayment.'),
+			currencyConversionRate: z
+				.number()
+				.optional()
+				.describe(
+					"The conversion rate for the currency of the payment. If the payment's currency is different from the default currency, this rate will be used to convert the payment amount to the default currency.",
+				),
+			chargeMethod: z
+				.string()
+				.optional()
+				.describe('The charge method of the overpayment.'),
+			number: z
+				.string()
+				.optional()
+				.describe('The payment number of the overpayment.'),
+			accounting: accountingRequestInput
+				.optional()
+				.describe('The accounting data of the overpayment.'),
+		})
+		.refine(
+			(value) => value.member !== undefined || value.company !== undefined,
+			'Give the member or company it is for',
+		),
 	'invoices.count': z.strictObject({}),
 	'invoices.listEInvoices': z
 		.strictObject({
@@ -4460,6 +4510,7 @@ export const officerndEndpointInputSchemas = {
 			),
 			exchangeRate: z
 				.number()
+				.positive()
 				.optional()
 				.describe('The exchange rate of the secondary currency.'),
 		})
@@ -4804,6 +4855,7 @@ export const officerndEndpointInputSchemas = {
 	'webhooks.create': z.strictObject({
 		eventTypes: z
 			.array(z.string())
+			.min(1)
 			.describe(
 				'An array containg the type of events associated with the webhook.',
 			),

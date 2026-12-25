@@ -13,7 +13,7 @@ Part of the [OfficeRnD Flex API reference](/plugins/officernd/api), which lists 
 
 `checkout.execute`
 
-Buy memberships, fees or a booking for a member. It can create an invoice, charge the member, send emails and have documents signed: options decides which. Use checkout.preview first.
+Buy memberships, fees or a booking for a member. options decides whether it creates an invoice at once, emails it and charges the member, and notifications who gets an email. A booking with fees is always invoiced and processed, whatever options says. Use checkout.preview first.
 
 **Risk:** `destructive` · **Irreversible**
 
@@ -26,6 +26,7 @@ await corsair.officernd.api.checkout.execute({
 		shouldChargeImmediately: false,
 		shouldRequireCreditCard: false,
 	},
+	notifications: { member: true, admin: false },
 	location: '603dfbc260f4054084125d36',
 	memberships: [{ plan: '5d1bcda0dbd6e40010479eec', startDate: '2027-06-01T00:00:00.000Z' }],
 });
@@ -45,7 +46,7 @@ await corsair.officernd.api.checkout.execute({
 | `documents` | `string[]` | No | Legal document _ids to sign during checkout. Must be provided together with signatureMeta for document signing to occur. |
 | `options` | `object` | Yes | Controls the billing behavior for this checkout, including invoice generation, payment charging, and credit card requirements. These settings override the organization's default billing flow. |
 | `paymentProvider` | `object` | No | Payment provider configuration for processing charges. Required when shouldChargeImmediatelly is true. Currently only Stripe is supported. |
-| `notifications` | `object` | No | Controls which email notifications are sent after the checkout completes. |
+| `notifications` | `object` | Yes | Controls which email notifications are sent after the checkout completes. |
 | `signatureMeta` | `string` | No | Base64-encoded signature data used when signing the legal documents specified in documents. Both fields must be provided together for document signing to occur. |
 | `shouldRequestApproval` | `boolean` | No | When true, the checkout creates the order but does not process payment. An approval request email is sent instead of the standard checkout confirmation. Payment validation is skipped in this mode. |
 

@@ -13,7 +13,7 @@ Part of the [OfficeRnD Flex API reference](/plugins/officernd/api), which lists 
 
 `bookings.cancel`
 
-Cancel a confirmed booking. A cancellation fee can follow unless skipCancellationPolicy is true. The member is notified unless isSilent is true.
+Cancel a confirmed booking. The id of a repeating booking can stand for the whole series. A cancellation fee can follow unless skipCancellationPolicy is true. The member is notified unless isSilent is true.
 
 **Risk:** `destructive` · **Irreversible**
 
@@ -122,7 +122,12 @@ Check whether a booking is possible and what it would cost. It returns the charg
 **Risk:** `read`
 
 ```ts
-await corsair.officernd.api.bookings.check({ resource: '603dfbc260f4054084125d36', start: '2024-10-31T13:00:00.000Z', end: '2024-10-31T13:00:00.000Z' });
+await corsair.officernd.api.bookings.check({
+	resource: '603dfbc260f4054084125d36',
+	start: '2024-10-31T13:00:00.000Z',
+	end: '2024-10-31T13:00:00.000Z',
+	member: '603dfbc260f4054084125d33',
+});
 ```
 
 **Input**
@@ -268,7 +273,12 @@ Book a resource for a member or company. It can create charges. The member is no
 **Risk:** `destructive`
 
 ```ts
-await corsair.officernd.api.bookings.create({ start: '2024-10-31T13:00:00.000Z', end: '2024-10-31T13:00:00.000Z', resource: '603dfbc260f4054084125d36' });
+await corsair.officernd.api.bookings.create({
+	start: '2024-10-31T13:00:00.000Z',
+	end: '2024-10-31T13:00:00.000Z',
+	resource: '603dfbc260f4054084125d36',
+	member: '603dfbc260f4054084125d33',
+});
 ```
 
 **Input**
@@ -382,7 +392,7 @@ await corsair.officernd.api.bookings.create({ start: '2024-10-31T13:00:00.000Z',
 
 `bookings.delete`
 
-Delete a booking. The member is notified unless isSilent is true.
+Delete a booking. The id of a repeating booking can stand for the whole series. The member is notified unless isSilent is true.
 
 **Risk:** `destructive` · **Irreversible**
 
@@ -812,7 +822,7 @@ await corsair.officernd.api.bookings.listOccurrences({ seriesStart: '2025-10-01T
 
 `bookings.update`
 
-Change a booking. start, end and resource are needed each time. The member is notified unless isSilent is true.
+Change a booking. start, end and resource are needed each time, and OfficeRnD does not say what happens to the rest you leave out: read the booking and send isFree, customPrice, extras and recurrence again. The id of a repeating booking can stand for the whole series. The member is notified unless isSilent is true.
 
 **Risk:** `destructive`
 

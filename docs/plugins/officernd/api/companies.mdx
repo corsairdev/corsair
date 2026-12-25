@@ -13,7 +13,7 @@ Part of the [OfficeRnD Flex API reference](/plugins/officernd/api), which lists 
 
 `companies.create`
 
-Add a company. The organization's automations may message people.
+Add a company. Billing details and privacy are set with companies.setBilling. The organization's automations may message people.
 
 **Risk:** `write`
 
@@ -34,8 +34,6 @@ await corsair.officernd.api.companies.create({ startDate: '2025-02-25T00:00:00.0
 | `image` | `string` | No | The logo/image URL of the company. |
 | `url` | `string` | No | The website URL of the company. |
 | `address` | `object` | No | The address of the company. |
-| `billingDetails` | `object` | No | The billing details of the company. |
-| `portalPrivacy` | `object` | No | The portal privacy settings of the company. |
 | `hasActiveMembersAllowance` | `boolean` | No | Indicates whether the "Active members allowance" setting is enabled. |
 | `activeMembersAllowanceLimit` | `number` | No | The limit of active member seats that can be added to the company. |
 
@@ -49,38 +47,6 @@ await corsair.officernd.api.companies.create({ startDate: '2025-02-25T00:00:00.0
   city?: string,
   street?: string,
   zip?: string
-}
-```
-</Accordion>
-
-<Accordion title="billingDetails full type">
-
-```text
-{
-  billingName?: string,
-  date?: number,
-  shouldSendOverdueReminders?: boolean,
-  vatNumber?: string,
-  registrationNumber?: string,
-  paymentMethod?: string,
-  billingAddress?: {
-    country?: string,
-    state?: string,
-    city?: string,
-    street?: string,
-    zip?: string
-  }
-}
-```
-</Accordion>
-
-<Accordion title="portalPrivacy full type">
-
-```text
-{
-  isVisible?: boolean,
-  showContactDetails?: boolean,
-  showSocialProfiles?: boolean
 }
 ```
 </Accordion>
@@ -466,7 +432,7 @@ await corsair.officernd.api.companies.list({});
 
 `companies.setBilling`
 
-Change the billing details of a company, its privacy in the portal, or its limit of active members. It changes what the customer is billed. Send each object whole.
+Change the email address or billing details of a company, its privacy in the portal, or its limit of active members. It changes what the customer is billed. Send each object whole. OfficeRnD takes no tax rate here, so sending billingDetails may clear the one companies.get shows: check it afterwards.
 
 **Risk:** `destructive`
 
@@ -479,6 +445,7 @@ await corsair.officernd.api.companies.setBilling({ companyId: 'abc123', hasActiv
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `companyId` | `string \| number` | Yes | company id |
+| `email` | `string` | No | The email of the company. |
 | `billingDetails` | `object` | No | The billing details of the company. |
 | `portalPrivacy` | `object` | No | The portal privacy settings of the company. |
 | `hasActiveMembersAllowance` | `boolean` | No | Indicates whether the "Active members allowance" setting is enabled. |
@@ -601,7 +568,7 @@ await corsair.officernd.api.companies.setBilling({ companyId: 'abc123', hasActiv
 
 `companies.update`
 
-Change the name, contacts, address or custom properties of a company. Send address whole. For billing, privacy and limits use companies.setBilling. The organization's automations may message people.
+Change the name, description, address or custom properties of a company. Send address whole. For the email address, billing, privacy and limits use companies.setBilling. The organization's automations may message people.
 
 **Risk:** `write`
 
@@ -619,7 +586,6 @@ await corsair.officernd.api.companies.update({ companyId: 'abc123', name: 'Acme'
 | `location` | `string \| number` | No | The location of the company. |
 | `name` | `string` | No | The name of the company. |
 | `description` | `string` | No | The description of the company. |
-| `email` | `string` | No | The email of the company. |
 | `image` | `string` | No | The logo/image URL of the company. |
 | `url` | `string` | No | The website URL of the company. |
 | `address` | `object` | No | The address of the company. |

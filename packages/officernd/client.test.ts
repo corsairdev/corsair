@@ -62,9 +62,33 @@ test('shares one new token after the old one ran out', async () => {
 			? Response.json({ access_token: 'new', expires_in: 3599 })
 			: Response.json({ _id: 'f1' }),
 	);
-	await Promise.all([1, 2, 3].map(() => api.floors.get({ floorId: 'f1' })));
+	await Promise.all(
+		Array.from({ length: 5 }, () => api.floors.get({ floorId: 'f1' })),
+	);
 	expect(urls().filter((url) => url.includes('identity'))).toHaveLength(1);
-	expect(urls()).toHaveLength(4);
+	expect([1, 2, 3, 4, 5].map(bearer)).toEqual(Array(5).fill('Bearer new'));
+	expect(urls()).toHaveLength(6);
+});
+
+test('calls that are refused with the same token share one new sign-in', async () => {
+	const api = connect();
+	token('old');
+	reply({ _id: 'f1' });
+	await api.floors.get({ floorId: 'f1' });
+	mock.mockClear();
+	mock.mockImplementation(async (address, init) => {
+		if (String(address).includes('identity'))
+			return Response.json({ access_token: 'new', expires_in: 3599 });
+		const used = new Headers(init?.headers).get('Authorization');
+		return used === 'Bearer new'
+			? Response.json({ _id: 'f1' })
+			: new Response('{}', { status: 401 });
+	});
+	await Promise.all(
+		Array.from({ length: 5 }, () => api.floors.get({ floorId: 'f1' })),
+	);
+	expect(urls().filter((url) => url.includes('identity'))).toHaveLength(1);
+	expect(urls()).toHaveLength(11);
 });
 
 test('keeps the wait of a refused sign-in', async () => {
@@ -77,6 +101,28 @@ test('keeps the wait of a refused sign-in', async () => {
 		retryAfter: 120_000,
 	});
 	expect(mock).toHaveBeenCalledTimes(1);
+	mock.mockResolvedValueOnce(
+		new Response('{}', {
+			status: 503,
+			headers: { 'Retry-After': new Date(Date.now() + 90_000).toUTCString() },
+		}),
+	);
+	const error = await api.floors.get({ floorId: 'f1' }).catch((e) => e);
+	expect(error.retryAfter).toBeGreaterThan(80_000);
+	expect(error.retryAfter).toBeLessThanOrEqual(90_000);
+});
+
+test('uses a token that lasts less than a minute for every call that waited for it', async () => {
+	const api = connect();
+	mock.mockImplementation(async (address) =>
+		String(address).includes('identity')
+			? Response.json({ access_token: 'short', expires_in: 30 })
+			: Response.json({ _id: 'f1' }),
+	);
+	await Promise.all(
+		Array.from({ length: 5 }, () => api.floors.get({ floorId: 'f1' })),
+	);
+	expect(urls().filter((url) => url.includes('identity'))).toHaveLength(1);
 });
 
 test('replaces a refused token once, for a change too', async () => {
@@ -192,6 +238,8 @@ test('needs approval for money, bookings and messages', async () => {
 		'memberships.create',
 		'fees.create',
 		'charges.create',
+		'charges.update',
+		'checkins.checkIn',
 		'credits.create',
 		'contracts.sign',
 		'members.setBilling',
@@ -206,6 +254,17 @@ test('needs approval for money, bookings and messages', async () => {
 		api.members.update({ memberId: 'a', isBillingPerson: true } as never),
 	).rejects.toThrow('there is no field isBillingPerson');
 	await expect(
+		api.members.update({ memberId: 'a', email: 'b@example.org' } as never),
+	).rejects.toThrow('there is no field email');
+	await expect(
+		api.companies.create({
+			name: 'a',
+			location: '603dfbc260f4054084125d36',
+			startDate: '2027-06-01T00:00:00Z',
+			billingDetails: { shouldSendOverdueReminders: true },
+		} as never),
+	).rejects.toThrow('there is no field billingDetails');
+	await expect(
 		api.members.create({
 			name: 'a',
 			location: '603dfbc260f4054084125d36',
@@ -214,4 +273,68 @@ test('needs approval for money, bookings and messages', async () => {
 		} as never),
 	).rejects.toThrow('there is no field isBillingPerson');
 	expect(mock).not.toHaveBeenCalled();
+});
+
+test('refuses money calls that leave out what decides', async () => {
+	const api = connect();
+	const id = '603dfbc260f4054084125d36';
+	await expect(
+		api.charges.update({ chargeId: id, payment: id } as never),
+	).rejects.toThrow('status');
+	await expect(
+		api.checkout.execute({
+			member: id,
+			memberships: [{ plan: id, startDate: '2027-06-01' }],
+			options: {
+				shouldSendInvoice: false,
+				shouldInvoiceImmediately: false,
+				shouldChargeImmediately: false,
+				shouldRequireCreditCard: false,
+			},
+		} as never),
+	).rejects.toThrow('notifications');
+	await expect(api.credits.create({ count: 5 })).rejects.toThrow(
+		'member or company',
+	);
+	await expect(api.credits.create({ count: -5, member: id })).rejects.toThrow(
+		'count',
+	);
+	await expect(
+		api.invoices.allocateCredit({ paymentId: id, target: id, amount: 0 }),
+	).rejects.toThrow('amount');
+	await expect(
+		api.webhooks.create({ url: 'https://example.com/a', eventTypes: [] }),
+	).rejects.toThrow('eventTypes');
+	expect(mock).not.toHaveBeenCalled();
+});
+
+test('sends billing details back as a read shows them, and dates for credits', async () => {
+	const api = connect();
+	const billingDetails = { billingName: 'Ann', taxRate: 't1' };
+	token();
+	reply({ _id: 'm1' });
+	await api.members.setBilling({ memberId: 'm1', billingDetails });
+	expect(JSON.parse(String(mock.mock.calls[1]![1]?.body))).toEqual({
+		billingDetails,
+	});
+	mock.mockClear();
+	token();
+	reply({ _id: 'c1' }, 201);
+	const credits = {
+		count: 5,
+		member: 'm1',
+		validFrom: '2027-06-01T00:00:00Z',
+		validTo: '2027-07-01T00:00:00Z',
+	};
+	await api.credits.create(credits);
+	expect(JSON.parse(String(mock.mock.calls[1]![1]?.body))).toEqual(credits);
+});
+
+test('takes a location whose address is a text', async () => {
+	const api = connect();
+	token();
+	reply({ results: [{ _id: 'l1', address: '' }] });
+	expect(await api.locations.list({})).toEqual({
+		results: [{ _id: 'l1', address: '' }],
+	});
 });

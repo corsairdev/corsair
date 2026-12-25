@@ -114,6 +114,8 @@ const normalized = z.object({
 	createdAt: z.string(),
 	/** The record the event is about. */
 	id: id.optional(),
+	/** Of a charge or allocation: the invoice, credit note or overpayment it belongs to. */
+	paymentId: id.optional(),
 	memberId: id.optional(),
 	companyId: id.optional(),
 	locationId: id.optional(),
@@ -131,6 +133,8 @@ function read({ data, ...value }: z.output<typeof incoming>): Payload {
 	const record = Object(data.object);
 	const found = {
 		id: idOf(data.object),
+		// Of a charge or allocation: the invoice, credit note or overpayment it belongs to.
+		paymentId: idOf(record.payment),
 		memberId: idOf(data.member) ?? idOf(record.member),
 		companyId: idOf(data.company) ?? idOf(record.company) ?? idOf(record.team),
 		locationId: idOf(record.location) ?? idOf(record.office),

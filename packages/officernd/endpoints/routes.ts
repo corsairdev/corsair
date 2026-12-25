@@ -154,7 +154,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			'Cancel a confirmed booking. A cancellation fee can follow unless skipCancellationPolicy is true. The member is notified unless isSilent is true.',
+			'Cancel a confirmed booking. The id of a repeating booking can stand for the whole series. A cancellation fee can follow unless skipCancellationPolicy is true. The member is notified unless isSilent is true.',
 	},
 	'bookings.count': {
 		method: 'GET',
@@ -178,7 +178,7 @@ export const routes = {
 		scope: 'flex.space.bookings.update',
 		riskLevel: 'destructive',
 		description:
-			'Change a booking. start, end and resource are needed each time. The member is notified unless isSilent is true.',
+			'Change a booking. start, end and resource are needed each time, and OfficeRnD does not say what happens to the rest you leave out: read the booking and send isFree, customPrice, extras and recurrence again. The id of a repeating booking can stand for the whole series. The member is notified unless isSilent is true.',
 	},
 	'bookings.delete': {
 		method: 'DELETE',
@@ -188,7 +188,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			'Delete a booking. The member is notified unless isSilent is true.',
+			'Delete a booking. The id of a repeating booking can stand for the whole series. The member is notified unless isSilent is true.',
 	},
 	'bookings.listOccurrences': {
 		method: 'GET',
@@ -269,7 +269,7 @@ export const routes = {
 		scope: 'flex.billing.charges.create',
 		riskLevel: 'destructive',
 		description:
-			'Record a payment for an invoice. The amount counts as received.',
+			'Record a payment for an invoice. The amount counts as received, also when you give no status.',
 	},
 	'charges.update': {
 		method: 'PUT',
@@ -277,7 +277,8 @@ export const routes = {
 		body: 'json',
 		scope: 'flex.billing.charges.update',
 		riskLevel: 'destructive',
-		description: 'Change a payment recorded for an invoice.',
+		description:
+			'Change a payment recorded for an invoice. Give the status charges.list shows for it, because OfficeRnD sets success when it is missing, and success counts as money received.',
 	},
 	'charges.delete': {
 		method: 'DELETE',
@@ -286,22 +287,24 @@ export const routes = {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			'Delete a payment recorded for an invoice. The invoice is open again.',
+			'Delete a payment recorded for an invoice. The amount no longer counts as received.',
 	},
 	'checkins.checkIn': {
 		method: 'POST',
 		path: '/checkins/{memberId}',
 		body: 'json',
 		scope: 'flex.community.checkins.create',
-		riskLevel: 'write',
-		description: 'Check a member in at a location.',
+		riskLevel: 'destructive',
+		description:
+			'Check a member in at a location. On a hot desk it spends a day pass of a member who uses day passes, and a short visit can cost half a pass, so give end when you know it.',
 	},
 	'checkins.checkOut': {
 		method: 'POST',
 		path: '/checkins/checkout/{memberId}',
 		scope: 'flex.community.checkins.update',
 		riskLevel: 'write',
-		description: 'Check a member out now.',
+		description:
+			'Check a member out now. It ends every open check-in of the member, and how long they stayed can decide between half a day pass and a whole one.',
 	},
 	'checkins.get': {
 		method: 'GET',
@@ -368,7 +371,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			'Buy memberships, fees or a booking for a member. It can create an invoice, charge the member, send emails and have documents signed: options decides which. Use checkout.preview first.',
+			'Buy memberships, fees or a booking for a member. options decides whether it creates an invoice at once, emails it and charges the member, and notifications who gets an email. A booking with fees is always invoiced and processed, whatever options says. Use checkout.preview first.',
 	},
 	'checkout.preview': {
 		method: 'POST',
@@ -435,7 +438,7 @@ export const routes = {
 		scope: 'flex.community.companies.create',
 		riskLevel: 'write',
 		description:
-			"Add a company. The organization's automations may message people.",
+			"Add a company. Billing details and privacy are set with companies.setBilling. The organization's automations may message people.",
 	},
 	'companies.get': {
 		method: 'GET',
@@ -451,7 +454,7 @@ export const routes = {
 		scope: 'flex.community.companies.update',
 		riskLevel: 'write',
 		description:
-			"Change the name, contacts, address or custom properties of a company. Send address whole. For billing, privacy and limits use companies.setBilling. The organization's automations may message people.",
+			"Change the name, description, address or custom properties of a company. Send address whole. For the email address, billing, privacy and limits use companies.setBilling. The organization's automations may message people.",
 	},
 	'companies.setBilling': {
 		method: 'PUT',
@@ -460,7 +463,7 @@ export const routes = {
 		scope: 'flex.community.companies.update',
 		riskLevel: 'destructive',
 		description:
-			'Change the billing details of a company, its privacy in the portal, or its limit of active members. It changes what the customer is billed. Send each object whole.',
+			'Change the email address or billing details of a company, its privacy in the portal, or its limit of active members. It changes what the customer is billed. Send each object whole. OfficeRnD takes no tax rate here, so sending billingDetails may clear the one companies.get shows: check it afterwards.',
 	},
 	'companies.delete': {
 		method: 'DELETE',
@@ -856,7 +859,7 @@ export const routes = {
 		scope: 'flex.community.members.create',
 		riskLevel: 'write',
 		description:
-			"Add a member. Portal access is given with members.setPortalAccess, and the role as billing or contact person with members.setBilling. The organization's automations may message people.",
+			"Add a member. Portal access is given with members.setPortalAccess, and billing details, privacy and the role as billing or contact person with members.setBilling. The organization's automations may message people.",
 	},
 	'members.count': {
 		method: 'GET',
@@ -896,7 +899,7 @@ export const routes = {
 		scope: 'flex.community.members.update',
 		riskLevel: 'write',
 		description:
-			"Change the name, contacts, address or custom properties of a member. Send address and socialProfiles whole, because OfficeRnD does not say whether parts of them are kept. For billing, privacy and tags use members.setBilling. The organization's automations may message people.",
+			"Change the name, phone number, address or custom properties of a member. Send address and socialProfiles whole, because OfficeRnD does not say whether parts of them are kept. For the email address, billing, privacy and tags use members.setBilling. The organization's automations may message people.",
 	},
 	'members.setBilling': {
 		method: 'PUT',
@@ -905,7 +908,7 @@ export const routes = {
 		scope: 'flex.community.members.update',
 		riskLevel: 'destructive',
 		description:
-			"Change a member's billing details, role as billing or contact person, privacy in the portal, or tags. It changes what the customer is billed. Send each object and list whole.",
+			"Change a member's email address, billing details, role as billing or contact person, privacy in the portal, or tags. It changes what the customer is billed. A billing person gets all invoices at that address, and portal access goes by it. Send each object and list whole, billingDetails with its taxRate, because what you leave out may be cleared.",
 	},
 	'members.delete': {
 		method: 'DELETE',
@@ -1226,7 +1229,8 @@ export const routes = {
 		comma: ['payment[$in]'],
 		scope: 'flex.billing.payments.documents.read',
 		riskLevel: 'read',
-		description: 'Get the electronic invoices of invoices and credit notes.',
+		description:
+			'Get the electronic invoices of invoices and credit notes. Give payment for one, or paymentIn for up to ten, not both.',
 	},
 	'invoices.get': {
 		method: 'GET',
@@ -1755,7 +1759,7 @@ export const routes = {
 		scope: 'flex.settings.webhooks.read',
 		riskLevel: 'read',
 		description:
-			'List webhooks. Values in the query of an address and signing secrets are hidden.',
+			'List webhooks. Of an address only the host is shown, and signing secrets are left out.',
 	},
 	'webhooks.create': {
 		method: 'POST',
@@ -1772,7 +1776,7 @@ export const routes = {
 		scope: 'flex.settings.webhooks.read',
 		riskLevel: 'read',
 		description:
-			'Get one webhook. Values in the query of its address and its signing secret are hidden.',
+			'Get one webhook. Of its address only the host is shown, and its signing secret is left out.',
 	},
 	'webhooks.update': {
 		method: 'PUT',

@@ -13,7 +13,7 @@ Part of the [OfficeRnD Flex API reference](/plugins/officernd/api), which lists 
 
 `charges.create`
 
-Record a payment for an invoice. The amount counts as received.
+Record a payment for an invoice. The amount counts as received, also when you give no status.
 
 **Risk:** `destructive`
 
@@ -36,7 +36,7 @@ await corsair.officernd.api.charges.create({
 | `account` | `string` | Yes | The account with which the charge will be associated. |
 | `reference` | `string` | No | A short description of the charge |
 | `providerChargeReference` | `string` | No | Provider payment gateway charge reference used for reconciliation and operational tooling. |
-| `status` | `pending \| fail \| success \| refund` | No | The status of the charge. If not specified the default status is "Success". |
+| `status` | `pending \| fail \| success \| refund` | No | success counts as money received, and is what OfficeRnD sets when you give none. |
 | `source` | `string` | No | The origin of the charge, you should denote entries created from the API accordingly. |
 
 
@@ -85,7 +85,7 @@ await corsair.officernd.api.charges.create({
 
 `charges.delete`
 
-Delete a payment recorded for an invoice. The invoice is open again.
+Delete a payment recorded for an invoice. The amount no longer counts as received.
 
 **Risk:** `destructive` · **Irreversible**
 
@@ -227,12 +227,17 @@ await corsair.officernd.api.charges.list({});
 
 `charges.update`
 
-Change a payment recorded for an invoice.
+Change a payment recorded for an invoice. Give the status charges.list shows for it, because OfficeRnD sets success when it is missing, and success counts as money received.
 
 **Risk:** `destructive`
 
 ```ts
-await corsair.officernd.api.charges.update({ chargeId: 'abc123', payment: '6080186f490fcf6e0547ec50' });
+await corsair.officernd.api.charges.update({
+	chargeId: 'abc123',
+	payment: '6080186f490fcf6e0547ec50',
+	status: 'pending',
+	reference: 'Bank transfer 311',
+});
 ```
 
 **Input**
@@ -245,7 +250,7 @@ await corsair.officernd.api.charges.update({ chargeId: 'abc123', payment: '60801
 | `amount` | `number` | No | The amount of the charge. |
 | `reference` | `string` | No | A short description of the charge |
 | `providerChargeReference` | `string` | No | Provider payment gateway charge reference used for reconciliation and operational tooling. |
-| `status` | `pending \| fail \| success \| refund` | No | The status of the charge. If not specified the default status is "Success". |
+| `status` | `pending \| fail \| success \| refund` | Yes | Send the status the charge has, as charges.list shows it, unless you want to change it. success counts as money received. |
 
 
 

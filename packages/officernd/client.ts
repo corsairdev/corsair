@@ -5,7 +5,7 @@ import { hidden, refuseHidden } from './address';
 import { routes } from './endpoints/routes';
 import { slug } from './slug';
 import type { Problem, Route } from './transport';
-import { run } from './transport';
+import { retryAfter, run } from './transport';
 
 // Arguments and replies differ per operation; both are checked by its schemas.
 type Loose = Record<string, unknown>;
@@ -18,15 +18,12 @@ const granted = z.object({
 	expires_in: z.number().positive().catch(3600),
 });
 type Token = { value: string; until: number };
-/** One token for each application and scope. Calls that need the same one wait for the same request. */
-const tokens = new Map<string, Promise<Token>>();
+/** A sign-in, and its token once it has come. */
+type SignIn = { token: Promise<Token>; ready?: Token };
+/** One sign-in for each application and scope. Calls that need the same one wait for the same request. */
+const tokens = new Map<string, SignIn>();
 
-const failure = (
-	id: string,
-	status: number,
-	words: string,
-	wait?: string | null,
-) =>
+const failure = (id: string, status: number, words: string, wait?: number) =>
 	new ApiError(
 		{ method: 'POST', url: id },
 		{
@@ -37,9 +34,7 @@ const failure = (
 			body: undefined,
 		},
 		`OfficeRnD Flex ${id} failed (${status}): ${words}.`,
-		{
-			retryAfter: wait && /^\d+$/.test(wait) ? Number(wait) * 1000 : undefined,
-		},
+		{ retryAfter: wait },
 	);
 
 async function signIn(id: Id, account: Account, scope: string): Promise<Token> {
@@ -68,7 +63,7 @@ async function signIn(id: Id, account: Account, scope: string): Promise<Token> {
 				id,
 				response.status,
 				'the sign-in server refused for now. Nothing was changed, so try again later',
-				response.headers.get('Retry-After'),
+				retryAfter(response),
 			);
 		if (/scope/.test(String(Object(body).error)))
 			throw failure(
@@ -96,29 +91,28 @@ const place = ({ clientId, clientSecret }: Account, scope: string) =>
 
 async function tokenFor(id: Id, account: Account, scope: string) {
 	const key = place(account, scope);
-	for (;;) {
-		const waiting = tokens.get(key);
-		if (waiting) {
-			const saved = await waiting;
-			if (saved.until > Date.now()) return saved.value;
-			// Another call replaced the old one while this one waited.
-			if (tokens.has(key) && tokens.get(key) !== waiting) continue;
-		}
-		const next = signIn(id, account, scope);
-		tokens.set(key, next);
-		next.catch(() => {
+	const kept = tokens.get(key);
+	// A sign-in that is under way counts for every call that waits for it, however short its token lasts.
+	if (kept && (!kept.ready || kept.ready.until > Date.now()))
+		return (await kept.token).value;
+	// Nothing waits between the look above and the new entry, so only one call signs in.
+	const next: SignIn = { token: signIn(id, account, scope) };
+	tokens.set(key, next);
+	next.token.then(
+		(token) => {
+			next.ready = token;
+		},
+		() => {
 			if (tokens.get(key) === next) tokens.delete(key);
-		});
-		return (await next).value;
-	}
+		},
+	);
+	return (await next.token).value;
 }
 
 /** Forgets a refused token, unless another call has replaced it already. */
-async function forget(account: Account, scope: string, value: string) {
+function forget(account: Account, scope: string, value: string) {
 	const key = place(account, scope);
-	const saved = tokens.get(key);
-	if ((await saved?.catch(() => undefined))?.value === value)
-		if (tokens.get(key) === saved) tokens.delete(key);
+	if (tokens.get(key)?.ready?.value === value) tokens.delete(key);
 }
 
 // The body of a failed reply can be anything. Its message can hold customer data, so it is not repeated.
@@ -175,7 +169,7 @@ export async function request(resolved: string, id: Id, args: Loose) {
 	} catch (error) {
 		if (!(error instanceof ApiError) || error.status !== 401) throw error;
 		// A refused token ran nothing, so the call is sent once more with a new one.
-		await forget(account, scope, token);
+		forget(account, scope, token);
 		return call(await tokenFor(id, account, scope));
 	}
 }
