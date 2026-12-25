@@ -1,0 +1,237 @@
+---
+title: "Rocket.Chat API: Livechat Triggers"
+sidebarTitle: "Livechat Triggers"
+description: "Rocket.Chat API reference for Livechat Triggers: 4 `rocketchat.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Rocket.Chat API reference](/plugins/rocketchat/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`livechatTriggers.get`
+
+Read one automatic message.
+
+**Risk:** `read`
+
+```ts
+await corsair.rocketchat.api.livechatTriggers.get({ _id: 'a1b2c3d4' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_id` | `string` | Yes | The trigger ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `trigger` | `object \| null` | No | — |
+| `success` | `boolean` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="trigger full type">
+
+```text
+{
+  _id?: string | null,
+  name?: string | null,
+  description?: string | null,
+  enabled?: boolean | null,
+  runOnce?: boolean | null,
+  conditions?: {
+    name?: string | null,
+    value?: JsonValue | null
+  }[] | null,
+  actions?: {
+    name?: string | null,
+    params?: {
+      sender?: string | null,
+      msg?: string | null
+    } | null
+  }[] | null,
+  _updatedAt?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`livechatTriggers.list`
+
+List the automatic messages of the website chat.
+
+**Risk:** `read`
+
+```ts
+await corsair.rocketchat.api.livechatTriggers.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `offset` | `number` | No | How many to skip, from the start |
+| `count` | `number` | No | How many to return. The workspace can set a limit. |
+| `sort` | `Record<string, 1 \| -1>` | No | Fields to sort by. 1 is ascending, -1 is descending. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `triggers` | `object[] \| null` | No | — |
+| `count` | `number \| null` | No | — |
+| `offset` | `number \| null` | No | — |
+| `total` | `number \| null` | No | — |
+| `success` | `boolean` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="triggers full type">
+
+```text
+{
+  _id?: string | null,
+  name?: string | null,
+  description?: string | null,
+  enabled?: boolean | null,
+  runOnce?: boolean | null,
+  conditions?: {
+    name?: string | null,
+    value?: JsonValue | null
+  }[] | null,
+  actions?: {
+    name?: string | null,
+    params?: {
+      sender?: string | null,
+      msg?: string | null
+    } | null
+  }[] | null,
+  _updatedAt?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## remove
+
+`livechatTriggers.remove`
+
+Delete an automatic message. An unknown ID gives no error.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.rocketchat.api.livechatTriggers.remove({ _id: 'a1b2c3d4' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_id` | `string` | Yes | The trigger ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+
+
+
+---
+
+## save
+
+`livechatTriggers.save`
+
+Create an automatic message for website visitors, or change one with its _id. Every setting is replaced. An unknown ID changes nothing and gives no error.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.rocketchat.api.livechatTriggers.save({
+	name: 'api-trigger',
+	description: 'testing create trigger endpoint',
+	enabled: false,
+	runOnce: true,
+	conditions: [{ name: 'chat-opened-by-visitor', value: 0 }],
+	actions: [{
+		name: 'send-message',
+		params: { sender: 'queue', msg: 'hello world' },
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_id` | `string` | No | If you want to update a trigger, enter the trigger ID. |
+| `name` | `string` | Yes | A name for the trigger. |
+| `description` | `string` | Yes | A description for the trigger. |
+| `enabled` | `boolean` | Yes | Whether the trigger is enabled for use or not. |
+| `runOnce` | `boolean` | Yes | Whether the trigger will be run only once for each visitor. |
+| `conditions` | `object[]` | Yes | The conditions for the trigger to execute. |
+| `actions` | `object[]` | Yes | The actions that take place once the trigger is executed. |
+
+<AccordionGroup>
+<Accordion title="conditions full type">
+
+```text
+{
+  name: time-on-site | page-url | chat-opened-by-visitor | after-guest-registration,
+  value: string | number | null
+}[]
+```
+</Accordion>
+
+<Accordion title="actions full type">
+
+```text
+{
+  name: send-message | use-external-service,
+  params: {
+    sender?: queue | custom,
+    name?: string,
+    msg?: string,
+    serviceUrl?: string,
+    serviceTimeout?: number,
+    serviceFallbackMessage?: string
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+
+
+
+---
+

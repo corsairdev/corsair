@@ -1,0 +1,114 @@
+---
+title: "Rocket.Chat API: Invites"
+sidebarTitle: "Invites"
+description: "Rocket.Chat API reference for Invites: 3 `rocketchat.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Rocket.Chat API reference](/plugins/rocketchat/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`invites.create`
+
+Get an invite link for a room, a new one or one with the same limits. Anyone with the link can join.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.rocketchat.api.invites.create({ rid: 'ByehQjC44FwMeiLbX', days: 7, maxUses: 10 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `rid` | `string` | Yes | Room ID |
+| `days` | `0 \| 1 \| 7 \| 15 \| 30` | Yes | For how many days the link works. 0 is without an end. |
+| `maxUses` | `0 \| 1 \| 5 \| 10 \| 25 \| 50 \| 100` | Yes | How many people can join with it. 0 is without a limit. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_id` | `string \| null` | No | — |
+| `days` | `number \| null` | No | — |
+| `maxUses` | `number \| null` | No | — |
+| `rid` | `string \| null` | No | — |
+| `userId` | `string \| null` | No | — |
+| `createdAt` | `string \| null` | No | — |
+| `expires` | `string \| null` | No | — |
+| `uses` | `number \| null` | No | — |
+| `_updatedAt` | `string \| null` | No | — |
+
+
+
+---
+
+## list
+
+`invites.list`
+
+List the invite links of the workspace. The codes are left out, because anyone with one can join.
+
+**Risk:** `read`
+
+```ts
+await corsair.rocketchat.api.invites.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  days?: number | null,
+  maxUses?: number | null,
+  rid?: string | null,
+  userId?: string | null,
+  createdAt?: string | null,
+  expires?: string | null,
+  uses?: number | null,
+  _updatedAt?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## remove
+
+`invites.remove`
+
+Delete an invite link, so it stops working. It takes the code at the end of the link, which invites.list does not show.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.rocketchat.api.invites.remove({ _id: 'a1b2c3d4' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_id` | `string` | Yes | The invite ID to be deleted. |
+
+
+
+**Output:** `JsonValue`
+
+
+---
+

@@ -2,12 +2,10 @@ import { logEventFromContext } from 'corsair/core';
 import { ApiError, resolveFileInput, toFileOutput } from 'corsair/http';
 import type { WordEndpoints } from '..';
 import { WordAPIError } from '../client';
-import type { Position } from '../docx';
 import {
 	createDocument,
 	DOCX_MIME,
 	MAX_DOCX_BYTES,
-	MarkdownWriter,
 	WordDocument,
 } from '../docx';
 import {
@@ -20,6 +18,7 @@ import {
 	resolveDocument,
 } from '../drive';
 import { asPluginError, editDocument, targetOf } from './edit';
+import * as edits from './edits';
 import type { DocumentRef } from './types';
 
 const DEFAULT_MAX_BLOCKS = 200;
@@ -161,14 +160,9 @@ export const replaceText: WordEndpoints['documentsReplaceText'] = async (
 	ctx,
 	input,
 ) => {
-	const result = await editDocument(ctx.key, input, (doc) => {
-		const replaced = doc.replaceText(input.find, input.replace, {
-			matchCase: input.matchCase,
-			wholeWord: input.wholeWord,
-			headersAndFooters: input.headersAndFooters,
-		});
-		return { result: { replaced }, changed: replaced > 0 };
-	});
+	const result = await editDocument(ctx.key, input, (doc) =>
+		edits.replaceText(doc, input),
+	);
 	await logEventFromContext(
 		ctx,
 		'word.documents.replaceText',
@@ -253,11 +247,6 @@ export const fillTemplate: WordEndpoints['documentsFillTemplate'] = async (
 	ctx,
 	input,
 ) => {
-	const fill = (doc: WordDocument) => {
-		const { filled, notFound } = doc.fillPlaceholders(input.values);
-		return { filled, notFound, unfilled: doc.placeholders() };
-	};
-
 	try {
 		if (input.saveAs) {
 			// Fill a copy and keep the template unchanged.
@@ -266,7 +255,7 @@ export const fillTemplate: WordEndpoints['documentsFillTemplate'] = async (
 				targetOf(input),
 				input.eTag,
 			);
-			const result = fill(doc);
+			const { result } = edits.fillTemplate(doc, input);
 			if (Object.keys(result.filled).length === 0) {
 				throw new WordAPIError(
 					`None of the values matched a placeholder, so no copy was made. The document has ${doc.placeholders().length} placeholder(s); documents.read lists them.`,
@@ -282,10 +271,9 @@ export const fillTemplate: WordEndpoints['documentsFillTemplate'] = async (
 			);
 			return { ...result, document, changed: true };
 		}
-		const result = await editDocument(ctx.key, input, (doc) => {
-			const r = fill(doc);
-			return { result: r, changed: Object.values(r.filled).some((n) => n > 0) };
-		});
+		const result = await editDocument(ctx.key, input, (doc) =>
+			edits.fillTemplate(doc, input),
+		);
 		await logEventFromContext(
 			ctx,
 			'word.documents.fillTemplate',
@@ -298,33 +286,21 @@ export const fillTemplate: WordEndpoints['documentsFillTemplate'] = async (
 	}
 };
 
-function positionOf(input: {
-	position?: 'start' | 'end' | 'after' | 'before';
-	block?: number;
-}): Position {
-	const position = input.position ?? 'end';
-	if (position === 'start' || position === 'end') return { at: position };
-	if (input.block === undefined) {
-		throw new WordAPIError(`position ${position} needs block.`, 'invalid');
-	}
-	return position === 'after'
-		? { after: input.block }
-		: { before: input.block };
-}
-
 export const insertContent: WordEndpoints['documentsInsertContent'] = async (
 	ctx,
 	input,
 ) => {
-	const position = positionOf(input);
+	const position = edits.positionOf(input);
 	const result = await editDocument(ctx.key, input, (doc) => {
-		const nodes = new MarkdownWriter(doc).blocks(input.markdown);
-		if (nodes.length === 0)
-			return { result: { inserted: 0, firstBlock: -1 }, changed: false };
-		doc.insertNodes(nodes, position);
+		const nodes = edits.insertMarkdown(doc, input.markdown, position);
 		const first = nodes[0];
-		const firstBlock = doc.blocks().findIndex((b) => b.el === first);
-		return { result: { inserted: nodes.length, firstBlock }, changed: true };
+		return {
+			result: {
+				inserted: nodes.length,
+				firstBlock: first ? doc.blocks().findIndex((b) => b.el === first) : -1,
+			},
+			changed: nodes.length > 0,
+		};
 	});
 	await logEventFromContext(
 		ctx,
@@ -337,14 +313,9 @@ export const insertContent: WordEndpoints['documentsInsertContent'] = async (
 
 export const updateParagraph: WordEndpoints['documentsUpdateParagraph'] =
 	async (ctx, input) => {
-		const result = await editDocument(ctx.key, input, (doc) => {
-			const p = doc.paragraph(input.block);
-			const runs = new MarkdownWriter(doc, doc.baseRunProperties(p)).inline(
-				input.text,
-			);
-			doc.replaceParagraphContent(p, runs);
-			return { result: {}, changed: true };
-		});
+		const result = await editDocument(ctx.key, input, (doc) =>
+			edits.updateParagraph(doc, input),
+		);
 		await logEventFromContext(
 			ctx,
 			'word.documents.updateParagraph',
@@ -358,13 +329,9 @@ export const deleteBlocks: WordEndpoints['documentsDeleteBlocks'] = async (
 	ctx,
 	input,
 ) => {
-	const result = await editDocument(ctx.key, input, (doc) => {
-		const deleted = doc.deleteBlocks(
-			input.fromBlock,
-			input.toBlock ?? input.fromBlock,
-		);
-		return { result: { deleted }, changed: true };
-	});
+	const result = await editDocument(ctx.key, input, (doc) =>
+		edits.deleteBlocks(doc, input),
+	);
 	await logEventFromContext(
 		ctx,
 		'word.documents.deleteBlocks',

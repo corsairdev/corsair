@@ -15,7 +15,7 @@ import type {
 import { AuthMissingError, getOAuthAccessToken } from 'corsair/core';
 import { resolveManagedAccessToken } from 'corsair/hub';
 import { MICROSOFT_TOKEN_URL } from './client';
-import { Comments, Documents, Tables } from './endpoints';
+import { Comments, Documents, Files, Tables } from './endpoints';
 import type {
 	WordEndpointInputs,
 	WordEndpointOutputs,
@@ -68,6 +68,9 @@ export type WordEndpoints = {
 	tablesDeleteRows: WordEndpoint<'tablesDeleteRows'>;
 	commentsList: WordEndpoint<'commentsList'>;
 	commentsAdd: WordEndpoint<'commentsAdd'>;
+	filesRead: WordEndpoint<'filesRead'>;
+	filesCreate: WordEndpoint<'filesCreate'>;
+	filesEdit: WordEndpoint<'filesEdit'>;
 };
 
 const wordEndpointsNested = {
@@ -92,6 +95,11 @@ const wordEndpointsNested = {
 	comments: {
 		list: Comments.list,
 		add: Comments.add,
+	},
+	files: {
+		read: Files.read,
+		create: Files.create,
+		edit: Files.edit,
 	},
 } as const;
 
@@ -159,6 +167,18 @@ export const wordEndpointSchemas = {
 	'comments.add': {
 		input: WordEndpointInputSchemas.commentsAdd,
 		output: WordEndpointOutputSchemas.commentsAdd,
+	},
+	'files.read': {
+		input: WordEndpointInputSchemas.filesRead,
+		output: WordEndpointOutputSchemas.filesRead,
+	},
+	'files.create': {
+		input: WordEndpointInputSchemas.filesCreate,
+		output: WordEndpointOutputSchemas.filesCreate,
+	},
+	'files.edit': {
+		input: WordEndpointInputSchemas.filesEdit,
+		output: WordEndpointOutputSchemas.filesEdit,
 	},
 } as const satisfies RequiredPluginEndpointSchemas<typeof wordEndpointsNested>;
 
@@ -235,6 +255,21 @@ const wordEndpointMeta = {
 		riskLevel: 'write',
 		description: 'Add a comment on a paragraph or on some text in it',
 	},
+	'files.read': {
+		riskLevel: 'read',
+		description:
+			'Read a .docx file given as a fileId or link, with no Microsoft sign-in: numbered paragraphs and tables, comments and {{placeholders}}',
+	},
+	'files.create': {
+		riskLevel: 'write',
+		description:
+			'Make a new .docx file from Markdown and return it, with no Microsoft sign-in',
+	},
+	'files.edit': {
+		riskLevel: 'write',
+		description:
+			'Edit a .docx file given as a fileId or link and return a new file, with no Microsoft sign-in: replace text, fill a template, insert, rewrite or delete blocks, change tables, add comments',
+	},
 } as const satisfies RequiredPluginEndpointMeta<typeof wordEndpointsNested>;
 
 const defaultAuthType: AuthTypes = 'oauth_2' as const;
@@ -289,6 +324,8 @@ export function word<const T extends WordPluginOptions>(
 		},
 		keyBuilder: async (ctx: WordKeyBuilderContext, source) => {
 			if (source !== 'endpoint') return '';
+			// files.* works on the file it is given and never calls Microsoft, so it needs no account.
+			if (ctx.meteredOperationId?.startsWith('files.')) return '';
 			// Before `key`: a one-click account never runs as the owner of a static token.
 			// Core leaves ctx.authType out when it has no account storage.
 			if (
