@@ -272,6 +272,7 @@ export const webhookSchemas = Object.fromEntries(
 		},
 	]),
 );
+// The value is JSON whose fields differ per operation or account, so no stricter type fits.
 function readJson(text: string | undefined): unknown {
 	try {
 		return JSON.parse(text ?? '');

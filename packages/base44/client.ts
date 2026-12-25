@@ -36,8 +36,8 @@ export async function send(
 	}
 	const warning =
 		route.riskLevel === 'read' ? '' : ' Check the outcome before retrying.';
-	if ('readOnly' in route)
-		args = { ...args, body: withoutRead(args.body, route.readOnly) };
+	if ('fromRead' in route)
+		args = { ...args, body: fitRead(args.body, route.fromRead) };
 	let body: string | FormData | undefined =
 		args.body === undefined
 			? undefined
@@ -49,6 +49,7 @@ export async function send(
 	if ('upload' in route) {
 		const { file, ...fields } = args.body as { file: FileInput } & Record<
 			string,
+			// The value is JSON whose fields differ per operation or account, so no stricter type fits.
 			unknown
 		>;
 		const form = new FormData();
@@ -91,7 +92,7 @@ export async function send(
 			accepted = res.ok && route.riskLevel !== 'read';
 			if ('file' in route && res.ok)
 				return toFileOutput(
-					await readBytes(res),
+					await readFile(res, route.file === 'application/zip' ? 'PK' : ''),
 					res.headers.get('content-type') ?? route.file,
 					{ filename: filename(res), includeContent: true, maxBytes: MAX_FILE },
 				);
@@ -262,23 +263,49 @@ function filename(res: Response) {
 	} catch {}
 	return /filename="?([^";]+)"?/i.exec(header)?.[1];
 }
+// A real file comes with a name. An empty or HTML answer without one is an error page, not the file that was asked for.
+async function readFile(res: Response, start = '') {
+	const bytes = await readBytes(res);
+	const text = bytes.subarray(0, 200).toString('latin1');
+	const page =
+		/^text\/html/i.test(res.headers.get('content-type') ?? '') ||
+		/^\s*<(?:!doctype html|html)/i.test(text);
+	if (
+		((!bytes.length || page) && (start || !filename(res))) ||
+		(start && !text.startsWith(start))
+	)
+		throw new Error('Not a file');
+	return bytes;
+}
 
-// A record from a read holds fields the change does not take. The tree names them, and a list applies to each entry.
-type ReadOnly = { readonly [name: string]: 1 | ReadOnly };
-function withoutRead(value: unknown, tree: ReadOnly): unknown {
-	if (Array.isArray(value))
-		return value.map((entry) => withoutRead(entry, tree));
+// How a record from a read has to change before it is sent back. 1 leaves a field out, =name saves it under the name
+// the change uses, a type turns text such as "7" into it, and * is for any name. A list applies to each entry.
+type Rules = { readonly [name: string]: 1 | string | Rules };
+// Any JSON can sit in a record, so the values stay unknown until a rule names their type.
+function fitRead(value: unknown, rules: Rules): unknown {
+	if (Array.isArray(value)) return value.map((entry) => fitRead(entry, rules));
 	if (!value || typeof value !== 'object') return value;
 	return Object.fromEntries(
-		Object.entries(value)
-			.filter(([name]) => tree[name] !== 1)
-			.map(([name, part]) => {
-				const below = tree[name];
-				return [
+		Object.entries(value).flatMap(([name, part]): [string, unknown][] => {
+			const rule = rules[name] ?? rules['*'];
+			if (rule === undefined) return [[name, part]];
+			if (rule === 1) return [];
+			if (typeof rule === 'object') return [[name, fitRead(part, rule)]];
+			if (rule.startsWith('='))
+				return rule.slice(1) in value ? [] : [[rule.slice(1), part]];
+			return [
+				[
 					name,
-					typeof below === 'object' ? withoutRead(part, below) : part,
-				];
-			}),
+					rule === 'number' && typeof part === 'string'
+						? Number(part)
+						: rule === 'boolean' && typeof part === 'string'
+							? part === 'true'
+							: rule === 'string' && typeof part === 'number'
+								? String(part)
+								: part,
+				],
+			];
+		}),
 	);
 }
 

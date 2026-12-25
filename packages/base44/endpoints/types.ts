@@ -8,6 +8,13 @@ const segment = identifier.refine(
 		!['.', '..'].includes(String(value)) &&
 		!/[\\/\x00-\x1f\x7f]/.test(String(value)),
 );
+// Any JSON: the account's own settings and values, or a part the reference names without its fields.
+// It differs per account, so a stricter type would refuse real records.
+const openValue = z.json();
+const openList = z.array(openValue);
+const openRecord = z.record(z.string(), openValue);
+// Custom fields have names and types the account chose. An empty set can come as a list.
+const ownFields = z.union([openRecord, openList]);
 // An ID in a reply can be empty.
 const replyId = z.union([z.string(), z.number()]);
 // Base44 accepts User here, but then works on a separate set of records and not on the users of the app.
@@ -39,14 +46,14 @@ function narrows(filter: Record<string, unknown>): boolean {
 						(part) =>
 							typeof part !== 'object' ||
 							part === null ||
+							// The value is JSON whose fields differ per operation or account, so no stricter type fits.
 							narrows(part as Record<string, unknown>),
 					)),
 		)
 	);
 }
 // Comes with a read and can not be changed here. It is accepted, so a record can be sent back whole, and left out of the request.
-const fromRead = z
-	.json()
+const fromRead = openValue
 	.optional()
 	.describe("From the read. It can't be changed here, so it is not sent.");
 export const base44EndpointInputSchemas = {
@@ -338,34 +345,39 @@ export const base44EndpointInputSchemas = {
 				'Whether you plan to remix with `with_chat_history`. It decides `can_clone_secrets`.',
 			),
 	}),
-	'apps.deploy': z.strictObject({
-		app_id: segment.describe('App ID.'),
-		branch_id: z
-			.string()
-			.optional()
-			.describe('Branch to use. Leave it out for main.'),
-		body: z.strictObject({
-			checkpoint_id: identifier
-				.nullable()
-				.optional()
-				.describe(
-					"ID of a specific saved version of the app to deploy. If omitted, the app's current version is deployed.",
-				),
-			git_commit_hash: z
+	'apps.deploy': z
+		.strictObject({
+			app_id: segment.describe('App ID.'),
+			branch_id: z
 				.string()
-				.nullable()
 				.optional()
-				.describe(
-					'For an app whose source code you manage, the commit of a build already uploaded with the Base44 CLI. That build is deployed instead of a saved version. Cannot be combined with `checkpoint_id`.',
-				),
-			allow_unapproved_apis: z
-				.boolean()
-				.optional()
-				.describe(
-					"Publish despite the workspace's unapproved-API warning. Only a workspace set to warn accepts it; a workspace set to block refuses the publish anyway.",
-				),
-		}),
-	}),
+				.describe('Branch to use. Leave it out for main.'),
+			body: z.strictObject({
+				checkpoint_id: identifier
+					.nullable()
+					.optional()
+					.describe(
+						"ID of a specific saved version of the app to deploy. If omitted, the app's current version is deployed.",
+					),
+				git_commit_hash: z
+					.string()
+					.nullable()
+					.optional()
+					.describe(
+						'For an app whose source code you manage, the commit of a build already uploaded with the Base44 CLI. That build is deployed instead of a saved version. Cannot be combined with `checkpoint_id`.',
+					),
+				allow_unapproved_apis: z
+					.boolean()
+					.optional()
+					.describe(
+						"Publish despite the workspace's unapproved-API warning. Only a workspace set to warn accepts it; a workspace set to block refuses the publish anyway.",
+					),
+			}),
+		})
+		.refine(
+			(v) => v.body?.checkpoint_id == null || v.body?.git_commit_hash == null,
+			'Send checkpoint_id or git_commit_hash, not both',
+		),
 	'apps.unpublish': z.strictObject({
 		app_id: segment.describe('App ID.'),
 		branch_id: z
@@ -650,7 +662,7 @@ export const base44EndpointInputSchemas = {
 				),
 			extra_user_input: z
 				.union([
-					z.record(z.string(), z.json()),
+					openRecord,
 					z.looseObject({
 						encryption_consent: z
 							.strictObject({
@@ -1384,11 +1396,9 @@ export const base44EndpointInputSchemas = {
 				.describe(
 					'Name for the new entity. Letters, numbers, and underscores only. Cannot be `User`.',
 				),
-			entity_schema: z
-				.record(z.string(), z.json())
-				.describe(
-					'The entity\'s JSON Schema. Needs `"type": "object"` and a `properties` object, plus any `required` fields and row-level security rules under `rls`.',
-				),
+			entity_schema: openRecord.describe(
+				'The entity\'s JSON Schema. Needs `"type": "object"` and a `properties` object, plus any `required` fields and row-level security rules under `rls`.',
+			),
 		}),
 	}),
 	'entities.replace': z.strictObject({
@@ -1401,11 +1411,9 @@ export const base44EndpointInputSchemas = {
 			.optional()
 			.describe('Branch to use. Leave it out for main.'),
 		body: z.strictObject({
-			entity_schema: z
-				.record(z.string(), z.json())
-				.describe(
-					'The entity\'s full JSON Schema, replacing the stored one. Needs `"type": "object"` and a `properties` object, plus any `required` fields and row-level security rules under `rls`.',
-				),
+			entity_schema: openRecord.describe(
+				'The entity\'s full JSON Schema, replacing the stored one. Needs `"type": "object"` and a `properties` object, plus any `required` fields and row-level security rules under `rls`.',
+			),
 		}),
 	}),
 	'entities.remove': z.strictObject({
@@ -1480,8 +1488,7 @@ export const base44EndpointInputSchemas = {
 		app_id: segment.describe('App ID.'),
 		entity_name: entityName,
 		body: z.strictObject({
-			query: z
-				.record(z.string(), z.json())
+			query: openRecord
 				.optional()
 				.describe(
 					'Filter selecting the records to aggregate, in the same form as `q` on List entity records. Leave it out to aggregate every record you can read.',
@@ -1548,8 +1555,7 @@ export const base44EndpointInputSchemas = {
 				.describe(
 					'One field whose distinct values to count, leaving out `null`. Adds `count_distinct_` to the rows.',
 				),
-			having: z
-				.record(z.string(), z.json())
+			having: openRecord
 				.optional()
 				.describe(
 					'Filter on the computed values, applied after grouping. Name `count` or a computed field such as `sum_amount`, with a value to match or with `$eq`, `$ne`, `$gt`, `$gte`, `$lt`, `$lte`, `$in` or `$nin`.',
@@ -1573,21 +1579,21 @@ export const base44EndpointInputSchemas = {
 	'records.create': z.strictObject({
 		app_id: segment.describe('App ID.'),
 		entity_name: entityName,
-		body: z
-			.record(z.string(), z.json())
-			.describe('Field names and values, as entities.get describes them.'),
+		body: openRecord.describe(
+			'Field names and values, as entities.get describes them.',
+		),
 	}),
 	'records.createMany': z.strictObject({
 		app_id: segment.describe('App ID.'),
 		entity_name: entityName,
-		body: z.array(z.record(z.string(), z.json())).min(1),
+		body: z.array(openRecord).min(1),
 	}),
 	'records.upsert': z.strictObject({
 		app_id: segment.describe('App ID.'),
 		entity_name: entityName,
 		body: z.strictObject({
 			records: z
-				.array(z.record(z.string(), z.json()))
+				.array(openRecord)
 				.min(1)
 				.describe(
 					"The records to create or update, up to 500, each a flat JSON object of the fields the entity's schema declares. Every record needs a value for each `key` field.",
@@ -1614,8 +1620,7 @@ export const base44EndpointInputSchemas = {
 		),
 		app_id: segment.describe('App ID.'),
 		entity_name: entityName,
-		body: z
-			.record(z.string(), z.json())
+		body: openRecord
 			.refine((v) => Object.keys(v).length > 0)
 			.describe('The fields to change.'),
 	}),
@@ -1631,15 +1636,13 @@ export const base44EndpointInputSchemas = {
 		app_id: segment.describe('App ID.'),
 		entity_name: entityName,
 		body: z.strictObject({
-			query: z
-				.record(z.string(), z.json())
+			query: openRecord
 				.refine(
 					(v) => narrows(v),
 					'An empty filter or condition can mean every record, so it is refused',
 				)
 				.describe('Records to change, such as {"status":"open"}.'),
-			data: z
-				.record(z.string(), z.json())
+			data: openRecord
 				.refine((v) => Object.keys(v).length > 0)
 				.describe('Fields to set.'),
 		}),
@@ -1654,8 +1657,7 @@ export const base44EndpointInputSchemas = {
 	'records.removeWhere': z.strictObject({
 		app_id: segment.describe('App ID.'),
 		entity_name: entityName,
-		body: z
-			.record(z.string(), z.json())
+		body: openRecord
 			.refine(
 				(v) => narrows(v),
 				'An empty filter or condition can mean every record, so it is refused',
@@ -2132,9 +2134,9 @@ export const base44EndpointInputSchemas = {
 			.optional()
 			.describe('Branch to use. Leave it out for main.'),
 		body: z.strictObject({
-			definition: z
-				.record(z.string(), z.json())
-				.describe('The CNCF Serverless Workflow v1.0 document to check.'),
+			definition: openRecord.describe(
+				'The CNCF Serverless Workflow v1.0 document to check.',
+			),
 			trigger_type: z
 				.string()
 				.nullable()
@@ -2142,8 +2144,7 @@ export const base44EndpointInputSchemas = {
 				.describe(
 					'The trigger type the definition will run under, so the save rules that depend on it are checked too. Ignored when `trigger` is sent, which carries its own `config.trigger_type`.',
 				),
-			trigger: z
-				.record(z.string(), z.json())
+			trigger: openRecord
 				.nullable()
 				.optional()
 				.describe(
@@ -2168,16 +2169,12 @@ export const base44EndpointInputSchemas = {
 				.nullable()
 				.optional()
 				.describe('What the workflow is for, in your own words.'),
-			definition: z
-				.record(z.string(), z.json())
-				.describe(
-					'The steps to run, as a CNCF Serverless Workflow v1.0 document. Check it with Validate a workflow definition first.',
-				),
-			trigger: z
-				.record(z.string(), z.json())
-				.describe(
-					'What starts the workflow. The trigger goes inside `config`, whose `trigger_type` picks the kind and whose remaining fields configure it. Add a top-level `condition` to skip a dispatch unless a jq expression over the payload is truthy.',
-				),
+			definition: openRecord.describe(
+				'The steps to run, as a CNCF Serverless Workflow v1.0 document. Check it with Validate a workflow definition first.',
+			),
+			trigger: openRecord.describe(
+				'What starts the workflow. The trigger goes inside `config`, whose `trigger_type` picks the kind and whose remaining fields configure it. Add a top-level `condition` to skip a dispatch unless a jq expression over the payload is truthy.',
+			),
 			change_summary: z
 				.string()
 				.nullable()
@@ -2209,15 +2206,13 @@ export const base44EndpointInputSchemas = {
 				.nullable()
 				.optional()
 				.describe('New description. Leave it out to keep the current one.'),
-			definition: z
-				.record(z.string(), z.json())
+			definition: openRecord
 				.nullable()
 				.optional()
 				.describe(
 					'New definition. Leave it out to keep the current one. One that differs from the current definition is saved as a new immutable version, and the workflow runs it from then on. An invalid definition is rejected with the validation errors, and nothing is saved.',
 				),
-			trigger: z
-				.record(z.string(), z.json())
+			trigger: openRecord
 				.nullable()
 				.optional()
 				.describe(
@@ -2285,8 +2280,7 @@ export const base44EndpointInputSchemas = {
 				.describe(
 					'Run whose trigger payload to reuse for this run. Required when Get workflow run-now options reports `requires_previous_run`, unless you send `trigger_payload`. Leave it out otherwise.',
 				),
-			trigger_payload: z
-				.record(z.string(), z.json())
+			trigger_payload: openRecord
 				.nullable()
 				.optional()
 				.describe(
@@ -3046,8 +3040,7 @@ export const base44EndpointInputSchemas = {
 				.describe(
 					"Action to apply, the `type` of a check's `fix_action` in Run SEO scan or Get last SEO scan. See Fix actions for what each one does.",
 				),
-			params: z
-				.record(z.string(), z.json())
+			params: openRecord
 				.optional()
 				.describe(
 					'Arguments for the action, the `params` of the same `fix_action`, sent as they are. Defaults to an empty object.',
@@ -3116,7 +3109,7 @@ export const base44EndpointInputSchemas = {
 							"Per-page tag overrides, keyed by the page's component name as it appears in the app's code. The key is absent while no page overrides anything.",
 						),
 					custom_json_ld: z
-						.array(z.record(z.string(), z.json()))
+						.array(openRecord)
 						.nullable()
 						.optional()
 						.describe(
@@ -3146,15 +3139,13 @@ export const base44EndpointInputSchemas = {
 						.describe(
 							'Whether known AI crawlers are allowed in the generated `robots.txt`. Defaults to `true` while the key is absent.',
 						),
-					website_schema: z
-						.record(z.string(), z.json())
+					website_schema: openRecord
 						.nullable()
 						.optional()
 						.describe(
 							'Saved WebSite JSON-LD object. The key is absent while none is saved.',
 						),
-					breadcrumb_schema: z
-						.record(z.string(), z.json())
+					breadcrumb_schema: openRecord
 						.nullable()
 						.optional()
 						.describe(
@@ -3187,15 +3178,13 @@ export const base44EndpointInputSchemas = {
 						.describe(
 							"Meta description for the home page. While the key is absent or empty it is the app's description. A `description` on the home page's entry in `pages` is ignored, so set it here. Send an empty string to go back to the app's description.",
 						),
-					organization_schema: z
-						.record(z.string(), z.json())
+					organization_schema: openRecord
 						.nullable()
 						.optional()
 						.describe(
 							'Saved Organization JSON-LD object. The key is absent while none is saved.',
 						),
-					faq_schema: z
-						.record(z.string(), z.json())
+					faq_schema: openRecord
 						.nullable()
 						.optional()
 						.describe(
@@ -4267,126 +4256,131 @@ export const base44EndpointInputSchemas = {
 		),
 		app_id: segment.describe('App ID.'),
 	}),
-	'connectors.start': z.strictObject({
-		app_id: segment.describe('App ID.'),
-		body: z.strictObject({
-			integration_type: z
-				.union([
-					z.enum([
-						'googlecalendar',
-						'google_classroom',
-						'googledrive',
-						'gmail',
-						'googlesheets',
-						'googledocs',
-						'googleslides',
-						'googlebigquery',
-						'googlemeet',
-						'googletasks',
-						'googleads',
-						'google_analytics',
-						'google_search_console',
-						'slack',
-						'notion',
-						'salesforce',
-						'hubspot',
-						'linkedin',
-						'tiktok',
-						'instagram',
-						'discord',
-						'slackbot',
-						'wix',
-						'github',
-						'gitlab',
-						'bamboohr',
-						'dropbox',
-						'clickup',
-						'wrike',
-						'box',
-						'outlook',
-						'linear',
-						'airtable',
-						'microsoft_teams',
-						'share_point',
-						'one_drive',
-						'typeform',
-						'splitwise',
-						'hugging_face',
-						'calendly',
-						'contentful',
-						'supabase',
-						'snowflake',
-						'databricks',
-						'quickbooks',
-						'square',
-					]),
-					z.string().max(80),
-				])
-				.nullable()
-				.optional()
-				.describe(
-					"Connector to connect through Base44's OAuth app, from `integration_type` in List connectors. Send this or `connector_id`, not both.",
-				),
-			scopes: z
-				.array(z.string())
-				.nullable()
-				.optional()
-				.describe(
-					"OAuth scopes to ask the provider for. Scopes the app's current connection already has are kept unless `force_reconnect` is `true`. Defaults to an empty list, which asks for the connector's default scopes.",
-				),
-			add_account: z
-				.boolean()
-				.optional()
-				.describe(
-					"Connect another shared OAuth account without replacing this app's default account.",
-				),
-			force_reconnect: z
-				.boolean()
-				.optional()
-				.describe(
-					'Whether to start a new authorization even when the app already has a working connection that covers the scopes. Send `true` to switch to another account. Defaults to `false`.',
-				),
-			connection_config: z
-				.record(z.string(), z.string())
-				.nullable()
-				.optional()
-				.describe(
-					'Values the connector needs before authorization, keyed by the `name` of each field from Get connector connection fields. Leave it out for connectors that have no fields.',
-				),
-			connector_id: identifier
-				.nullable()
-				.optional()
-				.describe(
-					"ID of a workspace connector that uses the workspace's own OAuth app, set up in the workspace settings. Send this or `integration_type`, not both.",
-				),
-			notify_chat_on_success: z
-				.boolean()
-				.optional()
-				.describe(
-					"Whether a successful connection adds a message to the app's AI chat so the AI picks up wiring the connector into the app. Applies only with `integration_type`. Defaults to `false`.",
-				),
-			api_consent_connection_id: identifier
-				.nullable()
-				.optional()
-				.describe(
-					'ID of your own connection that is connected for agent tools only, to allow API access on in place instead of creating a second connection. It names the account, so `force_reconnect` is ignored when it is sent. Send it with `integration_type`.',
-				),
-			purpose: z
-				.enum(['agent_tools', 'app_code'])
-				.nullable()
-				.optional()
-				.describe(
-					"What the connection is for, when the caller knows better than the kind of app it connects for: `agent_tools` so an AI agent can use the account in a conversation, or `app_code` so the app's code can call the provider. For a connector that asks for the two separately, it decides which authorization the user is asked for. Leave it out to let the kind of app decide.",
-				),
-			purpose_source: z
-				.enum(['tool', 'turn'])
-				.nullable()
-				.optional()
-				.describe(
-					"Who decided `purpose`, for reporting only: `tool` when the AI chose it by the tool it called, `turn` when the conversation's kind did. It changes nothing about the authorization. Send it as it was given with `purpose`, or leave it out.",
-				),
-		}),
-	}),
+	'connectors.start': z
+		.strictObject({
+			app_id: segment.describe('App ID.'),
+			body: z.strictObject({
+				integration_type: z
+					.union([
+						z.enum([
+							'googlecalendar',
+							'google_classroom',
+							'googledrive',
+							'gmail',
+							'googlesheets',
+							'googledocs',
+							'googleslides',
+							'googlebigquery',
+							'googlemeet',
+							'googletasks',
+							'googleads',
+							'google_analytics',
+							'google_search_console',
+							'slack',
+							'notion',
+							'salesforce',
+							'hubspot',
+							'linkedin',
+							'tiktok',
+							'instagram',
+							'discord',
+							'slackbot',
+							'wix',
+							'github',
+							'gitlab',
+							'bamboohr',
+							'dropbox',
+							'clickup',
+							'wrike',
+							'box',
+							'outlook',
+							'linear',
+							'airtable',
+							'microsoft_teams',
+							'share_point',
+							'one_drive',
+							'typeform',
+							'splitwise',
+							'hugging_face',
+							'calendly',
+							'contentful',
+							'supabase',
+							'snowflake',
+							'databricks',
+							'quickbooks',
+							'square',
+						]),
+						z.string().max(80),
+					])
+					.nullable()
+					.optional()
+					.describe(
+						"Connector to connect through Base44's OAuth app, from `integration_type` in List connectors. Send this or `connector_id`, not both.",
+					),
+				scopes: z
+					.array(z.string())
+					.nullable()
+					.optional()
+					.describe(
+						"OAuth scopes to ask the provider for. Scopes the app's current connection already has are kept unless `force_reconnect` is `true`. Defaults to an empty list, which asks for the connector's default scopes.",
+					),
+				add_account: z
+					.boolean()
+					.optional()
+					.describe(
+						"Connect another shared OAuth account without replacing this app's default account.",
+					),
+				force_reconnect: z
+					.boolean()
+					.optional()
+					.describe(
+						'Whether to start a new authorization even when the app already has a working connection that covers the scopes. Send `true` to switch to another account. Defaults to `false`.',
+					),
+				connection_config: z
+					.record(z.string(), z.string())
+					.nullable()
+					.optional()
+					.describe(
+						'Values the connector needs before authorization, keyed by the `name` of each field from Get connector connection fields. Leave it out for connectors that have no fields.',
+					),
+				connector_id: identifier
+					.nullable()
+					.optional()
+					.describe(
+						"ID of a workspace connector that uses the workspace's own OAuth app, set up in the workspace settings. Send this or `integration_type`, not both.",
+					),
+				notify_chat_on_success: z
+					.boolean()
+					.optional()
+					.describe(
+						"Whether a successful connection adds a message to the app's AI chat so the AI picks up wiring the connector into the app. Applies only with `integration_type`. Defaults to `false`.",
+					),
+				api_consent_connection_id: identifier
+					.nullable()
+					.optional()
+					.describe(
+						'ID of your own connection that is connected for agent tools only, to allow API access on in place instead of creating a second connection. It names the account, so `force_reconnect` is ignored when it is sent. Send it with `integration_type`.',
+					),
+				purpose: z
+					.enum(['agent_tools', 'app_code'])
+					.nullable()
+					.optional()
+					.describe(
+						"What the connection is for, when the caller knows better than the kind of app it connects for: `agent_tools` so an AI agent can use the account in a conversation, or `app_code` so the app's code can call the provider. For a connector that asks for the two separately, it decides which authorization the user is asked for. Leave it out to let the kind of app decide.",
+					),
+				purpose_source: z
+					.enum(['tool', 'turn'])
+					.nullable()
+					.optional()
+					.describe(
+						"Who decided `purpose`, for reporting only: `tool` when the AI chose it by the tool it called, `turn` when the conversation's kind did. It changes nothing about the authorization. Send it as it was given with `purpose`, or leave it out.",
+					),
+			}),
+		})
+		.refine(
+			(v) => v.body?.integration_type == null || v.body?.connector_id == null,
+			'Send integration_type or connector_id, not both',
+		),
 	'connectors.disconnect': z.strictObject({
 		integration_type: segment.describe(
 			'ID of the connector, from `integration_type` in List connectors.',
@@ -4445,8 +4439,7 @@ export const base44EndpointInputSchemas = {
 				.nullable()
 				.optional()
 				.describe('Product description. Defaults to `null`.'),
-			metadata: z
-				.record(z.string(), z.json())
+			metadata: openRecord
 				.nullable()
 				.optional()
 				.describe(
@@ -4474,8 +4467,7 @@ export const base44EndpointInputSchemas = {
 				.describe(
 					'New product description. Leave it out to keep the current value. Sending `null` has the same effect. Defaults to `null`.',
 				),
-			metadata: z
-				.record(z.string(), z.json())
+			metadata: openRecord
 				.nullable()
 				.optional()
 				.describe(
@@ -4542,8 +4534,7 @@ export const base44EndpointInputSchemas = {
 				.describe(
 					'Number of billing intervals between charges. Used only when a recurring interval is supplied. Defaults to 1.',
 				),
-			metadata: z
-				.record(z.string(), z.json())
+			metadata: openRecord
 				.nullable()
 				.optional()
 				.describe(
@@ -4562,8 +4553,7 @@ export const base44EndpointInputSchemas = {
 				.describe(
 					'Whether the price is active. Leave it out to keep the current value. Sending `null` has the same effect. Defaults to `null`.',
 				),
-			metadata: z
-				.record(z.string(), z.json())
+			metadata: openRecord
 				.nullable()
 				.optional()
 				.describe(
@@ -5108,234 +5098,249 @@ export const base44EndpointInputSchemas = {
 	'agents.replace': z.strictObject({
 		name: segment.describe('Name of the agent.'),
 		app_id: segment.describe('App ID.'),
-		body: z.strictObject({
-			description: z
-				.string()
-				.nullable()
-				.describe(
-					"This is the system prompt that defines the agent's behavior",
-				),
-			instructions: z
-				.string()
-				.nullable()
-				.describe('Specific guidelines and rules the agent should follow'),
-			tool_configs: z
-				.array(
-					z.union([
+		body: z
+			.strictObject({
+				description: z
+					.string()
+					.nullable()
+					.describe(
+						"This is the system prompt that defines the agent's behavior",
+					),
+				instructions: z
+					.string()
+					.nullable()
+					.describe('Specific guidelines and rules the agent should follow'),
+				tool_configs: z
+					.array(
+						z.union([
+							z.strictObject({
+								entity_name: z
+									.string()
+									.describe('The name of the entity to operate on'),
+								allowed_operations: z
+									.array(z.enum(['create', 'update', 'delete', 'read']))
+									.optional()
+									.describe(
+										"Operations the agent can run on the entity's records: create, read, update and delete",
+									),
+							}),
+							z.strictObject({
+								function_name: z
+									.string()
+									.describe(
+										"Name of the app's backend function the agent can call",
+									),
+								description: z
+									.string()
+									.optional()
+									.describe(
+										'The description of the function and when to use it',
+									),
+							}),
+							z.strictObject({
+								tool_name: z
+									.string()
+									.describe('Name the agent calls the tool by'),
+								route_path: z
+									.string()
+									.describe(
+										'App-relative server route path, e.g. /api/orders/summary',
+									),
+								method: z
+									.enum(['get', 'post', 'put', 'patch', 'delete'])
+									.optional()
+									.describe('HTTP method the agent calls the route with'),
+								description: z
+									.string()
+									.optional()
+									.describe(
+										'What the route does, when to use it, and the input it expects',
+									),
+							}),
+						]),
+					)
+					.nullable()
+					.optional()
+					.describe('Configure what tools and data this agent can access'),
+				context_files: z
+					.array(
 						z.strictObject({
-							entity_name: z
+							asset_id: identifier
+								.nullable()
+								.describe('Asset library ID for this context file'),
+							file_name: z
 								.string()
-								.describe('The name of the entity to operate on'),
-							allowed_operations: z
-								.array(z.enum(['create', 'update', 'delete', 'read']))
+								.nullable()
+								.describe('Display name of the selected asset'),
+							file_url: z
+								.string()
+								.nullable()
+								.describe('Storage URL for the selected asset'),
+							file_type: z
+								.string()
+								.nullable()
+								.optional()
+								.describe('Lowercase file extension, without the leading dot'),
+						}),
+					)
+					.max(10)
+					.nullable()
+					.optional()
+					.describe(
+						'App library files available to this agent as readable context',
+					),
+				app_user_connector_configs: z
+					.array(
+						z.strictObject({
+							connector_id: identifier
+								.nullable()
+								.describe(
+									'ID of a workspace connector the agent can offer app users to connect',
+								),
+							enabled: z
+								.boolean()
+								.nullable()
 								.optional()
 								.describe(
-									"Operations the agent can run on the entity's records: create, read, update and delete",
+									'Whether this agent is aware of this app-user connector',
 								),
 						}),
-						z.strictObject({
-							function_name: z
-								.string()
-								.describe(
-									"Name of the app's backend function the agent can call",
-								),
-							description: z
-								.string()
-								.optional()
-								.describe('The description of the function and when to use it'),
-						}),
-						z.strictObject({
-							tool_name: z
-								.string()
-								.describe('Name the agent calls the tool by'),
-							route_path: z
-								.string()
-								.describe(
-									'App-relative server route path, e.g. /api/orders/summary',
-								),
-							method: z
-								.enum(['get', 'post', 'put', 'patch', 'delete'])
-								.optional()
-								.describe('HTTP method the agent calls the route with'),
-							description: z
-								.string()
-								.optional()
-								.describe(
-									'What the route does, when to use it, and the input it expects',
-								),
-						}),
-					]),
-				)
-				.nullable()
-				.optional()
-				.describe('Configure what tools and data this agent can access'),
-			context_files: z
-				.array(
-					z.strictObject({
-						asset_id: identifier
-							.nullable()
-							.describe('Asset library ID for this context file'),
-						file_name: z
-							.string()
-							.nullable()
-							.describe('Display name of the selected asset'),
-						file_url: z
-							.string()
-							.nullable()
-							.describe('Storage URL for the selected asset'),
-						file_type: z
-							.string()
-							.nullable()
-							.optional()
-							.describe('Lowercase file extension, without the leading dot'),
-					}),
-				)
-				.max(10)
-				.nullable()
-				.optional()
-				.describe(
-					'App library files available to this agent as readable context',
-				),
-			app_user_connector_configs: z
-				.array(
-					z.strictObject({
-						connector_id: identifier
-							.nullable()
-							.describe(
-								'ID of a workspace connector the agent can offer app users to connect',
-							),
+					)
+					.nullable()
+					.optional()
+					.describe(
+						'App-user OAuth connectors this agent can mention to app users',
+					),
+				selected_skill_names: z
+					.array(z.string())
+					.nullable()
+					.optional()
+					.describe('Names of app-level skills selected for this agent'),
+				selected_workspace_skill_ids: z
+					.array(z.string())
+					.nullable()
+					.optional()
+					.describe('Workspace skill IDs selected for this agent'),
+				workspace_skill_attachments: openRecord
+					.nullable()
+					.optional()
+					.describe(
+						'Agent Builder only. Maps workspace skill IDs to editors, signed_in or everyone. Grants that audience the published instructions and all files, including future updates, independently of the workspace default. Use an empty object to remove all grants. Republish the app for changes to reach its deployed agent.',
+					),
+				model: z
+					.string()
+					.nullable()
+					.optional()
+					.describe(
+						'Model to use. Options: automatic, gemini_3_8_flash, gpt_6_luna, claude-sonnet-5, claude_opus_5_5, gpt_6_sol, claude_fable_5_1, glm_5_2, gpt_6_3_astra',
+					),
+				whatsapp_greeting: z
+					.string()
+					.nullable()
+					.optional()
+					.describe('WhatsApp welcome message'),
+				telegram_greeting: z
+					.string()
+					.nullable()
+					.optional()
+					.describe('Telegram welcome message'),
+				line_greeting: z
+					.string()
+					.nullable()
+					.optional()
+					.describe('LINE welcome message'),
+				memory_config: z
+					.strictObject({
 						enabled: z
 							.boolean()
 							.nullable()
 							.optional()
+							.describe('Whether memory is enabled for this agent'),
+						scope: z
+							.enum(['global', 'user', 'both'])
+							.nullable()
+							.optional()
+							.describe('Whether memory is per-user, global, or both'),
+						include_other_conversation_context: z
+							.boolean()
+							.nullable()
+							.optional()
 							.describe(
-								'Whether this agent is aware of this app-user connector',
+								'Whether prompts may include memory, facts, and sessions from other conversations',
 							),
-					}),
-				)
-				.nullable()
-				.optional()
-				.describe(
-					'App-user OAuth connectors this agent can mention to app users',
-				),
-			selected_skill_names: z
-				.array(z.string())
-				.nullable()
-				.optional()
-				.describe('Names of app-level skills selected for this agent'),
-			selected_workspace_skill_ids: z
-				.array(z.string())
-				.nullable()
-				.optional()
-				.describe('Workspace skill IDs selected for this agent'),
-			workspace_skill_attachments: z
-				.record(z.string(), z.json())
-				.nullable()
-				.optional()
-				.describe(
-					'Agent Builder only. Maps workspace skill IDs to editors, signed_in or everyone. Grants that audience the published instructions and all files, including future updates, independently of the workspace default. Use an empty object to remove all grants. Republish the app for changes to reach its deployed agent.',
-				),
-			model: z
-				.string()
-				.nullable()
-				.optional()
-				.describe(
-					'Model to use. Options: automatic, gemini_3_8_flash, gpt_6_luna, claude-sonnet-5, claude_opus_5_5, gpt_6_sol, claude_fable_5_1, glm_5_2, gpt_6_3_astra',
-				),
-			whatsapp_greeting: z
-				.string()
-				.nullable()
-				.optional()
-				.describe('WhatsApp welcome message'),
-			telegram_greeting: z
-				.string()
-				.nullable()
-				.optional()
-				.describe('Telegram welcome message'),
-			line_greeting: z
-				.string()
-				.nullable()
-				.optional()
-				.describe('LINE welcome message'),
-			memory_config: z
-				.strictObject({
-					enabled: z
-						.boolean()
-						.nullable()
-						.optional()
-						.describe('Whether memory is enabled for this agent'),
-					scope: z
-						.enum(['global', 'user', 'both'])
-						.nullable()
-						.optional()
-						.describe('Whether memory is per-user, global, or both'),
-					include_other_conversation_context: z
-						.boolean()
-						.nullable()
-						.optional()
-						.describe(
-							'Whether prompts may include memory, facts, and sessions from other conversations',
-						),
-					instructions: z
-						.string()
-						.nullable()
-						.optional()
-						.describe(
-							'Optional instructions for when to save memories and what to include',
-						),
-				})
-				.nullable()
-				.optional()
-				.describe('Memory configuration for this agent'),
-			voice_config: z
-				.strictObject({
-					voice_id: identifier
-						.nullable()
-						.optional()
-						.describe('Voice ID to use for TTS. None means platform default.'),
-				})
-				.nullable()
-				.optional()
-				.describe('Voice configuration for TTS'),
-			allow_anonymous_access: z
-				.boolean()
-				.nullable()
-				.optional()
-				.describe(
-					'Allow unauthenticated visitors to chat with this agent (web + 1:1 channels)',
-				),
-			definition_version: z
-				.number()
-				.int()
-				.nullable()
-				.optional()
-				.describe(
-					'`1` for an agent in the newer format, which keeps its settings in `access`, `capabilities` and `channels` instead of `tool_configs`, `allow_anonymous_access` and the other older settings. Left out for an agent in the older format. Send it to create an agent in the newer format',
-				),
-			access: z
-				.strictObject({
-					visitors: z
-						.boolean()
-						.nullable()
-						.optional()
-						.describe(
-							"Whether visitors who aren't signed in may chat with the agent",
-						),
-					app_roles: z
-						.array(z.string())
-						.nullable()
-						.optional()
-						.describe(
-							'App user roles that may chat with the agent. Null or empty lets every signed-in app user in',
-						),
-				})
-				.nullable()
-				.optional()
-				.describe(
-					"Newer format only: who of the app's own people may chat with the agent",
-				),
-			name: fromRead,
-		}),
+						instructions: z
+							.string()
+							.nullable()
+							.optional()
+							.describe(
+								'Optional instructions for when to save memories and what to include',
+							),
+					})
+					.nullable()
+					.optional()
+					.describe('Memory configuration for this agent'),
+				voice_config: z
+					.strictObject({
+						voice_id: identifier
+							.nullable()
+							.optional()
+							.describe(
+								'Voice ID to use for TTS. None means platform default.',
+							),
+					})
+					.nullable()
+					.optional()
+					.describe('Voice configuration for TTS'),
+				allow_anonymous_access: z
+					.boolean()
+					.nullable()
+					.optional()
+					.describe(
+						'Allow unauthenticated visitors to chat with this agent (web + 1:1 channels)',
+					),
+				capabilities: openValue
+					.optional()
+					.describe(
+						'What an agent of the newer format may use, as agents.get returns it.',
+					),
+				channels: openValue
+					.optional()
+					.describe(
+						'Where people reach an agent of the newer format, as agents.get returns it.',
+					),
+				definition_version: z
+					.number()
+					.int()
+					.nullable()
+					.optional()
+					.describe(
+						'`1` for an agent in the newer format, which keeps its settings in `access`, `capabilities` and `channels` instead of `tool_configs`, `allow_anonymous_access` and the other older settings. Left out for an agent in the older format. Send it to create an agent in the newer format',
+					),
+				access: z
+					.strictObject({
+						visitors: z
+							.boolean()
+							.nullable()
+							.optional()
+							.describe(
+								"Whether visitors who aren't signed in may chat with the agent",
+							),
+						app_roles: z
+							.array(z.string())
+							.nullable()
+							.optional()
+							.describe(
+								'App user roles that may chat with the agent. Null or empty lets every signed-in app user in',
+							),
+					})
+					.nullable()
+					.optional()
+					.describe(
+						"Newer format only: who of the app's own people may chat with the agent",
+					),
+				name: fromRead,
+			})
+			.catchall(openValue),
 	}),
 	'agents.remove': z.strictObject({
 		name: segment.describe('Name of the agent.'),
@@ -5445,8 +5450,7 @@ export const base44EndpointInputSchemas = {
 			"ID of the Superagent. It's the agent's app ID, shown in the agent's developer settings.",
 		),
 		body: z.strictObject({
-			metadata: z
-				.record(z.string(), z.json())
+			metadata: openRecord
 				.optional()
 				.describe(
 					'Metadata to store on the conversation when this call creates it. Ignored when you already have a conversation with the agent.',
@@ -5951,14 +5955,12 @@ export const base44EndpointInputSchemas = {
 			'ID of the brand to update. Get it from `id` in List workspace brands.',
 		),
 		body: z.strictObject({
-			kit: z
-				.record(z.string(), z.json())
+			kit: openRecord
 				.nullable()
 				.describe(
 					"The brand's identity. It needs a non-empty `title`, which becomes the brand's title, and a `description`. Brands Base44 generates also carry `tagLine`, `values`, `toneOfVoice`, `designGuidelines`, `componentStyle`, and a `logo` with its `url`: the primary logo, one of the brand's logos (see the design system's `logos`). Nothing else in it is checked.",
 				),
-			design_system: z
-				.record(z.string(), z.json())
+			design_system: openRecord
 				.nullable()
 				.optional()
 				.describe(
@@ -6574,10 +6576,10 @@ export const base44EndpointOutputSchemas = {
 	'apps.exportCode': FileOutputSchema,
 	'apps.getApiReference': z.object({
 		openapi: z.string().nullish(),
-		info: z.record(z.string(), z.json()).nullish(),
-		servers: z.array(z.record(z.string(), z.json())).nullish(),
-		paths: z.record(z.string(), z.json()).nullish(),
-		components: z.record(z.string(), z.json()).nullish(),
+		info: openRecord.nullish(),
+		servers: z.array(openRecord).nullish(),
+		paths: openRecord.nullish(),
+		components: openRecord.nullish(),
 	}),
 	'apps.setLogo': z.object({ id: identifier, logo_url: z.string().nullish() }),
 	'apps.generateLogo': z.object({ logo_url: z.string().nullish() }),
@@ -6750,23 +6752,23 @@ export const base44EndpointOutputSchemas = {
 							id: replyId.nullable().nullish(),
 							role: z.string().nullable().nullish(),
 							content: z.string().nullable().nullish(),
-							file_urls: z.array(z.json().nullable()).nullish(),
+							file_urls: z.array(openValue.nullable()).nullish(),
 							hidden: z.boolean().nullable().nullish(),
 							checkpoint_id: replyId.nullable().nullish(),
-							tool_calls: z.array(z.json()).nullable().nullish(),
+							tool_calls: openList.nullable().nullish(),
 							usage: z
 								.looseObject({
-									prompt_tokens: z.json().nullish(),
-									completion_tokens: z.json().nullish(),
-									credits_charged: z.json().nullish(),
+									prompt_tokens: openValue.nullish(),
+									completion_tokens: openValue.nullish(),
+									credits_charged: openValue.nullish(),
 								})
 								.nullable()
 								.nullish(),
 							metadata: z
 								.looseObject({
-									created_date: z.json().nullish(),
-									created_by_email: z.json().nullish(),
-									created_by_id: z.json().nullish(),
+									created_date: openValue.nullish(),
+									created_by_email: openValue.nullish(),
+									created_by_id: openValue.nullish(),
 								})
 								.nullable()
 								.nullish(),
@@ -6827,23 +6829,23 @@ export const base44EndpointOutputSchemas = {
 							id: replyId.nullable().nullish(),
 							role: z.string().nullable().nullish(),
 							content: z.string().nullable().nullish(),
-							file_urls: z.array(z.json().nullable()).nullish(),
+							file_urls: z.array(openValue.nullable()).nullish(),
 							hidden: z.boolean().nullable().nullish(),
 							checkpoint_id: replyId.nullable().nullish(),
-							tool_calls: z.array(z.json()).nullable().nullish(),
+							tool_calls: openList.nullable().nullish(),
 							usage: z
 								.looseObject({
-									prompt_tokens: z.json().nullish(),
-									completion_tokens: z.json().nullish(),
-									credits_charged: z.json().nullish(),
+									prompt_tokens: openValue.nullish(),
+									completion_tokens: openValue.nullish(),
+									credits_charged: openValue.nullish(),
 								})
 								.nullable()
 								.nullish(),
 							metadata: z
 								.looseObject({
-									created_date: z.json().nullish(),
-									created_by_email: z.json().nullish(),
-									created_by_id: z.json().nullish(),
+									created_date: openValue.nullish(),
+									created_by_email: openValue.nullish(),
+									created_by_id: openValue.nullish(),
 								})
 								.nullable()
 								.nullish(),
@@ -6868,13 +6870,13 @@ export const base44EndpointOutputSchemas = {
 					tool_calls: z
 						.array(
 							z.looseObject({
-								id: z.json().nullable().nullish(),
-								name: z.json().nullable().nullish(),
-								status: z.json().nullable().nullish(),
-								requires_user_input: z.json().nullable().nullish(),
-								offers_always_allow: z.json().nullable().nullish(),
-								offers_connection_allow: z.json().nullable().nullish(),
-								arguments_string: z.json().nullable().nullish(),
+								id: openValue.nullable().nullish(),
+								name: openValue.nullable().nullish(),
+								status: openValue.nullable().nullish(),
+								requires_user_input: openValue.nullable().nullish(),
+								offers_always_allow: openValue.nullable().nullish(),
+								offers_connection_allow: openValue.nullable().nullish(),
+								arguments_string: openValue.nullable().nullish(),
 							}),
 						)
 						.nullish(),
@@ -6937,23 +6939,23 @@ export const base44EndpointOutputSchemas = {
 							id: replyId.nullable().nullish(),
 							role: z.string().nullable().nullish(),
 							content: z.string().nullable().nullish(),
-							file_urls: z.array(z.json().nullable()).nullish(),
+							file_urls: z.array(openValue.nullable()).nullish(),
 							hidden: z.boolean().nullable().nullish(),
 							checkpoint_id: replyId.nullable().nullish(),
-							tool_calls: z.array(z.json()).nullable().nullish(),
+							tool_calls: openList.nullable().nullish(),
 							usage: z
 								.looseObject({
-									prompt_tokens: z.json().nullish(),
-									completion_tokens: z.json().nullish(),
-									credits_charged: z.json().nullish(),
+									prompt_tokens: openValue.nullish(),
+									completion_tokens: openValue.nullish(),
+									credits_charged: openValue.nullish(),
 								})
 								.nullable()
 								.nullish(),
 							metadata: z
 								.looseObject({
-									created_date: z.json().nullish(),
-									created_by_email: z.json().nullish(),
-									created_by_id: z.json().nullish(),
+									created_date: openValue.nullish(),
+									created_by_email: openValue.nullish(),
+									created_by_id: openValue.nullish(),
 								})
 								.nullable()
 								.nullish(),
@@ -6995,23 +6997,23 @@ export const base44EndpointOutputSchemas = {
 							id: replyId.nullable().nullish(),
 							role: z.string().nullable().nullish(),
 							content: z.string().nullable().nullish(),
-							file_urls: z.array(z.json().nullable()).nullish(),
+							file_urls: z.array(openValue.nullable()).nullish(),
 							hidden: z.boolean().nullable().nullish(),
 							checkpoint_id: replyId.nullable().nullish(),
-							tool_calls: z.array(z.json()).nullable().nullish(),
+							tool_calls: openList.nullable().nullish(),
 							usage: z
 								.looseObject({
-									prompt_tokens: z.json().nullish(),
-									completion_tokens: z.json().nullish(),
-									credits_charged: z.json().nullish(),
+									prompt_tokens: openValue.nullish(),
+									completion_tokens: openValue.nullish(),
+									credits_charged: openValue.nullish(),
 								})
 								.nullable()
 								.nullish(),
 							metadata: z
 								.looseObject({
-									created_date: z.json().nullish(),
-									created_by_email: z.json().nullish(),
-									created_by_id: z.json().nullish(),
+									created_date: openValue.nullish(),
+									created_by_email: openValue.nullish(),
+									created_by_id: openValue.nullish(),
 								})
 								.nullable()
 								.nullish(),
@@ -7052,23 +7054,23 @@ export const base44EndpointOutputSchemas = {
 							id: replyId.nullable().nullish(),
 							role: z.string().nullable().nullish(),
 							content: z.string().nullable().nullish(),
-							file_urls: z.array(z.json().nullable()).nullish(),
+							file_urls: z.array(openValue.nullable()).nullish(),
 							hidden: z.boolean().nullable().nullish(),
 							checkpoint_id: replyId.nullable().nullish(),
-							tool_calls: z.array(z.json()).nullable().nullish(),
+							tool_calls: openList.nullable().nullish(),
 							usage: z
 								.looseObject({
-									prompt_tokens: z.json().nullish(),
-									completion_tokens: z.json().nullish(),
-									credits_charged: z.json().nullish(),
+									prompt_tokens: openValue.nullish(),
+									completion_tokens: openValue.nullish(),
+									credits_charged: openValue.nullish(),
 								})
 								.nullable()
 								.nullish(),
 							metadata: z
 								.looseObject({
-									created_date: z.json().nullish(),
-									created_by_email: z.json().nullish(),
-									created_by_id: z.json().nullish(),
+									created_date: openValue.nullish(),
+									created_by_email: openValue.nullish(),
+									created_by_id: openValue.nullish(),
 								})
 								.nullable()
 								.nullish(),
@@ -7215,7 +7217,7 @@ export const base44EndpointOutputSchemas = {
 	),
 	'checkpoints.getFiles': z.looseObject({
 		files: z
-			.record(z.string(), z.union([z.string(), z.record(z.string(), z.json())]))
+			.record(z.string(), z.union([z.string(), openRecord]).nullable())
 			.nullish(),
 	}),
 	'checkpoints.create': z.looseObject({
@@ -7487,10 +7489,12 @@ export const base44EndpointOutputSchemas = {
 		files: z
 			.record(
 				z.string(),
-				z.looseObject({
-					content: z.string().nullable().nullish(),
-					error: z.string().nullable().nullish(),
-				}),
+				z
+					.looseObject({
+						content: z.string().nullable().nullish(),
+						error: z.string().nullable().nullish(),
+					})
+					.nullable(),
 			)
 			.nullish(),
 	}),
@@ -7688,10 +7692,7 @@ export const base44EndpointOutputSchemas = {
 								name: z.string().nullish(),
 								type: z.string().nullish(),
 								description: z.string().nullable().nullish(),
-								function_args: z
-									.record(z.string(), z.json())
-									.nullable()
-									.nullish(),
+								function_args: openRecord.nullable().nullish(),
 								is_active: z.boolean().nullish(),
 							}),
 						)
@@ -7775,7 +7776,7 @@ export const base44EndpointOutputSchemas = {
 		dev_environment_enabled: z.boolean().nullish(),
 	}),
 	'functions.remove': z.null(),
-	'secrets.list': z.record(z.string(), z.string()),
+	'secrets.list': z.record(z.string(), z.string().nullable()),
 	'secrets.set': z.looseObject({ success: z.boolean().nullish() }),
 	'secrets.remove': z.looseObject({ success: z.boolean().nullish() }),
 	'entities.list': z.looseObject({
@@ -7783,20 +7784,20 @@ export const base44EndpointOutputSchemas = {
 			.array(
 				z.looseObject({
 					entity_name: z.string().nullish(),
-					entity_schema: z.record(z.string(), z.json()).nullish(),
+					entity_schema: openRecord.nullish(),
 				}),
 			)
 			.nullish(),
 		total: z.union([z.number(), z.string()]).nullish(),
 	}),
-	'entities.get': z.record(z.string(), z.json()),
+	'entities.get': openRecord,
 	'entities.create': z.looseObject({
 		entity_name: z.string().nullish(),
-		entity_schema: z.record(z.string(), z.json()).nullish(),
+		entity_schema: openRecord.nullish(),
 	}),
 	'entities.replace': z.looseObject({
 		entity_name: z.string().nullish(),
-		entity_schema: z.record(z.string(), z.json()).nullish(),
+		entity_schema: openRecord.nullish(),
 	}),
 	'entities.remove': z.looseObject({ success: z.boolean().nullish() }),
 	'records.list': z.looseObject({
@@ -7815,16 +7816,18 @@ export const base44EndpointOutputSchemas = {
 								metadata: z
 									.record(
 										z.string(),
-										z.looseObject({
-											name: z.json().nullish(),
-											content_type: z.json().nullish(),
-										}),
+										z
+											.looseObject({
+												name: openValue.nullish(),
+												content_type: openValue.nullish(),
+											})
+											.nullable(),
 									)
 									.nullish(),
 								expires_at: z.string().nullish(),
-								fields: z.record(z.string(), z.json()).nullish(),
+								fields: openRecord.nullish(),
 							}),
-							z.json(),
+							openValue,
 						])
 						.nullish(),
 				}),
@@ -7852,23 +7855,28 @@ export const base44EndpointOutputSchemas = {
 					metadata: z
 						.record(
 							z.string(),
-							z.looseObject({
-								name: z.string().nullish(),
-								content_type: z.string().nullish(),
-							}),
+							z
+								.looseObject({
+									name: z.string().nullish(),
+									content_type: z.string().nullish(),
+								})
+								.nullable(),
 						)
 						.nullish(),
 					expires_at: z.string().nullish(),
 					fields: z
-						.record(z.string(), z.union([z.string(), z.array(z.string())]))
+						.record(
+							z.string(),
+							z.union([z.string(), z.array(z.string())]).nullable(),
+						)
 						.nullish(),
 				}),
-				z.json(),
+				openValue,
 			])
 			.nullish(),
 	}),
 	'records.aggregate': z.looseObject({
-		rows: z.array(z.record(z.string(), z.json())).nullish(),
+		rows: z.array(openRecord).nullish(),
 		truncated: z.boolean().nullish(),
 	}),
 	'records.create': z.looseObject({
@@ -7884,18 +7892,23 @@ export const base44EndpointOutputSchemas = {
 					metadata: z
 						.record(
 							z.string(),
-							z.looseObject({
-								name: z.string().nullish(),
-								content_type: z.string().nullish(),
-							}),
+							z
+								.looseObject({
+									name: z.string().nullish(),
+									content_type: z.string().nullish(),
+								})
+								.nullable(),
 						)
 						.nullish(),
 					expires_at: z.string().nullish(),
 					fields: z
-						.record(z.string(), z.union([z.string(), z.array(z.string())]))
+						.record(
+							z.string(),
+							z.union([z.string(), z.array(z.string())]).nullable(),
+						)
 						.nullish(),
 				}),
-				z.json(),
+				openValue,
 			])
 			.nullish(),
 	}),
@@ -7913,18 +7926,23 @@ export const base44EndpointOutputSchemas = {
 						metadata: z
 							.record(
 								z.string(),
-								z.looseObject({
-									name: z.string().nullish(),
-									content_type: z.string().nullish(),
-								}),
+								z
+									.looseObject({
+										name: z.string().nullish(),
+										content_type: z.string().nullish(),
+									})
+									.nullable(),
 							)
 							.nullish(),
 						expires_at: z.string().nullish(),
 						fields: z
-							.record(z.string(), z.union([z.string(), z.array(z.string())]))
+							.record(
+								z.string(),
+								z.union([z.string(), z.array(z.string())]).nullable(),
+							)
 							.nullish(),
 					}),
-					z.json(),
+					openValue,
 				])
 				.nullish(),
 		}),
@@ -7946,18 +7964,20 @@ export const base44EndpointOutputSchemas = {
 							metadata: z
 								.record(
 									z.string(),
-									z.looseObject({
-										name: z.string().nullish(),
-										content_type: z.string().nullish(),
-									}),
+									z
+										.looseObject({
+											name: z.string().nullish(),
+											content_type: z.string().nullish(),
+										})
+										.nullable(),
 								)
 								.nullish(),
 							expires_at: z.string().nullish(),
 							fields: z
-								.record(z.string(), z.union([z.string(), z.array(z.json())]))
+								.record(z.string(), z.union([z.string(), openList]).nullable())
 								.nullish(),
 						}),
-						z.json(),
+						openValue,
 					])
 					.nullish(),
 			}),
@@ -7981,16 +8001,18 @@ export const base44EndpointOutputSchemas = {
 								metadata: z
 									.record(
 										z.string(),
-										z.looseObject({
-											name: z.json().nullish(),
-											content_type: z.json().nullish(),
-										}),
+										z
+											.looseObject({
+												name: openValue.nullish(),
+												content_type: openValue.nullish(),
+											})
+											.nullable(),
 									)
 									.nullish(),
 								expires_at: z.string().nullish(),
-								fields: z.record(z.string(), z.json()).nullish(),
+								fields: openRecord.nullish(),
 							}),
-							z.json(),
+							openValue,
 						])
 						.nullish(),
 				}),
@@ -8010,18 +8032,23 @@ export const base44EndpointOutputSchemas = {
 					metadata: z
 						.record(
 							z.string(),
-							z.looseObject({
-								name: z.string().nullish(),
-								content_type: z.string().nullish(),
-							}),
+							z
+								.looseObject({
+									name: z.string().nullish(),
+									content_type: z.string().nullish(),
+								})
+								.nullable(),
 						)
 						.nullish(),
 					expires_at: z.string().nullish(),
 					fields: z
-						.record(z.string(), z.union([z.string(), z.array(z.string())]))
+						.record(
+							z.string(),
+							z.union([z.string(), z.array(z.string())]).nullable(),
+						)
 						.nullish(),
 				}),
-				z.json(),
+				openValue,
 			])
 			.nullish(),
 	}),
@@ -8039,18 +8066,23 @@ export const base44EndpointOutputSchemas = {
 						metadata: z
 							.record(
 								z.string(),
-								z.looseObject({
-									name: z.string().nullish(),
-									content_type: z.string().nullish(),
-								}),
+								z
+									.looseObject({
+										name: z.string().nullish(),
+										content_type: z.string().nullish(),
+									})
+									.nullable(),
 							)
 							.nullish(),
 						expires_at: z.string().nullish(),
 						fields: z
-							.record(z.string(), z.union([z.string(), z.array(z.string())]))
+							.record(
+								z.string(),
+								z.union([z.string(), z.array(z.string())]).nullable(),
+							)
 							.nullish(),
 					}),
-					z.json(),
+					openValue,
 				])
 				.nullish(),
 		}),
@@ -8079,18 +8111,23 @@ export const base44EndpointOutputSchemas = {
 						metadata: z
 							.record(
 								z.string(),
-								z.looseObject({
-									name: z.string().nullish(),
-									content_type: z.string().nullish(),
-								}),
+								z
+									.looseObject({
+										name: z.string().nullish(),
+										content_type: z.string().nullish(),
+									})
+									.nullable(),
 							)
 							.nullish(),
 						expires_at: z.string().nullish(),
 						fields: z
-							.record(z.string(), z.union([z.string(), z.array(z.string())]))
+							.record(
+								z.string(),
+								z.union([z.string(), z.array(z.string())]).nullable(),
+							)
 							.nullish(),
 					}),
-					z.json(),
+					openValue,
 				])
 				.nullish(),
 			deleted_date: z.string().nullable().nullish(),
@@ -8109,18 +8146,23 @@ export const base44EndpointOutputSchemas = {
 					metadata: z
 						.record(
 							z.string(),
-							z.looseObject({
-								name: z.string().nullish(),
-								content_type: z.string().nullish(),
-							}),
+							z
+								.looseObject({
+									name: z.string().nullish(),
+									content_type: z.string().nullish(),
+								})
+								.nullable(),
 						)
 						.nullish(),
 					expires_at: z.string().nullish(),
 					fields: z
-						.record(z.string(), z.union([z.string(), z.array(z.string())]))
+						.record(
+							z.string(),
+							z.union([z.string(), z.array(z.string())]).nullable(),
+						)
 						.nullish(),
 				}),
-				z.json(),
+				openValue,
 			])
 			.nullish(),
 	}),
@@ -8144,7 +8186,7 @@ export const base44EndpointOutputSchemas = {
 	}),
 	'dataHistory.getSnapshot': z.looseObject({
 		fields: z.array(z.string().nullable()).nullish(),
-		records: z.array(z.record(z.string(), z.json())),
+		records: z.array(openRecord),
 	}),
 	'dataHistory.restore': z.looseObject({
 		batch_id: replyId.nullish(),
@@ -8196,18 +8238,23 @@ export const base44EndpointOutputSchemas = {
 						metadata: z
 							.record(
 								z.string(),
-								z.looseObject({
-									name: z.string().nullish(),
-									content_type: z.string().nullish(),
-								}),
+								z
+									.looseObject({
+										name: z.string().nullish(),
+										content_type: z.string().nullish(),
+									})
+									.nullable(),
 							)
 							.nullish(),
 						expires_at: z.string().nullish(),
 						fields: z
-							.record(z.string(), z.union([z.string(), z.array(z.string())]))
+							.record(
+								z.string(),
+								z.union([z.string(), z.array(z.string())]).nullable(),
+							)
 							.nullish(),
 					}),
-					z.json(),
+					openValue,
 				])
 				.nullish(),
 		}),
@@ -8229,18 +8276,23 @@ export const base44EndpointOutputSchemas = {
 					metadata: z
 						.record(
 							z.string(),
-							z.looseObject({
-								name: z.string().nullish(),
-								content_type: z.string().nullish(),
-							}),
+							z
+								.looseObject({
+									name: z.string().nullish(),
+									content_type: z.string().nullish(),
+								})
+								.nullable(),
 						)
 						.nullish(),
 					expires_at: z.string().nullish(),
 					fields: z
-						.record(z.string(), z.union([z.string(), z.array(z.string())]))
+						.record(
+							z.string(),
+							z.union([z.string(), z.array(z.string())]).nullable(),
+						)
 						.nullish(),
 				}),
-				z.json(),
+				openValue,
 			])
 			.nullish(),
 	}),
@@ -8258,18 +8310,23 @@ export const base44EndpointOutputSchemas = {
 					metadata: z
 						.record(
 							z.string(),
-							z.looseObject({
-								name: z.string().nullish(),
-								content_type: z.string().nullish(),
-							}),
+							z
+								.looseObject({
+									name: z.string().nullish(),
+									content_type: z.string().nullish(),
+								})
+								.nullable(),
 						)
 						.nullish(),
 					expires_at: z.string().nullish(),
 					fields: z
-						.record(z.string(), z.union([z.string(), z.array(z.string())]))
+						.record(
+							z.string(),
+							z.union([z.string(), z.array(z.string())]).nullable(),
+						)
 						.nullish(),
 				}),
-				z.json(),
+				openValue,
 			])
 			.nullish(),
 	}),
@@ -8319,7 +8376,7 @@ export const base44EndpointOutputSchemas = {
 			status: z.string().nullish(),
 			requested_at: z.string().nullish(),
 			reviewed_at: z.string().nullable().nullish(),
-			data: z.record(z.string(), z.json()).nullish(),
+			data: openRecord.nullish(),
 		}),
 	),
 	'accessRequests.decide': z.looseObject({
@@ -8387,7 +8444,7 @@ export const base44EndpointOutputSchemas = {
 					severity: z.string().nullish(),
 					message: z.string().nullish(),
 					field: z.string().nullable().nullish(),
-					details: z.record(z.string(), z.json()).nullish(),
+					details: openRecord.nullish(),
 				}),
 			)
 			.nullish(),
@@ -8398,7 +8455,7 @@ export const base44EndpointOutputSchemas = {
 					severity: z.string().nullish(),
 					message: z.string().nullish(),
 					field: z.string().nullable().nullish(),
-					details: z.record(z.string(), z.json()).nullish(),
+					details: openRecord.nullish(),
 				}),
 			)
 			.nullish(),
@@ -8476,7 +8533,7 @@ export const base44EndpointOutputSchemas = {
 			description: z.string().nullable().nullish(),
 			status: z.string().nullish(),
 			status_reason: z.string().nullable().nullish(),
-			trigger: z.record(z.string(), z.json()).nullish(),
+			trigger: openRecord.nullish(),
 			trigger_missing: z.boolean().nullish(),
 			total_runs: z.union([z.number(), z.string()]).nullish(),
 			consecutive_failures: z.union([z.number(), z.string()]).nullish(),
@@ -8517,9 +8574,9 @@ export const base44EndpointOutputSchemas = {
 		status: z.string().nullish(),
 		status_reason: z.string().nullable().nullish(),
 		current_version_id: replyId.nullable().nullish(),
-		trigger: z.record(z.string(), z.json()).nullish(),
+		trigger: openRecord.nullish(),
 		trigger_missing: z.boolean().nullish(),
-		app_type_context: z.record(z.string(), z.json()).nullable().nullish(),
+		app_type_context: openRecord.nullable().nullish(),
 		last_run_at: z.string().nullable().nullish(),
 		last_run_status: z.string().nullable().nullish(),
 		consecutive_failures: z.union([z.number(), z.string()]).nullish(),
@@ -8533,12 +8590,12 @@ export const base44EndpointOutputSchemas = {
 		content_state_detail: z.string().nullable().nullish(),
 		content_revision: z.string().nullable().nullish(),
 		runtime_available: z.boolean().nullish(),
-		definition: z.record(z.string(), z.json()).nullable().nullish(),
+		definition: openRecord.nullable().nullish(),
 	}),
 	'workflows.validate': z.looseObject({
 		valid: z.boolean().nullish(),
-		warnings: z.array(z.record(z.string(), z.json())).nullish(),
-		errors: z.array(z.record(z.string(), z.json())).nullish(),
+		warnings: z.array(openRecord).nullish(),
+		errors: z.array(openRecord).nullish(),
 		supported_task_types: z.array(z.string().nullable()).nullish(),
 		available_activities: z.array(z.string().nullable()).nullish(),
 	}),
@@ -8569,9 +8626,9 @@ export const base44EndpointOutputSchemas = {
 		status: z.string().nullish(),
 		status_reason: z.string().nullable().nullish(),
 		current_version_id: replyId.nullable().nullish(),
-		trigger: z.record(z.string(), z.json()).nullish(),
+		trigger: openRecord.nullish(),
 		trigger_missing: z.boolean().nullish(),
-		app_type_context: z.record(z.string(), z.json()).nullable().nullish(),
+		app_type_context: openRecord.nullable().nullish(),
 		last_run_at: z.string().nullable().nullish(),
 		last_run_status: z.string().nullable().nullish(),
 		consecutive_failures: z.union([z.number(), z.string()]).nullish(),
@@ -8585,7 +8642,7 @@ export const base44EndpointOutputSchemas = {
 		content_state_detail: z.string().nullable().nullish(),
 		content_revision: z.string().nullable().nullish(),
 		runtime_available: z.boolean().nullish(),
-		definition: z.record(z.string(), z.json()).nullable().nullish(),
+		definition: openRecord.nullable().nullish(),
 	}),
 	'workflows.update': z.looseObject({
 		setup_status: z
@@ -8614,9 +8671,9 @@ export const base44EndpointOutputSchemas = {
 		status: z.string().nullish(),
 		status_reason: z.string().nullable().nullish(),
 		current_version_id: replyId.nullable().nullish(),
-		trigger: z.record(z.string(), z.json()).nullish(),
+		trigger: openRecord.nullish(),
 		trigger_missing: z.boolean().nullish(),
-		app_type_context: z.record(z.string(), z.json()).nullable().nullish(),
+		app_type_context: openRecord.nullable().nullish(),
 		last_run_at: z.string().nullable().nullish(),
 		last_run_status: z.string().nullable().nullish(),
 		consecutive_failures: z.union([z.number(), z.string()]).nullish(),
@@ -8630,7 +8687,7 @@ export const base44EndpointOutputSchemas = {
 		content_state_detail: z.string().nullable().nullish(),
 		content_revision: z.string().nullable().nullish(),
 		runtime_available: z.boolean().nullish(),
-		definition: z.record(z.string(), z.json()).nullable().nullish(),
+		definition: openRecord.nullable().nullish(),
 	}),
 	'workflows.archive': z.looseObject({
 		status: z.string().nullish(),
@@ -8700,7 +8757,7 @@ export const base44EndpointOutputSchemas = {
 		error_message: z.string().nullable().nullish(),
 		is_test_run: z.boolean().nullish(),
 		ai_analysis: z.string().nullable().nullish(),
-		steps: z.array(z.record(z.string(), z.json())).nullish(),
+		steps: z.array(openRecord).nullish(),
 		credits_consumed: z.union([z.number(), z.string()]).nullish(),
 		status_reason: z.string().nullish(),
 		decision: z.string().nullish(),
@@ -8734,7 +8791,7 @@ export const base44EndpointOutputSchemas = {
 	),
 	'workflows.getVersion': z.looseObject({
 		version_id: replyId.nullish(),
-		definition: z.record(z.string(), z.json()).nullish(),
+		definition: openRecord.nullish(),
 	}),
 	'domains.list': z.array(
 		z.looseObject({
@@ -8749,7 +8806,7 @@ export const base44EndpointOutputSchemas = {
 			last_dns_check: z
 				.looseObject({
 					verdict: z.string().nullish(),
-					record_to_add: z.record(z.string(), z.json()).nullable().nullish(),
+					record_to_add: openRecord.nullable().nullish(),
 					taken_by_another_platform: z.boolean().nullish(),
 					checked_at: z.string().nullish(),
 				})
@@ -8771,7 +8828,7 @@ export const base44EndpointOutputSchemas = {
 		last_dns_check: z
 			.looseObject({
 				verdict: z.string().nullish(),
-				record_to_add: z.record(z.string(), z.json()).nullable().nullish(),
+				record_to_add: openRecord.nullable().nullish(),
 				taken_by_another_platform: z.boolean().nullish(),
 				checked_at: z.string().nullish(),
 			})
@@ -8818,7 +8875,7 @@ export const base44EndpointOutputSchemas = {
 		last_dns_check: z
 			.looseObject({
 				verdict: z.string().nullish(),
-				record_to_add: z.record(z.string(), z.json()).nullable().nullish(),
+				record_to_add: openRecord.nullable().nullish(),
 				taken_by_another_platform: z.boolean().nullish(),
 				checked_at: z.string().nullish(),
 			})
@@ -8826,7 +8883,7 @@ export const base44EndpointOutputSchemas = {
 		redirect_target_domain: z.string().nullable().nullish(),
 		provider_id: replyId.nullable().nullish(),
 	}),
-	'domains.link': z.json(),
+	'domains.link': openValue,
 	'domains.refreshStatus': z.looseObject({
 		id: identifier,
 		domain: z.string().nullish(),
@@ -8839,7 +8896,7 @@ export const base44EndpointOutputSchemas = {
 		last_dns_check: z
 			.looseObject({
 				verdict: z.string().nullish(),
-				record_to_add: z.record(z.string(), z.json()).nullable().nullish(),
+				record_to_add: openRecord.nullable().nullish(),
 				taken_by_another_platform: z.boolean().nullish(),
 				checked_at: z.string().nullish(),
 			})
@@ -8860,7 +8917,7 @@ export const base44EndpointOutputSchemas = {
 		last_dns_check: z
 			.looseObject({
 				verdict: z.string().nullish(),
-				record_to_add: z.record(z.string(), z.json()).nullable().nullish(),
+				record_to_add: openRecord.nullable().nullish(),
 				taken_by_another_platform: z.boolean().nullish(),
 				checked_at: z.string().nullish(),
 			})
@@ -8985,7 +9042,7 @@ export const base44EndpointOutputSchemas = {
 		configuration_status: z.string().nullish(),
 		last_check: z.string().nullable().nullish(),
 	}),
-	'emailDomains.disable': z.record(z.string(), z.json()),
+	'emailDomains.disable': openRecord,
 	'emails.list': z.array(
 		z.looseObject({
 			id: replyId.nullish(),
@@ -9146,7 +9203,7 @@ export const base44EndpointOutputSchemas = {
 					user_id: replyId.nullable().nullish(),
 					session_id: replyId.nullable().nullish(),
 					page_url: z.string().nullable().nullish(),
-					properties: z.record(z.string(), z.json()).nullish(),
+					properties: openRecord.nullish(),
 					metadata: z
 						.looseObject({
 							device_type: z.string().nullable().nullish(),
@@ -9168,13 +9225,15 @@ export const base44EndpointOutputSchemas = {
 		event_name: z.string().nullable().nullish(),
 		bucket_interval: z.union([z.number(), z.string()]).nullish(),
 		bucket_count: z.union([z.number(), z.string()]).nullish(),
-		totals: z.record(z.string(), z.union([z.number(), z.string()])).nullish(),
+		totals: z
+			.record(z.string(), z.union([z.number(), z.string()]).nullable())
+			.nullish(),
 		buckets: z
 			.array(
 				z.looseObject({
 					bucket: z.string().nullish(),
 					metrics: z
-						.record(z.string(), z.union([z.number(), z.string()]))
+						.record(z.string(), z.union([z.number(), z.string()]).nullable())
 						.nullish(),
 				}),
 			)
@@ -9183,13 +9242,15 @@ export const base44EndpointOutputSchemas = {
 	'analytics.getBreakdown': z.looseObject({
 		event_name: z.string().nullable().nullish(),
 		group_count: z.union([z.number(), z.string()]).nullish(),
-		totals: z.record(z.string(), z.union([z.number(), z.string()])).nullish(),
+		totals: z
+			.record(z.string(), z.union([z.number(), z.string()]).nullable())
+			.nullish(),
 		groups: z
 			.array(
 				z.looseObject({
 					group: z.string().nullable().nullish(),
 					metrics: z
-						.record(z.string(), z.union([z.number(), z.string()]))
+						.record(z.string(), z.union([z.number(), z.string()]).nullable())
 						.nullish(),
 				}),
 			)
@@ -9216,26 +9277,22 @@ export const base44EndpointOutputSchemas = {
 				home_title: z.string().nullable().nullish(),
 				home_description: z.string().nullable().nullish(),
 				content_query_params: z.array(z.string().nullable()).nullish(),
-				custom_json_ld: z
-					.array(z.record(z.string(), z.json()))
-					.nullable()
-					.nullish(),
-				website_schema: z.record(z.string(), z.json()).nullable().nullish(),
-				organization_schema: z
-					.record(z.string(), z.json())
-					.nullable()
-					.nullish(),
-				breadcrumb_schema: z.record(z.string(), z.json()).nullable().nullish(),
-				faq_schema: z.record(z.string(), z.json()).nullable().nullish(),
+				custom_json_ld: z.array(openRecord).nullable().nullish(),
+				website_schema: openRecord.nullable().nullish(),
+				organization_schema: openRecord.nullable().nullish(),
+				breadcrumb_schema: openRecord.nullable().nullish(),
+				faq_schema: openRecord.nullable().nullish(),
 				pages: z
 					.record(
 						z.string(),
-						z.looseObject({
-							title: z.string().nullable().nullish(),
-							description: z.string().nullable().nullish(),
-							og_image: z.string().nullable().nullish(),
-							noindex: z.boolean().nullish(),
-						}),
+						z
+							.looseObject({
+								title: z.string().nullable().nullish(),
+								description: z.string().nullable().nullish(),
+								og_image: z.string().nullable().nullish(),
+								noindex: z.boolean().nullish(),
+							})
+							.nullable(),
 					)
 					.nullish(),
 			})
@@ -9264,12 +9321,14 @@ export const base44EndpointOutputSchemas = {
 						categories: z
 							.record(
 								z.string(),
-								z.looseObject({
-									score: z.union([z.number(), z.string()]).nullish(),
-									passed: z.union([z.number(), z.string()]).nullish(),
-									warnings: z.union([z.number(), z.string()]).nullish(),
-									failures: z.union([z.number(), z.string()]).nullish(),
-								}),
+								z
+									.looseObject({
+										score: z.union([z.number(), z.string()]).nullish(),
+										passed: z.union([z.number(), z.string()]).nullish(),
+										warnings: z.union([z.number(), z.string()]).nullish(),
+										failures: z.union([z.number(), z.string()]).nullish(),
+									})
+									.nullable(),
 							)
 							.nullish(),
 					})
@@ -9294,7 +9353,7 @@ export const base44EndpointOutputSchemas = {
 								.looseObject({
 									type: z.string().nullish(),
 									label: z.string().nullish(),
-									params: z.record(z.string(), z.json()).nullish(),
+									params: openRecord.nullish(),
 								})
 								.nullable()
 								.nullish(),
@@ -9316,12 +9375,14 @@ export const base44EndpointOutputSchemas = {
 						categories: z
 							.record(
 								z.string(),
-								z.looseObject({
-									score: z.union([z.number(), z.string()]).nullish(),
-									passed: z.union([z.number(), z.string()]).nullish(),
-									warnings: z.union([z.number(), z.string()]).nullish(),
-									failures: z.union([z.number(), z.string()]).nullish(),
-								}),
+								z
+									.looseObject({
+										score: z.union([z.number(), z.string()]).nullish(),
+										passed: z.union([z.number(), z.string()]).nullish(),
+										warnings: z.union([z.number(), z.string()]).nullish(),
+										failures: z.union([z.number(), z.string()]).nullish(),
+									})
+									.nullable(),
 							)
 							.nullish(),
 					})
@@ -9346,7 +9407,7 @@ export const base44EndpointOutputSchemas = {
 								.looseObject({
 									type: z.string().nullish(),
 									label: z.string().nullish(),
-									params: z.record(z.string(), z.json()).nullish(),
+									params: openRecord.nullish(),
 								})
 								.nullable()
 								.nullish(),
@@ -9382,26 +9443,22 @@ export const base44EndpointOutputSchemas = {
 				home_title: z.string().nullable().nullish(),
 				home_description: z.string().nullable().nullish(),
 				content_query_params: z.array(z.string().nullable()).nullish(),
-				custom_json_ld: z
-					.array(z.record(z.string(), z.json()))
-					.nullable()
-					.nullish(),
-				website_schema: z.record(z.string(), z.json()).nullable().nullish(),
-				organization_schema: z
-					.record(z.string(), z.json())
-					.nullable()
-					.nullish(),
-				breadcrumb_schema: z.record(z.string(), z.json()).nullable().nullish(),
-				faq_schema: z.record(z.string(), z.json()).nullable().nullish(),
+				custom_json_ld: z.array(openRecord).nullable().nullish(),
+				website_schema: openRecord.nullable().nullish(),
+				organization_schema: openRecord.nullable().nullish(),
+				breadcrumb_schema: openRecord.nullable().nullish(),
+				faq_schema: openRecord.nullable().nullish(),
 				pages: z
 					.record(
 						z.string(),
-						z.looseObject({
-							title: z.string().nullable().nullish(),
-							description: z.string().nullable().nullish(),
-							og_image: z.string().nullable().nullish(),
-							noindex: z.boolean().nullish(),
-						}),
+						z
+							.looseObject({
+								title: z.string().nullable().nullish(),
+								description: z.string().nullable().nullish(),
+								og_image: z.string().nullable().nullish(),
+								noindex: z.boolean().nullish(),
+							})
+							.nullable(),
 					)
 					.nullish(),
 			})
@@ -9540,19 +9597,19 @@ export const base44EndpointOutputSchemas = {
 							entity_name: z.string().nullish(),
 							description: z.string().nullish(),
 							create_rule: z
-								.union([z.record(z.string(), z.json()), z.boolean()])
+								.union([openRecord, z.boolean()])
 								.nullable()
 								.nullish(),
 							read_rule: z
-								.union([z.record(z.string(), z.json()), z.boolean()])
+								.union([openRecord, z.boolean()])
 								.nullable()
 								.nullish(),
 							update_rule: z
-								.union([z.record(z.string(), z.json()), z.boolean()])
+								.union([openRecord, z.boolean()])
 								.nullable()
 								.nullish(),
 							delete_rule: z
-								.union([z.record(z.string(), z.json()), z.boolean()])
+								.union([openRecord, z.boolean()])
 								.nullable()
 								.nullish(),
 							file_fields: z.array(z.string().nullable()).nullish(),
@@ -9596,7 +9653,7 @@ export const base44EndpointOutputSchemas = {
 							caller_count: z.union([z.number(), z.string()]).nullish(),
 							caller_paths: z.array(z.string().nullable()).nullish(),
 							severity: z.string().nullable().nullish(),
-							findings: z.array(z.json().nullable()).nullish(),
+							findings: z.array(openValue.nullable()).nullish(),
 							fingerprint: z.string().nullish(),
 						}),
 					)
@@ -9628,8 +9685,8 @@ export const base44EndpointOutputSchemas = {
 							trusted_by: z
 								.array(
 									z.looseObject({
-										entity: z.json().nullish(),
-										uses: z.json().nullish(),
+										entity: openValue.nullish(),
+										uses: openValue.nullish(),
 									}),
 								)
 								.nullish(),
@@ -9688,9 +9745,9 @@ export const base44EndpointOutputSchemas = {
 							standards: z
 								.array(
 									z.looseObject({
-										framework: z.json().nullish(),
-										id: z.json().nullish(),
-										name: z.json().nullish(),
+										framework: openValue.nullish(),
+										id: openValue.nullish(),
+										name: openValue.nullish(),
 									}),
 								)
 								.nullable()
@@ -9748,19 +9805,19 @@ export const base44EndpointOutputSchemas = {
 									entity_name: z.string().nullish(),
 									description: z.string().nullish(),
 									create_rule: z
-										.union([z.record(z.string(), z.json()), z.boolean()])
+										.union([openRecord, z.boolean()])
 										.nullable()
 										.nullish(),
 									read_rule: z
-										.union([z.record(z.string(), z.json()), z.boolean()])
+										.union([openRecord, z.boolean()])
 										.nullable()
 										.nullish(),
 									update_rule: z
-										.union([z.record(z.string(), z.json()), z.boolean()])
+										.union([openRecord, z.boolean()])
 										.nullable()
 										.nullish(),
 									delete_rule: z
-										.union([z.record(z.string(), z.json()), z.boolean()])
+										.union([openRecord, z.boolean()])
 										.nullable()
 										.nullish(),
 									file_fields: z.array(z.string().nullable()).nullish(),
@@ -9799,12 +9856,12 @@ export const base44EndpointOutputSchemas = {
 									sends_messages: z.boolean().nullish(),
 									uses_ai: z.boolean().nullish(),
 									calls_external: z.boolean().nullish(),
-									secret_names: z.array(z.json().nullable()).nullish(),
+									secret_names: z.array(openValue.nullable()).nullish(),
 									has_caller_check: z.boolean().nullish(),
 									caller_count: z.union([z.number(), z.string()]).nullish(),
-									caller_paths: z.array(z.json().nullable()).nullish(),
-									severity: z.json().nullable().nullish(),
-									findings: z.json().nullable().nullish(),
+									caller_paths: z.array(openValue.nullable()).nullish(),
+									severity: openValue.nullable().nullish(),
+									findings: openValue.nullable().nullish(),
 									fingerprint: z.string().nullish(),
 								}),
 							)
@@ -9819,10 +9876,10 @@ export const base44EndpointOutputSchemas = {
 									sends_messages: z.boolean().nullish(),
 									uses_ai: z.boolean().nullish(),
 									calls_external: z.boolean().nullish(),
-									secret_names: z.array(z.json().nullable()).nullish(),
+									secret_names: z.array(openValue.nullable()).nullish(),
 									has_caller_check: z.boolean().nullish(),
 									caller_count: z.union([z.number(), z.string()]).nullish(),
-									caller_paths: z.array(z.json().nullable()).nullish(),
+									caller_paths: z.array(openValue.nullable()).nullish(),
 									severity: z.string().nullish(),
 									fingerprint: z.string().nullish(),
 								}),
@@ -9833,9 +9890,9 @@ export const base44EndpointOutputSchemas = {
 								z.looseObject({
 									field: z.string().nullish(),
 									declared: z.boolean().nullish(),
-									trusted_by: z.array(z.json()).nullish(),
+									trusted_by: openList.nullish(),
 									severity: z.string().nullish(),
-									self_writes: z.array(z.json().nullable()).nullish(),
+									self_writes: z.array(openValue.nullable()).nullish(),
 									fingerprint: z.string().nullish(),
 								}),
 							)
@@ -9846,8 +9903,8 @@ export const base44EndpointOutputSchemas = {
 									entity: z.string().nullish(),
 									field: z.string().nullish(),
 									reason: z.string().nullish(),
-									category: z.json().nullable().nullish(),
-									severity: z.json().nullable().nullish(),
+									category: openValue.nullable().nullish(),
+									severity: openValue.nullable().nullish(),
 									fingerprint: z.string().nullish(),
 								}),
 							)
@@ -9886,7 +9943,7 @@ export const base44EndpointOutputSchemas = {
 									attack_scenario: z.string().nullish(),
 									impact: z.string().nullish(),
 									recommendation: z.string().nullish(),
-									standards: z.array(z.json()).nullable().nullish(),
+									standards: openList.nullable().nullish(),
 									fingerprint: z.string().nullish(),
 								}),
 							)
@@ -9916,8 +9973,8 @@ export const base44EndpointOutputSchemas = {
 								reads: z
 									.array(
 										z.looseObject({
-											file_path: z.json().nullish(),
-											line: z.json().nullish(),
+											file_path: openValue.nullish(),
+											line: openValue.nullish(),
 										}),
 									)
 									.nullish(),
@@ -9928,7 +9985,7 @@ export const base44EndpointOutputSchemas = {
 						scanned_at: z.string().nullable().nullish(),
 					})
 					.nullish(),
-				sections: z.record(z.string(), z.string()).nullish(),
+				sections: z.record(z.string(), z.string().nullable()).nullish(),
 			})
 			.nullish(),
 		worst_finding: z.string().nullable().nullish(),
@@ -9944,19 +10001,19 @@ export const base44EndpointOutputSchemas = {
 							entity_name: z.string().nullish(),
 							description: z.string().nullish(),
 							create_rule: z
-								.union([z.record(z.string(), z.json()), z.boolean()])
+								.union([openRecord, z.boolean()])
 								.nullable()
 								.nullish(),
 							read_rule: z
-								.union([z.record(z.string(), z.json()), z.boolean()])
+								.union([openRecord, z.boolean()])
 								.nullable()
 								.nullish(),
 							update_rule: z
-								.union([z.record(z.string(), z.json()), z.boolean()])
+								.union([openRecord, z.boolean()])
 								.nullable()
 								.nullish(),
 							delete_rule: z
-								.union([z.record(z.string(), z.json()), z.boolean()])
+								.union([openRecord, z.boolean()])
 								.nullable()
 								.nullish(),
 							file_fields: z.array(z.string().nullable()).nullish(),
@@ -10000,7 +10057,7 @@ export const base44EndpointOutputSchemas = {
 							caller_count: z.union([z.number(), z.string()]).nullish(),
 							caller_paths: z.array(z.string().nullable()).nullish(),
 							severity: z.string().nullable().nullish(),
-							findings: z.array(z.json().nullable()).nullish(),
+							findings: z.array(openValue.nullable()).nullish(),
 							fingerprint: z.string().nullish(),
 						}),
 					)
@@ -10032,8 +10089,8 @@ export const base44EndpointOutputSchemas = {
 							trusted_by: z
 								.array(
 									z.looseObject({
-										entity: z.json().nullish(),
-										uses: z.json().nullish(),
+										entity: openValue.nullish(),
+										uses: openValue.nullish(),
 									}),
 								)
 								.nullish(),
@@ -10092,9 +10149,9 @@ export const base44EndpointOutputSchemas = {
 							standards: z
 								.array(
 									z.looseObject({
-										framework: z.json().nullish(),
-										id: z.json().nullish(),
-										name: z.json().nullish(),
+										framework: openValue.nullish(),
+										id: openValue.nullish(),
+										name: openValue.nullish(),
 									}),
 								)
 								.nullable()
@@ -10152,19 +10209,19 @@ export const base44EndpointOutputSchemas = {
 									entity_name: z.string().nullish(),
 									description: z.string().nullish(),
 									create_rule: z
-										.union([z.record(z.string(), z.json()), z.boolean()])
+										.union([openRecord, z.boolean()])
 										.nullable()
 										.nullish(),
 									read_rule: z
-										.union([z.record(z.string(), z.json()), z.boolean()])
+										.union([openRecord, z.boolean()])
 										.nullable()
 										.nullish(),
 									update_rule: z
-										.union([z.record(z.string(), z.json()), z.boolean()])
+										.union([openRecord, z.boolean()])
 										.nullable()
 										.nullish(),
 									delete_rule: z
-										.union([z.record(z.string(), z.json()), z.boolean()])
+										.union([openRecord, z.boolean()])
 										.nullable()
 										.nullish(),
 									file_fields: z.array(z.string().nullable()).nullish(),
@@ -10203,12 +10260,12 @@ export const base44EndpointOutputSchemas = {
 									sends_messages: z.boolean().nullish(),
 									uses_ai: z.boolean().nullish(),
 									calls_external: z.boolean().nullish(),
-									secret_names: z.array(z.json().nullable()).nullish(),
+									secret_names: z.array(openValue.nullable()).nullish(),
 									has_caller_check: z.boolean().nullish(),
 									caller_count: z.union([z.number(), z.string()]).nullish(),
-									caller_paths: z.array(z.json().nullable()).nullish(),
-									severity: z.json().nullable().nullish(),
-									findings: z.json().nullable().nullish(),
+									caller_paths: z.array(openValue.nullable()).nullish(),
+									severity: openValue.nullable().nullish(),
+									findings: openValue.nullable().nullish(),
 									fingerprint: z.string().nullish(),
 								}),
 							)
@@ -10223,10 +10280,10 @@ export const base44EndpointOutputSchemas = {
 									sends_messages: z.boolean().nullish(),
 									uses_ai: z.boolean().nullish(),
 									calls_external: z.boolean().nullish(),
-									secret_names: z.array(z.json().nullable()).nullish(),
+									secret_names: z.array(openValue.nullable()).nullish(),
 									has_caller_check: z.boolean().nullish(),
 									caller_count: z.union([z.number(), z.string()]).nullish(),
-									caller_paths: z.array(z.json().nullable()).nullish(),
+									caller_paths: z.array(openValue.nullable()).nullish(),
 									severity: z.string().nullish(),
 									fingerprint: z.string().nullish(),
 								}),
@@ -10237,9 +10294,9 @@ export const base44EndpointOutputSchemas = {
 								z.looseObject({
 									field: z.string().nullish(),
 									declared: z.boolean().nullish(),
-									trusted_by: z.array(z.json()).nullish(),
+									trusted_by: openList.nullish(),
 									severity: z.string().nullish(),
-									self_writes: z.array(z.json().nullable()).nullish(),
+									self_writes: z.array(openValue.nullable()).nullish(),
 									fingerprint: z.string().nullish(),
 								}),
 							)
@@ -10250,8 +10307,8 @@ export const base44EndpointOutputSchemas = {
 									entity: z.string().nullish(),
 									field: z.string().nullish(),
 									reason: z.string().nullish(),
-									category: z.json().nullable().nullish(),
-									severity: z.json().nullable().nullish(),
+									category: openValue.nullable().nullish(),
+									severity: openValue.nullable().nullish(),
 									fingerprint: z.string().nullish(),
 								}),
 							)
@@ -10290,7 +10347,7 @@ export const base44EndpointOutputSchemas = {
 									attack_scenario: z.string().nullish(),
 									impact: z.string().nullish(),
 									recommendation: z.string().nullish(),
-									standards: z.array(z.json()).nullable().nullish(),
+									standards: openList.nullable().nullish(),
 									fingerprint: z.string().nullish(),
 								}),
 							)
@@ -10320,8 +10377,8 @@ export const base44EndpointOutputSchemas = {
 								reads: z
 									.array(
 										z.looseObject({
-											file_path: z.json().nullish(),
-											line: z.json().nullish(),
+											file_path: openValue.nullish(),
+											line: openValue.nullish(),
 										}),
 									)
 									.nullish(),
@@ -10332,7 +10389,7 @@ export const base44EndpointOutputSchemas = {
 						scanned_at: z.string().nullable().nullish(),
 					})
 					.nullish(),
-				sections: z.record(z.string(), z.string()).nullish(),
+				sections: z.record(z.string(), z.string().nullable()).nullish(),
 			})
 			.nullish(),
 		worst_finding: z.string().nullable().nullish(),
@@ -10419,7 +10476,7 @@ export const base44EndpointOutputSchemas = {
 	}),
 	'sso.update': z.looseObject({
 		status: z.string().nullish(),
-		auth_config: z.record(z.string(), z.json()).nullish(),
+		auth_config: openRecord.nullish(),
 		warning: z.string().nullable().nullish(),
 	}),
 	'assets.list': z.array(
@@ -10482,7 +10539,7 @@ export const base44EndpointOutputSchemas = {
 					id: replyId.nullish(),
 					type: z.string().nullish(),
 					owned_by: z.string().nullish(),
-					capabilities: z.record(z.string(), z.json()).nullable().nullish(),
+					capabilities: openRecord.nullable().nullish(),
 				}),
 			)
 			.nullish(),
@@ -10655,7 +10712,7 @@ export const base44EndpointOutputSchemas = {
 						created_date: z.string().nullish(),
 						edited_at: z.string().nullable().nullish(),
 						reactions: z
-							.record(z.string(), z.array(z.string().nullable()))
+							.record(z.string(), z.array(z.string().nullable()).nullable())
 							.nullish(),
 					})
 					.nullish(),
@@ -10670,12 +10727,12 @@ export const base44EndpointOutputSchemas = {
 							created_date: z.string().nullish(),
 							edited_at: z.string().nullable().nullish(),
 							reactions: z
-								.record(z.string(), z.array(z.string().nullable()))
+								.record(z.string(), z.array(z.string().nullable()).nullable())
 								.nullish(),
 						}),
 					)
 					.nullish(),
-				reactor_names: z.record(z.string(), z.string()).nullish(),
+				reactor_names: z.record(z.string(), z.string().nullable()).nullish(),
 			}),
 		),
 		has_more: z.boolean().nullish(),
@@ -10747,7 +10804,7 @@ export const base44EndpointOutputSchemas = {
 				created_date: z.string().nullish(),
 				edited_at: z.string().nullable().nullish(),
 				reactions: z
-					.record(z.string(), z.array(z.string().nullable()))
+					.record(z.string(), z.array(z.string().nullable()).nullable())
 					.nullish(),
 			})
 			.nullish(),
@@ -10762,12 +10819,12 @@ export const base44EndpointOutputSchemas = {
 					created_date: z.string().nullish(),
 					edited_at: z.string().nullable().nullish(),
 					reactions: z
-						.record(z.string(), z.array(z.string().nullable()))
+						.record(z.string(), z.array(z.string().nullable()).nullable())
 						.nullish(),
 				}),
 			)
 			.nullish(),
-		reactor_names: z.record(z.string(), z.string()).nullish(),
+		reactor_names: z.record(z.string(), z.string().nullable()).nullish(),
 	}),
 	'comments.reply': z.looseObject({
 		id: identifier,
@@ -10777,10 +10834,12 @@ export const base44EndpointOutputSchemas = {
 		sender_avatar_url: z.string().nullable().nullish(),
 		created_date: z.string().nullish(),
 		edited_at: z.string().nullable().nullish(),
-		reactions: z.record(z.string(), z.array(z.string().nullable())).nullish(),
+		reactions: z
+			.record(z.string(), z.array(z.string().nullable()).nullable())
+			.nullish(),
 	}),
 	'comments.resolve': z.looseObject({ resolved_at: z.string().nullish() }),
-	'comments.reopen': z.looseObject({ resolved_at: z.json().nullish() }),
+	'comments.reopen': z.looseObject({ resolved_at: openValue.nullish() }),
 	'comments.update': z.looseObject({
 		id: identifier,
 		content: z.string().nullish(),
@@ -10789,7 +10848,9 @@ export const base44EndpointOutputSchemas = {
 		sender_avatar_url: z.string().nullable().nullish(),
 		created_date: z.string().nullish(),
 		edited_at: z.string().nullable().nullish(),
-		reactions: z.record(z.string(), z.array(z.string().nullable())).nullish(),
+		reactions: z
+			.record(z.string(), z.array(z.string().nullable()).nullable())
+			.nullish(),
 	}),
 	'comments.removeReply': z.looseObject({ deleted: z.boolean().nullish() }),
 	'comments.removeThread': z.looseObject({ deleted: z.boolean().nullish() }),
@@ -10952,9 +11013,9 @@ export const base44EndpointOutputSchemas = {
 										tool_count: z.union([z.number(), z.string()]).nullish(),
 										review_count: z.union([z.number(), z.string()]).nullish(),
 										catalog_ready: z.boolean().nullish(),
-										authorization_url: z.json().nullable().nullish(),
-										reason: z.json().nullable().nullish(),
-										disabled_reason: z.json().nullable().nullish(),
+										authorization_url: openValue.nullable().nullish(),
+										reason: openValue.nullable().nullish(),
+										disabled_reason: openValue.nullable().nullish(),
 									})
 									.nullish(),
 							}),
@@ -10984,7 +11045,7 @@ export const base44EndpointOutputSchemas = {
 				}),
 			)
 			.nullish(),
-		connection_config: z.record(z.string(), z.string()).nullish(),
+		connection_config: z.record(z.string(), z.string().nullable()).nullish(),
 	}),
 	'connectors.start': z.looseObject({
 		redirect_url: z.string().nullable().nullish(),
@@ -11030,7 +11091,7 @@ export const base44EndpointOutputSchemas = {
 			description: z.string().nullable().nullish(),
 			active: z.boolean().nullish(),
 			images: z.array(z.string().nullable()).nullish(),
-			metadata: z.record(z.string(), z.json()).nullish(),
+			metadata: openRecord.nullish(),
 			livemode: z.boolean().nullish(),
 		}),
 	),
@@ -11040,7 +11101,7 @@ export const base44EndpointOutputSchemas = {
 		description: z.string().nullable().nullish(),
 		active: z.boolean().nullish(),
 		images: z.array(z.string().nullable()).nullish(),
-		metadata: z.record(z.string(), z.json()).nullish(),
+		metadata: openRecord.nullish(),
 		livemode: z.boolean().nullish(),
 	}),
 	'payments.createProduct': z.looseObject({
@@ -11049,7 +11110,7 @@ export const base44EndpointOutputSchemas = {
 		description: z.string().nullable().nullish(),
 		active: z.boolean().nullish(),
 		images: z.array(z.string().nullable()).nullish(),
-		metadata: z.record(z.string(), z.json()).nullish(),
+		metadata: openRecord.nullish(),
 		livemode: z.boolean().nullish(),
 	}),
 	'payments.updateProduct': z.looseObject({
@@ -11058,7 +11119,7 @@ export const base44EndpointOutputSchemas = {
 		description: z.string().nullable().nullish(),
 		active: z.boolean().nullish(),
 		images: z.array(z.string().nullable()).nullish(),
-		metadata: z.record(z.string(), z.json()).nullish(),
+		metadata: openRecord.nullish(),
 		livemode: z.boolean().nullish(),
 	}),
 	'payments.listPrices': z.array(
@@ -11068,7 +11129,7 @@ export const base44EndpointOutputSchemas = {
 			unit_amount: z.union([z.number(), z.string()]).nullable().nullish(),
 			currency: z.string().nullish(),
 			active: z.boolean().nullish(),
-			metadata: z.record(z.string(), z.json()).nullish(),
+			metadata: openRecord.nullish(),
 			recurring: z
 				.looseObject({
 					interval: z.string().nullish(),
@@ -11086,7 +11147,7 @@ export const base44EndpointOutputSchemas = {
 		unit_amount: z.union([z.number(), z.string()]).nullable().nullish(),
 		currency: z.string().nullish(),
 		active: z.boolean().nullish(),
-		metadata: z.record(z.string(), z.json()).nullish(),
+		metadata: openRecord.nullish(),
 		recurring: z
 			.looseObject({
 				interval: z.string().nullish(),
@@ -11103,7 +11164,7 @@ export const base44EndpointOutputSchemas = {
 		unit_amount: z.union([z.number(), z.string()]).nullable().nullish(),
 		currency: z.string().nullish(),
 		active: z.boolean().nullish(),
-		metadata: z.record(z.string(), z.json()).nullish(),
+		metadata: openRecord.nullish(),
 		recurring: z
 			.looseObject({
 				interval: z.string().nullish(),
@@ -11230,14 +11291,7 @@ export const base44EndpointOutputSchemas = {
 				amount: z.union([z.number(), z.string()]).nullish(),
 			}),
 		),
-		custom_fields: z
-			.array(
-				z.looseObject({
-					label: z.string().nullish(),
-					value: z.string().nullish(),
-				}),
-			)
-			.nullish(),
+		custom_fields: z.array(ownFields).nullish(),
 		billing: z
 			.looseObject({
 				name: z.string().nullable().nullish(),
@@ -11335,14 +11389,7 @@ export const base44EndpointOutputSchemas = {
 				amount: z.union([z.number(), z.string()]).nullish(),
 			}),
 		),
-		custom_fields: z
-			.array(
-				z.looseObject({
-					label: z.string().nullish(),
-					value: z.string().nullish(),
-				}),
-			)
-			.nullish(),
+		custom_fields: z.array(ownFields).nullish(),
 		billing: z
 			.looseObject({
 				name: z.string().nullable().nullish(),
@@ -11596,7 +11643,7 @@ export const base44EndpointOutputSchemas = {
 					.nullish(),
 				selected_skill_names: z.array(z.string().nullable()).nullish(),
 				selected_workspace_skill_ids: z.array(z.string().nullable()).nullish(),
-				workspace_skill_attachments: z.record(z.string(), z.json()).nullish(),
+				workspace_skill_attachments: openRecord.nullish(),
 				model: z.string().nullish(),
 				whatsapp_greeting: z.string().nullable().nullish(),
 				telegram_greeting: z.string().nullable().nullish(),
@@ -11672,7 +11719,7 @@ export const base44EndpointOutputSchemas = {
 			.nullish(),
 		selected_skill_names: z.array(z.string().nullable()).nullish(),
 		selected_workspace_skill_ids: z.array(z.string().nullable()).nullish(),
-		workspace_skill_attachments: z.record(z.string(), z.json()).nullish(),
+		workspace_skill_attachments: openRecord.nullish(),
 		model: z.string().nullish(),
 		whatsapp_greeting: z.string().nullable().nullish(),
 		telegram_greeting: z.string().nullable().nullish(),
@@ -11741,7 +11788,7 @@ export const base44EndpointOutputSchemas = {
 			.nullish(),
 		selected_skill_names: z.array(z.string().nullable()).nullish(),
 		selected_workspace_skill_ids: z.array(z.string().nullable()).nullish(),
-		workspace_skill_attachments: z.record(z.string(), z.json()).nullish(),
+		workspace_skill_attachments: openRecord.nullish(),
 		model: z.string().nullish(),
 		whatsapp_greeting: z.string().nullable().nullish(),
 		telegram_greeting: z.string().nullable().nullish(),
@@ -11811,7 +11858,7 @@ export const base44EndpointOutputSchemas = {
 				.nullish(),
 			selected_skill_names: z.array(z.string().nullable()).nullish(),
 			selected_workspace_skill_ids: z.array(z.string().nullable()).nullish(),
-			workspace_skill_attachments: z.record(z.string(), z.json()).nullish(),
+			workspace_skill_attachments: openRecord.nullish(),
 			model: z.string().nullish(),
 			whatsapp_greeting: z.string().nullable().nullish(),
 			telegram_greeting: z.string().nullable().nullish(),
@@ -11882,20 +11929,20 @@ export const base44EndpointOutputSchemas = {
 										id: replyId.nullish(),
 										app_id: replyId.nullish(),
 										agent_name: z.string().nullish(),
-										title: z.json().nullable().nullish(),
-										created_by_id: z.json().nullable().nullish(),
-										created_by_email: z.json().nullable().nullish(),
-										metadata: z.record(z.string(), z.json()).nullish(),
-										created_date: z.json().nullable().nullish(),
-										updated_date: z.json().nullable().nullish(),
+										title: openValue.nullable().nullish(),
+										created_by_id: openValue.nullable().nullish(),
+										created_by_email: openValue.nullable().nullish(),
+										metadata: openRecord.nullish(),
+										created_date: openValue.nullable().nullish(),
+										updated_date: openValue.nullable().nullish(),
 										message_count: z.union([z.number(), z.string()]).nullish(),
 										credit_count: z.union([z.number(), z.string()]).nullish(),
-										unified_credit_count: z.json().nullable().nullish(),
-										first_message_preview: z.json().nullable().nullish(),
-										last_message_preview: z.json().nullable().nullish(),
-										last_message_time: z.json().nullable().nullish(),
+										unified_credit_count: openValue.nullable().nullish(),
+										first_message_preview: openValue.nullable().nullish(),
+										last_message_preview: openValue.nullable().nullish(),
+										last_message_time: openValue.nullable().nullish(),
 										answering: z.string().nullish(),
-										channel: z.json().nullable().nullish(),
+										channel: openValue.nullable().nullish(),
 										test_data: z.boolean().nullish(),
 									}),
 								)
@@ -11913,7 +11960,7 @@ export const base44EndpointOutputSchemas = {
 							title: z.string().nullable().nullish(),
 							created_by_id: replyId.nullable().nullish(),
 							created_by_email: z.string().nullable().nullish(),
-							metadata: z.record(z.string(), z.json()).nullish(),
+							metadata: openRecord.nullish(),
 							created_date: z.string().nullable().nullish(),
 							updated_date: z.string().nullable().nullish(),
 							message_count: z.union([z.number(), z.string()]).nullish(),
@@ -11943,7 +11990,7 @@ export const base44EndpointOutputSchemas = {
 		agent_name: z.string().nullish(),
 		created_by_id: replyId.nullable().nullish(),
 		created_by_email: z.string().nullable().nullish(),
-		metadata: z.record(z.string(), z.json()).nullish(),
+		metadata: openRecord.nullish(),
 		messages: z
 			.array(
 				z.looseObject({
@@ -11970,12 +12017,11 @@ export const base44EndpointOutputSchemas = {
 	}),
 	'agents.getUsage': z.looseObject({
 		usage_by_agent: z
-			.record(z.string(), z.union([z.number(), z.string()]))
+			.record(z.string(), z.union([z.number(), z.string()]).nullable())
 			.nullish(),
 		unified_credits_wall: z.boolean().nullish(),
 		unified_usage_by_agent: z
-			.record(z.string(), z.union([z.number(), z.string()]))
-			.nullable()
+			.record(z.string(), z.union([z.number(), z.string()]).nullable())
 			.nullish(),
 	}),
 	'agents.listMemories': z.array(
@@ -12001,7 +12047,7 @@ export const base44EndpointOutputSchemas = {
 		z.looseObject({
 			id: replyId.nullish(),
 			title: z.string().nullable().nullish(),
-			metadata: z.record(z.string(), z.json()).nullish(),
+			metadata: openRecord.nullish(),
 			created_date: z.string().nullish(),
 			updated_date: z.string().nullish(),
 		}),
@@ -12009,14 +12055,14 @@ export const base44EndpointOutputSchemas = {
 	'superagents.openConversation': z.looseObject({
 		id: identifier,
 		title: z.string().nullable().nullish(),
-		metadata: z.record(z.string(), z.json()).nullish(),
+		metadata: openRecord.nullish(),
 		created_date: z.string().nullish(),
 		updated_date: z.string().nullish(),
 	}),
 	'superagents.getConversation': z.looseObject({
 		id: identifier,
 		title: z.string().nullable().nullish(),
-		metadata: z.record(z.string(), z.json()).nullish(),
+		metadata: openRecord.nullish(),
 		created_date: z.string().nullish(),
 		updated_date: z.string().nullish(),
 		messages: z
@@ -12252,8 +12298,8 @@ export const base44EndpointOutputSchemas = {
 	'brands.get': z.looseObject({
 		id: identifier,
 		title: z.string().nullish(),
-		kit: z.record(z.string(), z.json()).nullish(),
-		design_system: z.record(z.string(), z.json()).nullish(),
+		kit: openRecord.nullish(),
+		design_system: openRecord.nullish(),
 		status: z.string().nullish(),
 		generation_step: z.string().nullable().nullish(),
 		failure_message: z.string().nullable().nullish(),

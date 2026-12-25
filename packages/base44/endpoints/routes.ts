@@ -2130,7 +2130,7 @@ export const routes = {
 			'Replace the settings of an agent. Most fields you leave out go back to their default, so read it first and send everything back. access.visitors lets anyone chat with it without signing in, on your credits.',
 		riskLevel: 'destructive',
 		empty: false,
-		readOnly: { name: 1 },
+		fromRead: { name: 1 },
 	},
 	'agents.remove': {
 		method: 'DELETE',
@@ -2441,7 +2441,7 @@ export const routes = {
 			'Replace a brand. Leaving out design_system clears it, so read the brand first and send everything back.',
 		riskLevel: 'destructive',
 		empty: false,
-		readOnly: {
+		fromRead: {
 			id: 1,
 			title: 1,
 			status: 1,
