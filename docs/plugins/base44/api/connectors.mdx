@@ -1,0 +1,283 @@
+---
+title: "Base44 API: Connectors"
+sidebarTitle: "Connectors"
+description: "Base44 API reference for Connectors: 5 `base44.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Base44 API reference](/plugins/base44/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## disconnect
+
+`connectors.disconnect`
+
+Disconnect an outside account from an app. Its functions and agents can't use it any more.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.base44.api.connectors.disconnect({ integration_type: 'googlecalendar', app_id: '68b0c1d2e3f4a5b6c7d8e9f0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `integration_type` | `string \| number` | Yes | ID of the connector, from `integration_type` in List connectors. |
+| `app_id` | `string \| number` | Yes | App ID. |
+| `connection_id` | `string \| number` | No | Detach only this shared account. Omit to disconnect the default. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | — |
+| `integration_type` | `string \| null` | No | — |
+
+
+
+---
+
+## getFields
+
+`connectors.getFields`
+
+See what a connector needs before it can be connected.
+
+**Risk:** `read`
+
+```ts
+await corsair.base44.api.connectors.getFields({ integration_type: 'googlecalendar', app_id: '68b0c1d2e3f4a5b6c7d8e9f0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `integration_type` | `string \| number` | Yes | ID of the connector, from `integration_type` in List connectors. |
+| `app_id` | `string \| number` | Yes | App ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fields` | `object[] \| null` | No | — |
+| `connection_config` | `Record<string, string \| null> \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="fields full type">
+
+```text
+{
+  name?: string | null,
+  display_name?: string | null,
+  description?: string | null,
+  placeholder?: string | null,
+  required?: boolean | null,
+  default_value?: string | null | null,
+  validation_pattern?: string | null | null,
+  validation_error?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getStatus
+
+`connectors.getStatus`
+
+Check one connected account.
+
+**Risk:** `read`
+
+```ts
+await corsair.base44.api.connectors.getStatus({ app_id: '68b0c1d2e3f4a5b6c7d8e9f0', integration_type: 'googlecalendar', connection_id: 'base44_6820f3a4e7b91d003c45a1f7' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_id` | `string \| number` | Yes | App ID. |
+| `integration_type` | `googlecalendar \| google_classroom \| googledrive \| gmail \| googlesheets \| googledocs \| googleslides \| googlebigquery \| googlemeet \| googletasks \| googleads \| google_analytics \| google_search_console \| slack \| notion \| salesforce \| hubspot \| linkedin \| tiktok \| instagram \| discord \| slackbot \| wix \| github \| gitlab \| bamboohr \| dropbox \| clickup \| wrike \| box \| outlook \| linear \| airtable \| microsoft_teams \| share_point \| one_drive \| typeform \| splitwise \| hugging_face \| calendly \| contentful \| supabase \| snowflake \| databricks \| quickbooks \| square \| string` | Yes | Connector the authorization is for. |
+| `connection_id` | `string \| number` | Yes | `connection_id` returned by Start connector connection. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | — |
+| `status_reason` | `string \| null \| null` | No | — |
+
+
+
+---
+
+## list
+
+`connectors.list`
+
+List the outside accounts connected to an app.
+
+**Risk:** `read`
+
+```ts
+await corsair.base44.api.connectors.list({ app_id: '68b0c1d2e3f4a5b6c7d8e9f0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_id` | `string \| number` | Yes | App ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `integrations` | `object[] \| null` | No | — |
+| `school_blocked_connector_types` | `(string \| null)[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="integrations full type">
+
+```text
+{
+  is_default?: boolean | null | null,
+  alias?: string | null | null,
+  runtime_key?: string | null | null,
+  integration_type?: string | null,
+  auth_method?: string | null,
+  user_email?: string | null | null,
+  integration_account_identifier?: string | null | null,
+  status?: string | null,
+  created_at?: string | null | null,
+  scopes?: (string | null)[] | null,
+  requires_connection_config?: boolean | null,
+  connected_by_me?: boolean | null,
+  connection_id?: string | number | null | null,
+  connection_ownership?: string | null | null,
+  mcp?: {
+    status?: string | null,
+    tool_count?: number | string | null,
+    review_count?: number | string | null,
+    catalog_ready?: boolean | null,
+    authorization_url?: string | null | null,
+    reason?: string | null | null,
+    disabled_reason?: string | null | null
+  } | null,
+  additional_connections?: {
+    is_default?: boolean | null | null,
+    alias?: string | null | null,
+    runtime_key?: string | null | null,
+    integration_type?: string | null,
+    auth_method?: string | null,
+    user_email?: string | null | null,
+    integration_account_identifier?: string | null | null,
+    status?: string | null,
+    created_at?: string | null | null,
+    scopes?: (string | null)[] | null,
+    requires_connection_config?: boolean | null,
+    connected_by_me?: boolean | null,
+    connection_id?: string | number | null | null,
+    connection_ownership?: string | null | null,
+    mcp?: {
+      status?: string | null,
+      tool_count?: number | string | null,
+      review_count?: number | string | null,
+      catalog_ready?: boolean | null,
+      authorization_url?: JsonValue | null | null,
+      reason?: JsonValue | null | null,
+      disabled_reason?: JsonValue | null | null
+    } | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## start
+
+`connectors.start`
+
+Get a link where a person connects an outside account to an app. The app can use that account afterwards. Give the link only to that person.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.base44.api.connectors.start({
+	app_id: '68b0c1d2e3f4a5b6c7d8e9f0',
+	body: {
+		integration_type: 'googlecalendar',
+		scopes: ['https://www.googleapis.com/auth/calendar.readonly'],
+		add_account: false,
+		connection_config: { subdomain: 'acme-prod' },
+		notify_chat_on_success: false,
+		purpose: 'app_code',
+		purpose_source: 'tool',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_id` | `string \| number` | Yes | App ID. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  integration_type?: googlecalendar | google_classroom | googledrive | gmail | googlesheets | googledocs | googleslides | googlebigquery | googlemeet | googletasks | googleads | google_analytics | google_search_console | slack | notion | salesforce | hubspot | linkedin | tiktok | instagram | discord | slackbot | wix | github | gitlab | bamboohr | dropbox | clickup | wrike | box | outlook | linear | airtable | microsoft_teams | share_point | one_drive | typeform | splitwise | hugging_face | calendly | contentful | supabase | snowflake | databricks | quickbooks | square | string | null,
+  scopes?: string[] | null,
+  add_account?: boolean,
+  force_reconnect?: boolean,
+  connection_config?: Record<string, string> | null,
+  connector_id?: string | number | null,
+  notify_chat_on_success?: boolean,
+  api_consent_connection_id?: string | number | null,
+  purpose?: agent_tools | app_code | null,
+  purpose_source?: tool | turn | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `redirect_url` | `string \| null \| null` | No | — |
+| `connection_id` | `string \| number \| null \| null` | No | — |
+| `integration_type` | `string \| null \| null` | No | — |
+| `already_authorized` | `boolean \| null` | No | — |
+| `error` | `string \| null \| null` | No | — |
+| `error_message` | `string \| null \| null` | No | — |
+
+
+
+---
+

@@ -1,0 +1,399 @@
+---
+title: "Productive API: Deal Statuses"
+sidebarTitle: "Deal Statuses"
+description: "Productive API reference for Deal Statuses: 4 `productive.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Productive API reference](/plugins/productive/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`dealStatuses.create`
+
+Add a pipeline stage.
+
+**Risk:** `write`
+
+```ts
+await corsair.productive.api.dealStatuses.create({
+	body: { name: 'Website redesign' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  booking_tracking_enabled?: boolean,
+  color_id?: string | number,
+  expense_tracking_enabled?: boolean,
+  lost_reason_enabled?: boolean,
+  name: string,
+  position?: number,
+  probability?: number | null,
+  probability_enabled?: boolean,
+  status_id?: 1 | 2 | 3,
+  time_tracking_enabled?: boolean,
+  pipeline_id?: string | number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `included` | `object[] \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string | number,
+  type: string,
+  attributes?: {
+    archived_at?: string | null | null,
+    booking_tracking_enabled?: boolean | null | null,
+    color_id?: string | number | null | null,
+    expense_tracking_enabled?: boolean | null | null,
+    lost_reason_enabled?: boolean | null | null,
+    name?: string | null | null,
+    position?: number | string | null | null,
+    probability?: number | string | null | null,
+    probability_enabled?: boolean | null | null,
+    status_id?: string | number | null,
+    time_tracking_enabled?: boolean | null | null,
+    used?: boolean | null
+  } | null,
+  relationships?: Record<string, JsonValue> | null
+}
+```
+</Accordion>
+
+<Accordion title="included full type">
+
+```text
+{
+  id: string | number,
+  type: string
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  current_page?: number | null,
+  total_pages?: number | null,
+  total_count?: number | null,
+  page_size?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`dealStatuses.get`
+
+Get a pipeline stage.
+
+**Risk:** `read`
+
+```ts
+await corsair.productive.api.dealStatuses.get({ id: '120' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `include` | `string[]` | No | Linked records to return in full: organization, pipeline. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `included` | `object[] \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string | number,
+  type: string,
+  attributes?: {
+    archived_at?: string | null | null,
+    booking_tracking_enabled?: boolean | null | null,
+    color_id?: string | number | null | null,
+    expense_tracking_enabled?: boolean | null | null,
+    lost_reason_enabled?: boolean | null | null,
+    name?: string | null | null,
+    position?: number | string | null | null,
+    probability?: number | string | null | null,
+    probability_enabled?: boolean | null | null,
+    status_id?: string | number | null,
+    time_tracking_enabled?: boolean | null | null,
+    used?: boolean | null
+  } | null,
+  relationships?: Record<string, JsonValue> | null
+}
+```
+</Accordion>
+
+<Accordion title="included full type">
+
+```text
+{
+  id: string | number,
+  type: string
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  current_page?: number | null,
+  total_pages?: number | null,
+  total_count?: number | null,
+  page_size?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`dealStatuses.list`
+
+List pipeline stages.
+
+**Risk:** `read`
+
+```ts
+await corsair.productive.api.dealStatuses.list({ pageSize: 50 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filter` | `Record<string, string \| number \| boolean \| (string \| number \| boolean)[] \| Record<string, string \| number \| boolean \| (string \| number \| boolean)[]> \| Record<string, string \| number \| boolean \| (string \| number \| boolean)[] \| Record<string, string \| number \| boolean \| (string \| number \| boolean)[]>>>` | No | Fields: booking_tracking_enabled, expense_tracking_enabled, id, lost_reason_enabled, pipeline_id, pipeline_type_id, probability_enabled, query, status_id, time_tracking_enabled. |
+| `sort` | `string` | No | Put - in front for newest or highest first. Fields: created_at, id, name, pipeline_id, position, status_id. |
+| `include` | `string[]` | No | Linked records to return in full: organization, pipeline. |
+| `page` | `number` | No | Page number. The reply then holds the total. |
+| `pageSize` | `number` | No | Records to return, up to 200. 30 if you leave it out. |
+| `nextLink` | `string` | No | links.next from the page before. Send it alone. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `links` | `object \| null` | No | — |
+| `included` | `object[] \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string | number,
+  type: string,
+  attributes?: {
+    archived_at?: string | null | null,
+    booking_tracking_enabled?: boolean | null | null,
+    color_id?: string | number | null | null,
+    expense_tracking_enabled?: boolean | null | null,
+    lost_reason_enabled?: boolean | null | null,
+    name?: string | null | null,
+    position?: number | string | null | null,
+    probability?: number | string | null | null,
+    probability_enabled?: boolean | null | null,
+    status_id?: string | number | null,
+    time_tracking_enabled?: boolean | null | null,
+    used?: boolean | null
+  } | null,
+  relationships?: Record<string, JsonValue> | null
+}[]
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  next?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="included full type">
+
+```text
+{
+  id: string | number,
+  type: string
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  current_page?: number | null,
+  total_pages?: number | null,
+  total_count?: number | null,
+  page_size?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`dealStatuses.update`
+
+Change a pipeline stage. It changes what people can log on every deal in it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.productive.api.dealStatuses.update({
+	id: '120',
+	body: { booking_tracking_enabled: true },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  booking_tracking_enabled?: boolean,
+  color_id?: string | number,
+  expense_tracking_enabled?: boolean,
+  lost_reason_enabled?: boolean,
+  name?: string,
+  position?: number,
+  probability?: number | null,
+  probability_enabled?: boolean,
+  status_id?: 1 | 2 | 3,
+  time_tracking_enabled?: boolean,
+  pipeline_id?: string | number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `included` | `object[] \| null` | No | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id: string | number,
+  type: string,
+  attributes?: {
+    archived_at?: string | null | null,
+    booking_tracking_enabled?: boolean | null | null,
+    color_id?: string | number | null | null,
+    expense_tracking_enabled?: boolean | null | null,
+    lost_reason_enabled?: boolean | null | null,
+    name?: string | null | null,
+    position?: number | string | null | null,
+    probability?: number | string | null | null,
+    probability_enabled?: boolean | null | null,
+    status_id?: string | number | null,
+    time_tracking_enabled?: boolean | null | null,
+    used?: boolean | null
+  } | null,
+  relationships?: Record<string, JsonValue> | null
+}
+```
+</Accordion>
+
+<Accordion title="included full type">
+
+```text
+{
+  id: string | number,
+  type: string
+}[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  current_page?: number | null,
+  total_pages?: number | null,
+  total_count?: number | null,
+  page_size?: number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,791 @@
+---
+title: "SlickText API: Analytics"
+sidebarTitle: "Analytics"
+description: "SlickText API reference for Analytics: 11 `slicktext.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [SlickText API reference](/plugins/slicktext/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## countContacts
+
+`analytics.countContacts`
+
+Count the contacts, by source or opt-in status when asked.
+
+**Risk:** `read`
+
+```ts
+await corsair.slicktext.api.analytics.countContacts({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `brand_id` | `string \| number` | No | Id of the brand. Without it, the brand of the key is looked up |
+| `group` | `opt_in_status \| source` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `totals` | `object \| null` | No | — |
+| `groups` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="totals full type">
+
+```text
+{
+  total?: number | string | null,
+  average?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="groups full type">
+
+```text
+{
+  name?: string | number | null,
+  total?: number | string | null,
+  average?: number | string | null,
+  period?: Record<string, number | string> | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getCampaign
+
+`analytics.getCampaign`
+
+See clicks, unsubscribes, orders and revenue of one campaign.
+
+**Risk:** `read`
+
+```ts
+await corsair.slicktext.api.analytics.getCampaign({ campaign_id: '123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaign_id` | `string \| number` | Yes | From campaigns.list |
+| `brand_id` | `string \| number` | No | Id of the brand. Without it, the brand of the key is looked up |
+| `group` | `source` | No | — |
+| `compare` | `YoY \| QoQ \| MoM \| WoW \| DoD \| PoP` | No | Compare with the year, quarter, month, week or day before, or the period before (PoP) |
+| `start` | `string` | No | Such as 2027-01-15 10:00:00 |
+| `end` | `string` | No | Such as 2027-01-31 23:59:59 |
+| `frequency` | `hour \| day \| month \| year` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `totals` | `object \| null` | No | — |
+| `campaign` | `object \| null` | No | — |
+| `audiences` | `object \| null` | No | — |
+| `links` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="totals full type">
+
+```text
+{
+  contacts?: number | string | null,
+  clicks?: number | string | null,
+  click_rate?: number | string | null,
+  unique_clicks?: number | string | null,
+  unique_click_rate?: number | string | null,
+  unsubscribes?: number | string | null,
+  unsubscribe_rate?: number | string | null,
+  orders?: number | string | null,
+  revenue?: number | string | null,
+  average_order_value?: number | string | null,
+  revenue_per_message?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="campaign full type">
+
+```text
+{
+  campaign_id?: string | number | null,
+  _brand_id?: string | number | null,
+  _created_by_user_id?: string | number | null,
+  name?: string | number | null,
+  body?: string | number | null,
+  media_url?: string | number | null,
+  audience_size?: number | string | null,
+  status?: string | number | null,
+  status_detail?: string | number | null,
+  status_date?: string | number | null,
+  completion_percentage?: number | string | null,
+  created?: string | number | null,
+  scheduled?: string | number | null,
+  started?: string | number | null,
+  finished?: string | number | null,
+  last_updated?: string | number | null,
+  audience?: {
+    campaign_audience_id?: string | number | null,
+    _campaign_id?: string | number | null,
+    all_contacts?: string | number | null,
+    _contact_list_id?: string | number | null,
+    _segment_id?: string | number | null,
+    size?: number | string | null,
+    created?: string | number | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="audiences full type">
+
+```text
+Record<string, {
+  campaign_audience_id?: string | number | null,
+  _campaign_id?: string | number | null,
+  all_contacts?: string | number | null,
+  _contact_list_id?: string | number | null,
+  _segment_id?: string | number | null,
+  size?: number | string | null,
+  created?: string | number | null
+}> | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  link_id?: string | number | null,
+  _brand_id?: string | number | null,
+  _contact_id?: string | number | null,
+  name?: string | number | null,
+  url?: string | number | null,
+  type?: string | number | null,
+  source?: string | number | null,
+  _source_id?: string | number | null,
+  sub_source?: string | number | null,
+  _sub_source_id?: string | number | null,
+  clicks?: number | string | null,
+  unique_clicks?: number | string | null,
+  bot_clicks?: number | string | null,
+  active?: string | number | null,
+  created?: string | number | null,
+  expires?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getCampaigns
+
+`analytics.getCampaigns`
+
+See totals over all campaigns.
+
+**Risk:** `read`
+
+```ts
+await corsair.slicktext.api.analytics.getCampaigns({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `brand_id` | `string \| number` | No | Id of the brand. Without it, the brand of the key is looked up |
+| `group` | `contact_source` | No | — |
+| `compare` | `YoY \| QoQ \| MoM \| WoW \| DoD \| PoP` | No | Compare with the year, quarter, month, week or day before, or the period before (PoP) |
+| `start` | `string` | No | Such as 2027-01-15 10:00:00 |
+| `end` | `string` | No | Such as 2027-01-31 23:59:59 |
+| `frequency` | `hour \| day \| month \| year` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `totals` | `object \| null` | No | — |
+| `groups` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="totals full type">
+
+```text
+{
+  total?: number | string | null,
+  average?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="groups full type">
+
+```text
+{
+  name?: string | number | null,
+  total?: number | string | null,
+  average?: number | string | null,
+  period?: Record<string, number | string> | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getContactChanges
+
+`analytics.getContactChanges`
+
+See how many contacts were added and deleted.
+
+**Risk:** `read`
+
+```ts
+await corsair.slicktext.api.analytics.getContactChanges({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `brand_id` | `string \| number` | No | Id of the brand. Without it, the brand of the key is looked up |
+| `group` | `type \| contact_source` | No | — |
+| `compare` | `YoY \| QoQ \| MoM \| WoW \| DoD \| PoP` | No | Compare with the year, quarter, month, week or day before, or the period before (PoP) |
+| `start` | `string` | No | Such as 2027-01-15 10:00:00 |
+| `end` | `string` | No | Such as 2027-01-31 23:59:59 |
+| `frequency` | `hour \| day \| month \| year` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `totals` | `object \| null` | No | — |
+| `groups` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="totals full type">
+
+```text
+{
+  total?: number | string | null,
+  average?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="groups full type">
+
+```text
+{
+  name?: string | number | null,
+  total?: number | string | null,
+  average?: number | string | null,
+  period?: Record<string, number | string> | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getContactGrowth
+
+`analytics.getContactGrowth`
+
+See how the number of contacts grew.
+
+**Risk:** `read`
+
+```ts
+await corsair.slicktext.api.analytics.getContactGrowth({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `brand_id` | `string \| number` | No | Id of the brand. Without it, the brand of the key is looked up |
+| `group` | `contact_source` | No | — |
+| `compare` | `YoY \| QoQ \| MoM \| WoW \| DoD \| PoP` | No | Compare with the year, quarter, month, week or day before, or the period before (PoP) |
+| `start` | `string` | No | Such as 2027-01-15 10:00:00 |
+| `end` | `string` | No | Such as 2027-01-31 23:59:59 |
+| `frequency` | `hour \| day \| month \| year` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `totals` | `object \| null` | No | — |
+| `groups` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="totals full type">
+
+```text
+{
+  total?: number | string | null,
+  average?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="groups full type">
+
+```text
+{
+  name?: string | number | null,
+  total?: number | string | null,
+  average?: number | string | null,
+  period?: Record<string, number | string> | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getCredits
+
+`analytics.getCredits`
+
+See how many message credits were used.
+
+**Risk:** `read`
+
+```ts
+await corsair.slicktext.api.analytics.getCredits({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `brand_id` | `string \| number` | No | Id of the brand. Without it, the brand of the key is looked up |
+| `group` | `source \| status` | No | — |
+| `compare` | `YoY \| QoQ \| MoM \| WoW \| DoD \| PoP` | No | Compare with the year, quarter, month, week or day before, or the period before (PoP) |
+| `start` | `string` | No | Such as 2027-01-15 10:00:00 |
+| `end` | `string` | No | Such as 2027-01-31 23:59:59 |
+| `frequency` | `hour \| day \| month \| year` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `totals` | `object \| null` | No | — |
+| `groups` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="totals full type">
+
+```text
+{
+  total?: number | string | null,
+  average?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="groups full type">
+
+```text
+{
+  name?: string | number | null,
+  total?: number | string | null,
+  average?: number | string | null,
+  period?: Record<string, number | string> | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getInboxTags
+
+`analytics.getInboxTags`
+
+See how conversations go by tag.
+
+**Risk:** `read`
+
+```ts
+await corsair.slicktext.api.analytics.getInboxTags({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `brand_id` | `string \| number` | No | Id of the brand. Without it, the brand of the key is looked up |
+| `compare` | `YoY \| QoQ \| MoM \| WoW \| DoD \| PoP` | No | Compare with the year, quarter, month, week or day before, or the period before (PoP) |
+| `start` | `string` | No | Such as 2027-01-15 10:00:00 |
+| `end` | `string` | No | Such as 2027-01-31 23:59:59 |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `pagingData` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  inbox_tag_id?: string | number | null,
+  name?: string | number | null,
+  color?: string | number | null,
+  additions?: number | string | null,
+  closures?: number | string | null,
+  average_first_response_time?: number | string | null,
+  average_resolution_time?: number | string | null,
+  average_handle_time?: number | string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="pagingData full type">
+
+```text
+{
+  prevPage?: string | number | null,
+  currentPage?: string | number | null,
+  nextPage?: string | number | null,
+  currentPageString?: string | number | null,
+  hasMore?: boolean | number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getInboxUsers
+
+`analytics.getInboxUsers`
+
+See how fast each teammate answers and closes conversations.
+
+**Risk:** `read`
+
+```ts
+await corsair.slicktext.api.analytics.getInboxUsers({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `brand_id` | `string \| number` | No | Id of the brand. Without it, the brand of the key is looked up |
+| `compare` | `YoY \| QoQ \| MoM \| WoW \| DoD \| PoP` | No | Compare with the year, quarter, month, week or day before, or the period before (PoP) |
+| `start` | `string` | No | Such as 2027-01-15 10:00:00 |
+| `end` | `string` | No | Such as 2027-01-31 23:59:59 |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `pagingData` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  user_id?: string | number | null,
+  name?: string | number | null,
+  avatar_content?: string | number | null,
+  assignments?: number | string | null,
+  closures?: number | string | null,
+  average_first_response_time?: number | string | null,
+  average_resolution_time?: number | string | null,
+  average_handle_time?: number | string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="pagingData full type">
+
+```text
+{
+  prevPage?: string | number | null,
+  currentPage?: string | number | null,
+  nextPage?: string | number | null,
+  currentPageString?: string | number | null,
+  hasMore?: boolean | number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getMessages
+
+`analytics.getMessages`
+
+See how many messages were sent and received.
+
+**Risk:** `read`
+
+```ts
+await corsair.slicktext.api.analytics.getMessages({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `brand_id` | `string \| number` | No | Id of the brand. Without it, the brand of the key is looked up |
+| `group` | `direction \| source \| status \| weekday` | No | — |
+| `compare` | `YoY \| QoQ \| MoM \| WoW \| DoD \| PoP` | No | Compare with the year, quarter, month, week or day before, or the period before (PoP) |
+| `start` | `string` | No | Such as 2027-01-15 10:00:00 |
+| `end` | `string` | No | Such as 2027-01-31 23:59:59 |
+| `frequency` | `hour \| day \| month \| year` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `totals` | `object \| null` | No | — |
+| `groups` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="totals full type">
+
+```text
+{
+  total?: number | string | null,
+  average?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="groups full type">
+
+```text
+{
+  name?: string | number | null,
+  total?: number | string | null,
+  average?: number | string | null,
+  period?: Record<string, number | string> | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getOptInChanges
+
+`analytics.getOptInChanges`
+
+See how many contacts subscribed and unsubscribed.
+
+**Risk:** `read`
+
+```ts
+await corsair.slicktext.api.analytics.getOptInChanges({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `brand_id` | `string \| number` | No | Id of the brand. Without it, the brand of the key is looked up |
+| `group` | `opt_in_status \| contact_source \| contact_unsubscribe_source` | No | — |
+| `compare` | `YoY \| QoQ \| MoM \| WoW \| DoD \| PoP` | No | Compare with the year, quarter, month, week or day before, or the period before (PoP) |
+| `start` | `string` | No | Such as 2027-01-15 10:00:00 |
+| `end` | `string` | No | Such as 2027-01-31 23:59:59 |
+| `frequency` | `hour \| day \| month \| year` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `totals` | `object \| null` | No | — |
+| `groups` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="totals full type">
+
+```text
+{
+  total?: number | string | null,
+  average?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="groups full type">
+
+```text
+{
+  name?: string | number | null,
+  total?: number | string | null,
+  average?: number | string | null,
+  period?: Record<string, number | string> | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getWorkflow
+
+`analytics.getWorkflow`
+
+See how many contacts went through a workflow, and what it brought.
+
+**Risk:** `read`
+
+```ts
+await corsair.slicktext.api.analytics.getWorkflow({ id: '5' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Id of the workflow, from workflows.list |
+| `brand_id` | `string \| number` | No | Id of the brand. Without it, the brand of the key is looked up |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `totals` | `object \| null` | No | — |
+| `workflow` | `object \| null` | No | — |
+| `links` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="totals full type">
+
+```text
+{
+  entrances?: number | string | null,
+  current?: number | string | null,
+  exits?: number | string | null,
+  messages?: number | string | null,
+  clicks?: number | string | null,
+  click_rate?: number | string | null,
+  unique_clicks?: number | string | null,
+  unique_click_rate?: number | string | null,
+  unsubscribes?: number | string | null,
+  unsubscribe_rate?: number | string | null,
+  orders?: number | string | null,
+  revenue?: number | string | null,
+  average_order_value?: number | string | null,
+  revenue_per_entrance?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="workflow full type">
+
+```text
+{
+  workflow_id?: string | number | null,
+  _brand_id?: string | number | null,
+  name?: string | number | null,
+  description?: string | number | null,
+  entry_rule?: string | number | null,
+  entry_rule_time_value?: string | number | null,
+  entry_rule_time_unit?: string | number | null,
+  active?: string | number | null,
+  created?: string | number | null,
+  last_updated?: string | number | null,
+  last_activated?: string | number | null,
+  last_deactivated?: string | number | null,
+  last_cleared?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  link_id?: string | number | null,
+  _brand_id?: string | number | null,
+  _contact_id?: string | number | null,
+  name?: string | number | null,
+  url?: string | number | null,
+  type?: string | number | null,
+  source?: string | number | null,
+  _source_id?: string | number | null,
+  sub_source?: string | number | null,
+  _sub_source_id?: string | number | null,
+  clicks?: number | string | null,
+  unique_clicks?: number | string | null,
+  bot_clicks?: number | string | null,
+  active?: string | number | null,
+  created?: string | number | null,
+  expires?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

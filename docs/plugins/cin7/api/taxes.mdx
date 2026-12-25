@@ -1,0 +1,282 @@
+---
+title: "Cin7 Core API: Taxes"
+sidebarTitle: "Taxes"
+description: "Cin7 Core API reference for Taxes: 3 `cin7.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Cin7 Core API reference](/plugins/cin7/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`taxes.create`
+
+Add a tax rule.
+
+**Risk:** `write`
+
+```ts
+await corsair.cin7.api.taxes.create({
+	body: {
+		Name: 'Post test',
+		Account: '800',
+		IsActive: true,
+		TaxInclusive: false,
+		IsTaxForSale: true,
+		IsTaxForPurchase: true,
+		Components: [{
+			Percent: '10.0000000000',
+			AccountCode: '800',
+			Compound: '1',
+			ComponentOrder: '1',
+		}, {
+			Percent: '15.0000000000',
+			AccountCode: '800',
+			Compound: '0',
+			ComponentOrder: '2',
+		}],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  Name: string | null,
+  Account: string | null,
+  IsActive: boolean,
+  TaxInclusive: boolean | null,
+  IsTaxForSale?: boolean | null,
+  IsTaxForPurchase?: boolean | null,
+  Components?: {
+    Percent?: number | string | null,
+    AccountCode?: string | null,
+    ComponentOrder?: number | string | null,
+    Compound?: string | null,
+    ID?: string | null
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Total` | `number \| string \| null` | No | — |
+| `Page` | `number \| string \| null` | No | — |
+| `TaxRuleList` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="TaxRuleList full type">
+
+```text
+{
+  ID?: string | null,
+  Name?: string | null,
+  Account?: string | null,
+  IsActive?: boolean | null,
+  TaxInclusive?: boolean | null,
+  TaxPercent?: number | string | null,
+  IsTaxForSale?: boolean | null,
+  IsTaxForPurchase?: boolean | null,
+  Components?: {
+    ID?: string | null,
+    Name?: string | null,
+    Percent?: string | null,
+    AccountCode?: string | null,
+    Compound?: string | null,
+    ComponentOrder?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`taxes.list`
+
+List tax rules.
+
+**Risk:** `read`
+
+```ts
+await corsair.cin7.api.taxes.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Page` | `number` | No | Page |
+| `Limit` | `number` | No | Specifies the page size for pagination. Default page size is 100. |
+| `ID` | `string` | No | Only the tax rule with this ID. |
+| `Name` | `string` | No | Only the tax rule with this Name. |
+| `IsActive` | `boolean` | No | Only return ACTIVE taxation rules |
+| `IsTaxForSale` | `boolean` | No | Only return taxation rules which are applicable for Sales |
+| `IsTaxForPurchase` | `boolean` | No | Only return taxation rules which are applicable for Purchase |
+| `Account` | `string` | No | Only return taxation rules linked to specific account |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Total` | `number \| string \| null` | No | — |
+| `Page` | `number \| string \| null` | No | — |
+| `TaxRuleList` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="TaxRuleList full type">
+
+```text
+{
+  ID?: string | null,
+  Name?: string | null,
+  Account?: string | null,
+  IsActive?: boolean | null,
+  TaxInclusive?: boolean | null,
+  TaxPercent?: number | string | null,
+  IsTaxForSale?: boolean | null,
+  IsTaxForPurchase?: boolean | null,
+  Components?: {
+    ID?: string | null,
+    Name?: string | null,
+    Percent?: string | null,
+    AccountCode?: string | null,
+    ComponentOrder?: string | null,
+    Compound?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`taxes.update`
+
+Change a tax rule. Cin7 does not say whether fields you leave out stay, so read the record first.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cin7.api.taxes.update({
+	body: {
+		ID: '24551562-ebd1-4294-a04a-3ab258f5e541',
+		Name: 'PUT test',
+		Account: '800',
+		IsActive: true,
+		TaxInclusive: false,
+		IsTaxForSale: true,
+		IsTaxForPurchase: true,
+		Components: [{
+			ID: '0119E1C0-504A-429B-B4E2-4EEC02A9E88A',
+			Percent: '20.0000000000',
+			AccountCode: '800',
+			Compound: '1',
+			ComponentOrder: '1',
+		}, {
+			ID: '0B6D5C0F-D8EF-41FF-86D2-A05E5616FC61',
+			Percent: '35.0000000000',
+			AccountCode: '800',
+			Compound: '0',
+			ComponentOrder: '2',
+		}],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  ID: string,
+  Name: string | null,
+  Account: string | null,
+  IsActive: boolean,
+  TaxInclusive: boolean | null,
+  IsTaxForSale?: boolean | null,
+  IsTaxForPurchase?: boolean | null,
+  Components?: {
+    Percent?: number | string | null,
+    AccountCode?: string | null,
+    ComponentOrder?: number | string | null,
+    Compound?: string | null,
+    ID?: string | null
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Total` | `number \| string \| null` | No | — |
+| `Page` | `number \| string \| null` | No | — |
+| `TaxRuleList` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="TaxRuleList full type">
+
+```text
+{
+  ID?: string | null,
+  Name?: string | null,
+  Account?: string | null,
+  IsActive?: boolean | null,
+  TaxInclusive?: boolean | null,
+  TaxPercent?: number | string | null,
+  IsTaxForSale?: boolean | null,
+  IsTaxForPurchase?: boolean | null,
+  Components?: {
+    ID?: string | null,
+    Name?: string | null,
+    Percent?: string | null,
+    AccountCode?: string | null,
+    Compound?: string | null,
+    ComponentOrder?: string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

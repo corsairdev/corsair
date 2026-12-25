@@ -1,0 +1,590 @@
+---
+title: "Saleor API: Categories"
+sidebarTitle: "Categories"
+description: "Saleor API reference for Categories: 7 `saleor.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Saleor API reference](/plugins/saleor/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## bulkDelete
+
+`categories.bulkDelete`
+
+Delete several categories with the ones under them, and hide their products. This can't be undone.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.saleor.api.categories.bulkDelete({
+	ids: ['Q2F0ZWdvcnk6NzI='],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ids` | `string[]` | Yes | List of category IDs to delete. The number of items is limited to 100 by default. Exceeding the limit returns an INVALID error. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| string \| null` | No | — |
+| `unreadable` | `(string \| number)[] \| null` | No | — |
+| `errors` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="errors full type">
+
+```text
+{
+  field?: string | number | null,
+  path?: string | number | null,
+  message?: string | number | null,
+  code?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`categories.create`
+
+Create a category, under parent when you give one. The store shows it at once.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.saleor.api.categories.create({
+	input: { name: 'Shirts', description: '{"blocks":[{"type":"paragraph","data":{"text":"Soft linen."}}]}' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `input` | `object` | Yes | Fields required to create a category. |
+| `parent` | `string` | No | ID of the parent category. If empty, category will be top level category. |
+
+<AccordionGroup>
+<Accordion title="input full type">
+
+```text
+{
+  description?: string,
+  name?: string,
+  slug?: string,
+  externalReference?: string,
+  seo?: {
+    title?: string,
+    description?: string
+  },
+  fullDescription?: string,
+  backgroundImage?: string | {
+    url: string,
+    filename?: string,
+    contentType?: string
+  } | {
+    base64: string,
+    filename?: string,
+    contentType?: string
+  } | null,
+  backgroundImageAlt?: string,
+  metadata?: {
+    key: string,
+    value: string
+  }[],
+  privateMetadata?: {
+    key: string,
+    value: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `category` | `object \| null` | No | — |
+| `unreadable` | `(string \| number)[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="category full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  slug?: string | number | null,
+  description?: string | number | null,
+  seoTitle?: string | number | null,
+  seoDescription?: string | number | null,
+  level?: number | string | null,
+  updatedAt?: string | number | null,
+  parent?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    slug?: string | number | null
+  } | null,
+  backgroundImage?: {
+    url?: string | number | null,
+    alt?: string | number | null
+  } | null,
+  metadata?: {
+    key?: string | number | null,
+    value?: string | number | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`categories.delete`
+
+Delete a category with the categories under it. Their products stay but are hidden in every channel. This can't be undone.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.saleor.api.categories.delete({ id: 'Q2F0ZWdvcnk6NzI=' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `externalReference` | `string` | No | The id of the record in another system, as saved in Saleor. |
+| `id` | `string` | No | ID of a category to delete. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `category` | `object \| null` | No | — |
+| `unreadable` | `(string \| number)[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="category full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`categories.get`
+
+Get a category. Give id or slug.
+
+**Risk:** `read`
+
+```ts
+await corsair.saleor.api.categories.get({ id: 'Q2F0ZWdvcnk6NzI=' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | No | ID of the category. |
+| `slug` | `string` | No | Slug of the category. |
+| `slugLanguageCode` | `string` | No | The language the slug is in, such as NL. |
+| `externalReference` | `string` | No | The id of the record in another system, as saved in Saleor. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `name` | `string \| number \| null` | No | — |
+| `slug` | `string \| number \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+| `seoTitle` | `string \| number \| null` | No | — |
+| `seoDescription` | `string \| number \| null` | No | — |
+| `level` | `number \| string \| null` | No | — |
+| `updatedAt` | `string \| number \| null` | No | — |
+| `parent` | `object \| null` | No | — |
+| `backgroundImage` | `object \| null` | No | — |
+| `metadata` | `object[] \| null` | No | — |
+| `unreadable` | `(string \| number)[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="parent full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  slug?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="backgroundImage full type">
+
+```text
+{
+  url?: string | number | null,
+  alt?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+  key?: string | number | null,
+  value?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`categories.list`
+
+List categories. level 0 gives the top ones.
+
+**Risk:** `read`
+
+```ts
+await corsair.saleor.api.categories.list({ first: 20 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filter` | `object` | No | Conditions that must all hold. |
+| `where` | `object` | No | Conditions that must all hold. AND and OR hold lists of more. |
+| `sortBy` | `object` | No | The order. |
+| `level` | `number` | No | Filter categories by the nesting level in the category tree. |
+| `after` | `string` | No | pageInfo.endCursor of the previous part. |
+| `first` | `number` | No | How many to return, 20 when left out and 100 at most. |
+
+<AccordionGroup>
+<Accordion title="filter full type">
+
+```text
+{
+  search?: string,
+  metadata?: {
+    key: string,
+    value?: string
+  }[],
+  ids?: string[],
+  slugs?: string[],
+  updatedAt?: {
+    gte?: string,
+    lte?: string
+  }
+}
+```
+</Accordion>
+
+<Accordion title="where full type">
+
+```text
+{
+  metadata?: {
+    key: string,
+    value?: string
+  }[],
+  ids?: string[],
+  AND?: JsonValue[],
+  OR?: JsonValue[]
+}
+```
+</Accordion>
+
+<Accordion title="sortBy full type">
+
+```text
+{
+  direction: ASC | DESC,
+  field: NAME | PRODUCT_COUNT | SUBCATEGORY_COUNT
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `totalCount` | `number \| string \| null` | No | — |
+| `pageInfo` | `object \| null` | No | — |
+| `nodes` | `object[]` | Yes | — |
+| `unreadable` | `(string \| number)[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="pageInfo full type">
+
+```text
+{
+  hasNextPage?: boolean | number | string | null,
+  endCursor?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="nodes full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  slug?: string | number | null,
+  description?: string | number | null,
+  seoTitle?: string | number | null,
+  seoDescription?: string | number | null,
+  level?: number | string | null,
+  updatedAt?: string | number | null,
+  parent?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    slug?: string | number | null
+  } | null,
+  backgroundImage?: {
+    url?: string | number | null,
+    alt?: string | number | null
+  } | null,
+  metadata?: {
+    key?: string | number | null,
+    value?: string | number | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listChildren
+
+`categories.listChildren`
+
+List the categories directly under a category.
+
+**Risk:** `read`
+
+```ts
+await corsair.saleor.api.categories.listChildren({ id: 'Q2F0ZWdvcnk6NzI=', first: 20 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | No | ID of the category. |
+| `slug` | `string` | No | Slug of the category. |
+| `slugLanguageCode` | `string` | No | The language the slug is in, such as NL. |
+| `externalReference` | `string` | No | The id of the record in another system, as saved in Saleor. |
+| `after` | `string` | No | pageInfo.endCursor of the previous part. |
+| `first` | `number` | No | How many to return, 20 when left out and 100 at most. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `totalCount` | `number \| string \| null` | No | — |
+| `pageInfo` | `object \| null` | No | — |
+| `nodes` | `object[]` | Yes | — |
+| `unreadable` | `(string \| number)[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="pageInfo full type">
+
+```text
+{
+  hasNextPage?: boolean | number | string | null,
+  endCursor?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="nodes full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  slug?: string | number | null,
+  description?: string | number | null,
+  seoTitle?: string | number | null,
+  seoDescription?: string | number | null,
+  level?: number | string | null,
+  updatedAt?: string | number | null,
+  parent?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    slug?: string | number | null
+  } | null,
+  backgroundImage?: {
+    url?: string | number | null,
+    alt?: string | number | null
+  } | null,
+  metadata?: {
+    key?: string | number | null,
+    value?: string | number | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`categories.update`
+
+Change a category. backgroundImage replaces the image, and null removes it.
+
+**Risk:** `write`
+
+```ts
+await corsair.saleor.api.categories.update({
+	input: { name: 'Shirts', description: '{"blocks":[{"type":"paragraph","data":{"text":"Soft linen."}}]}' },
+	id: 'Q2F0ZWdvcnk6NzI=',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `externalReference` | `string` | No | The id of the record in another system, as saved in Saleor. |
+| `id` | `string` | No | ID of a category to update. |
+| `input` | `object` | Yes | Fields required to update a category. |
+
+<AccordionGroup>
+<Accordion title="input full type">
+
+```text
+{
+  description?: string,
+  name?: string,
+  slug?: string,
+  externalReference?: string,
+  seo?: {
+    title?: string,
+    description?: string
+  },
+  fullDescription?: string,
+  backgroundImage?: string | {
+    url: string,
+    filename?: string,
+    contentType?: string
+  } | {
+    base64: string,
+    filename?: string,
+    contentType?: string
+  } | null,
+  backgroundImageAlt?: string,
+  metadata?: {
+    key: string,
+    value: string
+  }[],
+  privateMetadata?: {
+    key: string,
+    value: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `category` | `object \| null` | No | — |
+| `unreadable` | `(string \| number)[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="category full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  slug?: string | number | null,
+  description?: string | number | null,
+  seoTitle?: string | number | null,
+  seoDescription?: string | number | null,
+  level?: number | string | null,
+  updatedAt?: string | number | null,
+  parent?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    slug?: string | number | null
+  } | null,
+  backgroundImage?: {
+    url?: string | number | null,
+    alt?: string | number | null
+  } | null,
+  metadata?: {
+    key?: string | number | null,
+    value?: string | number | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,457 @@
+---
+title: "Nifty API: Members"
+sidebarTitle: "Members"
+description: "Nifty API reference for Members: 7 `nifty.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Nifty API reference](/plugins/nifty/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`members.get`
+
+Get one member.
+
+**Risk:** `read`
+
+```ts
+await corsair.nifty.api.members.get({ id: 'KfS0ha8P' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Id of the Team Member. |
+| `expand` | `customFields[]` | No | Related records to return inline instead of only their ids. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `userId` | `string \| number \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `email` | `string \| number \| null` | No | — |
+| `avatar` | `string \| number \| null` | No | — |
+| `initials` | `string \| number \| null` | No | — |
+| `color` | `string \| number \| null` | No | — |
+| `online` | `boolean \| number \| string \| null` | No | — |
+| `tzIana` | `string \| number \| null` | No | — |
+| `pending` | `boolean \| number \| string \| null` | No | — |
+| `removed` | `boolean \| number \| string \| null` | No | — |
+| `roleId` | `string \| number \| null` | No | — |
+| `theme` | `string \| number \| null` | No | — |
+| `storyPointsCapacity` | `number \| string \| null` | No | — |
+| `workingHours` | `Record<string, JsonValue> \| null` | No | — |
+| `customFields` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="customFields full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## invite
+
+`members.invite`
+
+Invite someone to the workspace. Nifty emails them, and they take up a seat. Someone who was removed comes back.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.nifty.api.members.invite({ email: 'jane@acme.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email` | `string` | Yes | Member's email address. |
+| `name` | `string` | No | The invited person's display name. Defaults to the email address when omitted. |
+| `roleId` | `string \| number` | No | The member's role, which decides what they may do. Changing it re-roles the member and can cascade permission changes across the workspace; it requires the editRole permission. A role name (for example manager) is accepted in place of an id. |
+| `projectId` | `string \| number` | No | Optionally add the invited member to this project at invite time. |
+| `idempotencyKey` | `string` | No | Repeats of a call with the same key within 10 minutes do the work once. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `userId` | `string \| number \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `email` | `string \| number \| null` | No | — |
+| `avatar` | `string \| number \| null` | No | — |
+| `initials` | `string \| number \| null` | No | — |
+| `color` | `string \| number \| null` | No | — |
+| `online` | `boolean \| number \| string \| null` | No | — |
+| `tzIana` | `string \| number \| null` | No | — |
+| `pending` | `boolean \| number \| string \| null` | No | — |
+| `removed` | `boolean \| number \| string \| null` | No | — |
+| `roleId` | `string \| number \| null` | No | — |
+| `theme` | `string \| number \| null` | No | — |
+| `storyPointsCapacity` | `number \| string \| null` | No | — |
+| `workingHours` | `Record<string, JsonValue> \| null` | No | — |
+| `customFields` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="customFields full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`members.list`
+
+List the members of the workspace with their email and role.
+
+**Risk:** `read`
+
+```ts
+await corsair.nifty.api.members.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sort` | `name \| email \| -name \| -email` | No | Field to sort by. Put - in front for the opposite order. Default: name. |
+| `cursor` | `string` | No | nextCursor of the page before. |
+| `limit` | `number` | No | Rows per page, 1 to 200. Default: 50. |
+| `includeTotal` | `boolean` | No | Count all matching rows too, in total. |
+| `expand` | `customFields[]` | No | Related records to return inline instead of only their ids. |
+| `id` | `string \| number` | No | — |
+| `idIn` | `string[]` | No | One or more of these. |
+| `name` | `string` | No | — |
+| `nameContains` | `string` | No | Contains this text. |
+| `nameStartsWith` | `string` | No | Starts with this text. |
+| `email` | `string` | No | — |
+| `emailContains` | `string` | No | Contains this text. |
+| `online` | `boolean` | No | — |
+| `pending` | `boolean` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `total` | `number \| string \| null` | No | — |
+| `limit` | `number \| string \| null` | No | — |
+| `hasMore` | `boolean \| number \| string \| null` | No | — |
+| `nextCursor` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  userId?: string | number | null,
+  name?: string | number | null,
+  email?: string | number | null,
+  avatar?: string | number | null,
+  initials?: string | number | null,
+  color?: string | number | null,
+  online?: boolean | number | string | null,
+  tzIana?: string | number | null,
+  pending?: boolean | number | string | null,
+  removed?: boolean | number | string | null,
+  roleId?: string | number | null,
+  theme?: string | number | null,
+  storyPointsCapacity?: number | string | null,
+  workingHours?: Record<string, JsonValue> | null,
+  customFields?: {
+    id?: string | number | null,
+    name?: string | number | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## me
+
+`members.me`
+
+Get yourself as a member, and the workspace this sign-in belongs to.
+
+**Risk:** `read`
+
+```ts
+await corsair.nifty.api.members.me({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `userId` | `string \| number \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `email` | `string \| number \| null` | No | — |
+| `avatar` | `string \| number \| null` | No | — |
+| `initials` | `string \| number \| null` | No | — |
+| `color` | `string \| number \| null` | No | — |
+| `online` | `boolean \| number \| string \| null` | No | — |
+| `tzIana` | `string \| number \| null` | No | — |
+| `pending` | `boolean \| number \| string \| null` | No | — |
+| `removed` | `boolean \| number \| string \| null` | No | — |
+| `roleId` | `string \| number \| null` | No | — |
+| `theme` | `string \| number \| null` | No | — |
+| `state` | `Record<string, JsonValue> \| null` | No | — |
+| `storyPointsCapacity` | `number \| string \| null` | No | — |
+| `workingHours` | `Record<string, JsonValue> \| null` | No | — |
+| `team` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="team full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## remove
+
+`members.remove`
+
+Remove someone from the workspace. Their assignments go to the workspace owner, they leave chats and documents, and their tokens stop working. Inviting them again does not bring that back.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.nifty.api.members.remove({ id: 'KfS0ha8P' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Id of the Team Member. |
+| `idempotencyKey` | `string` | No | Repeats of a call with the same key within 10 minutes do the work once. |
+
+
+
+**Output:** `null`
+
+
+---
+
+## setRole
+
+`members.setRole`
+
+Give a member another role. It changes what they may see and do in the whole workspace.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.nifty.api.members.setRole({ id: 'KfS0ha8P', roleId: 'zngY4nUy' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Id of the Team Member. |
+| `roleId` | `string \| number` | Yes | The member's role, which decides what they may do. Changing it re-roles the member and can cascade permission changes across the workspace; it requires the editRole permission. A role name (for example manager) is accepted in place of an id. |
+| `idempotencyKey` | `string` | No | Repeats of a call with the same key within 10 minutes do the work once. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `userId` | `string \| number \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `email` | `string \| number \| null` | No | — |
+| `avatar` | `string \| number \| null` | No | — |
+| `initials` | `string \| number \| null` | No | — |
+| `color` | `string \| number \| null` | No | — |
+| `online` | `boolean \| number \| string \| null` | No | — |
+| `tzIana` | `string \| number \| null` | No | — |
+| `pending` | `boolean \| number \| string \| null` | No | — |
+| `removed` | `boolean \| number \| string \| null` | No | — |
+| `roleId` | `string \| number \| null` | No | — |
+| `theme` | `string \| number \| null` | No | — |
+| `storyPointsCapacity` | `number \| string \| null` | No | — |
+| `workingHours` | `Record<string, JsonValue> \| null` | No | — |
+| `customFields` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="customFields full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`members.update`
+
+Change the working hours, capacity, theme or custom fields of a member. Only what you send changes.
+
+**Risk:** `write`
+
+```ts
+await corsair.nifty.api.members.update({ id: 'KfS0ha8P', storyPointsCapacity: 100 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Id of the Team Member. |
+| `theme` | `light \| dark \| fullLight` | No | The colour theme this member sees in the Nifty app. Writable only on your own member record: writing another member's returns 403 whatever your role. |
+| `storyPointsCapacity` | `number` | No | How many story points this member is expected to carry in a sprint. Writable only on your own member record. |
+| `workingHours` | `object \| null` | No | This member's availability override: &#123; zone?, days: &#123; mon…sun: [&#123; start, end &#125;] &#125; &#125;, each window in HH:mm 24-hour form (end may be 24:00), an empty day meaning a day off, and zone an IANA name that falls back to the team's when omitted. null means the member follows the team's schedule. Writable on your own member record and, for team admins, on any member's. |
+| `customFields` | `object[]` | No | Set custom-field values on this member. Each entry is &#123; customFieldId, value &#125; and value is always a string: send "" to clear one. Only on update: an invite rejects it with a 400. Read them back with expand customFields. |
+| `idempotencyKey` | `string` | No | Repeats of a call with the same key within 10 minutes do the work once. |
+
+<AccordionGroup>
+<Accordion title="workingHours full type">
+
+```text
+{
+  zone?: string,
+  days: {
+    mon: {
+      start: string,
+      end: string
+    }[],
+    tue: {
+      start: string,
+      end: string
+    }[],
+    wed: {
+      start: string,
+      end: string
+    }[],
+    thu: {
+      start: string,
+      end: string
+    }[],
+    fri: {
+      start: string,
+      end: string
+    }[],
+    sat: {
+      start: string,
+      end: string
+    }[],
+    sun: {
+      start: string,
+      end: string
+    }[]
+  }
+} | null
+```
+</Accordion>
+
+<Accordion title="customFields full type">
+
+```text
+{
+  customFieldId: string | number,
+  value: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `userId` | `string \| number \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `email` | `string \| number \| null` | No | — |
+| `avatar` | `string \| number \| null` | No | — |
+| `initials` | `string \| number \| null` | No | — |
+| `color` | `string \| number \| null` | No | — |
+| `online` | `boolean \| number \| string \| null` | No | — |
+| `tzIana` | `string \| number \| null` | No | — |
+| `pending` | `boolean \| number \| string \| null` | No | — |
+| `removed` | `boolean \| number \| string \| null` | No | — |
+| `roleId` | `string \| number \| null` | No | — |
+| `theme` | `string \| number \| null` | No | — |
+| `storyPointsCapacity` | `number \| string \| null` | No | — |
+| `workingHours` | `Record<string, JsonValue> \| null` | No | — |
+| `customFields` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="customFields full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,210 @@
+---
+title: "CallTrackingMetrics API: Queues"
+sidebarTitle: "Queues"
+description: "CallTrackingMetrics API reference for Queues: 4 `calltrackingmetrics.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [CallTrackingMetrics API reference](/plugins/calltrackingmetrics/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addAgent
+
+`queues.addAgent`
+
+Add an agent to a queue. Its calls ring them.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.calltrackingmetrics.api.queues.addAgent({ call_queue_id: 'CQ0123', agent_id: 'USR043E46722529BCB5' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string \| number` | No | Account to use. Leave it out for the account you connected. |
+| `call_queue_id` | `string \| number` | Yes | CQ ID. |
+| `agent_id` | `string \| number` | Yes | USR ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string` | Yes | — |
+| `url` | `string \| null` | No | — |
+
+
+
+---
+
+## create
+
+`queues.create`
+
+Make a call queue. It takes no calls until something points to it.
+
+**Risk:** `write`
+
+```ts
+await corsair.calltrackingmetrics.api.queues.create({
+	name: 'Support',
+	description: 'Support calls',
+	routing: 'roundrobin',
+	seconds_to_answer: 60,
+	seconds_per_agent: 20,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string \| number` | No | Account to use. Leave it out for the account you connected. |
+| `name` | `string` | Yes | — |
+| `description` | `string` | Yes | — |
+| `routing` | `simultaneously \| roundrobin \| longwait` | Yes | — |
+| `seconds_to_answer` | `number` | Yes | Seconds to hold a caller before the call counts as not answered. |
+| `seconds_per_agent` | `number` | Yes | Seconds to ring each agent. |
+| `fifo_order` | `boolean` | No | true answers in order of arrival. Agents may then not see the right caller number. |
+| `sticky` | `number` | No | 0 any agent, 1 same agent first, 2 new agent, 3 same agent only. |
+| `missed_caller_message` | `string` | No | — |
+| `caller_hungup_message` | `string` | No | — |
+| `allow_transfers` | `boolean` | No | — |
+| `detect_voicemail` | `boolean` | No | — |
+| `tag_list` | `string` | No | Tags for its calls. |
+| `agent_key_press` | `string` | No | Key an agent presses to take the call, or any. |
+| `agent_key_press_message` | `string` | No | — |
+| `auto_assign_single_agent_calls` | `boolean` | No | — |
+| `schedule_id` | `string \| number` | No | — |
+| `beep_for_agent` | `boolean` | No | — |
+| `beep_for_caller` | `boolean` | No | — |
+| `fast_no_answer` | `boolean` | No | true skips the wait when no agent is available. |
+| `keep_ringing_until_answer` | `boolean` | No | — |
+
+
+
+**Output:** `object \| JsonValue[] \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  status?: string | boolean | null
+} | JsonValue[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`queues.list`
+
+List call queues.
+
+**Risk:** `read`
+
+```ts
+await corsair.calltrackingmetrics.api.queues.list({ name: 'Support' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string \| number` | No | Account to use. Leave it out for the account you connected. |
+| `page` | `number` | No | Page number, from 1. |
+| `per_page` | `number` | No | Records on a page. 10 without it, 100 at most. |
+| `name` | `string` | No | Name. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number \| string \| null` | No | — |
+| `per_page` | `number \| string \| null` | No | — |
+| `total_entries` | `number \| string \| null` | No | — |
+| `total_pages` | `number \| string \| null` | No | — |
+| `next_page` | `JsonValue \| null` | No | — |
+| `previous_page` | `JsonValue \| null` | No | — |
+| `queues` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="queues full type">
+
+```text
+{
+  id?: string | number | null,
+  url?: string | null,
+  name?: string | null,
+  wait_music?: string | null,
+  after_hours_action_label?: JsonValue | null,
+  after_hours_action_id?: JsonValue | null,
+  after_hours_action_type?: JsonValue | null,
+  default_action_label?: string | null,
+  default_action_id?: string | number | null,
+  default_action_type?: string | null,
+  post_call_action_label?: JsonValue | null,
+  post_call_action_id?: JsonValue | null,
+  post_call_action_type?: JsonValue | null,
+  prompt_agent_to_accept?: boolean | null,
+  fast_kill_agent_call?: boolean | null,
+  callerid_number_id?: JsonValue | null,
+  total_agents?: number | string | null,
+  total_numbers?: number | string | null,
+  schedule?: JsonValue | null,
+  agents?: string | null,
+  numbers?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## removeAgent
+
+`queues.removeAgent`
+
+Take an agent out of a queue.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.calltrackingmetrics.api.queues.removeAgent({ call_queue_id: 'CQ0123', agent_id: 'USR043E46722529BCB5' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string \| number` | No | Account to use. Leave it out for the account you connected. |
+| `call_queue_id` | `string \| number` | Yes | CQ ID. |
+| `agent_id` | `string \| number` | Yes | USR ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string` | Yes | — |
+| `url` | `string \| null` | No | — |
+
+
+
+---
+

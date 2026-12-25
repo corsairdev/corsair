@@ -1,0 +1,484 @@
+---
+title: "Snov.io API: Database"
+sidebarTitle: "Database"
+description: "Snov.io API reference for Database: 6 `snovio.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Snov.io API reference](/plugins/snovio/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getCompanies
+
+`database.getCompanies`
+
+Get the companies a search found. Ask again until status is completed.
+
+**Risk:** `read`
+
+```ts
+await corsair.snovio.api.database.getCompanies({ task_hash: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `task_hash` | `string \| number` | Yes | The task_hash from the call that started the task. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| JsonValue[] \| null` | No | — |
+| `meta` | `object \| JsonValue[] \| null` | No | — |
+| `links` | `JsonValue \| null` | No | — |
+| `status` | `string \| number` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  total?: number | string | null,
+  page?: number | string | null,
+  total_pages?: number | string | null,
+  companies?: {
+    name?: string | number | null,
+    domain?: string | number | null,
+    location?: string | number | null,
+    industry?: string | number | null,
+    size?: string | number | null,
+    revenue?: {
+      min?: number | string | null,
+      max?: number | string | null,
+      reported?: number | string | null
+    } | JsonValue[] | null,
+    logo_url?: string | number | null
+  }[] | null
+} | JsonValue[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  task_hash?: string | number | null,
+  page?: number | string | null
+} | JsonValue[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getProspectEmail
+
+`database.getProspectEmail`
+
+Get the full name and email of a person. Ask again until status is completed.
+
+**Risk:** `read`
+
+```ts
+await corsair.snovio.api.database.getProspectEmail({ task_hash: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `task_hash` | `string \| number` | Yes | The task_hash from the call that started the task. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| JsonValue[] \| null` | No | — |
+| `meta` | `object \| JsonValue[] \| null` | No | — |
+| `links` | `JsonValue \| null` | No | — |
+| `status` | `string \| number` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  searching_date?: string | number | null,
+  first_name?: string | number | null,
+  last_name?: string | number | null,
+  linkedin_url?: string | number | null,
+  emails?: {
+    email?: string | number | null,
+    smtp_status?: string | number | null
+  }[] | null
+} | JsonValue[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  task_hash?: string | number | null
+} | JsonValue[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getProspects
+
+`database.getProspects`
+
+Get the people a search found. Ask again until status is completed.
+
+**Risk:** `read`
+
+```ts
+await corsair.snovio.api.database.getProspects({ task_hash: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `task_hash` | `string \| number` | Yes | The task_hash from the call that started the task. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| JsonValue[] \| null` | No | — |
+| `meta` | `object \| JsonValue[] \| null` | No | — |
+| `links` | `JsonValue \| null` | No | — |
+| `status` | `string \| number` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  total?: number | string | null,
+  page?: number | string | null,
+  total_pages?: number | string | null,
+  prospects?: {
+    first_name?: string | number | null,
+    last_name?: string | number | null,
+    job_title?: string | number | null,
+    location?: string | number | null,
+    linkedin_url?: string | number | null,
+    industry?: string | number | null,
+    list_id?: string | number | null,
+    email_and_hidden_info_reveal?: string | number | null,
+    company?: {
+      name?: string | number | null,
+      domain?: string | number | null,
+      location?: string | number | null,
+      industry?: string | number | null,
+      size?: string | number | null
+    } | JsonValue[] | null
+  }[] | null
+} | JsonValue[] | null
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  task_hash?: string | number | null,
+  page?: number | string | null
+} | JsonValue[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## startCompanies
+
+`database.startCompanies`
+
+Start a search for companies by place, industry, size or revenue. 1 credit for each new request with results.
+
+**Risk:** `read`
+
+```ts
+await corsair.snovio.api.database.startCompanies({
+	filters: {
+		company: {},
+		locations: {},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filters` | `object` | Yes | What to look for. |
+| `page` | `number` | No | Page number, from 1. |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  company?: {
+    name?: {
+      include?: string[],
+      exclude?: string[]
+    },
+    industries?: {
+      include?: string[],
+      exclude?: string[]
+    },
+    size?: Self | 1-10 | 11-50 | 51-200 | 201-500 | 501-1000 | 1001-5000 | 5001-10000 | 10001+ | (Self | 1-10 | 11-50 | 51-200 | 201-500 | 501-1000 | 1001-5000 | 5001-10000 | 10001+)[],
+    revenue?: {
+      min?: 0 | 1 | 500000 | 1000000 | 2500000 | 5000000 | 10000000 | 20000000 | 50000000 | 100000000 | 500000000 | 1000000000,
+      max?: 0 | 1 | 500000 | 1000000 | 2500000 | 5000000 | 10000000 | 20000000 | 50000000 | 100000000 | 500000000 | 1000000000 | 1000000000000
+    },
+    specialities?: string[],
+    founded?: {
+      from?: number,
+      till?: number
+    }
+  },
+  locations?: {
+    include?: {
+      locality?: string,
+      location_type?: city | state | country | region | subregion
+    } | {
+      locality?: string,
+      location_type?: city | state | country | region | subregion
+    }[],
+    exclude?: {
+      locality?: string,
+      location_type?: city | state | country | region | subregion
+    } | {
+      locality?: string,
+      location_type?: city | state | country | region | subregion
+    }[]
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `JsonValue \| null` | No | — |
+| `meta` | `object \| JsonValue[] \| null` | No | — |
+| `links` | `JsonValue \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```text
+{
+  task_hash?: string | number | null,
+  page?: number | string | null
+} | JsonValue[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## startProspectEmail
+
+`database.startProspectEmail`
+
+Start finding the full name and email of a person from database.getProspects. 1 credit when there is an email.
+
+**Risk:** `read`
+
+```ts
+await corsair.snovio.api.database.startProspectEmail({ task_hash: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `task_hash` | `string \| number` | Yes | The last part of email_and_hidden_info_reveal of a person from database.getProspects. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `JsonValue \| null` | No | — |
+| `meta` | `object \| JsonValue[] \| null` | No | — |
+| `links` | `JsonValue \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```text
+{
+  task_hash?: string | number | null
+} | JsonValue[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## startProspects
+
+`database.startProspects`
+
+Start a search for people by job, place, skills or company. Free. Names and links are partly hidden until database.startProspectEmail.
+
+**Risk:** `read`
+
+```ts
+await corsair.snovio.api.database.startProspects({
+	filters: {
+		prospect: {},
+		company: {},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filters` | `object` | Yes | What to look for. |
+| `page` | `number` | No | Page number, from 1. |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  prospect?: {
+    job_titles?: {
+      include?: string[],
+      exclude?: string[]
+    },
+    management_levels?: {
+      include?: (c_level | vp_level | director_level | manager_level | staff)[],
+      exclude?: (c_level | vp_level | director_level | manager_level | staff)[]
+    },
+    departments?: {
+      include?: (engineering | human_resources | it_is | finance_administration | marketing | operations | sales | support | other)[],
+      exclude?: (engineering | human_resources | it_is | finance_administration | marketing | operations | sales | support | other)[]
+    },
+    locations?: {
+      include?: {
+        locality?: string,
+        location_type?: city | state | country | region | subregion
+      } | {
+        locality?: JsonValue,
+        location_type?: JsonValue
+      }[],
+      exclude?: {
+        locality?: string,
+        location_type?: city | state | country | region | subregion
+      } | {
+        locality?: JsonValue,
+        location_type?: JsonValue
+      }[]
+    },
+    skills?: {
+      include?: string[],
+      exclude?: string[]
+    },
+    first_name?: string,
+    last_name?: string
+  },
+  company?: {
+    name?: {
+      include?: string[],
+      exclude?: string[]
+    },
+    locations?: {
+      include?: {
+        locality?: string,
+        location_type?: city | state | country | region | subregion
+      } | {
+        locality?: JsonValue,
+        location_type?: JsonValue
+      }[],
+      exclude?: {
+        locality?: string,
+        location_type?: city | state | country | region | subregion
+      } | {
+        locality?: JsonValue,
+        location_type?: JsonValue
+      }[]
+    },
+    industries?: {
+      include?: string[],
+      exclude?: string[]
+    },
+    size?: Self | 1-10 | 11-50 | 51-200 | 201-500 | 501-1000 | 1001-5000 | 5001-10000 | 10001+ | (Self | 1-10 | 11-50 | 51-200 | 201-500 | 501-1000 | 1001-5000 | 5001-10000 | 10001+)[],
+    revenue?: {
+      min?: 0 | 1 | 500000 | 1000000 | 2500000 | 5000000 | 10000000 | 20000000 | 50000000 | 100000000 | 500000000 | 1000000000,
+      max?: 0 | 1 | 500000 | 1000000 | 2500000 | 5000000 | 10000000 | 20000000 | 50000000 | 100000000 | 500000000 | 1000000000 | 1000000000000
+    },
+    specialities?: string[],
+    founded?: {
+      from?: number,
+      till?: number
+    }
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `JsonValue \| null` | No | — |
+| `meta` | `object \| JsonValue[] \| null` | No | — |
+| `links` | `JsonValue \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="meta full type">
+
+```text
+{
+  task_hash?: string | number | null,
+  page?: number | string | null
+} | JsonValue[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

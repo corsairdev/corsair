@@ -1,0 +1,277 @@
+---
+title: "Planday API: Positions"
+sidebarTitle: "Positions"
+description: "Planday API reference for Positions: 5 `planday.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Planday API reference](/plugins/planday/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`positions.create`
+
+Create a position in a department for an employee group.
+
+**Risk:** `write`
+
+```ts
+await corsair.planday.api.positions.create({
+	name: 'Example',
+	affectRevenue: true,
+	departmentId: 6324,
+	employeeGroupId: 9663,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sectionId` | `string \| number \| null` | No | Id of the Section |
+| `name` | `string` | Yes | Name |
+| `color` | `string \| null` | No | Position color. For example #21E56E. |
+| `validFrom` | `string \| null` | No | Valid from |
+| `validTo` | `string \| null` | No | Valid to |
+| `skillIds` | `(string \| number)[] \| null` | No | List of skill ids |
+| `affectRevenue` | `boolean` | Yes | Affect revenue |
+| `revenueUnitId` | `string \| number \| null` | No | Id of revenue unit |
+| `departmentId` | `string \| number` | Yes | Id of department |
+| `employeeGroupId` | `string \| number` | Yes | Id of employee group |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  startDate?: string | number | null,
+  endDate?: string | number | null,
+  isActive?: boolean | number | string | null,
+  departmentId?: string | number | null,
+  sectionId?: string | number | null,
+  employeeGroupId?: string | number | null,
+  affectRevenue?: boolean | number | string | null,
+  revenueUnitId?: string | number | null,
+  skillIds?: (string | number)[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`positions.delete`
+
+Delete a position. deleteOption says what happens to its shifts after today: KeepPosition, RemovePosition, ReplacePosition, or DeleteShifts, which deletes them.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.planday.api.positions.delete({ positionId: 510, deleteOption: 'ReplacePosition', replacementPositionId: 511 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `positionId` | `string \| number` | Yes | Position Id |
+| `replacementPositionId` | `string \| number` | No | ID of the position to move the shifts to. Required when deleteOption is ReplacePosition, and must be left out otherwise. |
+| `deleteOption` | `Undecided \| KeepPosition \| RemovePosition \| ReplacePosition \| DeleteShifts` | Yes | What happens to the position's shifts dated after today: they keep the deleted position (KeepPosition), lose their position (RemovePosition), get the position in replacementPositionId (ReplacePosition), or are deleted (DeleteShifts). With Undecided, the position is only deleted if it has no such shifts. |
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`positions.get`
+
+Get one position.
+
+**Risk:** `read`
+
+```ts
+await corsair.planday.api.positions.get({ positionId: 510 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `positionId` | `string \| number` | Yes | Position Id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  startDate?: string | number | null,
+  endDate?: string | number | null,
+  isActive?: boolean | number | string | null,
+  departmentId?: string | number | null,
+  sectionId?: string | number | null,
+  employeeGroupId?: string | number | null,
+  affectRevenue?: boolean | number | string | null,
+  revenueUnitId?: string | number | null,
+  skillIds?: (string | number)[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`positions.list`
+
+List positions, the places that shifts fill.
+
+**Risk:** `read`
+
+```ts
+await corsair.planday.api.positions.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `offset` | `number` | No | Skip first "offset" records (for paging purposes) |
+| `limit` | `number` | No | Return no more than "limit" records. Maximum of 50 records per request |
+| `isActive` | `boolean` | No | Status of the position |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `paging` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  startDate?: string | number | null,
+  endDate?: string | number | null,
+  isActive?: boolean | number | string | null,
+  departmentId?: string | number | null,
+  sectionId?: string | number | null,
+  employeeGroupId?: string | number | null,
+  affectRevenue?: boolean | number | string | null,
+  revenueUnitId?: string | number | null
+}[]
+```
+</Accordion>
+
+<Accordion title="paging full type">
+
+```text
+{
+  offset?: number | string | null,
+  limit?: number | string | null,
+  total?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`positions.update`
+
+Change a position. Give all values that must stay, most of which positions.get has, because Planday does not say what happens to those left out.
+
+**Risk:** `write`
+
+```ts
+await corsair.planday.api.positions.update({ positionId: 510, name: 'Example', affectRevenue: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `positionId` | `string \| number` | Yes | — |
+| `sectionId` | `string \| number \| null` | No | Id of the Section |
+| `name` | `string` | Yes | Name |
+| `color` | `string \| null` | No | Position color. For example #21E56E. |
+| `validFrom` | `string \| null` | No | Valid from |
+| `validTo` | `string \| null` | No | Valid to |
+| `skillIds` | `(string \| number)[] \| null` | No | List of skill ids |
+| `affectRevenue` | `boolean` | Yes | Affect revenue |
+| `revenueUnitId` | `string \| number \| null` | No | Id of revenue unit |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  startDate?: string | number | null,
+  endDate?: string | number | null,
+  isActive?: boolean | number | string | null,
+  departmentId?: string | number | null,
+  sectionId?: string | number | null,
+  employeeGroupId?: string | number | null,
+  affectRevenue?: boolean | number | string | null,
+  revenueUnitId?: string | number | null,
+  skillIds?: (string | number)[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,296 @@
+---
+title: "Guesty API: Financials"
+sidebarTitle: "Financials"
+description: "Guesty API reference for Financials: 2 `guesty.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Guesty API reference](/plugins/guesty/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`financials.get`
+
+Retrieve a listing's pricing and fee setup, covering its base price, extra-person and cleaning fees, security deposit and channel commission. Where a connected channel overrides one of these values, the override is returned alongside the default under that channel's name.
+
+**Risk:** `read`
+
+```ts
+await corsair.guesty.api.financials.get({ id: '5fa02fa358d2db673e17bc2d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | Listing id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `guestsIncludedInRegularFee` | `number \| string \| null` | No | — |
+| `extraPersonFee` | `number \| string \| null` | No | — |
+| `basePrice` | `number \| string \| null` | No | — |
+| `basePriceUSD` | `number \| string \| null` | No | — |
+| `monthlyPriceFactor` | `number \| string \| null` | No | — |
+| `weeklyPriceFactor` | `number \| string \| null` | No | — |
+| `weekendBasePrice` | `number \| string \| null` | No | — |
+| `securityDepositFee` | `number \| string \| null` | No | — |
+| `currency` | `string \| null` | No | — |
+| `cleaningFee` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="cleaningFee full type">
+
+```text
+{
+  value?: {
+    valueType?: string | null,
+    multiplier?: string | null,
+    formula?: number | string | null
+  } | null,
+  lastUpdatedAt?: string | null,
+  airbnb?: {
+    value?: {
+      valueType?: string | null,
+      multiplier?: string | null,
+      formula?: number | string | null,
+      _id?: number | string | null
+    } | null
+  } | null,
+  rentalsUnited?: {
+    value?: {
+      valueType?: string | null,
+      multiplier?: string | null,
+      formula?: number | string | null,
+      _id?: number | string | null
+    } | null
+  } | null,
+  homeAway?: {
+    value?: {
+      valueType?: string | null,
+      multiplier?: string | null,
+      formula?: number | string | null,
+      _id?: number | string | null
+    } | null
+  } | null,
+  expedia?: {
+    value?: {
+      valueType?: string | null,
+      multiplier?: string | null,
+      formula?: number | string | null,
+      _id?: number | string | null
+    } | null
+  } | null,
+  despegar?: {
+    value?: {
+      valueType?: string | null,
+      multiplier?: string | null,
+      formula?: number | string | null,
+      _id?: number | string | null
+    } | null
+  } | null,
+  bookingCom?: {
+    value?: {
+      valueType?: string | null,
+      multiplier?: string | null,
+      formula?: number | string | null,
+      _id?: number | string | null
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`financials.update`
+
+Change the prices of a listing: base price, weekend price, cleaning fee, security deposit and extra-person fee. Guests see them on the booking channels. The token's app needs admin rights.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.guesty.api.financials.update({
+	id: '5fa02fa358d2db673e17bc2d',
+	body: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | Listing id |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  guestsIncludedInRegularFee?: number,
+  extraPersonFee?: number,
+  basePrice?: number,
+  basePriceUSD?: number,
+  monthlyPriceFactor?: number,
+  weeklyPriceFactor?: number,
+  weekendBasePrice?: number,
+  securityDepositFee?: number,
+  currency?: string,
+  cleaningFee?: {
+    value?: {
+      valueType?: FIXED | PERCENTAGE,
+      multiplier?: PER_STAY | PER_GUEST | PER_NIGHT | PER_GUEST_PER_NIGHT,
+      formula?: number
+    },
+    lastUpdatedAt?: string,
+    airbnb?: {
+      value?: {
+        valueType?: FIXED | PERCENTAGE,
+        multiplier?: PER_STAY | PER_GUEST | PER_NIGHT | PER_GUEST_PER_NIGHT,
+        formula?: number,
+        _id?: number | string
+      }
+    },
+    rentalsUnited?: {
+      value?: {
+        valueType?: FIXED | PERCENTAGE,
+        multiplier?: PER_STAY | PER_GUEST | PER_NIGHT | PER_GUEST_PER_NIGHT,
+        formula?: number,
+        _id?: number | string
+      }
+    },
+    homeAway?: {
+      value?: {
+        valueType?: FIXED | PERCENTAGE,
+        multiplier?: PER_STAY | PER_GUEST | PER_NIGHT | PER_GUEST_PER_NIGHT,
+        formula?: number,
+        _id?: number | string
+      }
+    },
+    expedia?: {
+      value?: {
+        valueType?: FIXED | PERCENTAGE,
+        multiplier?: PER_STAY | PER_GUEST | PER_NIGHT | PER_GUEST_PER_NIGHT,
+        formula?: number,
+        _id?: number | string
+      }
+    },
+    despegar?: {
+      value?: {
+        valueType?: FIXED | PERCENTAGE,
+        multiplier?: PER_STAY | PER_GUEST | PER_NIGHT | PER_GUEST_PER_NIGHT,
+        formula?: number,
+        _id?: number | string
+      }
+    },
+    bookingCom?: {
+      value?: {
+        valueType?: FIXED | PERCENTAGE,
+        multiplier?: PER_STAY | PER_GUEST | PER_NIGHT | PER_GUEST_PER_NIGHT,
+        formula?: number,
+        _id?: number | string
+      }
+    }
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `guestsIncludedInRegularFee` | `number \| string \| null` | No | — |
+| `extraPersonFee` | `number \| string \| null` | No | — |
+| `basePrice` | `number \| string \| null` | No | — |
+| `basePriceUSD` | `number \| string \| null` | No | — |
+| `monthlyPriceFactor` | `number \| string \| null` | No | — |
+| `weeklyPriceFactor` | `number \| string \| null` | No | — |
+| `weekendBasePrice` | `number \| string \| null` | No | — |
+| `securityDepositFee` | `number \| string \| null` | No | — |
+| `currency` | `string \| null` | No | — |
+| `cleaningFee` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="cleaningFee full type">
+
+```text
+{
+  value?: {
+    valueType?: string | null,
+    multiplier?: string | null,
+    formula?: number | string | null
+  } | null,
+  lastUpdatedAt?: string | null,
+  airbnb?: {
+    value?: {
+      valueType?: string | null,
+      multiplier?: string | null,
+      formula?: number | string | null,
+      _id?: number | string | null
+    } | null
+  } | null,
+  rentalsUnited?: {
+    value?: {
+      valueType?: string | null,
+      multiplier?: string | null,
+      formula?: number | string | null,
+      _id?: number | string | null
+    } | null
+  } | null,
+  homeAway?: {
+    value?: {
+      valueType?: string | null,
+      multiplier?: string | null,
+      formula?: number | string | null,
+      _id?: number | string | null
+    } | null
+  } | null,
+  expedia?: {
+    value?: {
+      valueType?: string | null,
+      multiplier?: string | null,
+      formula?: number | string | null,
+      _id?: number | string | null
+    } | null
+  } | null,
+  despegar?: {
+    value?: {
+      valueType?: string | null,
+      multiplier?: string | null,
+      formula?: number | string | null,
+      _id?: number | string | null
+    } | null
+  } | null,
+  bookingCom?: {
+    value?: {
+      valueType?: string | null,
+      multiplier?: string | null,
+      formula?: number | string | null,
+      _id?: number | string | null
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,354 @@
+---
+title: "Base44 API: Groups"
+sidebarTitle: "Groups"
+description: "Base44 API reference for Groups: 7 `base44.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Base44 API reference](/plugins/base44/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addMembers
+
+`groups.addMembers`
+
+Add people to a group. They get its role and apps.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.base44.api.groups.addMembers({
+	group_id: '68b4e1d2c9a7f3001e2d4b61',
+	workspace_id: '67e0b12c4d8a3f005b21c9e4',
+	body: {
+		emails: ['dana@acme.com', 'sam@acme.com'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `group_id` | `string \| number` | Yes | ID of the group to add members to. Get it from `id` in List workspace groups. |
+| `workspace_id` | `string \| number` | Yes | Workspace ID. apps.get returns it as organization_id. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  emails: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## create
+
+`groups.create`
+
+Make a group with a role. Its members get that role.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.base44.api.groups.create({
+	workspace_id: '67e0b12c4d8a3f005b21c9e4',
+	body: {
+		name: 'Design team',
+		description: 'Product designers',
+		role: 'editor',
+		member_emails: ['dana@acme.com', 'sam@acme.com'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspace_id` | `string \| number` | Yes | Workspace ID. apps.get returns it as organization_id. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string,
+  description?: string | null,
+  role?: string | null,
+  member_emails?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `name` | `string \| null` | No | — |
+| `description` | `string \| null \| null` | No | — |
+| `source` | `string \| null` | No | — |
+| `role` | `string \| null \| null` | No | — |
+| `member_count` | `number \| string \| null` | No | — |
+| `unresolved_count` | `number \| string \| null` | No | — |
+
+
+
+---
+
+## list
+
+`groups.list`
+
+List the groups of a workspace.
+
+**Risk:** `read`
+
+```ts
+await corsair.base44.api.groups.list({ workspace_id: '67e0b12c4d8a3f005b21c9e4' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspace_id` | `string \| number` | Yes | Workspace ID. apps.get returns it as organization_id. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groups` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="groups full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | null,
+  description?: string | null | null,
+  source?: string | null,
+  role?: string | null | null,
+  member_count?: number | string | null,
+  unresolved_count?: number | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listMembers
+
+`groups.listMembers`
+
+List the members of a group.
+
+**Risk:** `read`
+
+```ts
+await corsair.base44.api.groups.listMembers({ group_id: '68b4e1d2c9a7f3001e2d4b61', workspace_id: '67e0b12c4d8a3f005b21c9e4' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `group_id` | `string \| number` | Yes | ID of the group whose members to list. Get it from `id` in List workspace groups. |
+| `workspace_id` | `string \| number` | Yes | Workspace ID. apps.get returns it as organization_id. |
+| `search` | `string` | No | Only return members whose email or name contains this text, ignoring case. Up to 254 characters. |
+| `offset` | `number` | No | Number of members to skip. Defaults to 0. |
+| `limit` | `number` | No | Number of members to return, from 1 to 200. Defaults to 50. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `members` | `object[] \| null` | No | — |
+| `total` | `number \| string \| null` | No | — |
+| `has_more` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="members full type">
+
+```text
+{
+  email?: string | null,
+  user_id?: string | number | null | null,
+  full_name?: string | null | null,
+  profile_image_url?: string | null | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## remove
+
+`groups.remove`
+
+Delete a group. Its members lose the role and the apps shared with it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.base44.api.groups.remove({ group_id: '68b4e1d2c9a7f3001e2d4b61', workspace_id: '67e0b12c4d8a3f005b21c9e4' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `group_id` | `string \| number` | Yes | ID of the group to delete. Get it from `id` in List workspace groups. |
+| `workspace_id` | `string \| number` | Yes | Workspace ID. apps.get returns it as organization_id. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## removeMembers
+
+`groups.removeMembers`
+
+Take people out of a group. They lose its role and apps.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.base44.api.groups.removeMembers({
+	group_id: '68b4e1d2c9a7f3001e2d4b61',
+	workspace_id: '67e0b12c4d8a3f005b21c9e4',
+	body: {
+		emails: ['dana@acme.com', 'sam@acme.com'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `group_id` | `string \| number` | Yes | ID of the group to remove members from. Get it from `id` in List workspace groups. |
+| `workspace_id` | `string \| number` | Yes | Workspace ID. apps.get returns it as organization_id. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  emails: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## update
+
+`groups.update`
+
+Change a group. A new role applies to all its members.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.base44.api.groups.update({
+	group_id: '68b4e1d2c9a7f3001e2d4b61',
+	workspace_id: '67e0b12c4d8a3f005b21c9e4',
+	body: { name: 'Brand design', description: 'Brand and marketing designers', role: 'viewer' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `group_id` | `string \| number` | Yes | ID of the group to update. Get it from `id` in List workspace groups. |
+| `workspace_id` | `string \| number` | Yes | Workspace ID. apps.get returns it as organization_id. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name?: string | null,
+  description?: string | null,
+  role?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `name` | `string \| null` | No | — |
+| `description` | `string \| null \| null` | No | — |
+| `source` | `string \| null` | No | — |
+| `role` | `string \| null \| null` | No | — |
+| `member_count` | `number \| string \| null` | No | — |
+| `unresolved_count` | `number \| string \| null` | No | — |
+
+
+
+---
+

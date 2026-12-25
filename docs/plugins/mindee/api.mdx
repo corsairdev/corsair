@@ -14,7 +14,7 @@ description: "API reference for the Mindee plugin in Corsair: every `mindee.api.
 
 `documents.classify`
 
-Tell what kind of document a file is, with a classification model. Uses credits of the plan for each page, and cannot be stopped. It takes a few seconds: ask jobs.get until status is Processed, then read results.getClassification with the id at the end of result_url.
+Tell what kind of document a file is, with a classification model. Pages that go on to a chained extraction model cost credits of extraction instead. Uses credits for each page, and cannot be stopped. Use beyond the plan is billed on top. Without an answer from Mindee, look under Insights there first, since sending a file again can cost again. It takes a few seconds: ask jobs.get until status is Processed, then read results.getClassification with the id at the end of result_url.
 
 **Risk:** `destructive`
 
@@ -30,9 +30,9 @@ await corsair.mindee.api.documents.classify({
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `model_id` | `string \| number` | Yes | Id of the model, from models.list. Its model_type has to fit this operation. |
-| `file` | `string \| object` | Yes | The file: a PDF, a photo or a scan. |
+| `file` | `string \| object` | Yes | The file: a PDF without a password, or a JPEG, PNG, WebP, TIFF or HEIC picture, up to 50 MB here. Trial accounts take up to 10 pages. |
 | `alias` | `string` | No | Your own name for this file. It comes back with the job and the result. |
-| `webhook_ids` | `(string \| number)[]` | No | Ids of webhooks to send the result to, from models.list. |
+| `webhook_ids` | `(string \| number)[]` | No | Ids of webhooks to send the result to, from models.list. The whole result goes to that address, personal data included. |
 | `replace_classes` | `object` | No | Kinds of document for this file only, in place of the ones of the model. chained_model_id names an extraction model to run on each. |
 | `extraction_text_context` | `string` | No | Hints for the extraction model that runs after this one, such as what the documents are about. |
 
@@ -127,7 +127,7 @@ string | {
 
 `documents.crop`
 
-Find the separate documents on a photo or scan, with a crop model. Uses credits of the plan for each page, and cannot be stopped. It takes a few seconds: ask jobs.get until status is Processed, then read results.getCrops with the id at the end of result_url.
+Find the separate documents on a photo or scan, with a crop model. When the model or chained_model_id runs an extraction model on the crops, each crop costs a page of extraction as well: 37 receipts on 23 pages cost 37 pages more. Uses credits for each page, and cannot be stopped. Use beyond the plan is billed on top. Without an answer from Mindee, look under Insights there first, since sending a file again can cost again. It takes a few seconds: ask jobs.get until status is Processed, then read results.getCrops with the id at the end of result_url.
 
 **Risk:** `destructive`
 
@@ -143,9 +143,9 @@ await corsair.mindee.api.documents.crop({
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `model_id` | `string \| number` | Yes | Id of the model, from models.list. Its model_type has to fit this operation. |
-| `file` | `string \| object` | Yes | The file: a PDF, a photo or a scan. |
+| `file` | `string \| object` | Yes | The file: a PDF without a password, or a JPEG, PNG, WebP, TIFF or HEIC picture, up to 50 MB here. Trial accounts take up to 10 pages. |
 | `alias` | `string` | No | Your own name for this file. It comes back with the job and the result. |
-| `webhook_ids` | `(string \| number)[]` | No | Ids of webhooks to send the result to, from models.list. |
+| `webhook_ids` | `(string \| number)[]` | No | Ids of webhooks to send the result to, from models.list. The whole result goes to that address, personal data included. |
 | `replace_classes` | `object` | No | Kinds of document for this file only, in place of the ones of the model. chained_model_id names an extraction model to run on each. |
 | `extraction_text_context` | `string` | No | Hints for the extraction model that runs after this one, such as what the documents are about. |
 
@@ -240,7 +240,7 @@ string | {
 
 `documents.extract`
 
-Read the fields of a document, such as the totals of an invoice, with an extraction model. Uses credits of the plan for each page, and cannot be stopped. It takes a few seconds: ask jobs.get until status is Processed, then read results.getExtraction with the id at the end of result_url.
+Read the fields of a document, such as the totals of an invoice, with an extraction model. Uses credits for each page, and cannot be stopped. Use beyond the plan is billed on top. Without an answer from Mindee, look under Insights there first, since sending a file again can cost again. It takes a few seconds: ask jobs.get until status is Processed, then read results.getExtraction with the id at the end of result_url.
 
 **Risk:** `destructive`
 
@@ -256,14 +256,14 @@ await corsair.mindee.api.documents.extract({
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `model_id` | `string \| number` | Yes | Id of the model, from models.list. Its model_type has to fit this operation. |
-| `file` | `string \| object` | Yes | The file: a PDF, a photo or a scan. |
+| `file` | `string \| object` | Yes | The file: a PDF without a password, or a JPEG, PNG, WebP, TIFF or HEIC picture, up to 50 MB here. Trial accounts take up to 10 pages. |
 | `alias` | `string` | No | Your own name for this file. It comes back with the job and the result. |
-| `webhook_ids` | `(string \| number)[]` | No | Ids of webhooks to send the result to, from models.list. |
+| `webhook_ids` | `(string \| number)[]` | No | Ids of webhooks to send the result to, from models.list. The whole result goes to that address, personal data included. |
 | `replace_fields` | `object` | No | Fields to look for in this file only, in place of the ones of the model. |
-| `raw_text` | `boolean` | No | Also return the whole text of the document. |
-| `polygon` | `boolean` | No | Also return where on the page each value is. |
-| `confidence` | `boolean` | No | Also return how sure each value is. |
-| `rag` | `boolean` | No | Use the active example documents of the model, see ragDocuments.list. |
+| `raw_text` | `boolean` | No | Also return the whole text of the document. Left out, the setting of the model counts. |
+| `polygon` | `boolean` | No | Also return where on the page each value is. Left out, the setting of the model counts. |
+| `confidence` | `boolean` | No | Also return how sure each value is. Left out, the setting of the model counts. |
+| `rag` | `boolean` | No | Use the active example documents of the model, see ragDocuments.list. Left out, the setting of the model counts. |
 | `text_context` | `string` | No | Hints for this file, such as: this is a receipt from a grocery store. |
 
 <AccordionGroup>
@@ -373,7 +373,7 @@ string | {
 
 `documents.readText`
 
-Read all words of a document and their place, with an OCR model. Uses credits of the plan for each page, and cannot be stopped. It takes a few seconds: ask jobs.get until status is Processed, then read results.getText with the id at the end of result_url.
+Read all words of a document and their place, with an OCR model. Uses credits for each page, and cannot be stopped. Use beyond the plan is billed on top. Without an answer from Mindee, look under Insights there first, since sending a file again can cost again. It takes a few seconds: ask jobs.get until status is Processed, then read results.getText with the id at the end of result_url.
 
 **Risk:** `destructive`
 
@@ -389,9 +389,9 @@ await corsair.mindee.api.documents.readText({
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `model_id` | `string \| number` | Yes | Id of the model, from models.list. Its model_type has to fit this operation. |
-| `file` | `string \| object` | Yes | The file: a PDF, a photo or a scan. |
+| `file` | `string \| object` | Yes | The file: a PDF without a password, or a JPEG, PNG, WebP, TIFF or HEIC picture, up to 50 MB here. Trial accounts take up to 10 pages. |
 | `alias` | `string` | No | Your own name for this file. It comes back with the job and the result. |
-| `webhook_ids` | `(string \| number)[]` | No | Ids of webhooks to send the result to, from models.list. |
+| `webhook_ids` | `(string \| number)[]` | No | Ids of webhooks to send the result to, from models.list. The whole result goes to that address, personal data included. |
 
 <AccordionGroup>
 <Accordion title="file full type">
@@ -471,7 +471,7 @@ string | {
 
 `documents.split`
 
-Find where each document starts and ends in a file with several of them, with a split model. Uses credits of the plan for each page, and cannot be stopped. It takes a few seconds: ask jobs.get until status is Processed, then read results.getSplits with the id at the end of result_url.
+Find where each document starts and ends in a file with several of them, with a split model. Pages that go on to a chained extraction model cost credits of extraction instead. Uses credits for each page, and cannot be stopped. Use beyond the plan is billed on top. Without an answer from Mindee, look under Insights there first, since sending a file again can cost again. It takes a few seconds: ask jobs.get until status is Processed, then read results.getSplits with the id at the end of result_url.
 
 **Risk:** `destructive`
 
@@ -487,9 +487,9 @@ await corsair.mindee.api.documents.split({
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `model_id` | `string \| number` | Yes | Id of the model, from models.list. Its model_type has to fit this operation. |
-| `file` | `string \| object` | Yes | The file: a PDF, a photo or a scan. |
+| `file` | `string \| object` | Yes | The file: a PDF without a password, or a JPEG, PNG, WebP, TIFF or HEIC picture, up to 50 MB here. Trial accounts take up to 10 pages. |
 | `alias` | `string` | No | Your own name for this file. It comes back with the job and the result. |
-| `webhook_ids` | `(string \| number)[]` | No | Ids of webhooks to send the result to, from models.list. |
+| `webhook_ids` | `(string \| number)[]` | No | Ids of webhooks to send the result to, from models.list. The whole result goes to that address, personal data included. |
 | `replace_classes` | `object` | No | Kinds of document for this file only, in place of the ones of the model. chained_model_id names an extraction model to run on each. |
 | `extraction_text_context` | `string` | No | Hints for the extraction model that runs after this one, such as what the documents are about. |
 
@@ -584,14 +584,14 @@ string | {
 
 `documents.verifyIdentity`
 
-Check a photo of an identity document for signs of fraud, with an ID verification model. Only for people who know and agree. Uses credits of the plan for each page, and cannot be stopped. It takes a few seconds: ask jobs.get until status is Processed, then read results.getIdentity with the id at the end of result_url.
+Check a photo of an identity document for signs of fraud, with an ID verification model. Only for people who know and agree. Uses credits for each page, and cannot be stopped. Use beyond the plan is billed on top. Without an answer from Mindee, look under Insights there first, since sending a file again can cost again. It takes a few seconds: ask jobs.get until status is Processed, then read results.getIdentity with the id at the end of result_url.
 
 **Risk:** `destructive`
 
 ```ts
 await corsair.mindee.api.documents.verifyIdentity({
 	model_id: 'afde5151-aa11-aa11-9289-fa04e50ca3b9',
-	files: [{ base64: 'SGVsbG8=', filename: 'invoice.pdf', contentType: 'application/pdf' }],
+	files: [{ base64: 'SGVsbG8=', filename: 'front.jpg', contentType: 'image/jpeg' }, { base64: 'SGVsbG8=', filename: 'back.jpg', contentType: 'image/jpeg' }],
 });
 ```
 
@@ -600,9 +600,9 @@ await corsair.mindee.api.documents.verifyIdentity({
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `model_id` | `string \| number` | Yes | Id of the model, from models.list. Its model_type has to fit this operation. |
-| `files` | `object[]` | Yes | One file, or the front and the back. |
+| `files` | `object[]` | Yes | Both sides of the document, in one file or two, with at most 6 pages. |
 | `alias` | `string` | No | Your own name for this file. It comes back with the job and the result. |
-| `webhook_ids` | `(string \| number)[]` | No | Ids of webhooks to send the result to, from models.list. |
+| `webhook_ids` | `(string \| number)[]` | No | Ids of webhooks to send the result to, from models.list. The whole result goes to that address, personal data included. |
 | `declarative_data` | `object` | No | What the person says about themselves. Each value is compared with the document. |
 
 <AccordionGroup>
@@ -1032,7 +1032,7 @@ await corsair.mindee.api.ragDocuments.update({
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `document_id` | `string \| number` | Yes | Id of the example document, from ragDocuments.list. |
-| `annotation` | `object` | No | The right values, as ragDocuments.get shows them. Give all fields: Mindee does not say what happens to the ones left out. selected decides whether a field is used. |
+| `annotation` | `object` | No | The right values, as ragDocuments.get shows them. All annotation data must be updated in a single call, so give every field of the document. selected decides whether a field is used for later extractions. |
 | `status` | `Draft \| Active` | No | — |
 
 <AccordionGroup>
@@ -1042,7 +1042,7 @@ await corsair.mindee.api.ragDocuments.update({
 {
   fields: Record<string, {
     value: boolean | number | number | string | null,
-    selected?: boolean,
+    selected: boolean,
     guidelines?: string | null
   } | {
     fields: Record<string, {
@@ -1052,7 +1052,7 @@ await corsair.mindee.api.ragDocuments.update({
         value: boolean | number | number | string | null
       }[]
     }>,
-    selected?: boolean,
+    selected: boolean,
     guidelines?: string | null
   } | {
     items: {
@@ -1066,7 +1066,7 @@ await corsair.mindee.api.ragDocuments.update({
         }[]
       }>
     }[],
-    selected?: boolean,
+    selected: boolean,
     guidelines?: string | null
   }>
 }
@@ -1235,7 +1235,7 @@ string | {
 
 `results.getClassification`
 
-Get the kind of document found by documents.classify. Results are deleted after 1 to 24 hours, as the model is set, and right after this call when it is set to delete them once fetched. So keep what you need.
+Get the kind of document found by documents.classify. Results are deleted after 1 to 24 hours, as the model is set, or at once after this call or a webhook when it is set to delete them once fetched. So keep what you need.
 
 **Risk:** `read`
 
@@ -1251,62 +1251,46 @@ await corsair.mindee.api.results.getClassification({ inference_id: '12345678-123
 
 
 
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `inference` | `object` | Yes | — |
+**Output:** `object`
 
 <AccordionGroup>
-<Accordion title="inference full type">
+<Accordion title="Output full type">
 
 ```text
 {
-  id?: string | number | null,
-  job?: {
-    id?: string | number | null
-  } | null,
-  model?: {
-    id?: string | number | null
-  } | null,
-  file?: {
-    name?: string | number | null,
-    alias?: string | number | null,
-    page_count?: number | string | null,
-    mime_type?: string | number | null
-  } | null,
-  result?: {
-    classification?: {
-      document_type?: string | number | null,
-      extraction_response?: {
-        inference?: {
-          id?: string | number | null,
-          job?: {
-            id?: string | number | null
-          } | null,
-          model?: {
-            id?: string | number | null
-          } | null,
-          file?: {
-            name?: string | number | null,
-            alias?: string | number | null,
-            page_count?: number | string | null,
-            mime_type?: string | number | null
-          } | null,
-          result?: {
-            fields?: Record<string, {
-              locations?: {
-                polygon?: JsonValue[][] | null,
-                page?: number | string | null
-              }[] | null,
-              confidence?: string | number | null,
-              value?: boolean | number | string | number | string | string | number | null
-            } | {
-              locations?: {
-                polygon?: JsonValue[][] | null,
-                page?: number | string | null
-              }[] | null,
-              confidence?: string | number | null,
+  inference: {
+    id?: string | number | null,
+    job?: {
+      id?: string | number | null
+    } | null,
+    model?: {
+      id?: string | number | null
+    } | null,
+    file?: {
+      name?: string | number | null,
+      alias?: string | number | null,
+      page_count?: number | string | null,
+      mime_type?: string | number | null
+    } | null,
+    result?: {
+      classification?: {
+        document_type?: string | number | null,
+        extraction_response?: {
+          inference?: {
+            id?: string | number | null,
+            job?: {
+              id?: string | number | null
+            } | null,
+            model?: {
+              id?: string | number | null
+            } | null,
+            file?: {
+              name?: string | number | null,
+              alias?: string | number | null,
+              page_count?: number | string | null,
+              mime_type?: string | number | null
+            } | null,
+            result?: {
               fields?: Record<string, {
                 locations?: {
                   polygon?: JsonValue[][] | null,
@@ -1315,25 +1299,6 @@ await corsair.mindee.api.results.getClassification({ inference_id: '12345678-123
                 confidence?: string | number | null,
                 value?: boolean | number | string | number | string | string | number | null
               } | {
-                items?: {
-                  locations?: {
-                    polygon?: JsonValue[][] | null,
-                    page?: number | string | null
-                  }[] | null,
-                  confidence?: string | number | null,
-                  value?: boolean | number | string | number | string | string | number | null
-                }[] | null,
-                confidence?: string | number | null
-              }> | null
-            } | {
-              items?: {
-                locations?: {
-                  polygon?: JsonValue[][] | null,
-                  page?: number | string | null
-                }[] | null,
-                confidence?: string | number | null,
-                value?: boolean | number | string | number | string | string | number | null
-              }[] | {
                 locations?: {
                   polygon?: JsonValue[][] | null,
                   page?: number | string | null
@@ -1357,65 +1322,102 @@ await corsair.mindee.api.results.getClassification({ inference_id: '12345678-123
                   }[] | null,
                   confidence?: string | number | null
                 }> | null
-              }[] | null,
-              confidence?: string | number | null
-            }> | null,
-            raw_text?: {
-              pages?: {
-                content?: string | number | null
-              }[] | null
+              } | {
+                items?: {
+                  locations?: {
+                    polygon?: JsonValue[][] | null,
+                    page?: number | string | null
+                  }[] | null,
+                  confidence?: string | number | null,
+                  value?: boolean | number | string | number | string | string | number | null
+                }[] | {
+                  locations?: {
+                    polygon?: JsonValue[][] | null,
+                    page?: number | string | null
+                  }[] | null,
+                  confidence?: string | number | null,
+                  fields?: Record<string, {
+                    locations?: {
+                      polygon?: JsonValue[][] | null,
+                      page?: number | string | null
+                    }[] | null,
+                    confidence?: string | number | null,
+                    value?: boolean | number | string | number | string | string | number | null
+                  } | {
+                    items?: {
+                      locations?: {
+                        polygon?: JsonValue[][] | null,
+                        page?: number | string | null
+                      }[] | null,
+                      confidence?: string | number | null,
+                      value?: boolean | number | string | number | string | string | number | null
+                    }[] | null,
+                    confidence?: string | number | null
+                  }> | null
+                }[] | null,
+                confidence?: string | number | null
+              }> | null,
+              raw_text?: {
+                pages?: {
+                  content?: string | number | null
+                }[] | null
+              } | null,
+              rag?: {
+                retrieved_document_id?: string | number | null
+              } | null,
+              computed_fields?: Record<string, {
+                value?: boolean | number | string | number | string | string | number | (boolean | number | string | number | string | string | number | (boolean | number | string | number | string | string | number | (JsonValue | null)[] | Record<string, JsonValue> | null)[] | Record<string, boolean | number | string | number | string | string | number | (JsonValue | null)[] | Record<string, JsonValue>> | null)[] | Record<string, boolean | number | string | number | string | string | number | (boolean | number | string | number | string | string | number | (JsonValue | null)[] | Record<string, JsonValue> | null)[] | Record<string, boolean | number | string | number | string | string | number | (JsonValue | null)[] | Record<string, JsonValue>>> | null,
+                error?: {
+                  detail?: string | number | null,
+                  title?: string | number | null,
+                  code?: string | number | null
+                } | null
+              } | {
+                fields?: Record<string, boolean | number | string | number | string | string | number | (boolean | number | string | number | string | string | number | (JsonValue | null)[] | Record<string, JsonValue> | null)[] | Record<string, boolean | number | string | number | string | string | number | (JsonValue | null)[] | Record<string, JsonValue>>> | null,
+                error?: {
+                  detail?: string | number | null,
+                  title?: string | number | null,
+                  code?: string | number | null
+                } | null
+              } | {
+                items?: (
+                  {
+                    value?: boolean | number | string | number | string | string | number | (boolean | number | string | number | string | string | number | (boolean | number | string | number | string | string | number | (JsonValue | null)[] | Record<string, JsonValue> | null)[] | Record<string, boolean | number | string | number | string | string | number | (JsonValue | null)[] | Record<string, JsonValue>> | null)[] | Record<string, boolean | number | string | number | string | string | number | (boolean | number | string | number | string | string | number | (JsonValue | null)[] | Record<string, JsonValue> | null)[] | Record<string, boolean | number | string | number | string | string | number | (JsonValue | null)[] | Record<string, JsonValue>>> | null
+                  } | {
+                    fields?: Record<string, boolean | number | string | number | string | string | number | (boolean | number | string | number | string | string | number | (JsonValue | null)[] | Record<string, JsonValue> | null)[] | Record<string, boolean | number | string | number | string | string | number | (JsonValue | null)[] | Record<string, JsonValue>>> | null
+                  }
+                )[] | null,
+                error?: {
+                  detail?: string | number | null,
+                  title?: string | number | null,
+                  code?: string | number | null
+                } | null
+              }> | null
             } | null,
-            rag?: {
-              retrieved_document_id?: string | number | null
-            } | null,
-            computed_fields?: Record<string, {
-              value?: boolean | number | string | number | string | string | number | (boolean | number | string | number | string | string | number | (boolean | number | string | number | string | string | number | (JsonValue | null)[] | Record<string, JsonValue> | null)[] | Record<string, boolean | number | string | number | string | string | number | (JsonValue | null)[] | Record<string, JsonValue>> | null)[] | Record<string, boolean | number | string | number | string | string | number | (boolean | number | string | number | string | string | number | (JsonValue | null)[] | Record<string, JsonValue> | null)[] | Record<string, boolean | number | string | number | string | string | number | (JsonValue | null)[] | Record<string, JsonValue>>> | null,
-              error?: {
-                detail?: string | number | null,
-                title?: string | number | null,
-                code?: string | number | null
+            active_options?: {
+              raw_text?: boolean | number | string | null,
+              polygon?: boolean | number | string | null,
+              confidence?: boolean | number | string | null,
+              rag?: boolean | number | string | null,
+              text_context?: boolean | number | string | null,
+              data_schema?: {
+                replace?: boolean | number | string | null
               } | null
-            } | {
-              fields?: Record<string, boolean | number | string | number | string | string | number | (boolean | number | string | number | string | string | number | (JsonValue | null)[] | Record<string, JsonValue> | null)[] | Record<string, boolean | number | string | number | string | string | number | (JsonValue | null)[] | Record<string, JsonValue>>> | null,
-              error?: {
-                detail?: string | number | null,
-                title?: string | number | null,
-                code?: string | number | null
-              } | null
-            } | {
-              items?: (
-                {
-                  value?: boolean | number | string | number | string | string | number | (boolean | number | string | number | string | string | number | (boolean | number | string | number | string | string | number | (JsonValue | null)[] | Record<string, JsonValue> | null)[] | Record<string, boolean | number | string | number | string | string | number | (JsonValue | null)[] | Record<string, JsonValue>> | null)[] | Record<string, boolean | number | string | number | string | string | number | (boolean | number | string | number | string | string | number | (JsonValue | null)[] | Record<string, JsonValue> | null)[] | Record<string, boolean | number | string | number | string | string | number | (JsonValue | null)[] | Record<string, JsonValue>>> | null
-                } | {
-                  fields?: Record<string, boolean | number | string | number | string | string | number | (boolean | number | string | number | string | string | number | (JsonValue | null)[] | Record<string, JsonValue> | null)[] | Record<string, boolean | number | string | number | string | string | number | (JsonValue | null)[] | Record<string, JsonValue>>> | null
-                }
-              )[] | null,
-              error?: {
-                detail?: string | number | null,
-                title?: string | number | null,
-                code?: string | number | null
-              } | null
-            }> | null
-          } | null,
-          active_options?: {
-            raw_text?: boolean | number | string | null,
-            polygon?: boolean | number | string | null,
-            confidence?: boolean | number | string | null,
-            rag?: boolean | number | string | null,
-            text_context?: boolean | number | string | null,
-            data_schema?: {
-              replace?: boolean | number | string | null
             } | null
           } | null
         } | null
       } | null
     } | null
-  } | null
+  }
+} | {
+  inference: {
+    id: string,
+    result: Record<string, JsonValue>
+  }
 }
 ```
 </Accordion>
 </AccordionGroup>
-
 
 
 ---
@@ -1424,7 +1426,7 @@ await corsair.mindee.api.results.getClassification({ inference_id: '12345678-123
 
 `results.getCrops`
 
-Get the documents found by documents.crop, with their place on the page. Results are deleted after 1 to 24 hours, as the model is set, and right after this call when it is set to delete them once fetched. So keep what you need.
+Get the documents found by documents.crop, with their place on the page. Results are deleted after 1 to 24 hours, as the model is set, or at once after this call or a webhook when it is set to delete them once fetched. So keep what you need.
 
 **Risk:** `read`
 
@@ -1440,66 +1442,50 @@ await corsair.mindee.api.results.getCrops({ inference_id: '12345678-1234-1234-12
 
 
 
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `inference` | `object` | Yes | — |
+**Output:** `object`
 
 <AccordionGroup>
-<Accordion title="inference full type">
+<Accordion title="Output full type">
 
 ```text
 {
-  id?: string | number | null,
-  job?: {
-    id?: string | number | null
-  } | null,
-  model?: {
-    id?: string | number | null
-  } | null,
-  file?: {
-    name?: string | number | null,
-    alias?: string | number | null,
-    page_count?: number | string | null,
-    mime_type?: string | number | null
-  } | null,
-  result?: {
-    crops?: {
-      object_type?: string | number | null,
-      location?: {
-        polygon?: JsonValue[][] | null,
-        page?: number | string | null
-      } | null,
-      extraction_response?: {
-        inference?: {
-          id?: string | number | null,
-          job?: {
-            id?: string | number | null
-          } | null,
-          model?: {
-            id?: string | number | null
-          } | null,
-          file?: {
-            name?: string | number | null,
-            alias?: string | number | null,
-            page_count?: number | string | null,
-            mime_type?: string | number | null
-          } | null,
-          result?: {
-            fields?: Record<string, {
-              locations?: {
-                polygon?: JsonValue[][] | null,
-                page?: number | string | null
-              }[] | null,
-              confidence?: string | number | null,
-              value?: boolean | number | string | number | string | string | number | null
-            } | {
-              locations?: {
-                polygon?: JsonValue[][] | null,
-                page?: number | string | null
-              }[] | null,
-              confidence?: string | number | null,
+  inference: {
+    id?: string | number | null,
+    job?: {
+      id?: string | number | null
+    } | null,
+    model?: {
+      id?: string | number | null
+    } | null,
+    file?: {
+      name?: string | number | null,
+      alias?: string | number | null,
+      page_count?: number | string | null,
+      mime_type?: string | number | null
+    } | null,
+    result?: {
+      crops?: {
+        object_type?: string | number | null,
+        location?: {
+          polygon?: JsonValue[][] | null,
+          page?: number | string | null
+        } | null,
+        extraction_response?: {
+          inference?: {
+            id?: string | number | null,
+            job?: {
+              id?: string | number | null
+            } | null,
+            model?: {
+              id?: string | number | null
+            } | null,
+            file?: {
+              name?: string | number | null,
+              alias?: string | number | null,
+              page_count?: number | string | null,
+              mime_type?: string | number | null
+            } | null,
+            result?: {
               fields?: Record<string, {
                 locations?: {
                   polygon?: JsonValue[][] | null,
@@ -1508,25 +1494,6 @@ await corsair.mindee.api.results.getCrops({ inference_id: '12345678-1234-1234-12
                 confidence?: string | number | null,
                 value?: boolean | number | string | number | string | string | number | null
               } | {
-                items?: {
-                  locations?: {
-                    polygon?: JsonValue[][] | null,
-                    page?: number | string | null
-                  }[] | null,
-                  confidence?: string | number | null,
-                  value?: boolean | number | string | number | string | string | number | null
-                }[] | null,
-                confidence?: string | number | null
-              }> | null
-            } | {
-              items?: {
-                locations?: {
-                  polygon?: JsonValue[][] | null,
-                  page?: number | string | null
-                }[] | null,
-                confidence?: string | number | null,
-                value?: boolean | number | string | number | string | string | number | null
-              }[] | {
                 locations?: {
                   polygon?: JsonValue[][] | null,
                   page?: number | string | null
@@ -1550,65 +1517,102 @@ await corsair.mindee.api.results.getCrops({ inference_id: '12345678-1234-1234-12
                   }[] | null,
                   confidence?: string | number | null
                 }> | null
-              }[] | null,
-              confidence?: string | number | null
-            }> | null,
-            raw_text?: {
-              pages?: {
-                content?: string | number | null
-              }[] | null
+              } | {
+                items?: {
+                  locations?: {
+                    polygon?: JsonValue[][] | null,
+                    page?: number | string | null
+                  }[] | null,
+                  confidence?: string | number | null,
+                  value?: boolean | number | string | number | string | string | number | null
+                }[] | {
+                  locations?: {
+                    polygon?: JsonValue[][] | null,
+                    page?: number | string | null
+                  }[] | null,
+                  confidence?: string | number | null,
+                  fields?: Record<string, {
+                    locations?: {
+                      polygon?: JsonValue[][] | null,
+                      page?: number | string | null
+                    }[] | null,
+                    confidence?: string | number | null,
+                    value?: boolean | number | string | number | string | string | number | null
+                  } | {
+                    items?: {
+                      locations?: {
+                        polygon?: JsonValue[][] | null,
+                        page?: number | string | null
+                      }[] | null,
+                      confidence?: string | number | null,
+                      value?: boolean | number | string | number | string | string | number | null
+                    }[] | null,
+                    confidence?: string | number | null
+                  }> | null
+                }[] | null,
+                confidence?: string | number | null
+              }> | null,
+              raw_text?: {
+                pages?: {
+                  content?: string | number | null
+                }[] | null
+              } | null,
+              rag?: {
+                retrieved_document_id?: string | number | null
+              } | null,
+              computed_fields?: Record<string, {
+                value?: boolean | number | string | number | string | string | number | (boolean | number | string | number | string | string | number | (boolean | number | string | number | string | string | number | (JsonValue | null)[] | Record<string, JsonValue> | null)[] | Record<string, boolean | number | string | number | string | string | number | (JsonValue | null)[] | Record<string, JsonValue>> | null)[] | Record<string, boolean | number | string | number | string | string | number | (boolean | number | string | number | string | string | number | (JsonValue | null)[] | Record<string, JsonValue> | null)[] | Record<string, boolean | number | string | number | string | string | number | (JsonValue | null)[] | Record<string, JsonValue>>> | null,
+                error?: {
+                  detail?: string | number | null,
+                  title?: string | number | null,
+                  code?: string | number | null
+                } | null
+              } | {
+                fields?: Record<string, boolean | number | string | number | string | string | number | (boolean | number | string | number | string | string | number | (JsonValue | null)[] | Record<string, JsonValue> | null)[] | Record<string, boolean | number | string | number | string | string | number | (JsonValue | null)[] | Record<string, JsonValue>>> | null,
+                error?: {
+                  detail?: string | number | null,
+                  title?: string | number | null,
+                  code?: string | number | null
+                } | null
+              } | {
+                items?: (
+                  {
+                    value?: boolean | number | string | number | string | string | number | (boolean | number | string | number | string | string | number | (boolean | number | string | number | string | string | number | (JsonValue | null)[] | Record<string, JsonValue> | null)[] | Record<string, boolean | number | string | number | string | string | number | (JsonValue | null)[] | Record<string, JsonValue>> | null)[] | Record<string, boolean | number | string | number | string | string | number | (boolean | number | string | number | string | string | number | (JsonValue | null)[] | Record<string, JsonValue> | null)[] | Record<string, boolean | number | string | number | string | string | number | (JsonValue | null)[] | Record<string, JsonValue>>> | null
+                  } | {
+                    fields?: Record<string, boolean | number | string | number | string | string | number | (boolean | number | string | number | string | string | number | (JsonValue | null)[] | Record<string, JsonValue> | null)[] | Record<string, boolean | number | string | number | string | string | number | (JsonValue | null)[] | Record<string, JsonValue>>> | null
+                  }
+                )[] | null,
+                error?: {
+                  detail?: string | number | null,
+                  title?: string | number | null,
+                  code?: string | number | null
+                } | null
+              }> | null
             } | null,
-            rag?: {
-              retrieved_document_id?: string | number | null
-            } | null,
-            computed_fields?: Record<string, {
-              value?: boolean | number | string | number | string | string | number | (boolean | number | string | number | string | string | number | (boolean | number | string | number | string | string | number | (JsonValue | null)[] | Record<string, JsonValue> | null)[] | Record<string, boolean | number | string | number | string | string | number | (JsonValue | null)[] | Record<string, JsonValue>> | null)[] | Record<string, boolean | number | string | number | string | string | number | (boolean | number | string | number | string | string | number | (JsonValue | null)[] | Record<string, JsonValue> | null)[] | Record<string, boolean | number | string | number | string | string | number | (JsonValue | null)[] | Record<string, JsonValue>>> | null,
-              error?: {
-                detail?: string | number | null,
-                title?: string | number | null,
-                code?: string | number | null
+            active_options?: {
+              raw_text?: boolean | number | string | null,
+              polygon?: boolean | number | string | null,
+              confidence?: boolean | number | string | null,
+              rag?: boolean | number | string | null,
+              text_context?: boolean | number | string | null,
+              data_schema?: {
+                replace?: boolean | number | string | null
               } | null
-            } | {
-              fields?: Record<string, boolean | number | string | number | string | string | number | (boolean | number | string | number | string | string | number | (JsonValue | null)[] | Record<string, JsonValue> | null)[] | Record<string, boolean | number | string | number | string | string | number | (JsonValue | null)[] | Record<string, JsonValue>>> | null,
-              error?: {
-                detail?: string | number | null,
-                title?: string | number | null,
-                code?: string | number | null
-              } | null
-            } | {
-              items?: (
-                {
-                  value?: boolean | number | string | number | string | string | number | (boolean | number | string | number | string | string | number | (boolean | number | string | number | string | string | number | (JsonValue | null)[] | Record<string, JsonValue> | null)[] | Record<string, boolean | number | string | number | string | string | number | (JsonValue | null)[] | Record<string, JsonValue>> | null)[] | Record<string, boolean | number | string | number | string | string | number | (boolean | number | string | number | string | string | number | (JsonValue | null)[] | Record<string, JsonValue> | null)[] | Record<string, boolean | number | string | number | string | string | number | (JsonValue | null)[] | Record<string, JsonValue>>> | null
-                } | {
-                  fields?: Record<string, boolean | number | string | number | string | string | number | (boolean | number | string | number | string | string | number | (JsonValue | null)[] | Record<string, JsonValue> | null)[] | Record<string, boolean | number | string | number | string | string | number | (JsonValue | null)[] | Record<string, JsonValue>>> | null
-                }
-              )[] | null,
-              error?: {
-                detail?: string | number | null,
-                title?: string | number | null,
-                code?: string | number | null
-              } | null
-            }> | null
-          } | null,
-          active_options?: {
-            raw_text?: boolean | number | string | null,
-            polygon?: boolean | number | string | null,
-            confidence?: boolean | number | string | null,
-            rag?: boolean | number | string | null,
-            text_context?: boolean | number | string | null,
-            data_schema?: {
-              replace?: boolean | number | string | null
             } | null
           } | null
         } | null
-      } | null
-    }[] | null
-  } | null
+      }[] | null
+    } | null
+  }
+} | {
+  inference: {
+    id: string,
+    result: Record<string, JsonValue>
+  }
 }
 ```
 </Accordion>
 </AccordionGroup>
-
 
 
 ---
@@ -1617,7 +1621,7 @@ await corsair.mindee.api.results.getCrops({ inference_id: '12345678-1234-1234-12
 
 `results.getExtraction`
 
-Get the fields read by documents.extract. Each has a value, items or fields. Results are deleted after 1 to 24 hours, as the model is set, and right after this call when it is set to delete them once fetched. So keep what you need.
+Get the fields read by documents.extract. Each has a value, items or fields. Results are deleted after 1 to 24 hours, as the model is set, or at once after this call or a webhook when it is set to delete them once fetched. So keep what you need.
 
 **Risk:** `read`
 
@@ -1633,44 +1637,28 @@ await corsair.mindee.api.results.getExtraction({ inference_id: '12345678-1234-12
 
 
 
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `inference` | `object` | Yes | — |
+**Output:** `object`
 
 <AccordionGroup>
-<Accordion title="inference full type">
+<Accordion title="Output full type">
 
 ```text
 {
-  id?: string | number | null,
-  job?: {
-    id?: string | number | null
-  } | null,
-  model?: {
-    id?: string | number | null
-  } | null,
-  file?: {
-    name?: string | number | null,
-    alias?: string | number | null,
-    page_count?: number | string | null,
-    mime_type?: string | number | null
-  } | null,
-  result?: {
-    fields?: Record<string, {
-      locations?: {
-        polygon?: JsonValue[][] | null,
-        page?: number | string | null
-      }[] | null,
-      confidence?: string | number | null,
-      value?: boolean | number | string | number | string | string | number | null
-    } | {
-      locations?: {
-        polygon?: JsonValue[][] | null,
-        page?: number | string | null
-      }[] | null,
-      confidence?: string | number | null,
+  inference: {
+    id?: string | number | null,
+    job?: {
+      id?: string | number | null
+    } | null,
+    model?: {
+      id?: string | number | null
+    } | null,
+    file?: {
+      name?: string | number | null,
+      alias?: string | number | null,
+      page_count?: number | string | null,
+      mime_type?: string | number | null
+    } | null,
+    result?: {
       fields?: Record<string, {
         locations?: {
           polygon?: JsonValue[][] | null,
@@ -1679,25 +1667,6 @@ await corsair.mindee.api.results.getExtraction({ inference_id: '12345678-1234-12
         confidence?: string | number | null,
         value?: boolean | number | string | number | string | string | number | null
       } | {
-        items?: {
-          locations?: {
-            polygon?: JsonValue[][] | null,
-            page?: number | string | null
-          }[] | null,
-          confidence?: string | number | null,
-          value?: boolean | number | string | number | string | string | number | null
-        }[] | null,
-        confidence?: string | number | null
-      }> | null
-    } | {
-      items?: {
-        locations?: {
-          polygon?: JsonValue[][] | null,
-          page?: number | string | null
-        }[] | null,
-        confidence?: string | number | null,
-        value?: boolean | number | string | number | string | string | number | null
-      }[] | {
         locations?: {
           polygon?: JsonValue[][] | null,
           page?: number | string | null
@@ -1721,61 +1690,98 @@ await corsair.mindee.api.results.getExtraction({ inference_id: '12345678-1234-12
           }[] | null,
           confidence?: string | number | null
         }> | null
-      }[] | null,
-      confidence?: string | number | null
-    }> | null,
-    raw_text?: {
-      pages?: {
-        content?: string | number | null
-      }[] | null
+      } | {
+        items?: {
+          locations?: {
+            polygon?: JsonValue[][] | null,
+            page?: number | string | null
+          }[] | null,
+          confidence?: string | number | null,
+          value?: boolean | number | string | number | string | string | number | null
+        }[] | {
+          locations?: {
+            polygon?: JsonValue[][] | null,
+            page?: number | string | null
+          }[] | null,
+          confidence?: string | number | null,
+          fields?: Record<string, {
+            locations?: {
+              polygon?: JsonValue[][] | null,
+              page?: number | string | null
+            }[] | null,
+            confidence?: string | number | null,
+            value?: boolean | number | string | number | string | string | number | null
+          } | {
+            items?: {
+              locations?: {
+                polygon?: JsonValue[][] | null,
+                page?: number | string | null
+              }[] | null,
+              confidence?: string | number | null,
+              value?: boolean | number | string | number | string | string | number | null
+            }[] | null,
+            confidence?: string | number | null
+          }> | null
+        }[] | null,
+        confidence?: string | number | null
+      }> | null,
+      raw_text?: {
+        pages?: {
+          content?: string | number | null
+        }[] | null
+      } | null,
+      rag?: {
+        retrieved_document_id?: string | number | null
+      } | null,
+      computed_fields?: Record<string, {
+        value?: boolean | number | string | number | string | string | number | (boolean | number | string | number | string | string | number | (boolean | number | string | number | string | string | number | (JsonValue | null)[] | Record<string, JsonValue> | null)[] | Record<string, boolean | number | string | number | string | string | number | (JsonValue | null)[] | Record<string, JsonValue>> | null)[] | Record<string, boolean | number | string | number | string | string | number | (boolean | number | string | number | string | string | number | (JsonValue | null)[] | Record<string, JsonValue> | null)[] | Record<string, boolean | number | string | number | string | string | number | (JsonValue | null)[] | Record<string, JsonValue>>> | null,
+        error?: {
+          detail?: string | number | null,
+          title?: string | number | null,
+          code?: string | number | null
+        } | null
+      } | {
+        fields?: Record<string, boolean | number | string | number | string | string | number | (boolean | number | string | number | string | string | number | (JsonValue | null)[] | Record<string, JsonValue> | null)[] | Record<string, boolean | number | string | number | string | string | number | (JsonValue | null)[] | Record<string, JsonValue>>> | null,
+        error?: {
+          detail?: string | number | null,
+          title?: string | number | null,
+          code?: string | number | null
+        } | null
+      } | {
+        items?: (
+          {
+            value?: boolean | number | string | number | string | string | number | (boolean | number | string | number | string | string | number | (boolean | number | string | number | string | string | number | (JsonValue | null)[] | Record<string, JsonValue> | null)[] | Record<string, boolean | number | string | number | string | string | number | (JsonValue | null)[] | Record<string, JsonValue>> | null)[] | Record<string, boolean | number | string | number | string | string | number | (boolean | number | string | number | string | string | number | (JsonValue | null)[] | Record<string, JsonValue> | null)[] | Record<string, boolean | number | string | number | string | string | number | (JsonValue | null)[] | Record<string, JsonValue>>> | null
+          } | {
+            fields?: Record<string, boolean | number | string | number | string | string | number | (boolean | number | string | number | string | string | number | (JsonValue | null)[] | Record<string, JsonValue> | null)[] | Record<string, boolean | number | string | number | string | string | number | (JsonValue | null)[] | Record<string, JsonValue>>> | null
+          }
+        )[] | null,
+        error?: {
+          detail?: string | number | null,
+          title?: string | number | null,
+          code?: string | number | null
+        } | null
+      }> | null
     } | null,
-    rag?: {
-      retrieved_document_id?: string | number | null
-    } | null,
-    computed_fields?: Record<string, {
-      value?: boolean | number | string | number | string | string | number | (boolean | number | string | number | string | string | number | (boolean | number | string | number | string | string | number | (JsonValue | null)[] | Record<string, JsonValue> | null)[] | Record<string, boolean | number | string | number | string | string | number | (JsonValue | null)[] | Record<string, JsonValue>> | null)[] | Record<string, boolean | number | string | number | string | string | number | (boolean | number | string | number | string | string | number | (JsonValue | null)[] | Record<string, JsonValue> | null)[] | Record<string, boolean | number | string | number | string | string | number | (JsonValue | null)[] | Record<string, JsonValue>>> | null,
-      error?: {
-        detail?: string | number | null,
-        title?: string | number | null,
-        code?: string | number | null
+    active_options?: {
+      raw_text?: boolean | number | string | null,
+      polygon?: boolean | number | string | null,
+      confidence?: boolean | number | string | null,
+      rag?: boolean | number | string | null,
+      text_context?: boolean | number | string | null,
+      data_schema?: {
+        replace?: boolean | number | string | null
       } | null
-    } | {
-      fields?: Record<string, boolean | number | string | number | string | string | number | (boolean | number | string | number | string | string | number | (JsonValue | null)[] | Record<string, JsonValue> | null)[] | Record<string, boolean | number | string | number | string | string | number | (JsonValue | null)[] | Record<string, JsonValue>>> | null,
-      error?: {
-        detail?: string | number | null,
-        title?: string | number | null,
-        code?: string | number | null
-      } | null
-    } | {
-      items?: (
-        {
-          value?: boolean | number | string | number | string | string | number | (boolean | number | string | number | string | string | number | (boolean | number | string | number | string | string | number | (JsonValue | null)[] | Record<string, JsonValue> | null)[] | Record<string, boolean | number | string | number | string | string | number | (JsonValue | null)[] | Record<string, JsonValue>> | null)[] | Record<string, boolean | number | string | number | string | string | number | (boolean | number | string | number | string | string | number | (JsonValue | null)[] | Record<string, JsonValue> | null)[] | Record<string, boolean | number | string | number | string | string | number | (JsonValue | null)[] | Record<string, JsonValue>>> | null
-        } | {
-          fields?: Record<string, boolean | number | string | number | string | string | number | (boolean | number | string | number | string | string | number | (JsonValue | null)[] | Record<string, JsonValue> | null)[] | Record<string, boolean | number | string | number | string | string | number | (JsonValue | null)[] | Record<string, JsonValue>>> | null
-        }
-      )[] | null,
-      error?: {
-        detail?: string | number | null,
-        title?: string | number | null,
-        code?: string | number | null
-      } | null
-    }> | null
-  } | null,
-  active_options?: {
-    raw_text?: boolean | number | string | null,
-    polygon?: boolean | number | string | null,
-    confidence?: boolean | number | string | null,
-    rag?: boolean | number | string | null,
-    text_context?: boolean | number | string | null,
-    data_schema?: {
-      replace?: boolean | number | string | null
     } | null
-  } | null
+  }
+} | {
+  inference: {
+    id: string,
+    result: Record<string, JsonValue>
+  }
 }
 ```
 </Accordion>
 </AccordionGroup>
-
 
 
 ---
@@ -1784,7 +1790,7 @@ await corsair.mindee.api.results.getExtraction({ inference_id: '12345678-1234-12
 
 `results.getIdentity`
 
-Get the checks made by documents.verifyIdentity. is_accepted is a hint: read the triggered checks before deciding about a person. Results are deleted after 1 to 24 hours, as the model is set, and right after this call when it is set to delete them once fetched. So keep what you need.
+Get the checks made by documents.verifyIdentity. is_accepted is a hint: read the triggered checks before deciding about a person. Results are deleted after 1 to 24 hours, as the model is set, or at once after this call or a webhook when it is set to delete them once fetched. So keep what you need.
 
 **Risk:** `read`
 
@@ -1800,68 +1806,52 @@ await corsair.mindee.api.results.getIdentity({ inference_id: '12345678-1234-1234
 
 
 
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `inference` | `object` | Yes | — |
+**Output:** `object`
 
 <AccordionGroup>
-<Accordion title="inference full type">
+<Accordion title="Output full type">
 
 ```text
 {
-  id?: string | number | null,
-  job?: {
-    id?: string | number | null
-  } | null,
-  model?: {
-    id?: string | number | null
-  } | null,
-  files?: {
-    name?: string | number | null,
-    alias?: string | number | null,
-    page_count?: number | string | null,
-    mime_type?: string | number | null
-  }[] | null,
-  result?: {
-    checks?: {
+  inference: {
+    id?: string | number | null,
+    job?: {
+      id?: string | number | null
+    } | null,
+    model?: {
+      id?: string | number | null
+    } | null,
+    files?: {
       name?: string | number | null,
-      code?: string | number | null,
-      is_triggered?: boolean | number | string | null,
-      severity?: string | number | null,
-      details?: {
-        name?: string | number | null,
-        value?: string | number | number | string | boolean | number | string | null
-      }[] | null
+      alias?: string | number | null,
+      page_count?: number | string | null,
+      mime_type?: string | number | null
     }[] | null,
-    extractions?: {
-      location?: {
-        polygon?: JsonValue[][] | null,
-        page?: number | string | null
-      } | null,
-      extraction_response?: {
-        inference?: {
-          file?: {
-            name?: string | number | null,
-            alias?: string | number | null,
-            page_count?: number | string | null,
-            mime_type?: string | number | null
-          } | null,
-          result?: {
-            fields?: Record<string, {
-              locations?: {
-                polygon?: JsonValue[][] | null,
-                page?: number | string | null
-              }[] | null,
-              confidence?: string | number | null,
-              value?: boolean | number | string | number | string | string | number | null
-            } | {
-              locations?: {
-                polygon?: JsonValue[][] | null,
-                page?: number | string | null
-              }[] | null,
-              confidence?: string | number | null,
+    result?: {
+      checks?: {
+        name?: string | number | null,
+        code?: string | number | null,
+        is_triggered?: boolean | number | string | null,
+        severity?: string | number | null,
+        details?: {
+          name?: string | number | null,
+          value?: string | number | number | string | boolean | number | string | null
+        }[] | null
+      }[] | null,
+      extractions?: {
+        location?: {
+          polygon?: JsonValue[][] | null,
+          page?: number | string | null
+        } | null,
+        extraction_response?: {
+          inference?: {
+            file?: {
+              name?: string | number | null,
+              alias?: string | number | null,
+              page_count?: number | string | null,
+              mime_type?: string | number | null
+            } | null,
+            result?: {
               fields?: Record<string, {
                 locations?: {
                   polygon?: JsonValue[][] | null,
@@ -1870,25 +1860,6 @@ await corsair.mindee.api.results.getIdentity({ inference_id: '12345678-1234-1234
                 confidence?: string | number | null,
                 value?: boolean | number | string | number | string | string | number | null
               } | {
-                items?: {
-                  locations?: {
-                    polygon?: JsonValue[][] | null,
-                    page?: number | string | null
-                  }[] | null,
-                  confidence?: string | number | null,
-                  value?: boolean | number | string | number | string | string | number | null
-                }[] | null,
-                confidence?: string | number | null
-              }> | null
-            } | {
-              items?: {
-                locations?: {
-                  polygon?: JsonValue[][] | null,
-                  page?: number | string | null
-                }[] | null,
-                confidence?: string | number | null,
-                value?: boolean | number | string | number | string | string | number | null
-              }[] | {
                 locations?: {
                   polygon?: JsonValue[][] | null,
                   page?: number | string | null
@@ -1912,56 +1883,93 @@ await corsair.mindee.api.results.getIdentity({ inference_id: '12345678-1234-1234
                   }[] | null,
                   confidence?: string | number | null
                 }> | null
-              }[] | null,
-              confidence?: string | number | null
-            }> | null,
-            raw_text?: {
-              pages?: {
-                content?: string | number | null
-              }[] | null
-            } | null,
-            rag?: {
-              retrieved_document_id?: string | number | null
-            } | null,
-            computed_fields?: Record<string, {
-              value?: boolean | number | string | number | string | string | number | (boolean | number | string | number | string | string | number | (boolean | number | string | number | string | string | number | (JsonValue | null)[] | Record<string, JsonValue> | null)[] | Record<string, boolean | number | string | number | string | string | number | (JsonValue | null)[] | Record<string, JsonValue>> | null)[] | Record<string, boolean | number | string | number | string | string | number | (boolean | number | string | number | string | string | number | (JsonValue | null)[] | Record<string, JsonValue> | null)[] | Record<string, boolean | number | string | number | string | string | number | (JsonValue | null)[] | Record<string, JsonValue>>> | null,
-              error?: {
-                detail?: string | number | null,
-                title?: string | number | null,
-                code?: string | number | null
-              } | null
-            } | {
-              fields?: Record<string, boolean | number | string | number | string | string | number | (boolean | number | string | number | string | string | number | (JsonValue | null)[] | Record<string, JsonValue> | null)[] | Record<string, boolean | number | string | number | string | string | number | (JsonValue | null)[] | Record<string, JsonValue>>> | null,
-              error?: {
-                detail?: string | number | null,
-                title?: string | number | null,
-                code?: string | number | null
-              } | null
-            } | {
-              items?: (
-                {
-                  value?: boolean | number | string | number | string | string | number | (boolean | number | string | number | string | string | number | (boolean | number | string | number | string | string | number | (JsonValue | null)[] | Record<string, JsonValue> | null)[] | Record<string, boolean | number | string | number | string | string | number | (JsonValue | null)[] | Record<string, JsonValue>> | null)[] | Record<string, boolean | number | string | number | string | string | number | (boolean | number | string | number | string | string | number | (JsonValue | null)[] | Record<string, JsonValue> | null)[] | Record<string, boolean | number | string | number | string | string | number | (JsonValue | null)[] | Record<string, JsonValue>>> | null
-                } | {
-                  fields?: Record<string, boolean | number | string | number | string | string | number | (boolean | number | string | number | string | string | number | (JsonValue | null)[] | Record<string, JsonValue> | null)[] | Record<string, boolean | number | string | number | string | string | number | (JsonValue | null)[] | Record<string, JsonValue>>> | null
-                }
-              )[] | null,
-              error?: {
-                detail?: string | number | null,
-                title?: string | number | null,
-                code?: string | number | null
-              } | null
-            }> | null
+              } | {
+                items?: {
+                  locations?: {
+                    polygon?: JsonValue[][] | null,
+                    page?: number | string | null
+                  }[] | null,
+                  confidence?: string | number | null,
+                  value?: boolean | number | string | number | string | string | number | null
+                }[] | {
+                  locations?: {
+                    polygon?: JsonValue[][] | null,
+                    page?: number | string | null
+                  }[] | null,
+                  confidence?: string | number | null,
+                  fields?: Record<string, {
+                    locations?: {
+                      polygon?: JsonValue[][] | null,
+                      page?: number | string | null
+                    }[] | null,
+                    confidence?: string | number | null,
+                    value?: boolean | number | string | number | string | string | number | null
+                  } | {
+                    items?: {
+                      locations?: {
+                        polygon?: JsonValue[][] | null,
+                        page?: number | string | null
+                      }[] | null,
+                      confidence?: string | number | null,
+                      value?: boolean | number | string | number | string | string | number | null
+                    }[] | null,
+                    confidence?: string | number | null
+                  }> | null
+                }[] | null,
+                confidence?: string | number | null
+              }> | null,
+              raw_text?: {
+                pages?: {
+                  content?: string | number | null
+                }[] | null
+              } | null,
+              rag?: {
+                retrieved_document_id?: string | number | null
+              } | null,
+              computed_fields?: Record<string, {
+                value?: boolean | number | string | number | string | string | number | (boolean | number | string | number | string | string | number | (boolean | number | string | number | string | string | number | (JsonValue | null)[] | Record<string, JsonValue> | null)[] | Record<string, boolean | number | string | number | string | string | number | (JsonValue | null)[] | Record<string, JsonValue>> | null)[] | Record<string, boolean | number | string | number | string | string | number | (boolean | number | string | number | string | string | number | (JsonValue | null)[] | Record<string, JsonValue> | null)[] | Record<string, boolean | number | string | number | string | string | number | (JsonValue | null)[] | Record<string, JsonValue>>> | null,
+                error?: {
+                  detail?: string | number | null,
+                  title?: string | number | null,
+                  code?: string | number | null
+                } | null
+              } | {
+                fields?: Record<string, boolean | number | string | number | string | string | number | (boolean | number | string | number | string | string | number | (JsonValue | null)[] | Record<string, JsonValue> | null)[] | Record<string, boolean | number | string | number | string | string | number | (JsonValue | null)[] | Record<string, JsonValue>>> | null,
+                error?: {
+                  detail?: string | number | null,
+                  title?: string | number | null,
+                  code?: string | number | null
+                } | null
+              } | {
+                items?: (
+                  {
+                    value?: boolean | number | string | number | string | string | number | (boolean | number | string | number | string | string | number | (boolean | number | string | number | string | string | number | (JsonValue | null)[] | Record<string, JsonValue> | null)[] | Record<string, boolean | number | string | number | string | string | number | (JsonValue | null)[] | Record<string, JsonValue>> | null)[] | Record<string, boolean | number | string | number | string | string | number | (boolean | number | string | number | string | string | number | (JsonValue | null)[] | Record<string, JsonValue> | null)[] | Record<string, boolean | number | string | number | string | string | number | (JsonValue | null)[] | Record<string, JsonValue>>> | null
+                  } | {
+                    fields?: Record<string, boolean | number | string | number | string | string | number | (boolean | number | string | number | string | string | number | (JsonValue | null)[] | Record<string, JsonValue> | null)[] | Record<string, boolean | number | string | number | string | string | number | (JsonValue | null)[] | Record<string, JsonValue>>> | null
+                  }
+                )[] | null,
+                error?: {
+                  detail?: string | number | null,
+                  title?: string | number | null,
+                  code?: string | number | null
+                } | null
+              }> | null
+            } | null
           } | null
         } | null
-      } | null
-    }[] | null,
-    is_accepted?: boolean | number | string | null
-  } | null
+      }[] | null,
+      is_accepted?: boolean | number | string | null
+    } | null
+  }
+} | {
+  inference: {
+    id: string,
+    result: Record<string, JsonValue>
+  }
 }
 ```
 </Accordion>
 </AccordionGroup>
-
 
 
 ---
@@ -1970,7 +1978,7 @@ await corsair.mindee.api.results.getIdentity({ inference_id: '12345678-1234-1234
 
 `results.getSplits`
 
-Get the page ranges found by documents.split. Page numbers start at 0. Results are deleted after 1 to 24 hours, as the model is set, and right after this call when it is set to delete them once fetched. So keep what you need.
+Get the page ranges found by documents.split. Page numbers start at 0. Results are deleted after 1 to 24 hours, as the model is set, or at once after this call or a webhook when it is set to delete them once fetched. So keep what you need.
 
 **Risk:** `read`
 
@@ -1986,63 +1994,47 @@ await corsair.mindee.api.results.getSplits({ inference_id: '12345678-1234-1234-1
 
 
 
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `inference` | `object` | Yes | — |
+**Output:** `object`
 
 <AccordionGroup>
-<Accordion title="inference full type">
+<Accordion title="Output full type">
 
 ```text
 {
-  id?: string | number | null,
-  job?: {
-    id?: string | number | null
-  } | null,
-  model?: {
-    id?: string | number | null
-  } | null,
-  file?: {
-    name?: string | number | null,
-    alias?: string | number | null,
-    page_count?: number | string | null,
-    mime_type?: string | number | null
-  } | null,
-  result?: {
-    splits?: {
-      page_range?: (number | string)[] | null,
-      document_type?: string | number | null,
-      extraction_response?: {
-        inference?: {
-          id?: string | number | null,
-          job?: {
-            id?: string | number | null
-          } | null,
-          model?: {
-            id?: string | number | null
-          } | null,
-          file?: {
-            name?: string | number | null,
-            alias?: string | number | null,
-            page_count?: number | string | null,
-            mime_type?: string | number | null
-          } | null,
-          result?: {
-            fields?: Record<string, {
-              locations?: {
-                polygon?: JsonValue[][] | null,
-                page?: number | string | null
-              }[] | null,
-              confidence?: string | number | null,
-              value?: boolean | number | string | number | string | string | number | null
-            } | {
-              locations?: {
-                polygon?: JsonValue[][] | null,
-                page?: number | string | null
-              }[] | null,
-              confidence?: string | number | null,
+  inference: {
+    id?: string | number | null,
+    job?: {
+      id?: string | number | null
+    } | null,
+    model?: {
+      id?: string | number | null
+    } | null,
+    file?: {
+      name?: string | number | null,
+      alias?: string | number | null,
+      page_count?: number | string | null,
+      mime_type?: string | number | null
+    } | null,
+    result?: {
+      splits?: {
+        page_range?: (number | string)[] | null,
+        document_type?: string | number | null,
+        extraction_response?: {
+          inference?: {
+            id?: string | number | null,
+            job?: {
+              id?: string | number | null
+            } | null,
+            model?: {
+              id?: string | number | null
+            } | null,
+            file?: {
+              name?: string | number | null,
+              alias?: string | number | null,
+              page_count?: number | string | null,
+              mime_type?: string | number | null
+            } | null,
+            result?: {
               fields?: Record<string, {
                 locations?: {
                   polygon?: JsonValue[][] | null,
@@ -2051,25 +2043,6 @@ await corsair.mindee.api.results.getSplits({ inference_id: '12345678-1234-1234-1
                 confidence?: string | number | null,
                 value?: boolean | number | string | number | string | string | number | null
               } | {
-                items?: {
-                  locations?: {
-                    polygon?: JsonValue[][] | null,
-                    page?: number | string | null
-                  }[] | null,
-                  confidence?: string | number | null,
-                  value?: boolean | number | string | number | string | string | number | null
-                }[] | null,
-                confidence?: string | number | null
-              }> | null
-            } | {
-              items?: {
-                locations?: {
-                  polygon?: JsonValue[][] | null,
-                  page?: number | string | null
-                }[] | null,
-                confidence?: string | number | null,
-                value?: boolean | number | string | number | string | string | number | null
-              }[] | {
                 locations?: {
                   polygon?: JsonValue[][] | null,
                   page?: number | string | null
@@ -2093,65 +2066,102 @@ await corsair.mindee.api.results.getSplits({ inference_id: '12345678-1234-1234-1
                   }[] | null,
                   confidence?: string | number | null
                 }> | null
-              }[] | null,
-              confidence?: string | number | null
-            }> | null,
-            raw_text?: {
-              pages?: {
-                content?: string | number | null
-              }[] | null
+              } | {
+                items?: {
+                  locations?: {
+                    polygon?: JsonValue[][] | null,
+                    page?: number | string | null
+                  }[] | null,
+                  confidence?: string | number | null,
+                  value?: boolean | number | string | number | string | string | number | null
+                }[] | {
+                  locations?: {
+                    polygon?: JsonValue[][] | null,
+                    page?: number | string | null
+                  }[] | null,
+                  confidence?: string | number | null,
+                  fields?: Record<string, {
+                    locations?: {
+                      polygon?: JsonValue[][] | null,
+                      page?: number | string | null
+                    }[] | null,
+                    confidence?: string | number | null,
+                    value?: boolean | number | string | number | string | string | number | null
+                  } | {
+                    items?: {
+                      locations?: {
+                        polygon?: JsonValue[][] | null,
+                        page?: number | string | null
+                      }[] | null,
+                      confidence?: string | number | null,
+                      value?: boolean | number | string | number | string | string | number | null
+                    }[] | null,
+                    confidence?: string | number | null
+                  }> | null
+                }[] | null,
+                confidence?: string | number | null
+              }> | null,
+              raw_text?: {
+                pages?: {
+                  content?: string | number | null
+                }[] | null
+              } | null,
+              rag?: {
+                retrieved_document_id?: string | number | null
+              } | null,
+              computed_fields?: Record<string, {
+                value?: boolean | number | string | number | string | string | number | (boolean | number | string | number | string | string | number | (boolean | number | string | number | string | string | number | (JsonValue | null)[] | Record<string, JsonValue> | null)[] | Record<string, boolean | number | string | number | string | string | number | (JsonValue | null)[] | Record<string, JsonValue>> | null)[] | Record<string, boolean | number | string | number | string | string | number | (boolean | number | string | number | string | string | number | (JsonValue | null)[] | Record<string, JsonValue> | null)[] | Record<string, boolean | number | string | number | string | string | number | (JsonValue | null)[] | Record<string, JsonValue>>> | null,
+                error?: {
+                  detail?: string | number | null,
+                  title?: string | number | null,
+                  code?: string | number | null
+                } | null
+              } | {
+                fields?: Record<string, boolean | number | string | number | string | string | number | (boolean | number | string | number | string | string | number | (JsonValue | null)[] | Record<string, JsonValue> | null)[] | Record<string, boolean | number | string | number | string | string | number | (JsonValue | null)[] | Record<string, JsonValue>>> | null,
+                error?: {
+                  detail?: string | number | null,
+                  title?: string | number | null,
+                  code?: string | number | null
+                } | null
+              } | {
+                items?: (
+                  {
+                    value?: boolean | number | string | number | string | string | number | (boolean | number | string | number | string | string | number | (boolean | number | string | number | string | string | number | (JsonValue | null)[] | Record<string, JsonValue> | null)[] | Record<string, boolean | number | string | number | string | string | number | (JsonValue | null)[] | Record<string, JsonValue>> | null)[] | Record<string, boolean | number | string | number | string | string | number | (boolean | number | string | number | string | string | number | (JsonValue | null)[] | Record<string, JsonValue> | null)[] | Record<string, boolean | number | string | number | string | string | number | (JsonValue | null)[] | Record<string, JsonValue>>> | null
+                  } | {
+                    fields?: Record<string, boolean | number | string | number | string | string | number | (boolean | number | string | number | string | string | number | (JsonValue | null)[] | Record<string, JsonValue> | null)[] | Record<string, boolean | number | string | number | string | string | number | (JsonValue | null)[] | Record<string, JsonValue>>> | null
+                  }
+                )[] | null,
+                error?: {
+                  detail?: string | number | null,
+                  title?: string | number | null,
+                  code?: string | number | null
+                } | null
+              }> | null
             } | null,
-            rag?: {
-              retrieved_document_id?: string | number | null
-            } | null,
-            computed_fields?: Record<string, {
-              value?: boolean | number | string | number | string | string | number | (boolean | number | string | number | string | string | number | (boolean | number | string | number | string | string | number | (JsonValue | null)[] | Record<string, JsonValue> | null)[] | Record<string, boolean | number | string | number | string | string | number | (JsonValue | null)[] | Record<string, JsonValue>> | null)[] | Record<string, boolean | number | string | number | string | string | number | (boolean | number | string | number | string | string | number | (JsonValue | null)[] | Record<string, JsonValue> | null)[] | Record<string, boolean | number | string | number | string | string | number | (JsonValue | null)[] | Record<string, JsonValue>>> | null,
-              error?: {
-                detail?: string | number | null,
-                title?: string | number | null,
-                code?: string | number | null
+            active_options?: {
+              raw_text?: boolean | number | string | null,
+              polygon?: boolean | number | string | null,
+              confidence?: boolean | number | string | null,
+              rag?: boolean | number | string | null,
+              text_context?: boolean | number | string | null,
+              data_schema?: {
+                replace?: boolean | number | string | null
               } | null
-            } | {
-              fields?: Record<string, boolean | number | string | number | string | string | number | (boolean | number | string | number | string | string | number | (JsonValue | null)[] | Record<string, JsonValue> | null)[] | Record<string, boolean | number | string | number | string | string | number | (JsonValue | null)[] | Record<string, JsonValue>>> | null,
-              error?: {
-                detail?: string | number | null,
-                title?: string | number | null,
-                code?: string | number | null
-              } | null
-            } | {
-              items?: (
-                {
-                  value?: boolean | number | string | number | string | string | number | (boolean | number | string | number | string | string | number | (boolean | number | string | number | string | string | number | (JsonValue | null)[] | Record<string, JsonValue> | null)[] | Record<string, boolean | number | string | number | string | string | number | (JsonValue | null)[] | Record<string, JsonValue>> | null)[] | Record<string, boolean | number | string | number | string | string | number | (boolean | number | string | number | string | string | number | (JsonValue | null)[] | Record<string, JsonValue> | null)[] | Record<string, boolean | number | string | number | string | string | number | (JsonValue | null)[] | Record<string, JsonValue>>> | null
-                } | {
-                  fields?: Record<string, boolean | number | string | number | string | string | number | (boolean | number | string | number | string | string | number | (JsonValue | null)[] | Record<string, JsonValue> | null)[] | Record<string, boolean | number | string | number | string | string | number | (JsonValue | null)[] | Record<string, JsonValue>>> | null
-                }
-              )[] | null,
-              error?: {
-                detail?: string | number | null,
-                title?: string | number | null,
-                code?: string | number | null
-              } | null
-            }> | null
-          } | null,
-          active_options?: {
-            raw_text?: boolean | number | string | null,
-            polygon?: boolean | number | string | null,
-            confidence?: boolean | number | string | null,
-            rag?: boolean | number | string | null,
-            text_context?: boolean | number | string | null,
-            data_schema?: {
-              replace?: boolean | number | string | null
             } | null
           } | null
         } | null
-      } | null
-    }[] | null
-  } | null
+      }[] | null
+    } | null
+  }
+} | {
+  inference: {
+    id: string,
+    result: Record<string, JsonValue>
+  }
 }
 ```
 </Accordion>
 </AccordionGroup>
-
 
 
 ---
@@ -2160,7 +2170,7 @@ await corsair.mindee.api.results.getSplits({ inference_id: '12345678-1234-1234-1
 
 `results.getText`
 
-Get the text and words read by documents.readText. Results are deleted after 1 to 24 hours, as the model is set, and right after this call when it is set to delete them once fetched. So keep what you need.
+Get the text and words read by documents.readText. Results are deleted after 1 to 24 hours, as the model is set, or at once after this call or a webhook when it is set to delete them once fetched. So keep what you need.
 
 **Risk:** `read`
 
@@ -2176,44 +2186,46 @@ await corsair.mindee.api.results.getText({ inference_id: '12345678-1234-1234-123
 
 
 
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `inference` | `object` | Yes | — |
+**Output:** `object`
 
 <AccordionGroup>
-<Accordion title="inference full type">
+<Accordion title="Output full type">
 
 ```text
 {
-  id?: string | number | null,
-  job?: {
-    id?: string | number | null
-  } | null,
-  model?: {
-    id?: string | number | null
-  } | null,
-  file?: {
-    name?: string | number | null,
-    alias?: string | number | null,
-    page_count?: number | string | null,
-    mime_type?: string | number | null
-  } | null,
-  result?: {
-    pages?: {
-      words?: {
-        content?: string | number | null,
-        polygon?: JsonValue[][] | null
-      }[] | null,
-      content?: string | number | null
-    }[] | null
-  } | null
+  inference: {
+    id?: string | number | null,
+    job?: {
+      id?: string | number | null
+    } | null,
+    model?: {
+      id?: string | number | null
+    } | null,
+    file?: {
+      name?: string | number | null,
+      alias?: string | number | null,
+      page_count?: number | string | null,
+      mime_type?: string | number | null
+    } | null,
+    result?: {
+      pages?: {
+        words?: {
+          content?: string | number | null,
+          polygon?: JsonValue[][] | null
+        }[] | null,
+        content?: string | number | null
+      }[] | null
+    } | null
+  }
+} | {
+  inference: {
+    id: string,
+    result: Record<string, JsonValue>
+  }
 }
 ```
 </Accordion>
 </AccordionGroup>
-
 
 
 ---

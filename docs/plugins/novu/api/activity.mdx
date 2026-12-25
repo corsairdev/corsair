@@ -1,0 +1,395 @@
+---
+title: "Novu API: Activity"
+sidebarTitle: "Activity"
+description: "Novu API reference for Activity: 2 `novu.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Novu API reference](/plugins/novu/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`activity.get`
+
+Get one workflow run with the log, status and message of each step.
+
+**Risk:** `read`
+
+```ts
+await corsair.novu.api.activity.get({ notificationId: '507f1f77bcf86cd799439011' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `notificationId` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  _id?: string | number | null,
+  _environmentId?: string | number | null,
+  _organizationId?: string | number | null,
+  _subscriberId?: string | number | null,
+  transactionId?: string | number | null,
+  _templateId?: string | number | null,
+  _digestedNotificationId?: string | number | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  channels?: (string | null)[] | null,
+  subscriber?: {
+    firstName?: string | null,
+    subscriberId?: string | number | null,
+    _id?: string | number | null,
+    lastName?: string | null,
+    email?: string | null,
+    phone?: string | null
+  } | null,
+  template?: {
+    _id?: string | number | null,
+    name?: string | null,
+    origin?: string | null,
+    triggers?: {
+      type?: string | null,
+      identifier?: string | null,
+      variables?: {
+        name?: string | null
+      }[] | null,
+      subscriberVariables?: {
+        name?: string | null
+      }[] | null
+    }[] | null
+  } | null,
+  jobs?: {
+    _id?: string | number | null,
+    type?: string | null,
+    digest?: {
+      digestKey?: string | null,
+      amount?: number | string | null,
+      unit?: string | null,
+      type?: string | null,
+      events?: Record<string, JsonValue>[] | null,
+      backoff?: boolean | null,
+      backoffAmount?: number | string | null,
+      backoffUnit?: string | null,
+      updateMode?: boolean | null,
+      timed?: {
+        atTime?: string | null,
+        weekDays?: (string | null)[] | null,
+        monthDays?: (number | string | null)[] | null,
+        ordinal?: string | null,
+        ordinalValue?: string | null,
+        monthlyType?: string | null,
+        cronExpression?: string | null,
+        untilDate?: string | null
+      } | null
+    } | null,
+    executionDetails?: {
+      _id?: string | number | null,
+      createdAt?: string | null,
+      status?: string | null,
+      detail?: string | null,
+      isRetry?: boolean | null,
+      isTest?: boolean | null,
+      providerId?: string | number | null,
+      raw?: string | null,
+      source?: string | null
+    }[] | null,
+    step?: {
+      _id?: string | number | null,
+      active?: boolean | null,
+      replyCallback?: Record<string, JsonValue> | null,
+      controlVariables?: Record<string, JsonValue> | null,
+      metadata?: Record<string, JsonValue> | null,
+      issues?: Record<string, JsonValue> | null,
+      filters?: {
+        isNegated?: boolean | null,
+        type?: string | null,
+        value?: string | null,
+        children?: {
+          field?: string | null,
+          value?: string | null,
+          operator?: string | null,
+          on?: string | null
+        }[] | null
+      }[] | null,
+      template?: Record<string, JsonValue> | null,
+      variants?: {
+        _id?: string | number | null,
+        active?: boolean | null,
+        replyCallback?: Record<string, JsonValue> | null,
+        controlVariables?: Record<string, JsonValue> | null,
+        metadata?: Record<string, JsonValue> | null,
+        issues?: Record<string, JsonValue> | null,
+        filters?: {
+          isNegated?: boolean | null,
+          type?: string | null,
+          value?: string | null,
+          children?: {
+            field?: string | null,
+            value?: string | null,
+            operator?: string | null,
+            on?: string | null
+          }[] | null
+        }[] | null,
+        template?: Record<string, JsonValue> | null,
+        variants?: JsonValue[] | null,
+        _templateId?: string | number | null,
+        name?: string | null,
+        stepId?: string | number | null,
+        _parentId?: string | number | null
+      }[] | null,
+      _templateId?: string | number | null,
+      name?: string | null,
+      stepId?: string | number | null,
+      _parentId?: string | number | null
+    } | null,
+    overrides?: Record<string, JsonValue> | null,
+    payload?: Record<string, JsonValue> | null,
+    providerId?: string | number | null,
+    status?: string | null,
+    updatedAt?: string | null,
+    scheduleExtensionsCount?: number | string | null
+  }[] | null,
+  payload?: Record<string, JsonValue> | null,
+  overrides?: Record<string, JsonValue> | null,
+  tags?: (string | null)[] | null,
+  controls?: Record<string, JsonValue> | null,
+  to?: Record<string, JsonValue> | null,
+  topics?: {
+    _topicId?: string | number | null,
+    topicKey?: string | null
+  }[] | null,
+  severity?: string | null,
+  critical?: boolean | null,
+  contextKeys?: (string | null)[] | null,
+  redaction?: {
+    hidden?: (string | null)[] | null,
+    wholeBlocks?: (string | null)[] | null,
+    filtered?: {
+      path?: string | null,
+      word?: string | null
+    }[] | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`activity.list`
+
+List workflow runs with their steps and errors, newest first. Filter by workflow, subscriber, channel or transactionId.
+
+**Risk:** `read`
+
+```ts
+await corsair.novu.api.activity.list({ page: 0, limit: 10, transactionId: 'order-1001' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `channels` | `(in_app \| email \| sms \| chat \| push \| tool)[]` | No | Array of channel types |
+| `templates` | `string[]` | No | Array of template IDs or a single template ID |
+| `emails` | `string[]` | No | Array of email addresses or a single email address |
+| `search` | `string` | No | Search term (deprecated) |
+| `subscriberIds` | `string[]` | No | Array of subscriber IDs or a single subscriber ID |
+| `severity` | `(high \| medium \| low \| none)[]` | No | Array of severity levels or a single severity level |
+| `page` | `number` | No | Page number for pagination |
+| `limit` | `number` | No | Limit for pagination. Default 10. |
+| `transactionId` | `string \| number` | No | The transaction ID to filter by |
+| `topicKey` | `string` | No | Topic Key for filtering notifications by topic |
+| `subscriptionId` | `string \| number` | No | Subscription ID for filtering notifications by subscription |
+| `contextKeys` | `string[]` | No | Filter by exact context keys, order insensitive (format: "type:id") |
+| `after` | `string` | No | Date filter for records after this timestamp. Defaults to earliest date allowed by subscription plan |
+| `before` | `string` | No | Date filter for records before this timestamp. Defaults to current time of request (now) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `hasMore` | `boolean \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+| `pageSize` | `number \| string \| null` | No | — |
+| `page` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  _id?: string | number | null,
+  _environmentId?: string | number | null,
+  _organizationId?: string | number | null,
+  _subscriberId?: string | number | null,
+  transactionId?: string | number | null,
+  _templateId?: string | number | null,
+  _digestedNotificationId?: string | number | null,
+  createdAt?: string | null,
+  updatedAt?: string | null,
+  channels?: (string | null)[] | null,
+  subscriber?: {
+    firstName?: string | null,
+    subscriberId?: string | number | null,
+    _id?: string | number | null,
+    lastName?: string | null,
+    email?: string | null,
+    phone?: string | null
+  } | null,
+  template?: {
+    _id?: string | number | null,
+    name?: string | null,
+    origin?: string | null,
+    triggers?: {
+      type?: string | null,
+      identifier?: string | null,
+      variables?: {
+        name?: string | null
+      }[] | null,
+      subscriberVariables?: {
+        name?: string | null
+      }[] | null
+    }[] | null
+  } | null,
+  jobs?: {
+    _id?: string | number | null,
+    type?: string | null,
+    digest?: {
+      digestKey?: string | null,
+      amount?: number | string | null,
+      unit?: string | null,
+      type?: string | null,
+      events?: Record<string, JsonValue>[] | null,
+      backoff?: boolean | null,
+      backoffAmount?: number | string | null,
+      backoffUnit?: string | null,
+      updateMode?: boolean | null,
+      timed?: {
+        atTime?: string | null,
+        weekDays?: (string | null)[] | null,
+        monthDays?: (number | string | null)[] | null,
+        ordinal?: string | null,
+        ordinalValue?: string | null,
+        monthlyType?: string | null,
+        cronExpression?: string | null,
+        untilDate?: string | null
+      } | null
+    } | null,
+    executionDetails?: {
+      _id?: string | number | null,
+      createdAt?: string | null,
+      status?: string | null,
+      detail?: string | null,
+      isRetry?: boolean | null,
+      isTest?: boolean | null,
+      providerId?: string | number | null,
+      raw?: string | null,
+      source?: string | null
+    }[] | null,
+    step?: {
+      _id?: string | number | null,
+      active?: boolean | null,
+      replyCallback?: Record<string, JsonValue> | null,
+      controlVariables?: Record<string, JsonValue> | null,
+      metadata?: Record<string, JsonValue> | null,
+      issues?: Record<string, JsonValue> | null,
+      filters?: {
+        isNegated?: boolean | null,
+        type?: string | null,
+        value?: string | null,
+        children?: {
+          field?: string | null,
+          value?: string | null,
+          operator?: string | null,
+          on?: string | null
+        }[] | null
+      }[] | null,
+      template?: Record<string, JsonValue> | null,
+      variants?: {
+        _id?: string | number | null,
+        active?: boolean | null,
+        replyCallback?: Record<string, JsonValue> | null,
+        controlVariables?: Record<string, JsonValue> | null,
+        metadata?: Record<string, JsonValue> | null,
+        issues?: Record<string, JsonValue> | null,
+        filters?: {
+          isNegated?: boolean | null,
+          type?: string | null,
+          value?: string | null,
+          children?: {
+            field?: string | null,
+            value?: string | null,
+            operator?: string | null,
+            on?: string | null
+          }[] | null
+        }[] | null,
+        template?: Record<string, JsonValue> | null,
+        variants?: JsonValue[] | null,
+        _templateId?: string | number | null,
+        name?: string | null,
+        stepId?: string | number | null,
+        _parentId?: string | number | null
+      }[] | null,
+      _templateId?: string | number | null,
+      name?: string | null,
+      stepId?: string | number | null,
+      _parentId?: string | number | null
+    } | null,
+    overrides?: Record<string, JsonValue> | null,
+    payload?: Record<string, JsonValue> | null,
+    providerId?: string | number | null,
+    status?: string | null,
+    updatedAt?: string | null,
+    scheduleExtensionsCount?: number | string | null
+  }[] | null,
+  payload?: Record<string, JsonValue> | null,
+  overrides?: Record<string, JsonValue> | null,
+  tags?: (string | null)[] | null,
+  controls?: Record<string, JsonValue> | null,
+  to?: Record<string, JsonValue> | null,
+  topics?: {
+    _topicId?: string | number | null,
+    topicKey?: string | null
+  }[] | null,
+  severity?: string | null,
+  critical?: boolean | null,
+  contextKeys?: (string | null)[] | null,
+  redaction?: {
+    hidden?: (string | null)[] | null,
+    wholeBlocks?: (string | null)[] | null,
+    filtered?: {
+      path?: string | null,
+      word?: string | null
+    }[] | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
