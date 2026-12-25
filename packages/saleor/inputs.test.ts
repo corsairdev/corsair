@@ -89,6 +89,8 @@ it('asks for what Saleor would clear, email or pay in silence', () => {
 	expect(takes('webhooks.update', { id, input: { isActive: false } })).toBe(
 		true,
 	);
+	const off = { isActive: false, asyncEvents: [], syncEvents: [] };
+	expect(takes('webhooks.update', { id, input: off })).toBe(true);
 });
 
 it('asks for a whole address, as Saleor empties what is left out', () => {

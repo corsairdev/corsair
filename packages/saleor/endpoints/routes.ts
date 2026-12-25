@@ -1171,7 +1171,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			'Grant a refund on an order, by amount or by lines. This records it and moves no money: refunds.send pays it out. Without amount it is the sum of the lines given. That can be 0, such as for free shipping, and Saleor reads a refund of 0 as the whole charge, so refunds.send refuses it.',
+			'Grant a refund on an order, by amount or by lines. This records it and moves no money: refunds.send pays it out. Without amount it is the sum of the lines given, plus the shipping costs when grantRefundForShipping is set, and never more than what is left on the transaction you name. That sum can be 0, such as for free shipping, and Saleor reads a refund of 0 as the whole charge, so refunds.send refuses it.',
 	},
 	'refunds.update': {
 		method: 'POST',

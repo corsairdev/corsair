@@ -10550,7 +10550,8 @@ export const saleorEndpointInputSchemas = {
 		.refine(
 			({ input }) =>
 				(!input.asyncEvents && !input.syncEvents) ||
-				Boolean(input.asyncEvents?.length || input.syncEvents?.length),
+				Boolean(input.asyncEvents?.length || input.syncEvents?.length) ||
+				input.isActive === false,
 			'Empty lists change nothing. Set isActive to false to stop deliveries',
 		),
 	'webhooks.retryDelivery': z.strictObject({

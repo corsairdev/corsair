@@ -289,9 +289,7 @@ describe('setting itself up', () => {
 					{ status: 400 },
 				),
 			);
-		refused();
-		refused();
-		refused();
+		for (let i = 0; i < 4; i++) refused();
 		saved('webhookCreate', { id: 'MQ==' });
 		await contract.subscribe!(ctx, request);
 		const events = (call: number) => sent(call).variables.input.asyncEvents;
@@ -299,20 +297,22 @@ describe('setting itself up', () => {
 		expect(events(2)).not.toContain('PRODUCT_TYPE_CREATED');
 		expect(events(2)).toContain('CUSTOMER_TYPE_CREATED');
 		expect(events(3)).not.toContain('CUSTOMER_TYPE_CREATED');
-		// The first releases of 3.21 did not have this one.
-		expect(events(3)).toContain('CHECKOUT_FULLY_AUTHORIZED');
-		expect(events(4)).not.toContain('CHECKOUT_FULLY_AUTHORIZED');
+		// Later releases of 3.21 have the second of these, the first ones neither.
+		expect(events(3)).toContain('PRODUCT_VARIANT_DISCOUNTED_PRICE_UPDATED');
+		expect(events(4)).not.toContain('PRODUCT_VARIANT_DISCOUNTED_PRICE_UPDATED');
+		expect(events(4)).toContain('CHECKOUT_FULLY_AUTHORIZED');
+		expect(events(5)).not.toContain('CHECKOUT_FULLY_AUTHORIZED');
 		expect(sent(3).variables.input.query).not.toContain('CustomerType');
 	});
 
 	it('stops after the last try, and says when a person has to help', async () => {
 		has();
-		for (let i = 0; i < 4; i++)
+		for (let i = 0; i < 5; i++)
 			mock.mockResolvedValueOnce(
 				Response.json({ errors: [{ message: 'x' }] }, { status: 400 }),
 			);
 		await expect(contract.subscribe!(ctx, request)).rejects.toThrow('400');
-		expect(mock).toHaveBeenCalledTimes(5);
+		expect(mock).toHaveBeenCalledTimes(6);
 		has();
 		mock.mockResolvedValueOnce(new Response('{}', { status: 403 }));
 		await expect(contract.subscribe!(ctx, request)).rejects.toMatchObject({
