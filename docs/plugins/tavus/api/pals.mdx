@@ -1,7 +1,7 @@
 ---
 title: "Tavus API: Pals"
 sidebarTitle: "Pals"
-description: "Tavus API reference for Pals: 15 `tavus.api.*` operations with input and output types."
+description: "Tavus API reference for Pals: 16 `tavus.api.*` operations with input and output types."
 robots: "noindex"
 ---
 
@@ -19,7 +19,7 @@ Lets a PAL use tools. One it has already stays.
 
 ```ts
 await corsair.tavus.api.pals.attachTools({
-	pal_id: 'p22f53b7b4b9',
+	pal_id: 'p0123456789a',
 	tool_ids: ['tabc123def456'],
 });
 ```
@@ -136,7 +136,7 @@ Makes a PAL. It talks to nobody before a conversation starts.
 **Risk:** `write`
 
 ```ts
-await corsair.tavus.api.pals.create({ pal_name: 'Life Coach', default_face_id: 'r4b03c679d42', system_prompt: 'You are a life coach who helps people to plan their week.' });
+await corsair.tavus.api.pals.create({ pal_name: 'Life Coach', default_face_id: 'r0123456789a', system_prompt: 'You are a life coach who helps people to plan their week.' });
 ```
 
 **Input**
@@ -154,7 +154,7 @@ await corsair.tavus.api.pals.create({ pal_name: 'Life Coach', default_face_id: '
 | `objectives_id` | `string` | No | Goals of its conversations, from objectives.list |
 | `guardrail_ids` | `string[]` | No | Rules it has to keep, from guardrails.list. They replace the old ones |
 | `guardrail_tags` | `string[]` | No | It also keeps every rule with one of these tags. They replace the old ones |
-| `disclosure_type` | `auto \| always \| off` | No | When it says that it is an AI. auto: only in conversations with policy eu |
+| `disclosure_type` | `auto \| always \| off` | No | When it says that it is an AI. auto: only in conversations with policy eu. Tavus wants people to be told clearly, so give always unless your page says it |
 | `verbal_disclosure` | `string` | No | How it says that it is an AI |
 | `visual_disclosure` | `string` | No | How the screen says it |
 | `layers` | `object` | No | Finer settings |
@@ -227,7 +227,7 @@ await corsair.tavus.api.pals.create({ pal_name: 'Life Coach', default_face_id: '
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `pal_id` | `string \| number \| null` | No | — |
+| `pal_id` | `string \| number` | Yes | — |
 | `pal_name` | `string \| number \| null` | No | — |
 | `conferencing_email` | `string \| number \| null` | No | — |
 | `created_at` | `string \| number \| null` | No | — |
@@ -245,7 +245,7 @@ Deletes a PAL for good.
 **Risk:** `destructive` · **Irreversible**
 
 ```ts
-await corsair.tavus.api.pals.delete({ pal_id: 'p22f53b7b4b9' });
+await corsair.tavus.api.pals.delete({ pal_id: 'p0123456789a' });
 ```
 
 **Input**
@@ -270,7 +270,7 @@ Takes a skill away from a PAL, with its settings.
 **Risk:** `destructive`
 
 ```ts
-await corsair.tavus.api.pals.detachSkill({ pal_id: 'p22f53b7b4b9', skill_id: 'presentation' });
+await corsair.tavus.api.pals.detachSkill({ pal_id: 'p0123456789a', skill_id: 'presentation' });
 ```
 
 **Input**
@@ -296,7 +296,7 @@ Takes a tool away from a PAL. The tool itself stays.
 **Risk:** `destructive`
 
 ```ts
-await corsair.tavus.api.pals.detachTool({ pal_id: 'p22f53b7b4b9', tool_id: 'tabc123def456' });
+await corsair.tavus.api.pals.detachTool({ pal_id: 'p0123456789a', tool_id: 'tabc123def456' });
 ```
 
 **Input**
@@ -322,7 +322,7 @@ Gives a PAL with all its settings.
 **Risk:** `read`
 
 ```ts
-await corsair.tavus.api.pals.get({ pal_id: 'p22f53b7b4b9' });
+await corsair.tavus.api.pals.get({ pal_id: 'p0123456789a' });
 ```
 
 **Input**
@@ -429,7 +429,7 @@ Gives one skill of a PAL with its settings.
 **Risk:** `read`
 
 ```ts
-await corsair.tavus.api.pals.getSkill({ pal_id: 'p22f53b7b4b9', skill_id: 'presentation' });
+await corsair.tavus.api.pals.getSkill({ pal_id: 'p0123456789a', skill_id: 'presentation' });
 ```
 
 **Input**
@@ -560,7 +560,7 @@ Lists the skills of a PAL, such as searching the internet.
 **Risk:** `read`
 
 ```ts
-await corsair.tavus.api.pals.listSkills({ pal_id: 'p22f53b7b4b9' });
+await corsair.tavus.api.pals.listSkills({ pal_id: 'p0123456789a' });
 ```
 
 **Input**
@@ -604,7 +604,7 @@ Lists the tools a PAL can use.
 **Risk:** `read`
 
 ```ts
-await corsair.tavus.api.pals.listTools({ pal_id: 'p22f53b7b4b9' });
+await corsair.tavus.api.pals.listTools({ pal_id: 'p0123456789a' });
 ```
 
 **Input**
@@ -678,17 +678,48 @@ await corsair.tavus.api.pals.listTools({ pal_id: 'p22f53b7b4b9' });
 
 ---
 
+## removeMeetingEmail
+
+`pals.removeMeetingEmail`
+
+Takes the meeting email away from a PAL, so that nobody can invite it any more. Somebody else can take the name then.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.tavus.api.pals.removeMeetingEmail({ pal_id: 'p0123456789a' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pal_id` | `string \| number` | Yes | AI person, from pals.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pal_id` | `string \| number` | Yes | — |
+| `discarded_maker_changes` | `boolean \| number \| string \| null` | No | — |
+
+
+
+---
+
 ## setMeetingEmail
 
 `pals.setMeetingEmail`
 
-Gives a PAL an email address. Whoever may invite it there gets it into their meetings by itself, which costs minutes.
+Gives a PAL an email address. Whoever is on the allowlist can invite it there, and it joins by itself, each time for a repeated meeting. That costs minutes. What goes beyond your plan can be charged on top by itself. pals.removeMeetingEmail takes it away.
 
 **Risk:** `destructive`
 
 ```ts
 await corsair.tavus.api.pals.setMeetingEmail({
-	pal_id: 'p22f53b7b4b9',
+	pal_id: 'p0123456789a',
 	username: 'acme-anna',
 	allowlist: ['alex@acme.com'],
 });
@@ -700,7 +731,8 @@ await corsair.tavus.api.pals.setMeetingEmail({
 |------|------|----------|-------------|
 | `pal_id` | `string \| number` | Yes | AI person, from pals.list |
 | `username` | `string` | Yes | Part before @tavusinvite.com. pals.checkUsername tells if it is free |
-| `allowlist` | `string[]` | Yes | Who may invite it: email addresses, or patterns such as .@acme\\.com. An empty list lets anybody invite it |
+| `allowlist` | `string[]` | No | Who may invite it: email addresses, or patterns for one domain such as .@acme\\.com |
+| `allow_anybody` | `boolean` | No | true instead of an allowlist: anybody who knows the address can bring the PAL into a meeting on your minutes |
 
 
 
@@ -708,7 +740,7 @@ await corsair.tavus.api.pals.setMeetingEmail({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `pal_id` | `string \| number \| null` | No | — |
+| `pal_id` | `string \| number` | Yes | — |
 | `discarded_maker_changes` | `boolean \| number \| string \| null` | No | — |
 
 
@@ -725,7 +757,7 @@ Gives a PAL a skill, or replaces all settings of one it has.
 
 ```ts
 await corsair.tavus.api.pals.setSkill({
-	pal_id: 'p22f53b7b4b9',
+	pal_id: 'p0123456789a',
 	skill_id: 'presentation',
 	config: {
 		document_ids: ['d1234567890'],
@@ -748,7 +780,7 @@ await corsair.tavus.api.pals.setSkill({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `skill_id` | `string \| number \| null` | No | — |
+| `skill_id` | `string \| number` | Yes | — |
 | `config` | `Record<string, JsonValue> \| null` | No | — |
 | `attached_at` | `string \| number \| null` | No | — |
 | `updated_at` | `string \| number \| null` | No | — |
@@ -766,7 +798,7 @@ Changes a PAL for every conversation from now on. Fields left out stay.
 **Risk:** `destructive`
 
 ```ts
-await corsair.tavus.api.pals.update({ pal_id: 'p22f53b7b4b9', greeting: 'Hey there!' });
+await corsair.tavus.api.pals.update({ pal_id: 'p0123456789a', greeting: 'Hey there!' });
 ```
 
 **Input**
@@ -785,7 +817,7 @@ await corsair.tavus.api.pals.update({ pal_id: 'p22f53b7b4b9', greeting: 'Hey the
 | `objectives_id` | `string` | No | Goals of its conversations, from objectives.list |
 | `guardrail_ids` | `string[]` | No | Rules it has to keep, from guardrails.list. They replace the old ones |
 | `guardrail_tags` | `string[]` | No | It also keeps every rule with one of these tags. They replace the old ones |
-| `disclosure_type` | `auto \| always \| off` | No | When it says that it is an AI. auto: only in conversations with policy eu |
+| `disclosure_type` | `auto \| always \| off` | No | When it says that it is an AI. auto: only in conversations with policy eu. Tavus wants people to be told clearly, so give always unless your page says it |
 | `verbal_disclosure` | `string` | No | How it says that it is an AI |
 | `visual_disclosure` | `string` | No | How the screen says it |
 | `layers` | `object` | No | Finer settings |
@@ -858,7 +890,7 @@ await corsair.tavus.api.pals.update({ pal_id: 'p22f53b7b4b9', greeting: 'Hey the
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `pal_id` | `string \| number \| null` | No | — |
+| `pal_id` | `string \| number` | Yes | — |
 | `discarded_maker_changes` | `boolean \| number \| string \| null` | No | — |
 
 
@@ -875,7 +907,7 @@ Changes some settings of a skill a PAL has.
 
 ```ts
 await corsair.tavus.api.pals.updateSkill({
-	pal_id: 'p22f53b7b4b9',
+	pal_id: 'p0123456789a',
 	skill_id: 'presentation',
 	config: { slides_trigger: 'on_demand' },
 });
@@ -895,7 +927,7 @@ await corsair.tavus.api.pals.updateSkill({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `skill_id` | `string \| number \| null` | No | — |
+| `skill_id` | `string \| number` | Yes | — |
 | `config` | `Record<string, JsonValue> \| null` | No | — |
 | `attached_at` | `string \| number \| null` | No | — |
 | `updated_at` | `string \| number \| null` | No | — |

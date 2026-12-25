@@ -110,7 +110,7 @@ test('starts a conversation and gives the token to join', async () => {
 	});
 	expect(reply).toMatchObject({
 		meeting_token: 'eyJ.a.b',
-		callback_url: `https://example.org/?key=${hidden}`,
+		callback_url: `https://example.org/${hidden}`,
 	});
 });
 
@@ -223,7 +223,7 @@ test('changes a PAL field by field and leaves the rest', async () => {
 		greeting: 'Hey',
 		document_ids: [],
 		layers: {
-			tts: { voice_id: 'v0a1b2c3d4e5f' },
+			tts: { voice_id: 'v0a1b2c3d4e5f', tts_engine: undefined },
 			perception: { perception_model: 'raven-1' },
 		},
 		clear: ['layers.stt.hotwords', 'objectives_id'],
@@ -283,6 +283,221 @@ test('changes nothing on a PAL it could not read, or that has the values already
 	).toMatchObject({ pal_id, message: 'It has these values already' });
 });
 
+test('ends a conversation only when Tavus says so afterwards', async () => {
+	replies = [
+		new Response(''),
+		json({ conversation_id, status: 'active' }),
+		json({ conversation_id, status: 'ended' }),
+	];
+	expect(await send(options, 'conversations.end', { conversation_id })).toEqual(
+		{ conversation_id, status: 'ended' },
+	);
+	expect(calls.map(({ method, url }) => `${method} ${url}`)).toEqual([
+		`POST conversations/${conversation_id}/end`,
+		`GET conversations/${conversation_id}`,
+		`GET conversations/${conversation_id}`,
+	]);
+});
+test.each([['"Failed"'], ['{}'], ['{"message":"Not saved"}']])(
+	'takes %s for no end of a conversation that goes on',
+	async (body) => {
+		jest
+			.mocked(fetch)
+			.mockImplementation(async (_, init) =>
+				init?.method === 'POST'
+					? new Response(body)
+					: json({ conversation_id, status: 'active' }),
+			);
+		expect(
+			(await failure(send(options, 'conversations.end', { conversation_id })))
+				.message,
+		).toContain('has not ended');
+	},
+);
+
+test('shows only the server of an address that can hold a secret', async () => {
+	const secret = 'https://hooks.slack.com/services/T0/B0/private';
+	replies = [
+		json({
+			pal_id,
+			callback_url: secret,
+			layers: { llm: { base_url: `${secret}#private` } },
+			webhook_url: secret,
+		}),
+		json({ conversation_id, callback_url: secret, meeting_token: 'private' }),
+		json({ connector_id: 'c8-1', server_url: 'https://mcp.example.org' }),
+	];
+	const shown = [
+		await send(options, 'pals.get', { pal_id }),
+		await send(options, 'conversations.get', { conversation_id }),
+		await send(options, 'connectors.get', { connector_id: 'c8-1' }),
+	];
+	expect(JSON.stringify(shown)).not.toContain('private');
+	expect(shown[0]).toMatchObject({
+		callback_url: `https://hooks.slack.com/${hidden}`,
+		webhook_url: `https://hooks.slack.com/${hidden}`,
+	});
+	expect(shown[2]).toMatchObject({ server_url: 'https://mcp.example.org' });
+});
+
+test.each<[Id, object]>([
+	['tools.update', { tool_id, api: { url: `https://x.org/a?key=${hidden}` } }],
+	['tools.update', { tool_id, api: { url: 'https://x.org/%5Bhidden%5D' } }],
+	[
+		'tools.create',
+		{
+			name: 'a',
+			description: 'b',
+			api: { url: 'https://x.org/a', query_params: { key: '***' } },
+		},
+	],
+	[
+		'tools.create',
+		{
+			name: 'a',
+			description: 'b',
+			api: {
+				url: 'https://x.org/a',
+				body_template: { deep: { key: '%2A%2A%2A' } },
+			},
+		},
+	],
+	[
+		'connectors.create',
+		{ name: 'a', server_url: `https://x.org/${hidden}`, sign_in: 'none' },
+	],
+	['pals.update', { pal_id, system_prompt: `Say ${hidden}` }],
+])('%s sends nothing that a reply has hidden', async (id, args) => {
+	expect((await failure(send(options, id, { ...args }))).message).toContain(
+		'Nothing was sent',
+	);
+	expect(calls).toEqual([]);
+});
+test('lets a prompt have three stars', async () => {
+	replies = [json(pal), json({ pal_id })];
+	await send(options, 'pals.update', {
+		pal_id,
+		system_prompt: '***Be kind***',
+	});
+	expect(calls).toHaveLength(2);
+});
+
+test('opens a meeting email to anybody only by name, and takes it away', async () => {
+	replies = [json(pal), json({ pal_id })];
+	await send(options, 'pals.setMeetingEmail', {
+		pal_id,
+		username: 'acme-anna',
+		allow_anybody: true,
+	});
+	expect(calls[1]?.body).toEqual([
+		{
+			op: 'add',
+			path: '/layers/conferencing',
+			value: { username: 'acme-anna', allowlist: [] },
+		},
+	]);
+	const mailed = {
+		...pal,
+		layers: { conferencing: { username: 'acme-anna' } },
+	};
+	replies = [json(mailed), json({ pal_id }), json(pal)];
+	expect(
+		await send(options, 'pals.removeMeetingEmail', { pal_id }),
+	).toMatchObject({ pal_id, message: 'The meeting email is gone' });
+	expect(calls[3]?.body).toEqual([
+		{ op: 'remove', path: '/layers/conferencing' },
+	]);
+	replies = [json(pal)];
+	expect(
+		await send(options, 'pals.removeMeetingEmail', { pal_id }),
+	).toMatchObject({ message: 'It has no meeting email' });
+	expect(calls).toHaveLength(6);
+	replies = [json(mailed), json({ pal_id }), json(mailed)];
+	expect(
+		(await failure(send(options, 'pals.removeMeetingEmail', { pal_id })))
+			.message,
+	).toContain('still has its meeting email');
+	replies = [json({})];
+	expect(
+		(await failure(send(options, 'pals.removeMeetingEmail', { pal_id })))
+			.message,
+	).toContain('could not be read');
+});
+
+const deployment_id = 'd1234567890abcdef';
+test.each([
+	[undefined],
+	[null],
+	[{}],
+	[{ daily_call_limit: 0 }],
+	[{ daily_call_limit: null, max_call_duration: 300 }],
+	[{ duration: { max: 300 } }],
+])('publishes no deployment with the limits %j', async (limits) => {
+	replies = [json({ deployment_id, limits })];
+	expect(
+		(
+			await failure(
+				send(options, 'deployments.setStatus', {
+					deployment_id,
+					status: 'active',
+				}),
+			)
+		).message,
+	).toContain('no limit on the number');
+	expect(calls).toHaveLength(1);
+});
+test('publishes a deployment that has a limit, and only then', async () => {
+	replies = [
+		json({ deployment_id, limits: { daily: { max_calls: 5 } } }),
+		json({ deployment_id }),
+		json({ data: 'odd' }),
+	];
+	await send(options, 'deployments.setStatus', {
+		deployment_id,
+		status: 'active',
+	});
+	expect(calls[1]?.body).toEqual([
+		{ op: 'add', path: '/status', value: 'active' },
+	]);
+	expect(
+		(
+			await failure(
+				send(options, 'deployments.setStatus', {
+					deployment_id,
+					status: 'active',
+				}),
+			)
+		).message,
+	).toContain('nothing was changed');
+	expect(calls).toHaveLength(3);
+});
+test('makes a draft, and keeps the limits it is not told to change', async () => {
+	await send(options, 'deployments.create', {
+		pal_id,
+		channel: 'widget',
+		name: 'A',
+	});
+	expect(calls[0]?.body).toMatchObject({ status: 'draft' });
+	replies = [
+		json({
+			deployment_id,
+			limits: { daily_call_limit: 50, max_call_duration: 300 },
+		}),
+		json({ deployment_id }),
+	];
+	await send(options, 'deployments.update', {
+		deployment_id,
+		limits: { max_call_duration: 600 },
+	});
+	expect(calls[2]?.body).toEqual([
+		{
+			op: 'add',
+			path: '/limits',
+			value: { daily_call_limit: 50, max_call_duration: 600 },
+		},
+	]);
+});
+
 test('gives a PAL a meeting email on its own', async () => {
 	replies = [json(pal), json({ pal_id })];
 	await send(options, 'pals.setMeetingEmail', {
@@ -323,9 +538,9 @@ test.each<[Id, object, string, object[]]>([
 	],
 	[
 		'deployments.setStatus',
-		{ deployment_id: 'd1234567890abcdef', status: 'active' },
+		{ deployment_id: 'd1234567890abcdef', status: 'inactive' },
 		'deployments/d1234567890abcdef',
-		[{ op: 'add', path: '/status', value: 'active' }],
+		[{ op: 'add', path: '/status', value: 'inactive' }],
 	],
 	[
 		'objectives.update',
@@ -536,6 +751,35 @@ test('sends the values of a tool to no other server', async () => {
 	);
 	expect(error.message).toContain('another server');
 	expect(calls).toHaveLength(1);
+	const body = {
+		url: 'https://api.example.org/a',
+		method: 'POST',
+		body_template: { key: 'private' },
+	};
+	replies = [json({ ...tool, delivery: { api: body } })];
+	const other = await failure(
+		send(options, 'tools.update', {
+			tool_id,
+			api: { url: 'https://other.example.org/a' },
+		}),
+	);
+	expect(other.message).toContain('Give body_template again');
+	replies = [json({ ...tool, delivery: { api: body } }), json({ tool_id })];
+	await send(options, 'tools.update', {
+		tool_id,
+		api: {
+			url: 'https://other.example.org/a',
+			body_template: { order: '{n}' },
+		},
+	});
+	expect(calls.at(-1)?.body).toMatchObject({
+		delivery: {
+			api: {
+				url: 'https://other.example.org/a',
+				body_template: { order: '{n}' },
+			},
+		},
+	});
 });
 
 test.each<[Id, object, string]>([
@@ -766,6 +1010,40 @@ test.each<[Id, object]>([
 	['pals.update', { pal_id, layers: { llm: { api_key: 'a' } } }],
 	['pals.setMeetingEmail', { pal_id, username: 'acme-anna' }],
 	['pals.setMeetingEmail', { pal_id, username: 'bot12', allowlist: [] }],
+	['pals.setMeetingEmail', { pal_id, username: 'acme-anna', allowlist: [] }],
+	[
+		'pals.setMeetingEmail',
+		{ pal_id, username: 'acme-anna', allowlist: ['.*'] },
+	],
+	[
+		'pals.setMeetingEmail',
+		{ pal_id, username: 'acme-anna', allowlist: ['.*@.*'] },
+	],
+	[
+		'pals.setMeetingEmail',
+		{ pal_id, username: 'acme-anna', allowlist: ['.*|alex@acme.com'] },
+	],
+	[
+		'pals.setMeetingEmail',
+		{
+			pal_id,
+			username: 'acme-anna',
+			allowlist: ['alex@acme.com'],
+			allow_anybody: true,
+		},
+	],
+	[
+		'pals.setMeetingEmail',
+		{ pal_id, username: 'acme-anna', allow_anybody: false },
+	],
+	[
+		'faces.create',
+		{
+			face_name: 'Rio',
+			train_video_url: 'https://example.org/a.mp4',
+			default_voice_id: 'v0a1b2c3d4e5f',
+		},
+	],
 	[
 		'deployments.create',
 		{ pal_id, channel: 'widget', name: 'A', status: 'active' },

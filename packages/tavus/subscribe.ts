@@ -44,7 +44,7 @@ function client(resolved: string, pal_id: string) {
 		);
 	return {
 		gone: () => gone,
-		address: async () => pal.parse(await ask('GET')).callback_url || undefined,
+		address: async () => pal.parse(await ask('GET')).callback_url,
 		async save(body: Step[]) {
 			try {
 				await ask('PATCH', { body });
@@ -55,6 +55,13 @@ function client(resolved: string, pal_id: string) {
 		},
 	};
 }
+
+const taken = () =>
+	new WebhookSubscribeError(
+		'limit',
+		undefined,
+		'This PAL sends its events to another address already. Take that out in Tavus first.',
+	);
 
 /** `resource` is the id of a PAL. Its conversations from now on send their events here. */
 export async function subscribe(
@@ -70,17 +77,22 @@ export async function subscribe(
 	const tavus = client(ctx.key, resource);
 	const now = await tavus.address();
 	// A PAL has room for one address, so somebody else's is never replaced.
-	if (now && now !== target)
-		throw new WebhookSubscribeError(
-			'limit',
-			undefined,
-			'This PAL sends its events to another address already. Take that out in Tavus first.',
-		);
+	if (now && now !== target) throw taken();
 	// Tavus never shows the secret, so it is set again each time.
-	await tavus.save([
-		{ op: 'add', path: '/callback_url', value: target },
-		{ op: 'add', path: '/callback_secret', value: secret },
-	]);
+	try {
+		await tavus.save([
+			// Tavus then refuses it when somebody has just put in another one.
+			...(now === undefined
+				? []
+				: [{ op: 'test' as const, path: '/callback_url', value: now }]),
+			{ op: 'add', path: '/callback_url', value: target },
+			{ op: 'add', path: '/callback_secret', value: secret },
+		]);
+	} catch (error) {
+		const then = tavus.gone() ? undefined : await tavus.address();
+		if (then && then !== target) throw taken();
+		throw error;
+	}
 	return { vendorId: `${resource} ${target}` };
 }
 

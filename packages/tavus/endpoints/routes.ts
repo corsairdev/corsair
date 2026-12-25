@@ -15,7 +15,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			'Makes a video of a face that speaks a script. It costs minutes of your plan and takes a while: videos.get tells when it is ready.',
+			'Makes a video of a face that speaks a script. It costs minutes of your plan and takes a while: videos.get tells when it is ready. What goes beyond your plan can be charged on top by itself.',
 	},
 	'videos.get': {
 		method: 'GET',
@@ -71,7 +71,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			'Makes a face that looks like the person in a video or picture. Only do this for somebody who agreed to it. It costs one of the faces of your plan.',
+			'Makes a face that looks like the person in a video or picture. A video copies the voice of that person too. Tavus wants their explicit, informed consent, nobody under 18 and no public figure who did not agree. It costs one of the faces of your plan. What goes beyond your plan can be charged on top by itself.',
 	},
 	'faces.validateImage': {
 		method: 'POST',
@@ -109,7 +109,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			'Deletes a face with the video it was made from. Nothing can bring it back.',
+			'Deletes a face with the video it was made from. Conversations made with it stay. Nothing can bring it back.',
 	},
 	'voices.list': {
 		method: 'GET',
@@ -124,7 +124,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			'Makes a voice that sounds like the person in a recording. Only do this for somebody who agreed to it.',
+			'Makes a voice that sounds like the person in a recording. Tavus wants their explicit, informed consent, nobody under 18 and no public figure who did not agree.',
 	},
 	'voices.get': {
 		method: 'GET',
@@ -244,7 +244,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			'Starts a live video conversation and gives the link to join. It costs minutes from now until it ends.',
+			'Starts a live video conversation and gives the link to join. Anybody with the link can, unless require_auth is true. It costs minutes from now until it ends, also while nobody talks. What goes beyond your plan can be charged on top by itself. test_mode tries it for free.',
 	},
 	'conversations.joinMeeting': {
 		method: 'POST',
@@ -252,7 +252,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			'Sends a PAL into a real Google Meet, Zoom or Teams meeting, where it talks to everybody. It needs pals.setMeetingEmail first, and costs minutes.',
+			'Sends a PAL into a real Google Meet, Zoom or Teams meeting, where it talks to everybody. It needs pals.setMeetingEmail first, and costs minutes until it ends, also while nobody talks. What goes beyond your plan can be charged on top by itself. Tavus wants the people there to be told that it is an AI.',
 	},
 	'conversations.get': {
 		method: 'GET',
@@ -260,7 +260,7 @@ export const routes = {
 		query: ['verbose'],
 		riskLevel: 'read',
 		description:
-			'Gives a conversation. With verbose, also what was said and why it ended.',
+			'Gives a conversation. With verbose, also what was said and why it ended. The meeting_token of a private one is hidden.',
 	},
 	'conversations.delete': {
 		method: 'DELETE',
@@ -269,7 +269,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			'Deletes a conversation. conversations.erase also removes its files.',
+			'Deletes a conversation. End a live one with conversations.end first, since deleting may leave it running. conversations.erase also removes its files.',
 	},
 	'conversations.erase': {
 		method: 'DELETE',
@@ -278,14 +278,15 @@ export const routes = {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			'Deletes a conversation with all its files. Nothing can bring it back.',
+			'Deletes a conversation with all its files. End a live one with conversations.end first. Nothing can bring it back.',
 	},
 	'conversations.end': {
 		method: 'POST',
 		path: '/v2/conversations/{conversation_id}/end',
 		empty: true,
 		riskLevel: 'destructive',
-		description: 'Ends a conversation for everybody in it.',
+		description:
+			'Ends a conversation for everybody in it, then reads it to see that it has ended.',
 	},
 	'conversations.sendMessage': {
 		method: 'POST',
@@ -354,7 +355,8 @@ export const routes = {
 		body: 'json',
 		whole: true,
 		riskLevel: 'destructive',
-		description: 'Changes the name or the websites of a deployment.',
+		description:
+			'Changes the name, the websites or the limits of a deployment.',
 	},
 	'deployments.setStatus': {
 		method: 'PATCH',
@@ -363,7 +365,7 @@ export const routes = {
 		whole: true,
 		riskLevel: 'destructive',
 		description:
-			'Publishes a deployment or stops it. While it is active, each visitor can start conversations on your minutes.',
+			'Publishes a deployment or stops it. While it is active, each visitor can start conversations on your minutes. What goes beyond your plan can be charged on top by itself. One without a limit on the number of conversations is refused: set it with deployments.update. deployments.get shows the limits and websites.',
 	},
 	'deployments.delete': {
 		method: 'DELETE',
@@ -419,7 +421,16 @@ export const routes = {
 		whole: true,
 		riskLevel: 'destructive',
 		description:
-			'Gives a PAL an email address. Whoever may invite it there gets it into their meetings by itself, which costs minutes.',
+			'Gives a PAL an email address. Whoever is on the allowlist can invite it there, and it joins by itself, each time for a repeated meeting. That costs minutes. What goes beyond your plan can be charged on top by itself. pals.removeMeetingEmail takes it away.',
+	},
+	'pals.removeMeetingEmail': {
+		method: 'PATCH',
+		path: '/v2/pals/{pal_id}',
+		whole: true,
+		body: 'json',
+		riskLevel: 'destructive',
+		description:
+			'Takes the meeting email away from a PAL, so that nobody can invite it any more. Somebody else can take the name then.',
 	},
 	'pals.delete': {
 		method: 'DELETE',
@@ -503,7 +514,8 @@ export const routes = {
 		method: 'GET',
 		path: '/v2/tools/{tool_id}',
 		riskLevel: 'read',
-		description: 'Gives one tool, without the keys it holds.',
+		description:
+			'Gives one tool, without the keys it holds. Of its address only the server is shown.',
 	},
 	'tools.update': {
 		method: 'PATCH',
@@ -511,7 +523,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			'Changes a tool for every PAL that has it. Fields left out stay, also those inside api.',
+			'Changes a tool for every PAL that has it. Fields left out stay, also those inside api. The tool is read first and then saved whole, so a change that somebody else makes in the same moment is lost.',
 	},
 	'tools.delete': {
 		method: 'DELETE',
@@ -684,7 +696,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'write',
 		description:
-			'Reads a file or website into a document. It is ready after some minutes. No PAL knows it before pals.update or documents.update.',
+			'Reads a file or website into a document. It is ready after some minutes. English works best for now. No PAL knows it before pals.update or documents.update.',
 	},
 	'documents.get': {
 		method: 'GET',

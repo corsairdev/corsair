@@ -18,7 +18,7 @@ Makes a deployment as a draft. Nobody can use it before deployments.setStatus.
 **Risk:** `write`
 
 ```ts
-await corsair.tavus.api.deployments.create({ pal_id: 'p22f53b7b4b9', channel: 'widget', name: 'Support widget' });
+await corsair.tavus.api.deployments.create({ pal_id: 'p0123456789a', channel: 'widget', name: 'Support widget' });
 ```
 
 **Input**
@@ -28,7 +28,22 @@ await corsair.tavus.api.deployments.create({ pal_id: 'p22f53b7b4b9', channel: 'w
 | `pal_id` | `string` | Yes | AI person, from pals.list |
 | `channel` | `widget \| embed \| landing-page` | Yes | widget: a button on your website, embed: inside a page, landing-page: a page at Tavus |
 | `name` | `string` | Yes | Name |
-| `allowed_origins` | `string[]` | No | Websites that may show it |
+| `allowed_origins` | `string[]` | No | Websites that may show it. Left out, any website can, and its visitors use your minutes |
+| `limits` | `object` | No | Limits. deployments.setStatus publishes nothing without one on the number of conversations |
+
+<AccordionGroup>
+<Accordion title="limits full type">
+
+```text
+{
+  daily_call_limit?: number,
+  daily_call_limit_per_user?: number,
+  concurrent_call_limit?: number,
+  max_call_duration?: number
+}
+```
+</Accordion>
+</AccordionGroup>
 
 
 
@@ -36,7 +51,7 @@ await corsair.tavus.api.deployments.create({ pal_id: 'p22f53b7b4b9', channel: 'w
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `deployment_id` | `string \| number \| null` | No | — |
+| `deployment_id` | `string \| number` | Yes | — |
 | `pal_id` | `string \| number \| null` | No | — |
 | `channel` | `string \| number \| null` | No | — |
 | `status` | `string \| number \| null` | No | — |
@@ -147,7 +162,7 @@ await corsair.tavus.api.deployments.list({});
 | `search` | `string` | No | Only those with this in the name |
 | `status` | `(draft \| active \| inactive)[]` | No | Only these states |
 | `channel` | `(widget \| embed \| landing-page)[]` | No | Only these kinds |
-| `limit` | `number` | No | Records on a page, up to 100. Left out, 10 |
+| `limit` | `number` | No | Records on a page, up to 100. Left out, 20 |
 | `page` | `number` | No | Page. The first one is 0 |
 | `sort` | `asc \| desc` | No | Order |
 
@@ -196,12 +211,12 @@ await corsair.tavus.api.deployments.list({});
 
 `deployments.setStatus`
 
-Publishes a deployment or stops it. While it is active, each visitor can start conversations on your minutes.
+Publishes a deployment or stops it. While it is active, each visitor can start conversations on your minutes. What goes beyond your plan can be charged on top by itself. One without a limit on the number of conversations is refused: set it with deployments.update. deployments.get shows the limits and websites.
 
 **Risk:** `destructive`
 
 ```ts
-await corsair.tavus.api.deployments.setStatus({ deployment_id: 'd1234567890abcdef', status: 'active' });
+await corsair.tavus.api.deployments.setStatus({ deployment_id: 'd1234567890abcdef', status: 'inactive' });
 ```
 
 **Input**
@@ -209,7 +224,7 @@ await corsair.tavus.api.deployments.setStatus({ deployment_id: 'd1234567890abcde
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `deployment_id` | `string \| number` | Yes | Deployment, from deployments.list |
-| `status` | `active \| inactive` | Yes | active: every visitor can start conversations, inactive: nobody can |
+| `status` | `active \| inactive` | Yes | active: every visitor can start conversations. It needs a limit on their number. inactive: nobody can |
 
 
 
@@ -217,7 +232,7 @@ await corsair.tavus.api.deployments.setStatus({ deployment_id: 'd1234567890abcde
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `deployment_id` | `string \| number \| null` | No | — |
+| `deployment_id` | `string \| number` | Yes | — |
 | `pal_id` | `string \| number \| null` | No | — |
 | `channel` | `string \| number \| null` | No | — |
 | `status` | `string \| number \| null` | No | — |
@@ -242,7 +257,7 @@ await corsair.tavus.api.deployments.setStatus({ deployment_id: 'd1234567890abcde
 
 `deployments.update`
 
-Changes the name or the websites of a deployment.
+Changes the name, the websites or the limits of a deployment.
 
 **Risk:** `destructive`
 
@@ -257,6 +272,21 @@ await corsair.tavus.api.deployments.update({ deployment_id: 'd1234567890abcdef',
 | `deployment_id` | `string \| number` | Yes | Deployment, from deployments.list |
 | `name` | `string` | No | New name |
 | `allowed_origins` | `string[]` | No | Websites that may show it. They replace the old ones |
+| `limits` | `object` | No | New limits. The others stay |
+
+<AccordionGroup>
+<Accordion title="limits full type">
+
+```text
+{
+  daily_call_limit?: number,
+  daily_call_limit_per_user?: number,
+  concurrent_call_limit?: number,
+  max_call_duration?: number
+}
+```
+</Accordion>
+</AccordionGroup>
 
 
 
@@ -264,7 +294,7 @@ await corsair.tavus.api.deployments.update({ deployment_id: 'd1234567890abcdef',
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `deployment_id` | `string \| number \| null` | No | — |
+| `deployment_id` | `string \| number` | Yes | — |
 | `pal_id` | `string \| number \| null` | No | — |
 | `channel` | `string \| number \| null` | No | — |
 | `status` | `string \| number \| null` | No | — |

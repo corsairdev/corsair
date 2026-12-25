@@ -5,7 +5,8 @@ import { z } from 'zod';
 const segment = z
 	.union([z.string().min(1), z.number()])
 	.refine(
-		(value) => !/^\.{1,2}$|[\\/\u0000-\u001f\u007f]/.test(String(value)),
+		(value) =>
+			!/^\.{1,2}$|^\s|\s$|[\\/%?#\u0000-\u001f\u007f]/.test(String(value)),
 		'Not a valid id',
 	);
 /** Ids are accepted as text or as a number, so one read from a reply works as it is. */
@@ -284,7 +285,7 @@ export const tavusEndpointInputSchemas = {
 			.min(1)
 			.max(100)
 			.optional()
-			.describe('Records on a page, up to 100. Left out, 10'),
+			.describe('Records on a page, up to 100. Left out, Tavus decides'),
 		page: z
 			.number()
 			.int()
@@ -322,7 +323,11 @@ export const tavusEndpointInputSchemas = {
 				.describe(
 					'Picture of the person to learn from. Give default_voice_id too',
 				),
-			default_voice_id: ref.optional().describe('Voice, from voices.list'),
+			default_voice_id: ref
+				.optional()
+				.describe(
+					'Voice, from voices.list. Only with a picture: a video brings the voice of the person in it',
+				),
 			auto_fix_training_image: z
 				.boolean()
 				.optional()
@@ -349,6 +354,10 @@ export const tavusEndpointInputSchemas = {
 		.refine(
 			(value) => !value.train_image_url || value.default_voice_id,
 			'A picture needs default_voice_id',
+		)
+		.refine(
+			(value) => !value.train_video_url || !value.default_voice_id,
+			'A video brings the voice of the person in it. Leave out default_voice_id',
 		),
 	'faces.validateImage': z.strictObject({
 		image: FileInputSchema.describe(
@@ -621,7 +630,13 @@ export const tavusEndpointInputSchemas = {
 				.boolean()
 				.optional()
 				.describe(
-					'true only lets people in with the meeting_token of the reply',
+					'true only lets people in with the meeting_token of the reply. Left out, anybody with the link can join',
+				),
+			test_mode: z
+				.boolean()
+				.optional()
+				.describe(
+					'true only tries it out: the conversation is made as ended, no PAL joins and it costs nothing',
 				),
 			max_participants: z
 				.number()
@@ -636,13 +651,17 @@ export const tavusEndpointInputSchemas = {
 						.int()
 						.min(1)
 						.optional()
-						.describe('Longest time in seconds. Left out, one hour'),
+						.describe(
+							'Longest time in seconds. Left out, one hour. Your plan can allow less',
+						),
 					participant_left_timeout: z
 						.number()
 						.int()
 						.min(0)
 						.optional()
-						.describe('Seconds until it ends after the last person has left'),
+						.describe(
+							'Seconds until it ends after the last person has left. Left out, 0: at once',
+						),
 					participant_absent_timeout: z
 						.number()
 						.int()
@@ -740,13 +759,17 @@ export const tavusEndpointInputSchemas = {
 					.int()
 					.min(1)
 					.optional()
-					.describe('Longest time in seconds. Left out, one hour'),
+					.describe(
+						'Longest time in seconds. Left out, one hour. Your plan can allow less',
+					),
 				participant_left_timeout: z
 					.number()
 					.int()
 					.min(0)
 					.optional()
-					.describe('Seconds until it ends after the last person has left'),
+					.describe(
+						'Seconds until it ends after the last person has left. Left out, 0: at once',
+					),
 				participant_absent_timeout: z
 					.number()
 					.int()
@@ -837,7 +860,7 @@ export const tavusEndpointInputSchemas = {
 			.min(1)
 			.max(100)
 			.optional()
-			.describe('Records on a page, up to 100. Left out, 10'),
+			.describe('Records on a page, up to 100. Left out, 20'),
 		page: z
 			.number()
 			.int()
@@ -858,7 +881,40 @@ export const tavusEndpointInputSchemas = {
 			.array(z.url({ protocol: /^https?$/ }))
 			.min(1)
 			.optional()
-			.describe('Websites that may show it'),
+			.describe(
+				'Websites that may show it. Left out, any website can, and its visitors use your minutes',
+			),
+		limits: z
+			.strictObject({
+				daily_call_limit: z
+					.number()
+					.int()
+					.min(1)
+					.optional()
+					.describe('Conversations a day'),
+				daily_call_limit_per_user: z
+					.number()
+					.int()
+					.min(1)
+					.optional()
+					.describe('Conversations a day for one visitor'),
+				concurrent_call_limit: z
+					.number()
+					.int()
+					.min(1)
+					.optional()
+					.describe('Conversations at the same time'),
+				max_call_duration: z
+					.number()
+					.int()
+					.min(30)
+					.optional()
+					.describe('Longest conversation in seconds'),
+			})
+			.optional()
+			.describe(
+				'Limits. deployments.setStatus publishes nothing without one on the number of conversations',
+			),
 	}),
 	'deployments.get': z.strictObject({
 		deployment_id: segment.describe('Deployment, from deployments.list'),
@@ -872,6 +928,35 @@ export const tavusEndpointInputSchemas = {
 				.min(1)
 				.optional()
 				.describe('Websites that may show it. They replace the old ones'),
+			limits: z
+				.strictObject({
+					daily_call_limit: z
+						.number()
+						.int()
+						.min(1)
+						.optional()
+						.describe('Conversations a day'),
+					daily_call_limit_per_user: z
+						.number()
+						.int()
+						.min(1)
+						.optional()
+						.describe('Conversations a day for one visitor'),
+					concurrent_call_limit: z
+						.number()
+						.int()
+						.min(1)
+						.optional()
+						.describe('Conversations at the same time'),
+					max_call_duration: z
+						.number()
+						.int()
+						.min(30)
+						.optional()
+						.describe('Longest conversation in seconds'),
+				})
+				.optional()
+				.describe('New limits. The others stay'),
 		})
 		.refine(
 			({ deployment_id: _0, ...rest }) =>
@@ -883,7 +968,7 @@ export const tavusEndpointInputSchemas = {
 		status: z
 			.enum(['active', 'inactive'])
 			.describe(
-				'active: every visitor can start conversations, inactive: nobody can',
+				'active: every visitor can start conversations. It needs a limit on their number. inactive: nobody can',
 			),
 	}),
 	'deployments.delete': z.strictObject({
@@ -965,7 +1050,7 @@ export const tavusEndpointInputSchemas = {
 				.enum(['auto', 'always', 'off'])
 				.optional()
 				.describe(
-					'When it says that it is an AI. auto: only in conversations with policy eu',
+					'When it says that it is an AI. auto: only in conversations with policy eu. Tavus wants people to be told clearly, so give always unless your page says it',
 				),
 			verbal_disclosure: z
 				.string()
@@ -1148,7 +1233,9 @@ export const tavusEndpointInputSchemas = {
 							callouts: z
 								.enum(['off', 'on'])
 								.optional()
-								.describe('on speaks up about what it sees. Only with raven-2'),
+								.describe(
+									'on speaks up about what it sees. Only with raven-2, where it is on unless you give off',
+								),
 							emotion_recognition: z
 								.enum(['auto', 'limited', 'full'])
 								.optional()
@@ -1299,7 +1386,7 @@ export const tavusEndpointInputSchemas = {
 				.enum(['auto', 'always', 'off'])
 				.optional()
 				.describe(
-					'When it says that it is an AI. auto: only in conversations with policy eu',
+					'When it says that it is an AI. auto: only in conversations with policy eu. Tavus wants people to be told clearly, so give always unless your page says it',
 				),
 			verbal_disclosure: z
 				.string()
@@ -1482,7 +1569,9 @@ export const tavusEndpointInputSchemas = {
 							callouts: z
 								.enum(['off', 'on'])
 								.optional()
-								.describe('on speaks up about what it sees. Only with raven-2'),
+								.describe(
+									'on speaks up about what it sees. Only with raven-2, where it is on unless you give off',
+								),
 							emotion_recognition: z
 								.enum(['auto', 'limited', 'full'])
 								.optional()
@@ -1594,25 +1683,48 @@ export const tavusEndpointInputSchemas = {
 				!value.layers?.tts?.voice_id || !value.layers.tts.external_voice_id,
 			'Give voice_id or external_voice_id, not both',
 		),
-	'pals.setMeetingEmail': z.strictObject({
+	'pals.setMeetingEmail': z
+		.strictObject({
+			pal_id: segment.describe('AI person, from pals.list'),
+			username: z
+				.string()
+				.toLowerCase()
+				.regex(/^[a-z0-9][a-z0-9._-]*[a-z0-9]$/)
+				.refine(
+					(name) => !/^bot\d+$/.test(name),
+					'Tavus keeps names such as bot1',
+				)
+				.describe(
+					'Part before @tavusinvite.com. pals.checkUsername tells if it is free',
+				),
+			allowlist: z
+				.array(
+					z
+						.string()
+						.regex(
+							/^[^|()\s]+@([A-Za-z0-9-]+\\?\.)+[A-Za-z]{2,}$/,
+							'Give an email address, or a pattern for one domain such as .*@acme\\.com',
+						),
+				)
+				.min(1)
+				.optional()
+				.describe(
+					'Who may invite it: email addresses, or patterns for one domain such as .@acme\\.com',
+				),
+			allow_anybody: z
+				.boolean()
+				.optional()
+				.describe(
+					'true instead of an allowlist: anybody who knows the address can bring the PAL into a meeting on your minutes',
+				),
+		})
+		.refine(
+			(value) =>
+				(value.allowlist === undefined) === (value.allow_anybody === true),
+			'Give an allowlist, or allow_anybody: true',
+		),
+	'pals.removeMeetingEmail': z.strictObject({
 		pal_id: segment.describe('AI person, from pals.list'),
-		username: z
-			.string()
-			.toLowerCase()
-			.regex(/^[a-z0-9][a-z0-9._-]*[a-z0-9]$/)
-			.refine(
-				(name) => !/^bot\d+$/.test(name),
-				'Tavus keeps names such as bot1',
-			)
-			.describe(
-				'Part before @tavusinvite.com. pals.checkUsername tells if it is free',
-			),
-		allowlist: z
-			.array(z.string().min(1))
-			.min(0)
-			.describe(
-				'Who may invite it: email addresses, or patterns such as .@acme\\.com. An empty list lets anybody invite it',
-			),
 	}),
 	'pals.delete': z.strictObject({
 		pal_id: segment.describe('AI person, from pals.list'),
@@ -2157,7 +2269,7 @@ export const tavusEndpointInputSchemas = {
 			.min(1)
 			.max(100)
 			.optional()
-			.describe('Records on a page, up to 100. Left out, 10'),
+			.describe('Records on a page, up to 100. Left out, Tavus decides'),
 	}),
 	'guardrails.get': z.strictObject({
 		guardrail_id: segment.describe('Guardrail, by uuid from guardrails.list'),
@@ -2407,7 +2519,7 @@ export const tavusEndpointOutputSchemas = {
 		total_count: count.nullish(),
 	}),
 	'videos.create': z.looseObject({
-		video_id: text.nullish(),
+		video_id: text,
 		video_name: text.nullish(),
 		status: text.nullish(),
 		hosted_url: text.nullish(),
@@ -2449,10 +2561,7 @@ export const tavusEndpointOutputSchemas = {
 		),
 		total_count: count.nullish(),
 	}),
-	'faces.create': z.looseObject({
-		face_id: text.nullish(),
-		status: text.nullish(),
-	}),
+	'faces.create': z.looseObject({ face_id: text, status: text.nullish() }),
 	'faces.validateImage': z.looseObject({
 		passed: flag.nullish(),
 		message: text.nullish(),
@@ -2486,7 +2595,7 @@ export const tavusEndpointOutputSchemas = {
 		model_name: text.nullish(),
 	}),
 	'faces.update': z.looseObject({
-		face_id: text.nullish(),
+		face_id: text,
 		face_name: text.nullish(),
 		default_voice_id: text.nullish(),
 		original_voice_id: text.nullish(),
@@ -2497,16 +2606,34 @@ export const tavusEndpointOutputSchemas = {
 		data: z.array(voiceReply),
 		total_count: count.nullish(),
 	}),
-	'voices.create': voiceReply,
+	'voices.create': z.looseObject({
+		voice_id: text,
+		voice_name: text.nullish(),
+		description: text.nullish(),
+		voice_type: text.nullish(),
+		status: text.nullish(),
+		error_message: text.nullish(),
+		tags: z.array(text).nullish(),
+		created_at: text.nullish(),
+	}),
 	'voices.get': voiceReply,
-	'voices.update': voiceReply,
+	'voices.update': z.looseObject({
+		voice_id: text,
+		voice_name: text.nullish(),
+		description: text.nullish(),
+		voice_type: text.nullish(),
+		status: text.nullish(),
+		error_message: text.nullish(),
+		tags: z.array(text).nullish(),
+		created_at: text.nullish(),
+	}),
 	'voices.delete': z.null(),
 	'memories.list': z.looseObject({ data: z.array(memoryStoreSummaryReply) }),
 	'memories.create': z.looseObject({
-		memory_store_id: text.nullish(),
+		memory_store_id: text,
 		pal_id: text.nullish(),
 		participant_tag: text.nullish(),
-		pinned_memories: z.array(pinnedMemoryReply),
+		pinned_memories: z.array(pinnedMemoryReply).nullish(),
 		learned: learnedMemoryReply.nullish(),
 		created_at: text.nullish(),
 		updated_at: text.nullish(),
@@ -2524,8 +2651,18 @@ export const tavusEndpointOutputSchemas = {
 	'memories.listFacts': z.looseObject({
 		pinned_memories: z.array(pinnedMemoryReply),
 	}),
-	'memories.addFact': pinnedMemoryReply,
-	'memories.updateFact': pinnedMemoryReply,
+	'memories.addFact': z.looseObject({
+		memory_id: text,
+		memory: text.nullish(),
+		created_at: text.nullish(),
+		updated_at: text.nullish(),
+	}),
+	'memories.updateFact': z.looseObject({
+		memory_id: text,
+		memory: text.nullish(),
+		created_at: text.nullish(),
+		updated_at: text.nullish(),
+	}),
 	'memories.deleteFact': z.null(),
 	'memories.getLearned': learnedMemoryReply,
 	'memories.deleteProfile': z.null(),
@@ -2547,7 +2684,7 @@ export const tavusEndpointOutputSchemas = {
 		total_count: count.nullish(),
 	}),
 	'conversations.create': z.looseObject({
-		conversation_id: text.nullish(),
+		conversation_id: text,
 		conversation_name: text.nullish(),
 		room_url: text.nullish(),
 		conversation_url: text.nullish(),
@@ -2557,7 +2694,7 @@ export const tavusEndpointOutputSchemas = {
 		meeting_token: text.nullish(),
 	}),
 	'conversations.joinMeeting': z.looseObject({
-		conversation_id: text.nullish(),
+		conversation_id: text,
 		conversation_name: text.nullish(),
 		room_url: text.nullish(),
 		conversation_url: text.nullish(),
@@ -2589,7 +2726,9 @@ export const tavusEndpointOutputSchemas = {
 	}),
 	'conversations.delete': z.null(),
 	'conversations.erase': z.null(),
-	'conversations.end': z.null(),
+	'conversations.end': z
+		.looseObject({ conversation_id: text, status: z.literal('ended') })
+		.nullable(),
 	'conversations.sendMessage': z.null(),
 	'conversations.speak': z.null(),
 	'conversations.interrupt': z.null(),
@@ -2603,10 +2742,61 @@ export const tavusEndpointOutputSchemas = {
 		page: count.nullish(),
 		limit: count.nullish(),
 	}),
-	'deployments.create': deploymentReply,
+	'deployments.create': z.looseObject({
+		deployment_id: text,
+		pal_id: text.nullish(),
+		channel: text.nullish(),
+		status: text.nullish(),
+		name: text.nullish(),
+		has_password: flag.nullish(),
+		customization: map.nullish(),
+		replica_thumbnail_video_url: text.nullish(),
+		thumbnail_video_url: text.nullish(),
+		thumbnail_image_url: text.nullish(),
+		limits: map.nullish(),
+		allowed_origins: z.array(text).nullish(),
+		usage_total: count.nullish(),
+		usage_today: count.nullish(),
+		created_at: text.nullish(),
+		updated_at: text.nullish(),
+	}),
 	'deployments.get': deploymentReply,
-	'deployments.update': deploymentReply,
-	'deployments.setStatus': deploymentReply,
+	'deployments.update': z.looseObject({
+		deployment_id: text,
+		pal_id: text.nullish(),
+		channel: text.nullish(),
+		status: text.nullish(),
+		name: text.nullish(),
+		has_password: flag.nullish(),
+		customization: map.nullish(),
+		replica_thumbnail_video_url: text.nullish(),
+		thumbnail_video_url: text.nullish(),
+		thumbnail_image_url: text.nullish(),
+		limits: map.nullish(),
+		allowed_origins: z.array(text).nullish(),
+		usage_total: count.nullish(),
+		usage_today: count.nullish(),
+		created_at: text.nullish(),
+		updated_at: text.nullish(),
+	}),
+	'deployments.setStatus': z.looseObject({
+		deployment_id: text,
+		pal_id: text.nullish(),
+		channel: text.nullish(),
+		status: text.nullish(),
+		name: text.nullish(),
+		has_password: flag.nullish(),
+		customization: map.nullish(),
+		replica_thumbnail_video_url: text.nullish(),
+		thumbnail_video_url: text.nullish(),
+		thumbnail_image_url: text.nullish(),
+		limits: map.nullish(),
+		allowed_origins: z.array(text).nullish(),
+		usage_total: count.nullish(),
+		usage_today: count.nullish(),
+		created_at: text.nullish(),
+		updated_at: text.nullish(),
+	}),
 	'deployments.delete': z.null(),
 	'pals.list': z.looseObject({
 		data: z.array(
@@ -2677,7 +2867,7 @@ export const tavusEndpointOutputSchemas = {
 		total_count: count.nullish(),
 	}),
 	'pals.create': z.looseObject({
-		pal_id: text.nullish(),
+		pal_id: text,
 		pal_name: text.nullish(),
 		conferencing_email: text.nullish(),
 		created_at: text.nullish(),
@@ -2769,17 +2959,21 @@ export const tavusEndpointOutputSchemas = {
 		updated_at: text.nullish(),
 	}),
 	'pals.update': z.looseObject({
-		pal_id: text.nullish(),
+		pal_id: text,
 		discarded_maker_changes: flag.nullish(),
 	}),
 	'pals.setMeetingEmail': z.looseObject({
-		pal_id: text.nullish(),
+		pal_id: text,
+		discarded_maker_changes: flag.nullish(),
+	}),
+	'pals.removeMeetingEmail': z.looseObject({
+		pal_id: text,
 		discarded_maker_changes: flag.nullish(),
 	}),
 	'pals.delete': z.null(),
 	'connectors.list': z.looseObject({ data: z.array(connectorReply) }),
 	'connectors.create': z.looseObject({
-		connector_id: text.nullish(),
+		connector_id: text,
 		owner_id: count.nullish(),
 		team_id: count.nullish(),
 		name: text.nullish(),
@@ -2798,7 +2992,23 @@ export const tavusEndpointOutputSchemas = {
 		oauth_state: text.nullish(),
 	}),
 	'connectors.get': connectorReply,
-	'connectors.rename': connectorReply,
+	'connectors.rename': z.looseObject({
+		connector_id: text,
+		owner_id: count.nullish(),
+		team_id: count.nullish(),
+		name: text.nullish(),
+		source: text.nullish(),
+		server_url: text.nullish(),
+		auth_config: map.nullish(),
+		selected_tool_names: z.array(text).nullish(),
+		oauth_status: text.nullish(),
+		oauth_scopes: z.array(text).nullish(),
+		access_token_expires_at: text.nullish(),
+		last_indexed_at: text.nullish(),
+		last_index_error: text.nullish(),
+		created_at: text.nullish(),
+		updated_at: text.nullish(),
+	}),
 	'connectors.delete': z.null(),
 	'connectors.listTools': z.looseObject({
 		tools: z
@@ -2822,16 +3032,46 @@ export const tavusEndpointOutputSchemas = {
 			.nullish(),
 	}),
 	'connectors.reconnect': z.looseObject({
-		authorize_url: text.nullish(),
+		authorize_url: text,
 		oauth_state: text.nullish(),
 	}),
 	'tools.list': z.looseObject({
 		data: z.array(toolReply),
 		total_count: count.nullish(),
 	}),
-	'tools.create': toolReply,
+	'tools.create': z.looseObject({
+		tool_id: text,
+		owner_id: count.nullish(),
+		name: text.nullish(),
+		description: text.nullish(),
+		parameters: map.nullish(),
+		delivery: toolDeliveryReply.nullish(),
+		is_system_tool: flag.nullish(),
+		trigger_type: text.nullish(),
+		origin: text.nullish(),
+		on_call: text.nullish(),
+		on_resolve: text.nullish(),
+		static_filler: text.nullish(),
+		created_at: text.nullish(),
+		updated_at: text.nullish(),
+	}),
 	'tools.get': toolReply,
-	'tools.update': toolReply,
+	'tools.update': z.looseObject({
+		tool_id: text,
+		owner_id: count.nullish(),
+		name: text.nullish(),
+		description: text.nullish(),
+		parameters: map.nullish(),
+		delivery: toolDeliveryReply.nullish(),
+		is_system_tool: flag.nullish(),
+		trigger_type: text.nullish(),
+		origin: text.nullish(),
+		on_call: text.nullish(),
+		on_resolve: text.nullish(),
+		static_filler: text.nullish(),
+		created_at: text.nullish(),
+		updated_at: text.nullish(),
+	}),
 	'tools.delete': z.null(),
 	'pals.listTools': z.looseObject({ data: z.array(toolReply) }),
 	'pals.attachTools': z.looseObject({ data: z.array(toolReply) }),
@@ -2854,8 +3094,18 @@ export const tavusEndpointOutputSchemas = {
 		data: z.record(z.string(), skillAttachmentReply),
 	}),
 	'pals.getSkill': skillAttachmentReply,
-	'pals.setSkill': skillAttachmentReply,
-	'pals.updateSkill': skillAttachmentReply,
+	'pals.setSkill': z.looseObject({
+		skill_id: text,
+		config: map.nullish(),
+		attached_at: text.nullish(),
+		updated_at: text.nullish(),
+	}),
+	'pals.updateSkill': z.looseObject({
+		skill_id: text,
+		config: map.nullish(),
+		attached_at: text.nullish(),
+		updated_at: text.nullish(),
+	}),
 	'pals.detachSkill': z.null(),
 	'objectives.list': z.looseObject({
 		data: z.array(
@@ -2876,7 +3126,7 @@ export const tavusEndpointOutputSchemas = {
 		total_count: count.nullish(),
 	}),
 	'objectives.create': z.looseObject({
-		objectives_id: text.nullish(),
+		objectives_id: text,
 		objective_name: text.nullish(),
 		status: text.nullish(),
 		created_at: text.nullish(),
@@ -2895,7 +3145,9 @@ export const tavusEndpointOutputSchemas = {
 			updated_at: text.nullish(),
 		}),
 	}),
-	'objectives.update': z.looseObject({ message: text }),
+	'objectives.update': z.looseObject({
+		message: z.string().regex(/updated successfully|has these values already/),
+	}),
 	'objectives.delete': z.null(),
 	'guardrails.list': z.looseObject({
 		data: z.array(
@@ -2916,7 +3168,7 @@ export const tavusEndpointOutputSchemas = {
 		limit: count.nullish(),
 	}),
 	'guardrails.create': z.looseObject({
-		uuid: text.nullish(),
+		uuid: text,
 		guardrail_name: text.nullish(),
 		guardrail_prompt: text.nullish(),
 		modality: text.nullish(),
@@ -2947,7 +3199,7 @@ export const tavusEndpointOutputSchemas = {
 		updated_at: text.nullish(),
 	}),
 	'guardrails.update': z.looseObject({
-		uuid: text.nullish(),
+		uuid: text,
 		guardrail_name: text.nullish(),
 		guardrail_prompt: text.nullish(),
 		modality: text.nullish(),
@@ -2983,7 +3235,7 @@ export const tavusEndpointOutputSchemas = {
 		limit: count.nullish(),
 	}),
 	'documents.create': z.looseObject({
-		document_id: text.nullish(),
+		document_id: text,
 		document_name: text.nullish(),
 		document_url: text.nullish(),
 		status: text.nullish(),
@@ -3019,7 +3271,7 @@ export const tavusEndpointOutputSchemas = {
 		crawl_count: count.nullish(),
 	}),
 	'documents.update': z.looseObject({
-		document_id: text.nullish(),
+		document_id: text,
 		document_name: text.nullish(),
 		document_url: text.nullish(),
 		status: text.nullish(),
@@ -3038,7 +3290,7 @@ export const tavusEndpointOutputSchemas = {
 	}),
 	'documents.delete': z.null(),
 	'documents.recrawl': z.looseObject({
-		document_id: text.nullish(),
+		document_id: text,
 		document_name: text.nullish(),
 		document_url: text.nullish(),
 		status: text.nullish(),
@@ -3070,7 +3322,7 @@ export const tavusEndpointOutputSchemas = {
 		limit: count.nullish(),
 	}),
 	'pronunciations.create': z.looseObject({
-		pronunciation_dictionary_id: text.nullish(),
+		pronunciation_dictionary_id: text,
 		name: text.nullish(),
 		rules: z
 			.array(
@@ -3106,7 +3358,7 @@ export const tavusEndpointOutputSchemas = {
 		updated_at: text.nullish(),
 	}),
 	'pronunciations.update': z.looseObject({
-		pronunciation_dictionary_id: text.nullish(),
+		pronunciation_dictionary_id: text,
 		name: text.nullish(),
 		rules: z
 			.array(

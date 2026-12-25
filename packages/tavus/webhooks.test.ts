@@ -197,7 +197,32 @@ describe('setup', () => {
 		await expect(
 			contract.subscribe!(ctx, { target, secret, resource: pal }),
 		).resolves.toEqual({ vendorId: `${pal} ${target}` });
+		expect(calls[1]).toEqual({
+			...saved,
+			body: [
+				{ op: 'test', path: '/callback_url', value: before },
+				...saved.body,
+			],
+		});
+	});
+
+	it('has nothing to compare on a PAL that never had an address', async () => {
+		replies = [Response.json({ pal_id: pal })];
+		await contract.subscribe!(ctx, { target, secret, resource: pal });
 		expect(calls[1]).toEqual(saved);
+	});
+
+	it('gives way when somebody puts in an address in between', async () => {
+		const subscribe = () =>
+			contract.subscribe!(ctx, { target, secret, resource: pal });
+		replies = [
+			has(null),
+			new Response('{}', { status: 400 }),
+			has('https://other.example.org'),
+		];
+		await expect(subscribe()).rejects.toMatchObject({ code: 'limit' });
+		replies = [has(null), new Response('{}', { status: 400 }), has(null)];
+		await expect(subscribe()).rejects.toMatchObject({ status: 400 });
 	});
 
 	it('takes "not changed" for an answer', async () => {

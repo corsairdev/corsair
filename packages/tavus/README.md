@@ -25,6 +25,6 @@ const result = await corsair.tavus.api.conversations.get({"conversation_id": "c1
 
 ## Good to know
 
-A PAL is an AI person: a prompt, a voice, knowledge and tools. Conversations and videos spend the minutes of your plan. conversations.create starts one that is live at once, and conversations.joinMeeting sends the PAL into a real meeting. Making a face or a voice copies a real person: only do it for somebody who agreed. Keys and header values that PALs and tools hold are left out of replies. To receive events, the address of your server is saved on one PAL, which has room for one address.
+A PAL is an AI person: a prompt, a voice, knowledge and tools. Conversations and videos spend the minutes of your plan, and what goes beyond it can be charged on top by itself. conversations.create starts one that is live at once, unless test_mode is true, and conversations.joinMeeting sends the PAL into a real meeting. Making a face or a voice copies a real person: Tavus asks for the explicit, informed consent of that person and allows nobody under 18. It also wants people to be told clearly that they talk to an AI. Keys, header values and the paths of addresses that PALs and tools hold are left out of replies. To receive events, the address of your server is saved on one PAL, which has room for one address. The signature of an event carries no time, so use event, conversationId and timestamp together to drop repeats.
 
 [Tavus API reference](https://docs.tavus.io/api-reference/overview)

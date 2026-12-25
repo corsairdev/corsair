@@ -63,11 +63,32 @@ function problem(_status: number, body: unknown): Problem {
 }
 
 const HIDDEN = '[hidden]';
-/** An address without a login, and without the values behind its question mark. */
+/** The server of an address. Its path can hold a secret as well as its values, as in the webhooks of Slack. */
 function address(raw: string) {
-	return raw
-		.replace(/^([a-z]+:\/\/)[^/?#]*@/i, '$1')
-		.replace(/([?&][^=&#]+)=[^&#]*/g, `$1=${HIDDEN}`);
+	const [, scheme, server, rest] =
+		/^([a-z][a-z0-9+.-]*:\/\/)(?:[^/?#]*@)?([^/?#]*)(.*)$/is.exec(raw) ?? [];
+	if (!scheme) return HIDDEN;
+	return `${scheme}${server}${rest && rest !== '/' ? `/${HIDDEN}` : rest}`;
+}
+/** What a read hides would break a live PAL or tool if it was saved. Three stars in a prompt are fine, in an address or a list of values they are not. */
+function refuseHidden(value: unknown, name = ''): void {
+	if (Array.isArray(value))
+		for (const entry of value) refuseHidden(entry, name);
+	else if (value && typeof value === 'object')
+		for (const [key, part] of Object.entries(value))
+			refuseHidden(
+				part,
+				/^(query_params|body_template)$/.test(name) ? name : key,
+			);
+	else if (
+		typeof value === 'string' &&
+		(/(\[|%5b)hidden(\]|%5d)/i.test(value) ||
+			(/url$|^(query_params|body_template)$/.test(name) &&
+				/(\*|%2a){3}/i.test(value)))
+	)
+		throw new Error(
+			'A value holds [hidden] or ***, which stands for something the reply left out. Nothing was sent. Give the real value or leave the field out.',
+		);
 }
 /** Keeps the names and hides the values. */
 function names(part: unknown) {
@@ -84,7 +105,11 @@ function clean(value: unknown, name = ''): unknown {
 	const request = 'method' in value || name === 'api';
 	return Object.fromEntries(
 		Object.entries(value).map(([name, part]) => {
-			if (/^(api_key|callback_secret|oauth_state|password)$/.test(name))
+			if (
+				/^(api_key|callback_secret|oauth_state|password|meeting_token)$/.test(
+					name,
+				)
+			)
 				return [name, part && HIDDEN];
 			if (/^(headers|query_params)$/.test(name)) return [name, names(part)];
 			if (/^(auth|auth_config)$/.test(name))
@@ -94,7 +119,7 @@ function clean(value: unknown, name = ''): unknown {
 				return [name, names(part)];
 			if (
 				typeof part === 'string' &&
-				(/^(callback_url|base_url|server_url)$/.test(name) ||
+				(/^(callback_url|webhook_url|base_url|server_url)$/.test(name) ||
 					(name === 'url' && request))
 			)
 				return [name, address(part)];
@@ -122,7 +147,14 @@ export async function send(resolved: string, id: Id, args: Loose) {
 	const to = target(resolved);
 	const call: Call = (name, sent, query) =>
 		run(id, table[name], { ...to, query }, sent, problem);
-	return clean(await ask(call, id, args));
+	refuseHidden(args);
+	const reply = await ask(call, id, args);
+	const shown = clean(reply);
+	// Whoever starts a private conversation needs the token to let people in.
+	const { meeting_token } = Object(reply);
+	return id === 'conversations.create' && meeting_token
+		? { ...Object(shown), meeting_token }
+		: shown;
 }
 
 export type Step = {
@@ -137,12 +169,17 @@ async function patch(
 	id: Id,
 	record: Record<string, string>,
 	body: Step[],
+	key?: string,
 ) {
 	try {
 		return await call(id, { ...record, body });
 	} catch (error) {
 		if (error instanceof ApiError && error.status === 304)
-			return { ...record, message: 'It has these values already' };
+			return {
+				...record,
+				...(key && { [key]: Object.values(record)[0] }),
+				message: 'It has these values already',
+			};
 		throw error;
 	}
 }
@@ -171,7 +208,8 @@ function steps(
 					out.push({ op: 'add', path: `/layers/${layer}`, value: fields });
 				else
 					for (const [name, value] of Object.entries(fields))
-						out.push({ op: 'add', path: `/layers/${layer}/${name}`, value });
+						if (value !== undefined)
+							out.push({ op: 'add', path: `/layers/${layer}/${name}`, value });
 			}
 	}
 	// A PAL has a voice of Tavus or one of another service, so the new one takes the place of the other.
@@ -219,6 +257,17 @@ const delivery = (api: unknown, connectors: unknown) =>
 			? { app_message: false, connectors }
 			: undefined;
 
+/** Whether something limits the number of conversations. How long one takes is no such limit. */
+const capped = (limits: unknown, name = ''): boolean =>
+	plain(limits)
+		? Object.entries(limits).some(([key, part]) =>
+				capped(part, `${name} ${key}`),
+			)
+		: typeof limits === 'number' &&
+			limits > 0 &&
+			!/duration|second|minute/i.test(name);
+const pause = () => new Promise((done) => setTimeout(done, 1000));
+
 async function ask(call: Call, id: Id, args: Loose): Promise<unknown> {
 	const message = (event: string, properties?: Loose) =>
 		call(id, {
@@ -256,6 +305,23 @@ async function ask(call: Call, id: Id, args: Loose): Promise<unknown> {
 				model,
 			});
 		}
+		case 'conversations.end': {
+			const { conversation_id } = args;
+			const over = async () => {
+				const { status } = Object(
+					await call('conversations.get', { conversation_id }),
+				);
+				return status === 'ended';
+			};
+			await call(id, args);
+			for (let turn = 0; turn < 4; turn++) {
+				if (turn) await pause();
+				if (await over()) return { conversation_id, status: 'ended' };
+			}
+			throw new Error(
+				'Tavus took the request, but the conversation has not ended, so it still costs minutes. Look at conversations.get and try again.',
+			);
+		}
 		case 'conversations.sendMessage':
 			return message('respond', { text: args.text });
 		case 'conversations.speak':
@@ -281,7 +347,7 @@ async function ask(call: Call, id: Id, args: Loose): Promise<unknown> {
 				: { pal_id, message: 'It has these values already' };
 		}
 		case 'pals.setMeetingEmail': {
-			const { pal_id, username, allowlist } = args;
+			const { pal_id, username, allowlist = [] } = args;
 			const { pal_id: found, layers } = Object(
 				await call('pals.get', { pal_id }),
 			);
@@ -293,6 +359,27 @@ async function ask(call: Call, id: Id, args: Loose): Promise<unknown> {
 					? { op: 'add', path: '/layers/conferencing', value: conferencing }
 					: { op: 'add', path: '/layers', value: { conferencing } },
 			]);
+		}
+		case 'pals.removeMeetingEmail': {
+			const { pal_id } = args;
+			const read = async () => {
+				const now = Object(await call('pals.get', { pal_id }));
+				if (now.pal_id !== pal_id)
+					throw new Error(
+						'The PAL could not be read, so it is not known whether it has a meeting email. Look at pals.get.',
+					);
+				return Object(now.layers).conferencing;
+			};
+			if (!(await read()))
+				return { pal_id, message: 'It has no meeting email' };
+			await patch(call, id, { pal_id: String(pal_id) }, [
+				{ op: 'remove', path: '/layers/conferencing' },
+			]);
+			if (await read())
+				throw new Error(
+					'Tavus took the request, but the PAL still has its meeting email. Take it away in the PAL Maker, or name only yourself with pals.setMeetingEmail.',
+				);
+			return { pal_id, message: 'The meeting email is gone' };
 		}
 		case 'objectives.update': {
 			const { objectives_id, clear, ...wanted } = args;
@@ -315,6 +402,7 @@ async function ask(call: Call, id: Id, args: Loose): Promise<unknown> {
 				id,
 				{ guardrail_id: String(guardrail_id) },
 				steps({}, wanted),
+				'uuid',
 			);
 		}
 		case 'pronunciations.update': {
@@ -324,11 +412,27 @@ async function ask(call: Call, id: Id, args: Loose): Promise<unknown> {
 				id,
 				{ dictionary_id: String(dictionary_id) },
 				steps({}, wanted),
+				'pronunciation_dictionary_id',
 			);
 		}
+		case 'deployments.create':
+			return call(id, { ...args, status: 'draft' });
 		case 'deployments.update':
 		case 'deployments.setStatus': {
 			const { deployment_id, ...wanted } = args;
+			if (wanted.limits || wanted.status === 'active') {
+				const now = Object(await call('deployments.get', { deployment_id }));
+				if (now.deployment_id !== deployment_id)
+					throw new Error(
+						'The deployment could not be read, so nothing was changed.',
+					);
+				if (wanted.limits)
+					wanted.limits = { ...Object(now.limits), ...Object(wanted.limits) };
+				else if (!capped(now.limits))
+					throw new Error(
+						'This deployment has no limit on the number of conversations, so its visitors could use up all your minutes. Nothing was changed. Give daily_call_limit with deployments.update first.',
+					);
+			}
 			return patch(
 				call,
 				id,
@@ -361,14 +465,13 @@ async function ask(call: Call, id: Id, args: Loose): Promise<unknown> {
 				throw new Error(
 					'This tool holds a key or headers, which would be lost. Nothing was changed. Change where it calls in Tavus.',
 				);
-			if (
-				plain(api) &&
-				api.url &&
-				host(api.url) !== host(old.url) &&
-				Object.keys(Object(old.query_params)).length
-			)
+			const moved = plain(api) && api.url && host(api.url) !== host(old.url);
+			const sent = ['query_params', 'body_template'].filter(
+				(name) => Object.keys(Object(old[name])).length && !Object(api)[name],
+			);
+			if (moved && sent.length)
 				throw new Error(
-					'This tool sends values in its address, which would go to another server. Nothing was changed. Make a new tool for it.',
+					`This tool sends values that would go to another server. Nothing was changed. Give ${sent.join(' and ')} again with the new url.`,
 				);
 			// What the tool does not have comes back as null.
 			const kept = Object.fromEntries(

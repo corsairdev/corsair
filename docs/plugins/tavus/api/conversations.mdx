@@ -13,12 +13,12 @@ Part of the [Tavus API reference](/plugins/tavus/api), which lists every operati
 
 `conversations.create`
 
-Starts a live video conversation and gives the link to join. It costs minutes from now until it ends.
+Starts a live video conversation and gives the link to join. Anybody with the link can, unless require_auth is true. It costs minutes from now until it ends, also while nobody talks. What goes beyond your plan can be charged on top by itself. test_mode tries it for free.
 
 **Risk:** `destructive`
 
 ```ts
-await corsair.tavus.api.conversations.create({ pal_id: 'p22f53b7b4b9' });
+await corsair.tavus.api.conversations.create({ pal_id: 'p0123456789a', test_mode: true });
 ```
 
 **Input**
@@ -38,7 +38,8 @@ await corsair.tavus.api.conversations.create({ pal_id: 'p22f53b7b4b9' });
 | `objectives_id` | `string` | No | Goals for this conversation, from objectives.list |
 | `policy` | `eu` | No | eu keeps to the rules of the EU for people there: it says that it is an AI and does not read feelings, unless the PAL is set another way |
 | `audio_only` | `boolean` | No | true has a voice and no picture |
-| `require_auth` | `boolean` | No | true only lets people in with the meeting_token of the reply |
+| `require_auth` | `boolean` | No | true only lets people in with the meeting_token of the reply. Left out, anybody with the link can join |
+| `test_mode` | `boolean` | No | true only tries it out: the conversation is made as ended, no PAL joins and it costs nothing |
 | `max_participants` | `number` | No | People at most, with the PAL as one |
 | `properties` | `object` | No | Limits and looks |
 
@@ -64,7 +65,7 @@ await corsair.tavus.api.conversations.create({ pal_id: 'p22f53b7b4b9' });
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `conversation_id` | `string \| number \| null` | No | — |
+| `conversation_id` | `string \| number` | Yes | — |
 | `conversation_name` | `string \| number \| null` | No | — |
 | `room_url` | `string \| number \| null` | No | — |
 | `conversation_url` | `string \| number \| null` | No | — |
@@ -81,7 +82,7 @@ await corsair.tavus.api.conversations.create({ pal_id: 'p22f53b7b4b9' });
 
 `conversations.delete`
 
-Deletes a conversation. conversations.erase also removes its files.
+Deletes a conversation. End a live one with conversations.end first, since deleting may leave it running. conversations.erase also removes its files.
 
 **Risk:** `destructive` · **Irreversible**
 
@@ -106,7 +107,7 @@ await corsair.tavus.api.conversations.delete({ conversation_id: 'c123456' });
 
 `conversations.end`
 
-Ends a conversation for everybody in it.
+Ends a conversation for everybody in it, then reads it to see that it has ended.
 
 **Risk:** `destructive`
 
@@ -122,7 +123,13 @@ await corsair.tavus.api.conversations.end({ conversation_id: 'c123456' });
 
 
 
-**Output:** `null`
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `conversation_id` | `string \| number` | Yes | — |
+| `status` | `ended` | Yes | — |
+
 
 
 ---
@@ -131,7 +138,7 @@ await corsair.tavus.api.conversations.end({ conversation_id: 'c123456' });
 
 `conversations.erase`
 
-Deletes a conversation with all its files. Nothing can bring it back.
+Deletes a conversation with all its files. End a live one with conversations.end first. Nothing can bring it back.
 
 **Risk:** `destructive` · **Irreversible**
 
@@ -156,7 +163,7 @@ await corsair.tavus.api.conversations.erase({ conversation_id: 'c123456' });
 
 `conversations.get`
 
-Gives a conversation. With verbose, also what was said and why it ended.
+Gives a conversation. With verbose, also what was said and why it ended. The meeting_token of a private one is hidden.
 
 **Risk:** `read`
 
@@ -235,12 +242,12 @@ await corsair.tavus.api.conversations.interrupt({ conversation_id: 'c123456' });
 
 `conversations.joinMeeting`
 
-Sends a PAL into a real Google Meet, Zoom or Teams meeting, where it talks to everybody. It needs pals.setMeetingEmail first, and costs minutes.
+Sends a PAL into a real Google Meet, Zoom or Teams meeting, where it talks to everybody. It needs pals.setMeetingEmail first, and costs minutes until it ends, also while nobody talks. What goes beyond your plan can be charged on top by itself. Tavus wants the people there to be told that it is an AI.
 
 **Risk:** `destructive`
 
 ```ts
-await corsair.tavus.api.conversations.joinMeeting({ pal_id: 'p22f53b7b4b9', meeting_url: 'https://meet.google.com/xgq-epxn-ccp' });
+await corsair.tavus.api.conversations.joinMeeting({ pal_id: 'p0123456789a', meeting_url: 'https://meet.google.com/abc-defg-hij' });
 ```
 
 **Input**
@@ -282,7 +289,7 @@ await corsair.tavus.api.conversations.joinMeeting({ pal_id: 'p22f53b7b4b9', meet
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `conversation_id` | `string \| number \| null` | No | — |
+| `conversation_id` | `string \| number` | Yes | — |
 | `conversation_name` | `string \| number \| null` | No | — |
 | `room_url` | `string \| number \| null` | No | — |
 | `conversation_url` | `string \| number \| null` | No | — |
