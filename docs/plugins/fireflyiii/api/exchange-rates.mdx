@@ -1,0 +1,342 @@
+---
+title: "Firefly III API: Exchange Rates"
+sidebarTitle: "Exchange Rates"
+description: "Firefly III API reference for Exchange Rates: 7 `fireflyiii.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Firefly III API reference](/plugins/fireflyiii/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## delete
+
+`exchangeRates.delete`
+
+Deletes one exchange rate, for one day.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.fireflyiii.api.exchangeRates.delete({ rateId: '900004' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `rateId` | `string \| number` | Yes | Id of the rate, from exchangeRates.listForPair |
+
+
+
+**Output:** `null`
+
+
+---
+
+## deleteForPair
+
+`exchangeRates.deleteForPair`
+
+Deletes ALL rates from one currency to another, of every day.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.fireflyiii.api.exchangeRates.deleteForPair({ from: 'XTS', to: 'XXX' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `from` | `string` | Yes | Code of the currency to convert from |
+| `to` | `string` | Yes | Code of the currency to convert to |
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`exchangeRates.get`
+
+Reads one exchange rate.
+
+**Risk:** `read`
+
+```ts
+await corsair.fireflyiii.api.exchangeRates.get({ rateId: '4' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `rateId` | `string \| number` | Yes | Id of the rate, from exchangeRates.listForPair |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `updated_at` | `string \| number \| null` | No | — |
+| `from_currency_code` | `string \| number \| null` | No | — |
+| `to_currency_code` | `string \| number \| null` | No | — |
+| `rate` | `string \| number \| null` | No | — |
+| `date` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## list
+
+`exchangeRates.list`
+
+Lists the exchange rates you have.
+
+**Risk:** `read`
+
+```ts
+await corsair.fireflyiii.api.exchangeRates.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | Page to read, starting at 1 |
+| `limit` | `number` | No | Records per page. If left out, the number in the preferences of the user, 50 at first |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `total` | `number \| string \| null` | No | — |
+| `per_page` | `number \| string \| null` | No | — |
+| `current_page` | `number \| string \| null` | No | — |
+| `total_pages` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null,
+  from_currency_code?: string | number | null,
+  to_currency_code?: string | number | null,
+  rate?: string | number | null,
+  date?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listForPair
+
+`exchangeRates.listForPair`
+
+Lists the rates between two currencies.
+
+**Risk:** `read`
+
+```ts
+await corsair.fireflyiii.api.exchangeRates.listForPair({ from: 'EUR', to: 'USD' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `from` | `string` | Yes | Code of the currency to convert from |
+| `to` | `string` | Yes | Code of the currency to convert to |
+| `page` | `number` | No | Page to read, starting at 1 |
+| `limit` | `number` | No | Records per page. If left out, the number in the preferences of the user, 50 at first |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `total` | `number \| string \| null` | No | — |
+| `per_page` | `number \| string \| null` | No | — |
+| `current_page` | `number \| string \| null` | No | — |
+| `total_pages` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null,
+  from_currency_code?: string | number | null,
+  to_currency_code?: string | number | null,
+  rate?: string | number | null,
+  date?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## setForDate
+
+`exchangeRates.setForDate`
+
+Sets the rates from one currency to others on a day. Rates already there are replaced; on a server that runs on SQLite they stay beside the new ones, so delete them.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.fireflyiii.api.exchangeRates.setForDate({
+	date: '2027-01-08',
+	rates: [{ to: 'XXX', rate: '1.085' }],
+	from: 'XTS',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `date` | `string` | Yes | Day |
+| `rates` | `object[]` | Yes | Rates, one for each currency |
+| `from` | `string` | Yes | Currency code the rates are from |
+
+<AccordionGroup>
+<Accordion title="rates full type">
+
+```text
+{
+  to: string,
+  rate: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `total` | `number \| string \| null` | No | — |
+| `per_page` | `number \| string \| null` | No | — |
+| `current_page` | `number \| string \| null` | No | — |
+| `total_pages` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null,
+  from_currency_code?: string | number | null,
+  to_currency_code?: string | number | null,
+  rate?: string | number | null,
+  date?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## setForPair
+
+`exchangeRates.setForPair`
+
+Sets the rate between two currencies on one or more days. A rate already there for a day is replaced; on a server that runs on SQLite the old one stays beside it, so delete it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.fireflyiii.api.exchangeRates.setForPair({
+	from: 'XTS',
+	to: 'XXX',
+	rates: [{ date: '2027-01-08', rate: '1.085' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `from` | `string` | Yes | Code of the currency to convert from |
+| `to` | `string` | Yes | Code of the currency to convert to |
+| `rates` | `object[]` | Yes | Rates, one for each day |
+
+<AccordionGroup>
+<Accordion title="rates full type">
+
+```text
+{
+  date: string,
+  rate: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `total` | `number \| string \| null` | No | — |
+| `per_page` | `number \| string \| null` | No | — |
+| `current_page` | `number \| string \| null` | No | — |
+| `total_pages` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null,
+  from_currency_code?: string | number | null,
+  to_currency_code?: string | number | null,
+  rate?: string | number | null,
+  date?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

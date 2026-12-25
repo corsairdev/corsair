@@ -611,6 +611,7 @@ export const BaseProviders = [
 	'fireberry',
 	'firecrawl',
 	'fireflies',
+	'fireflyiii',
 	'fireworks',
 	'firstbase',
 	'fishaudio',
@@ -2565,6 +2566,7 @@ export const ProviderDisplayNames = {
 	fireberry: 'Fireberry',
 	firecrawl: 'Firecrawl',
 	fireflies: 'Fireflies',
+	fireflyiii: 'Firefly III',
 	fireworks: 'Fireworks AI',
 	firstbase: 'Firstbase',
 	fishaudio: 'Fish Audio',
@@ -4526,6 +4528,7 @@ export type AllProviders =
 	| 'fireberry'
 	| 'firecrawl'
 	| 'fireflies'
+	| 'fireflyiii'
 	| 'fireworks'
 	| 'firstbase'
 	| 'fishaudio'

@@ -1,0 +1,51 @@
+---
+title: "Firefly III API: Exports"
+sidebarTitle: "Exports"
+description: "Firefly III API reference for Exports: 1 `fireflyiii.api.*` operation with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Firefly III API reference](/plugins/fireflyiii/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`exports.get`
+
+Exports transactions, accounts, budgets or other records as a CSV file.
+
+**Risk:** `read`
+
+```ts
+await corsair.fireflyiii.api.exports.get({ kind: 'transactions', start: '2027-01-01', end: '2027-01-31' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `kind` | `transactions \| accounts \| bills \| budgets \| categories \| recurring \| rules \| tags` | Yes | What to export |
+| `start` | `string` | No | First day of the transactions. Needed for the kind transactions |
+| `end` | `string` | No | Last day of the transactions. Needed for the kind transactions |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a file id (fil_…): pass it to another app wherever that app takes a file URL, or read its text a page at a time with corsair.files.api files.text. |
+| `sourceUrl` | `string` | No | The app's own short-lived link to this file, when it gives one. Anyone holding it can download the file until sourceUrlExpiresAt. |
+| `sourceUrlExpiresAt` | `string` | No | When sourceUrl stops working (ISO 8601), when the app says. Missing when the app gives no time. |
+
+
+
+---
+

@@ -1,0 +1,620 @@
+displayName: Firefly III
+domain: firefly-iii.org
+description: 'Work with the money you keep track of in your own Firefly III: record and correct withdrawals, deposits
+  and transfers, see what was spent on what, and look after budgets, bills, piggy banks, categories, tags, rules
+  and recurring transactions.'
+category: finance
+readmeAuthLine: In Firefly III, open Options > Profile > OAuth and create a personal access token for Corsair. The
+  server address is the one you open Firefly III at, such as https://firefly.example.org. Corsair has to reach your
+  own server over HTTPS, with a certificate it can check. For Corsair Cloud, that means from the internet, so a
+  server at home or inside a company network needs a tunnel or an HTTPS proxy.
+recommendedAuth: api_key
+connect:
+  fields:
+    base_url:
+      required: true
+      label: Server address
+      placeholder: https://firefly.example.org
+    api_key:
+      required: true
+      label: Personal access token
+      placeholder: From Options > Profile > OAuth
+  check:
+    op: server.getUser
+overviewNote: 'In Firefly III, open Options > Profile > OAuth and create a personal access token for Corsair. The
+  server address is the one you open Firefly III at, such as https://firefly.example.org. Corsair has to reach your
+  own server over HTTPS, with a certificate it can check. For Corsair Cloud, that means from the internet, so a
+  server at home or inside a company network needs a tunnel or an HTTPS proxy.
+
+
+  Made for Firefly III 6.7 and later. The token can do what its user can. Firefly III only keeps the books: nothing
+  here moves money at a bank. Amounts are text such as 12.50, in the currency that currency_code names. A transaction
+  (transactionId) holds one or more splits (transaction_journal_id), and the two kinds of id are not the same. Fields
+  without a value are left out of a reply. A change of splits, piggy bank accounts or a recurring transaction reads
+  the record first and sends it back whole, so a change someone else makes at that very moment can be undone. Users,
+  settings of the server, bulk moves and the deletion of all data are not offered. Triggers need webhooks to be
+  switched on in the server (ALLOW_WEBHOOKS).
+
+
+  [Firefly III API reference](https://docs.firefly-iii.org/)'
+examples:
+  read:
+    path: insights.expenses
+    title: See what each category cost this month
+    args:
+      by: category
+      start: '2027-01-01'
+      end: '2027-01-31'
+  write:
+    path: transactions.create
+    title: Record a purchase
+    args:
+      transactions:
+      - type: withdrawal
+        date: '2027-01-08'
+        amount: '12.50'
+        description: Groceries for the weekend
+        source_name: Example checking account
+        destination_name: Example supermarket
+        category_name: Groceries
+apiExamples:
+  charts.accounts:
+    args:
+      start: '2027-01-01'
+      end: '2027-01-31'
+  charts.budgets:
+    args:
+      start: '2027-01-01'
+      end: '2027-01-31'
+  charts.categories:
+    args:
+      start: '2027-01-01'
+      end: '2027-01-31'
+  accounts.listTransactions:
+    args:
+      accountId: '1'
+  accounts.listAttachments:
+    args:
+      accountId: '1'
+  accounts.listPiggyBanks:
+    args:
+      accountId: '1'
+  accounts.list:
+    args: {}
+  accounts.create:
+    args:
+      name: Holiday savings
+      type: asset
+      account_role: defaultAsset
+  accounts.get:
+    args:
+      accountId: '1'
+  accounts.update:
+    args:
+      accountId: '900001'
+      notes: Paid by card
+  accounts.delete:
+    args:
+      accountId: '900001'
+  attachments.list:
+    args: {}
+  attachments.upload:
+    args:
+      attachable_type: TransactionJournal
+      attachable_id: '900018'
+      file:
+        base64: SGVsbG8=
+        filename: note.txt
+        contentType: text/plain
+  attachments.get:
+    args:
+      attachmentId: '11'
+  attachments.update:
+    args:
+      attachmentId: '900011'
+      notes: Paid by card
+  attachments.delete:
+    args:
+      attachmentId: '900011'
+  attachments.download:
+    args:
+      attachmentId: '11'
+  availableBudgets.list:
+    args: {}
+  bills.listRules:
+    args:
+      billId: '4'
+  bills.listTransactions:
+    args:
+      billId: '4'
+  bills.list:
+    args: {}
+  bills.create:
+    args:
+      name: Rent
+      amount_min: '950.00'
+      amount_max: '975.00'
+      date: '2027-01-01'
+      repeat_freq: monthly
+  bills.get:
+    args:
+      billId: '4'
+  bills.update:
+    args:
+      billId: '900004'
+      notes: Paid by card
+  bills.delete:
+    args:
+      billId: '900004'
+  budgetLimits.listTransactions:
+    args:
+      budgetId: '2'
+      limitId: '8'
+  budgetLimits.listForBudget:
+    args:
+      budgetId: '2'
+  budgetLimits.create:
+    args:
+      budgetId: '900002'
+      start: '2027-01-01'
+      end: '2027-01-31'
+      amount: '400.00'
+  budgetLimits.get:
+    args:
+      budgetId: '2'
+      limitId: '8'
+  budgetLimits.update:
+    args:
+      budgetId: '900002'
+      limitId: '900008'
+      notes: Paid by card
+  budgetLimits.delete:
+    args:
+      budgetId: '900002'
+      limitId: '900008'
+  budgetLimits.list:
+    args:
+      start: '2027-01-01'
+      end: '2027-01-31'
+  budgets.listTransactions:
+    args:
+      budgetId: '2'
+  budgets.listTransactionsWithout:
+    args: {}
+  budgets.list:
+    args: {}
+  budgets.create:
+    args:
+      name: Groceries
+  budgets.get:
+    args:
+      budgetId: '2'
+  budgets.update:
+    args:
+      budgetId: '900002'
+      notes: Paid by card
+  budgets.delete:
+    args:
+      budgetId: '900002'
+  categories.listTransactions:
+    args:
+      categoryId: '3'
+  categories.list:
+    args: {}
+  categories.create:
+    args:
+      name: Groceries
+  categories.get:
+    args:
+      categoryId: '3'
+  categories.update:
+    args:
+      categoryId: '900003'
+      notes: Paid by card
+  categories.delete:
+    args:
+      categoryId: '900003'
+  exchangeRates.list:
+    args: {}
+  exchangeRates.get:
+    args:
+      rateId: '4'
+  exchangeRates.delete:
+    args:
+      rateId: '900004'
+  exchangeRates.listForPair:
+    args:
+      from: EUR
+      to: USD
+  exchangeRates.deleteForPair:
+    args:
+      from: XTS
+      to: XXX
+  exchangeRates.setForDate:
+    args:
+      date: '2027-01-08'
+      rates:
+      - to: XXX
+        rate: '1.085'
+      from: XTS
+  exchangeRates.setForPair:
+    args:
+      from: XTS
+      to: XXX
+      rates:
+      - date: '2027-01-08'
+        rate: '1.085'
+  linkTypes.list:
+    args: {}
+  linkTypes.create:
+    args:
+      name: Refund
+      inward: is (partially) refunded by
+      outward: (partially) refunds
+  linkTypes.get:
+    args:
+      linkTypeId: '2'
+  linkTypes.update:
+    args:
+      linkTypeId: '900002'
+      inward: is (partially) refunded by
+  linkTypes.delete:
+    args:
+      linkTypeId: '900002'
+  transactionLinks.list:
+    args: {}
+  transactionLinks.create:
+    args:
+      link_type_id: '900002'
+      inward_id: '900031'
+      outward_id: '900018'
+  transactionLinks.get:
+    args:
+      linkId: '6'
+  transactionLinks.update:
+    args:
+      linkId: '900006'
+      notes: Paid by card
+  transactionLinks.delete:
+    args:
+      linkId: '900006'
+  groups.listPiggyBanks:
+    args:
+      groupId: '1'
+  groups.listBills:
+    args:
+      groupId: '1'
+  groups.list:
+    args: {}
+  groups.get:
+    args:
+      groupId: '1'
+  groups.update:
+    args:
+      groupId: '900001'
+      order: 2
+  groups.delete:
+    args:
+      groupId: '900001'
+  piggyBanks.listEvents:
+    args:
+      piggyBankId: '5'
+  piggyBanks.list:
+    args: {}
+  piggyBanks.create:
+    args:
+      name: New bike
+      target_amount: '900.00'
+      start_date: '2027-01-01'
+      accounts:
+      - account_id: '900002'
+        current_amount: '100.00'
+  piggyBanks.get:
+    args:
+      piggyBankId: '5'
+  piggyBanks.update:
+    args:
+      piggyBankId: '900005'
+      notes: Paid by card
+  piggyBanks.setSaved:
+    args:
+      piggyBankId: '900005'
+      accountId: '900002'
+      current_amount: '250.00'
+  piggyBanks.removeAccount:
+    args:
+      piggyBankId: '900005'
+      accountId: '900002'
+  piggyBanks.delete:
+    args:
+      piggyBankId: '900005'
+  recurrences.listTransactions:
+    args:
+      recurrenceId: '3'
+  recurrences.list:
+    args: {}
+  recurrences.create:
+    args:
+      title: Rent
+      first_date: '2027-02-01'
+      active: false
+      type: withdrawal
+      repetition:
+        type: monthly
+        moment: '1'
+        skip: 0
+        weekend: 1
+      transaction:
+        description: Rent
+        amount: '950.00'
+        foreign_amount: '1010.00'
+        foreign_currency_code: USD
+        source_id: '900001'
+        destination_id: '900007'
+        budget_id: '900002'
+        category_id: '900003'
+        bill_id: '900004'
+        tags:
+        - home
+      nr_of_repetitions: 12
+  recurrences.get:
+    args:
+      recurrenceId: '3'
+  recurrences.update:
+    args:
+      recurrenceId: '900003'
+      description: Paid on the first
+  recurrences.setSchedule:
+    args:
+      recurrenceId: '900003'
+      type: monthly
+      moment: '1'
+  recurrences.updateTransaction:
+    args:
+      recurrenceId: '900003'
+      amount: '975.00'
+  recurrences.delete:
+    args:
+      recurrenceId: '900003'
+  recurrences.trigger:
+    args:
+      recurrenceId: '900003'
+      date: '2027-02-01'
+  ruleGroups.listRules:
+    args:
+      ruleGroupId: '1'
+  ruleGroups.test:
+    args:
+      ruleGroupId: '1'
+      start: '2027-01-01'
+      end: '2027-01-31'
+  ruleGroups.trigger:
+    args:
+      ruleGroupId: '900001'
+      start: '2027-01-01'
+      end: '2027-01-31'
+  ruleGroups.list:
+    args: {}
+  ruleGroups.create:
+    args:
+      title: Household
+  ruleGroups.get:
+    args:
+      ruleGroupId: '1'
+  ruleGroups.update:
+    args:
+      ruleGroupId: '900001'
+      description: Rules for daily spending
+  ruleGroups.delete:
+    args:
+      ruleGroupId: '900001'
+  rules.test:
+    args:
+      ruleId: '6'
+      start: '2027-01-01'
+      end: '2027-01-31'
+  rules.trigger:
+    args:
+      ruleId: '900006'
+      start: '2027-01-01'
+      end: '2027-01-31'
+  rules.list:
+    args: {}
+  rules.create:
+    args:
+      title: Supermarket is groceries
+      rule_group_id: '900001'
+      trigger: store-journal
+      active: false
+      triggers:
+      - type: description_contains
+        value: supermarket
+      actions:
+      - type: set_category
+        value: Groceries
+  rules.get:
+    args:
+      ruleId: '6'
+  rules.update:
+    args:
+      ruleId: '900006'
+      description: Sorts the weekly shopping
+  rules.setTriggers:
+    args:
+      ruleId: '900006'
+      triggers:
+      - type: description_contains
+        value: supermarket
+  rules.setActions:
+    args:
+      ruleId: '900006'
+      actions:
+      - type: set_category
+        value: Groceries
+  rules.delete:
+    args:
+      ruleId: '900006'
+  tags.listTransactions:
+    args:
+      tagId: '9'
+  tags.list:
+    args: {}
+  tags.create:
+    args:
+      tag: holiday 2027
+  tags.get:
+    args:
+      tagId: '9'
+  tags.update:
+    args:
+      tagId: '900009'
+      description: Everything for the trip
+  tags.delete:
+    args:
+      tagId: '900009'
+  currencies.list:
+    args: {}
+  currencies.create:
+    args:
+      name: Test currency
+      code: XTS
+      symbol: T
+  currencies.enable:
+    args:
+      code: XTS
+  currencies.disable:
+    args:
+      code: XTS
+  currencies.setPrimary:
+    args:
+      code: XTS
+  currencies.get:
+    args:
+      code: EUR
+  currencies.update:
+    args:
+      code: XTS
+      symbol: T
+  currencies.delete:
+    args:
+      code: XTS
+  currencies.getPrimary:
+    args: {}
+  transactions.listLinks:
+    args:
+      splitId: '18'
+  transactions.getBySplit:
+    args:
+      splitId: '18'
+  transactions.deleteSplit:
+    args:
+      splitId: '900018'
+  transactions.listAttachments:
+    args:
+      transactionId: '17'
+  transactions.listPiggyBankEvents:
+    args:
+      transactionId: '17'
+  transactions.list:
+    args: {}
+  transactions.create:
+    args:
+      transactions:
+      - type: withdrawal
+        date: '2027-01-08'
+        amount: '12.50'
+        description: Groceries for the weekend
+        source_id: '900001'
+        destination_name: Supermarket
+  transactions.get:
+    args:
+      transactionId: '17'
+  transactions.update:
+    args:
+      transactionId: '900017'
+      splits:
+      - transaction_journal_id: '900018'
+        amount: '14.20'
+        category_id: '900003'
+  transactions.addSplit:
+    args:
+      transactionId: '900017'
+      split:
+        date: '2027-01-08'
+        amount: '4.20'
+        description: Dish soap
+        source_id: '900001'
+        destination_name: Example supermarket
+        category_id: '900005'
+      group_title: Supermarket on Friday
+  transactions.delete:
+    args:
+      transactionId: '900017'
+  accounts.search:
+    args:
+      query: savings
+      field: all
+  transactions.search:
+    args:
+      query: category_is:"Eating out" amount_more:50 date_after:2027-01-01
+  transactions.count:
+    args:
+      external_identifier: bank-8841
+  summary.get:
+    args:
+      start: '2027-01-01'
+      end: '2027-01-31'
+  server.getInfo:
+    args: {}
+  server.getUser:
+    args: {}
+  webhooks.listMessages:
+    args:
+      webhookId: '1'
+  webhooks.listAttempts:
+    args:
+      webhookId: '1'
+      messageId: '21'
+  webhooks.submit:
+    args:
+      webhookId: '900001'
+  webhooks.list:
+    args: {}
+  webhooks.create:
+    args:
+      title: Bookkeeping
+      url: https://example.org/hooks/firefly
+      triggers:
+      - STORE_TRANSACTION
+      response: RELEVANT
+      active: false
+  webhooks.get:
+    args:
+      webhookId: '1'
+  webhooks.update:
+    args:
+      webhookId: '900001'
+      url: https://example.org/hooks/firefly
+  webhooks.delete:
+    args:
+      webhookId: '900001'
+  insights.expenses:
+    args:
+      by: category
+      start: '2027-01-01'
+      end: '2027-01-31'
+  insights.income:
+    args:
+      by: category
+      start: '2027-01-01'
+      end: '2027-01-31'
+  insights.transfers:
+    args:
+      by: asset
+      start: '2027-01-01'
+      end: '2027-01-31'
+  exports.get:
+    args:
+      kind: transactions
+      start: '2027-01-01'
+      end: '2027-01-31'

@@ -1,0 +1,427 @@
+---
+title: "Firefly III API: Bills"
+sidebarTitle: "Bills"
+description: "Firefly III API reference for Bills: 7 `fireflyiii.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Firefly III API reference](/plugins/fireflyiii/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`bills.create`
+
+Adds a bill you expect again and again, with the least and the most it costs. It pays nothing by itself.
+
+**Risk:** `write`
+
+```ts
+await corsair.fireflyiii.api.bills.create({
+	name: 'Rent',
+	amount_min: '950.00',
+	amount_max: '975.00',
+	date: '2027-01-01',
+	repeat_freq: 'monthly',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Name |
+| `amount_min` | `string` | Yes | Least it costs |
+| `amount_max` | `string` | Yes | Most it costs |
+| `currency_code` | `string` | No | Currency of both amounts. If left out, a new bill gets the primary one and an old one keeps its own |
+| `date` | `string` | Yes | Day of the first payment |
+| `repeat_freq` | `weekly \| monthly \| quarterly \| half-year \| yearly` | Yes | How often it comes |
+| `skip` | `number` | No | Periods to skip between two payments: 1 with monthly is every other month |
+| `end_date` | `string` | No | Day it ends |
+| `extension_date` | `string` | No | Day it has to be renewed or cancelled |
+| `active` | `boolean` | No | false stops expecting it |
+| `notes` | `string \| null` | No | Notes. Markdown works. null takes it away |
+| `object_group_title` | `string` | No | Name of the group to sort it into. An unknown name makes a new group. An empty text takes it out of its group |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `updated_at` | `string \| number \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `currency_code` | `string \| number \| null` | No | — |
+| `amount_min` | `string \| number \| null` | No | — |
+| `amount_max` | `string \| number \| null` | No | — |
+| `amount_avg` | `string \| number \| null` | No | — |
+| `date` | `string \| number \| null` | No | — |
+| `repeat_freq` | `string \| number \| null` | No | — |
+| `skip` | `number \| string \| null` | No | — |
+| `active` | `boolean \| number \| string \| null` | No | — |
+| `order` | `number \| string \| null` | No | — |
+| `notes` | `string \| number \| null` | No | — |
+| `object_group_id` | `string \| number \| null` | No | — |
+| `object_group_order` | `number \| string \| null` | No | — |
+| `object_group_title` | `string \| number \| null` | No | — |
+| `paid_dates` | `JsonValue[] \| null` | No | — |
+| `pay_dates` | `JsonValue[] \| null` | No | — |
+| `next_expected_match_diff` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## delete
+
+`bills.delete`
+
+Deletes a bill with its notes and attachments. Its transactions stay and keep showing its name.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.fireflyiii.api.bills.delete({ billId: '900004' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `billId` | `string \| number` | Yes | Id of the bill, from bills.list |
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`bills.get`
+
+Reads one bill.
+
+**Risk:** `read`
+
+```ts
+await corsair.fireflyiii.api.bills.get({ billId: '4' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `billId` | `string \| number` | Yes | Id of the bill, from bills.list |
+| `start` | `string` | No | First day to work out when it is due and paid |
+| `end` | `string` | No | Last day to work out when it is due and paid |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `updated_at` | `string \| number \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `currency_code` | `string \| number \| null` | No | — |
+| `amount_min` | `string \| number \| null` | No | — |
+| `amount_max` | `string \| number \| null` | No | — |
+| `amount_avg` | `string \| number \| null` | No | — |
+| `date` | `string \| number \| null` | No | — |
+| `end_date` | `string \| number \| null` | No | — |
+| `repeat_freq` | `string \| number \| null` | No | — |
+| `skip` | `number \| string \| null` | No | — |
+| `active` | `boolean \| number \| string \| null` | No | — |
+| `order` | `number \| string \| null` | No | — |
+| `notes` | `string \| number \| null` | No | — |
+| `object_group_id` | `string \| number \| null` | No | — |
+| `object_group_order` | `number \| string \| null` | No | — |
+| `object_group_title` | `string \| number \| null` | No | — |
+| `paid_dates` | `object[] \| null` | No | — |
+| `pay_dates` | `(string \| number)[] \| null` | No | — |
+| `next_expected_match_diff` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="paid_dates full type">
+
+```text
+{
+  transaction_group_id?: string | number | null,
+  transaction_journal_id?: string | number | null,
+  date?: string | number | null,
+  subscription_id?: string | number | null,
+  currency_code?: string | number | null,
+  amount?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`bills.list`
+
+Lists bills, called subscriptions in newer versions. With start and end, also when they are due and when they were paid.
+
+**Risk:** `read`
+
+```ts
+await corsair.fireflyiii.api.bills.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `start` | `string` | No | First day to work out when they are due and paid |
+| `end` | `string` | No | Last day to work out when they are due and paid |
+| `page` | `number` | No | Page to read, starting at 1 |
+| `limit` | `number` | No | Records per page. If left out, the number in the preferences of the user, 50 at first |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `total` | `number \| string \| null` | No | — |
+| `per_page` | `number \| string \| null` | No | — |
+| `current_page` | `number \| string \| null` | No | — |
+| `total_pages` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null,
+  name?: string | number | null,
+  currency_code?: string | number | null,
+  amount_min?: string | number | null,
+  amount_max?: string | number | null,
+  amount_avg?: string | number | null,
+  date?: string | number | null,
+  end_date?: string | number | null,
+  repeat_freq?: string | number | null,
+  skip?: number | string | null,
+  active?: boolean | number | string | null,
+  order?: number | string | null,
+  notes?: string | number | null,
+  object_group_id?: string | number | null,
+  object_group_order?: number | string | null,
+  object_group_title?: string | number | null,
+  paid_dates?: {
+    transaction_group_id?: string | number | null,
+    transaction_journal_id?: string | number | null,
+    date?: string | number | null,
+    subscription_id?: string | number | null,
+    currency_code?: string | number | null,
+    amount?: string | number | null
+  }[] | null,
+  pay_dates?: (string | number)[] | null,
+  next_expected_match_diff?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listRules
+
+`bills.listRules`
+
+Lists the rules that link transactions to a bill.
+
+**Risk:** `read`
+
+```ts
+await corsair.fireflyiii.api.bills.listRules({ billId: '4' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `billId` | `string \| number` | Yes | Id of the bill, from bills.list |
+| `page` | `number` | No | Page to read, starting at 1 |
+| `limit` | `number` | No | Records per page. If left out, the number in the preferences of the user, 50 at first |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `JsonValue[]` | Yes | — |
+| `total` | `number \| string \| null` | No | — |
+| `per_page` | `number \| string \| null` | No | — |
+| `current_page` | `number \| string \| null` | No | — |
+| `total_pages` | `number \| string \| null` | No | — |
+
+
+
+---
+
+## listTransactions
+
+`bills.listTransactions`
+
+Lists the transactions that paid a bill.
+
+**Risk:** `read`
+
+```ts
+await corsair.fireflyiii.api.bills.listTransactions({ billId: '4' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `billId` | `string \| number` | Yes | Id of the bill, from bills.list |
+| `page` | `number` | No | Page to read, starting at 1 |
+| `limit` | `number` | No | Records per page. If left out, the number in the preferences of the user, 50 at first |
+| `start` | `string` | No | First day |
+| `end` | `string` | No | Last day |
+| `type` | `withdrawal \| deposit \| transfer \| opening_balance \| reconciliation` | No | Only this kind |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `total` | `number \| string \| null` | No | — |
+| `per_page` | `number \| string \| null` | No | — |
+| `current_page` | `number \| string \| null` | No | — |
+| `total_pages` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null,
+  group_title?: string | number | null,
+  transactions?: {
+    transaction_journal_id?: string | number | null,
+    type?: string | number | null,
+    date?: string | number | null,
+    order?: number | string | null,
+    currency_code?: string | number | null,
+    amount?: string | number | null,
+    source_balance_after?: string | number | null,
+    destination_balance_after?: string | number | null,
+    description?: string | number | null,
+    source_id?: string | number | null,
+    source_name?: string | number | null,
+    source_type?: string | number | null,
+    destination_id?: string | number | null,
+    destination_name?: string | number | null,
+    destination_type?: string | number | null,
+    budget_id?: string | number | null,
+    budget_name?: string | number | null,
+    category_id?: string | number | null,
+    category_name?: string | number | null,
+    bill_id?: string | number | null,
+    bill_name?: string | number | null,
+    subscription_id?: string | number | null,
+    subscription_name?: string | number | null,
+    reconciled?: boolean | number | string | null,
+    tags?: (string | number)[] | null,
+    internal_reference?: string | number | null,
+    external_url?: string | number | null,
+    has_attachments?: boolean | number | string | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`bills.update`
+
+Changes a bill. Fields left out stay.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.fireflyiii.api.bills.update({ billId: '900004', notes: 'Paid by card' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `billId` | `string \| number` | Yes | Id of the bill, from bills.list |
+| `name` | `string` | No | Name |
+| `amount_min` | `string` | No | Least it costs |
+| `amount_max` | `string` | No | Most it costs |
+| `currency_code` | `string` | No | Currency of both amounts. If left out, a new bill gets the primary one and an old one keeps its own |
+| `date` | `string` | No | Day of the first payment |
+| `repeat_freq` | `weekly \| monthly \| quarterly \| half-year \| yearly` | No | How often it comes |
+| `skip` | `number` | No | Periods to skip between two payments: 1 with monthly is every other month |
+| `end_date` | `string` | No | Day it ends |
+| `extension_date` | `string` | No | Day it has to be renewed or cancelled |
+| `active` | `boolean` | No | false stops expecting it |
+| `notes` | `string \| null` | No | Notes. Markdown works. null takes it away |
+| `object_group_title` | `string` | No | Name of the group to sort it into. An unknown name makes a new group. An empty text takes it out of its group |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `updated_at` | `string \| number \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `currency_code` | `string \| number \| null` | No | — |
+| `amount_min` | `string \| number \| null` | No | — |
+| `amount_max` | `string \| number \| null` | No | — |
+| `amount_avg` | `string \| number \| null` | No | — |
+| `date` | `string \| number \| null` | No | — |
+| `end_date` | `string \| number \| null` | No | — |
+| `repeat_freq` | `string \| number \| null` | No | — |
+| `skip` | `number \| string \| null` | No | — |
+| `active` | `boolean \| number \| string \| null` | No | — |
+| `order` | `number \| string \| null` | No | — |
+| `notes` | `string \| number \| null` | No | — |
+| `object_group_id` | `string \| number \| null` | No | — |
+| `object_group_order` | `number \| string \| null` | No | — |
+| `object_group_title` | `string \| number \| null` | No | — |
+| `paid_dates` | `JsonValue[] \| null` | No | — |
+| `pay_dates` | `JsonValue[] \| null` | No | — |
+| `next_expected_match_diff` | `string \| number \| null` | No | — |
+| `extension_date` | `string \| number \| null` | No | — |
+
+
+
+---
+
