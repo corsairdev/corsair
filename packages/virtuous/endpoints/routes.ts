@@ -49,7 +49,7 @@ export const routes = {
 		path: '/api/Contact/{contactId}',
 		query: [],
 		description:
-			"Change only the fields you send. Fields you leave out stay as they are. To clear a field, use contacts.replace. A customFields key with an empty value removes that value. The organization's automations may message the contact.",
+			"Change only the fields you send. Fields you leave out stay as they are. To clear a field, use contacts.replace. A customFields key with an empty value removes that value. isPrivate can only be switched on here: contacts.replace can switch it off. The organization's automations may message the contact.",
 		riskLevel: 'write',
 		empty: false,
 	},
@@ -130,7 +130,7 @@ export const routes = {
 		path: '/api/Contact',
 		query: [],
 		description:
-			"Change up to 1,000 contacts at once. Each item needs the contact ID and only the fields to change. Fields you leave out stay as they are. A customFields key with an empty value removes that value. The organization's automations may message the contact.",
+			"Change up to 1,000 contacts at once. Each item needs the contact ID and only the fields to change. Fields you leave out stay as they are. A customFields key with an empty value removes that value. isPrivate can only be switched on here: contacts.replace can switch it off. The organization's automations may message the contact.",
 		riskLevel: 'write',
 		empty: true,
 		noReply: true,
@@ -964,7 +964,7 @@ export const routes = {
 		path: '/api/Gift/{giftId}',
 		query: [],
 		description:
-			'Write a whole gift. Every field you leave out is cleared, so read it first and send each value you want to keep. ReceiptDate is the exception. Leaving `receiptDate` out of the request, or sending `"receiptDate": null`, keeps the gift\'s existing receipt date. The request is not refused, and the rest of the gift is still updated. GiftDate will just use the Date portion of the value to set the UTC date. There is no date or time conversion on this field, so make sure that the gift date is the UTC date of the gift.',
+			'Write a whole gift. Every field you leave out is cleared, so read it first and send each value you want to keep. ReceiptDate is the exception. Leaving `receiptDate` out of the request, or sending `"receiptDate": null`, keeps the gift\'s existing receipt date. The request is not refused, and the rest of the gift is still updated. GiftDate will just use the Date portion of the value to set the UTC date. There is no date or time conversion on this field, so make sure that the gift date is the UTC date of the gift. In giftDesignations and pledgePayments send the ID and amount of each: the read calls the amount amountDesignated, so its entries are refused as they are.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -2051,7 +2051,7 @@ export const routes = {
 		path: '/api/Event/{eventId}/Attendees/{eventAttendeeId}',
 		query: [],
 		description:
-			"Write a whole event attendee. Every field you leave out is cleared, so read it first and send each value you want to keep. Records an attendee's RSVP, seating, meal, and whether they attended.  Send invited, rsvp and attended as true or false, not as the text the read shows.",
+			"Write a whole event attendee. Every field you leave out is cleared, so read it first and send each value you want to keep. Records an attendee's RSVP, seating, meal, and whether they attended. Send invited, rsvp and attended as true or false, not as the text the read shows.",
 		riskLevel: 'destructive',
 		empty: false,
 	},
