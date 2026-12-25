@@ -13,7 +13,7 @@ Part of the [Fergus API reference](/plugins/fergus/api), which lists every opera
 
 `contacts.create`
 
-Create a contact for a customer or a site. It needs an email or another way to reach them. isMain or isBilling takes that role from the contact who had it.
+Create a contact for a customer or a site. It needs an email or another way to reach them. isMain or isBilling takes that role from the contact who had it. isMain is for sites: the main contact of a customer is set with customers.replace.
 
 **Risk:** `write`
 
@@ -36,7 +36,7 @@ await corsair.fergus.api.contacts.create({
 | `company` | `string` | No | — |
 | `contactItems` | `object[]` | No | — |
 | `email` | `string` | No | — |
-| `isMain` | `boolean` | No | — |
+| `isMain` | `boolean` | No | Whether this is the main contact of a site. Fergus refuses true for the contact of a customer. |
 | `isBilling` | `boolean` | No | — |
 | `siteId` | `string \| number` | No | — |
 | `customerId` | `string \| number` | No | — |
@@ -253,7 +253,7 @@ await corsair.fergus.api.contacts.list({});
 
 `contacts.replace`
 
-Change a contact. isMain and isBilling are false unless you send them. Send every value you want to keep, because Fergus does not say what happens to those left out. For the main contact of a customer use customers.replace.
+Change a contact. isMain and isBilling are false unless you send them. contactItems replaces all contact details that are there. Send an item with its id to keep its place. Send every value you want to keep, because Fergus does not say what happens to those left out. Leave out what a read shows as null. For the main contact of a customer use customers.replace.
 
 **Risk:** `destructive`
 
@@ -274,7 +274,7 @@ await corsair.fergus.api.contacts.replace({
 | `lastName` | `string` | No | — |
 | `position` | `string` | No | — |
 | `company` | `string` | No | — |
-| `isMain` | `boolean` | No | — |
+| `isMain` | `boolean` | No | Whether this is the main contact of a site. Fergus refuses true for the contact of a customer. |
 | `isBilling` | `boolean` | No | — |
 | `contactItems` | `object[]` | Yes | — |
 

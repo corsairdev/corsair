@@ -51,7 +51,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'write',
 		description:
-			'Create a job. It gets a number at once and needs a title, description, customerId and siteId. With isDraft true a type and title are enough, and jobs.finalise makes it a real job later. With parentJobId it is a variation of that job and takes what you leave out from it.',
+			'Create a job. It gets a number at once and needs a title, description, customerId and siteId. With isDraft true a type and title are enough, and jobs.finalise makes it a real job later. With parentJobId it is a variation of that job: it needs jobType too, and takes what else you leave out from that job.',
 	},
 	'jobs.get': {
 		method: 'GET',
@@ -183,7 +183,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'write',
 		description:
-			'Make a draft quote for a job of type Quote or Estimate. quotes.publish shows it to the customer.',
+			'Make a draft quote for a job of type Quote or Estimate. quotes.publish shows it to the customer. A line with priceBookLineItemId takes its name, price and cost from the price book. discountRate is a fraction: 0.1 is 10 % off, and 1 gives the line away.',
 	},
 	'quotes.updateDraft': {
 		method: 'PUT',
@@ -191,7 +191,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			'Replace the content of a draft quote. Send every section, because the sections you send take the place of those there.',
+			'Replace the content of a draft quote. Send every section, because the sections you send take the place of those there. quotes.get does not show sectionLineItemMultiplier, and Fergus uses 1 when it is missing, so a section that counts three times would drop to one: ask, or check quotes.getTotals before and after. It uses 1 for a missing itemQuantity and 0 for a missing itemCost. A line with priceBookLineItemId takes its name, price and cost from the price book. discountRate is a fraction: 0.1 is 10 % off, and 1 gives the line away.',
 	},
 	'quotes.list': {
 		method: 'GET',
@@ -324,7 +324,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			'Change a customer: name, main contact and addresses. Send every value you want to keep, because Fergus does not say what happens to those left out.',
+			'Change a customer: name, main contact and addresses. Send every value you want to keep, because Fergus does not say what happens to those left out. Leave out what a read shows as null.',
 	},
 	'customers.delete': {
 		method: 'DELETE',
@@ -371,7 +371,7 @@ export const routes = {
 		exists: 'site',
 		riskLevel: 'write',
 		description:
-			'Change the name or address of a site. siteAddress is always needed.',
+			'Change the name or address of a site. siteAddress is always needed; sites.get shows it as physicalAddress. Send the whole address, because Fergus does not say whether parts of it are kept. Leave out what a read shows as null. This call cannot set coordinates.',
 	},
 	'sites.archive': {
 		method: 'POST',
@@ -410,7 +410,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'write',
 		description:
-			'Create a contact for a customer or a site. It needs an email or another way to reach them. isMain or isBilling takes that role from the contact who had it.',
+			'Create a contact for a customer or a site. It needs an email or another way to reach them. isMain or isBilling takes that role from the contact who had it. isMain is for sites: the main contact of a customer is set with customers.replace.',
 	},
 	'contacts.get': {
 		method: 'GET',
@@ -424,7 +424,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			'Change a contact. isMain and isBilling are false unless you send them. Send every value you want to keep, because Fergus does not say what happens to those left out. For the main contact of a customer use customers.replace.',
+			'Change a contact. isMain and isBilling are false unless you send them. contactItems replaces all contact details that are there. Send an item with its id to keep its place. Send every value you want to keep, because Fergus does not say what happens to those left out. Leave out what a read shows as null. For the main contact of a customer use customers.replace.',
 	},
 	'enquiries.list': {
 		method: 'GET',
@@ -546,7 +546,8 @@ export const routes = {
 		path: '/users/{userId}',
 		body: 'json',
 		riskLevel: 'write',
-		description: 'Change the name or address of a person.',
+		description:
+			'Change the name or address of a person. Send the whole address, because Fergus does not say whether parts of it are kept. Leave out what a read shows as null.',
 	},
 	'users.setRates': {
 		method: 'PATCH',
@@ -562,7 +563,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			'Set the phone numbers and other contact details of a person. Send every value you want to keep, because Fergus does not say what happens to those left out.',
+			'Set the phone numbers and other contact details of a person. contactItems replaces all contact details that are there. Send an item with its id to keep its place.',
 	},
 	'timeEntries.list': {
 		method: 'GET',
@@ -621,7 +622,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			'Change a calendar event. Send userId or linkedUserIds again, or nobody has the event any more. For a repeating event say with updateAllRecurring whether later ones change too, for a group event with updateAllGrouped.',
+			'Change a calendar event. Send userId or linkedUserIds again, or nobody has the event any more. Send frequency too: NEVER for an event that does not repeat, and for one that does its frequency, interval and end again, as recurring details with an rRule show them, or it can stop repeating. For a repeating event say with updateAllRecurring whether later ones change too, for a group event with updateAllGrouped.',
 	},
 	'calendarEvents.delete': {
 		method: 'DELETE',

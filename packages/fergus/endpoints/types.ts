@@ -17,9 +17,39 @@ const flag = z.union([z.boolean(), z.number(), z.string()]);
 // The API reference leaves these open: details that depend on the kind of record.
 const open = z.json();
 
-/** An exact moment, such as 2027-06-01T12:00:00Z. */
-const instant = z.iso.datetime({ offset: true, local: true });
+/** An exact moment with its time zone, such as 2027-06-01T12:00:00Z. */
+const instant = z.iso.datetime({ offset: true });
 const day = z.iso.date();
+
+const FROM_BOOK = [
+	'itemName',
+	'itemPrice',
+	'itemCost',
+	'salesAccountId',
+	'isLabour',
+];
+/** Fergus drops a price, cost or name beside a price book item, and the quote would carry another price than the one asked for. Sections can hold sections, at any depth. */
+// The inner sections are open JSON, so every part is looked at before it is used.
+function quoteFault(sections: unknown): string | undefined {
+	for (const section of Array.isArray(sections) ? sections : []) {
+		const { lineItems, sections: inner } = Object(section);
+		for (const line of Array.isArray(lineItems) ? lineItems : []) {
+			const item = Object(line);
+			const extra = FROM_BOOK.find((name) => item[name] !== undefined);
+			if (item.priceBookLineItemId !== undefined && extra)
+				return `Leave out ${extra}: the price book sets it for a line with priceBookLineItemId`;
+			const rate = item.discountRate;
+			if (
+				rate !== undefined &&
+				!(typeof rate === 'number' && rate >= 0 && rate <= 1)
+			)
+				return 'Give discountRate as a fraction, such as 0.1 for 10 %';
+		}
+		const fault = quoteFault(inner);
+		if (fault) return fault;
+	}
+	return undefined;
+}
 
 const upsertQuoteSectionInput = z.strictObject({
 	name: z.string(),
@@ -29,7 +59,10 @@ const upsertQuoteSectionInput = z.strictObject({
 			z.strictObject({
 				value: z.number(),
 				combined: z.boolean().optional(),
-				lineItemMultiplier: z.number().optional(),
+				lineItemMultiplier: z
+					.number()
+					.optional()
+					.describe('How many times the lines of the favourite count.'),
 			}),
 		])
 		.optional(),
@@ -40,12 +73,20 @@ const upsertQuoteSectionInput = z.strictObject({
 				z.strictObject({
 					value: z.number(),
 					combined: z.boolean().optional(),
-					lineItemMultiplier: z.number().optional(),
+					lineItemMultiplier: z
+						.number()
+						.optional()
+						.describe('How many times the lines of the favourite count.'),
 				}),
 			),
 		])
 		.optional(),
-	sectionLineItemMultiplier: z.number().optional(),
+	sectionLineItemMultiplier: z
+		.number()
+		.optional()
+		.describe(
+			'How many times the lines of this section count. 1 when you leave it out. quotes.get does not show it.',
+		),
 	parentSectionId: id.optional(),
 	description: z.string().optional(),
 	sortOrder: z.number().optional(),
@@ -53,14 +94,50 @@ const upsertQuoteSectionInput = z.strictObject({
 		.array(
 			z.strictObject({
 				quoteLineItemId: id.optional(),
-				priceBookLineItemId: id.optional(),
-				itemName: z.string().optional(),
-				itemQuantity: z.number().optional(),
-				itemPrice: z.number().optional(),
-				itemCost: z.number().optional(),
-				salesAccountId: id.optional(),
-				discountRate: z.number().min(0).max(1).optional(),
-				isLabour: z.boolean().optional(),
+				priceBookLineItemId: id
+					.optional()
+					.describe(
+						'The item of a price book. Fergus then sets the name, price, cost, sales account and labour of the line itself, so leave those out.',
+					),
+				itemName: z
+					.string()
+					.optional()
+					.describe('The name of a line without a price book item.'),
+				itemQuantity: z
+					.number()
+					.optional()
+					.describe('How many. 1 when you leave it out.'),
+				itemPrice: z
+					.number()
+					.optional()
+					.describe(
+						'The price of one before any discount, for a line without a price book item. When you leave it out and itemCost is more than 0, Fergus works it out from the cost.',
+					),
+				itemCost: z
+					.number()
+					.optional()
+					.describe(
+						'What one costs you, for a line without a price book item. 0 when you leave it out.',
+					),
+				salesAccountId: id
+					.optional()
+					.describe(
+						'The sales account of a line without a price book item. Fergus takes the default account when you leave it out.',
+					),
+				discountRate: z
+					.number()
+					.min(0)
+					.max(1)
+					.optional()
+					.describe(
+						'The discount as a fraction of itemPrice, not a percentage: 0.1 is 10 % off, 0.5 is half price, 1 gives the line away.',
+					),
+				isLabour: z
+					.boolean()
+					.optional()
+					.describe(
+						'Whether the line is labour, for a line without a price book item.',
+					),
 				sortOrder: z.number().optional(),
 				isCombined: z.boolean().optional(),
 				combinedItemName: z.string().optional(),
@@ -141,7 +218,7 @@ const customFieldValidationRequestInput = z.strictObject({
 		.nullable()
 		.optional()
 		.describe(
-			'A regular expression string values must match, in PCRE syntax without delimiters, up to 255 characters, e.g. ^WS-d+$.',
+			'A regular expression string values must match, in PCRE syntax without delimiters, up to 255 characters, e.g. ^WS-\\d+$.',
 		),
 });
 const customFieldRecordValuesRequestInput = z.strictObject({
@@ -1211,119 +1288,227 @@ export const fergusEndpointInputSchemas = {
 			.optional(),
 		sortField: z.enum(['id', 'versionNumber']).optional(),
 	}),
-	'quotes.create': z.strictObject({
-		jobId: segment,
-		title: z.string().min(1),
-		description: z.string().optional(),
-		dueDays: z.number().min(7).max(180),
-		versionNumber: z.number().optional(),
-		sections: z.array(
-			z.strictObject({
-				name: z.string(),
-				favouriteSectionId: z
-					.union([
-						id,
-						z.strictObject({
-							value: z.number(),
-							combined: z.boolean().optional(),
-							lineItemMultiplier: z.number().optional(),
-						}),
-					])
-					.optional(),
-				favouriteSectionIds: z
-					.union([
-						z.array(id),
-						z.array(
+	'quotes.create': z
+		.strictObject({
+			jobId: segment,
+			title: z.string().min(1),
+			description: z.string().optional(),
+			dueDays: z.number().min(7).max(180),
+			versionNumber: z.number().optional(),
+			sections: z.array(
+				z.strictObject({
+					name: z.string(),
+					favouriteSectionId: z
+						.union([
+							id,
 							z.strictObject({
 								value: z.number(),
 								combined: z.boolean().optional(),
-								lineItemMultiplier: z.number().optional(),
+								lineItemMultiplier: z
+									.number()
+									.optional()
+									.describe('How many times the lines of the favourite count.'),
 							}),
+						])
+						.optional(),
+					favouriteSectionIds: z
+						.union([
+							z.array(id),
+							z.array(
+								z.strictObject({
+									value: z.number(),
+									combined: z.boolean().optional(),
+									lineItemMultiplier: z
+										.number()
+										.optional()
+										.describe(
+											'How many times the lines of the favourite count.',
+										),
+								}),
+							),
+						])
+						.optional(),
+					sectionLineItemMultiplier: z
+						.number()
+						.optional()
+						.describe(
+							'How many times the lines of this section count. 1 when you leave it out. quotes.get does not show it.',
 						),
-					])
-					.optional(),
-				sectionLineItemMultiplier: z.number().optional(),
-				parentSectionId: id.optional(),
-				description: z.string().optional(),
-				sortOrder: z.number().optional(),
-				lineItems: z
-					.array(
-						z.strictObject({
-							quoteLineItemId: id.optional(),
-							priceBookLineItemId: id.optional(),
-							itemName: z.string().optional(),
-							itemQuantity: z.number().optional(),
-							itemPrice: z.number().optional(),
-							itemCost: z.number().optional(),
-							salesAccountId: id.optional(),
-							discountRate: z.number().min(0).max(1).optional(),
-							isLabour: z.boolean().optional(),
-							sortOrder: z.number().optional(),
-							isCombined: z.boolean().optional(),
-							combinedItemName: z.string().optional(),
-						}),
-					)
-					.optional(),
-				sections: z.array(upsertQuoteSectionInput).optional(),
-			}),
-		),
-	}),
-	'quotes.updateDraft': z.strictObject({
-		jobId: segment,
-		quoteId: segment,
-		title: z.string().optional(),
-		description: z.string().optional(),
-		sections: z.array(
-			z.strictObject({
-				name: z.string(),
-				favouriteSectionId: z
-					.union([
-						id,
-						z.strictObject({
-							value: z.number(),
-							combined: z.boolean().optional(),
-							lineItemMultiplier: z.number().optional(),
-						}),
-					])
-					.optional(),
-				favouriteSectionIds: z
-					.union([
-						z.array(id),
-						z.array(
+					parentSectionId: id.optional(),
+					description: z.string().optional(),
+					sortOrder: z.number().optional(),
+					lineItems: z
+						.array(
+							z.strictObject({
+								quoteLineItemId: id.optional(),
+								priceBookLineItemId: id
+									.optional()
+									.describe(
+										'The item of a price book. Fergus then sets the name, price, cost, sales account and labour of the line itself, so leave those out.',
+									),
+								itemName: z
+									.string()
+									.optional()
+									.describe('The name of a line without a price book item.'),
+								itemQuantity: z
+									.number()
+									.optional()
+									.describe('How many. 1 when you leave it out.'),
+								itemPrice: z
+									.number()
+									.optional()
+									.describe(
+										'The price of one before any discount, for a line without a price book item. When you leave it out and itemCost is more than 0, Fergus works it out from the cost.',
+									),
+								itemCost: z
+									.number()
+									.optional()
+									.describe(
+										'What one costs you, for a line without a price book item. 0 when you leave it out.',
+									),
+								salesAccountId: id
+									.optional()
+									.describe(
+										'The sales account of a line without a price book item. Fergus takes the default account when you leave it out.',
+									),
+								discountRate: z
+									.number()
+									.min(0)
+									.max(1)
+									.optional()
+									.describe(
+										'The discount as a fraction of itemPrice, not a percentage: 0.1 is 10 % off, 0.5 is half price, 1 gives the line away.',
+									),
+								isLabour: z
+									.boolean()
+									.optional()
+									.describe(
+										'Whether the line is labour, for a line without a price book item.',
+									),
+								sortOrder: z.number().optional(),
+								isCombined: z.boolean().optional(),
+								combinedItemName: z.string().optional(),
+							}),
+						)
+						.optional(),
+					sections: z.array(upsertQuoteSectionInput).optional(),
+				}),
+			),
+		})
+		.superRefine((value, ctx) => {
+			const message = quoteFault(value.sections);
+			if (message) ctx.addIssue({ code: 'custom', message });
+		}),
+	'quotes.updateDraft': z
+		.strictObject({
+			jobId: segment,
+			quoteId: segment,
+			title: z.string().optional(),
+			description: z.string().optional(),
+			sections: z.array(
+				z.strictObject({
+					name: z.string(),
+					favouriteSectionId: z
+						.union([
+							id,
 							z.strictObject({
 								value: z.number(),
 								combined: z.boolean().optional(),
-								lineItemMultiplier: z.number().optional(),
+								lineItemMultiplier: z
+									.number()
+									.optional()
+									.describe('How many times the lines of the favourite count.'),
 							}),
+						])
+						.optional(),
+					favouriteSectionIds: z
+						.union([
+							z.array(id),
+							z.array(
+								z.strictObject({
+									value: z.number(),
+									combined: z.boolean().optional(),
+									lineItemMultiplier: z
+										.number()
+										.optional()
+										.describe(
+											'How many times the lines of the favourite count.',
+										),
+								}),
+							),
+						])
+						.optional(),
+					sectionLineItemMultiplier: z
+						.number()
+						.optional()
+						.describe(
+							'How many times the lines of this section count. 1 when you leave it out. quotes.get does not show it.',
 						),
-					])
-					.optional(),
-				sectionLineItemMultiplier: z.number().optional(),
-				parentSectionId: id.optional(),
-				description: z.string().optional(),
-				sortOrder: z.number().optional(),
-				lineItems: z
-					.array(
-						z.strictObject({
-							quoteLineItemId: id.optional(),
-							priceBookLineItemId: id.optional(),
-							itemName: z.string().optional(),
-							itemQuantity: z.number().optional(),
-							itemPrice: z.number().optional(),
-							itemCost: z.number().optional(),
-							salesAccountId: id.optional(),
-							discountRate: z.number().min(0).max(1).optional(),
-							isLabour: z.boolean().optional(),
-							sortOrder: z.number().optional(),
-							isCombined: z.boolean().optional(),
-							combinedItemName: z.string().optional(),
-						}),
-					)
-					.optional(),
-				sections: z.array(upsertQuoteSectionInput).optional(),
-			}),
-		),
-	}),
+					parentSectionId: id.optional(),
+					description: z.string().optional(),
+					sortOrder: z.number().optional(),
+					lineItems: z
+						.array(
+							z.strictObject({
+								quoteLineItemId: id.optional(),
+								priceBookLineItemId: id
+									.optional()
+									.describe(
+										'The item of a price book. Fergus then sets the name, price, cost, sales account and labour of the line itself, so leave those out.',
+									),
+								itemName: z
+									.string()
+									.optional()
+									.describe('The name of a line without a price book item.'),
+								itemQuantity: z
+									.number()
+									.optional()
+									.describe('How many. 1 when you leave it out.'),
+								itemPrice: z
+									.number()
+									.optional()
+									.describe(
+										'The price of one before any discount, for a line without a price book item. When you leave it out and itemCost is more than 0, Fergus works it out from the cost.',
+									),
+								itemCost: z
+									.number()
+									.optional()
+									.describe(
+										'What one costs you, for a line without a price book item. 0 when you leave it out.',
+									),
+								salesAccountId: id
+									.optional()
+									.describe(
+										'The sales account of a line without a price book item. Fergus takes the default account when you leave it out.',
+									),
+								discountRate: z
+									.number()
+									.min(0)
+									.max(1)
+									.optional()
+									.describe(
+										'The discount as a fraction of itemPrice, not a percentage: 0.1 is 10 % off, 0.5 is half price, 1 gives the line away.',
+									),
+								isLabour: z
+									.boolean()
+									.optional()
+									.describe(
+										'Whether the line is labour, for a line without a price book item.',
+									),
+								sortOrder: z.number().optional(),
+								isCombined: z.boolean().optional(),
+								combinedItemName: z.string().optional(),
+							}),
+						)
+						.optional(),
+					sections: z.array(upsertQuoteSectionInput).optional(),
+				}),
+			),
+		})
+		.superRefine((value, ctx) => {
+			const message = quoteFault(value.sections);
+			if (message) ctx.addIssue({ code: 'custom', message });
+		}),
 	'quotes.list': z.strictObject({
 		pageSize: z
 			.number()
@@ -1570,7 +1755,12 @@ export const fergusEndpointInputSchemas = {
 			company: z.string().optional(),
 			contactItems: z.array(contactItemPayloadInput).optional(),
 			email: z.string().optional(),
-			isMain: z.boolean().optional(),
+			isMain: z
+				.boolean()
+				.optional()
+				.describe(
+					'Whether this is the main contact of a site. Fergus refuses true for the contact of a customer.',
+				),
 			isBilling: z.boolean().optional(),
 			siteId: id.optional(),
 			customerId: id.optional(),
@@ -1584,6 +1774,10 @@ export const fergusEndpointInputSchemas = {
 			'Give customerId for a customer or siteId for a site',
 		)
 		.refine(
+			(value) => value.contactType !== 'CUSTOMER' || !value.isMain,
+			'The main contact of a customer is set with customers.replace',
+		)
+		.refine(
 			(value) => value.email !== undefined || value.contactItems?.length,
 			'Give email or contactItems',
 		),
@@ -1594,7 +1788,12 @@ export const fergusEndpointInputSchemas = {
 		lastName: z.string().optional(),
 		position: z.string().optional(),
 		company: z.string().optional(),
-		isMain: z.boolean().optional(),
+		isMain: z
+			.boolean()
+			.optional()
+			.describe(
+				'Whether this is the main contact of a site. Fergus refuses true for the contact of a customer.',
+			),
 		isBilling: z.boolean().optional(),
 		contactItems: z.array(contactItemPayloadInput).min(1),
 	}),
@@ -1801,8 +2000,12 @@ export const fergusEndpointInputSchemas = {
 		contactItems: z.array(
 			z.strictObject({
 				id: id.optional(),
-				contactType: z.enum(['phone', 'mobile', 'other', 'fax', 'website']),
-				contactValue: z.string(),
+				contactType: z
+					.enum(['phone', 'mobile', 'other', 'fax', 'website'])
+					.describe(
+						'The type of this contact item. It can be one of the following: phone, mobile, fax, other, website',
+					),
+				contactValue: z.string().describe('The value of this contact item.'),
 			}),
 		),
 	}),
@@ -1867,24 +2070,35 @@ export const fergusEndpointInputSchemas = {
 				"The filterDateFrom (or currentDate if not provided) sets the start of the period. - For DAY and THREE_DAY options, it's that exact date. - For WEEK and MONTH options, it's the week or month that includes that date (weeks run Monday to Sunday). - For FORTNIGHT option, it starts at the Monday of the week that contains that date. This defaults to WEEK if not provided.",
 			),
 	}),
-	'calendarEvents.create': z.strictObject({
-		userId: id.optional(),
-		linkedUserIds: z.array(id).optional(),
-		startTime: instant,
-		endTime: instant,
-		jobId: id.optional(),
-		jobPhaseId: id.optional(),
-		eventTitle: z.string().min(1),
-		eventType: z.enum(['JOB_PHASE', 'QUOTE', 'ESTIMATE', 'OTHER']),
-		description: z.string().min(1).optional(),
-		frequency: z
-			.enum(['DAILY', 'WEEKLY', 'MONTHLY', 'YEARLY', 'NEVER'])
-			.optional(),
-		interval: z.number().optional(),
-		repeatEndType: z.enum(['NEVER', 'ON_DATE', 'AFTER']).optional(),
-		repeatEndDate: day.nullable().optional(),
-		repeatCount: z.number().optional(),
-	}),
+	'calendarEvents.create': z
+		.strictObject({
+			userId: id.optional(),
+			linkedUserIds: z.array(id).optional(),
+			startTime: instant,
+			endTime: instant,
+			jobId: id.optional(),
+			jobPhaseId: id.optional(),
+			eventTitle: z.string().min(1),
+			eventType: z.enum(['JOB_PHASE', 'QUOTE', 'ESTIMATE', 'OTHER']),
+			description: z.string().min(1).optional(),
+			frequency: z
+				.enum(['DAILY', 'WEEKLY', 'MONTHLY', 'YEARLY', 'NEVER'])
+				.optional(),
+			interval: z.number().optional(),
+			repeatEndType: z.enum(['NEVER', 'ON_DATE', 'AFTER']).optional(),
+			repeatEndDate: day.nullable().optional(),
+			repeatCount: z.number().optional(),
+		})
+		.refine(
+			(value) =>
+				value.repeatEndType !== 'ON_DATE' || value.repeatEndDate !== undefined,
+			'Give repeatEndDate',
+		)
+		.refine(
+			(value) =>
+				value.repeatEndType !== 'AFTER' || value.repeatCount !== undefined,
+			'Give repeatCount',
+		),
 	'calendarEvents.get': z.strictObject({ calendarEventId: segment }),
 	'calendarEvents.update': z
 		.strictObject({
@@ -1895,9 +2109,7 @@ export const fergusEndpointInputSchemas = {
 			description: z.string().min(1).optional(),
 			userId: id.optional(),
 			linkedUserIds: z.array(id).optional(),
-			frequency: z
-				.enum(['DAILY', 'WEEKLY', 'MONTHLY', 'YEARLY', 'NEVER'])
-				.optional(),
+			frequency: z.enum(['DAILY', 'WEEKLY', 'MONTHLY', 'YEARLY', 'NEVER']),
 			interval: z.number().optional(),
 			repeatEndType: z.enum(['NEVER', 'ON_DATE', 'AFTER']).optional(),
 			repeatEndDate: day.nullable().optional(),
@@ -1906,6 +2118,16 @@ export const fergusEndpointInputSchemas = {
 			updateAllRecurring: z.enum(['TRUE', 'FALSE']).nullable().optional(),
 			updateAllGrouped: z.enum(['TRUE', 'FALSE']).nullable().optional(),
 		})
+		.refine(
+			(value) =>
+				value.repeatEndType !== 'ON_DATE' || value.repeatEndDate !== undefined,
+			'Give repeatEndDate',
+		)
+		.refine(
+			(value) =>
+				value.repeatEndType !== 'AFTER' || value.repeatCount !== undefined,
+			'Give repeatCount',
+		)
 		.refine(
 			(value) =>
 				value.userId !== undefined || Boolean(value.linkedUserIds?.length),

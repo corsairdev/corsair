@@ -122,6 +122,7 @@ test('takes a variation, an empty custom field and no empty list of people', asy
 	});
 	await expect(
 		api.calendarEvents.update({
+			frequency: 'NEVER',
 			calendarEventId: 805,
 			startTime: '2027-06-01T08:00:00Z',
 			endTime: '2027-06-01T10:00:00Z',
@@ -143,6 +144,7 @@ test('an event keeps its people, and stock is one kind or the other', async () =
 		startTime: '2027-06-01T08:00:00Z',
 		endTime: '2027-06-01T10:00:00Z',
 		eventTitle: 'Fit the cylinder',
+		frequency: 'NEVER' as const,
 	};
 	await expect(api.calendarEvents.update(event)).rejects.toThrow(
 		'nobody has the event',
@@ -191,4 +193,71 @@ test('explains a refusal without its message', async () => {
 		Response.json({ error: 'unauthorized' }, { status: 401 }),
 	);
 	await expect(api.account.get({})).rejects.toThrow('365 days');
+});
+
+test('refuses a price beside a price book line, at any depth', async () => {
+	const book = { priceBookLineItemId: 5 };
+	const quote = (...lineItems: object[]) =>
+		api.quotes.create({
+			jobId: 1042,
+			title: 'Bathroom',
+			dueDays: 30,
+			sections: [
+				{
+					name: 'A',
+					sections: [{ name: 'B', sections: [{ name: 'C', lineItems }] }],
+				},
+			],
+		} as never);
+	for (const extra of [
+		{ itemPrice: 80 },
+		{ itemName: 'Tap' },
+		{ itemCost: 1 },
+		{ salesAccountId: 3 },
+		{ isLabour: false },
+	])
+		await expect(quote({ ...book, ...extra })).rejects.toThrow(
+			'the price book sets it',
+		);
+	await expect(quote({ itemName: 'Tap', discountRate: 10 })).rejects.toThrow(
+		'as a fraction',
+	);
+	await expect(
+		api.quotes.updateDraft({
+			jobId: 1042,
+			quoteId: 640,
+			sections: [{ name: 'A', lineItems: [{ ...book, itemPrice: 80 }] }],
+		}),
+	).rejects.toThrow('Leave out itemPrice');
+	expect(mock).not.toHaveBeenCalled();
+});
+
+test('asks whether an event repeats, so that a change does not end it', async () => {
+	const event = {
+		calendarEventId: 805,
+		startTime: '2027-06-01T08:00:00Z',
+		endTime: '2027-06-01T10:00:00Z',
+		eventTitle: 'Service',
+		userId: 12,
+	};
+	await expect(api.calendarEvents.update(event as never)).rejects.toThrow(
+		'frequency',
+	);
+	await expect(
+		api.calendarEvents.update({
+			...event,
+			frequency: 'WEEKLY',
+			repeatEndType: 'AFTER',
+		}),
+	).rejects.toThrow('Give repeatCount');
+	await expect(
+		api.contacts.create({
+			contactType: 'CUSTOMER',
+			customerId: 311,
+			firstName: 'Ana',
+			email: 'ana@example.com',
+			isMain: true,
+		}),
+	).rejects.toThrow('customers.replace');
+	expect(mock).not.toHaveBeenCalled();
 });

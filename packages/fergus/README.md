@@ -22,16 +22,16 @@ pnpm add @corsair-dev/fergus
 | `calendarEvents.delete` | `fergus.api.calendarEvents.delete` | `destructive` | Delete a calendar event. For a repeating event say with deleteAllRecurring whether later ones go too, for a group event with deleteAllGrouped. |
 | `calendarEvents.get` | `fergus.api.calendarEvents.get` | `read` | Get one calendar event. |
 | `calendarEvents.list` | `fergus.api.calendarEvents.list` | `read` | List calendar events. |
-| `calendarEvents.update` | `fergus.api.calendarEvents.update` | `destructive` | Change a calendar event. Send userId or linkedUserIds again, or nobody has the event any more. For a repeating event say with updateAllRecurring whether later ones change too, for a group event with updateAllGrouped. |
-| `contacts.create` | `fergus.api.contacts.create` | `write` | Create a contact for a customer or a site. It needs an email or another way to reach them. isMain or isBilling takes that role from the contact who had it. |
+| `calendarEvents.update` | `fergus.api.calendarEvents.update` | `destructive` | Change a calendar event. Send userId or linkedUserIds again, or nobody has the event any more. Send frequency too: NEVER for an event that does not repeat, and for one that does its frequency, interval and end again, as recurring details with an rRule show them, or it can stop repeating. For a repeating event say with updateAllRecurring whether later ones change too, for a group event with updateAllGrouped. |
+| `contacts.create` | `fergus.api.contacts.create` | `write` | Create a contact for a customer or a site. It needs an email or another way to reach them. isMain or isBilling takes that role from the contact who had it. isMain is for sites: the main contact of a customer is set with customers.replace. |
 | `contacts.get` | `fergus.api.contacts.get` | `read` | Get one contact. |
 | `contacts.list` | `fergus.api.contacts.list` | `read` | List or search the contacts of customers and sites. |
-| `contacts.replace` | `fergus.api.contacts.replace` | `destructive` | Change a contact. isMain and isBilling are false unless you send them. Send every value you want to keep, because Fergus does not say what happens to those left out. For the main contact of a customer use customers.replace. |
+| `contacts.replace` | `fergus.api.contacts.replace` | `destructive` | Change a contact. isMain and isBilling are false unless you send them. contactItems replaces all contact details that are there. Send an item with its id to keep its place. Send every value you want to keep, because Fergus does not say what happens to those left out. Leave out what a read shows as null. For the main contact of a customer use customers.replace. |
 | `customers.create` | `fergus.api.customers.create` | `write` | Create a customer with a main contact. |
 | `customers.delete` | `fergus.api.customers.delete` | `destructive` | Delete a customer. |
 | `customers.get` | `fergus.api.customers.get` | `read` | Get one customer. |
 | `customers.list` | `fergus.api.customers.list` | `read` | List or search customers. |
-| `customers.replace` | `fergus.api.customers.replace` | `destructive` | Change a customer: name, main contact and addresses. Send every value you want to keep, because Fergus does not say what happens to those left out. |
+| `customers.replace` | `fergus.api.customers.replace` | `destructive` | Change a customer: name, main contact and addresses. Send every value you want to keep, because Fergus does not say what happens to those left out. Leave out what a read shows as null. |
 | `customFields.archive` | `fergus.api.customFields.archive` | `write` | Hide a custom field with its values. customFields.restore brings them back. It works only with a personal access token. |
 | `customFields.create` | `fergus.api.customFields.create` | `write` | Create a custom field. It works only with a personal access token. |
 | `customFields.list` | `fergus.api.customFields.list` | `read` | List the custom fields of a kind of record. It works only with a personal access token. |
@@ -50,7 +50,7 @@ pnpm add @corsair-dev/fergus
 | `invoices.get` | `fergus.api.invoices.get` | `read` | Get one customer invoice with its sections. |
 | `invoices.list` | `fergus.api.invoices.list` | `read` | List customer invoices. |
 | `jobs.archive` | `fergus.api.jobs.archive` | `destructive` | Archive a job. Its past and future calendar entries are removed. |
-| `jobs.create` | `fergus.api.jobs.create` | `write` | Create a job. It gets a number at once and needs a title, description, customerId and siteId. With isDraft true a type and title are enough, and jobs.finalise makes it a real job later. With parentJobId it is a variation of that job and takes what you leave out from it. |
+| `jobs.create` | `fergus.api.jobs.create` | `write` | Create a job. It gets a number at once and needs a title, description, customerId and siteId. With isDraft true a type and title are enough, and jobs.finalise makes it a real job later. With parentJobId it is a variation of that job: it needs jobType too, and takes what else you leave out from that job. |
 | `jobs.finalise` | `fergus.api.jobs.finalise` | `destructive` | Turn a draft into an active job. It gets its number and shows up in the job list. It cannot become a draft again. |
 | `jobs.get` | `fergus.api.jobs.get` | `read` | Get one job. |
 | `jobs.getFinancialSummary` | `fergus.api.jobs.getFinancialSummary` | `read` | Get the costs, charges and margin of a job. |
@@ -77,7 +77,7 @@ pnpm add @corsair-dev/fergus
 | `pricingTiers.get` | `fergus.api.pricingTiers.get` | `read` | Get one pricing tier. |
 | `pricingTiers.list` | `fergus.api.pricingTiers.list` | `read` | List pricing tiers. |
 | `quotes.accept` | `fergus.api.quotes.accept` | `destructive` | Accept a quote for a customer. With customerAccepted true Fergus also sends the customer a confirmation. Use it only for a decision the customer made. |
-| `quotes.create` | `fergus.api.quotes.create` | `write` | Make a draft quote for a job of type Quote or Estimate. quotes.publish shows it to the customer. |
+| `quotes.create` | `fergus.api.quotes.create` | `write` | Make a draft quote for a job of type Quote or Estimate. quotes.publish shows it to the customer. A line with priceBookLineItemId takes its name, price and cost from the price book. discountRate is a fraction: 0.1 is 10 % off, and 1 gives the line away. |
 | `quotes.decline` | `fergus.api.quotes.decline` | `destructive` | Decline a quote for a customer. |
 | `quotes.get` | `fergus.api.quotes.get` | `read` | Get one quote with its sections and lines. |
 | `quotes.getTotals` | `fergus.api.quotes.getTotals` | `read` | Get the totals of a quote, with the optional sections you name. |
@@ -85,14 +85,14 @@ pnpm add @corsair-dev/fergus
 | `quotes.listForJob` | `fergus.api.quotes.listForJob` | `read` | List the quotes of a job with their lines. |
 | `quotes.markAsSent` | `fergus.api.quotes.markAsSent` | `destructive` | Mark a quote as sent, or with isSent false as not sent. |
 | `quotes.publish` | `fergus.api.quotes.publish` | `destructive` | Publish a quote. It is no longer a draft, and the customer can see it. |
-| `quotes.updateDraft` | `fergus.api.quotes.updateDraft` | `destructive` | Replace the content of a draft quote. Send every section, because the sections you send take the place of those there. |
+| `quotes.updateDraft` | `fergus.api.quotes.updateDraft` | `destructive` | Replace the content of a draft quote. Send every section, because the sections you send take the place of those there. quotes.get does not show sectionLineItemMultiplier, and Fergus uses 1 when it is missing, so a section that counts three times would drop to one: ask, or check quotes.getTotals before and after. It uses 1 for a missing itemQuantity and 0 for a missing itemCost. A line with priceBookLineItemId takes its name, price and cost from the price book. discountRate is a fraction: 0.1 is 10 % off, and 1 gives the line away. |
 | `quotes.void` | `fergus.api.quotes.void` | `destructive` | Void a quote. |
 | `sites.archive` | `fergus.api.sites.archive` | `write` | Archive a site. sites.restore brings it back. |
 | `sites.create` | `fergus.api.sites.create` | `write` | Create a site with a contact and an address. |
 | `sites.get` | `fergus.api.sites.get` | `read` | Get one site. |
 | `sites.list` | `fergus.api.sites.list` | `read` | List or search sites, the places where work is done. |
 | `sites.restore` | `fergus.api.sites.restore` | `write` | Bring an archived site back. |
-| `sites.update` | `fergus.api.sites.update` | `write` | Change the name or address of a site. siteAddress is always needed. |
+| `sites.update` | `fergus.api.sites.update` | `write` | Change the name or address of a site. siteAddress is always needed; sites.get shows it as physicalAddress. Send the whole address, because Fergus does not say whether parts of it are kept. Leave out what a read shows as null. This call cannot set coordinates. |
 | `stock.add` | `fergus.api.stock.add` | `write` | Add material to a phase. With priceBookLineItemId only itemQuantity is needed and allowed; without it give itemDescription, itemPrice, itemCost and itemQuantity. |
 | `stock.list` | `fergus.api.stock.list` | `read` | List the stock on hand of all phases. |
 | `stock.listForPhase` | `fergus.api.stock.listForPhase` | `read` | List the stock on hand of a phase. |
@@ -110,9 +110,9 @@ pnpm add @corsair-dev/fergus
 | `timeEntries.list` | `fergus.api.timeEntries.list` | `read` | List time entries by person, job, phase or period. |
 | `users.get` | `fergus.api.users.get` | `read` | Get one person. |
 | `users.list` | `fergus.api.users.list` | `read` | List or search the people of the company. |
-| `users.setContactItems` | `fergus.api.users.setContactItems` | `destructive` | Set the phone numbers and other contact details of a person. Send every value you want to keep, because Fergus does not say what happens to those left out. |
+| `users.setContactItems` | `fergus.api.users.setContactItems` | `destructive` | Set the phone numbers and other contact details of a person. contactItems replaces all contact details that are there. Send an item with its id to keep its place. |
 | `users.setRates` | `fergus.api.users.setRates` | `destructive` | Set the pay rate or the charge-out rate of a person. It changes what their hours cost on jobs. |
-| `users.update` | `fergus.api.users.update` | `write` | Change the name or address of a person. |
+| `users.update` | `fergus.api.users.update` | `write` | Change the name or address of a person. Send the whole address, because Fergus does not say whether parts of it are kept. Leave out what a read shows as null. |
 
 ## Auth
 
