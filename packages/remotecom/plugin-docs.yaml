@@ -24,14 +24,16 @@ overviewNote: 'An owner or admin of the company makes the token in Remote under 
   timesheets go into the next payroll.
 
 
-  `employments.get` leaves out salary, contract, bank account, home address, national IDs and emergency contact. `employments.reveal` reads the whole record and asks for approval.
+  `employments.get` leaves out email addresses other than the work one, salary, contract, bank account, home address, national IDs and emergency contact. `employments.reveal`
+  reads the whole record. It is marked as destructive, like every change to pay, leave or contracts, so a permission mode such as `cautious` holds it until someone approves.
   Payslips and payroll details hold salaries too, so give the token only the scopes you need.
 
 
   Forms differ by country. Read the fields with `countries.getForm` before you create a person or change a contract. Bank details, receipts and other files are added in Remote.
 
 
-  Webhook events hold IDs only. Remote can send the same event twice and gives it no ID, so compare the event and its IDs before you act on it again.'
+  Webhook events hold IDs only. Remote can send the same event twice and gives it no ID, and two real changes of one record look the same too. So read the record before you
+  act on an event.'
 examples:
   read:
     path: account.get
@@ -575,7 +577,7 @@ apiExamples:
   costCalculator.estimate:
     args:
       body:
-        employer_currency_slug: usd-3e7c
+        employer_currency_slug: USD
         include_cost_breakdowns: true
         employments:
         - region_slug: portugal-9b1d

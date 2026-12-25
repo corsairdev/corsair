@@ -44,6 +44,13 @@ const some = <T extends z.ZodType>(schema: T) =>
 		(v) => Object.values(v as object).some((x) => x !== undefined),
 		'Send at least one field',
 	);
+// Remote takes the count as text, and leaves the end open when it is missing.
+const months = z
+	.union([z.number().int().min(1), z.string().regex(/^[1-9]\d*$/)])
+	.nullable()
+	.transform((v) => (v === null ? undefined : String(v)));
+// An empty text clears the reference, like null.
+const ownReference = z.string().max(64).nullable();
 const inPayItemCustomConfiguration = z
 	.strictObject({
 		key: z
@@ -302,8 +309,7 @@ const employmentsCreateInput = z.strictObject({
 			.describe(
 				"A unique reference code for the employment record in a non-Remote system. This optional field links to external data sources. If not provided, it defaults to `null`. While uniqueness is recommended, it is not strictly enforced within Remote's system.",
 			),
-		partner_external_id: identifier
-			.nullable()
+		partner_external_id: ownReference
 			.optional()
 			.describe(
 				"A reference code for the employment record in the calling integration's own system. Private to that integration — no other integration can read or overwrite it. Omit the field to leave the value unchanged; send `null` or an empty string to clear it.",
@@ -373,8 +379,7 @@ const employmentsUpdateInput = z.strictObject({
 				.describe(
 					'The user id of the manager, who should have an `admin`, `owner` or `people_manager` role. You can find these users by querying the Company Managers endpoint. **Update of this field is only available for active employments.**',
 				),
-			partner_external_id: identifier
-				.nullable()
+			partner_external_id: ownReference
 				.optional()
 				.describe(
 					"A reference code for the employment record in the calling integration's own system. Private to that integration — no other integration can read or overwrite it. Omit the field to leave the value unchanged; send `null` or an empty string to clear it.",
@@ -1096,11 +1101,7 @@ const recurringIncentivesCreateInput = z.strictObject({
 			'The date at which the incentive should take effect. Note that the incentive is not paid out on the effective date, but during the next payroll cycle. The effective date determines which payroll cycle the incentive will be paid out in. The effective date needs to be today or a future date.',
 		),
 		note: z.string().nullable().optional(),
-		duration_in_months: z
-			.number()
-			.int()
-			.min(1)
-			.nullable()
+		duration_in_months: months
 			.describe(
 				'How many times it is paid. null means every month without an end.',
 			)
@@ -1219,8 +1220,7 @@ const payItemsCreateManyInput = z.strictObject({
 							.describe(
 								'Partner-defined pay element identifier, as configured on the legal entity pay element. Mutually exclusive with `code` — provide exactly one.',
 							),
-						partner_external_id: identifier
-							.nullable()
+						partner_external_id: ownReference
 							.optional()
 							.describe(
 								"A reference code for the pay item record in the calling integration's own system. Private to that integration — no other integration can read or overwrite it. When the integration already holds this value on a live pay item, the item updates that pay item; otherwise it creates a new pay item holding the value.",
@@ -1308,8 +1308,7 @@ const payItemsUpdateInput = z.strictObject({
 					.describe(
 						'Last day of a leave period, inclusive (YYYY-MM-DD). Leave-of-absence pay codes only; send `null` to clear it.',
 					),
-				partner_external_id: identifier
-					.nullable()
+				partner_external_id: ownReference
 					.optional()
 					.describe(
 						"A reference code for the pay item record in the calling integration's own system. Private to that integration — no other integration can read or overwrite it. Omit the field to leave the value unchanged; send `null` or an empty string to clear it.",

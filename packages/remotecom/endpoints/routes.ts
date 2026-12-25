@@ -161,10 +161,12 @@ export const routes = {
 		],
 		riskLevel: 'read',
 		description:
-			'List the people who work for the company, as employees or contractors. Personal email addresses are left out.',
+			'List the people who work for the company, as employees or contractors. Personal and login email addresses are left out. The email filter looks at the login address.',
 		hide: [
+			'data.employments.*.login_email',
 			'data.employments.*.personal_email',
 			'data.employments.*.work_address_details',
+			'employments.*.login_email',
 			'employments.*.personal_email',
 			'employments.*.work_address_details',
 		],
@@ -175,8 +177,9 @@ export const routes = {
 		query: ['exclude_files'],
 		riskLevel: 'read',
 		description:
-			'Read one person: job, status, department, manager, dates and onboarding tasks. Salary, contract, bank details, home address, national IDs and emergency contact are left out: employments.reveal reads them.',
+			'Read one person: job, status, department, manager, dates and onboarding tasks. Personal and login email, salary, contract, bank details, home address, national IDs and emergency contact are left out: employments.reveal reads them.',
 		hide: [
+			'data.employment.login_email',
 			'data.employment.personal_email',
 			'data.employment.personal_details',
 			'data.employment.bank_account_details',
@@ -187,6 +190,7 @@ export const routes = {
 			'data.employment.contract_details',
 			'data.employment.contractor_rate',
 			'data.employment.basic_information',
+			'employment.login_email',
 			'employment.personal_email',
 			'employment.personal_details',
 			'employment.bank_account_details',
@@ -215,6 +219,7 @@ export const routes = {
 		description:
 			'Create an employment for a new hire. Remote starts the onboarding when you invite the person with employments.invite. The fields differ by country: read them with countries.getForm.',
 		hide: [
+			'data.employment.login_email',
 			'data.employment.personal_email',
 			'data.employment.personal_details',
 			'data.employment.bank_account_details',
@@ -225,6 +230,7 @@ export const routes = {
 			'data.employment.contract_details',
 			'data.employment.contractor_rate',
 			'data.employment.basic_information',
+			'employment.login_email',
 			'employment.personal_email',
 			'employment.personal_details',
 			'employment.bank_account_details',
@@ -245,6 +251,7 @@ export const routes = {
 		description:
 			'Change an employment. For an active person only the manager, home address, emergency contact, work email and reference codes can change. The salary of an active person changes with contractAmendments.create. The fields differ by country: read them with countries.getForm.',
 		hide: [
+			'data.employment.login_email',
 			'data.employment.personal_email',
 			'data.employment.personal_details',
 			'data.employment.bank_account_details',
@@ -255,6 +262,7 @@ export const routes = {
 			'data.employment.contract_details',
 			'data.employment.contractor_rate',
 			'data.employment.basic_information',
+			'employment.login_email',
 			'employment.personal_email',
 			'employment.personal_details',
 			'employment.bank_account_details',
@@ -620,7 +628,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Pay a person an allowance every month. Without duration_in_months it has no end. It is paid in the currency of the employment, in cents, with the next payroll after the effective date.',
+			'Pay a person an allowance every month. With duration_in_months null it has no end. It is paid in the currency of the employment, in cents, with the next payroll after the effective date.',
 	},
 	'recurringIncentives.delete': {
 		method: 'DELETE',
@@ -945,6 +953,14 @@ export const routes = {
 		riskLevel: 'destructive',
 		description:
 			'Ask Remote to end the employment of a person. Remote reviews the legal risk first, and advises not to tell the person before that. A person has to have made this decision, not an agent.',
+		hide: [
+			'data.offboarding.risk_assessment_reasons',
+			'data.offboarding.will_challenge_termination',
+			'data.offboarding.will_challenge_termination_description',
+			'offboarding.risk_assessment_reasons',
+			'offboarding.will_challenge_termination',
+			'offboarding.will_challenge_termination_description',
+		],
 	},
 	'resignations.get': {
 		method: 'GET',
@@ -1125,7 +1141,7 @@ export const routes = {
 		query: ['include_premium_benefits'],
 		riskLevel: 'read',
 		description:
-			'List the countries and regions of the cost calculator with their region_slug and currency_slug.',
+			'List the countries and regions of the cost calculator with their region_slug.',
 	},
 	'costCalculator.estimate': {
 		method: 'POST',

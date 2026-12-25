@@ -193,6 +193,7 @@ it('keeps salary, bank and ID data out of the plain reads', async () => {
 		id: 'e1',
 		full_name: 'Sam Rivera',
 		personal_email: 'private',
+		login_email: 'private',
 		personal_details: { passport: 'private' },
 		bank_account_details: [{ iban: 'private' }],
 		contract_details: { annual_gross_salary: 'private' },
@@ -229,6 +230,36 @@ it('keeps salary, bank and ID data out of the plain reads', async () => {
 	expect(await call('employments.reveal', { employment_id: 'e1' })).toEqual({
 		data: { employment },
 	});
+});
+it('sends the number of months as text, and leaves an open end out', async () => {
+	const spy = mock().mockImplementation(async () =>
+		Response.json({ data: {} }, { status: 201 }),
+	);
+	const c = cases.find((x) => x.id === 'recurringIncentives.create')!;
+	const send = async (duration_in_months: Value) => {
+		await call(c.id, {
+			body: { ...(c.args.body as Json), duration_in_months },
+		});
+		return JSON.parse(String(spy.mock.calls.at(-1)![1]?.body));
+	};
+	expect(await send(3)).toMatchObject({ duration_in_months: '3' });
+	expect(await send('3')).toMatchObject({ duration_in_months: '3' });
+	expect(await send(null)).not.toHaveProperty('duration_in_months');
+});
+it('leaves sensitive reasons out of an offboarding', async () => {
+	const c = cases.find((x) => x.id === 'offboardings.create')!;
+	const offboarding = {
+		id: '1',
+		status: 'submitted',
+		risk_assessment_reasons: ['pregnant_or_breastfeeding'],
+		will_challenge_termination_description: 'private',
+	};
+	for (const body of [{ data: { offboarding } }, { offboarding }]) {
+		mock().mockResolvedValueOnce(Response.json(body, { status: 201 }));
+		const reply = JSON.stringify(await call(c.id, c.args));
+		expect(reply).toContain('submitted');
+		expect(reply).not.toMatch(/pregnant|private/);
+	}
 });
 it('names an unknown field without sending it', async () => {
 	const spy = mock();

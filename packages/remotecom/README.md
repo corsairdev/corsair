@@ -40,7 +40,7 @@ pnpm add @corsair-dev/remotecom
 | `contractorTerminations.create` | `remotecom.api.contractorTerminations.create` | `destructive` | End the work of a Contractor of Record. The contractor gets a stop work order on the termination date, today if it is today. |
 | `contractorTerminations.list` | `remotecom.api.contractorTerminations.list` | `read` | List the requests to end work with Contractors of Record. |
 | `costCalculator.estimate` | `remotecom.api.costCalculator.estimate` | `read` | Calculate what it costs to employ someone in a country. Nothing is saved. Amounts are in cents. |
-| `costCalculator.listCountries` | `remotecom.api.costCalculator.listCountries` | `read` | List the countries and regions of the cost calculator with their region_slug and currency_slug. |
+| `costCalculator.listCountries` | `remotecom.api.costCalculator.listCountries` | `read` | List the countries and regions of the cost calculator with their region_slug. |
 | `countries.getForm` | `remotecom.api.countries.getForm` | `read` | Read which fields a form needs in a country, as a JSON Schema. form is a name such as employment_basic_information, contract_details or contract_amendment. |
 | `countries.list` | `remotecom.api.countries.list` | `read` | List the countries Remote supports, with the names of their forms. |
 | `countries.listHolidays` | `remotecom.api.countries.listHolidays` | `read` | List the public holidays of a country in a year. |
@@ -51,10 +51,10 @@ pnpm add @corsair-dev/remotecom
 | `departments.list` | `remotecom.api.departments.list` | `read` | List the departments of the company. |
 | `employments.cancelOnboarding` | `remotecom.api.employments.cancelOnboarding` | `destructive` | Cancel the onboarding of a person who has not signed the contract yet. |
 | `employments.create` | `remotecom.api.employments.create` | `destructive` | Create an employment for a new hire. Remote starts the onboarding when you invite the person with employments.invite. The fields differ by country: read them with countries.getForm. |
-| `employments.get` | `remotecom.api.employments.get` | `read` | Read one person: job, status, department, manager, dates and onboarding tasks. Salary, contract, bank details, home address, national IDs and emergency contact are left out: employments.reveal reads them. |
+| `employments.get` | `remotecom.api.employments.get` | `read` | Read one person: job, status, department, manager, dates and onboarding tasks. Personal and login email, salary, contract, bank details, home address, national IDs and emergency contact are left out: employments.reveal reads them. |
 | `employments.getJob` | `remotecom.api.employments.getJob` | `read` | Read the job of a person. |
 | `employments.invite` | `remotecom.api.employments.invite` | `destructive` | Email a new hire the invitation to sign up with Remote. Their contract and pricing plan have to be filled in first. |
-| `employments.list` | `remotecom.api.employments.list` | `read` | List the people who work for the company, as employees or contractors. Personal email addresses are left out. |
+| `employments.list` | `remotecom.api.employments.list` | `read` | List the people who work for the company, as employees or contractors. Personal and login email addresses are left out. The email filter looks at the login address. |
 | `employments.listContractDocuments` | `remotecom.api.employments.listContractDocuments` | `read` | List the contract documents of a contractor and their signature status. |
 | `employments.listContracts` | `remotecom.api.employments.listContracts` | `read` | List the contracts of a person with their salary. Salaries are personal data: show them only to people who may see them. |
 | `employments.listCustomFields` | `remotecom.api.employments.listCustomFields` | `read` | List the custom fields of a person with their values. |
@@ -103,7 +103,7 @@ pnpm add @corsair-dev/remotecom
 | `projects.get` | `remotecom.api.projects.get` | `read` | Read one project with its team. |
 | `projects.list` | `remotecom.api.projects.list` | `read` | List the projects of contractors. |
 | `projects.update` | `remotecom.api.projects.update` | `destructive` | Change a project. Fields you leave out stay, but lead_ids and team_member_ids replace the whole list, and an empty list removes everyone. Leads are user IDs, team members are employment IDs. |
-| `recurringIncentives.create` | `remotecom.api.recurringIncentives.create` | `destructive` | Pay a person an allowance every month. Without duration_in_months it has no end. It is paid in the currency of the employment, in cents, with the next payroll after the effective date. |
+| `recurringIncentives.create` | `remotecom.api.recurringIncentives.create` | `destructive` | Pay a person an allowance every month. With duration_in_months null it has no end. It is paid in the currency of the employment, in cents, with the next payroll after the effective date. |
 | `recurringIncentives.delete` | `remotecom.api.recurringIncentives.delete` | `destructive` | Stop a monthly allowance. Only payments that are still pending are deleted. The reply names the ones that go out anyway. |
 | `recurringIncentives.list` | `remotecom.api.recurringIncentives.list` | `read` | List allowances that are paid every month. Amounts are in cents. Salaries are personal data: show them only to people who may see them. |
 | `resignations.answer` | `remotecom.api.resignations.answer` | `destructive` | Answer the resignation of a person who already works for you. If resignations.get says that a service charge is due, accepting it can put that charge on the invoice. |
