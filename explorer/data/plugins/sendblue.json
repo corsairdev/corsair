@@ -1,0 +1,4793 @@
+{
+  "id": "sendblue",
+  "displayName": "Sendblue",
+  "description": "Send and read iMessage, SMS and RCS messages, and manage contacts, groups, lines and phone checks in Sendblue.",
+  "npmPackageName": "@corsair-dev/sendblue",
+  "authTypes": ["api_key"],
+  "recommendedAuth": "api_key",
+  "counts": {
+    "api": 80,
+    "webhooks": 7,
+    "db": 0
+  },
+  "category": "chat",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": ["api_key", "webhook_signature", "key_id"]
+    }
+  ],
+  "connect": {
+    "fields": {
+      "key_id": {
+        "label": "API key ID",
+        "required": true,
+        "placeholder": "Your key ID"
+      },
+      "api_key": {
+        "label": "API secret key",
+        "required": true,
+        "placeholder": "Your secret key"
+      }
+    },
+    "check": {
+      "op": "contacts.count"
+    }
+  },
+  "api": [
+    {
+      "path": "sendblue.api.authenticators.list",
+      "shortPath": "authenticators.list",
+      "description": "List the stored authenticator entries, without their secrets.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "totp_secrets",
+            "optional": false,
+            "type": "{ id?: string | null, algorithm?: string | null, created_at?: string | null, digits?: number | null, issuer?: string | null, label?: string | null, period?: number | null, secret?: string | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sendblue.api.authenticators.remove",
+      "shortPath": "authenticators.remove",
+      "description": "Delete a stored authenticator entry. Its login codes stop working here.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "secret_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sendblue.api.contacts.count",
+      "shortPath": "contacts.count",
+      "description": "Count the contacts in the account.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "count",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sendblue.api.contacts.create",
+      "shortPath": "contacts.create",
+      "description": "Add a contact. To change one that exists use contacts.update and contacts.setTags. New custom variables are created on the way. The account's automations may message the customer.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "number",
+            "optional": false,
+            "type": "string",
+            "description": "Contact's phone number in E.164 format (preferred)"
+          },
+          {
+            "key": "assigned_to_email",
+            "optional": true,
+            "type": "string",
+            "description": "Email of assigned user (preferred)"
+          },
+          {
+            "key": "custom_variables",
+            "optional": true,
+            "type": "Record<string, string>",
+            "description": "Custom key-value pairs. Keys are human-readable labels; new labels are auto-created."
+          },
+          {
+            "key": "email",
+            "optional": true,
+            "type": "string | null",
+            "description": "The contact's own email address, or null"
+          },
+          {
+            "key": "first_name",
+            "optional": true,
+            "type": "string",
+            "description": "Contact's first name (preferred)"
+          },
+          {
+            "key": "last_name",
+            "optional": true,
+            "type": "string",
+            "description": "Contact's last name (preferred)"
+          },
+          {
+            "key": "sendblue_number",
+            "optional": true,
+            "type": "string",
+            "description": "Associated Sendblue phone number to send with (preferred)"
+          },
+          {
+            "key": "tags",
+            "optional": true,
+            "type": "string[]",
+            "description": "Tags for the contact"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "contact",
+            "optional": false,
+            "type": "{ firstName?: string | null, lastName?: string | null, companyName?: string | null, sendblueNumber?: string | null, assignedToEmail?: string | null, customVariables?: Record<string, JsonValue> | null, assigned_to_email?: string | null, company_name?: string | null, contact_id?: string | null, created_at?: string | null, custom_variables?: Record<string, string | null> | null, email?: string | null, first_name?: string | null, last_name?: string | null, opt_out?: boolean | null, phone?: string | null, sendblue_number?: string | null, tags?: string[] | null, verified?: boolean | null }"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sendblue.api.contacts.createMany",
+      "shortPath": "contacts.createMany",
+      "description": "Add several contacts. A contact with the same number can be changed, and Sendblue doesn't say if its tags are then replaced. The call can succeed while some fail, so read failures. The account's automations may message the customer.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "contacts",
+            "optional": false,
+            "type": "{ phone: string, company_name?: string, custom_variables?: Record<string, string>, email?: string | null, first_name?: string, last_name?: string, tags?: string[] }[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "contacts",
+            "optional": true,
+            "type": "{ firstName?: string | null, lastName?: string | null, companyName?: string | null, sendblueNumber?: string | null, assignedToEmail?: string | null, customVariables?: Record<string, JsonValue> | null, assigned_to_email?: string | null, company_name?: string | null, contact_id?: string | null, created_at?: string | null, custom_variables?: Record<string, string | null> | null, email?: string | null, first_name?: string | null, last_name?: string | null, opt_out?: boolean | null, phone?: string | null, sendblue_number?: string | null, tags?: string[] | null, verified?: boolean | null }[] | null"
+          },
+          {
+            "key": "failures",
+            "optional": true,
+            "type": "{ contact?: Record<string, JsonValue> | null, error?: string | null, code?: string | null, error_code?: string | null }[] | null"
+          },
+          {
+            "key": "numberOfContactsCreated",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sendblue.api.contacts.get",
+      "shortPath": "contacts.get",
+      "description": "Read one contact by phone number.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "phone_number",
+            "optional": false,
+            "type": "string",
+            "description": "Phone number, such as +14155551234"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "contact",
+            "optional": false,
+            "type": "{ firstName?: string | null, lastName?: string | null, companyName?: string | null, sendblueNumber?: string | null, assignedToEmail?: string | null, customVariables?: Record<string, JsonValue> | null, assigned_to_email?: string | null, company_name?: string | null, contact_id?: string | null, created_at?: string | null, custom_variables?: Record<string, string | null> | null, email?: string | null, first_name?: string | null, last_name?: string | null, opt_out?: boolean | null, phone?: string | null, sendblue_number?: string | null, tags?: string[] | null, verified?: boolean | null }"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sendblue.api.contacts.list",
+      "shortPath": "contacts.list",
+      "description": "List contacts, newest first. Pass next_cursor back as cursor, with the same filters, until it is null.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "cid",
+            "optional": true,
+            "type": "string",
+            "description": "Only the contact with this ID"
+          },
+          {
+            "key": "created_at_gte",
+            "optional": true,
+            "type": "string | string",
+            "description": "Filter contacts created at or after this ISO 8601 timestamp (event recovery)"
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string",
+            "description": "next_cursor from the previous page"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Contacts per page. Default 100."
+          },
+          {
+            "key": "phone_number",
+            "optional": true,
+            "type": "string",
+            "description": "Filter by phone number"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "contacts",
+            "optional": false,
+            "type": "{ firstName?: string | null, lastName?: string | null, companyName?: string | null, sendblueNumber?: string | null, assignedToEmail?: string | null, customVariables?: Record<string, JsonValue> | null, assigned_to_email?: string | null, company_name?: string | null, contact_id?: string | null, created_at?: string | null, custom_variables?: Record<string, string | null> | null, email?: string | null, first_name?: string | null, last_name?: string | null, opt_out?: boolean | null, phone?: string | null, sendblue_number?: string | null, tags?: string[] | null, verified?: boolean | null }[]"
+          },
+          {
+            "key": "next_cursor",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sendblue.api.contacts.lookup",
+      "shortPath": "contacts.lookup",
+      "description": "Look up 1 to 100 phone numbers. Returns the ID and tags of those you have, and the numbers you don't.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "phone_numbers",
+            "optional": false,
+            "type": "string[]"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "contacts",
+            "optional": false,
+            "type": "{ contact_id?: string | null, phone?: string | null, tags?: string[] | null }[]"
+          },
+          {
+            "key": "not_found",
+            "optional": true,
+            "type": "string[] | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sendblue.api.contacts.remove",
+      "shortPath": "contacts.remove",
+      "description": "Delete a contact.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "phone_number",
+            "optional": false,
+            "type": "string",
+            "description": "Phone number, such as +14155551234"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sendblue.api.contacts.removeMany",
+      "shortPath": "contacts.removeMany",
+      "description": "Delete several contacts by phone number.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "contact_ids",
+            "optional": false,
+            "type": "string[]",
+            "description": "Array of phone numbers in E.164 format to delete"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "amount",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sendblue.api.contacts.sendVerification",
+      "shortPath": "contacts.sendVerification",
+      "description": "Send a verification message to a contact.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "number",
+            "optional": false,
+            "type": "string",
+            "description": "Phone number to verify"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sendblue.api.contacts.setOptOut",
+      "shortPath": "contacts.setOptOut",
+      "description": "Stop messages to a person, or allow them again with opted_out false. Only allow them again when the person asked for it.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "number",
+            "optional": false,
+            "type": "string",
+            "description": "Phone number in E.164 format"
+          },
+          {
+            "key": "opted_out",
+            "optional": true,
+            "type": "boolean",
+            "description": "Set to false to opt the contact back in (defaults to true)"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "number",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "opted_out",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sendblue.api.contacts.setTags",
+      "shortPath": "contacts.setTags",
+      "description": "Replace all tags of a contact. Tags you leave out are removed, so send the full list. Each tag this adds runs the account's tag automations once, and they may message the customer. The account's automations may message the customer.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "phone_number",
+            "optional": false,
+            "type": "string",
+            "description": "Phone number, such as +14155551234"
+          },
+          {
+            "key": "tags",
+            "optional": false,
+            "type": "string[]",
+            "description": "All tags the contact should have. An empty list removes every tag."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "contact",
+            "optional": false,
+            "type": "{ firstName?: string | null, lastName?: string | null, companyName?: string | null, sendblueNumber?: string | null, assignedToEmail?: string | null, customVariables?: Record<string, JsonValue> | null, assigned_to_email?: string | null, company_name?: string | null, contact_id?: string | null, created_at?: string | null, custom_variables?: Record<string, string | null> | null, email?: string | null, first_name?: string | null, last_name?: string | null, opt_out?: boolean | null, phone?: string | null, sendblue_number?: string | null, tags?: string[] | null, verified?: boolean | null }"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sendblue.api.contacts.update",
+      "shortPath": "contacts.update",
+      "description": "Change a contact. Only the fields given change, null clears one, and custom variables are merged. For tags use contacts.setTags. The account's automations may message the customer.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "phone_number",
+            "optional": false,
+            "type": "string",
+            "description": "Phone number, such as +14155551234"
+          },
+          {
+            "key": "assigned_to_email",
+            "optional": true,
+            "type": "string",
+            "description": "Email of assigned user (preferred)"
+          },
+          {
+            "key": "company_name",
+            "optional": true,
+            "type": "string",
+            "description": "Company name (preferred)"
+          },
+          {
+            "key": "custom_variables",
+            "optional": true,
+            "type": "Record<string, string>",
+            "description": "Custom key-value pairs. Merged with existing variables (not replaced)."
+          },
+          {
+            "key": "email",
+            "optional": true,
+            "type": "string | null",
+            "description": "Contact's own email address. For enabled accounts, send a valid address to set it or null to clear it. Omit the field to preserve its value. Blank strings and unknown.com addresses are invalid."
+          },
+          {
+            "key": "first_name",
+            "optional": true,
+            "type": "string",
+            "description": "Contact's first name (preferred)"
+          },
+          {
+            "key": "last_name",
+            "optional": true,
+            "type": "string",
+            "description": "Contact's last name (preferred)"
+          },
+          {
+            "key": "sendblue_number",
+            "optional": true,
+            "type": "string",
+            "description": "Associated Sendblue phone number (preferred)"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "contact",
+            "optional": false,
+            "type": "{ firstName?: string | null, lastName?: string | null, companyName?: string | null, sendblueNumber?: string | null, assignedToEmail?: string | null, customVariables?: Record<string, JsonValue> | null, assigned_to_email?: string | null, company_name?: string | null, contact_id?: string | null, created_at?: string | null, custom_variables?: Record<string, string | null> | null, email?: string | null, first_name?: string | null, last_name?: string | null, opt_out?: boolean | null, phone?: string | null, sendblue_number?: string | null, tags?: string[] | null, verified?: boolean | null }"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sendblue.api.groups.addMember",
+      "shortPath": "groups.addMember",
+      "description": "Add a person to an iMessage group. Everyone in the group sees it. If the result is unclear, read the group before trying again.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "group_id",
+            "optional": false,
+            "type": "string",
+            "description": "Group identifier"
+          },
+          {
+            "key": "number",
+            "optional": false,
+            "type": "string",
+            "description": "External participant to add or remove, in E.164 format (or an iMessage email address). An account may also add a different active dedicated Sendblue line currently assigned to that same account, with explicit from_number."
+          },
+          {
+            "key": "from_number",
+            "optional": true,
+            "type": "string",
+            "description": "The Sendblue line to act from. It must belong to the account and already be a participant of the group. Free API accounts must provide it. It is also required for every account-owned line addition."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "error",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "error_message",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "group_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "modify_type",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "number",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sendblue.api.groups.get",
+      "shortPath": "groups.get",
+      "description": "Read a group with its members, name and photo.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "group_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ created_at?: string | null, group_id?: string | null, group_name?: string | null, group_photo?: { photo_guid?: string | null, url?: string | null } | null, latest_comm_at?: string | null, latest_message_id?: string | null, participant_numbers?: string[] | null, participants?: { contact_id?: string | null, handle?: string | null, name?: string | null, participant_id?: string | null, phone?: string | null, seat_id?: string | null, type?: string | null }[] | null, updated_at?: string | null, worker_group_id?: string | null }"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sendblue.api.groups.removeMember",
+      "shortPath": "groups.removeMember",
+      "description": "Remove a person from an iMessage group of at least four. If the result is unclear, read the group before trying again.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "group_id",
+            "optional": false,
+            "type": "string",
+            "description": "Group identifier"
+          },
+          {
+            "key": "number",
+            "optional": false,
+            "type": "string",
+            "description": "External participant to add or remove, in E.164 format (or an iMessage email address). An account may also add a different active dedicated Sendblue line currently assigned to that same account, with explicit from_number."
+          },
+          {
+            "key": "from_number",
+            "optional": true,
+            "type": "string",
+            "description": "The Sendblue line to act from. It must belong to the account and already be a participant of the group. Free API accounts must provide it. It is also required for every account-owned line addition."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "error",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "error_message",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "group_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "modify_type",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "number",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sendblue.api.groups.rename",
+      "shortPath": "groups.rename",
+      "description": "Change the name of an iMessage group for everyone in it. Null clears it.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "group_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "group_name",
+            "optional": false,
+            "type": "string | null",
+            "description": "New group name; whitespace-only values are rejected, while null or an empty string clears it"
+          },
+          {
+            "key": "from_number",
+            "optional": true,
+            "type": "string | null",
+            "description": "Sendblue line that must perform the change; it must have an iMessage mapping for this group, and no other line is used if it cannot act. Omit or pass null for automatic selection"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ from_number?: string | null, group_id?: string | null, group_name?: string | null }"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sendblue.api.groups.sendMessage",
+      "shortPath": "groups.sendMessage",
+      "description": "Send a message to a group. Pass group_id for a group you have, or numbers to start a new one with those people.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "idempotency_key",
+            "optional": true,
+            "type": "string",
+            "description": "Your own key for this one send, such as a UUID. Sending the same request again with it returns the first message instead of a second one."
+          },
+          {
+            "key": "from_number",
+            "optional": false,
+            "type": "string",
+            "description": "The phone number to send from. Must be one of your registered Sendblue phone numbers in E.164 format. Without this parameter, the message will fail to send."
+          },
+          {
+            "key": "content",
+            "optional": true,
+            "type": "string",
+            "description": "Message text content"
+          },
+          {
+            "key": "group_id",
+            "optional": true,
+            "type": "string",
+            "description": "Unique identifier for an existing group"
+          },
+          {
+            "key": "media_url",
+            "optional": true,
+            "type": "string",
+            "description": "URL of a single media file to send (mutually exclusive with media_urls)"
+          },
+          {
+            "key": "media_urls",
+            "optional": true,
+            "type": "string[]",
+            "description": "Array of 2–20 HTTPS media URLs to send as a single swipeable iMessage group carousel (requires a V3 Mac line; mutually exclusive with media_url)"
+          },
+          {
+            "key": "numbers",
+            "optional": true,
+            "type": "string[]",
+            "description": "Array of recipient phone numbers in E.164 format"
+          },
+          {
+            "key": "reply_to",
+            "optional": true,
+            "type": "{ message_handle: string, part_index?: number }",
+            "description": "Immediate parent of an iMessage inline reply. The target must belong to the same account, conversation, and sending line."
+          },
+          {
+            "key": "seat_id",
+            "optional": true,
+            "type": "string",
+            "description": "Optional. Identifies the seat (user) sending the group message so it is attributed to a specific rep. Accepts either the seat UUID or the Firebase Auth subject."
+          },
+          {
+            "key": "text_formatting",
+            "optional": true,
+            "type": "{ length: number, start: number, styles: (bold | italic | underline | strikethrough)[] }[]",
+            "description": "Optional additive native text styles indexed in UTF-16 code units of the exact submitted content. Empty array retains the ordinary plain-text path. Ranges cannot split surrogate pairs."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account_email",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "app_card",
+            "optional": true,
+            "type": "{ appName?: string | null, extensionBundleId?: string | null, layout?: { caption?: string | null, imageSubtitle?: string | null, imageTitle?: string | null, imageUrl?: string | null, subcaption?: string | null, summary?: string | null, trailingCaption?: string | null, trailingSubcaption?: string | null } | null, teamId?: string | null, url?: string | null, appStoreId?: number | null, fallbackText?: string | null, interactive?: boolean | null, sessionIdentifier?: string | null, updateMessageHandle?: string | null } | { balloonBundleId?: string | null, extensionBundleId?: string | null, revision?: number | null, sessionIdentifier?: string | null, teamId?: string | null, url?: string | null } | null"
+          },
+          {
+            "key": "content",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "date_created",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "date_updated",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "error_code",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "error_key",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "error_message",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "from_number",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "is_outbound",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "is_reaction",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "location",
+            "optional": true,
+            "type": "{ latitude?: number | null, longitude?: number | null, accuracy?: number | null, altitude?: number | null, duration?: string | null, timestamp?: string | null } | null"
+          },
+          {
+            "key": "media_url",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "message_handle",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "message_type",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "number",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "processing",
+            "optional": true,
+            "type": "{ state?: string | null, retry_pending?: boolean | null, revision?: number | null } | null"
+          },
+          {
+            "key": "reaction_removed",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "reaction_target_guid",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "reaction_target_message_handle",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "reaction_target_part",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "reaction_type",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "reply_to",
+            "optional": true,
+            "type": "{ message_handle?: string | null, part_index?: number | null } | null"
+          },
+          {
+            "key": "seat_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "send_style",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "sender_email",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "thread_originator",
+            "optional": true,
+            "type": "{ message_handle?: string | null, part?: string | null } | null"
+          },
+          {
+            "key": "voice_memo_transcription",
+            "optional": true,
+            "type": "{ status?: string | null, text?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sendblue.api.groups.setPhoto",
+      "shortPath": "groups.setPhoto",
+      "description": "Change the photo of an iMessage group for everyone in it. Null clears it.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "group_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "photo_url",
+            "optional": false,
+            "type": "string | null",
+            "description": "Direct, publicly resolvable https URL of the image to set (JPEG, PNG, or GIF, at most 5 MB and 25 million aggregate decoded pixels; redirects are not followed); null clears the group photo"
+          },
+          {
+            "key": "from_number",
+            "optional": true,
+            "type": "string | null",
+            "description": "Sendblue line that must perform the change; it must have an iMessage mapping for this group, and no other line is used if it cannot act. Omit or pass null for automatic selection"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ from_number?: string | null, group_id?: string | null, group_photo?: { photo_guid?: string | null, url?: string | null } | null }"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sendblue.api.lines.add",
+      "shortPath": "lines.add",
+      "description": "Buy a line. It charges the card on file at once.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "preview_token",
+            "optional": false,
+            "type": "string",
+            "description": "preview_token from the preview call. It works once, for 10 minutes."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "preview_token",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "expires_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "phone_number",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "worker_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "subscription_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "billing",
+            "optional": true,
+            "type": "{ model?: string | null, current_line_count?: number | null, new_quantity?: number | null, line_minimum?: number | null, subscription_id?: string | null, subscription_item_id?: string | null, quantity?: number | null } | null"
+          },
+          {
+            "key": "effect",
+            "optional": true,
+            "type": "{ new_quantity?: number | null, proration?: string | null, note?: string | null } | null"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sendblue.api.lines.clearCallForwarding",
+      "shortPath": "lines.clearCallForwarding",
+      "description": "Stop forwarding calls to a line. They go to the company number instead, if there is one.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "sendblue_number",
+            "optional": false,
+            "type": "string",
+            "description": "Your Sendblue number, such as +14155551234"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "forwarding_number",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "sendblue_number",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sendblue.api.lines.getCallForwarding",
+      "shortPath": "lines.getCallForwarding",
+      "description": "Read where calls to a line are forwarded.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "sendblue_number",
+            "optional": false,
+            "type": "string",
+            "description": "Your Sendblue number, such as +14155551234"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "forwarding_number",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "sendblue_number",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sendblue.api.lines.getContactStatus",
+      "shortPath": "lines.getContactStatus",
+      "description": "Check whether a person is new to one of your lines or already known. New ones count toward a limit.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "number",
+            "optional": false,
+            "type": "string",
+            "description": "Contact phone number (E.164 format). Formatted phone numbers are converted to E.164; email addresses are not supported."
+          },
+          {
+            "key": "sendblue_number",
+            "optional": false,
+            "type": "string",
+            "description": "Your Sendblue phone number (E.164 format). Old lines still available during a replacement grace period are also supported."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "classification",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "known_contact",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "new_contact_lookback_days",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "number",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "sampled_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "sendblue_number",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "pacing",
+            "optional": true,
+            "type": "{ activity?: string | null, service?: string | null, version?: number | null, warning?: { expires_at?: string | null, reasons?: string[] | null, version?: number | null, new_contacts_remaining?: number | null, new_contacts_reset_at?: string | null, suggested_delay_ms?: number | null } | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sendblue.api.lines.getUsage",
+      "shortPath": "lines.getUsage",
+      "description": "Read how many new contacts each line reached this hour and today, and what is left.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "enabled",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "lines",
+            "optional": false,
+            "type": "{ availableAt?: string | null, daily?: { resetsAt?: string | null, limit?: number | null, nextSlotAt?: string | null, remaining?: number | null, used?: number | null } | null, hourly?: { limit?: number | null, nextSlotAt?: string | null, remaining?: number | null, used?: number | null } | null, phone?: string | null, sampledAt?: string | null, state?: string | null, newContactLookbackDays?: number | null }[]"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "pacing",
+            "optional": true,
+            "type": "{ enabled?: boolean | null, lines?: { burst?: { limit?: number | null, remaining?: number | null, suggestedDelayMs?: number | null } | null, cold?: { limit?: number | null, remaining?: number | null, suggestedDelayMs?: number | null } | null, expiresAt?: string | null, newContacts?: { remaining?: number | null, resetsAt?: string | null } | null, phone?: string | null, sampledAt?: string | null, state?: string | null, total?: { limit?: number | null, remaining?: number | null, suggestedDelayMs?: number | null } | null, warm?: { limit?: number | null, remaining?: number | null, suggestedDelayMs?: number | null } | null }[] | null, unavailable?: boolean | null, version?: number | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sendblue.api.lines.listAreaCodes",
+      "shortPath": "lines.listAreaCodes",
+      "description": "List the area codes that have free numbers.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ area_codes: string[] }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sendblue.api.lines.listStates",
+      "shortPath": "lines.listStates",
+      "description": "List your lines with their numbers and whether they are online.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ assignment?: string | null, sendblue_number?: string | null, status?: string | null, worker_id?: string | null, degraded_since?: string | null, effective_until?: string | null, status_changed_at?: string | null }[]"
+          },
+          {
+            "key": "snapshot_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sendblue.api.lines.previewAdd",
+      "shortPath": "lines.previewAdd",
+      "description": "Check whether you can add a line and what it does to your bill. Returns a token for lines.add. Nothing is bought.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "preview_token",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "expires_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "phone_number",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "worker_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "subscription_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "billing",
+            "optional": true,
+            "type": "{ model?: string | null, current_line_count?: number | null, new_quantity?: number | null, line_minimum?: number | null, subscription_id?: string | null, subscription_item_id?: string | null, quantity?: number | null } | null"
+          },
+          {
+            "key": "effect",
+            "optional": true,
+            "type": "{ new_quantity?: number | null, proration?: string | null, note?: string | null } | null"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sendblue.api.lines.previewRemove",
+      "shortPath": "lines.previewRemove",
+      "description": "Check what giving up a line does. Returns a token for lines.remove. Nothing changes yet.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "phone_number",
+            "optional": false,
+            "type": "string",
+            "description": "Your Sendblue number, such as +14155551234"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "preview_token",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "expires_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "phone_number",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "worker_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "subscription_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "billing",
+            "optional": true,
+            "type": "{ model?: string | null, current_line_count?: number | null, new_quantity?: number | null, line_minimum?: number | null, subscription_id?: string | null, subscription_item_id?: string | null, quantity?: number | null } | null"
+          },
+          {
+            "key": "effect",
+            "optional": true,
+            "type": "{ new_quantity?: number | null, proration?: string | null, note?: string | null } | null"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sendblue.api.lines.remove",
+      "shortPath": "lines.remove",
+      "description": "Give up a line for good. The number cannot be recovered and there is no refund.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "preview_token",
+            "optional": false,
+            "type": "string",
+            "description": "preview_token from the preview call. It works once, for 10 minutes."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "preview_token",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "expires_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "phone_number",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "worker_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "subscription_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "billing",
+            "optional": true,
+            "type": "{ model?: string | null, current_line_count?: number | null, new_quantity?: number | null, line_minimum?: number | null, subscription_id?: string | null, subscription_item_id?: string | null, quantity?: number | null } | null"
+          },
+          {
+            "key": "effect",
+            "optional": true,
+            "type": "{ new_quantity?: number | null, proration?: string | null, note?: string | null } | null"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sendblue.api.lines.setCallForwarding",
+      "shortPath": "lines.setCallForwarding",
+      "description": "Forward calls to a line to another number. Calls are only forwarded when your company has forwarding turned on.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "sendblue_number",
+            "optional": false,
+            "type": "string",
+            "description": "Your Sendblue number, such as +14155551234"
+          },
+          {
+            "key": "forwarding_number",
+            "optional": false,
+            "type": "string",
+            "description": "Phone number to forward calls to (E.164 or US local format)"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "forwarding_number",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "sendblue_number",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sendblue.api.locations.get",
+      "shortPath": "locations.get",
+      "description": "Read where one person is now, if they share it with your line. Not for shared lines.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "number",
+            "optional": false,
+            "type": "string",
+            "description": "Phone number of the other person, such as +14155559876"
+          },
+          {
+            "key": "from_number",
+            "optional": false,
+            "type": "string",
+            "description": "Your Sendblue number in E.164 format"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "from_number",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "location",
+            "optional": true,
+            "type": "{ accuracy?: number | null, address?: string | null, altitude?: number | null, expiresAt?: string | null, latitude?: number | null, locationType?: string | null, longitude?: number | null, refreshError?: string | null, timestamp?: string | null } | null"
+          },
+          {
+            "key": "number",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "state",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sendblue.api.locations.list",
+      "shortPath": "locations.list",
+      "description": "List the people who share their location with one of your lines, with where they are now. Not for shared lines.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "from_number",
+            "optional": false,
+            "type": "string",
+            "description": "Your Sendblue number in E.164 format"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "from_number",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "locations",
+            "optional": false,
+            "type": "{ location?: { accuracy?: number | null, address?: string | null, altitude?: number | null, expiresAt?: string | null, latitude?: number | null, locationType?: string | null, longitude?: number | null, refreshError?: string | null, timestamp?: string | null } | null, number?: string | null, state?: string | null }[]"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sendblue.api.lookups.checkCapabilities",
+      "shortPath": "lookups.checkCapabilities",
+      "description": "Check iMessage and RCS for a phone number. Null means there was no clear answer. It counts toward your lookup limit.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "number",
+            "optional": false,
+            "type": "string",
+            "description": "Recipient phone number in E.164 format."
+          },
+          {
+            "key": "from_number",
+            "optional": true,
+            "type": "string",
+            "description": "Dedicated Sendblue number in E.164 format."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "checked_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "from_number",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "imessage",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "number",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "rcs",
+            "optional": true,
+            "type": "boolean | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sendblue.api.lookups.checkImessage",
+      "shortPath": "lookups.checkImessage",
+      "description": "Check whether a phone number or email address can get iMessages. It counts toward your lookup limit.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "number",
+            "optional": false,
+            "type": "string",
+            "description": "The phone number in E.164 format or email address to evaluate"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "number",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "service",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sendblue.api.lookups.checkRcs",
+      "shortPath": "lookups.checkRcs",
+      "description": "Check whether one of your lines can reach a number over RCS. It counts toward your lookup limit.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "from_number",
+            "optional": false,
+            "type": "string",
+            "description": "Dedicated Sendblue number in E.164 format."
+          },
+          {
+            "key": "number",
+            "optional": false,
+            "type": "string",
+            "description": "Recipient phone number in E.164 format."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "available",
+            "optional": false,
+            "type": "boolean"
+          },
+          {
+            "key": "from_number",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "number",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sendblue.api.media.upload",
+      "shortPath": "media.upload",
+      "description": "Upload a file of up to 100 MB to send. Returns a media_url for messages.send. Anyone with that address can open the file.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "file",
+            "optional": false,
+            "type": "string | { url: string, filename?: string, contentType?: string } | { base64: string, filename?: string, contentType?: string }",
+            "description": "A file: a public URL to it, or {url, filename?, contentType?}, or {base64, filename?, contentType?} for a small one."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "media_url",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "mediaObjectId",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sendblue.api.media.uploadFromUrl",
+      "shortPath": "media.uploadFromUrl",
+      "description": "Copy a file from a public address to Sendblue's storage, for use in a message.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "media_url",
+            "optional": false,
+            "type": "string",
+            "description": "URL of the media file to upload"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "mediaObjectId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sendblue.api.messages.get",
+      "shortPath": "messages.get",
+      "description": "Read one message by its message_handle, with its delivery status.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "message_id",
+            "optional": false,
+            "type": "string",
+            "description": "message_handle of the message"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ accountEmail?: string | null, content?: string | null, date_sent?: string | null, date_updated?: string | null, error_code?: number | null, error_detail?: string | null, error_key?: string | null, error_message?: string | null, error_reason?: string | null, from_number?: string | null, group_display_name?: string | null, group_id?: string | null, is_outbound?: boolean | null, is_reaction?: boolean | null, location?: { latitude?: number | null, longitude?: number | null, accuracy?: number | null, altitude?: number | null, duration?: string | null, timestamp?: string | null } | null, media_url?: string | null, message_handle?: string | null, message_type?: string | null, number?: string | null, opted_out?: boolean | null, participants?: string[] | null, plan?: string | null, processing?: { state?: string | null, retry_pending?: boolean | null, revision?: number | null } | null, reaction_removed?: boolean | null, reaction_target_guid?: string | null, reaction_target_message_handle?: string | null, reaction_target_part?: number | null, reaction_type?: string | null, reply_to?: { message_handle?: string | null, part_index?: number | null } | null, seat_id?: string | null, send_style?: string | null, sendblue_number?: string | null, sender_email?: string | null, service?: string | null, status?: string | null, thread_originator?: { message_handle?: string | null, part?: string | null } | null, to_number?: string | null, voice_memo_transcription?: { status?: string | null, text?: string | null } | null, was_downgraded?: boolean | null }"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sendblue.api.messages.getStatus",
+      "shortPath": "messages.getStatus",
+      "description": "Read the delivery status of a sent message.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "handle",
+            "optional": false,
+            "type": "string",
+            "description": "The message handle of the message you want to check status for"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account_email",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "app_card",
+            "optional": true,
+            "type": "{ appName?: string | null, extensionBundleId?: string | null, layout?: { caption?: string | null, imageSubtitle?: string | null, imageTitle?: string | null, imageUrl?: string | null, subcaption?: string | null, summary?: string | null, trailingCaption?: string | null, trailingSubcaption?: string | null } | null, teamId?: string | null, url?: string | null, appStoreId?: number | null, fallbackText?: string | null, interactive?: boolean | null, sessionIdentifier?: string | null, updateMessageHandle?: string | null } | { balloonBundleId?: string | null, extensionBundleId?: string | null, revision?: number | null, sessionIdentifier?: string | null, teamId?: string | null, url?: string | null } | null"
+          },
+          {
+            "key": "content",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "date_created",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "date_updated",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "error_code",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "error_key",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "error_message",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "from_number",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "is_outbound",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "is_reaction",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "location",
+            "optional": true,
+            "type": "{ latitude?: number | null, longitude?: number | null, accuracy?: number | null, altitude?: number | null, duration?: string | null, timestamp?: string | null } | null"
+          },
+          {
+            "key": "media_url",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "message_handle",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "message_type",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "number",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "processing",
+            "optional": true,
+            "type": "{ state?: string | null, retry_pending?: boolean | null, revision?: number | null } | null"
+          },
+          {
+            "key": "reaction_removed",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "reaction_target_guid",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "reaction_target_message_handle",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "reaction_target_part",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "reaction_type",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "reply_to",
+            "optional": true,
+            "type": "{ message_handle?: string | null, part_index?: number | null } | null"
+          },
+          {
+            "key": "seat_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "send_style",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "sender_email",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "thread_originator",
+            "optional": true,
+            "type": "{ message_handle?: string | null, part?: string | null } | null"
+          },
+          {
+            "key": "voice_memo_transcription",
+            "optional": true,
+            "type": "{ status?: string | null, text?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sendblue.api.messages.list",
+      "shortPath": "messages.list",
+      "description": "List messages, sent and received. For new incoming ones, filter by is_outbound false and your sendblue_number, newest first. Use dates rather than a large offset to read far back.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account_email",
+            "optional": true,
+            "type": "string",
+            "description": "Filter by account email"
+          },
+          {
+            "key": "created_at_gte",
+            "optional": true,
+            "type": "string | string",
+            "description": "Filter messages created after this date (ISO 8601 format)"
+          },
+          {
+            "key": "created_at_lte",
+            "optional": true,
+            "type": "string | string",
+            "description": "Filter messages created before this date (ISO 8601 format)"
+          },
+          {
+            "key": "from_number",
+            "optional": true,
+            "type": "string",
+            "description": "Filter by sender phone number"
+          },
+          {
+            "key": "group_id",
+            "optional": true,
+            "type": "string",
+            "description": "Filter by group ID"
+          },
+          {
+            "key": "is_outbound",
+            "optional": true,
+            "type": "true | false",
+            "description": "Filter by message direction. Use false to get inbound messages (messages sent TO your Sendblue number)."
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Maximum number of messages to return"
+          },
+          {
+            "key": "message_type",
+            "optional": true,
+            "type": "message | group",
+            "description": "Filter by message type (1:1 vs group chat). Only accepts message or group. Common mistake: This is NOT for filtering inbound vs outbound messages. Use is_outbound parameter instead."
+          },
+          {
+            "key": "number",
+            "optional": true,
+            "type": "string",
+            "description": "Filter by any phone number (from or to)"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number",
+            "description": "Number of messages to skip, at most 1,000,000; a larger value is rejected with 400. To read deep history, narrow the range with created_at_gte / created_at_lte instead of paging deeper."
+          },
+          {
+            "key": "order_by",
+            "optional": true,
+            "type": "createdAt | updatedAt | sentAt",
+            "description": "Field to order messages by"
+          },
+          {
+            "key": "order_direction",
+            "optional": true,
+            "type": "asc | desc",
+            "description": "Sort order"
+          },
+          {
+            "key": "sendblue_number",
+            "optional": true,
+            "type": "string",
+            "description": "Filter by Sendblue phone number"
+          },
+          {
+            "key": "sent_at_gte",
+            "optional": true,
+            "type": "string | string",
+            "description": "Filter messages sent after this date (ISO 8601 format)"
+          },
+          {
+            "key": "sent_at_lte",
+            "optional": true,
+            "type": "string | string",
+            "description": "Filter messages sent before this date (ISO 8601 format)"
+          },
+          {
+            "key": "service",
+            "optional": true,
+            "type": "iMessage | SMS | RCS",
+            "description": "Filter by service type"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "REGISTERED | PENDING | DECLINED | QUEUED | ACCEPTED | SENT | DELIVERED | ERROR | RECEIVED | SUCCESS",
+            "description": "Filter by message status"
+          },
+          {
+            "key": "to_number",
+            "optional": true,
+            "type": "string",
+            "description": "Filter by recipient phone number"
+          },
+          {
+            "key": "updated_at_gte",
+            "optional": true,
+            "type": "string | string",
+            "description": "Filter messages updated after this date (ISO 8601 format)"
+          },
+          {
+            "key": "updated_at_lte",
+            "optional": true,
+            "type": "string | string",
+            "description": "Filter messages updated before this date (ISO 8601 format)"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ accountEmail?: string | null, content?: string | null, date_sent?: string | null, date_updated?: string | null, error_code?: number | null, error_detail?: string | null, error_key?: string | null, error_message?: string | null, error_reason?: string | null, from_number?: string | null, group_display_name?: string | null, group_id?: string | null, is_outbound?: boolean | null, is_reaction?: boolean | null, location?: { latitude?: number | null, longitude?: number | null, accuracy?: number | null, altitude?: number | null, duration?: string | null, timestamp?: string | null } | null, media_url?: string | null, message_handle?: string | null, message_type?: string | null, number?: string | null, opted_out?: boolean | null, participants?: string[] | null, plan?: string | null, processing?: { state?: string | null, retry_pending?: boolean | null, revision?: number | null } | null, reaction_removed?: boolean | null, reaction_target_guid?: string | null, reaction_target_message_handle?: string | null, reaction_target_part?: number | null, reaction_type?: string | null, reply_to?: { message_handle?: string | null, part_index?: number | null } | null, seat_id?: string | null, send_style?: string | null, sendblue_number?: string | null, sender_email?: string | null, service?: string | null, status?: string | null, thread_originator?: { message_handle?: string | null, part?: string | null } | null, to_number?: string | null, voice_memo_transcription?: { status?: string | null, text?: string | null } | null, was_downgraded?: boolean | null }[]"
+          },
+          {
+            "key": "pagination",
+            "optional": true,
+            "type": "{ hasMore?: boolean | null, limit?: number | null, offset?: number | null, total?: number | null } | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sendblue.api.messages.markRead",
+      "shortPath": "messages.markRead",
+      "description": "Show the other person that you read their messages. Only in one-to-one chats, and it cannot be taken back.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "number",
+            "optional": false,
+            "type": "string",
+            "description": "Phone number of the other person, such as +14155559876"
+          },
+          {
+            "key": "from_number",
+            "optional": false,
+            "type": "string",
+            "description": "Your Sendblue number, such as +14155551234"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "number",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sendblue.api.messages.react",
+      "shortPath": "messages.react",
+      "description": "Add or take back a tapback on an iMessage you received. The other person sees it.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "from_number",
+            "optional": false,
+            "type": "string",
+            "description": "Your Sendblue number, such as +14155551234"
+          },
+          {
+            "key": "message_handle",
+            "optional": false,
+            "type": "string",
+            "description": "Main message_handle of a message you received"
+          },
+          {
+            "key": "reaction",
+            "optional": false,
+            "type": "string",
+            "description": "love, like, dislike, laugh, emphasize, question or one emoji. Put - in front to take it back."
+          },
+          {
+            "key": "part_index",
+            "optional": true,
+            "type": "number",
+            "description": "Which part of a multi-part message. Default 0."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "message_handle",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "reaction",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sendblue.api.messages.remove",
+      "shortPath": "messages.remove",
+      "description": "Remove a message from Sendblue's records. The other person keeps it.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "message_handle",
+            "optional": false,
+            "type": "string",
+            "description": "message_handle of the message"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sendblue.api.messages.requestLocation",
+      "shortPath": "messages.requestLocation",
+      "description": "Send an iMessage that asks a person to share their location. Their answer arrives as a location message. Not for shared lines.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "from_number",
+            "optional": false,
+            "type": "string",
+            "description": "Your supported Sendblue number in E.164 format"
+          },
+          {
+            "key": "number",
+            "optional": false,
+            "type": "string",
+            "description": "Recipient phone number in E.164 format"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "message_handle",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "number",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "uuid",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sendblue.api.messages.send",
+      "shortPath": "messages.send",
+      "description": "Send a text, media or App Card to one person by iMessage, SMS or RCS. It counts toward your line limits. Until the person has replied, links, phone numbers and media are refused, and pre_reply_override lets one such message through a day.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "idempotency_key",
+            "optional": true,
+            "type": "string",
+            "description": "Your own key for this one send, such as a UUID. Sending the same request again with it returns the first message instead of a second one."
+          },
+          {
+            "key": "number",
+            "optional": false,
+            "type": "string",
+            "description": "Recipient phone number in E.164 format"
+          },
+          {
+            "key": "app_card",
+            "optional": true,
+            "type": "{ appName: string, extensionBundleId: string, layout: { caption?: string, imageSubtitle?: string, imageTitle?: string, imageUrl?: string, subcaption?: string, summary?: string, trailingCaption?: string, trailingSubcaption?: string }, teamId: string, url: string, appStoreId?: string | number, fallbackText?: string, interactive?: boolean, sessionIdentifier?: string }",
+            "description": "A Sendblue App Card rendered with Apple's Messages framework. App Cards require a V2 Mac line and an iMessage-capable recipient; they never fall back to SMS."
+          },
+          {
+            "key": "content",
+            "optional": true,
+            "type": "string",
+            "description": "Message text content. Optional when media_url or app_card is provided."
+          },
+          {
+            "key": "from_number",
+            "optional": true,
+            "type": "string",
+            "description": "Your registered Sendblue phone number in E.164 format. Optional on dedicated and enterprise ordinary direct sends; automatic capacity-aware selection requires account enablement. Required on free shared-line plans."
+          },
+          {
+            "key": "media_url",
+            "optional": true,
+            "type": "string",
+            "description": "URL of media file to send (images, videos, etc.)"
+          },
+          {
+            "key": "pre_reply_override",
+            "optional": true,
+            "type": "boolean",
+            "description": "Let one otherwise-blocked message through to a contact who has not replied yet, once per contact per line per day. Must be the boolean true."
+          },
+          {
+            "key": "reply_to",
+            "optional": true,
+            "type": "{ message_handle: string, part_index?: number }",
+            "description": "Optional inline-reply target. This may be combined with app_card; the resulting App Card is sent as an inline reply to the target."
+          },
+          {
+            "key": "seat_id",
+            "optional": true,
+            "type": "string",
+            "description": "Optional. Identifies the seat (user) sending the message so the message is attributed to a specific rep. Accepts either the seat UUID or the Firebase Auth subject."
+          },
+          {
+            "key": "send_style",
+            "optional": true,
+            "type": "celebration | shooting_star | fireworks | lasers | love | confetti | balloons | spotlight | echo | invisible | gentle | loud | slam",
+            "description": "The iMessage expressive message style"
+          },
+          {
+            "key": "status_callback",
+            "optional": true,
+            "type": "string",
+            "description": "Webhook URL that receives message status updates"
+          },
+          {
+            "key": "text_formatting",
+            "optional": true,
+            "type": "{ length: number, start: number, styles: (bold | italic | underline | strikethrough)[] }[]",
+            "description": "Optional additive native text styles indexed in UTF-16 code units of the exact submitted content. Empty array retains the ordinary plain-text path. Ranges cannot split surrogate pairs."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account_email",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "app_card",
+            "optional": true,
+            "type": "{ appName?: string | null, extensionBundleId?: string | null, layout?: { caption?: string | null, imageSubtitle?: string | null, imageTitle?: string | null, imageUrl?: string | null, subcaption?: string | null, summary?: string | null, trailingCaption?: string | null, trailingSubcaption?: string | null } | null, teamId?: string | null, url?: string | null, appStoreId?: number | null, fallbackText?: string | null, interactive?: boolean | null, sessionIdentifier?: string | null, updateMessageHandle?: string | null } | { balloonBundleId?: string | null, extensionBundleId?: string | null, revision?: number | null, sessionIdentifier?: string | null, teamId?: string | null, url?: string | null } | null"
+          },
+          {
+            "key": "content",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "date_created",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "date_updated",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "error_code",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "error_key",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "error_message",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "from_number",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "is_outbound",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "is_reaction",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "location",
+            "optional": true,
+            "type": "{ latitude?: number | null, longitude?: number | null, accuracy?: number | null, altitude?: number | null, duration?: string | null, timestamp?: string | null } | null"
+          },
+          {
+            "key": "media_url",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "message_handle",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "message_type",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "number",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "processing",
+            "optional": true,
+            "type": "{ state?: string | null, retry_pending?: boolean | null, revision?: number | null } | null"
+          },
+          {
+            "key": "reaction_removed",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "reaction_target_guid",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "reaction_target_message_handle",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "reaction_target_part",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "reaction_type",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "reply_to",
+            "optional": true,
+            "type": "{ message_handle?: string | null, part_index?: number | null } | null"
+          },
+          {
+            "key": "seat_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "send_style",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "sender_email",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "thread_originator",
+            "optional": true,
+            "type": "{ message_handle?: string | null, part?: string | null } | null"
+          },
+          {
+            "key": "voice_memo_transcription",
+            "optional": true,
+            "type": "{ status?: string | null, text?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sendblue.api.messages.sendCarousel",
+      "shortPath": "messages.sendCarousel",
+      "description": "Send a swipeable set of 2 to 20 images to one person (number) or to a group (group_id or numbers).",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "idempotency_key",
+            "optional": true,
+            "type": "string",
+            "description": "Your own key for this one send, such as a UUID. Sending the same request again with it returns the first message instead of a second one."
+          },
+          {
+            "key": "from_number",
+            "optional": false,
+            "type": "string",
+            "description": "Your Sendblue phone number in E.164 format (Mac line for 1:1; V3 Mac line for group carousels)"
+          },
+          {
+            "key": "media_urls",
+            "optional": false,
+            "type": "string[]",
+            "description": "Array of HTTPS image URLs to send as a carousel (2-20 items)"
+          },
+          {
+            "key": "content",
+            "optional": true,
+            "type": "string",
+            "description": "Optional caption; formatting ranges index this exact text."
+          },
+          {
+            "key": "group_id",
+            "optional": true,
+            "type": "string",
+            "description": "Existing group ID for a group carousel (requires a V3 Mac line; mutually exclusive with number)"
+          },
+          {
+            "key": "number",
+            "optional": true,
+            "type": "string",
+            "description": "Recipient phone number in E.164 format for a 1:1 carousel (mutually exclusive with group_id/numbers)"
+          },
+          {
+            "key": "numbers",
+            "optional": true,
+            "type": "string[]",
+            "description": "Array of recipient phone numbers in E.164 format for a group carousel (requires a V3 Mac line; mutually exclusive with number)"
+          },
+          {
+            "key": "reply_to",
+            "optional": true,
+            "type": "{ message_handle: string, part_index?: number }",
+            "description": "Immediate parent of an iMessage inline reply. The target must belong to the same account, conversation, and sending line."
+          },
+          {
+            "key": "seat_id",
+            "optional": true,
+            "type": "string",
+            "description": "Optional. Identifies the seat (user) sending the carousel so it is attributed to a specific rep. Accepts either the seat UUID or the Firebase Auth subject."
+          },
+          {
+            "key": "send_style",
+            "optional": true,
+            "type": "celebration | shooting_star | fireworks | lasers | love | confetti | balloons | spotlight | echo | invisible | gentle | loud | slam",
+            "description": "The iMessage expressive message style"
+          },
+          {
+            "key": "status_callback",
+            "optional": true,
+            "type": "string",
+            "description": "Webhook URL that receives message status updates"
+          },
+          {
+            "key": "text_formatting",
+            "optional": true,
+            "type": "{ length: number, start: number, styles: (bold | italic | underline | strikethrough)[] }[]",
+            "description": "Optional additive native text styles indexed in UTF-16 code units of the exact submitted content. Empty array retains the ordinary plain-text path. Ranges cannot split surrogate pairs."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "accountEmail",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "from_number",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "is_outbound",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "media_url",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "message_handle",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "message_type",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "number",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "reply_to",
+            "optional": true,
+            "type": "{ message_handle?: string | null, part_index?: number | null } | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "thread_originator",
+            "optional": true,
+            "type": "{ message_handle?: string | null, part?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sendblue.api.messages.setTyping",
+      "shortPath": "messages.setTyping",
+      "description": "Show or stop the typing dots in a recent one-to-one iMessage chat.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "from_number",
+            "optional": false,
+            "type": "string",
+            "description": "The Sendblue phone number you want to send the typing indicator from (E.164 format). This should be the number you use to send messages."
+          },
+          {
+            "key": "number",
+            "optional": false,
+            "type": "string",
+            "description": "The number you want to send a typing indicator to (E.164 format)"
+          },
+          {
+            "key": "max_duration_ms",
+            "optional": true,
+            "type": "number",
+            "description": "Optional maximum duration for a start indicator, in milliseconds."
+          },
+          {
+            "key": "state",
+            "optional": true,
+            "type": "start | stop",
+            "description": "Optional typing state. Defaults to a start indicator when omitted."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "error_message",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "number",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sendblue.api.messages.updateAppCard",
+      "shortPath": "messages.updateAppCard",
+      "description": "Continue an App Card. The person gets a new message in the same card session.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "message_handle",
+            "optional": false,
+            "type": "string",
+            "description": "message_handle of the message"
+          },
+          {
+            "key": "fallback_text",
+            "optional": true,
+            "type": "string",
+            "description": "Replacement fallback text for notifications and non-rendering surfaces."
+          },
+          {
+            "key": "idempotency_key",
+            "optional": true,
+            "type": "string",
+            "description": "Reusing this key for the same App Card target returns the original update instead of sending again."
+          },
+          {
+            "key": "interactive",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "layout",
+            "optional": true,
+            "type": "{ caption?: string, imageSubtitle?: string, imageTitle?: string, imageUrl?: string, subcaption?: string, summary?: string, trailingCaption?: string, trailingSubcaption?: string }",
+            "description": "Visible card fields mirroring Apple's MSMessageTemplateLayout."
+          },
+          {
+            "key": "send_style",
+            "optional": true,
+            "type": "celebration | shooting_star | fireworks | lasers | love | confetti | balloons | spotlight | echo | invisible | gentle | loud | slam",
+            "description": "The iMessage expressive message style for this update."
+          },
+          {
+            "key": "url",
+            "optional": true,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account_email",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "app_card",
+            "optional": true,
+            "type": "{ appName?: string | null, extensionBundleId?: string | null, layout?: { caption?: string | null, imageSubtitle?: string | null, imageTitle?: string | null, imageUrl?: string | null, subcaption?: string | null, summary?: string | null, trailingCaption?: string | null, trailingSubcaption?: string | null } | null, teamId?: string | null, url?: string | null, appStoreId?: number | null, fallbackText?: string | null, interactive?: boolean | null, sessionIdentifier?: string | null, updateMessageHandle?: string | null } | { balloonBundleId?: string | null, extensionBundleId?: string | null, revision?: number | null, sessionIdentifier?: string | null, teamId?: string | null, url?: string | null } | null"
+          },
+          {
+            "key": "content",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "date_created",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "date_updated",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "error_code",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "error_key",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "error_message",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "from_number",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "is_outbound",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "is_reaction",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "location",
+            "optional": true,
+            "type": "{ latitude?: number | null, longitude?: number | null, accuracy?: number | null, altitude?: number | null, duration?: string | null, timestamp?: string | null } | null"
+          },
+          {
+            "key": "media_url",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "message_handle",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "message_type",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "number",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "processing",
+            "optional": true,
+            "type": "{ state?: string | null, retry_pending?: boolean | null, revision?: number | null } | null"
+          },
+          {
+            "key": "reaction_removed",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "reaction_target_guid",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "reaction_target_message_handle",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "reaction_target_part",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "reaction_type",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "reply_to",
+            "optional": true,
+            "type": "{ message_handle?: string | null, part_index?: number | null } | null"
+          },
+          {
+            "key": "seat_id",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "send_style",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "sender_email",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "thread_originator",
+            "optional": true,
+            "type": "{ message_handle?: string | null, part?: string | null } | null"
+          },
+          {
+            "key": "voice_memo_transcription",
+            "optional": true,
+            "type": "{ status?: string | null, text?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sendblue.api.profiles.get",
+      "shortPath": "profiles.get",
+      "description": "Read the iMessage name and photo of one of your lines.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "fromNumber",
+            "optional": false,
+            "type": "string",
+            "description": "Your Sendblue number, such as +14155551234"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ hasProfile?: boolean | null, sharingEnabled?: boolean | null, firstName?: string | null, lastName?: string | null, displayName?: string | null, hasPhoto?: boolean | null, publishRecordPresent?: boolean | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sendblue.api.profiles.remove",
+      "shortPath": "profiles.remove",
+      "description": "Remove the name and photo of a line and stop sharing them.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "fromNumber",
+            "optional": false,
+            "type": "string",
+            "description": "Your Sendblue number, such as +14155551234"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ hasProfile?: boolean | null, sharingEnabled?: boolean | null, firstName?: string | null, lastName?: string | null, displayName?: string | null, hasPhoto?: boolean | null, publishRecordPresent?: boolean | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sendblue.api.profiles.set",
+      "shortPath": "profiles.set",
+      "description": "Set the name and photo people see when a line messages them. It can take a while to apply.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "fromNumber",
+            "optional": false,
+            "type": "string",
+            "description": "Your Sendblue number, such as +14155551234"
+          },
+          {
+            "key": "firstName",
+            "optional": true,
+            "type": "string",
+            "description": "First name. An empty text clears it."
+          },
+          {
+            "key": "lastName",
+            "optional": true,
+            "type": "string",
+            "description": "Last name. An empty text clears it."
+          },
+          {
+            "key": "photoUrl",
+            "optional": true,
+            "type": "string",
+            "description": "Public address of a JPEG or PNG photo"
+          },
+          {
+            "key": "clearPhoto",
+            "optional": true,
+            "type": "boolean",
+            "description": "Remove the photo. Not together with photoUrl."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ hasProfile?: boolean | null, sharingEnabled?: boolean | null, firstName?: string | null, lastName?: string | null, displayName?: string | null, hasPhoto?: boolean | null, publishRecordPresent?: boolean | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sendblue.api.profiles.share",
+      "shortPath": "profiles.share",
+      "description": "Share a line's name and photo in one existing chat. Repeats within 24 hours are ignored.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "fromNumber",
+            "optional": false,
+            "type": "string",
+            "description": "Your Sendblue number, such as +14155551234"
+          },
+          {
+            "key": "toNumber",
+            "optional": false,
+            "type": "string",
+            "description": "Phone number of the other person, such as +14155559876"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ fromNumber?: string | null, toNumber?: string | null, requested?: boolean | null, deduplicated?: boolean | null, requestedAt?: string | null, cooldownUntil?: string | null, cooldownPersisted?: boolean | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sendblue.api.sandboxes.create",
+      "shortPath": "sandboxes.create",
+      "description": "Start a cloud Linux sandbox. It costs money for each hour it is awake.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id: string, object?: string | null, status?: string | null, created_at?: string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sendblue.api.sandboxes.list",
+      "shortPath": "sandboxes.list",
+      "description": "List your cloud sandboxes, with what they cost so far and what is left.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ object?: string | null, sandboxes: { id?: string | null, object?: string | null, status?: string | null, created_at?: string | null }[], usage?: { object?: string | null, plan?: string | null, used_usd?: number | null, cap_usd?: number | null, remaining_usd?: number | null, rate_usd_per_hour?: number | null, max_active_sandboxes?: number | null } | null, connect?: { object?: string | null, prompt?: string | null } | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sendblue.api.sandboxes.readFile",
+      "shortPath": "sandboxes.readFile",
+      "description": "Read a text file of up to 1 MB. Files are lost after 10 idle minutes. Reading from a sleeping sandbox wakes it, which is billed, and finds its files gone.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "sandbox_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "path",
+            "optional": false,
+            "type": "string",
+            "description": "Full path of the file"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ object?: string | null, sandbox_id?: string | null, path?: string | null, size_bytes?: number | null, content: string }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sendblue.api.sandboxes.remove",
+      "shortPath": "sandboxes.remove",
+      "description": "Delete a sandbox with everything in it.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "sandbox_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ id?: string | null, object?: string | null, deleted?: boolean | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sendblue.api.sandboxes.runCommand",
+      "shortPath": "sandboxes.runCommand",
+      "description": "Run a shell command in a sandbox, for up to 50 seconds. A sleeping one wakes with empty storage and costs money while awake.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "sandbox_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "command",
+            "optional": false,
+            "type": "string",
+            "description": "Shell command to run"
+          },
+          {
+            "key": "cwd",
+            "optional": true,
+            "type": "string",
+            "description": "Folder to run in"
+          },
+          {
+            "key": "env",
+            "optional": true,
+            "type": "Record<string, string>",
+            "description": "Extra environment variables, up to 64"
+          },
+          {
+            "key": "timeout_ms",
+            "optional": true,
+            "type": "number",
+            "description": "Time limit in milliseconds. Default 50000. Start longer work in the background."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ object?: string | null, sandbox_id?: string | null, command?: string | null, success?: boolean | null, exit_code?: number | null, stdout?: string | null, stderr?: string | null, stdout_truncated?: boolean | null, stderr_truncated?: boolean | null, duration_ms?: number | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sendblue.api.sandboxes.writeFile",
+      "shortPath": "sandboxes.writeFile",
+      "description": "Write a text file in a sandbox. It replaces a file with the same path and can wake the sandbox, which costs money.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "sandbox_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "path",
+            "optional": false,
+            "type": "string",
+            "description": "Full path of the file"
+          },
+          {
+            "key": "content",
+            "optional": false,
+            "type": "string",
+            "description": "Text to write, up to 65,536 characters"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": true,
+            "type": "{ object?: string | null, sandbox_id?: string | null, path?: string | null, size_bytes?: number | null, content?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sendblue.api.seats.count",
+      "shortPath": "seats.count",
+      "description": "Count the people on your team.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "email",
+            "optional": true,
+            "type": "string",
+            "description": "Optional exact-match filter on seat email"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "count",
+            "optional": false,
+            "type": "number"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sendblue.api.seats.create",
+      "shortPath": "seats.create",
+      "description": "Add a team member. They get an invitation by email unless send_invitation is false. It needs seat changes turned on for your account.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "idempotency_key",
+            "optional": false,
+            "type": "string",
+            "description": "A new UUID for this change. Use the same one only to repeat the same request."
+          },
+          {
+            "key": "email",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "forwarding_number",
+            "optional": true,
+            "type": "string",
+            "description": "Individual forwarding destination in E.164 format. Omit to leave it unset."
+          },
+          {
+            "key": "role",
+            "optional": true,
+            "type": "member"
+          },
+          {
+            "key": "send_invitation",
+            "optional": true,
+            "type": "boolean",
+            "description": "Set to false to create the seat without sending an invitation email."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "seat",
+            "optional": false,
+            "type": "{ email?: string | null, forwarding_number?: string | null, invitation_email_delivery?: string | null, seat_id?: string | null }"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sendblue.api.seats.get",
+      "shortPath": "seats.get",
+      "description": "Read one team member.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "seat_id",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "seat",
+            "optional": false,
+            "type": "{ account?: string | null, created_at?: string | null, email?: string | null, first_name?: string | null, forwarding_number?: string | null, last_name?: string | null, seat_id?: string | null }"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sendblue.api.seats.list",
+      "shortPath": "seats.list",
+      "description": "List the people on your team.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "email",
+            "optional": true,
+            "type": "string",
+            "description": "Optional exact-match filter on seat email"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Maximum number of seats to return"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number",
+            "description": "Number of seats to skip"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ account?: string | null, created_at?: string | null, email?: string | null, first_name?: string | null, forwarding_number?: string | null, last_name?: string | null, seat_id?: string | null }[]"
+      }
+    },
+    {
+      "path": "sendblue.api.seats.setForwarding",
+      "shortPath": "seats.setForwarding",
+      "description": "Set where calls for a team member are forwarded. Null clears it. It needs seat changes turned on for your account.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "seat_id",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "idempotency_key",
+            "optional": false,
+            "type": "string",
+            "description": "A new UUID for this change. Use the same one only to repeat the same request."
+          },
+          {
+            "key": "forwarding_number",
+            "optional": false,
+            "type": "string | null",
+            "description": "Use E.164 format to set the destination or JSON null to clear it."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "seat",
+            "optional": false,
+            "type": "{ email?: string | null, forwarding_number?: string | null, seat_id?: string | null }"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sendblue.api.settings.setAutoMarkRead",
+      "shortPath": "settings.setAutoMarkRead",
+      "description": "Turn automatic read receipts on or off for all your lines. It replaces a choice made in the dashboard.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "auto_mark_read",
+            "optional": false,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "auto_mark_read",
+            "optional": true,
+            "type": "boolean | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sendblue.api.settings.setAutoTyping",
+      "shortPath": "settings.setAutoTyping",
+      "description": "Turn automatic typing dots on incoming iMessages on or off.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "auto_typing_indicator",
+            "optional": false,
+            "type": "boolean"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "auto_typing_indicator",
+            "optional": true,
+            "type": "boolean | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sendblue.api.verifications.create",
+      "shortPath": "verifications.create",
+      "description": "Start checking a phone number. Show the returned code and number to the person, who texts the code from their phone. Sendblue sends them nothing.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "service_sid",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "to",
+            "optional": false,
+            "type": "string",
+            "description": "Phone number to check, such as +14155551212"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account_sid",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "channel",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "date_created",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "date_updated",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "expires_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "service_sid",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "sid",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "to",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "url",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "delivery_target",
+            "optional": false,
+            "type": "{ code?: string | null, pool_number?: string | null, sms_deep_link?: string | null }"
+          },
+          {
+            "key": "hosted",
+            "optional": true,
+            "type": "{ component_script?: string | null, expires_at?: string | null, session_id?: string | null, url?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sendblue.api.verifications.get",
+      "shortPath": "verifications.get",
+      "description": "Read whether a phone check was approved.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "service_sid",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "verification_sid",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "account_sid",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "channel",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "date_created",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "date_updated",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "expires_at",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "service_sid",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "sid",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "to",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "url",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "delivery_target",
+            "optional": true,
+            "type": "{ code?: string | null, pool_number?: string | null, sms_deep_link?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sendblue.api.verifications.list",
+      "shortPath": "verifications.list",
+      "description": "List phone checks across all setups.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "offset",
+            "optional": true,
+            "type": "number"
+          },
+          {
+            "key": "updated_at_gte",
+            "optional": true,
+            "type": "string | string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ channel?: string | null, date_created?: string | null, date_updated?: string | null, service_sid?: string | null, sid?: string | null, status?: string | null, date_completed?: string | null, to?: string | null }[]"
+          },
+          {
+            "key": "pagination",
+            "optional": true,
+            "type": "{ count?: number | null, has_more?: boolean | null, limit?: number | null, offset?: number | null } | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sendblue.api.verifiedContacts.create",
+      "shortPath": "verifiedContacts.create",
+      "description": "Prepare a person for your shared line. They become verified once they text the returned number. Nothing is sent to them.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "phone_number",
+            "optional": false,
+            "type": "string",
+            "description": "Contact phone number. E.164 is recommended; US local numbers are accepted."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ contact?: { created_at?: string | null, phone_number?: string | null, updated_at?: string | null, verification_status?: string | null, verified?: boolean | null } | null, line?: { phone_number?: string | null, type?: string | null } | null, verification_instructions?: string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sendblue.api.verifiedContacts.get",
+      "shortPath": "verifiedContacts.get",
+      "description": "Read whether one person is verified for your shared line.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "phone_number",
+            "optional": false,
+            "type": "string",
+            "description": "Phone number, such as +14155551234"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ contact?: { created_at?: string | null, phone_number?: string | null, updated_at?: string | null, verification_status?: string | null, verified?: boolean | null } | null, line?: { phone_number?: string | null, type?: string | null } | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sendblue.api.verifiedContacts.list",
+      "shortPath": "verifiedContacts.list",
+      "description": "List the people who may text with your shared line, and that line's number.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ contacts?: { created_at?: string | null, phone_number?: string | null, updated_at?: string | null, verification_status?: string | null, verified?: boolean | null }[] | null, line?: { phone_number?: string | null, type?: string | null } | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sendblue.api.verifyServices.create",
+      "shortPath": "verifyServices.create",
+      "description": "Create a phone verification setup.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "friendly_name",
+            "optional": false,
+            "type": "string",
+            "description": "Name people recognise"
+          },
+          {
+            "key": "code_length",
+            "optional": true,
+            "type": "number",
+            "description": "Length of the code. Default 6."
+          },
+          {
+            "key": "ttl_seconds",
+            "optional": true,
+            "type": "number",
+            "description": "How long a check stays open, in seconds. Default 300."
+          },
+          {
+            "key": "use_customer_lines",
+            "optional": true,
+            "type": "boolean",
+            "description": "Use your own numbers before the shared ones. Default false."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "sid",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "account_sid",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "friendly_name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "code_length",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "ttl_seconds",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "use_customer_lines",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "date_created",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "date_updated",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "url",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sendblue.api.verifyServices.get",
+      "shortPath": "verifyServices.get",
+      "description": "Read one phone verification setup.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "service_sid",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "sid",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "account_sid",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "friendly_name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "code_length",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "ttl_seconds",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "use_customer_lines",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "date_created",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "date_updated",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "url",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sendblue.api.verifyServices.list",
+      "shortPath": "verifyServices.list",
+      "description": "List your phone verification setups. For the next page, give the next_page_url of the reply.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "next_page_url",
+            "optional": true,
+            "type": "string",
+            "description": "The next_page_url of the last reply. Leave it out for the first page."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "services",
+            "optional": false,
+            "type": "{ sid?: string | null, account_sid?: string | null, friendly_name?: string | null, code_length?: number | null, ttl_seconds?: number | null, use_customer_lines?: boolean | null, date_created?: string | null, date_updated?: string | null, url?: string | null }[]"
+          },
+          {
+            "key": "meta",
+            "optional": true,
+            "type": "{ page?: number | null, page_size?: number | null, first_page_url?: string | null, previous_page_url?: string | null, next_page_url?: string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sendblue.api.verifyServices.remove",
+      "shortPath": "verifyServices.remove",
+      "description": "Delete a phone verification setup. No new checks can start with it.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "service_sid",
+            "optional": false,
+            "type": "string"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null | null"
+      }
+    },
+    {
+      "path": "sendblue.api.verifyServices.update",
+      "shortPath": "verifyServices.update",
+      "description": "Change a phone verification setup. New checks use it. Open ones keep what they started with.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "service_sid",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "friendly_name",
+            "optional": true,
+            "type": "string",
+            "description": "Name people recognise"
+          },
+          {
+            "key": "code_length",
+            "optional": true,
+            "type": "number",
+            "description": "Length of the code. Default 6."
+          },
+          {
+            "key": "ttl_seconds",
+            "optional": true,
+            "type": "number",
+            "description": "How long a check stays open, in seconds. Default 300."
+          },
+          {
+            "key": "use_customer_lines",
+            "optional": true,
+            "type": "boolean",
+            "description": "Use your own numbers before the shared ones. Default false."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "sid",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "account_sid",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "friendly_name",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "code_length",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "ttl_seconds",
+            "optional": true,
+            "type": "number | null"
+          },
+          {
+            "key": "use_customer_lines",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "date_created",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "date_updated",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "url",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sendblue.api.webhooks.create",
+      "shortPath": "webhooks.create",
+      "description": "Send events of one type to another address. Existing ones stay.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "webhooks",
+            "optional": false,
+            "type": "{ url: string, secret?: string, sendblue_numbers?: string[] }[]",
+            "description": "Where to send the events"
+          },
+          {
+            "key": "type",
+            "optional": false,
+            "type": "receive | line_blocked | line_assigned | outbound | typing_indicator | call_log | call_completed | inbound_call | contact_profile | voice_memo_transcription | contact_created | verify",
+            "description": "Type of webhook to add"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "rawBodySigningAvailable",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "rawBodySigningSelfService",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "webhooks",
+            "optional": true,
+            "type": "{ call_completed?: (string | { url?: string | null, sendblue_numbers?: string[] | null })[] | null, call_log?: (string | { url?: string | null, sendblue_numbers?: string[] | null })[] | null, contact_created?: (string | { url?: string | null, sendblue_numbers?: string[] | null })[] | null, contact_profile?: (string | { url?: string | null, sendblue_numbers?: string[] | null })[] | null, inbound_call?: (string | { url?: string | null, sendblue_numbers?: string[] | null })[] | null, line_assigned?: (string | { url?: string | null, sendblue_numbers?: string[] | null })[] | null, line_blocked?: (string | { url?: string | null, sendblue_numbers?: string[] | null })[] | null, outbound?: (string | { url?: string | null, sendblue_numbers?: string[] | null })[] | null, receive?: (string | { url?: string | null, sendblue_numbers?: string[] | null })[] | null, signingMode?: string | null, typing_indicator?: (string | { url?: string | null, sendblue_numbers?: string[] | null })[] | null, verify?: (string | { url?: string | null, sendblue_numbers?: string[] | null })[] | null, voice_memo_transcription?: (string | { url?: string | null, sendblue_numbers?: string[] | null })[] | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sendblue.api.webhooks.list",
+      "shortPath": "webhooks.list",
+      "description": "List the addresses that get events, by type. Signing secrets are left out. Keys in an address show as ***.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "rawBodySigningAvailable",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "rawBodySigningSelfService",
+            "optional": true,
+            "type": "boolean | null"
+          },
+          {
+            "key": "revision",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "supportedTypes",
+            "optional": true,
+            "type": "string[] | null"
+          },
+          {
+            "key": "webhooks",
+            "optional": false,
+            "type": "{ call_completed?: (string | { url?: string | null, sendblue_numbers?: string[] | null })[] | null, call_log?: (string | { url?: string | null, sendblue_numbers?: string[] | null })[] | null, contact_created?: (string | { url?: string | null, sendblue_numbers?: string[] | null })[] | null, contact_profile?: (string | { url?: string | null, sendblue_numbers?: string[] | null })[] | null, inbound_call?: (string | { url?: string | null, sendblue_numbers?: string[] | null })[] | null, line_assigned?: (string | { url?: string | null, sendblue_numbers?: string[] | null })[] | null, line_blocked?: (string | { url?: string | null, sendblue_numbers?: string[] | null })[] | null, outbound?: (string | { url?: string | null, sendblue_numbers?: string[] | null })[] | null, receive?: (string | { url?: string | null, sendblue_numbers?: string[] | null })[] | null, signingMode?: string | null, typing_indicator?: (string | { url?: string | null, sendblue_numbers?: string[] | null })[] | null, verify?: (string | { url?: string | null, sendblue_numbers?: string[] | null })[] | null, voice_memo_transcription?: (string | { url?: string | null, sendblue_numbers?: string[] | null })[] | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "sendblue.api.webhooks.remove",
+      "shortPath": "webhooks.remove",
+      "description": "Stop sending events of one type to an address. Give the whole address, also a part that webhooks.list hides.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "webhooks",
+            "optional": false,
+            "type": "string[]",
+            "description": "Array of webhook URLs to delete"
+          },
+          {
+            "key": "type",
+            "optional": false,
+            "type": "receive | line_blocked | line_assigned | outbound | typing_indicator | call_log | call_completed | inbound_call | contact_profile | voice_memo_transcription | contact_created | verify",
+            "description": "Type of webhook to delete from"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "message",
+            "optional": true,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": true,
+            "type": "string | null"
+          }
+        ]
+      }
+    }
+  ],
+  "webhooks": [
+    {
+      "path": "sendblue.webhooks.calls.logged",
+      "shortPath": "calls.logged",
+      "description": "A call placed from the dashboard ended.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "kind",
+            "optional": false,
+            "type": "call_log"
+          },
+          {
+            "key": "deliveryId",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "number",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "sendblueNumber",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "errorCode",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "{ handle: string | null, type: string | null, text: string | null, mediaUrl: string | null, service: string | null, from: string | null, to: string | null, groupId: string | null, groupName: string | null, participants?: string[] | null, replyToHandle: string | null, reaction?: { type: string | null, removed: boolean | null, messageHandle: string | null }, location?: { latitude: number | null, longitude: number | null, accuracy: number | null, altitude: number | null, timestamp: string | null, duration: string | null } | null, optedOut: boolean | null, sentAt: string | null, updatedAt: string | null }"
+          },
+          {
+            "key": "typing",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "call",
+            "optional": true,
+            "type": "{ id: string | null, direction: string | null, answered: boolean | null, disposition: string | null, duration: number | null, forwardedTo: string | null, recordingUrl: string | null, transcript: string | null, voicemail?: { recordingUrl: string | null, duration: number | null, transcript: string | null }, startedAt: string | null, endedAt: string | null }"
+          },
+          {
+            "key": "profile",
+            "optional": true,
+            "type": "{ requestId: string | null, firstName: string | null, lastName: string | null, displayName: string | null, hasPhoto: boolean | null, sharingEnabled: boolean | null, requestedAt: string | null, observedAt: string | null }"
+          }
+        ]
+      },
+      "responseType": "{ kind: call_log, deliveryId: string | null, number: string | null, sendblueNumber: string | null, status: string | null, errorCode?: string | number | null, message?: { handle: string | null, type: string | null, text: string | null, mediaUrl: string | null, service: string | null, from: string | null, to: string | null, groupId: string | null, groupName: string | null, participants?: string[] | null, replyToHandle: string | null, reaction?: { type: string | null, removed: boolean | null, messageHandle: string | null }, location?: { latitude: number | null, longitude: number | null, accuracy: number | null, altitude: number | null, timestamp: string | null, duration: string | null } | null, optedOut: boolean | null, sentAt: string | null, updatedAt: string | null }, typing?: boolean, call?: { id: string | null, direction: string | null, answered: boolean | null, disposition: string | null, duration: number | null, forwardedTo: string | null, recordingUrl: string | null, transcript: string | null, voicemail?: { recordingUrl: string | null, duration: number | null, transcript: string | null }, startedAt: string | null, endedAt: string | null }, profile?: { requestId: string | null, firstName: string | null, lastName: string | null, displayName: string | null, hasPhoto: boolean | null, sharingEnabled: boolean | null, requestedAt: string | null, observedAt: string | null } }",
+      "usageExample": "sendblue({\n    webhookHooks: {\n        calls: {\n            logged: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "sendblue.webhooks.calls.received",
+      "shortPath": "calls.received",
+      "description": "A call to one of your lines ended, answered or missed.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "kind",
+            "optional": false,
+            "type": "inbound_call"
+          },
+          {
+            "key": "deliveryId",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "number",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "sendblueNumber",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "errorCode",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "{ handle: string | null, type: string | null, text: string | null, mediaUrl: string | null, service: string | null, from: string | null, to: string | null, groupId: string | null, groupName: string | null, participants?: string[] | null, replyToHandle: string | null, reaction?: { type: string | null, removed: boolean | null, messageHandle: string | null }, location?: { latitude: number | null, longitude: number | null, accuracy: number | null, altitude: number | null, timestamp: string | null, duration: string | null } | null, optedOut: boolean | null, sentAt: string | null, updatedAt: string | null }"
+          },
+          {
+            "key": "typing",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "call",
+            "optional": true,
+            "type": "{ id: string | null, direction: string | null, answered: boolean | null, disposition: string | null, duration: number | null, forwardedTo: string | null, recordingUrl: string | null, transcript: string | null, voicemail?: { recordingUrl: string | null, duration: number | null, transcript: string | null }, startedAt: string | null, endedAt: string | null }"
+          },
+          {
+            "key": "profile",
+            "optional": true,
+            "type": "{ requestId: string | null, firstName: string | null, lastName: string | null, displayName: string | null, hasPhoto: boolean | null, sharingEnabled: boolean | null, requestedAt: string | null, observedAt: string | null }"
+          }
+        ]
+      },
+      "responseType": "{ kind: inbound_call, deliveryId: string | null, number: string | null, sendblueNumber: string | null, status: string | null, errorCode?: string | number | null, message?: { handle: string | null, type: string | null, text: string | null, mediaUrl: string | null, service: string | null, from: string | null, to: string | null, groupId: string | null, groupName: string | null, participants?: string[] | null, replyToHandle: string | null, reaction?: { type: string | null, removed: boolean | null, messageHandle: string | null }, location?: { latitude: number | null, longitude: number | null, accuracy: number | null, altitude: number | null, timestamp: string | null, duration: string | null } | null, optedOut: boolean | null, sentAt: string | null, updatedAt: string | null }, typing?: boolean, call?: { id: string | null, direction: string | null, answered: boolean | null, disposition: string | null, duration: number | null, forwardedTo: string | null, recordingUrl: string | null, transcript: string | null, voicemail?: { recordingUrl: string | null, duration: number | null, transcript: string | null }, startedAt: string | null, endedAt: string | null }, profile?: { requestId: string | null, firstName: string | null, lastName: string | null, displayName: string | null, hasPhoto: boolean | null, sharingEnabled: boolean | null, requestedAt: string | null, observedAt: string | null } }",
+      "usageExample": "sendblue({\n    webhookHooks: {\n        calls: {\n            received: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "sendblue.webhooks.messages.received",
+      "shortPath": "messages.received",
+      "description": "Someone sent you a message, a reaction or a location.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "kind",
+            "optional": false,
+            "type": "receive"
+          },
+          {
+            "key": "deliveryId",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "number",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "sendblueNumber",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "errorCode",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "{ handle: string | null, type: string | null, text: string | null, mediaUrl: string | null, service: string | null, from: string | null, to: string | null, groupId: string | null, groupName: string | null, participants?: string[] | null, replyToHandle: string | null, reaction?: { type: string | null, removed: boolean | null, messageHandle: string | null }, location?: { latitude: number | null, longitude: number | null, accuracy: number | null, altitude: number | null, timestamp: string | null, duration: string | null } | null, optedOut: boolean | null, sentAt: string | null, updatedAt: string | null }"
+          },
+          {
+            "key": "typing",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "call",
+            "optional": true,
+            "type": "{ id: string | null, direction: string | null, answered: boolean | null, disposition: string | null, duration: number | null, forwardedTo: string | null, recordingUrl: string | null, transcript: string | null, voicemail?: { recordingUrl: string | null, duration: number | null, transcript: string | null }, startedAt: string | null, endedAt: string | null }"
+          },
+          {
+            "key": "profile",
+            "optional": true,
+            "type": "{ requestId: string | null, firstName: string | null, lastName: string | null, displayName: string | null, hasPhoto: boolean | null, sharingEnabled: boolean | null, requestedAt: string | null, observedAt: string | null }"
+          }
+        ]
+      },
+      "responseType": "{ kind: receive, deliveryId: string | null, number: string | null, sendblueNumber: string | null, status: string | null, errorCode?: string | number | null, message?: { handle: string | null, type: string | null, text: string | null, mediaUrl: string | null, service: string | null, from: string | null, to: string | null, groupId: string | null, groupName: string | null, participants?: string[] | null, replyToHandle: string | null, reaction?: { type: string | null, removed: boolean | null, messageHandle: string | null }, location?: { latitude: number | null, longitude: number | null, accuracy: number | null, altitude: number | null, timestamp: string | null, duration: string | null } | null, optedOut: boolean | null, sentAt: string | null, updatedAt: string | null }, typing?: boolean, call?: { id: string | null, direction: string | null, answered: boolean | null, disposition: string | null, duration: number | null, forwardedTo: string | null, recordingUrl: string | null, transcript: string | null, voicemail?: { recordingUrl: string | null, duration: number | null, transcript: string | null }, startedAt: string | null, endedAt: string | null }, profile?: { requestId: string | null, firstName: string | null, lastName: string | null, displayName: string | null, hasPhoto: boolean | null, sharingEnabled: boolean | null, requestedAt: string | null, observedAt: string | null } }",
+      "usageExample": "sendblue({\n    webhookHooks: {\n        messages: {\n            received: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "sendblue.webhooks.messages.statusChanged",
+      "shortPath": "messages.statusChanged",
+      "description": "A message you sent changed status, such as delivered or failed.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "kind",
+            "optional": false,
+            "type": "outbound"
+          },
+          {
+            "key": "deliveryId",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "number",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "sendblueNumber",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "errorCode",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "{ handle: string | null, type: string | null, text: string | null, mediaUrl: string | null, service: string | null, from: string | null, to: string | null, groupId: string | null, groupName: string | null, participants?: string[] | null, replyToHandle: string | null, reaction?: { type: string | null, removed: boolean | null, messageHandle: string | null }, location?: { latitude: number | null, longitude: number | null, accuracy: number | null, altitude: number | null, timestamp: string | null, duration: string | null } | null, optedOut: boolean | null, sentAt: string | null, updatedAt: string | null }"
+          },
+          {
+            "key": "typing",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "call",
+            "optional": true,
+            "type": "{ id: string | null, direction: string | null, answered: boolean | null, disposition: string | null, duration: number | null, forwardedTo: string | null, recordingUrl: string | null, transcript: string | null, voicemail?: { recordingUrl: string | null, duration: number | null, transcript: string | null }, startedAt: string | null, endedAt: string | null }"
+          },
+          {
+            "key": "profile",
+            "optional": true,
+            "type": "{ requestId: string | null, firstName: string | null, lastName: string | null, displayName: string | null, hasPhoto: boolean | null, sharingEnabled: boolean | null, requestedAt: string | null, observedAt: string | null }"
+          }
+        ]
+      },
+      "responseType": "{ kind: outbound, deliveryId: string | null, number: string | null, sendblueNumber: string | null, status: string | null, errorCode?: string | number | null, message?: { handle: string | null, type: string | null, text: string | null, mediaUrl: string | null, service: string | null, from: string | null, to: string | null, groupId: string | null, groupName: string | null, participants?: string[] | null, replyToHandle: string | null, reaction?: { type: string | null, removed: boolean | null, messageHandle: string | null }, location?: { latitude: number | null, longitude: number | null, accuracy: number | null, altitude: number | null, timestamp: string | null, duration: string | null } | null, optedOut: boolean | null, sentAt: string | null, updatedAt: string | null }, typing?: boolean, call?: { id: string | null, direction: string | null, answered: boolean | null, disposition: string | null, duration: number | null, forwardedTo: string | null, recordingUrl: string | null, transcript: string | null, voicemail?: { recordingUrl: string | null, duration: number | null, transcript: string | null }, startedAt: string | null, endedAt: string | null }, profile?: { requestId: string | null, firstName: string | null, lastName: string | null, displayName: string | null, hasPhoto: boolean | null, sharingEnabled: boolean | null, requestedAt: string | null, observedAt: string | null } }",
+      "usageExample": "sendblue({\n    webhookHooks: {\n        messages: {\n            statusChanged: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "sendblue.webhooks.profiles.updated",
+      "shortPath": "profiles.updated",
+      "description": "A new name and photo of a line is in place.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "kind",
+            "optional": false,
+            "type": "contact_profile.completed"
+          },
+          {
+            "key": "deliveryId",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "number",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "sendblueNumber",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "errorCode",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "{ handle: string | null, type: string | null, text: string | null, mediaUrl: string | null, service: string | null, from: string | null, to: string | null, groupId: string | null, groupName: string | null, participants?: string[] | null, replyToHandle: string | null, reaction?: { type: string | null, removed: boolean | null, messageHandle: string | null }, location?: { latitude: number | null, longitude: number | null, accuracy: number | null, altitude: number | null, timestamp: string | null, duration: string | null } | null, optedOut: boolean | null, sentAt: string | null, updatedAt: string | null }"
+          },
+          {
+            "key": "typing",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "call",
+            "optional": true,
+            "type": "{ id: string | null, direction: string | null, answered: boolean | null, disposition: string | null, duration: number | null, forwardedTo: string | null, recordingUrl: string | null, transcript: string | null, voicemail?: { recordingUrl: string | null, duration: number | null, transcript: string | null }, startedAt: string | null, endedAt: string | null }"
+          },
+          {
+            "key": "profile",
+            "optional": true,
+            "type": "{ requestId: string | null, firstName: string | null, lastName: string | null, displayName: string | null, hasPhoto: boolean | null, sharingEnabled: boolean | null, requestedAt: string | null, observedAt: string | null }"
+          }
+        ]
+      },
+      "responseType": "{ kind: contact_profile.completed, deliveryId: string | null, number: string | null, sendblueNumber: string | null, status: string | null, errorCode?: string | number | null, message?: { handle: string | null, type: string | null, text: string | null, mediaUrl: string | null, service: string | null, from: string | null, to: string | null, groupId: string | null, groupName: string | null, participants?: string[] | null, replyToHandle: string | null, reaction?: { type: string | null, removed: boolean | null, messageHandle: string | null }, location?: { latitude: number | null, longitude: number | null, accuracy: number | null, altitude: number | null, timestamp: string | null, duration: string | null } | null, optedOut: boolean | null, sentAt: string | null, updatedAt: string | null }, typing?: boolean, call?: { id: string | null, direction: string | null, answered: boolean | null, disposition: string | null, duration: number | null, forwardedTo: string | null, recordingUrl: string | null, transcript: string | null, voicemail?: { recordingUrl: string | null, duration: number | null, transcript: string | null }, startedAt: string | null, endedAt: string | null }, profile?: { requestId: string | null, firstName: string | null, lastName: string | null, displayName: string | null, hasPhoto: boolean | null, sharingEnabled: boolean | null, requestedAt: string | null, observedAt: string | null } }",
+      "usageExample": "sendblue({\n    webhookHooks: {\n        profiles: {\n            updated: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "sendblue.webhooks.profiles.updateFailed",
+      "shortPath": "profiles.updateFailed",
+      "description": "A change to the name and photo of a line failed.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "kind",
+            "optional": false,
+            "type": "contact_profile.failed"
+          },
+          {
+            "key": "deliveryId",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "number",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "sendblueNumber",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "errorCode",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "{ handle: string | null, type: string | null, text: string | null, mediaUrl: string | null, service: string | null, from: string | null, to: string | null, groupId: string | null, groupName: string | null, participants?: string[] | null, replyToHandle: string | null, reaction?: { type: string | null, removed: boolean | null, messageHandle: string | null }, location?: { latitude: number | null, longitude: number | null, accuracy: number | null, altitude: number | null, timestamp: string | null, duration: string | null } | null, optedOut: boolean | null, sentAt: string | null, updatedAt: string | null }"
+          },
+          {
+            "key": "typing",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "call",
+            "optional": true,
+            "type": "{ id: string | null, direction: string | null, answered: boolean | null, disposition: string | null, duration: number | null, forwardedTo: string | null, recordingUrl: string | null, transcript: string | null, voicemail?: { recordingUrl: string | null, duration: number | null, transcript: string | null }, startedAt: string | null, endedAt: string | null }"
+          },
+          {
+            "key": "profile",
+            "optional": true,
+            "type": "{ requestId: string | null, firstName: string | null, lastName: string | null, displayName: string | null, hasPhoto: boolean | null, sharingEnabled: boolean | null, requestedAt: string | null, observedAt: string | null }"
+          }
+        ]
+      },
+      "responseType": "{ kind: contact_profile.failed, deliveryId: string | null, number: string | null, sendblueNumber: string | null, status: string | null, errorCode?: string | number | null, message?: { handle: string | null, type: string | null, text: string | null, mediaUrl: string | null, service: string | null, from: string | null, to: string | null, groupId: string | null, groupName: string | null, participants?: string[] | null, replyToHandle: string | null, reaction?: { type: string | null, removed: boolean | null, messageHandle: string | null }, location?: { latitude: number | null, longitude: number | null, accuracy: number | null, altitude: number | null, timestamp: string | null, duration: string | null } | null, optedOut: boolean | null, sentAt: string | null, updatedAt: string | null }, typing?: boolean, call?: { id: string | null, direction: string | null, answered: boolean | null, disposition: string | null, duration: number | null, forwardedTo: string | null, recordingUrl: string | null, transcript: string | null, voicemail?: { recordingUrl: string | null, duration: number | null, transcript: string | null }, startedAt: string | null, endedAt: string | null }, profile?: { requestId: string | null, firstName: string | null, lastName: string | null, displayName: string | null, hasPhoto: boolean | null, sharingEnabled: boolean | null, requestedAt: string | null, observedAt: string | null } }",
+      "usageExample": "sendblue({\n    webhookHooks: {\n        profiles: {\n            updateFailed: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "sendblue.webhooks.typing.changed",
+      "shortPath": "typing.changed",
+      "description": "Someone started or stopped typing.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "kind",
+            "optional": false,
+            "type": "typing_indicator"
+          },
+          {
+            "key": "deliveryId",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "number",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "sendblueNumber",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "status",
+            "optional": false,
+            "type": "string | null"
+          },
+          {
+            "key": "errorCode",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "message",
+            "optional": true,
+            "type": "{ handle: string | null, type: string | null, text: string | null, mediaUrl: string | null, service: string | null, from: string | null, to: string | null, groupId: string | null, groupName: string | null, participants?: string[] | null, replyToHandle: string | null, reaction?: { type: string | null, removed: boolean | null, messageHandle: string | null }, location?: { latitude: number | null, longitude: number | null, accuracy: number | null, altitude: number | null, timestamp: string | null, duration: string | null } | null, optedOut: boolean | null, sentAt: string | null, updatedAt: string | null }"
+          },
+          {
+            "key": "typing",
+            "optional": true,
+            "type": "boolean"
+          },
+          {
+            "key": "call",
+            "optional": true,
+            "type": "{ id: string | null, direction: string | null, answered: boolean | null, disposition: string | null, duration: number | null, forwardedTo: string | null, recordingUrl: string | null, transcript: string | null, voicemail?: { recordingUrl: string | null, duration: number | null, transcript: string | null }, startedAt: string | null, endedAt: string | null }"
+          },
+          {
+            "key": "profile",
+            "optional": true,
+            "type": "{ requestId: string | null, firstName: string | null, lastName: string | null, displayName: string | null, hasPhoto: boolean | null, sharingEnabled: boolean | null, requestedAt: string | null, observedAt: string | null }"
+          }
+        ]
+      },
+      "responseType": "{ kind: typing_indicator, deliveryId: string | null, number: string | null, sendblueNumber: string | null, status: string | null, errorCode?: string | number | null, message?: { handle: string | null, type: string | null, text: string | null, mediaUrl: string | null, service: string | null, from: string | null, to: string | null, groupId: string | null, groupName: string | null, participants?: string[] | null, replyToHandle: string | null, reaction?: { type: string | null, removed: boolean | null, messageHandle: string | null }, location?: { latitude: number | null, longitude: number | null, accuracy: number | null, altitude: number | null, timestamp: string | null, duration: string | null } | null, optedOut: boolean | null, sentAt: string | null, updatedAt: string | null }, typing?: boolean, call?: { id: string | null, direction: string | null, answered: boolean | null, disposition: string | null, duration: number | null, forwardedTo: string | null, recordingUrl: string | null, transcript: string | null, voicemail?: { recordingUrl: string | null, duration: number | null, transcript: string | null }, startedAt: string | null, endedAt: string | null }, profile?: { requestId: string | null, firstName: string | null, lastName: string | null, displayName: string | null, hasPhoto: boolean | null, sharingEnabled: boolean | null, requestedAt: string | null, observedAt: string | null } }",
+      "usageExample": "sendblue({\n    webhookHooks: {\n        typing: {\n            changed: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    }
+  ],
+  "db": []
+}

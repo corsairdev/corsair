@@ -1,0 +1,361 @@
+---
+title: "GoCanvas API: Dispatches"
+sidebarTitle: "Dispatches"
+description: "GoCanvas API reference for Dispatches: 5 `gocanvas.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [GoCanvas API reference](/plugins/gocanvas/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`dispatches.create`
+
+Send a pre-filled form to someone, now, at a set time or on a repeating schedule. It appears on their phone. Photos and files cannot be pre-filled.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.gocanvas.api.dispatches.create({
+	body: {
+		form_id: 346103,
+		assignee_id: 840365,
+		name: 'Repair request',
+		description: '123 Main St Service Request',
+		dispatch_type: 'immediate_dispatch',
+		send_notification: true,
+		responses: [{ entry_id: 4506586, value: 'Jane' }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  form_id: number | string,
+  assignee_id?: number | string,
+  name?: string,
+  description?: string,
+  dispatch_type: immediate_dispatch | scheduled_dispatch | recurring_dispatch,
+  department_id?: number | string,
+  customer_id?: number | string,
+  project_id?: number | string,
+  site_id?: number | string,
+  responses: {
+    entry_id?: number | string,
+    entry_guid?: string,
+    value?: string | null,
+    multi_key?: string
+  }[],
+  send_notification?: boolean,
+  no_form_assignment?: boolean,
+  scheduled_at?: string,
+  scheduled_end?: string,
+  send_calendar_invite?: boolean,
+  reminder_interval?: number,
+  repeat_interval?: daily | weekdays | weekly | monthly_day | monthly_date | yearly,
+  repeat_ends_option?: ends_after | ends_on,
+  repeat_ends_on?: string,
+  repeat_occurrences?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `form_id` | `number \| string \| null` | No | — |
+| `user_id` | `number \| string \| null` | No | — |
+| `department_id` | `number \| string \| null` | No | — |
+| `customer_id` | `JsonValue \| null` | No | — |
+| `project_id` | `JsonValue \| null` | No | — |
+| `site_id` | `JsonValue \| null` | No | — |
+| `submission_id` | `JsonValue \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `scheduled_at` | `string \| null` | No | — |
+| `scheduled_end` | `string \| null` | No | — |
+| `sent_at` | `JsonValue \| null` | No | — |
+| `completed_at` | `JsonValue \| null` | No | — |
+| `deleted_at` | `JsonValue \| null` | No | — |
+| `send_calendar_invite` | `boolean \| null` | No | — |
+| `reminder_interval` | `number \| string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `responses` | `object[] \| null` | No | — |
+| `repeat_dispatch_schedule_id` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="responses full type">
+
+```text
+{
+  id?: number | string | null,
+  type?: string | null,
+  entry_id?: number | string | null,
+  value?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`dispatches.delete`
+
+Delete a dispatch, so it leaves the phone of the person who has it. GoCanvas keeps the data and only hides it, unless hard_delete is true.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.gocanvas.api.dispatches.delete({ dispatch_id: 194781, hard_delete: false });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dispatch_id` | `number \| string` | Yes | — |
+| `hard_delete` | `boolean` | No | Delete it permanently. Without it GoCanvas hides the record and keeps its data. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## get
+
+`dispatches.get`
+
+Read one dispatch with its pre-filled answers.
+
+**Risk:** `read`
+
+```ts
+await corsair.gocanvas.api.dispatches.get({ dispatch_id: 194780 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dispatch_id` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `form_id` | `number \| string \| null` | No | — |
+| `user_id` | `number \| string \| null` | No | — |
+| `department_id` | `number \| string \| null` | No | — |
+| `customer_id` | `JsonValue \| null` | No | — |
+| `project_id` | `JsonValue \| null` | No | — |
+| `site_id` | `JsonValue \| null` | No | — |
+| `submission_id` | `JsonValue \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `scheduled_at` | `string \| null` | No | — |
+| `scheduled_end` | `string \| null` | No | — |
+| `sent_at` | `JsonValue \| null` | No | — |
+| `completed_at` | `JsonValue \| null` | No | — |
+| `deleted_at` | `JsonValue \| null` | No | — |
+| `send_calendar_invite` | `boolean \| null` | No | — |
+| `reminder_interval` | `number \| string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `responses` | `object[] \| null` | No | — |
+| `repeat_dispatch_schedule_id` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="responses full type">
+
+```text
+{
+  id?: number | string | null,
+  type?: string | null,
+  entry_id?: number | string | null,
+  value?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`dispatches.list`
+
+List dispatches, the pre-filled forms sent to people in the field. Name a user, a department or a form. Up to 100 a page.
+
+**Risk:** `read`
+
+```ts
+await corsair.gocanvas.api.dispatches.list({ form_id: 346103, status: 'assigned' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `number \| string` | No | — |
+| `department_id` | `number \| string` | No | — |
+| `form_id` | `number \| string` | No | — |
+| `project_id` | `number \| string` | No | — |
+| `status` | `unassigned \| assigned \| received \| ready` | No | — |
+| `start_date` | `string` | No | Created from this time. |
+| `end_date` | `string` | No | — |
+| `scheduled_start_date` | `string` | No | Scheduled from this time. |
+| `scheduled_end_date` | `string` | No | — |
+| `page` | `number` | No | The next page while page is below pages. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `page` | `number` | No | — |
+| `pages` | `number` | No | — |
+| `total` | `number` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: number | string | null,
+  type?: string | null,
+  form_id?: number | string | null,
+  user_id?: number | string | null,
+  department_id?: number | string | null,
+  customer_id?: JsonValue | null,
+  project_id?: JsonValue | null,
+  site_id?: JsonValue | null,
+  submission_id?: JsonValue | null,
+  name?: string | null,
+  description?: string | null,
+  status?: string | null,
+  scheduled_at?: string | null,
+  scheduled_end?: string | null,
+  sent_at?: JsonValue | null,
+  completed_at?: JsonValue | null,
+  deleted_at?: JsonValue | null,
+  send_calendar_invite?: boolean | null,
+  reminder_interval?: number | string | null,
+  created_at?: string | null,
+  responses?: {
+    id?: number | string | null,
+    type?: string | null,
+    entry_id?: number | string | null,
+    value?: string | null
+  }[] | null,
+  repeat_dispatch_schedule_id?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## markReceived
+
+`dispatches.markReceived`
+
+Confirm that you received a dispatch that is assigned to you.
+
+**Risk:** `write`
+
+```ts
+await corsair.gocanvas.api.dispatches.markReceived({ dispatch_id: 194780 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dispatch_id` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `form_id` | `number \| string \| null` | No | — |
+| `user_id` | `number \| string \| null` | No | — |
+| `department_id` | `number \| string \| null` | No | — |
+| `customer_id` | `JsonValue \| null` | No | — |
+| `project_id` | `JsonValue \| null` | No | — |
+| `site_id` | `JsonValue \| null` | No | — |
+| `submission_id` | `JsonValue \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `scheduled_at` | `string \| null` | No | — |
+| `scheduled_end` | `string \| null` | No | — |
+| `sent_at` | `JsonValue \| null` | No | — |
+| `completed_at` | `JsonValue \| null` | No | — |
+| `deleted_at` | `JsonValue \| null` | No | — |
+| `send_calendar_invite` | `boolean \| null` | No | — |
+| `reminder_interval` | `number \| string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `responses` | `object[] \| null` | No | — |
+| `repeat_dispatch_schedule_id` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="responses full type">
+
+```text
+{
+  id?: number | string | null,
+  type?: string | null,
+  entry_id?: number | string | null,
+  value?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

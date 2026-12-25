@@ -13,6 +13,7 @@ export type AllErrors =
 	| (string & {});
 
 export const BaseProviders = [
+	'ablefy',
 	'ably',
 	'abstract',
 	'abuseipdb',
@@ -132,6 +133,7 @@ export const BaseProviders = [
 	'aweber',
 	'aws',
 	'axiom',
+	'axonaut',
 	'ayrshare',
 	'azureblobstorage',
 	'azuredevops',
@@ -140,6 +142,7 @@ export const BaseProviders = [
 	'bamboohr',
 	'bannerbear',
 	'bart',
+	'base44',
 	'basecamp',
 	'baselinker',
 	'baserow',
@@ -167,6 +170,7 @@ export const BaseProviders = [
 	'billcom',
 	'bingwebmaster',
 	'bird',
+	'birdeye',
 	'bitbucket',
 	'bitly',
 	'bitrix24',
@@ -245,6 +249,7 @@ export const BaseProviders = [
 	'callingly',
 	'callpage',
 	'callrail',
+	'calltrackingmetrics',
 	'campaigncleaner',
 	'campaignmonitor',
 	'campayn',
@@ -276,6 +281,7 @@ export const BaseProviders = [
 	'chatfai',
 	'chatwoot',
 	'chatwork',
+	'checkfront',
 	'checkly',
 	'checkoutcom',
 	'checkr',
@@ -665,6 +671,7 @@ export const BaseProviders = [
 	'globalping',
 	'gmail',
 	'gmicloud',
+	'gocanvas',
 	'gocardless',
 	'godaddy',
 	'godial',
@@ -756,6 +763,7 @@ export const BaseProviders = [
 	'immich',
 	'invoiceninja',
 	'jobtread',
+	'karbon',
 	'krisp',
 	'learndash',
 	'lessannoyingcrm',
@@ -773,15 +781,20 @@ export const BaseProviders = [
 	'ovhcloud',
 	'pipefy',
 	'plugandpay',
+	'productive',
 	'publer',
+	'rezdy',
 	'rocketchat',
+	'saleor',
 	'samcart',
 	'sendblue',
 	'sierrainteractive',
 	'signoz',
+	'simplybook',
 	'strapi',
 	'systemeio',
 	'tawkto',
+	'teamupcalendar',
 	'tidio',
 	'unifi',
 	'hevy',
@@ -848,12 +861,14 @@ export const BaseProviders = [
 	'influxdb',
 	'infobip',
 	'inkbox',
+	'inoreader',
 	'insightly',
 	'insightoai',
 	'instabox',
 	'instacart',
 	'instagram',
 	'instantly',
+	'instapaper',
 	'instatus',
 	'intercom',
 	'intervalsicu',
@@ -1043,6 +1058,7 @@ export const BaseProviders = [
 	'mem',
 	'mem0',
 	'memberstack',
+	'memberspace',
 	'memberspot',
 	'membervault',
 	'mendeley',
@@ -1066,6 +1082,7 @@ export const BaseProviders = [
 	'microsoftpurview',
 	'microsoftsentinel',
 	'microsofttodo',
+	'mightynetworks',
 	'millionphones',
 	'millionverifier',
 	'mimecast',
@@ -1521,6 +1538,7 @@ export const BaseProviders = [
 	'snyk',
 	'socialfetch',
 	'softr',
+	'solapi',
 	'sonarqube',
 	'sonos',
 	'sophoscentral',
@@ -1703,6 +1721,7 @@ export const BaseProviders = [
 	'upstash',
 	'uptimerobot',
 	'urlscan',
+	'uscreen',
 	'userflow',
 	'userlist',
 	'userstack',
@@ -1725,6 +1744,7 @@ export const BaseProviders = [
 	'vincere',
 	'virustotal',
 	'visualping',
+	'vitally',
 	'vivaengage',
 	'vlmrun',
 	'voiceflow',
@@ -1753,6 +1773,7 @@ export const BaseProviders = [
 	'webscraperio',
 	'webscrapingai',
 	'webvizio',
+	'wetravel',
 	'whatconverts',
 	'whatsapp',
 	'whautomate',
@@ -1797,6 +1818,7 @@ export const BaseProviders = [
 	'youcom',
 	'youtrack',
 	'youtube',
+	'zammad',
 	'zeffy',
 	'zendesk',
 	'zendesksell',
@@ -1844,6 +1866,7 @@ export const BaseProviders = [
 ] as const;
 
 export const ProviderDisplayNames = {
+	ablefy: 'ablefy',
 	ably: 'Ably',
 	abstract: 'Abstract',
 	abuseipdb: 'AbuseIPDB',
@@ -1963,6 +1986,7 @@ export const ProviderDisplayNames = {
 	aweber: 'AWeber',
 	aws: 'AWS',
 	axiom: 'Axiom',
+	axonaut: 'Axonaut',
 	ayrshare: 'Ayrshare',
 	azureblobstorage: 'Azure Blob Storage',
 	azuredevops: 'Azure DevOps',
@@ -1971,6 +1995,7 @@ export const ProviderDisplayNames = {
 	bamboohr: 'BambooHR',
 	bannerbear: 'Bannerbear',
 	bart: 'BART',
+	base44: 'Base44',
 	basecamp: 'Basecamp',
 	baselinker: 'BaseLinker',
 	baserow: 'Baserow',
@@ -1998,6 +2023,7 @@ export const ProviderDisplayNames = {
 	billcom: 'BILL',
 	bingwebmaster: 'Bing Webmaster',
 	bird: 'Bird',
+	birdeye: 'Birdeye',
 	bitbucket: 'Bitbucket',
 	bitly: 'Bitly',
 	bitrix24: 'Bitrix24',
@@ -2076,6 +2102,7 @@ export const ProviderDisplayNames = {
 	callingly: 'Callingly',
 	callpage: 'CallPage',
 	callrail: 'CallRail',
+	calltrackingmetrics: 'CallTrackingMetrics',
 	campaigncleaner: 'Campaign Cleaner',
 	campaignmonitor: 'Campaign Monitor',
 	campayn: 'Campayn',
@@ -2107,6 +2134,7 @@ export const ProviderDisplayNames = {
 	chatfai: 'ChatFAI',
 	chatwoot: 'Chatwoot',
 	chatwork: 'Chatwork',
+	checkfront: 'Checkfront',
 	checkly: 'Checkly',
 	checkoutcom: 'Checkout.com',
 	checkr: 'Checkr',
@@ -2496,6 +2524,7 @@ export const ProviderDisplayNames = {
 	globalping: 'Globalping',
 	gmail: 'Gmail',
 	gmicloud: 'GMI Cloud',
+	gocanvas: 'GoCanvas',
 	gocardless: 'GoCardless',
 	godaddy: 'GoDaddy',
 	godial: 'GoDial',
@@ -2587,6 +2616,7 @@ export const ProviderDisplayNames = {
 	immich: 'Immich',
 	invoiceninja: 'Invoice Ninja',
 	jobtread: 'JobTread',
+	karbon: 'Karbon',
 	krisp: 'Krisp',
 	learndash: 'LearnDash',
 	lessannoyingcrm: 'Less Annoying CRM',
@@ -2604,15 +2634,20 @@ export const ProviderDisplayNames = {
 	ovhcloud: 'OVHcloud',
 	pipefy: 'Pipefy',
 	plugandpay: 'Plug&Pay',
+	productive: 'Productive',
 	publer: 'Publer',
+	rezdy: 'Rezdy',
 	rocketchat: 'Rocket.Chat',
+	saleor: 'Saleor',
 	samcart: 'SamCart',
 	sendblue: 'Sendblue',
 	sierrainteractive: 'Sierra Interactive',
 	signoz: 'SigNoz',
+	simplybook: 'SimplyBook.me',
 	strapi: 'Strapi',
 	systemeio: 'systeme.io',
 	tawkto: 'tawk.to',
+	teamupcalendar: 'Teamup Calendar',
 	tidio: 'Tidio',
 	unifi: 'UniFi',
 	hevy: 'Hevy',
@@ -2679,12 +2714,14 @@ export const ProviderDisplayNames = {
 	influxdb: 'InfluxDB',
 	infobip: 'Infobip',
 	inkbox: 'Inkbox',
+	inoreader: 'Inoreader',
 	insightly: 'Insightly',
 	insightoai: 'Insighto.ai',
 	instabox: 'InstaBox',
 	instacart: 'Instacart',
 	instagram: 'Instagram',
 	instantly: 'Instantly',
+	instapaper: 'Instapaper',
 	instatus: 'Instatus',
 	intercom: 'Intercom',
 	intervalsicu: 'Intervals.icu',
@@ -2874,6 +2911,7 @@ export const ProviderDisplayNames = {
 	mem: 'Mem',
 	mem0: 'Mem0',
 	memberstack: 'Memberstack',
+	memberspace: 'MemberSpace',
 	memberspot: 'MemberSpot',
 	membervault: 'MemberVault',
 	mendeley: 'Mendeley',
@@ -2897,6 +2935,7 @@ export const ProviderDisplayNames = {
 	microsoftpurview: 'Microsoft Purview',
 	microsoftsentinel: 'Microsoft Sentinel',
 	microsofttodo: 'Microsoft To Do',
+	mightynetworks: 'Mighty Networks',
 	millionphones: 'MillionPhones',
 	millionverifier: 'MillionVerifier',
 	mimecast: 'Mimecast',
@@ -3352,6 +3391,7 @@ export const ProviderDisplayNames = {
 	snyk: 'Snyk',
 	socialfetch: 'Social Fetch',
 	softr: 'Softr',
+	solapi: 'SOLAPI',
 	sonarqube: 'SonarQube',
 	sonos: 'Sonos',
 	sophoscentral: 'Sophos Central',
@@ -3534,6 +3574,7 @@ export const ProviderDisplayNames = {
 	upstash: 'Upstash',
 	uptimerobot: 'UptimeRobot',
 	urlscan: 'Urlscan.io',
+	uscreen: 'Uscreen',
 	userflow: 'Userflow',
 	userlist: 'Userlist',
 	userstack: 'Userstack',
@@ -3556,6 +3597,7 @@ export const ProviderDisplayNames = {
 	vincere: 'Vincere',
 	virustotal: 'VirusTotal',
 	visualping: 'Visualping',
+	vitally: 'Vitally',
 	vivaengage: 'Viva Engage',
 	vlmrun: 'VLM Run',
 	voiceflow: 'Voiceflow',
@@ -3584,6 +3626,7 @@ export const ProviderDisplayNames = {
 	webscraperio: 'WebScraper.io',
 	webscrapingai: 'WebScraping.AI',
 	webvizio: 'Webvizio',
+	wetravel: 'WeTravel',
 	whatconverts: 'WhatConverts',
 	whatsapp: 'WhatsApp',
 	whautomate: 'Whautomate',
@@ -3628,6 +3671,7 @@ export const ProviderDisplayNames = {
 	youcom: 'You.com',
 	youtrack: 'YouTrack',
 	youtube: 'YouTube',
+	zammad: 'Zammad',
 	zeffy: 'Zeffy',
 	zendesk: 'Zendesk',
 	zendesksell: 'Zendesk Sell',
@@ -3682,6 +3726,7 @@ export function formatProviderDisplayName(plugin: string): string {
 }
 
 export type AllProviders =
+	| 'ablefy'
 	| 'ably'
 	| 'abstract'
 	| 'abuseipdb'
@@ -3801,6 +3846,7 @@ export type AllProviders =
 	| 'aweber'
 	| 'aws'
 	| 'axiom'
+	| 'axonaut'
 	| 'ayrshare'
 	| 'azureblobstorage'
 	| 'azuredevops'
@@ -3809,6 +3855,7 @@ export type AllProviders =
 	| 'bamboohr'
 	| 'bannerbear'
 	| 'bart'
+	| 'base44'
 	| 'basecamp'
 	| 'baselinker'
 	| 'baserow'
@@ -3836,6 +3883,7 @@ export type AllProviders =
 	| 'billcom'
 	| 'bingwebmaster'
 	| 'bird'
+	| 'birdeye'
 	| 'bitbucket'
 	| 'bitly'
 	| 'bitrix24'
@@ -3914,6 +3962,7 @@ export type AllProviders =
 	| 'callingly'
 	| 'callpage'
 	| 'callrail'
+	| 'calltrackingmetrics'
 	| 'campaigncleaner'
 	| 'campaignmonitor'
 	| 'campayn'
@@ -3945,6 +3994,7 @@ export type AllProviders =
 	| 'chatfai'
 	| 'chatwoot'
 	| 'chatwork'
+	| 'checkfront'
 	| 'checkly'
 	| 'checkoutcom'
 	| 'checkr'
@@ -4334,6 +4384,7 @@ export type AllProviders =
 	| 'globalping'
 	| 'gmail'
 	| 'gmicloud'
+	| 'gocanvas'
 	| 'gocardless'
 	| 'godaddy'
 	| 'godial'
@@ -4425,6 +4476,7 @@ export type AllProviders =
 	| 'immich'
 	| 'invoiceninja'
 	| 'jobtread'
+	| 'karbon'
 	| 'krisp'
 	| 'learndash'
 	| 'lessannoyingcrm'
@@ -4442,15 +4494,20 @@ export type AllProviders =
 	| 'ovhcloud'
 	| 'pipefy'
 	| 'plugandpay'
+	| 'productive'
 	| 'publer'
+	| 'rezdy'
 	| 'rocketchat'
+	| 'saleor'
 	| 'samcart'
 	| 'sendblue'
 	| 'sierrainteractive'
 	| 'signoz'
+	| 'simplybook'
 	| 'strapi'
 	| 'systemeio'
 	| 'tawkto'
+	| 'teamupcalendar'
 	| 'tidio'
 	| 'unifi'
 	| 'hevy'
@@ -4517,12 +4574,14 @@ export type AllProviders =
 	| 'influxdb'
 	| 'infobip'
 	| 'inkbox'
+	| 'inoreader'
 	| 'insightly'
 	| 'insightoai'
 	| 'instabox'
 	| 'instacart'
 	| 'instagram'
 	| 'instantly'
+	| 'instapaper'
 	| 'instatus'
 	| 'intercom'
 	| 'intervalsicu'
@@ -4712,6 +4771,7 @@ export type AllProviders =
 	| 'mem'
 	| 'mem0'
 	| 'memberstack'
+	| 'memberspace'
 	| 'memberspot'
 	| 'membervault'
 	| 'mendeley'
@@ -4735,6 +4795,7 @@ export type AllProviders =
 	| 'microsoftpurview'
 	| 'microsoftsentinel'
 	| 'microsofttodo'
+	| 'mightynetworks'
 	| 'millionphones'
 	| 'millionverifier'
 	| 'mimecast'
@@ -5190,6 +5251,7 @@ export type AllProviders =
 	| 'snyk'
 	| 'socialfetch'
 	| 'softr'
+	| 'solapi'
 	| 'sonarqube'
 	| 'sonos'
 	| 'sophoscentral'
@@ -5372,6 +5434,7 @@ export type AllProviders =
 	| 'upstash'
 	| 'uptimerobot'
 	| 'urlscan'
+	| 'uscreen'
 	| 'userflow'
 	| 'userlist'
 	| 'userstack'
@@ -5394,6 +5457,7 @@ export type AllProviders =
 	| 'vincere'
 	| 'virustotal'
 	| 'visualping'
+	| 'vitally'
 	| 'vivaengage'
 	| 'vlmrun'
 	| 'voiceflow'
@@ -5422,6 +5486,7 @@ export type AllProviders =
 	| 'webscraperio'
 	| 'webscrapingai'
 	| 'webvizio'
+	| 'wetravel'
 	| 'whatconverts'
 	| 'whatsapp'
 	| 'whautomate'
@@ -5466,6 +5531,7 @@ export type AllProviders =
 	| 'youcom'
 	| 'youtrack'
 	| 'youtube'
+	| 'zammad'
 	| 'zeffy'
 	| 'zendesk'
 	| 'zendesksell'
