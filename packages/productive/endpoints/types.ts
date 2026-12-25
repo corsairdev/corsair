@@ -7,6 +7,11 @@ const segment = identifier.refine(
 		!['.', '..'].includes(String(value)) &&
 		!/[\\/\x00-\x1f\x7f]/.test(String(value)),
 );
+// Any JSON: the account's own settings and values, or a part the reference names without its fields.
+// It differs per account, so a stricter type would refuse real records.
+const openValue = z.json();
+const openList = z.array(openValue);
+const openRecord = z.record(z.string(), openValue);
 // An ID in a reply can be empty.
 const replyId = z.union([z.string(), z.number()]);
 // Productive stores days and moments apart. Days that do not exist are refused here.
@@ -29,7 +34,7 @@ const stamp = z
 	);
 // The organization defines these fields, and their values can be text, numbers or lists of IDs.
 const customFields = z
-	.record(z.string().regex(/^\d+$/, 'Use the ID of the field'), z.json())
+	.record(z.string().regex(/^\d+$/, 'Use the ID of the field'), openValue)
 	.describe(
 		'IDs from customFields.list, with their values. The option ID for a choice.',
 	);
@@ -49,7 +54,7 @@ const meta = z
 	.nullish();
 const links = z.looseObject({ next: z.string().nullish() }).nullish();
 // Linked and included records can be of any kind.
-const relationships = z.record(z.string(), z.json()).nullish();
+const relationships = openRecord.nullish();
 const included = z
 	.array(z.looseObject({ id: identifier, type: z.string() }))
 	.nullish();
@@ -57,7 +62,7 @@ const included = z
 const reportRow = z.looseObject({
 	id: identifier,
 	type: z.string(),
-	attributes: z.record(z.string(), z.json()).nullish(),
+	attributes: openRecord.nullish(),
 	relationships,
 });
 // A named type for each record keeps the published types small.
@@ -68,7 +73,7 @@ const projectRecordShape = z.looseObject({
 		.looseObject({
 			archived_at: z.string().nullable().nullish(),
 			created_at: z.string().nullable().nullish(),
-			custom_fields: z.json().nullish(),
+			custom_fields: openValue.nullish(),
 			description: z.string().nullable().nullish(),
 			duplication_status: z.string().nullable().nullish(),
 			export_error: z
@@ -102,21 +107,15 @@ const projectRecordShape = z.looseObject({
 			name: z.string().nullable().nullish(),
 			number: z.string().nullable().nullish(),
 			page_custom_fields_ids: z.array(replyId.nullable()).nullish(),
-			page_custom_fields_positions: z
-				.record(z.string(), z.json())
-				.nullable()
-				.nullish(),
-			preferences: z.json().nullish(),
+			page_custom_fields_positions: openRecord.nullable().nullish(),
+			preferences: openValue.nullish(),
 			project_color_id: replyId.nullable().nullish(),
 			project_number: z.string().nullable().nullish(),
 			project_type_id: replyId.nullable().nullish(),
 			sample_data: z.boolean().nullable().nullish(),
-			tag_colors: z.record(z.string(), z.json()).nullish(),
+			tag_colors: openRecord.nullish(),
 			task_custom_fields_ids: z.array(replyId.nullable()).nullish(),
-			task_custom_fields_positions: z
-				.record(z.string(), z.json())
-				.nullable()
-				.nullish(),
+			task_custom_fields_positions: openRecord.nullable().nullish(),
 			template: z.boolean().nullish(),
 		})
 		.nullish(),
@@ -137,7 +136,7 @@ const taskRecordShape = z.looseObject({
 			closed_at: z.string().nullable().nullish(),
 			created_at: z.string().nullish(),
 			creation_method_id: replyId.nullable().nullish(),
-			custom_fields: z.json().nullish(),
+			custom_fields: openValue.nullish(),
 			deleted_at: z.string().nullable().nullish(),
 			description: z.string().nullable().nullish(),
 			due_date: z.string().nullable().nullish(),
@@ -313,7 +312,7 @@ const commentRecordShape = z.looseObject({
 			edited_at: z.string().nullable().nullish(),
 			hidden: z.boolean().nullable().nullish(),
 			pinned_at: z.string().nullable().nullish(),
-			reactions: z.record(z.string(), z.json()).nullish(),
+			reactions: openRecord.nullish(),
 			updated_at: z.string().nullable().nullish(),
 			version_number: z.union([z.number(), z.string()]).nullable().nullish(),
 		})
@@ -356,13 +355,13 @@ const pageRecordShape = z.looseObject({
 			cover_image_meta: z.string().nullable().nullish(),
 			cover_image_url: z.string().nullable().nullish(),
 			created_at: z.string().nullish(),
-			custom_fields: z.json().nullish(),
+			custom_fields: openValue.nullish(),
 			edited_at: z.string().nullable().nullish(),
 			icon_id: replyId.nullable().nullish(),
 			last_activity_at: z.string().nullable().nullish(),
 			parent_page_id: replyId.nullable().nullish(),
 			position: z.union([z.number(), z.string()]).nullable().nullish(),
-			preferences: z.json().nullish(),
+			preferences: openValue.nullish(),
 			public: z.boolean().nullable().nullish(),
 			public_access: z.boolean().nullable().nullish(),
 			public_uuid: z.string().nullable().nullish(),
@@ -383,7 +382,7 @@ const attachmentRecordShape = z.looseObject({
 		.looseObject({
 			attachable_type: z.string().nullable().nullish(),
 			attachment_type: z.string().nullable().nullish(),
-			aws_policy: z.record(z.string(), z.string()).nullish(),
+			aws_policy: z.record(z.string(), z.string().nullable()).nullish(),
 			content_type: z.string().nullable().nullish(),
 			created_at: z.string().nullable().nullish(),
 			deleted_at: z.string().nullable().nullish(),
@@ -408,7 +407,7 @@ const activityRecordShape = z.looseObject({
 	attributes: z
 		.looseObject({
 			booking_id: replyId.nullable().nullish(),
-			changeset: z.array(z.record(z.string(), z.json())).nullish(),
+			changeset: z.array(openRecord).nullish(),
 			company_id: replyId.nullable().nullish(),
 			created_at: z.string().nullable().nullish(),
 			deal_id: replyId.nullable().nullish(),
@@ -596,9 +595,9 @@ const companyRecordShape = z.looseObject({
 			billing_name: z.string().nullable().nullish(),
 			categories: z.array(z.string().nullable()).nullish(),
 			company_code: z.string().nullable().nullish(),
-			contact: z.record(z.string(), z.json()).nullish(),
+			contact: openRecord.nullish(),
 			created_at: z.string().nullable().nullish(),
-			custom_fields: z.json().nullish(),
+			custom_fields: openValue.nullish(),
 			default_currency: z.string().nullable().nullish(),
 			default_document_type_id: replyId.nullable().nullish(),
 			default_payment_reminder_sequence_id: replyId.nullable().nullish(),
@@ -622,7 +621,7 @@ const companyRecordShape = z.looseObject({
 			payment_terms_type: z.string().nullable().nullish(),
 			projectless_budgets: z.boolean().nullable().nullish(),
 			sample_data: z.boolean().nullable().nullish(),
-			settings: z.record(z.string(), z.json()).nullish(),
+			settings: openRecord.nullish(),
 			tag_list: z.array(z.string().nullable()).nullish(),
 			vat: z.string().nullable().nullish(),
 		})
@@ -648,9 +647,9 @@ const personRecordShape = z.looseObject({
 			avatar_url: z.string().nullable().nullish(),
 			champion: z.boolean().nullish(),
 			color_id: replyId.nullable().nullish(),
-			contact: z.record(z.string(), z.json()).nullable().nullish(),
+			contact: openRecord.nullable().nullish(),
 			created_at: z.string().nullish(),
-			custom_fields: z.json().nullish(),
+			custom_fields: openValue.nullish(),
 			deactivated_at: z.string().nullable().nullish(),
 			email: z.string().nullable().nullish(),
 			external_id: replyId.nullable().nullish(),
@@ -759,7 +758,7 @@ const membershipRecordShape = z.looseObject({
 		.looseObject({
 			access_type_id: replyId.nullish(),
 			dynamic_group_id: replyId.nullable().nullish(),
-			options: z.record(z.string(), z.json()).nullable().nullish(),
+			options: openRecord.nullable().nullish(),
 			target_type: z.string().nullable().nullish(),
 			type_id: replyId.nullish(),
 		})
@@ -774,11 +773,8 @@ const organizationMembershipRecordShape = z.looseObject({
 	type: z.string(),
 	attributes: z
 		.looseObject({
-			favorited_models: z
-				.array(z.record(z.string(), z.json()))
-				.nullable()
-				.nullish(),
-			notetaker_settings: z.record(z.string(), z.json()).nullish(),
+			favorited_models: z.array(openRecord).nullable().nullish(),
+			notetaker_settings: openRecord.nullish(),
 			recent_data: z
 				.array(
 					z.union([z.string(), z.union([z.number(), z.string()]), z.boolean()]),
@@ -799,15 +795,13 @@ const organizationMembershipRecordShape = z.looseObject({
 			employees_filter_id: replyId.nullable().nullish(),
 			expense_approvals_filter_id: replyId.nullable().nullish(),
 			expenses_filter_id: replyId.nullable().nullish(),
-			granular_notification_preferences: z
-				.record(z.string(), z.json())
-				.nullish(),
+			granular_notification_preferences: openRecord.nullish(),
 			internal_budget_services_filter_id: replyId.nullable().nullish(),
 			invoices_filter_id: replyId.nullable().nullish(),
 			payments_filter_id: replyId.nullable().nullish(),
 			people_filter_id: replyId.nullable().nullish(),
 			position: z.union([z.number(), z.string()]).nullable().nullish(),
-			preferences: z.json().nullish(),
+			preferences: openValue.nullish(),
 			projects_filter_id: replyId.nullable().nullish(),
 			quick_start_config: z.string().nullable().nullish(),
 			salary_reports_filter_id: replyId.nullable().nullish(),
@@ -896,24 +890,18 @@ const organizationRecordShape = z.looseObject({
 				})
 				.nullish(),
 			facility_costs: z.union([z.number(), z.string()]).nullish(),
-			facility_costs_breakdown: z
-				.record(z.string(), z.json())
-				.nullable()
-				.nullish(),
+			facility_costs_breakdown: openRecord.nullable().nullish(),
 			facility_costs_default: z.union([z.number(), z.string()]).nullish(),
 			facility_costs_normalized: z.union([z.number(), z.string()]).nullish(),
 			financial_month_locking_date: z.union([z.number(), z.string()]).nullish(),
 			financial_month_locking_partial_edit: z.boolean().nullish(),
-			financial_months: z.array(z.array(z.json())).nullish(),
+			financial_months: z.array(openList).nullish(),
 			fiscal_year_start: z.string().nullable().nullish(),
-			flags: z.record(z.string(), z.boolean()).nullish(),
+			flags: z.record(z.string(), z.boolean().nullable()).nullish(),
 			force_single_sign_on: z.boolean().nullable().nullish(),
 			force_two_factor_auth: z.boolean().nullable().nullish(),
 			invoice_rounding_method_id: replyId.nullish(),
-			invoice_timesheet_export_configuration: z
-				.record(z.string(), z.json())
-				.nullable()
-				.nullish(),
+			invoice_timesheet_export_configuration: openRecord.nullable().nullish(),
 			limited_service_types: z.boolean().nullish(),
 			locale: z.string().nullable().nullish(),
 			man_day_minutes: z.union([z.number(), z.string()]).nullable().nullish(),
@@ -923,7 +911,7 @@ const organizationRecordShape = z.looseObject({
 			notetaker_display_name: z.string().nullish(),
 			notetaker_join_message: z.string().nullish(),
 			number_format_id: replyId.nullable().nullish(),
-			numbering_format_settings: z.record(z.string(), z.json()).nullish(),
+			numbering_format_settings: openRecord.nullish(),
 			onboarding_progress: z.string().nullable().nullish(),
 			open_budget_recognition_date_id: replyId.nullable().nullish(),
 			organization_type_id: replyId.nullish(),
@@ -969,8 +957,7 @@ const organizationRecordShape = z.looseObject({
 			timesheet_submission: z.boolean().nullable().nullish(),
 			timesheet_submission_reminders: z.boolean().nullable().nullish(),
 			timesheet_submission_settings: z
-				.record(z.string(), z.string())
-				.nullable()
+				.record(z.string(), z.string().nullable())
 				.nullish(),
 			verification_status_id: replyId.nullable().nullish(),
 			verified_at: z.string().nullable().nullish(),
@@ -995,10 +982,7 @@ const subsidiaryRecordShape = z.looseObject({
 			archived_at: z.string().nullable().nullish(),
 			export_integration_type_id: replyId.nullable().nullish(),
 			facility_costs: z.union([z.number(), z.string()]).nullish(),
-			facility_costs_breakdown: z
-				.record(z.string(), z.json())
-				.nullable()
-				.nullish(),
+			facility_costs_breakdown: openRecord.nullable().nullish(),
 			facility_costs_default: z.union([z.number(), z.string()]).nullish(),
 			facility_costs_normalized: z.union([z.number(), z.string()]).nullish(),
 			invoice_logo_url: z.string().nullable().nullish(),
@@ -1032,8 +1016,10 @@ const roleRecordShape = z.looseObject({
 			inactive_users_count: z.union([z.number(), z.string()]).nullish(),
 			name: z.string().nullish(),
 			people_count: z.union([z.number(), z.string()]).nullable().nullish(),
-			permissions: z.record(z.string(), z.boolean()).nullish(),
-			resolved_permissions: z.record(z.string(), z.boolean()).nullish(),
+			permissions: z.record(z.string(), z.boolean().nullable()).nullish(),
+			resolved_permissions: z
+				.record(z.string(), z.boolean().nullable())
+				.nullish(),
 			user_type_id: replyId.nullable().nullish(),
 		})
 		.nullish(),
@@ -1136,7 +1122,7 @@ const dealRecordShape = z.looseObject({
 			currency: z.string().nullable().nullish(),
 			currency_default: z.string().nullish(),
 			currency_normalized: z.string().nullish(),
-			custom_fields: z.json().nullish(),
+			custom_fields: openValue.nullish(),
 			date: z.string().nullable().nullish(),
 			days_in_current_stage: z
 				.union([z.number(), z.string()])
@@ -1167,7 +1153,7 @@ const dealRecordShape = z.looseObject({
 			draft_invoiced: z.union([z.number(), z.string()]).nullish(),
 			draft_invoiced_default: z.union([z.number(), z.string()]).nullish(),
 			draft_invoiced_normalized: z.union([z.number(), z.string()]).nullish(),
-			editor_config: z.json().nullish(),
+			editor_config: openValue.nullish(),
 			end_date: z.string().nullable().nullish(),
 			estimated_time: z.union([z.number(), z.string()]).nullish(),
 			exchange_date: z.string().nullable().nullish(),
@@ -1372,14 +1358,14 @@ const serviceRecordShape = z.looseObject({
 			currency: z.string().nullable().nullish(),
 			currency_default: z.string().nullable().nullish(),
 			currency_normalized: z.string().nullable().nullish(),
-			custom_fields: z.json().nullish(),
+			custom_fields: openValue.nullish(),
 			deleted_at: z.string().nullable().nullish(),
 			discount: z.string().nullable().nullish(),
 			discount_amount: z.union([z.number(), z.string()]).nullish(),
 			discount_amount_default: z.union([z.number(), z.string()]).nullish(),
 			discount_amount_normalized: z.union([z.number(), z.string()]).nullish(),
 			discount_type: z.string().nullish(),
-			editor_config: z.json().nullish(),
+			editor_config: openValue.nullish(),
 			estimated_cost: z.union([z.number(), z.string()]).nullish(),
 			estimated_cost_default: z.union([z.number(), z.string()]).nullish(),
 			estimated_cost_normalized: z.union([z.number(), z.string()]).nullish(),
@@ -1481,10 +1467,10 @@ const sectionRecordShape = z.looseObject({
 	attributes: z
 		.looseObject({
 			description: z.string().nullable().nullish(),
-			editor_config: z.json().nullish(),
+			editor_config: openValue.nullish(),
 			name: z.string().nullable().nullish(),
 			position: z.union([z.number(), z.string()]).nullable().nullish(),
-			preferences: z.json().nullish(),
+			preferences: openValue.nullish(),
 			updated_at: z.string().nullish(),
 		})
 		.nullish(),
@@ -1525,12 +1511,12 @@ const priceRecordShape = z.looseObject({
 			currency: z.string().nullable().nullish(),
 			currency_default: z.string().nullish(),
 			currency_normalized: z.string().nullish(),
-			custom_fields: z.json().nullish(),
+			custom_fields: openValue.nullish(),
 			discount: z
 				.union([z.string(), z.union([z.number(), z.string()])])
 				.nullable()
 				.nullish(),
-			editor_config: z.json().nullish(),
+			editor_config: openValue.nullish(),
 			estimated_cost: z.union([z.number(), z.string()]).nullish(),
 			estimated_cost_default: z.union([z.number(), z.string()]).nullish(),
 			estimated_cost_normalized: z.union([z.number(), z.string()]).nullish(),
@@ -1583,7 +1569,7 @@ const proposalRecordShape = z.looseObject({
 			currency: z.string().nullable().nullish(),
 			currency_default: z.string().nullish(),
 			currency_normalized: z.string().nullish(),
-			custom_fields: z.json().nullish(),
+			custom_fields: openValue.nullish(),
 			date: z.string().nullable().nullish(),
 			disclaimer: z.string().nullable().nullish(),
 			disclaimer_enabled: z.boolean().nullish(),
@@ -1674,15 +1660,15 @@ const invoiceRecordShape = z.looseObject({
 			amount_written_off_normalized: z
 				.union([z.number(), z.string()])
 				.nullish(),
-			bank_account_details: z.record(z.string(), z.json()).nullable().nullish(),
+			bank_account_details: openRecord.nullable().nullish(),
 			company_reference_id: replyId.nullable().nullish(),
 			created_at: z.string().nullable().nullish(),
-			creation_options: z.record(z.string(), z.json()).nullable().nullish(),
+			creation_options: openRecord.nullable().nullish(),
 			credited: z.boolean().nullable().nullish(),
 			currency: z.string().nullable().nullish(),
 			currency_default: z.string().nullable().nullish(),
 			currency_normalized: z.string().nullable().nullish(),
-			custom_fields: z.json().nullish(),
+			custom_fields: openValue.nullish(),
 			deleted_at: z.string().nullable().nullish(),
 			delivery_on: z.string().nullable().nullish(),
 			discount: z.string().nullable().nullish(),
@@ -1907,11 +1893,11 @@ const documentTypeRecordShape = z.looseObject({
 			body_template: z.string().nullable().nullish(),
 			document_template_id: replyId.nullable().nullish(),
 			dual_currency: z.boolean().nullable().nullish(),
-			email_data: z.record(z.string(), z.json()).nullish(),
+			email_data: openRecord.nullish(),
 			email_subject: z.string().nullable().nullish(),
 			email_template: z.string().nullable().nullish(),
 			exportable_type_id: replyId.nullable().nullish(),
-			exporter_options: z.record(z.string(), z.json()).nullish(),
+			exporter_options: openRecord.nullish(),
 			filename_schema: z.string().nullable().nullish(),
 			footer: z.string().nullable().nullish(),
 			footer_template: z.string().nullable().nullish(),
@@ -1924,7 +1910,7 @@ const documentTypeRecordShape = z.looseObject({
 			tax1_value: z.string().nullable().nullish(),
 			tax2_name: z.string().nullable().nullish(),
 			tax2_value: z.string().nullable().nullish(),
-			template_options: z.record(z.string(), z.json()).nullish(),
+			template_options: openRecord.nullish(),
 			approval_note: z.string().nullable().nullish(),
 		})
 		.nullish(),
@@ -2023,7 +2009,7 @@ const expenseRecordShape = z.looseObject({
 			currency: z.string().nullable().nullish(),
 			currency_default: z.string().nullable().nullish(),
 			currency_normalized: z.string().nullable().nullish(),
-			custom_fields: z.json().nullish(),
+			custom_fields: openValue.nullish(),
 			date: z.string().nullable().nullish(),
 			deleted_at: z.string().nullable().nullish(),
 			draft: z.boolean().nullable().nullish(),
@@ -2161,14 +2147,14 @@ const bookingRecordShape = z.looseObject({
 			canceled: z.boolean().nullish(),
 			canceled_at: z.string().nullable().nullish(),
 			created_at: z.string().nullish(),
-			custom_fields: z.json().nullish(),
+			custom_fields: openValue.nullish(),
 			draft: z.boolean().nullable().nullish(),
 			ended_on: z.string().nullable().nullish(),
 			external_id: replyId.nullable().nullish(),
 			hours: z.union([z.number(), z.string()]).nullable().nullish(),
 			last_activity_at: z.string().nullable().nullish(),
 			note: z.string().nullable().nullish(),
-			people_custom_fields: z.record(z.string(), z.json()).nullable().nullish(),
+			people_custom_fields: openRecord.nullable().nullish(),
 			percentage: z.union([z.number(), z.string()]).nullable().nullish(),
 			rejected: z.boolean().nullish(),
 			rejected_at: z.string().nullable().nullish(),
@@ -2199,7 +2185,7 @@ const resourceRequestRecordShape = z.looseObject({
 			currency: z.string().nullable().nullish(),
 			currency_default: z.string().nullish(),
 			currency_normalized: z.string().nullish(),
-			custom_fields: z.json().nullish(),
+			custom_fields: openValue.nullish(),
 			ended_on: z.string().nullish(),
 			exchange_date: z.string().nullable().nullish(),
 			exchange_rate: z.string().nullable().nullish(),
@@ -2419,7 +2405,7 @@ const surveyResponseRecordShape = z.looseObject({
 	attributes: z
 		.looseObject({
 			created_at: z.string().nullish(),
-			survey_fields: z.record(z.string(), z.json()).nullable().nullish(),
+			survey_fields: openRecord.nullable().nullish(),
 			updated_at: z.string().nullish(),
 		})
 		.nullish(),
@@ -2435,7 +2421,7 @@ const notificationRecordShape = z.looseObject({
 	attributes: z
 		.looseObject({
 			agent_session_status: z.string().nullable().nullish(),
-			changeset: z.array(z.record(z.string(), z.json())).nullish(),
+			changeset: z.array(openRecord).nullish(),
 			dismissed: z.boolean().nullish(),
 			excerpt: z.string().nullable().nullish(),
 			first_unread_activity_id: replyId.nullable().nullish(),
@@ -2468,7 +2454,7 @@ const webhookRecordShape = z.looseObject({
 	type: z.string(),
 	attributes: z
 		.looseObject({
-			custom_headers: z.record(z.string(), z.json()).nullable().nullish(),
+			custom_headers: openRecord.nullable().nullish(),
 			deactivated_at: z.string().nullable().nullish(),
 			event_id: replyId.nullable().nullish(),
 			name: z.string().nullable().nullish(),
@@ -2489,7 +2475,7 @@ const webhookLogRecordShape = z.looseObject({
 	attributes: z
 		.looseObject({
 			created_at: z.string().nullish(),
-			payload: z.record(z.string(), z.json()).nullish(),
+			payload: openRecord.nullish(),
 			retry_attempt: z.union([z.number(), z.string()]).nullable().nullish(),
 			retry_job_id: replyId.nullable().nullish(),
 			status_code: z.union([z.number(), z.string()]).nullable().nullish(),
@@ -2505,11 +2491,13 @@ const webhookLogRecord: z.ZodType<WebhookLogRecord> = webhookLogRecordShape;
 const masked = (value: string) => {
 	try {
 		const url = new URL(value);
-		return [url.password, ...url.searchParams.values()].some(
-			(part) => decodeURIComponent(part) === '***',
+		return (
+			[url.password, ...url.pathname.split('/')].some((part) =>
+				/^(?:\*|%2A){3}$/i.test(part),
+			) || [...url.searchParams.values()].includes('***')
 		);
 	} catch {
-		return false;
+		return value.includes('***');
 	}
 };
 const hiddenPart = 'A reply hid part of this. Send the full value';
@@ -2573,14 +2561,12 @@ export const productiveEndpointInputSchemas = {
 				.describe(
 					'Ordered list of custom field IDs enabled for pages in this project.',
 				),
-			page_custom_fields_positions: z
-				.record(z.string(), z.json())
+			page_custom_fields_positions: openRecord
 				.optional()
 				.describe(
 					'Display position order for page custom fields in this project.',
 				),
-			preferences: z
-				.record(z.string(), z.json())
+			preferences: openRecord
 				.optional()
 				.describe('Project-level display and behavior preferences.'),
 			project_color_id: identifier
@@ -2591,8 +2577,7 @@ export const productiveEndpointInputSchemas = {
 				.describe(
 					'Whether this project is internal overhead (1) or billable client work (2).',
 				),
-			tag_colors: z
-				.record(z.string(), z.json())
+			tag_colors: openRecord
 				.optional()
 				.describe('Color mappings for project tags, keyed by tag name.'),
 			task_custom_fields_ids: z
@@ -2601,8 +2586,7 @@ export const productiveEndpointInputSchemas = {
 				.describe(
 					'Ordered list of custom field IDs enabled for tasks in this project.',
 				),
-			task_custom_fields_positions: z
-				.record(z.string(), z.json())
+			task_custom_fields_positions: openRecord
 				.optional()
 				.describe(
 					'Display position order for task custom fields in this project.',
@@ -2633,14 +2617,12 @@ export const productiveEndpointInputSchemas = {
 					.describe(
 						'Ordered list of custom field IDs enabled for pages in this project.',
 					),
-				page_custom_fields_positions: z
-					.record(z.string(), z.json())
+				page_custom_fields_positions: openRecord
 					.optional()
 					.describe(
 						'Display position order for page custom fields in this project.',
 					),
-				preferences: z
-					.record(z.string(), z.json())
+				preferences: openRecord
 					.optional()
 					.describe('Project-level display and behavior preferences.'),
 				project_color_id: identifier
@@ -2652,8 +2634,7 @@ export const productiveEndpointInputSchemas = {
 					.describe(
 						'Whether this project is internal overhead (1) or billable client work (2).',
 					),
-				tag_colors: z
-					.record(z.string(), z.json())
+				tag_colors: openRecord
 					.optional()
 					.describe('Color mappings for project tags, keyed by tag name.'),
 				task_custom_fields_ids: z
@@ -2662,8 +2643,7 @@ export const productiveEndpointInputSchemas = {
 					.describe(
 						'Ordered list of custom field IDs enabled for tasks in this project.',
 					),
-				task_custom_fields_positions: z
-					.record(z.string(), z.json())
+				task_custom_fields_positions: openRecord
 					.optional()
 					.describe(
 						'Display position order for task custom fields in this project.',
@@ -2876,8 +2856,7 @@ export const productiveEndpointInputSchemas = {
 			custom_fields: customFields.optional(),
 			description: z.string().optional(),
 			name: z.string().max(255).describe('Name of the new project.'),
-			placeholder_map: z
-				.record(z.string(), z.json())
+			placeholder_map: openRecord
 				.optional()
 				.describe(
 					"Values for the source project's placeholders, keyed by placeholder ID: a person ID for a person placeholder, a date for a date placeholder.",
@@ -2898,7 +2877,7 @@ export const productiveEndpointInputSchemas = {
 			project_manager_id: identifier
 				.optional()
 				.describe('The project manager responsible for this project.'),
-			template_id: identifier.describe('Whether this project is a template.'),
+			template_id: identifier.describe('ID of the project to copy.'),
 		}),
 	}),
 	'projects.subscribe': z.strictObject({ id: segment }),
@@ -3194,6 +3173,9 @@ export const productiveEndpointInputSchemas = {
 					.nullable()
 					.optional()
 					.describe('The task list it belongs to.'),
+				workflow_status_id: identifier
+					.optional()
+					.describe('From workflowStatuses.list.'),
 				parent_task_id: identifier
 					.nullable()
 					.optional()
@@ -3342,7 +3324,7 @@ export const productiveEndpointInputSchemas = {
 				.nullable()
 				.optional()
 				.describe('The task list it belongs to.'),
-			template_id: identifier.describe('Return only template tasks.'),
+			template_id: identifier.describe('ID of the task to copy.'),
 			workflow_status_id: identifier.describe('From workflowStatuses.list.'),
 		}),
 	}),
@@ -3558,7 +3540,7 @@ export const productiveEndpointInputSchemas = {
 			name: z.string().max(255).describe('Name of the new task list.'),
 			folder_id: identifier.describe('The folder this task list belongs to.'),
 			project_id: identifier.describe('The project this task list belongs to.'),
-			template_id: identifier,
+			template_id: identifier.describe('ID of the task list to copy.'),
 		}),
 	}),
 	'folders.list': z.strictObject({
@@ -4580,7 +4562,7 @@ export const productiveEndpointInputSchemas = {
 					'The display order position of this page among its siblings.',
 				),
 			preferences: z
-				.union([z.string(), z.record(z.string(), z.json())])
+				.union([z.string(), openRecord])
 				.optional()
 				.describe(
 					'Page-level display preferences such as layout width, font size and default edit access.',
@@ -4630,7 +4612,7 @@ export const productiveEndpointInputSchemas = {
 					'The display order position of this page among its siblings.',
 				),
 			preferences: z
-				.union([z.string(), z.record(z.string(), z.json())])
+				.union([z.string(), openRecord])
 				.optional()
 				.describe(
 					'Page-level display preferences such as layout width, font size and default edit access.',
@@ -4657,9 +4639,7 @@ export const productiveEndpointInputSchemas = {
 				.nullable()
 				.optional()
 				.describe('The project this page is associated with, if any.'),
-			template_id: identifier.describe(
-				'Filter only — pass `filter[template]` to return only template docs, i.e. docs on template projects.',
-			),
+			template_id: identifier.describe('ID of the doc to copy.'),
 		}),
 	}),
 	'docs.move': z.strictObject({
@@ -5238,8 +5218,7 @@ export const productiveEndpointInputSchemas = {
 					.describe(
 						'An internal or external company code used for integrations or accounting references.',
 					),
-				contact: z
-					.record(z.string(), z.json())
+				contact: openRecord
 					.optional()
 					.describe(
 						'Primary contact details for the company (name, email, phone).',
@@ -5286,8 +5265,7 @@ export const productiveEndpointInputSchemas = {
 					.describe(
 						'An internal or external company code used for integrations or accounting references.',
 					),
-				contact: z
-					.record(z.string(), z.json())
+				contact: openRecord
 					.optional()
 					.describe(
 						'Primary contact details for the company (name, email, phone).',
@@ -5541,8 +5519,7 @@ export const productiveEndpointInputSchemas = {
 					.nullable()
 					.optional()
 					.describe("URL of the person's avatar thumbnail."),
-				contact: z
-					.record(z.string(), z.json())
+				contact: openRecord
 					.nullable()
 					.optional()
 					.describe(
@@ -6130,8 +6107,7 @@ export const productiveEndpointInputSchemas = {
 					'ID of the dynamic group this membership is assigned to, if assigned via a group rather than an individual.',
 				),
 			message: z.string().max(1000).optional(),
-			options: z
-				.record(z.string(), z.json())
+			options: openRecord
 				.optional()
 				.describe('Additional options and settings for this membership.'),
 			type_id: z
@@ -7330,8 +7306,7 @@ export const productiveEndpointInputSchemas = {
 				.describe(
 					'The source used to determine the deal value (e.g., from services or manually set).',
 				),
-			editor_config: z
-				.record(z.string(), z.json())
+			editor_config: openRecord
 				.optional()
 				.describe('Rich text editor configuration for deal notes.'),
 			end_date: day.nullable().optional().describe('End date of the deal.'),
@@ -7407,8 +7382,7 @@ export const productiveEndpointInputSchemas = {
 					.describe('Deal currency code (budget currency).'),
 				custom_fields: customFields.optional(),
 				date: day.optional().describe('Start date of the deal.'),
-				editor_config: z
-					.record(z.string(), z.json())
+				editor_config: openRecord
 					.optional()
 					.describe('Rich text editor configuration for deal notes.'),
 				end_date: day.optional().describe('End date of the deal.'),
@@ -7862,6 +7836,7 @@ export const productiveEndpointInputSchemas = {
 				.number()
 				.min(0)
 				.max(100)
+				.nullable()
 				.optional()
 				.describe(
 					'Percentage discount. On write, a positive value selects the percentage discount and resets `discount_amount` to 0, `0` or `null` clears it, and omitting the attribute leaves it untouched. A request with positive values in both `discount` and `discount_amount` is rejected with `discount_mode_ambiguous` — send only the discount you are setting.',
@@ -7871,8 +7846,7 @@ export const productiveEndpointInputSchemas = {
 				.min(0)
 				.optional()
 				.describe('Total discount in monetary terms.'),
-			editor_config: z
-				.record(z.string(), z.json())
+			editor_config: openRecord
 				.optional()
 				.describe('Rich text editor configuration.'),
 			estimated_cost: z
@@ -7989,6 +7963,7 @@ export const productiveEndpointInputSchemas = {
 					.number()
 					.min(0)
 					.max(100)
+					.nullable()
 					.optional()
 					.describe(
 						'Percentage discount. On write, a positive value selects the percentage discount and resets `discount_amount` to 0, `0` or `null` clears it, and omitting the attribute leaves it untouched. A request with positive values in both `discount` and `discount_amount` is rejected with `discount_mode_ambiguous` — send only the discount you are setting.',
@@ -7998,8 +7973,7 @@ export const productiveEndpointInputSchemas = {
 					.min(0)
 					.optional()
 					.describe('Total discount in monetary terms.'),
-				editor_config: z
-					.record(z.string(), z.json())
+				editor_config: openRecord
 					.optional()
 					.describe('Rich text editor configuration.'),
 				estimated_cost: z
@@ -8250,8 +8224,7 @@ export const productiveEndpointInputSchemas = {
 	}),
 	'sections.create': z.strictObject({
 		body: z.strictObject({
-			editor_config: z
-				.record(z.string(), z.json())
+			editor_config: openRecord
 				.optional()
 				.describe(
 					"Rich text editor configuration and content for this section's description.",
@@ -8262,8 +8235,7 @@ export const productiveEndpointInputSchemas = {
 				.int()
 				.optional()
 				.describe('The sort position of this section within the deal.'),
-			preferences: z
-				.record(z.string(), z.json())
+			preferences: openRecord
 				.optional()
 				.describe(
 					'User-specific display preferences for this section, stored as key-value settings.',
@@ -8277,8 +8249,7 @@ export const productiveEndpointInputSchemas = {
 		body: z
 			.strictObject({
 				description: z.string().optional(),
-				editor_config: z
-					.record(z.string(), z.json())
+				editor_config: openRecord
 					.optional()
 					.describe(
 						"Rich text editor configuration and content for this section's description.",
@@ -8293,8 +8264,7 @@ export const productiveEndpointInputSchemas = {
 					.int()
 					.optional()
 					.describe('The sort position of this section within the deal.'),
-				preferences: z
-					.record(z.string(), z.json())
+				preferences: openRecord
 					.optional()
 					.describe(
 						'User-specific display preferences for this section, stored as key-value settings.',
@@ -8471,8 +8441,7 @@ export const productiveEndpointInputSchemas = {
 					.describe(
 						'The money value of the discount in effect. On read, it is the user-set fixed amount in amount mode, otherwise the value computed from `discount` and the line total (quantity × rate) — check `discount_type` for which one you are looking at. On write, a positive value selects the fixed-amount discount (allowed only on fixed-price services, capped at the line total) and resets `discount` to 0, `0` or `null` clears it, and omitting the attribute leaves it untouched.',
 					),
-				editor_config: z
-					.record(z.string(), z.json())
+				editor_config: openRecord
 					.optional()
 					.describe(
 						'Configuration for the rich-text editor associated with this price entry.',
@@ -8615,8 +8584,7 @@ export const productiveEndpointInputSchemas = {
 					.describe(
 						'The money value of the discount in effect. On read, it is the user-set fixed amount in amount mode, otherwise the value computed from `discount` and the line total (quantity × rate) — check `discount_type` for which one you are looking at. On write, a positive value selects the fixed-amount discount (allowed only on fixed-price services, capped at the line total) and resets `discount` to 0, `0` or `null` clears it, and omitting the attribute leaves it untouched.',
 					),
-				editor_config: z
-					.record(z.string(), z.json())
+				editor_config: openRecord
 					.optional()
 					.describe(
 						'Configuration for the rich-text editor associated with this price entry.',
@@ -8925,8 +8893,7 @@ export const productiveEndpointInputSchemas = {
 	'invoices.create': z.strictObject({
 		body: z
 			.strictObject({
-				bank_account_details: z
-					.record(z.string(), z.json())
+				bank_account_details: openRecord
 					.optional()
 					.describe('Bank account details shown on the invoice.'),
 				custom_fields: customFields.optional(),
@@ -9046,8 +9013,7 @@ export const productiveEndpointInputSchemas = {
 		id: segment,
 		body: z
 			.strictObject({
-				bank_account_details: z
-					.record(z.string(), z.json())
+				bank_account_details: openRecord
 					.optional()
 					.describe('Bank account details shown on the invoice.'),
 				custom_fields: customFields.optional(),
@@ -9205,7 +9171,7 @@ export const productiveEndpointInputSchemas = {
 		body: z.strictObject({
 			copy_comments: z.boolean().optional(),
 			copy_subscribers: z.boolean().optional(),
-			tax_mapper: z.record(z.string(), z.json()).optional(),
+			tax_mapper: openRecord.optional(),
 			template_id: identifier,
 		}),
 	}),
@@ -10533,8 +10499,7 @@ export const productiveEndpointInputSchemas = {
 					.describe(
 						'Array of IDs of users subscribed to receive notifications about this purchase order.',
 					),
-				deal_id: z
-					.json()
+				deal_id: openValue
 					.optional()
 					.describe(
 						'ID of the deal (budget) this purchase order is linked to.',
@@ -11086,7 +11051,7 @@ export const productiveEndpointInputSchemas = {
 	'resourceRequests.remove': z.strictObject({ id: segment }),
 	'resourceRequests.resolve': z.strictObject({
 		id: segment,
-		body: z.strictObject({ bookings: z.array(z.record(z.string(), z.json())) }),
+		body: z.strictObject({ bookings: z.array(openRecord) }),
 	}),
 	'resourceRequests.reject': z.strictObject({
 		id: segment,

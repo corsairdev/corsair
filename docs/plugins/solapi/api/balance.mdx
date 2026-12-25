@@ -1,0 +1,191 @@
+---
+title: "SOLAPI API: Balance"
+sidebarTitle: "Balance"
+description: "SOLAPI API reference for Balance: 3 `solapi.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [SOLAPI API reference](/plugins/solapi/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`balance.get`
+
+Read the balance and points in KRW, with the settings for automatic top-ups and low balance alerts.
+
+**Risk:** `read`
+
+```ts
+await corsair.solapi.api.balance.get({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `number \| string \| null` | No | — |
+| `balance` | `number \| string \| null` | No | — |
+| `point` | `number \| string \| null` | No | — |
+| `minimumCash` | `number \| string \| null` | No | — |
+| `rechargeTo` | `number \| string \| null` | No | — |
+| `autoRecharge` | `number \| string \| null` | No | — |
+| `lowBalanceAlert` | `object \| null` | No | — |
+| `deposit` | `number \| string \| null` | No | — |
+| `balanceOnly` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="lowBalanceAlert full type">
+
+```text
+{
+  notificationBalance?: string | null,
+  currentBalance?: JsonValue | null,
+  balances?: (number | string)[] | null,
+  channels?: string[] | null,
+  enabled?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listHistory
+
+`balance.listHistory`
+
+List what changed the balance: sent messages, refunds, top-ups and transfers. Pass nextKey back as startKey.
+
+**Risk:** `read`
+
+```ts
+await corsair.solapi.api.balance.listHistory({ limit: 20, createdFrom: '2026-01-01T00:00:00Z' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `startKey` | `string` | No | nextKey of the page before. |
+| `limit` | `number` | No | 20 by default. |
+| `createdFrom` | `string` | No | Made at this time or later. |
+| `createdTo` | `string` | No | Made at this time or earlier. |
+| `type` | `string` | No | — |
+| `groupId` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `startKey` | `string \| null` | No | — |
+| `nextKey` | `string \| null` | No | Pass it as startKey for the next page. Missing on the last one. |
+| `limit` | `number \| string \| null` | No | — |
+| `historyList` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="historyList full type">
+
+```text
+{
+  historyId?: number | string | null,
+  accountId?: number | string | null,
+  oldBalance?: number | string | null,
+  newBalance?: number | string | null,
+  oldPoint?: number | string | null,
+  newPoint?: number | string | null,
+  balanceAmount?: number | string | null,
+  pointAmount?: number | string | null,
+  paymentAmount?: number | string | null,
+  type?: string | null,
+  groupId?: number | string | null,
+  memo?: string | null,
+  rechargeMethod?: JsonValue | null,
+  serviceMethod?: string | null,
+  chargedMethod?: JsonValue | null,
+  paymentMethod?: JsonValue | null,
+  masterAccountId?: JsonValue | null,
+  dateCreated?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listTopUps
+
+`balance.listTopUps`
+
+List the top-ups of the balance. Pass nextKey back as startKey.
+
+**Risk:** `read`
+
+```ts
+await corsair.solapi.api.balance.listTopUps({ limit: 20 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `startKey` | `string` | No | nextKey of the page before. |
+| `limit` | `number` | No | 20 by default. |
+| `createdFrom` | `string` | No | Made at this time or later. |
+| `createdTo` | `string` | No | Made at this time or earlier. |
+| `type` | `string` | No | — |
+| `groupId` | `string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `startKey` | `string \| null` | No | — |
+| `nextKey` | `string \| null` | No | Pass it as startKey for the next page. Missing on the last one. |
+| `limit` | `number \| string \| null` | No | — |
+| `historyList` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="historyList full type">
+
+```text
+{
+  historyId?: number | string | null,
+  accountId?: number | string | null,
+  oldBalance?: number | string | null,
+  newBalance?: number | string | null,
+  oldPoint?: number | string | null,
+  newPoint?: number | string | null,
+  balanceAmount?: number | string | null,
+  pointAmount?: number | string | null,
+  paymentAmount?: number | string | null,
+  type?: string | null,
+  groupId?: number | string | null,
+  memo?: string | null,
+  rechargeMethod?: JsonValue | null,
+  serviceMethod?: string | null,
+  chargedMethod?: JsonValue | null,
+  paymentMethod?: JsonValue | null,
+  masterAccountId?: JsonValue | null,
+  dateCreated?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

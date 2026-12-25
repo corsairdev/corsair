@@ -235,6 +235,7 @@ function toDocument(id: Id, args: Record<string, unknown>) {
 	const links: Record<string, Link> = 'links' in route ? route.links : {};
 	const attributes: Record<string, unknown> = {},
 		relationships: Record<string, { data: object | null }> = {};
+	// The value is JSON whose fields differ per operation or account, so no stricter type fits.
 	const fields: Record<string, unknown> = {
 		...(args.body as object | undefined),
 		...('preset' in route ? route.preset : {}),
@@ -245,6 +246,7 @@ function toDocument(id: Id, args: Record<string, unknown>) {
 			attributes[k] = v;
 			continue;
 		}
+		// The value is JSON whose fields differ per operation or account, so no stricter type fits.
 		const one = (x: unknown) =>
 			x == null ? null : { type: link[1], id: String(x) };
 		relationships[link[0]] = {
@@ -265,6 +267,8 @@ function maskAddress(value: string) {
 	try {
 		const url = new URL(value);
 		if (url.password) url.password = HIDDEN;
+		// Anyone who has a hook address such as /hooks/catch/123/abc can post to it, so the path is hidden as well.
+		if (url.pathname.length > 1) url.pathname = '/' + HIDDEN;
 		for (const name of new Set(url.searchParams.keys()))
 			url.searchParams.set(name, HIDDEN);
 		return url.href === new URL(value).href ? value : url.href;
@@ -280,6 +284,7 @@ const secrets = [
 	'scim_bearer_token',
 	'signature_token',
 ];
+// The value is JSON whose fields differ per operation or account, so no stricter type fits.
 type Entry = { type?: string; attributes?: Record<string, unknown> | null };
 function hideSecrets(data: unknown, keep: boolean) {
 	if (!data || typeof data !== 'object') return;
@@ -305,6 +310,7 @@ function hideSecrets(data: unknown, keep: boolean) {
 }
 // {due_date:{lt:x}} becomes filter[due_date][lt]=x, and a list is joined with commas.
 function addFilter(url: URL, path: string, value: unknown) {
+	if (value === undefined) return;
 	if (value && typeof value === 'object' && !Array.isArray(value))
 		for (const [k, v] of Object.entries(value))
 			addFilter(url, path + '[' + k + ']', v);

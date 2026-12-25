@@ -212,6 +212,7 @@ const eventIds = [
 const saved = z.object({
 	id: ref,
 	attributes: z.looseObject({
+		name: z.string().nullish(),
 		event_id: ref,
 		target_url: z.string(),
 		signature_token: z.string().nullish(),
@@ -231,12 +232,14 @@ const idsFor = (key: string, vendorId: string) =>
 	)
 		? vendorId.split(':')[2]!.split(',').filter(Boolean)
 		: [];
+// Anything can be thrown, so it is unknown until it is checked.
 const gone = (e: unknown) => {
 	if (e instanceof ApiError && e.status === 404) return null;
 	throw e;
 };
 async function owned(key: string, wanted: (hook: Saved) => boolean) {
 	const found: Saved[] = [];
+	// Each operation has its own arguments, checked by its schema before this. Here only names matter.
 	let args: Record<string, unknown> = { pageSize: 200, after: '' };
 	for (let page = 0; page < 20; page++) {
 		const list = z
@@ -307,10 +310,6 @@ export const webhookContract: PluginWebhookContract = {
 					if (!hook.attributes.signature_token)
 						throw new Error('Productive did not return a signing secret.');
 				}
-				// Leftovers for this address: doubles, and ones whose secret nobody knows any more.
-				for (const hook of have)
-					if (!kept.includes(hook))
-						await send(ctx.key, 'webhooks.remove', { id: hook.id });
 			} catch (e) {
 				// Working webhooks stay. Only the ones from this try go.
 				await Promise.allSettled(
@@ -318,6 +317,19 @@ export const webhookContract: PluginWebhookContract = {
 				);
 				throw e;
 			}
+			// Leftovers of an earlier setup: doubles, and ones whose secret nobody knows any more. Only our own, by name and event.
+			// The new set stands already, so one that can't be removed now waits for the next setup.
+			const ours = have.filter(
+				(hook) =>
+					!kept.includes(hook) &&
+					hook.attributes.name === 'Corsair' &&
+					eventIds.some(
+						(event) => String(event) === String(hook.attributes.event_id),
+					),
+			);
+			await Promise.allSettled(
+				ours.map((hook) => send(ctx.key, 'webhooks.remove', { id: hook.id })),
+			);
 			all.push(...made);
 			const keys = all.map((hook) => hook.attributes.signature_token);
 			return {

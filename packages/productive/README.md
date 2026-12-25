@@ -350,7 +350,7 @@ pnpm add @corsair-dev/productive
 | `tasks.create` | `productive.api.tasks.create` | `write` | Add a task to a project. Take task_list_id from taskLists.list and workflow_status_id from workflowStatuses.list. A new task can be seen by clients who have access to the project. The organization's automations may message people or clients. |
 | `tasks.get` | `productive.api.tasks.get` | `read` | Get a task. |
 | `tasks.list` | `productive.api.tasks.list` | `read` | List tasks by project, assignee, status, due date, tags or text. |
-| `tasks.move` | `productive.api.tasks.move` | `destructive` | Move a task to another task list, project or parent task. Clients who see the new place can see the task there, unless it is private. |
+| `tasks.move` | `productive.api.tasks.move` | `destructive` | Move a task to another task list, project or parent task. A project with another workflow needs one of its statuses in workflow_status_id. Clients who see the new place can see the task there, unless it is private. |
 | `tasks.moveDependent` | `productive.api.tasks.moveDependent` | `destructive` | Move the dates of a task and of all tasks that wait for it by a number of days. |
 | `tasks.remove` | `productive.api.tasks.remove` | `destructive` | Delete a task. |
 | `tasks.reposition` | `productive.api.tasks.reposition` | `write` | Move a task between two others in its list. With subtask true, it moves among its sister tasks. |

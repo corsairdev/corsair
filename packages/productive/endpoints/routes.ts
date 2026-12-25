@@ -192,12 +192,13 @@ export const routes = {
 		path: '/tasks/{id}',
 		query: [],
 		description:
-			'Move a task to another task list, project or parent task. Clients who see the new place can see the task there, unless it is private.',
+			'Move a task to another task list, project or parent task. A project with another workflow needs one of its statuses in workflow_status_id. Clients who see the new place can see the task there, unless it is private.',
 		riskLevel: 'destructive',
 		empty: false,
 		data: 'tasks',
 		links: {
 			task_list_id: ['task_list', 'task_lists'],
+			workflow_status_id: ['workflow_status', 'workflow_statuses'],
 			parent_task_id: ['parent_task', 'tasks'],
 			project_id: ['project', 'projects'],
 		},

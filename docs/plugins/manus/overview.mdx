@@ -1,0 +1,176 @@
+---
+title: "Manus plugin"
+sidebarTitle: "Overview"
+description: "Give tasks to the Manus AI agent, follow its work, answer its questions, and manage its files, projects and websites."
+---
+
+Use **Manus** through Corsair: one client, typed API calls, and incoming webhooks.
+
+In Manus, open Settings &gt; Developers and click Create API Key. Copy the key right away, as Manus shows it once.
+
+tasks.create starts the agent and answers at once with a task_id. Read tasks.get until its status is stopped, then read the result with tasks.listMessages. When the status is waiting, the newest status_update says why: answer a question with tasks.sendMessage, and approve an action with tasks.confirmAction. If has_running_background_jobs is true, a stopped task can still add results. Tasks spend Manus credits, which usage.getCredits shows. Uploaded files are removed after 48 hours. Manus allows 10 new tasks and 10 messages a minute for each user, over all keys. To receive events on your own server, call webhooks.getPublicKey, save the key as webhookPublicKey, and set webhookUrl to the exact address you give webhooks.create, because Manus signs that address too. Manus tests a new address first and wants status 200. That request is no event, so let your route answer 200 to a request the plugin does not know while you create the webhook. Events carry IDs and the reason a task stopped: read the rest with tasks.get and tasks.listMessages. The event_id of a stopped task is the same each time that task stops, so do not use it alone to skip repeats. Team accounts can also sign in with their own Manus Open App: add the callback URL to the app and give it the scopes you need. Tokens of a standard Open App cannot call agents, devices, usage, webhooks or skills.upload.
+
+[Manus API reference](https://open.manus.ai/docs/v2/introduction)
+
+**What you get:**
+
+- 44 typed API operations
+- 3 incoming webhook event types
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/manus better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/manus better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/manus better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/manus better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { manus } from '@corsair-dev/manus';
+
+export const corsair = createCorsair({
+	plugins: [
+		manus({
+			authType: 'api_key',
+		}),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="API Key (Recommended)">
+
+Before the first authenticated call, store the Manus credentials for the selected tenant and account. Supply `api_key`. With Hub, enter the values together on the connect page. Keep secrets out of shell arguments. See [API key auth](/concepts/api-key).
+
+```ts
+manus({
+	authType: 'api_key',
+})
+```
+
+More: [API Key](/concepts/api-key)
+
+</Tab>
+<Tab title="Managed OAuth">
+
+Managed sign-in requires a Corsair app registration and a Hub provider for manus. Until both are enabled, use your own OAuth app.
+
+```ts
+manus({
+	authType: 'managed',
+})
+```
+
+More: [Managed OAuth](/concepts/auth#managed)
+
+</Tab>
+<Tab title="OAuth 2.0">
+
+In Manus, open Settings &gt; Developers &gt; Open Apps and create an app with your callback URL. Choose its scopes there: create_task, manage_all_tasks, create_project, use_connectors or use_my_browsers. Open Apps need a Team account, and only people in the same team can sign in.
+
+```ts
+manus({
+	authType: 'oauth_2',
+})
+```
+
+More: [OAuth 2.0](/concepts/oauth)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'manus',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**Read what a task did**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.manus.api.tasks.listMessages({ task_id: 'aB3dE5fG7hJ9kL1mN3pQ5r', order: 'desc', limit: 20 });
+```
+
+
+**Give Manus a task**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.manus.api.tasks.create({
+	message: { content: 'Compare the three largest EV makers and make a one-page PDF' },
+	title: 'EV makers',
+});
+```
+
+
+See the full list on the [API](/plugins/manus/api) page.
+
+## Webhooks
+
+This plugin registers **3** webhook event types. Configure the provider to POST to your Corsair HTTP handler, then use `webhookHooks` on the plugin factory.
+
+See [Webhooks](/plugins/manus/webhooks) for every event path and payload shape, and [Webhooks concept](/concepts/webhooks) for routing.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/manus/api">
+    Every `manus.api.*` operation with input and output types.
+  </Card>
+  <Card title="Webhooks" href="/plugins/manus/webhooks">
+    Event paths, payloads, and `webhookHooks` examples.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>

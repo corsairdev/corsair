@@ -16,6 +16,7 @@ type Sample = {
 	method: string;
 	status: number;
 	risk: string;
+	// Fixtures hold whatever the vendor's example holds, so their type is open.
 	sent?: unknown;
 };
 const wire: Sample[] = JSON.parse(
@@ -101,6 +102,7 @@ it('keeps the status and retry delay without echoing the error body', async () =
 			{ status: 429, headers: { 'Retry-After': '90' } },
 		),
 	);
+	// A rejection can be anything, so it stays unknown until the check that follows.
 	const e: unknown = await call(first.id, {}).catch((err: unknown) => err);
 	if (!(e instanceof ApiError)) throw new Error('Expected an ApiError');
 	expect(e).toMatchObject({ status: 429, retryAfter: 90000 });
@@ -455,6 +457,7 @@ it('asks for the fields Productive needs, and refuses an address a reply hid', (
 		expect([id, field, without(id, field)]).toEqual([id, field, false]);
 	for (const target_url of [
 		'https://example.org/?t=***',
+		'https://example.org/?percent=100%25&t=***',
 		'https://u:***@example.org/',
 	])
 		expect(
@@ -467,6 +470,66 @@ it('asks for the fields Productive needs, and refuses an address a reply hid', (
 		schemas['webhooks.update'].input.safeParse({
 			id: '1',
 			body: { target_url: 'https://example.org/?t=real' },
+		}).success,
+	).toBe(true);
+});
+it('keeps a saved link when its field is undefined, and clears it only with null', async () => {
+	const mock = reply(
+		...[1, 2, 3].map(() =>
+			Response.json({ data: { id: '1', type: 'tasks', attributes: {} } }),
+		),
+	);
+	const sent = (n: number) => JSON.parse(String(mock.mock.calls[n]![1]?.body));
+	await app.productive.api.tasks.update({
+		id: '1',
+		body: { title: 'New', assignee_id: undefined, subscriber_ids: undefined },
+	});
+	expect(sent(0)).toEqual({
+		data: { type: 'tasks', id: '1', attributes: { title: 'New' } },
+	});
+	await app.productive.api.tasks.update({
+		id: '1',
+		body: { assignee_id: null },
+	});
+	expect(sent(1)).toEqual({
+		data: {
+			type: 'tasks',
+			id: '1',
+			relationships: { assignee: { data: null } },
+		},
+	});
+	// Plain JavaScript can send an undefined filter, which the types refuse.
+	await call('tasks.list', {
+		filter: { status: 1, project_id: undefined },
+	}).catch(() => {});
+	expect(String(mock.mock.calls[2]![0])).not.toContain('undefined');
+});
+it('says which record a copy starts from, and moves a task together with its status', () => {
+	for (const id of [
+		'docs.copy',
+		'tasks.copy',
+		'projects.copy',
+		'taskLists.copy',
+	] as const)
+		expect([
+			id,
+			schemas[id].input.shape.body.shape.template_id.description,
+		]).toEqual([
+			id,
+			expect.stringMatching(
+				/^ID of the (doc|task|project|task list) to copy\.$/,
+			),
+		]);
+	expect(
+		schemas['tasks.move'].input.safeParse({
+			id: '1',
+			body: { project_id: '2', task_list_id: '3', workflow_status_id: '4' },
+		}).success,
+	).toBe(true);
+	expect(
+		schemas['services.update'].input.safeParse({
+			id: '1',
+			body: { discount: null },
 		}).success,
 	).toBe(true);
 });
@@ -506,6 +569,34 @@ it('names an unexpected field in an error, but never an address or a sentence', 
 	expect(await said({ 'jane@example.org': 1 })).toMatch(/^Invalid /);
 	for (const key of ['jane@example.org', 'Call Jane Doe'])
 		expect(await said({ [key]: 1 })).not.toContain(key);
+});
+
+it('treats an undefined field as left out, everywhere', async () => {
+	for (const t of wire.filter(
+		(t) =>
+			t.risk !== 'read' &&
+			t.args.body &&
+			typeof t.args.body === 'object' &&
+			!Array.isArray(t.args.body),
+	)) {
+		const plain = schemas[t.id].input.safeParse(t.args);
+		const mock = intercept();
+		mock.mockResolvedValue(new Response('', { status: 500 }));
+		await call(t.id, {
+			...t.args,
+			nothing: undefined,
+			body: { ...(t.args.body as object), nothing: undefined },
+		}).catch(() => {});
+		expect([t.id, plain.success, mock.mock.calls.length]).toEqual([
+			t.id,
+			true,
+			1,
+		]);
+		expect(
+			String(mock.mock.calls[0]![0]) + String(mock.mock.calls[0]![1]?.body),
+		).not.toContain('nothing');
+		mock.mockRestore();
+	}
 });
 
 it('keeps a finished change apart from a failed one, whatever the reply looks like', async () => {

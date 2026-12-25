@@ -106,6 +106,7 @@ describe('webhook setup', () => {
 		id: String(id),
 		type: 'webhooks',
 		attributes: {
+			name: 'Corsair',
 			event_id,
 			target_url: target,
 			signature_token: 's' + id,
@@ -234,6 +235,32 @@ describe('webhook setup', () => {
 		await expect(
 			contract.unsubscribe!({ key }, { vendorId: mine('1'), resource: '' }),
 		).rejects.toThrow();
+	});
+	it('keeps the new set when a leftover is gone already, and leaves other webhooks alone', async () => {
+		const have = [
+			hook(1, 1),
+			hook(5, 24, { signature_token: null }),
+			hook(6, 25, { signature_token: null, name: 'Our own sync' }),
+			hook(7, 35),
+		];
+		for (const status of [404, 500]) {
+			const mock = vendor(have),
+				ordinary = mock.getMockImplementation()!;
+			mock.mockImplementation(async (url, init) =>
+				init?.method === 'DELETE'
+					? Response.json(
+							{ errors: [{ status: String(status), title: 'x' }] },
+							{ status },
+						)
+					: ordinary(url, init),
+			);
+			const made = await contract.subscribe!({ key }, req);
+			expect(made.secret!.split(' ')).toHaveLength(33);
+			expect(
+				calls(mock, 'DELETE').map(([url]) => String(url).split('/').at(-1)),
+			).toEqual(['5']);
+			mock.mockRestore();
+		}
 	});
 	it('removes only webhooks that still send to us, in the organization they were made in', async () => {
 		const answer = (address: string) =>
