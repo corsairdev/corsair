@@ -31,6 +31,9 @@ type Case = {
 	/** Answers to what the plugin reads before it sends this. */
 	// Reply bodies differ per operation.
 	first?: { status: number; body: unknown }[];
+	/** Answers to what it reads afterwards. */
+	// Reply bodies differ per operation.
+	after?: unknown[];
 };
 // wire.json is made from the API reference, not from the plugin's routes.
 const wire: Case[] = JSON.parse(
@@ -42,16 +45,11 @@ const examples: { id: Id; input?: unknown; output?: unknown }[] = JSON.parse(
 );
 const options = { baseUrl: 'https://pdf.example.org', key: 'fixture' };
 const plugin = stirlingpdf({ ...options, permissions: { mode: 'open' } });
-// The cases name operations as text, so the typed tree is read by name.
-const api = createCorsair({ plugins: [plugin] }).stirlingpdf
-	.api as unknown as Record<
-	string,
-	Record<string, (args: unknown) => Promise<unknown>>
->;
-// The cases name operations as text, so the typed tree is read by name.
-const call = (id: string, args: unknown) => {
-	const [group, verb] = id.split('.');
-	return api[group!]![verb!]!(args);
+const { api } = createCorsair({ plugins: [plugin] }).stirlingpdf;
+// The cases name operations as text, so each is looked up by name. Arguments and replies differ per operation.
+const call = (id: string, args: Case['args']): Promise<unknown> => {
+	const [group = '', verb = ''] = id.split('.');
+	return Reflect.get(Reflect.get(api, group), verb)(args);
 };
 const mock = jest.spyOn(globalThis, 'fetch');
 beforeEach(() => {
@@ -66,6 +64,15 @@ const before = (c: Case) => {
 	for (const { status, body } of c.first ?? [])
 		mock.mockResolvedValueOnce(Response.json(body, { status }));
 };
+
+/** Queues the answers to what an operation reads afterwards. */
+const after = (c: Case) => {
+	for (const body of c.after ?? [])
+		mock.mockResolvedValueOnce(Response.json(body));
+};
+
+// How many words were blacked out. The plugin takes no such file without it.
+const COUNTED = { 'X-Stirling-Redaction-Matches': '2' };
 
 // The parts can come in any order; those with the same name keep theirs.
 // Each part is a name with its text or file.
@@ -125,12 +132,17 @@ it.each(wire)('$id sends $method $url', async (c) => {
 				: plain
 					? String(c.response)
 					: JSON.stringify(c.response),
-			{ status: c.status, headers: { 'Content-Type': c.type ?? c.accept } },
+			{
+				status: c.status,
+				headers: { 'Content-Type': c.type ?? c.accept, ...COUNTED },
+			},
 		),
 	);
+	after(c);
 	const reply = await call(c.id, c.args);
-	expect(mock).toHaveBeenCalledTimes((c.first?.length ?? 0) + 1);
-	const [address, init] = mock.mock.calls.at(-1)!;
+	const main = c.first?.length ?? 0;
+	expect(mock).toHaveBeenCalledTimes(main + 1 + (c.after?.length ?? 0));
+	const [address, init] = mock.mock.calls[main]!;
 	const url = new URL(String(address));
 	expect(url.origin + url.pathname).toBe(c.url);
 	expect([...url.searchParams].sort()).toEqual([...[], ...c.query].sort());
@@ -279,7 +291,7 @@ it('takes no refusal inside a good status for a result', async () => {
 			...(route.mixed ? [] : [{ error: 'private' }, { errors: ['private'] }]),
 		]) {
 			before(c);
-			mock.mockResolvedValueOnce(Response.json(body));
+			mock.mockResolvedValueOnce(Response.json(body, { headers: COUNTED }));
 			const error: Error = await call(c.id, c.args).then(
 				() => new Error('no failure'),
 				(e) => e,

@@ -152,16 +152,21 @@ function settle(id: string, response: Response) {
 	}
 	if (status === 204 && id.startsWith('convert.tables'))
 		throw nothing(id, 'no tables were found');
-	if (
-		id === 'security.redactText' &&
-		headers.has('X-Stirling-Redaction-Matches') &&
-		!(Number(headers.get('X-Stirling-Redaction-Matches')) > 0)
-	)
-		throw nothing(
-			id,
-			'none of the words was found, so nothing was blacked out',
-		);
-	if (Number(headers.get('X-Stirling-Skipped-Field-Edits-Total')) > 0)
+	if (id === 'security.redactText') {
+		const matches = headers.get('X-Stirling-Redaction-Matches') ?? '';
+		if (!/^\d+$/.test(matches))
+			throw nothing(
+				id,
+				'the server did not say how many words it blacked out, so it is not known whether they are gone, and the file is not given. Stirling PDF says it since 3.4, unless something in between takes the header X-Stirling-Redaction-Matches away',
+			);
+		if (Number(matches) === 0)
+			throw nothing(
+				id,
+				'none of the words was found, so nothing was blacked out',
+			);
+	}
+	const skipped = headers.get('X-Stirling-Skipped-Field-Edits-Total');
+	if (skipped !== null && !/^0+$/.test(skipped))
 		throw nothing(
 			id,
 			'some of these fields do not exist or cannot be changed this way, so no file was made. forms.list gives their names',
@@ -169,12 +174,85 @@ function settle(id: string, response: Response) {
 	return undefined;
 }
 
+// The server names what it skipped in a header, and sends none when it skipped nothing.
+// A header can get lost on the way, so the fields are read before and after.
+const EDITS = ['forms.addFields', 'forms.changeFields', 'forms.removeFields'];
+
+/** What the list of fields shows of a change. The value a field starts with is not here: each kind writes it its own way. */
+const SEEN = [
+	'type',
+	'required',
+	'readOnly',
+	'multiSelect',
+	'multiline',
+	'maxLength',
+	'options',
+	'tooltip',
+] as const;
+
+/** Stops when the new file does not show what was asked for. */
+// Arguments the input schema has checked, and two replies that have passed no schema.
+function edited(id: string, args: Loose, before: unknown, after: unknown) {
+	const unsure = nothing(
+		id,
+		'the new file does not show every one of these changes, so it is not known whether they were made, and the file is not given. forms.listPositions gives the fields with their full names',
+	);
+	if (!Array.isArray(before) || !Array.isArray(after)) throw unsure;
+	const named = (list: object[]) =>
+		new Map(list.map((field) => [Object(field).name, Object(field)]));
+	const [old, now] = [named(before), named(after)];
+	if (id === 'forms.addFields') {
+		if (after.length - before.length !== [args.fields].flat().length)
+			throw unsure;
+		return;
+	}
+	if (id === 'forms.removeFields') {
+		const names = [args.names].flat();
+		if (!names.every((name) => old.has(name) && !now.has(name))) throw unsure;
+		return;
+	}
+	for (const change of [args.changes].flat().map(Object)) {
+		const { targetName, name = targetName } = change;
+		const field = now.get(name);
+		// A new name can get a number or the name of its group, so there only the old one is looked for.
+		if (
+			!old.has(targetName) ||
+			(name === targetName ? !field : now.has(targetName))
+		)
+			throw unsure;
+		if (!field) continue;
+		// Both are kept in one place, and the tooltip comes last.
+		if (
+			change.label !== undefined &&
+			change.tooltip === undefined &&
+			field.label !== change.label
+		)
+			throw unsure;
+		for (const key of SEEN)
+			if (
+				change[key] !== undefined &&
+				JSON.stringify(change[key]) !== JSON.stringify(field[key])
+			)
+				throw unsure;
+		const [place, more] = field.widgets ?? [];
+		if (!place || more) continue;
+		const y = place.cropBoxHeight - place.y - place.height;
+		const shown = { ...place, y };
+		for (const key of ['x', 'y', 'width', 'height', 'fontSize'])
+			if (
+				change[key] !== undefined &&
+				!(Math.abs(change[key] - shown[key]) < 1)
+			)
+				throw unsure;
+	}
+}
+
 // These look at the file before they change it.
 const LOOKS = [
 	'forms.fill',
 	'pdfs.addComments',
-	'forms.addFields',
 	'security.redactAreas',
+	...EDITS,
 ];
 
 export async function send(
@@ -239,7 +317,14 @@ export async function send(
 				'the server cannot read all of these languages, so nothing was done. server.listOcrLanguages gives the ones it can',
 			);
 	}
-	return call(id, args);
+	if (!EDITS.includes(id)) return call(id, args);
+	// The input schema of forms.listPositions takes the file as any other.
+	const fields = (file: unknown) => call('forms.listPositions', { file });
+	const before = await fields(args.file);
+	const made = await call(id, args);
+	const base64 = Object(made).contentBase64;
+	edited(id, args, before, await fields({ base64, filename: 'new.pdf' }));
+	return made;
 }
 
 /**
@@ -286,6 +371,7 @@ function fits(id: string, values: unknown, form: unknown) {
 		list.map((field) => [Object(field).name, Object(field)]),
 	);
 	const entries = Object.entries(Object(values));
+	// A value is a text, a number or a list, by the kind of its field, and is checked against that below.
 	const filled = new Map<string, unknown>(entries);
 	for (const [index, [name, value]] of entries.entries()) {
 		// The name of a field can say something about a person, so it is counted and not repeated.
@@ -333,16 +419,21 @@ const PLACES = [
 	'bottom-right',
 ];
 /** The server wants colors here as one number. */
+// Arguments are looked up by name in the helpers from here on. The input schema has checked each, and it can be left out.
 const color = (value: unknown) =>
 	value === undefined ? undefined : Number.parseInt(String(value).slice(1), 16);
+// Any argument that goes out as JSON.
 const json = (value: unknown) =>
 	value === undefined ? undefined : JSON.stringify(value);
+// One of the names the input schema allows, or left out.
 const place = (value: unknown) =>
 	value === undefined ? undefined : PLACES.indexOf(String(value)) + 1;
+// A date the input schema has checked, or left out.
 const date = (value: unknown) =>
 	value === undefined
 		? undefined
 		: String(value).replaceAll('-', '/').replace('T', ' ');
+// A list of texts the input schema has checked, or left out.
 const lines = (value: unknown) =>
 	Array.isArray(value) ? value.join('\n') : undefined;
 

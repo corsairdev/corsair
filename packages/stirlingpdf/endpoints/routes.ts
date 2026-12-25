@@ -119,7 +119,7 @@ export const routes = {
 		accept: '*/*',
 		riskLevel: 'read',
 		description:
-			'Blacks out words and removes them from the text on the pages. Bookmarks, form fields, comments and attached files can still hold them: look with pdfs.getBookmarks, forms.list, pdfs.getDetails and attachments.list, or set convertPDFToImage. Fails when nothing is found. When only some of the words are found, it does not say which; check with pdfs.containsText. Words in scans and images are not found.',
+			'Blacks out words and removes them from the text on the pages. Bookmarks, form fields, comments and attached files can still hold them: look with pdfs.getBookmarks, forms.list, pdfs.getDetails and attachments.list, or set convertPDFToImage. Fails when nothing is found. When only some of the words are found, it does not say which; check with pdfs.containsText. Fails too when the server does not say how many it blacked out, as before Stirling PDF 3.4. Words in scans and images are not found.',
 	},
 	'pdfs.addWatermark': {
 		method: 'POST',
@@ -721,7 +721,7 @@ export const routes = {
 		accept: '*/*',
 		riskLevel: 'read',
 		description:
-			'Changes form fields. What is left out of a field stays. Fails when one of the changes cannot be made.',
+			'Changes form fields. What is left out of a field stays. Fails when one of the changes cannot be made, or when the new file does not show it.',
 	},
 	'forms.fill': {
 		method: 'POST',

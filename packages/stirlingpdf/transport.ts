@@ -309,6 +309,7 @@ export async function run(
 			{ retryAfter: retryAfter(response) },
 		);
 	}
+	// The answer of one tool: a yes or no, or nothing yet.
 	let settled: unknown;
 	try {
 		settled = settle(id, response);

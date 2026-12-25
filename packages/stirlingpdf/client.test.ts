@@ -21,7 +21,7 @@ const pdf = (headers: Record<string, string> = {}) =>
 	new Response('%PDF-1.4', {
 		headers: { 'Content-Type': 'application/pdf', ...headers },
 	});
-const failure = async (call: Promise<unknown>): Promise<Error> =>
+const failure = async <T>(call: Promise<T>): Promise<Error> =>
 	call.then(
 		() => {
 			throw new Error('The call was expected to fail');
@@ -130,16 +130,26 @@ test('says when no tables were found', async () => {
 	expect(error.message).toContain('no tables were found');
 });
 
-test.each(['0', 'x', ''])(
-	'gives no file when nothing was blacked out (%j)',
-	async (matches) => {
-		replies = [pdf({ 'X-Stirling-Redaction-Matches': matches })];
-		const error = await failure(
-			send(options, 'security.redactText', { file, words: ['Sam'] }),
-		);
-		expect(error.message).toContain('nothing was blacked out');
-	},
-);
+test.each([
+	['0', 'nothing was blacked out'],
+	['x', 'it is not known whether they are gone'],
+	['-1', 'it is not known whether they are gone'],
+	['', 'it is not known whether they are gone'],
+	[undefined, 'it is not known whether they are gone'],
+])('gives no redacted file when the count is %j', async (matches, words) => {
+	replies = [
+		pdf(
+			matches === undefined ? {} : { 'X-Stirling-Redaction-Matches': matches },
+		),
+	];
+	const error = await failure(
+		send(options, 'security.redactText', { file, words: ['Sam'] }),
+	);
+	expect(error.message).toContain(words);
+	expect(error.message).toContain(
+		matches === '0' ? 'none of the words' : 'the file is not given',
+	);
+});
 
 test('words to black out go one to a line', async () => {
 	replies = [pdf({ 'X-Stirling-Redaction-Matches': '2' })];
@@ -152,12 +162,130 @@ test('words to black out go one to a line', async () => {
 });
 
 test('gives no file when a field could not be changed', async () => {
-	replies = [pdf({ 'X-Stirling-Skipped-Field-Edits-Total': '1' })];
-	const error = await failure(
-		send(options, 'forms.removeFields', { file, names: ['tenant'] }),
-	);
-	expect(error.message).toContain('no file was made');
+	for (const skipped of ['1', 'x', '']) {
+		replies = [
+			json([{ name: 'tenant' }]),
+			pdf({ 'X-Stirling-Skipped-Field-Edits-Total': skipped }),
+		];
+		const error = await failure(
+			send(options, 'forms.removeFields', { file, names: ['tenant'] }),
+		);
+		expect(error.message).toContain('no file was made');
+	}
 });
+
+const placed = {
+	name: 'tenant',
+	type: 'text',
+	label: 'Tenant',
+	required: true,
+	widgets: [
+		{ pageIndex: 0, x: 72, y: 322, width: 200, height: 20, cropBoxHeight: 842 },
+	],
+};
+const tenant = {
+	name: 'tenant',
+	type: 'text',
+	pageIndex: 0,
+	x: 72,
+	y: 500,
+	width: 200,
+	height: 20,
+};
+const change = {
+	targetName: 'tenant',
+	label: 'Tenant',
+	required: true,
+	y: 500,
+};
+type Edit = 'forms.addFields' | 'forms.changeFields' | 'forms.removeFields';
+// The lists stand for replies of the server, and some are broken.
+const edit = (id: Edit, args: object, before: unknown, after: unknown) => {
+	calls = [];
+	replies = [json(before), pdf(), json(after)];
+	if (id === 'forms.addFields') replies.unshift(json({ pageCount: 1 }));
+	return send(options, id, { file, ...args });
+};
+// The lists stand for replies of the server.
+test.each<[Edit, object, unknown, unknown]>([
+	['forms.addFields', { fields: [tenant] }, [], [placed]],
+	[
+		'forms.addFields',
+		{ fields: [tenant] },
+		[placed],
+		[placed, { ...placed, name: 'tenant_1' }],
+	],
+	[
+		'forms.removeFields',
+		{ names: ['tenant'] },
+		[placed, { name: 'pets' }],
+		[{ name: 'pets' }],
+	],
+	['forms.changeFields', { changes: [change] }, [{ name: 'tenant' }], [placed]],
+	[
+		'forms.changeFields',
+		{ changes: [{ ...change, name: 'who' }] },
+		[{ name: 'tenant' }],
+		[{ ...placed, name: 'who' }],
+	],
+	[
+		'forms.changeFields',
+		{ changes: [{ targetName: 'form.a', name: 'b' }] },
+		[{ name: 'form.a' }],
+		[{ name: 'form.b' }],
+	],
+])(
+	'%s %j gives the file when the fields show it',
+	async (id, args, before, after) => {
+		expect(await edit(id, args, before, after)).toMatchObject({
+			contentType: 'application/pdf',
+		});
+		expect(calls.at(-1)?.url).toBe('form/fields-with-coordinates');
+	},
+);
+
+// Here the lists do not fit the request, or are no lists.
+test.each<[Edit, object, unknown, unknown]>([
+	['forms.addFields', { fields: [tenant] }, [], []],
+	['forms.addFields', { fields: [tenant] }, [placed], [placed]],
+	['forms.addFields', { fields: [tenant] }, [], {}],
+	['forms.removeFields', { names: ['tenant'] }, [placed], [placed]],
+	['forms.removeFields', { names: ['tenant', 'typo'] }, [placed], []],
+	['forms.changeFields', { changes: [change] }, [placed], []],
+	['forms.changeFields', { changes: [change] }, [], [placed]],
+	[
+		'forms.changeFields',
+		{ changes: [change] },
+		[placed],
+		[{ ...placed, required: false }],
+	],
+	[
+		'forms.changeFields',
+		{ changes: [change] },
+		[placed],
+		[{ ...placed, label: 'Other' }],
+	],
+	[
+		'forms.changeFields',
+		{ changes: [{ ...change, y: 400 }] },
+		[placed],
+		[placed],
+	],
+	[
+		'forms.changeFields',
+		{ changes: [{ ...change, name: 'who' }] },
+		[placed],
+		[placed],
+	],
+])(
+	'%s %j is not called done when the fields do not show it (%#)',
+	async (id, args, before, after) => {
+		const error = await failure(edit(id, args, before, after));
+		expect(error.message).toContain(
+			'it is not known whether they were made, and the file is not given',
+		);
+	},
+);
 
 const form = {
 	fields: [
@@ -266,13 +394,15 @@ test.each([
 		expect(error.message).toContain('nothing was added');
 		expect(calls).toHaveLength(1);
 	}
+	calls = [];
 	replies = [json({ pageCount: 3 })];
-	await sent(id, args);
-	expect(calls).toHaveLength(2);
+	if (id === 'forms.addFields') replies.push(json([]), pdf(), json([field]));
+	await send(options, id, { file, ...args });
+	expect(calls).toHaveLength(id === 'forms.addFields' ? 4 : 2);
 });
 
 const area = { pageIndex: 0, x1: 0, y1: 700, x2: 595, y2: 842 };
-const details = (...counts: unknown[]) => ({
+const details = (...counts: (number | string)[]) => ({
 	BasicInfo: { 'Number of pages': counts.length },
 	PerPageInfo: Object.fromEntries(
 		counts.map((AnnotationsCount, i) => [
@@ -288,6 +418,7 @@ test.each([
 	['security.redactAreas', { areas: [area] }, details(0)],
 ] as const)('%s changes the file it looked at', async (id, args, reply) => {
 	replies = [json(reply)];
+	if (id === 'forms.addFields') replies.push(json([]), pdf(), json([field]));
 	let read = 0;
 	const lease = new File(['%PDF-1.4'], 'lease.pdf');
 	jest.spyOn(lease, 'arrayBuffer').mockImplementation(async () => {
@@ -300,7 +431,11 @@ test.each([
 			.map(({ body }) => [body.file ?? body.fileInput].flat()[0])
 			.map((part) => part instanceof File && part.text()),
 	);
-	expect(texts).toEqual(['copy 1', 'copy 1']);
+	expect(texts.slice(0, 2)).toEqual(['copy 1', 'copy 1']);
+	// The new file is looked at in the end.
+	expect(texts.slice(2)).toEqual(
+		id === 'forms.addFields' ? ['copy 1', '%PDF-1.4'] : [],
+	);
 });
 
 test.each([
