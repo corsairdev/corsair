@@ -1,0 +1,713 @@
+---
+title: "Typesense API: Collections"
+sidebarTitle: "Collections"
+description: "Typesense API reference for Collections: 6 `typesense.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Typesense API reference](/plugins/typesense/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`collections.create`
+
+Create a collection with its fields. src_name copies the settings of another one, and copy_documents its documents too.
+
+**Risk:** `write`
+
+```ts
+await corsair.typesense.api.collections.create({
+	body: {
+		name: 'products',
+		fields: [{ name: 'name', type: 'string' }, { name: 'price', type: 'float', sort: true }, { name: 'in_stock', type: 'bool', facet: true }],
+		default_sorting_field: 'price',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `src_name` | `string` | No | Name of an existing collection to clone. The new collection copies its fields and settings, but not its `metadata`, and only `name` is read from the request body. |
+| `copy_documents` | `boolean` | No | With `src_name`, also copy the source collection's documents. The server only checks that the parameter is present, so any value, including `false`, copies them. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string,
+  fields?: {
+    name: string,
+    type?: string,
+    optional?: boolean,
+    facet?: boolean,
+    index?: boolean,
+    locale?: string,
+    sort?: boolean,
+    infix?: boolean,
+    reference?: string,
+    async_reference?: boolean,
+    cascade_delete?: boolean,
+    num_dim?: number,
+    hnsw_params?: {
+      ef_construction?: number,
+      M?: number
+    },
+    drop?: boolean,
+    store?: boolean,
+    vec_dist?: string,
+    range_index?: boolean,
+    stem?: boolean,
+    stem_dictionary?: string,
+    truncate_len?: number,
+    token_separators?: string[],
+    symbols_to_index?: string[],
+    embed?: {
+      from: string[],
+      model_config: {
+        model_name: string,
+        api_key?: string,
+        url?: string,
+        access_token?: string,
+        refresh_token?: string,
+        client_id?: string | number,
+        client_secret?: string,
+        project_id?: string | number,
+        region?: string,
+        service_account?: {
+          client_email: string,
+          private_key: string,
+          token_uri?: string
+        },
+        document_task?: string,
+        query_task?: string,
+        indexing_prefix?: string,
+        query_prefix?: string
+      }
+    }
+  }[],
+  default_sorting_field?: string,
+  token_separators?: string[],
+  synonym_sets?: string[],
+  enable_nested_fields?: boolean,
+  symbols_to_index?: string[],
+  curation_sets?: string[],
+  voice_query_model?: {
+    model_name?: string
+  },
+  metadata?: Record<string, JsonValue>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `num_documents` | `number \| string \| null` | No | — |
+| `created_at` | `number \| string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `fields` | `object[] \| null` | No | — |
+| `default_sorting_field` | `string \| null` | No | — |
+| `token_separators` | `(string \| null)[] \| null` | No | — |
+| `synonym_sets` | `(string \| null)[] \| null` | No | — |
+| `enable_nested_fields` | `boolean \| null` | No | — |
+| `symbols_to_index` | `(string \| null)[] \| null` | No | — |
+| `curation_sets` | `(string \| null)[] \| null` | No | — |
+| `voice_query_model` | `object \| null` | No | — |
+| `metadata` | `Record<string, JsonValue> \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="fields full type">
+
+```text
+{
+  name?: string | null,
+  type?: string | null,
+  optional?: boolean | null,
+  facet?: boolean | null,
+  index?: boolean | null,
+  locale?: string | null,
+  sort?: boolean | null,
+  infix?: boolean | null,
+  reference?: string | null,
+  async_reference?: boolean | null,
+  cascade_delete?: boolean | null,
+  num_dim?: number | string | null,
+  hnsw_params?: {
+    ef_construction?: number | string | null,
+    M?: number | string | null
+  } | null,
+  drop?: boolean | null,
+  store?: boolean | null,
+  vec_dist?: string | null,
+  range_index?: boolean | null,
+  stem?: boolean | null,
+  stem_dictionary?: string | null,
+  truncate_len?: number | string | null,
+  token_separators?: (string | null)[] | null,
+  symbols_to_index?: (string | null)[] | null,
+  embed?: {
+    from?: (string | null)[] | null,
+    model_config?: {
+      model_name?: string | null,
+      api_key?: string | null,
+      url?: string | null,
+      access_token?: string | null,
+      refresh_token?: string | null,
+      client_id?: string | number | null,
+      client_secret?: string | null,
+      project_id?: string | number | null,
+      region?: string | null,
+      service_account?: {
+        client_email?: string | null,
+        private_key?: string | null,
+        token_uri?: string | null
+      } | null,
+      document_task?: string | null,
+      query_task?: string | null,
+      indexing_prefix?: string | null,
+      query_prefix?: string | null
+    } | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="voice_query_model full type">
+
+```text
+{
+  model_name?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`collections.get`
+
+Get one collection with its fields and number of documents.
+
+**Risk:** `read`
+
+```ts
+await corsair.typesense.api.collections.get({ collectionName: 'products' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `collectionName` | `string \| number` | Yes | The name of the collection to retrieve |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `num_documents` | `number \| string \| null` | No | — |
+| `created_at` | `number \| string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `fields` | `object[] \| null` | No | — |
+| `default_sorting_field` | `string \| null` | No | — |
+| `token_separators` | `(string \| null)[] \| null` | No | — |
+| `synonym_sets` | `(string \| null)[] \| null` | No | — |
+| `enable_nested_fields` | `boolean \| null` | No | — |
+| `symbols_to_index` | `(string \| null)[] \| null` | No | — |
+| `curation_sets` | `(string \| null)[] \| null` | No | — |
+| `voice_query_model` | `object \| null` | No | — |
+| `metadata` | `Record<string, JsonValue> \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="fields full type">
+
+```text
+{
+  name?: string | null,
+  type?: string | null,
+  optional?: boolean | null,
+  facet?: boolean | null,
+  index?: boolean | null,
+  locale?: string | null,
+  sort?: boolean | null,
+  infix?: boolean | null,
+  reference?: string | null,
+  async_reference?: boolean | null,
+  cascade_delete?: boolean | null,
+  num_dim?: number | string | null,
+  hnsw_params?: {
+    ef_construction?: number | string | null,
+    M?: number | string | null
+  } | null,
+  drop?: boolean | null,
+  store?: boolean | null,
+  vec_dist?: string | null,
+  range_index?: boolean | null,
+  stem?: boolean | null,
+  stem_dictionary?: string | null,
+  truncate_len?: number | string | null,
+  token_separators?: (string | null)[] | null,
+  symbols_to_index?: (string | null)[] | null,
+  embed?: {
+    from?: (string | null)[] | null,
+    model_config?: {
+      model_name?: string | null,
+      api_key?: string | null,
+      url?: string | null,
+      access_token?: string | null,
+      refresh_token?: string | null,
+      client_id?: string | number | null,
+      client_secret?: string | null,
+      project_id?: string | number | null,
+      region?: string | null,
+      service_account?: {
+        client_email?: string | null,
+        private_key?: string | null,
+        token_uri?: string | null
+      } | null,
+      document_task?: string | null,
+      query_task?: string | null,
+      indexing_prefix?: string | null,
+      query_prefix?: string | null
+    } | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="voice_query_model full type">
+
+```text
+{
+  model_name?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`collections.list`
+
+List collections with their fields and number of documents.
+
+**Risk:** `read`
+
+```ts
+await corsair.typesense.api.collections.list({ limit: 20, offset: 0 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `exclude_fields` | `string` | No | Comma-separated list of fields from the collection to exclude from the response |
+| `limit` | `number` | No | Number of collections to fetch. Default: returns all collections. |
+| `offset` | `number` | No | Identifies the starting point to return collections when paginating. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  num_documents?: number | string | null,
+  created_at?: number | string | null,
+  name?: string | null,
+  fields?: {
+    name?: string | null,
+    type?: string | null,
+    optional?: boolean | null,
+    facet?: boolean | null,
+    index?: boolean | null,
+    locale?: string | null,
+    sort?: boolean | null,
+    infix?: boolean | null,
+    reference?: string | null,
+    async_reference?: boolean | null,
+    cascade_delete?: boolean | null,
+    num_dim?: number | string | null,
+    hnsw_params?: {
+      ef_construction?: number | string | null,
+      M?: number | string | null
+    } | null,
+    drop?: boolean | null,
+    store?: boolean | null,
+    vec_dist?: string | null,
+    range_index?: boolean | null,
+    stem?: boolean | null,
+    stem_dictionary?: string | null,
+    truncate_len?: number | string | null,
+    token_separators?: (string | null)[] | null,
+    symbols_to_index?: (string | null)[] | null,
+    embed?: {
+      from?: (string | null)[] | null,
+      model_config?: {
+        model_name?: string | null,
+        api_key?: string | null,
+        url?: string | null,
+        access_token?: string | null,
+        refresh_token?: string | null,
+        client_id?: string | number | null,
+        client_secret?: string | null,
+        project_id?: string | number | null,
+        region?: string | null,
+        service_account?: {
+          client_email?: string | null,
+          private_key?: string | null,
+          token_uri?: string | null
+        } | null,
+        document_task?: string | null,
+        query_task?: string | null,
+        indexing_prefix?: string | null,
+        query_prefix?: string | null
+      } | null
+    } | null
+  }[] | null,
+  default_sorting_field?: string | null,
+  token_separators?: (string | null)[] | null,
+  synonym_sets?: (string | null)[] | null,
+  enable_nested_fields?: boolean | null,
+  symbols_to_index?: (string | null)[] | null,
+  curation_sets?: (string | null)[] | null,
+  voice_query_model?: {
+    model_name?: string | null
+  } | null,
+  metadata?: Record<string, JsonValue> | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listSchemaChanges
+
+`collections.listSchemaChanges`
+
+See how far running collections.update calls are.
+
+**Risk:** `read`
+
+```ts
+await corsair.typesense.api.collections.listSchemaChanges({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  collection?: string | null,
+  validated_docs?: number | string | null,
+  altered_docs?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## remove
+
+`collections.remove`
+
+Delete a collection with every document in it. This can't be undone.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.typesense.api.collections.remove({ collectionName: 'products' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `collectionName` | `string \| number` | Yes | The name of the collection to delete |
+| `compact_store` | `boolean` | No | Compact the on-disk store's key range for the collection after deleting it, to reclaim disk space immediately. Default: false. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `num_documents` | `number \| string \| null` | No | — |
+| `created_at` | `number \| string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `fields` | `object[] \| null` | No | — |
+| `default_sorting_field` | `string \| null` | No | — |
+| `token_separators` | `(string \| null)[] \| null` | No | — |
+| `synonym_sets` | `(string \| null)[] \| null` | No | — |
+| `enable_nested_fields` | `boolean \| null` | No | — |
+| `symbols_to_index` | `(string \| null)[] \| null` | No | — |
+| `curation_sets` | `(string \| null)[] \| null` | No | — |
+| `voice_query_model` | `object \| null` | No | — |
+| `metadata` | `Record<string, JsonValue> \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="fields full type">
+
+```text
+{
+  name?: string | null,
+  type?: string | null,
+  optional?: boolean | null,
+  facet?: boolean | null,
+  index?: boolean | null,
+  locale?: string | null,
+  sort?: boolean | null,
+  infix?: boolean | null,
+  reference?: string | null,
+  async_reference?: boolean | null,
+  cascade_delete?: boolean | null,
+  num_dim?: number | string | null,
+  hnsw_params?: {
+    ef_construction?: number | string | null,
+    M?: number | string | null
+  } | null,
+  drop?: boolean | null,
+  store?: boolean | null,
+  vec_dist?: string | null,
+  range_index?: boolean | null,
+  stem?: boolean | null,
+  stem_dictionary?: string | null,
+  truncate_len?: number | string | null,
+  token_separators?: (string | null)[] | null,
+  symbols_to_index?: (string | null)[] | null,
+  embed?: {
+    from?: (string | null)[] | null,
+    model_config?: {
+      model_name?: string | null,
+      api_key?: string | null,
+      url?: string | null,
+      access_token?: string | null,
+      refresh_token?: string | null,
+      client_id?: string | number | null,
+      client_secret?: string | null,
+      project_id?: string | number | null,
+      region?: string | null,
+      service_account?: {
+        client_email?: string | null,
+        private_key?: string | null,
+        token_uri?: string | null
+      } | null,
+      document_task?: string | null,
+      query_task?: string | null,
+      indexing_prefix?: string | null,
+      query_prefix?: string | null
+    } | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="voice_query_model full type">
+
+```text
+{
+  model_name?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`collections.update`
+
+Add, change or drop fields, or replace the synonym and curation sets a collection uses. Typesense works through every document, and writes wait until it is done. A field is dropped with `{"name":"x","drop":true}`.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.typesense.api.collections.update({
+	collectionName: 'products',
+	body: {
+		fields: [{
+			name: 'brand',
+			type: 'string',
+			facet: true,
+			optional: true,
+		}, { name: 'in_stock', drop: true }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `collectionName` | `string \| number` | Yes | The name of the collection to update |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  fields?: {
+    name: string,
+    type?: string,
+    optional?: boolean,
+    facet?: boolean,
+    index?: boolean,
+    locale?: string,
+    sort?: boolean,
+    infix?: boolean,
+    reference?: string,
+    async_reference?: boolean,
+    cascade_delete?: boolean,
+    num_dim?: number,
+    hnsw_params?: {
+      ef_construction?: number,
+      M?: number
+    },
+    drop?: boolean,
+    store?: boolean,
+    vec_dist?: string,
+    range_index?: boolean,
+    stem?: boolean,
+    stem_dictionary?: string,
+    truncate_len?: number,
+    token_separators?: string[],
+    symbols_to_index?: string[],
+    embed?: {
+      from: string[],
+      model_config: {
+        model_name: string,
+        api_key?: string,
+        url?: string,
+        access_token?: string,
+        refresh_token?: string,
+        client_id?: string | number,
+        client_secret?: string,
+        project_id?: string | number,
+        region?: string,
+        service_account?: {
+          client_email: string,
+          private_key: string,
+          token_uri?: string
+        },
+        document_task?: string,
+        query_task?: string,
+        indexing_prefix?: string,
+        query_prefix?: string
+      }
+    }
+  }[],
+  synonym_sets?: string[],
+  curation_sets?: string[],
+  metadata?: Record<string, JsonValue>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fields` | `object[] \| null` | No | — |
+| `synonym_sets` | `(string \| null)[] \| null` | No | — |
+| `curation_sets` | `(string \| null)[] \| null` | No | — |
+| `metadata` | `Record<string, JsonValue> \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="fields full type">
+
+```text
+{
+  name?: string | null,
+  type?: string | null,
+  optional?: boolean | null,
+  facet?: boolean | null,
+  index?: boolean | null,
+  locale?: string | null,
+  sort?: boolean | null,
+  infix?: boolean | null,
+  reference?: string | null,
+  async_reference?: boolean | null,
+  cascade_delete?: boolean | null,
+  num_dim?: number | string | null,
+  hnsw_params?: {
+    ef_construction?: number | string | null,
+    M?: number | string | null
+  } | null,
+  drop?: boolean | null,
+  store?: boolean | null,
+  vec_dist?: string | null,
+  range_index?: boolean | null,
+  stem?: boolean | null,
+  stem_dictionary?: string | null,
+  truncate_len?: number | string | null,
+  token_separators?: (string | null)[] | null,
+  symbols_to_index?: (string | null)[] | null,
+  embed?: {
+    from?: (string | null)[] | null,
+    model_config?: {
+      model_name?: string | null,
+      api_key?: string | null,
+      url?: string | null,
+      access_token?: string | null,
+      refresh_token?: string | null,
+      client_id?: string | number | null,
+      client_secret?: string | null,
+      project_id?: string | number | null,
+      region?: string | null,
+      service_account?: {
+        client_email?: string | null,
+        private_key?: string | null,
+        token_uri?: string | null
+      } | null,
+      document_task?: string | null,
+      query_task?: string | null,
+      indexing_prefix?: string | null,
+      query_prefix?: string | null
+    } | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
