@@ -98,19 +98,20 @@ export function adapty<const T extends AdaptyPluginOptions>(
 			const fallback =
 				ctx.tenantId === 'default' && ctx.hasExplicitAccount === false;
 			if (source !== 'endpoint') return '';
-			const key =
-				(await storedValue(() => ctx.keys?.get_api_key?.())) ??
-				(fallback ? options.key : undefined);
+			const stored = await storedValue(() => ctx.keys?.get_api_key?.());
+			// Everything comes from where the key is, so it belongs to one account.
+			const own = fallback && stored === undefined ? options : undefined;
+			const key = stored ?? own?.key;
 			if (!key || /[^!-~]/.test(key))
 				throw new AuthMissingError('adapty', 'api_key');
-			const mailKey =
-				(await storedValue(() => ctx.keys?.get_mail_key?.())) ??
-				(fallback ? options.mailKey : undefined);
+			const mailKey = own
+				? own.mailKey
+				: await storedValue(() => ctx.keys?.get_mail_key?.());
 			if (mailKey && /[^!-~]/.test(mailKey))
 				throw new AuthMissingError('adapty', 'mail_key');
-			const publicKey =
-				(await storedValue(() => ctx.keys?.get_public_key?.())) ??
-				(fallback ? options.publicKey : undefined);
+			const publicKey = own
+				? own.publicKey
+				: await storedValue(() => ctx.keys?.get_public_key?.());
 			if (publicKey && /[^!-~]/.test(publicKey))
 				throw new AuthMissingError('adapty', 'public_key');
 			return JSON.stringify({ key, mailKey, publicKey });

@@ -27,6 +27,26 @@ it('names a user in a header, never in the address or body', async () => {
 	expect(headers.has('adapty-customer-user-id')).toBe(false);
 });
 
+it('takes all keys from the stored account or all from the options', async () => {
+	const options = { key: 'own', mailKey: 'own-mail', publicKey: 'own-web' };
+	const build = async (keys: object) =>
+		JSON.parse(
+			String(
+				await adapty(options).keyBuilder!(
+					// Only the parts the key builder reads.
+					{ tenantId: 'default', hasExplicitAccount: false, keys } as never,
+					'endpoint',
+				),
+			),
+		);
+	const get_mail_key = async () => 'stored-mail';
+	expect(
+		await build({ get_api_key: async () => 'stored', get_mail_key }),
+	).toEqual({ key: 'stored', mailKey: 'stored-mail' });
+	// A mail key without its secret key may belong to another app.
+	expect(await build({ get_mail_key })).toEqual(options);
+});
+
 it('names the key an operation needs', async () => {
 	await expect(
 		app().mail.deleteProfile({ email: 'a@example.com' }),

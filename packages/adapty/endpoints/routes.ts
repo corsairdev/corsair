@@ -136,7 +136,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			'Replace all remote configs of a paywall. Languages you leave out are deleted, and users of a live paywall see the change. Read the paywall first and give every language back.',
+			'Replace all remote configs of a paywall. Languages you leave out are deleted, and users of a live paywall see the change. Adapty does not notice when someone else changed it in between. So let nobody else edit it meanwhile, read it right before, also before a second try, and give every language back.',
 	},
 	'currency.listBalances': {
 		method: 'GET',
