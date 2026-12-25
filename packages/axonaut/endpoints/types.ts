@@ -8,6 +8,8 @@ const segment = identifier.refine(
 		!['.', '..'].includes(String(value)) &&
 		!/[\\/\x00-\x1f\x7f]/.test(String(value)),
 );
+// An ID in a reply can be empty.
+const replyId = z.union([z.string(), z.number()]);
 const real = (y: string, m: string, d: string) =>
 	new Date(y + '-' + m + '-' + d + 'T00:00:00Z').toJSON()?.slice(0, 10) ===
 	y + '-' + m + '-' + d;
@@ -690,12 +692,11 @@ export const axonautEndpointInputSchemas = {
 				.describe(
 					'Date and time with the time zone, such as 2026-05-28T18:05:35+02:00.',
 				),
-			actual_delivery_date: stamp
+			actual_delivery_date: z
+				.union([stamp, isoDay])
 				.nullable()
 				.optional()
-				.describe(
-					'Date the order was delivered (RFC3339 or YYYY-MM-DD). If not sent, the order is not delivered yet.',
-				),
+				.describe('Day such as 2026-12-31, or a time with its zone.'),
 			comments: z.string().optional(),
 			project_id: identifier
 				.optional()
@@ -761,12 +762,11 @@ export const axonautEndpointInputSchemas = {
 				.describe(
 					'Date and time with the time zone, such as 2026-05-28T18:05:35+02:00.',
 				),
-			actual_delivery_date: stamp
+			actual_delivery_date: z
+				.union([stamp, isoDay])
 				.nullable()
 				.optional()
-				.describe(
-					'Date the order was delivered (RFC3339 or YYYY-MM-DD). If not sent, the order is not delivered yet.',
-				),
+				.describe('Day such as 2026-12-31, or a time with its zone.'),
 			first_invoice_planned_date: stamp
 				.optional()
 				.describe(
@@ -841,11 +841,12 @@ export const axonautEndpointInputSchemas = {
 					.describe(
 						'Date and time with the time zone, such as 2026-05-28T18:05:35+02:00.',
 					),
-				actual_delivery_date: stamp
+				actual_delivery_date: z
+					.union([stamp, isoDay])
 					.nullable()
 					.optional()
 					.describe(
-						'Date the order was delivered (RFC3339 or YYYY-MM-DD). Send null to mark the order as not delivered. If not sent, unchanged.',
+						'Day such as 2026-12-31, or a time with its zone. null means not delivered.',
 					),
 				comments: z.string().optional(),
 				project_id: identifier
@@ -921,7 +922,7 @@ export const axonautEndpointInputSchemas = {
 				.int()
 				.optional()
 				.describe(
-					'Timestamp, alternative to first_invoice_planned_date Unix time in seconds.',
+					'The same moment as Unix time in seconds. Send first_invoice_planned_date too, because Axonaut lists it as required.',
 				),
 			end_date: stamp
 				.nullable()
@@ -1038,7 +1039,7 @@ export const axonautEndpointInputSchemas = {
 					.int()
 					.optional()
 					.describe(
-						'Timestamp, alternative to first_invoice_planned_date Unix time in seconds.',
+						'Unix time in seconds, in place of first_invoice_planned_date.',
 					),
 				end_date: stamp
 					.nullable()
@@ -2544,12 +2545,11 @@ export const axonautEndpointOutputSchemas = {
 		cellphone_number: z.string().nullish(),
 		company_natures: z.string().nullish(),
 		roles: z.string().nullish(),
-		user_api_key: z.string().nullish(),
 		api_time_consumed: z.union([z.number(), z.string()]).nullish(),
 		account: z
 			.array(
 				z.looseObject({
-					id: identifier.nullish(),
+					id: replyId.nullish(),
 					company_name: z.string().nullish(),
 					company_address_street: z.string().nullish(),
 					company_address_zipcode: z.string().nullish(),
@@ -2565,7 +2565,7 @@ export const axonautEndpointOutputSchemas = {
 	}),
 	'companies.list': z.array(
 		z.looseObject({
-			id: identifier.nullish(),
+			id: replyId.nullish(),
 			name: z.string().nullish(),
 			creation_date: z.string().nullish(),
 			address_street: z.string().nullish(),
@@ -2586,12 +2586,12 @@ export const axonautEndpointOutputSchemas = {
 			iban: z.string().nullish(),
 			bic: z.string().nullish(),
 			siret: z.union([z.number(), z.string()]).nullish(),
-			internal_id: identifier.nullish(),
+			internal_id: replyId.nullish(),
 			isB2C: z.boolean().nullish(),
 			is_disabled: z.boolean().nullish(),
 			business_manager: z
 				.looseObject({
-					id: identifier.nullish(),
+					id: replyId.nullish(),
 					name: z.string().nullish(),
 					email: z.string().nullish(),
 				})
@@ -2603,12 +2603,12 @@ export const axonautEndpointOutputSchemas = {
 				})
 				.nullish(),
 			categories: z
-				.looseObject({ id: identifier.nullish(), name: z.string().nullish() })
+				.looseObject({ id: replyId.nullish(), name: z.string().nullish() })
 				.nullish(),
 			employees: z
 				.array(
 					z.looseObject({
-						id: identifier.nullish(),
+						id: replyId.nullish(),
 						gender: z.union([z.number(), z.string()]).nullish(),
 						firstname: z.string().nullish(),
 						lastname: z.string().nullish(),
@@ -2617,7 +2617,7 @@ export const axonautEndpointOutputSchemas = {
 						cellphone_number: z.string().nullish(),
 						job: z.string().nullish(),
 						is_billing_contact: z.boolean().nullish(),
-						company_id: identifier.nullish(),
+						company_id: replyId.nullish(),
 						custom_fields: z
 							.looseObject({
 								customFieldName: z.json().nullish(),
@@ -2654,12 +2654,12 @@ export const axonautEndpointOutputSchemas = {
 		iban: z.string().nullish(),
 		bic: z.string().nullish(),
 		siret: z.union([z.number(), z.string()]).nullish(),
-		internal_id: identifier.nullish(),
+		internal_id: replyId.nullish(),
 		isB2C: z.boolean().nullish(),
 		is_disabled: z.boolean().nullish(),
 		business_manager: z
 			.looseObject({
-				id: identifier.nullish(),
+				id: replyId.nullish(),
 				name: z.string().nullish(),
 				email: z.string().nullish(),
 			})
@@ -2671,12 +2671,12 @@ export const axonautEndpointOutputSchemas = {
 			})
 			.nullish(),
 		categories: z
-			.looseObject({ id: identifier.nullish(), name: z.string().nullish() })
+			.looseObject({ id: replyId.nullish(), name: z.string().nullish() })
 			.nullish(),
 		employees: z
 			.array(
 				z.looseObject({
-					id: identifier.nullish(),
+					id: replyId.nullish(),
 					gender: z.union([z.number(), z.string()]).nullish(),
 					firstname: z.string().nullish(),
 					lastname: z.string().nullish(),
@@ -2685,7 +2685,7 @@ export const axonautEndpointOutputSchemas = {
 					cellphone_number: z.string().nullish(),
 					job: z.string().nullish(),
 					is_billing_contact: z.boolean().nullish(),
-					company_id: identifier.nullish(),
+					company_id: replyId.nullish(),
 					custom_fields: z
 						.looseObject({
 							customFieldName: z.json().nullish(),
@@ -2719,12 +2719,12 @@ export const axonautEndpointOutputSchemas = {
 		iban: z.string().nullish(),
 		bic: z.string().nullish(),
 		siret: z.union([z.number(), z.string()]).nullish(),
-		internal_id: identifier.nullish(),
+		internal_id: replyId.nullish(),
 		isB2C: z.boolean().nullish(),
 		is_disabled: z.boolean().nullish(),
 		business_manager: z
 			.looseObject({
-				id: identifier.nullish(),
+				id: replyId.nullish(),
 				name: z.string().nullish(),
 				email: z.string().nullish(),
 			})
@@ -2736,12 +2736,12 @@ export const axonautEndpointOutputSchemas = {
 			})
 			.nullish(),
 		categories: z
-			.looseObject({ id: identifier.nullish(), name: z.string().nullish() })
+			.looseObject({ id: replyId.nullish(), name: z.string().nullish() })
 			.nullish(),
 		employees: z
 			.array(
 				z.looseObject({
-					id: identifier.nullish(),
+					id: replyId.nullish(),
 					gender: z.union([z.number(), z.string()]).nullish(),
 					firstname: z.string().nullish(),
 					lastname: z.string().nullish(),
@@ -2750,7 +2750,7 @@ export const axonautEndpointOutputSchemas = {
 					cellphone_number: z.string().nullish(),
 					job: z.string().nullish(),
 					is_billing_contact: z.boolean().nullish(),
-					company_id: identifier.nullish(),
+					company_id: replyId.nullish(),
 					custom_fields: z
 						.looseObject({
 							customFieldName: z.json().nullish(),
@@ -2784,12 +2784,12 @@ export const axonautEndpointOutputSchemas = {
 		iban: z.string().nullish(),
 		bic: z.string().nullish(),
 		siret: z.union([z.number(), z.string()]).nullish(),
-		internal_id: identifier.nullish(),
+		internal_id: replyId.nullish(),
 		isB2C: z.boolean().nullish(),
 		is_disabled: z.boolean().nullish(),
 		business_manager: z
 			.looseObject({
-				id: identifier.nullish(),
+				id: replyId.nullish(),
 				name: z.string().nullish(),
 				email: z.string().nullish(),
 			})
@@ -2801,12 +2801,12 @@ export const axonautEndpointOutputSchemas = {
 			})
 			.nullish(),
 		categories: z
-			.looseObject({ id: identifier.nullish(), name: z.string().nullish() })
+			.looseObject({ id: replyId.nullish(), name: z.string().nullish() })
 			.nullish(),
 		employees: z
 			.array(
 				z.looseObject({
-					id: identifier.nullish(),
+					id: replyId.nullish(),
 					gender: z.union([z.number(), z.string()]).nullish(),
 					firstname: z.string().nullish(),
 					lastname: z.string().nullish(),
@@ -2815,7 +2815,7 @@ export const axonautEndpointOutputSchemas = {
 					cellphone_number: z.string().nullish(),
 					job: z.string().nullish(),
 					is_billing_contact: z.boolean().nullish(),
-					company_id: identifier.nullish(),
+					company_id: replyId.nullish(),
 					custom_fields: z
 						.looseObject({
 							customFieldName: z.json().nullish(),
@@ -2849,12 +2849,12 @@ export const axonautEndpointOutputSchemas = {
 		iban: z.string().nullish(),
 		bic: z.string().nullish(),
 		siret: z.union([z.number(), z.string()]).nullish(),
-		internal_id: identifier.nullish(),
+		internal_id: replyId.nullish(),
 		isB2C: z.boolean().nullish(),
 		is_disabled: z.boolean().nullish(),
 		business_manager: z
 			.looseObject({
-				id: identifier.nullish(),
+				id: replyId.nullish(),
 				name: z.string().nullish(),
 				email: z.string().nullish(),
 			})
@@ -2866,12 +2866,12 @@ export const axonautEndpointOutputSchemas = {
 			})
 			.nullish(),
 		categories: z
-			.looseObject({ id: identifier.nullish(), name: z.string().nullish() })
+			.looseObject({ id: replyId.nullish(), name: z.string().nullish() })
 			.nullish(),
 		employees: z
 			.array(
 				z.looseObject({
-					id: identifier.nullish(),
+					id: replyId.nullish(),
 					gender: z.union([z.number(), z.string()]).nullish(),
 					firstname: z.string().nullish(),
 					lastname: z.string().nullish(),
@@ -2880,7 +2880,7 @@ export const axonautEndpointOutputSchemas = {
 					cellphone_number: z.string().nullish(),
 					job: z.string().nullish(),
 					is_billing_contact: z.boolean().nullish(),
-					company_id: identifier.nullish(),
+					company_id: replyId.nullish(),
 					custom_fields: z
 						.looseObject({
 							customFieldName: z.json().nullish(),
@@ -2914,12 +2914,12 @@ export const axonautEndpointOutputSchemas = {
 		iban: z.string().nullish(),
 		bic: z.string().nullish(),
 		siret: z.union([z.number(), z.string()]).nullish(),
-		internal_id: identifier.nullish(),
+		internal_id: replyId.nullish(),
 		isB2C: z.boolean().nullish(),
 		is_disabled: z.boolean().nullish(),
 		business_manager: z
 			.looseObject({
-				id: identifier.nullish(),
+				id: replyId.nullish(),
 				name: z.string().nullish(),
 				email: z.string().nullish(),
 			})
@@ -2931,12 +2931,12 @@ export const axonautEndpointOutputSchemas = {
 			})
 			.nullish(),
 		categories: z
-			.looseObject({ id: identifier.nullish(), name: z.string().nullish() })
+			.looseObject({ id: replyId.nullish(), name: z.string().nullish() })
 			.nullish(),
 		employees: z
 			.array(
 				z.looseObject({
-					id: identifier.nullish(),
+					id: replyId.nullish(),
 					gender: z.union([z.number(), z.string()]).nullish(),
 					firstname: z.string().nullish(),
 					lastname: z.string().nullish(),
@@ -2945,7 +2945,7 @@ export const axonautEndpointOutputSchemas = {
 					cellphone_number: z.string().nullish(),
 					job: z.string().nullish(),
 					is_billing_contact: z.boolean().nullish(),
-					company_id: identifier.nullish(),
+					company_id: replyId.nullish(),
 					custom_fields: z
 						.looseObject({
 							customFieldName: z.json().nullish(),
@@ -2959,15 +2959,15 @@ export const axonautEndpointOutputSchemas = {
 	}),
 	'companies.remove': z.null(),
 	'companies.getMandateLink': z.looseObject({
-		company_id: identifier.nullish(),
+		company_id: replyId.nullish(),
 		mandate_signature_url: z.string().nullish(),
 		has_active_mandate: z.boolean().nullish(),
 	}),
 	'companies.listMandates': z.array(
 		z.looseObject({
 			provider: z.string().nullish(),
-			id: identifier.nullish(),
-			provider_id: identifier.nullish(),
+			id: replyId.nullish(),
+			provider_id: replyId.nullish(),
 			status: z.string().nullish(),
 			provider_status: z.string().nullish(),
 			creation_date: z.string().nullish(),
@@ -2980,7 +2980,7 @@ export const axonautEndpointOutputSchemas = {
 		}),
 	),
 	'companyCategories.list': z.array(
-		z.looseObject({ id: identifier.nullish(), name: z.string().nullish() }),
+		z.looseObject({ id: replyId.nullish(), name: z.string().nullish() }),
 	),
 	'companyCategories.create': z.looseObject({
 		id: identifier,
@@ -2988,7 +2988,7 @@ export const axonautEndpointOutputSchemas = {
 	}),
 	'addresses.list': z.array(
 		z.looseObject({
-			id: identifier.nullish(),
+			id: replyId.nullish(),
 			name: z.string().nullish(),
 			contact_name: z.string().nullish(),
 			company_name: z.string().nullish(),
@@ -3000,7 +3000,7 @@ export const axonautEndpointOutputSchemas = {
 			is_for_delivery: z.boolean().nullish(),
 			is_for_quotation: z.boolean().nullish(),
 			company: z
-				.looseObject({ id: identifier.nullish(), name: z.string().nullish() })
+				.looseObject({ id: replyId.nullish(), name: z.string().nullish() })
 				.nullish(),
 		}),
 	),
@@ -3017,7 +3017,7 @@ export const axonautEndpointOutputSchemas = {
 		is_for_delivery: z.boolean().nullish(),
 		is_for_quotation: z.boolean().nullish(),
 		company: z
-			.looseObject({ id: identifier.nullish(), name: z.string().nullish() })
+			.looseObject({ id: replyId.nullish(), name: z.string().nullish() })
 			.nullish(),
 	}),
 	'addresses.update': z.looseObject({
@@ -3033,13 +3033,13 @@ export const axonautEndpointOutputSchemas = {
 		is_for_delivery: z.boolean().nullish(),
 		is_for_quotation: z.boolean().nullish(),
 		company: z
-			.looseObject({ id: identifier.nullish(), name: z.string().nullish() })
+			.looseObject({ id: replyId.nullish(), name: z.string().nullish() })
 			.nullish(),
 	}),
 	'addresses.remove': z.null(),
 	'contacts.list': z.array(
 		z.looseObject({
-			id: identifier.nullish(),
+			id: replyId.nullish(),
 			gender: z.union([z.number(), z.string()]).nullish(),
 			firstname: z.string().nullish(),
 			lastname: z.string().nullish(),
@@ -3048,7 +3048,7 @@ export const axonautEndpointOutputSchemas = {
 			cellphone_number: z.string().nullish(),
 			job: z.string().nullish(),
 			is_billing_contact: z.boolean().nullish(),
-			company_id: identifier.nullish(),
+			company_id: replyId.nullish(),
 			custom_fields: z
 				.looseObject({
 					customFieldName: z.json().nullish(),
@@ -3059,7 +3059,7 @@ export const axonautEndpointOutputSchemas = {
 	),
 	'contacts.listByCompany': z.array(
 		z.looseObject({
-			id: identifier.nullish(),
+			id: replyId.nullish(),
 			gender: z.union([z.number(), z.string()]).nullish(),
 			firstname: z.string().nullish(),
 			lastname: z.string().nullish(),
@@ -3068,7 +3068,7 @@ export const axonautEndpointOutputSchemas = {
 			cellphone_number: z.string().nullish(),
 			job: z.string().nullish(),
 			is_billing_contact: z.boolean().nullish(),
-			company_id: identifier.nullish(),
+			company_id: replyId.nullish(),
 			custom_fields: z
 				.looseObject({
 					customFieldName: z.json().nullish(),
@@ -3087,7 +3087,7 @@ export const axonautEndpointOutputSchemas = {
 		cellphone_number: z.string().nullish(),
 		job: z.string().nullish(),
 		is_billing_contact: z.boolean().nullish(),
-		company_id: identifier.nullish(),
+		company_id: replyId.nullish(),
 		custom_fields: z
 			.looseObject({
 				customFieldName: z.json().nullish(),
@@ -3105,7 +3105,7 @@ export const axonautEndpointOutputSchemas = {
 		cellphone_number: z.string().nullish(),
 		job: z.string().nullish(),
 		is_billing_contact: z.boolean().nullish(),
-		company_id: identifier.nullish(),
+		company_id: replyId.nullish(),
 		custom_fields: z
 			.looseObject({
 				customFieldName: z.json().nullish(),
@@ -3123,7 +3123,7 @@ export const axonautEndpointOutputSchemas = {
 		cellphone_number: z.string().nullish(),
 		job: z.string().nullish(),
 		is_billing_contact: z.boolean().nullish(),
-		company_id: identifier.nullish(),
+		company_id: replyId.nullish(),
 		custom_fields: z
 			.looseObject({
 				customFieldName: z.json().nullish(),
@@ -3141,7 +3141,7 @@ export const axonautEndpointOutputSchemas = {
 		cellphone_number: z.string().nullish(),
 		job: z.string().nullish(),
 		is_billing_contact: z.boolean().nullish(),
-		company_id: identifier.nullish(),
+		company_id: replyId.nullish(),
 		custom_fields: z
 			.looseObject({
 				customFieldName: z.json().nullish(),
@@ -3152,8 +3152,8 @@ export const axonautEndpointOutputSchemas = {
 	'contacts.remove': z.null(),
 	'suppliers.list': z.array(
 		z.looseObject({
-			id: identifier.nullish(),
-			company_id: identifier.nullish(),
+			id: replyId.nullish(),
+			company_id: replyId.nullish(),
 			name: z.string().nullish(),
 			prefered_tax_rate: z.string().nullish(),
 			thirdparty_code: z.union([z.number(), z.string()]).nullish(),
@@ -3168,7 +3168,7 @@ export const axonautEndpointOutputSchemas = {
 	),
 	'suppliers.get': z.looseObject({
 		id: identifier,
-		company_id: identifier.nullish(),
+		company_id: replyId.nullish(),
 		name: z.string().nullish(),
 		prefered_tax_rate: z.string().nullish(),
 		thirdparty_code: z.union([z.number(), z.string()]).nullish(),
@@ -3182,13 +3182,13 @@ export const axonautEndpointOutputSchemas = {
 	}),
 	'suppliers.create': z.looseObject({
 		id: identifier,
-		company_id: identifier.nullish(),
+		company_id: replyId.nullish(),
 		name: z.string().nullish(),
 	}),
 	'documents.list': z.array(
 		z.looseObject({
-			id: identifier.nullish(),
-			company_id: identifier.nullish(),
+			id: replyId.nullish(),
+			company_id: replyId.nullish(),
 			name: z.string().nullish(),
 			external_url: z.string().nullish(),
 			customer_portal_url: z.string().nullish(),
@@ -3200,7 +3200,7 @@ export const axonautEndpointOutputSchemas = {
 	),
 	'documents.get': z.looseObject({
 		id: identifier,
-		company_id: identifier.nullish(),
+		company_id: replyId.nullish(),
 		name: z.string().nullish(),
 		external_url: z.string().nullish(),
 		customer_portal_url: z.string().nullish(),
@@ -3212,7 +3212,7 @@ export const axonautEndpointOutputSchemas = {
 	'documents.download': FileOutputSchema,
 	'documents.create': z.looseObject({
 		id: identifier,
-		company_id: identifier.nullish(),
+		company_id: replyId.nullish(),
 		name: z.string().nullish(),
 		external_url: z.string().nullish(),
 		customer_portal_url: z.string().nullish(),
@@ -3223,7 +3223,7 @@ export const axonautEndpointOutputSchemas = {
 	}),
 	'documents.update': z.looseObject({
 		id: identifier,
-		company_id: identifier.nullish(),
+		company_id: replyId.nullish(),
 		name: z.string().nullish(),
 		external_url: z.string().nullish(),
 		customer_portal_url: z.string().nullish(),
@@ -3234,15 +3234,15 @@ export const axonautEndpointOutputSchemas = {
 	}),
 	'bankTransactions.list': z.array(
 		z.looseObject({
-			id: identifier.nullish(),
-			bank_account_id: identifier.nullish(),
+			id: replyId.nullish(),
+			bank_account_id: replyId.nullish(),
 			operation_date: z.string().nullish(),
 			amount: z.union([z.number(), z.string()]).nullish(),
 			counterparty_name: z.string().nullish(),
 			currency_code: z.string().nullish(),
 			description: z.string().nullish(),
 			comments: z.string().nullish(),
-			payment_nature_id: identifier.nullish(),
+			payment_nature_id: replyId.nullish(),
 			payment_nature_name: z.string().nullish(),
 			is_processed: z.boolean().nullish(),
 			processed_date: z.string().nullish(),
@@ -3250,7 +3250,7 @@ export const axonautEndpointOutputSchemas = {
 			invoices: z
 				.array(
 					z.looseObject({
-						id: identifier.nullish(),
+						id: replyId.nullish(),
 						payment_amount: z.union([z.number(), z.string()]).nullish(),
 						payment_amount_main_currency: z
 							.union([z.number(), z.string()])
@@ -3261,7 +3261,7 @@ export const axonautEndpointOutputSchemas = {
 			expenses: z
 				.array(
 					z.looseObject({
-						id: identifier.nullish(),
+						id: replyId.nullish(),
 						payment_amount: z.union([z.number(), z.string()]).nullish(),
 						payment_amount_main_currency: z
 							.union([z.number(), z.string()])
@@ -3272,7 +3272,7 @@ export const axonautEndpointOutputSchemas = {
 			diverse_operations: z
 				.array(
 					z.looseObject({
-						id: identifier.nullish(),
+						id: replyId.nullish(),
 						payment_amount: z.union([z.number(), z.string()]).nullish(),
 					}),
 				)
@@ -3287,7 +3287,7 @@ export const axonautEndpointOutputSchemas = {
 	),
 	'bankAccounts.list': z.array(
 		z.looseObject({
-			id: identifier.nullish(),
+			id: replyId.nullish(),
 			name: z.string().nullish(),
 			currency_code: z.string().nullish(),
 			balance: z.union([z.number(), z.string()]).nullish(),
@@ -3297,7 +3297,7 @@ export const axonautEndpointOutputSchemas = {
 	),
 	'quotes.list': z.array(
 		z.looseObject({
-			id: identifier.nullish(),
+			id: replyId.nullish(),
 			number: z.string().nullish(),
 			title: z.string().nullish(),
 			date: z.string().nullish(),
@@ -3306,11 +3306,11 @@ export const axonautEndpointOutputSchemas = {
 			last_update_date: z.string().nullish(),
 			status: z.string().nullish(),
 			date_customer_answer: z.string().nullish(),
-			user_id: identifier.nullish(),
-			company_id: identifier.nullish(),
+			user_id: replyId.nullish(),
+			company_id: replyId.nullish(),
 			company_name: z.string().nullish(),
-			project_id: identifier.nullish(),
-			contract_id: identifier.nullish(),
+			project_id: replyId.nullish(),
+			contract_id: replyId.nullish(),
 			global_discount_amount: z.union([z.number(), z.string()]).nullish(),
 			global_discount_amount_with_tax: z
 				.union([z.number(), z.string()])
@@ -3324,7 +3324,7 @@ export const axonautEndpointOutputSchemas = {
 				.array(
 					z.looseObject({
 						amount: z.union([z.number(), z.string()]).nullish(),
-						payment_nature_id: identifier.nullish(),
+						payment_nature_id: replyId.nullish(),
 						payment_nature_name: z.string().nullish(),
 						reference: z.string().nullish(),
 					}),
@@ -3337,8 +3337,8 @@ export const axonautEndpointOutputSchemas = {
 			quotation_lines: z
 				.array(
 					z.looseObject({
-						product_id: identifier.nullish(),
-						product_internal_id: identifier.nullish(),
+						product_id: replyId.nullish(),
+						product_internal_id: replyId.nullish(),
 						product_code: z.string().nullish(),
 						product_name: z.string().nullish(),
 						title: z.string().nullish(),
@@ -3372,7 +3372,7 @@ export const axonautEndpointOutputSchemas = {
 	),
 	'quotes.listByCompany': z.array(
 		z.looseObject({
-			id: identifier.nullish(),
+			id: replyId.nullish(),
 			number: z.string().nullish(),
 			title: z.string().nullish(),
 			date: z.string().nullish(),
@@ -3381,11 +3381,11 @@ export const axonautEndpointOutputSchemas = {
 			last_update_date: z.string().nullish(),
 			status: z.string().nullish(),
 			date_customer_answer: z.string().nullish(),
-			user_id: identifier.nullish(),
-			company_id: identifier.nullish(),
+			user_id: replyId.nullish(),
+			company_id: replyId.nullish(),
 			company_name: z.string().nullish(),
-			project_id: identifier.nullish(),
-			contract_id: identifier.nullish(),
+			project_id: replyId.nullish(),
+			contract_id: replyId.nullish(),
 			global_discount_amount: z.union([z.number(), z.string()]).nullish(),
 			global_discount_amount_with_tax: z
 				.union([z.number(), z.string()])
@@ -3399,7 +3399,7 @@ export const axonautEndpointOutputSchemas = {
 				.array(
 					z.looseObject({
 						amount: z.union([z.number(), z.string()]).nullish(),
-						payment_nature_id: identifier.nullish(),
+						payment_nature_id: replyId.nullish(),
 						payment_nature_name: z.string().nullish(),
 						reference: z.string().nullish(),
 					}),
@@ -3412,8 +3412,8 @@ export const axonautEndpointOutputSchemas = {
 			quotation_lines: z
 				.array(
 					z.looseObject({
-						product_id: identifier.nullish(),
-						product_internal_id: identifier.nullish(),
+						product_id: replyId.nullish(),
+						product_internal_id: replyId.nullish(),
 						product_code: z.string().nullish(),
 						product_name: z.string().nullish(),
 						title: z.string().nullish(),
@@ -3455,11 +3455,11 @@ export const axonautEndpointOutputSchemas = {
 		last_update_date: z.string().nullish(),
 		status: z.string().nullish(),
 		date_customer_answer: z.string().nullish(),
-		user_id: identifier.nullish(),
-		company_id: identifier.nullish(),
+		user_id: replyId.nullish(),
+		company_id: replyId.nullish(),
 		company_name: z.string().nullish(),
-		project_id: identifier.nullish(),
-		contract_id: identifier.nullish(),
+		project_id: replyId.nullish(),
+		contract_id: replyId.nullish(),
 		global_discount_amount: z.union([z.number(), z.string()]).nullish(),
 		global_discount_amount_with_tax: z
 			.union([z.number(), z.string()])
@@ -3473,7 +3473,7 @@ export const axonautEndpointOutputSchemas = {
 			.array(
 				z.looseObject({
 					amount: z.union([z.number(), z.string()]).nullish(),
-					payment_nature_id: identifier.nullish(),
+					payment_nature_id: replyId.nullish(),
 					payment_nature_name: z.string().nullish(),
 					reference: z.string().nullish(),
 				}),
@@ -3486,8 +3486,8 @@ export const axonautEndpointOutputSchemas = {
 		quotation_lines: z
 			.array(
 				z.looseObject({
-					product_id: identifier.nullish(),
-					product_internal_id: identifier.nullish(),
+					product_id: replyId.nullish(),
+					product_internal_id: replyId.nullish(),
 					product_code: z.string().nullish(),
 					product_name: z.string().nullish(),
 					title: z.string().nullish(),
@@ -3528,11 +3528,11 @@ export const axonautEndpointOutputSchemas = {
 		last_update_date: z.string().nullish(),
 		status: z.string().nullish(),
 		date_customer_answer: z.string().nullish(),
-		user_id: identifier.nullish(),
-		company_id: identifier.nullish(),
+		user_id: replyId.nullish(),
+		company_id: replyId.nullish(),
 		company_name: z.string().nullish(),
-		project_id: identifier.nullish(),
-		contract_id: identifier.nullish(),
+		project_id: replyId.nullish(),
+		contract_id: replyId.nullish(),
 		global_discount_amount: z.union([z.number(), z.string()]).nullish(),
 		global_discount_amount_with_tax: z
 			.union([z.number(), z.string()])
@@ -3546,7 +3546,7 @@ export const axonautEndpointOutputSchemas = {
 			.array(
 				z.looseObject({
 					amount: z.union([z.number(), z.string()]).nullish(),
-					payment_nature_id: identifier.nullish(),
+					payment_nature_id: replyId.nullish(),
 					payment_nature_name: z.string().nullish(),
 					reference: z.string().nullish(),
 				}),
@@ -3559,8 +3559,8 @@ export const axonautEndpointOutputSchemas = {
 		quotation_lines: z
 			.array(
 				z.looseObject({
-					product_id: identifier.nullish(),
-					product_internal_id: identifier.nullish(),
+					product_id: replyId.nullish(),
+					product_internal_id: replyId.nullish(),
 					product_code: z.string().nullish(),
 					product_name: z.string().nullish(),
 					title: z.string().nullish(),
@@ -3601,11 +3601,11 @@ export const axonautEndpointOutputSchemas = {
 		last_update_date: z.string().nullish(),
 		status: z.string().nullish(),
 		date_customer_answer: z.string().nullish(),
-		user_id: identifier.nullish(),
-		company_id: identifier.nullish(),
+		user_id: replyId.nullish(),
+		company_id: replyId.nullish(),
 		company_name: z.string().nullish(),
-		project_id: identifier.nullish(),
-		contract_id: identifier.nullish(),
+		project_id: replyId.nullish(),
+		contract_id: replyId.nullish(),
 		global_discount_amount: z.union([z.number(), z.string()]).nullish(),
 		global_discount_amount_with_tax: z
 			.union([z.number(), z.string()])
@@ -3619,7 +3619,7 @@ export const axonautEndpointOutputSchemas = {
 			.array(
 				z.looseObject({
 					amount: z.union([z.number(), z.string()]).nullish(),
-					payment_nature_id: identifier.nullish(),
+					payment_nature_id: replyId.nullish(),
 					payment_nature_name: z.string().nullish(),
 					reference: z.string().nullish(),
 				}),
@@ -3632,8 +3632,8 @@ export const axonautEndpointOutputSchemas = {
 		quotation_lines: z
 			.array(
 				z.looseObject({
-					product_id: identifier.nullish(),
-					product_internal_id: identifier.nullish(),
+					product_id: replyId.nullish(),
+					product_internal_id: replyId.nullish(),
 					product_code: z.string().nullish(),
 					product_name: z.string().nullish(),
 					title: z.string().nullish(),
@@ -3674,11 +3674,11 @@ export const axonautEndpointOutputSchemas = {
 		last_update_date: z.string().nullish(),
 		status: z.string().nullish(),
 		date_customer_answer: z.string().nullish(),
-		user_id: identifier.nullish(),
-		company_id: identifier.nullish(),
+		user_id: replyId.nullish(),
+		company_id: replyId.nullish(),
 		company_name: z.string().nullish(),
-		project_id: identifier.nullish(),
-		contract_id: identifier.nullish(),
+		project_id: replyId.nullish(),
+		contract_id: replyId.nullish(),
 		global_discount_amount: z.union([z.number(), z.string()]).nullish(),
 		global_discount_amount_with_tax: z
 			.union([z.number(), z.string()])
@@ -3692,7 +3692,7 @@ export const axonautEndpointOutputSchemas = {
 			.array(
 				z.looseObject({
 					amount: z.union([z.number(), z.string()]).nullish(),
-					payment_nature_id: identifier.nullish(),
+					payment_nature_id: replyId.nullish(),
 					payment_nature_name: z.string().nullish(),
 					reference: z.string().nullish(),
 				}),
@@ -3705,8 +3705,8 @@ export const axonautEndpointOutputSchemas = {
 		quotation_lines: z
 			.array(
 				z.looseObject({
-					product_id: identifier.nullish(),
-					product_internal_id: identifier.nullish(),
+					product_id: replyId.nullish(),
+					product_internal_id: replyId.nullish(),
 					product_code: z.string().nullish(),
 					product_name: z.string().nullish(),
 					title: z.string().nullish(),
@@ -3747,11 +3747,11 @@ export const axonautEndpointOutputSchemas = {
 		last_update_date: z.string().nullish(),
 		status: z.string().nullish(),
 		date_customer_answer: z.string().nullish(),
-		user_id: identifier.nullish(),
-		company_id: identifier.nullish(),
+		user_id: replyId.nullish(),
+		company_id: replyId.nullish(),
 		company_name: z.string().nullish(),
-		project_id: identifier.nullish(),
-		contract_id: identifier.nullish(),
+		project_id: replyId.nullish(),
+		contract_id: replyId.nullish(),
 		global_discount_amount: z.union([z.number(), z.string()]).nullish(),
 		global_discount_amount_with_tax: z
 			.union([z.number(), z.string()])
@@ -3765,7 +3765,7 @@ export const axonautEndpointOutputSchemas = {
 			.array(
 				z.looseObject({
 					amount: z.union([z.number(), z.string()]).nullish(),
-					payment_nature_id: identifier.nullish(),
+					payment_nature_id: replyId.nullish(),
 					payment_nature_name: z.string().nullish(),
 					reference: z.string().nullish(),
 				}),
@@ -3778,8 +3778,8 @@ export const axonautEndpointOutputSchemas = {
 		quotation_lines: z
 			.array(
 				z.looseObject({
-					product_id: identifier.nullish(),
-					product_internal_id: identifier.nullish(),
+					product_id: replyId.nullish(),
+					product_internal_id: replyId.nullish(),
 					product_code: z.string().nullish(),
 					product_name: z.string().nullish(),
 					title: z.string().nullish(),
@@ -3812,16 +3812,16 @@ export const axonautEndpointOutputSchemas = {
 	}),
 	'orders.list': z.array(
 		z.looseObject({
-			id: identifier.nullish(),
+			id: replyId.nullish(),
 			start_date: z.string().nullish(),
 			end_date: z.string().nullish(),
 			expected_delivery_date: z.string().nullish(),
 			actual_delivery_date: z.string().nullish(),
 			last_update_date: z.string().nullish(),
 			first_invoice_planned_date: z.string().nullish(),
-			theme_id: identifier.nullish(),
-			invoice_address_id: identifier.nullish(),
-			delivery_address_id: identifier.nullish(),
+			theme_id: replyId.nullish(),
+			invoice_address_id: replyId.nullish(),
+			delivery_address_id: replyId.nullish(),
 			reference: z.string().nullish(),
 			generate_and_send_recurring_invoices: z
 				.union([z.number(), z.string()])
@@ -3830,14 +3830,14 @@ export const axonautEndpointOutputSchemas = {
 			preauthorized_debit: z.boolean().nullish(),
 			project: z
 				.looseObject({
-					id: identifier.nullish(),
+					id: replyId.nullish(),
 					number: z.string().nullish(),
 					name: z.string().nullish(),
 				})
 				.nullish(),
 			quotation: z
 				.looseObject({
-					id: identifier.nullish(),
+					id: replyId.nullish(),
 					pre_tax_amount: z.union([z.number(), z.string()]).nullish(),
 					chapters: z
 						.array(
@@ -3849,11 +3849,11 @@ export const axonautEndpointOutputSchemas = {
 						.nullish(),
 				})
 				.nullish(),
-			invoices_id: z.array(identifier.nullable()).nullish(),
+			invoices_id: z.array(replyId.nullable()).nullish(),
 			contract_forecasts: z
 				.array(
 					z.looseObject({
-						id: identifier.nullish(),
+						id: replyId.nullish(),
 						title: z.string().nullish(),
 						start_date: z.string().nullish(),
 						end_date: z.string().nullish(),
@@ -3875,7 +3875,7 @@ export const axonautEndpointOutputSchemas = {
 				.nullish(),
 			company: z
 				.looseObject({
-					id: identifier.nullish(),
+					id: replyId.nullish(),
 					name: z.string().nullish(),
 					thirdparty_code: z.string().nullish(),
 					comments: z.string().nullish(),
@@ -3915,16 +3915,16 @@ export const axonautEndpointOutputSchemas = {
 	),
 	'orders.listByCompany': z.array(
 		z.looseObject({
-			id: identifier.nullish(),
+			id: replyId.nullish(),
 			start_date: z.string().nullish(),
 			end_date: z.string().nullish(),
 			expected_delivery_date: z.string().nullish(),
 			actual_delivery_date: z.string().nullish(),
 			last_update_date: z.string().nullish(),
 			first_invoice_planned_date: z.string().nullish(),
-			theme_id: identifier.nullish(),
-			invoice_address_id: identifier.nullish(),
-			delivery_address_id: identifier.nullish(),
+			theme_id: replyId.nullish(),
+			invoice_address_id: replyId.nullish(),
+			delivery_address_id: replyId.nullish(),
 			reference: z.string().nullish(),
 			generate_and_send_recurring_invoices: z
 				.union([z.number(), z.string()])
@@ -3933,14 +3933,14 @@ export const axonautEndpointOutputSchemas = {
 			preauthorized_debit: z.boolean().nullish(),
 			project: z
 				.looseObject({
-					id: identifier.nullish(),
+					id: replyId.nullish(),
 					number: z.string().nullish(),
 					name: z.string().nullish(),
 				})
 				.nullish(),
 			quotation: z
 				.looseObject({
-					id: identifier.nullish(),
+					id: replyId.nullish(),
 					pre_tax_amount: z.union([z.number(), z.string()]).nullish(),
 					chapters: z
 						.array(
@@ -3952,11 +3952,11 @@ export const axonautEndpointOutputSchemas = {
 						.nullish(),
 				})
 				.nullish(),
-			invoices_id: z.array(identifier.nullable()).nullish(),
+			invoices_id: z.array(replyId.nullable()).nullish(),
 			contract_forecasts: z
 				.array(
 					z.looseObject({
-						id: identifier.nullish(),
+						id: replyId.nullish(),
 						title: z.string().nullish(),
 						start_date: z.string().nullish(),
 						end_date: z.string().nullish(),
@@ -3978,7 +3978,7 @@ export const axonautEndpointOutputSchemas = {
 				.nullish(),
 			company: z
 				.looseObject({
-					id: identifier.nullish(),
+					id: replyId.nullish(),
 					name: z.string().nullish(),
 					thirdparty_code: z.string().nullish(),
 					comments: z.string().nullish(),
@@ -4024,9 +4024,9 @@ export const axonautEndpointOutputSchemas = {
 		actual_delivery_date: z.string().nullish(),
 		last_update_date: z.string().nullish(),
 		first_invoice_planned_date: z.string().nullish(),
-		theme_id: identifier.nullish(),
-		invoice_address_id: identifier.nullish(),
-		delivery_address_id: identifier.nullish(),
+		theme_id: replyId.nullish(),
+		invoice_address_id: replyId.nullish(),
+		delivery_address_id: replyId.nullish(),
 		reference: z.string().nullish(),
 		generate_and_send_recurring_invoices: z
 			.union([z.number(), z.string()])
@@ -4035,14 +4035,14 @@ export const axonautEndpointOutputSchemas = {
 		preauthorized_debit: z.boolean().nullish(),
 		project: z
 			.looseObject({
-				id: identifier.nullish(),
+				id: replyId.nullish(),
 				number: z.string().nullish(),
 				name: z.string().nullish(),
 			})
 			.nullish(),
 		quotation: z
 			.looseObject({
-				id: identifier.nullish(),
+				id: replyId.nullish(),
 				pre_tax_amount: z.union([z.number(), z.string()]).nullish(),
 				chapters: z
 					.array(
@@ -4054,11 +4054,11 @@ export const axonautEndpointOutputSchemas = {
 					.nullish(),
 			})
 			.nullish(),
-		invoices_id: z.array(identifier.nullable()).nullish(),
+		invoices_id: z.array(replyId.nullable()).nullish(),
 		contract_forecasts: z
 			.array(
 				z.looseObject({
-					id: identifier.nullish(),
+					id: replyId.nullish(),
 					title: z.string().nullish(),
 					start_date: z.string().nullish(),
 					end_date: z.string().nullish(),
@@ -4080,7 +4080,7 @@ export const axonautEndpointOutputSchemas = {
 			.nullish(),
 		company: z
 			.looseObject({
-				id: identifier.nullish(),
+				id: replyId.nullish(),
 				name: z.string().nullish(),
 				thirdparty_code: z.string().nullish(),
 				comments: z.string().nullish(),
@@ -4125,9 +4125,9 @@ export const axonautEndpointOutputSchemas = {
 		actual_delivery_date: z.string().nullish(),
 		last_update_date: z.string().nullish(),
 		first_invoice_planned_date: z.string().nullish(),
-		theme_id: identifier.nullish(),
-		invoice_address_id: identifier.nullish(),
-		delivery_address_id: identifier.nullish(),
+		theme_id: replyId.nullish(),
+		invoice_address_id: replyId.nullish(),
+		delivery_address_id: replyId.nullish(),
 		reference: z.string().nullish(),
 		generate_and_send_recurring_invoices: z
 			.union([z.number(), z.string()])
@@ -4136,14 +4136,14 @@ export const axonautEndpointOutputSchemas = {
 		preauthorized_debit: z.boolean().nullish(),
 		project: z
 			.looseObject({
-				id: identifier.nullish(),
+				id: replyId.nullish(),
 				number: z.string().nullish(),
 				name: z.string().nullish(),
 			})
 			.nullish(),
 		quotation: z
 			.looseObject({
-				id: identifier.nullish(),
+				id: replyId.nullish(),
 				pre_tax_amount: z.union([z.number(), z.string()]).nullish(),
 				chapters: z
 					.array(
@@ -4155,11 +4155,11 @@ export const axonautEndpointOutputSchemas = {
 					.nullish(),
 			})
 			.nullish(),
-		invoices_id: z.array(identifier.nullable()).nullish(),
+		invoices_id: z.array(replyId.nullable()).nullish(),
 		contract_forecasts: z
 			.array(
 				z.looseObject({
-					id: identifier.nullish(),
+					id: replyId.nullish(),
 					title: z.string().nullish(),
 					start_date: z.string().nullish(),
 					end_date: z.string().nullish(),
@@ -4181,7 +4181,7 @@ export const axonautEndpointOutputSchemas = {
 			.nullish(),
 		company: z
 			.looseObject({
-				id: identifier.nullish(),
+				id: replyId.nullish(),
 				name: z.string().nullish(),
 				thirdparty_code: z.string().nullish(),
 				comments: z.string().nullish(),
@@ -4226,9 +4226,9 @@ export const axonautEndpointOutputSchemas = {
 		actual_delivery_date: z.string().nullish(),
 		last_update_date: z.string().nullish(),
 		first_invoice_planned_date: z.string().nullish(),
-		theme_id: identifier.nullish(),
-		invoice_address_id: identifier.nullish(),
-		delivery_address_id: identifier.nullish(),
+		theme_id: replyId.nullish(),
+		invoice_address_id: replyId.nullish(),
+		delivery_address_id: replyId.nullish(),
 		reference: z.string().nullish(),
 		generate_and_send_recurring_invoices: z
 			.union([z.number(), z.string()])
@@ -4237,14 +4237,14 @@ export const axonautEndpointOutputSchemas = {
 		preauthorized_debit: z.boolean().nullish(),
 		project: z
 			.looseObject({
-				id: identifier.nullish(),
+				id: replyId.nullish(),
 				number: z.string().nullish(),
 				name: z.string().nullish(),
 			})
 			.nullish(),
 		quotation: z
 			.looseObject({
-				id: identifier.nullish(),
+				id: replyId.nullish(),
 				pre_tax_amount: z.union([z.number(), z.string()]).nullish(),
 				chapters: z
 					.array(
@@ -4256,11 +4256,11 @@ export const axonautEndpointOutputSchemas = {
 					.nullish(),
 			})
 			.nullish(),
-		invoices_id: z.array(identifier.nullable()).nullish(),
+		invoices_id: z.array(replyId.nullable()).nullish(),
 		contract_forecasts: z
 			.array(
 				z.looseObject({
-					id: identifier.nullish(),
+					id: replyId.nullish(),
 					title: z.string().nullish(),
 					start_date: z.string().nullish(),
 					end_date: z.string().nullish(),
@@ -4282,7 +4282,7 @@ export const axonautEndpointOutputSchemas = {
 			.nullish(),
 		company: z
 			.looseObject({
-				id: identifier.nullish(),
+				id: replyId.nullish(),
 				name: z.string().nullish(),
 				thirdparty_code: z.string().nullish(),
 				comments: z.string().nullish(),
@@ -4327,9 +4327,9 @@ export const axonautEndpointOutputSchemas = {
 		actual_delivery_date: z.string().nullish(),
 		last_update_date: z.string().nullish(),
 		first_invoice_planned_date: z.string().nullish(),
-		theme_id: identifier.nullish(),
-		invoice_address_id: identifier.nullish(),
-		delivery_address_id: identifier.nullish(),
+		theme_id: replyId.nullish(),
+		invoice_address_id: replyId.nullish(),
+		delivery_address_id: replyId.nullish(),
 		reference: z.string().nullish(),
 		generate_and_send_recurring_invoices: z
 			.union([z.number(), z.string()])
@@ -4338,14 +4338,14 @@ export const axonautEndpointOutputSchemas = {
 		preauthorized_debit: z.boolean().nullish(),
 		project: z
 			.looseObject({
-				id: identifier.nullish(),
+				id: replyId.nullish(),
 				number: z.string().nullish(),
 				name: z.string().nullish(),
 			})
 			.nullish(),
 		quotation: z
 			.looseObject({
-				id: identifier.nullish(),
+				id: replyId.nullish(),
 				pre_tax_amount: z.union([z.number(), z.string()]).nullish(),
 				chapters: z
 					.array(
@@ -4357,11 +4357,11 @@ export const axonautEndpointOutputSchemas = {
 					.nullish(),
 			})
 			.nullish(),
-		invoices_id: z.array(identifier.nullable()).nullish(),
+		invoices_id: z.array(replyId.nullable()).nullish(),
 		contract_forecasts: z
 			.array(
 				z.looseObject({
-					id: identifier.nullish(),
+					id: replyId.nullish(),
 					title: z.string().nullish(),
 					start_date: z.string().nullish(),
 					end_date: z.string().nullish(),
@@ -4383,7 +4383,7 @@ export const axonautEndpointOutputSchemas = {
 			.nullish(),
 		company: z
 			.looseObject({
-				id: identifier.nullish(),
+				id: replyId.nullish(),
 				name: z.string().nullish(),
 				thirdparty_code: z.string().nullish(),
 				comments: z.string().nullish(),
@@ -4428,9 +4428,9 @@ export const axonautEndpointOutputSchemas = {
 		actual_delivery_date: z.string().nullish(),
 		last_update_date: z.string().nullish(),
 		first_invoice_planned_date: z.string().nullish(),
-		theme_id: identifier.nullish(),
-		invoice_address_id: identifier.nullish(),
-		delivery_address_id: identifier.nullish(),
+		theme_id: replyId.nullish(),
+		invoice_address_id: replyId.nullish(),
+		delivery_address_id: replyId.nullish(),
 		reference: z.string().nullish(),
 		generate_and_send_recurring_invoices: z
 			.union([z.number(), z.string()])
@@ -4439,14 +4439,14 @@ export const axonautEndpointOutputSchemas = {
 		preauthorized_debit: z.boolean().nullish(),
 		project: z
 			.looseObject({
-				id: identifier.nullish(),
+				id: replyId.nullish(),
 				number: z.string().nullish(),
 				name: z.string().nullish(),
 			})
 			.nullish(),
 		quotation: z
 			.looseObject({
-				id: identifier.nullish(),
+				id: replyId.nullish(),
 				pre_tax_amount: z.union([z.number(), z.string()]).nullish(),
 				chapters: z
 					.array(
@@ -4458,11 +4458,11 @@ export const axonautEndpointOutputSchemas = {
 					.nullish(),
 			})
 			.nullish(),
-		invoices_id: z.array(identifier.nullable()).nullish(),
+		invoices_id: z.array(replyId.nullable()).nullish(),
 		contract_forecasts: z
 			.array(
 				z.looseObject({
-					id: identifier.nullish(),
+					id: replyId.nullish(),
 					title: z.string().nullish(),
 					start_date: z.string().nullish(),
 					end_date: z.string().nullish(),
@@ -4484,7 +4484,7 @@ export const axonautEndpointOutputSchemas = {
 			.nullish(),
 		company: z
 			.looseObject({
-				id: identifier.nullish(),
+				id: replyId.nullish(),
 				name: z.string().nullish(),
 				thirdparty_code: z.string().nullish(),
 				comments: z.string().nullish(),
@@ -4524,8 +4524,8 @@ export const axonautEndpointOutputSchemas = {
 	'orders.remove': z.null(),
 	'orderForecasts.list': z.array(
 		z.looseObject({
-			id: identifier.nullish(),
-			contract_id: identifier.nullish(),
+			id: replyId.nullish(),
+			contract_id: replyId.nullish(),
 			title: z.string().nullish(),
 			first_invoice_planned_date: z.string().nullish(),
 			end_date: z.string().nullish(),
@@ -4537,7 +4537,7 @@ export const axonautEndpointOutputSchemas = {
 			products: z
 				.array(
 					z.looseObject({
-						id: identifier.nullish(),
+						id: replyId.nullish(),
 						product_code: z.string().nullish(),
 						name: z.string().nullish(),
 						description: z.string().nullish(),
@@ -4576,13 +4576,13 @@ export const axonautEndpointOutputSchemas = {
 			advance_unit_is_percent: z.boolean().nullish(),
 			pre_tax_amount: z.union([z.number(), z.string()]).nullish(),
 			total_amount: z.union([z.number(), z.string()]).nullish(),
-			invoices_id: z.array(identifier.nullable()).nullish(),
+			invoices_id: z.array(replyId.nullable()).nullish(),
 			is_totally_billed: z.boolean().nullish(),
 		}),
 	),
 	'orderForecasts.get': z.looseObject({
 		id: identifier,
-		contract_id: identifier.nullish(),
+		contract_id: replyId.nullish(),
 		title: z.string().nullish(),
 		first_invoice_planned_date: z.string().nullish(),
 		end_date: z.string().nullish(),
@@ -4594,7 +4594,7 @@ export const axonautEndpointOutputSchemas = {
 		products: z
 			.array(
 				z.looseObject({
-					id: identifier.nullish(),
+					id: replyId.nullish(),
 					product_code: z.string().nullish(),
 					name: z.string().nullish(),
 					description: z.string().nullish(),
@@ -4633,12 +4633,12 @@ export const axonautEndpointOutputSchemas = {
 		advance_unit_is_percent: z.boolean().nullish(),
 		pre_tax_amount: z.union([z.number(), z.string()]).nullish(),
 		total_amount: z.union([z.number(), z.string()]).nullish(),
-		invoices_id: z.array(identifier.nullable()).nullish(),
+		invoices_id: z.array(replyId.nullable()).nullish(),
 		is_totally_billed: z.boolean().nullish(),
 	}),
 	'orderForecasts.create': z.looseObject({
 		id: identifier,
-		contract_id: identifier.nullish(),
+		contract_id: replyId.nullish(),
 		title: z.string().nullish(),
 		first_invoice_planned_date: z.string().nullish(),
 		end_date: z.string().nullish(),
@@ -4650,7 +4650,7 @@ export const axonautEndpointOutputSchemas = {
 		products: z
 			.array(
 				z.looseObject({
-					id: identifier.nullish(),
+					id: replyId.nullish(),
 					product_code: z.string().nullish(),
 					name: z.string().nullish(),
 					description: z.string().nullish(),
@@ -4689,12 +4689,12 @@ export const axonautEndpointOutputSchemas = {
 		advance_unit_is_percent: z.boolean().nullish(),
 		pre_tax_amount: z.union([z.number(), z.string()]).nullish(),
 		total_amount: z.union([z.number(), z.string()]).nullish(),
-		invoices_id: z.array(identifier.nullable()).nullish(),
+		invoices_id: z.array(replyId.nullable()).nullish(),
 		is_totally_billed: z.boolean().nullish(),
 	}),
 	'orderForecasts.update': z.looseObject({
 		id: identifier,
-		contract_id: identifier.nullish(),
+		contract_id: replyId.nullish(),
 		title: z.string().nullish(),
 		first_invoice_planned_date: z.string().nullish(),
 		end_date: z.string().nullish(),
@@ -4706,7 +4706,7 @@ export const axonautEndpointOutputSchemas = {
 		products: z
 			.array(
 				z.looseObject({
-					id: identifier.nullish(),
+					id: replyId.nullish(),
 					product_code: z.string().nullish(),
 					name: z.string().nullish(),
 					description: z.string().nullish(),
@@ -4745,13 +4745,13 @@ export const axonautEndpointOutputSchemas = {
 		advance_unit_is_percent: z.boolean().nullish(),
 		pre_tax_amount: z.union([z.number(), z.string()]).nullish(),
 		total_amount: z.union([z.number(), z.string()]).nullish(),
-		invoices_id: z.array(identifier.nullable()).nullish(),
+		invoices_id: z.array(replyId.nullable()).nullish(),
 		is_totally_billed: z.boolean().nullish(),
 	}),
 	'orderForecasts.remove': z.null(),
 	'invoices.list': z.array(
 		z.looseObject({
-			id: identifier.nullish(),
+			id: replyId.nullish(),
 			number: z.string().nullish(),
 			date: z.string().nullish(),
 			sent_date: z.string().nullish(),
@@ -4787,20 +4787,20 @@ export const axonautEndpointOutputSchemas = {
 			margin: z.union([z.number(), z.string()]).nullish(),
 			mandatory_mentions: z.string().nullish(),
 			payment_terms: z.string().nullish(),
-			theme_id: identifier.nullish(),
+			theme_id: replyId.nullish(),
 			outstanding_amount: z.union([z.number(), z.string()]).nullish(),
 			frequency_in_months: z.union([z.number(), z.string()]).nullish(),
 			business_user: z.string().nullish(),
 			public_path: z.string().nullish(),
 			paid_invoice_pdf: z.string().nullish(),
 			customer_portal_url: z.string().nullish(),
-			contract_id: identifier.nullish(),
-			project_id: identifier.nullish(),
+			contract_id: replyId.nullish(),
+			project_id: replyId.nullish(),
 			is_imported: z.boolean().nullish(),
 			invoice_lines: z
 				.array(
 					z.looseObject({
-						product_id: identifier.nullish(),
+						product_id: replyId.nullish(),
 						product_name: z.string().nullish(),
 						product_code: z.string().nullish(),
 						name: z.string().nullish(),
@@ -4817,7 +4817,7 @@ export const axonautEndpointOutputSchemas = {
 						taxes: z
 							.array(
 								z.looseObject({
-									id: identifier.nullish(),
+									id: replyId.nullish(),
 									rate: z.union([z.number(), z.string()]).nullish(),
 									name: z.string().nullish(),
 									accounting_code: z.union([z.number(), z.string()]).nullish(),
@@ -4837,7 +4837,7 @@ export const axonautEndpointOutputSchemas = {
 				.nullish(),
 			company: z
 				.looseObject({
-					id: identifier.nullish(),
+					id: replyId.nullish(),
 					name: z.string().nullish(),
 					is_supplier: z.boolean().nullish(),
 					is_prospect: z.boolean().nullish(),
@@ -4868,7 +4868,7 @@ export const axonautEndpointOutputSchemas = {
 	),
 	'invoices.listByCompany': z.array(
 		z.looseObject({
-			id: identifier.nullish(),
+			id: replyId.nullish(),
 			number: z.string().nullish(),
 			date: z.string().nullish(),
 			sent_date: z.string().nullish(),
@@ -4904,20 +4904,20 @@ export const axonautEndpointOutputSchemas = {
 			margin: z.union([z.number(), z.string()]).nullish(),
 			mandatory_mentions: z.string().nullish(),
 			payment_terms: z.string().nullish(),
-			theme_id: identifier.nullish(),
+			theme_id: replyId.nullish(),
 			outstanding_amount: z.union([z.number(), z.string()]).nullish(),
 			frequency_in_months: z.union([z.number(), z.string()]).nullish(),
 			business_user: z.string().nullish(),
 			public_path: z.string().nullish(),
 			paid_invoice_pdf: z.string().nullish(),
 			customer_portal_url: z.string().nullish(),
-			contract_id: identifier.nullish(),
-			project_id: identifier.nullish(),
+			contract_id: replyId.nullish(),
+			project_id: replyId.nullish(),
 			is_imported: z.boolean().nullish(),
 			invoice_lines: z
 				.array(
 					z.looseObject({
-						product_id: identifier.nullish(),
+						product_id: replyId.nullish(),
 						product_name: z.string().nullish(),
 						product_code: z.string().nullish(),
 						name: z.string().nullish(),
@@ -4934,7 +4934,7 @@ export const axonautEndpointOutputSchemas = {
 						taxes: z
 							.array(
 								z.looseObject({
-									id: identifier.nullish(),
+									id: replyId.nullish(),
 									rate: z.union([z.number(), z.string()]).nullish(),
 									name: z.string().nullish(),
 									accounting_code: z.union([z.number(), z.string()]).nullish(),
@@ -4954,7 +4954,7 @@ export const axonautEndpointOutputSchemas = {
 				.nullish(),
 			company: z
 				.looseObject({
-					id: identifier.nullish(),
+					id: replyId.nullish(),
 					name: z.string().nullish(),
 					is_supplier: z.boolean().nullish(),
 					is_prospect: z.boolean().nullish(),
@@ -5020,20 +5020,20 @@ export const axonautEndpointOutputSchemas = {
 		margin: z.union([z.number(), z.string()]).nullish(),
 		mandatory_mentions: z.string().nullish(),
 		payment_terms: z.string().nullish(),
-		theme_id: identifier.nullish(),
+		theme_id: replyId.nullish(),
 		outstanding_amount: z.union([z.number(), z.string()]).nullish(),
 		frequency_in_months: z.union([z.number(), z.string()]).nullish(),
 		business_user: z.string().nullish(),
 		public_path: z.string().nullish(),
 		paid_invoice_pdf: z.string().nullish(),
 		customer_portal_url: z.string().nullish(),
-		contract_id: identifier.nullish(),
-		project_id: identifier.nullish(),
+		contract_id: replyId.nullish(),
+		project_id: replyId.nullish(),
 		is_imported: z.boolean().nullish(),
 		invoice_lines: z
 			.array(
 				z.looseObject({
-					product_id: identifier.nullish(),
+					product_id: replyId.nullish(),
 					product_name: z.string().nullish(),
 					product_code: z.string().nullish(),
 					name: z.string().nullish(),
@@ -5050,7 +5050,7 @@ export const axonautEndpointOutputSchemas = {
 					taxes: z
 						.array(
 							z.looseObject({
-								id: identifier.nullish(),
+								id: replyId.nullish(),
 								rate: z.union([z.number(), z.string()]).nullish(),
 								name: z.string().nullish(),
 								accounting_code: z.union([z.number(), z.string()]).nullish(),
@@ -5070,7 +5070,7 @@ export const axonautEndpointOutputSchemas = {
 			.nullish(),
 		company: z
 			.looseObject({
-				id: identifier.nullish(),
+				id: replyId.nullish(),
 				name: z.string().nullish(),
 				is_supplier: z.boolean().nullish(),
 				is_prospect: z.boolean().nullish(),
@@ -5136,20 +5136,20 @@ export const axonautEndpointOutputSchemas = {
 		margin: z.union([z.number(), z.string()]).nullish(),
 		mandatory_mentions: z.string().nullish(),
 		payment_terms: z.string().nullish(),
-		theme_id: identifier.nullish(),
+		theme_id: replyId.nullish(),
 		outstanding_amount: z.union([z.number(), z.string()]).nullish(),
 		frequency_in_months: z.union([z.number(), z.string()]).nullish(),
 		business_user: z.string().nullish(),
 		public_path: z.string().nullish(),
 		paid_invoice_pdf: z.string().nullish(),
 		customer_portal_url: z.string().nullish(),
-		contract_id: identifier.nullish(),
-		project_id: identifier.nullish(),
+		contract_id: replyId.nullish(),
+		project_id: replyId.nullish(),
 		is_imported: z.boolean().nullish(),
 		invoice_lines: z
 			.array(
 				z.looseObject({
-					product_id: identifier.nullish(),
+					product_id: replyId.nullish(),
 					product_name: z.string().nullish(),
 					product_code: z.string().nullish(),
 					name: z.string().nullish(),
@@ -5166,7 +5166,7 @@ export const axonautEndpointOutputSchemas = {
 					taxes: z
 						.array(
 							z.looseObject({
-								id: identifier.nullish(),
+								id: replyId.nullish(),
 								rate: z.union([z.number(), z.string()]).nullish(),
 								name: z.string().nullish(),
 								accounting_code: z.union([z.number(), z.string()]).nullish(),
@@ -5186,7 +5186,7 @@ export const axonautEndpointOutputSchemas = {
 			.nullish(),
 		company: z
 			.looseObject({
-				id: identifier.nullish(),
+				id: replyId.nullish(),
 				name: z.string().nullish(),
 				is_supplier: z.boolean().nullish(),
 				is_prospect: z.boolean().nullish(),
@@ -5216,7 +5216,7 @@ export const axonautEndpointOutputSchemas = {
 	}),
 	'themes.list': z.array(
 		z.looseObject({
-			id: identifier.nullish(),
+			id: replyId.nullish(),
 			name: z.string().nullish(),
 			payment_terms: z.string().nullish(),
 			mandatory_mentions: z.string().nullish(),
@@ -5224,8 +5224,8 @@ export const axonautEndpointOutputSchemas = {
 	),
 	'invoicePayments.list': z.array(
 		z.looseObject({
-			id: identifier.nullish(),
-			invoice_id: identifier.nullish(),
+			id: replyId.nullish(),
+			invoice_id: replyId.nullish(),
 			amount: z.union([z.number(), z.string()]).nullish(),
 			date: z.string().nullish(),
 			reference: z.string().nullish(),
@@ -5233,7 +5233,7 @@ export const axonautEndpointOutputSchemas = {
 			bank_transactions: z
 				.array(
 					z.looseObject({
-						id: identifier.nullish(),
+						id: replyId.nullish(),
 						operation_date: z.string().nullish(),
 						amount: z.string().nullish(),
 						description: z.string().nullish(),
@@ -5244,7 +5244,7 @@ export const axonautEndpointOutputSchemas = {
 	),
 	'invoicePayments.create': z.looseObject({
 		id: identifier,
-		invoice_id: identifier.nullish(),
+		invoice_id: replyId.nullish(),
 		amount: z.union([z.number(), z.string()]).nullish(),
 		date: z.string().nullish(),
 		reference: z.string().nullish(),
@@ -5252,7 +5252,7 @@ export const axonautEndpointOutputSchemas = {
 		bank_transactions: z
 			.array(
 				z.looseObject({
-					id: identifier.nullish(),
+					id: replyId.nullish(),
 					operation_date: z.string().nullish(),
 					amount: z.string().nullish(),
 					description: z.string().nullish(),
@@ -5262,7 +5262,7 @@ export const axonautEndpointOutputSchemas = {
 	}),
 	'deliveryNotes.list': z.array(
 		z.looseObject({
-			id: identifier.nullish(),
+			id: replyId.nullish(),
 			delivery_form_date: z.string().nullish(),
 			title: z.string().nullish(),
 			file_name: z.string().nullish(),
@@ -5282,7 +5282,7 @@ export const axonautEndpointOutputSchemas = {
 			products: z
 				.array(
 					z.looseObject({
-						id: identifier.nullish(),
+						id: replyId.nullish(),
 						name: z.string().nullish(),
 						product_code: z.string().nullish(),
 						description: z.string().nullish(),
@@ -5298,7 +5298,7 @@ export const axonautEndpointOutputSchemas = {
 						location: z.string().nullish(),
 						unit: z.string().nullish(),
 						disabled: z.boolean().nullish(),
-						internal_id: identifier.nullish(),
+						internal_id: replyId.nullish(),
 						stock: z.union([z.number(), z.string()]).nullish(),
 						stock_threshold: z.union([z.number(), z.string()]).nullish(),
 						weighted_average_cost: z.union([z.number(), z.string()]).nullish(),
@@ -5314,18 +5314,18 @@ export const axonautEndpointOutputSchemas = {
 			delivery_form_lines: z
 				.array(
 					z.looseObject({
-						id: identifier.nullish(),
-						product_id: identifier.nullish(),
+						id: replyId.nullish(),
+						product_id: replyId.nullish(),
 						name: z.string().nullish(),
 						details: z.string().nullish(),
 						quantity: z.union([z.number(), z.string()]).nullish(),
 					}),
 				)
 				.nullish(),
-			company_id: identifier.nullish(),
-			contract_id: identifier.nullish(),
-			invoice_id: identifier.nullish(),
-			project_id: identifier.nullish(),
+			company_id: replyId.nullish(),
+			contract_id: replyId.nullish(),
+			invoice_id: replyId.nullish(),
+			project_id: replyId.nullish(),
 		}),
 	),
 	'deliveryNotes.get': z.looseObject({
@@ -5349,7 +5349,7 @@ export const axonautEndpointOutputSchemas = {
 		products: z
 			.array(
 				z.looseObject({
-					id: identifier.nullish(),
+					id: replyId.nullish(),
 					name: z.string().nullish(),
 					product_code: z.string().nullish(),
 					description: z.string().nullish(),
@@ -5365,7 +5365,7 @@ export const axonautEndpointOutputSchemas = {
 					location: z.string().nullish(),
 					unit: z.string().nullish(),
 					disabled: z.boolean().nullish(),
-					internal_id: identifier.nullish(),
+					internal_id: replyId.nullish(),
 					stock: z.union([z.number(), z.string()]).nullish(),
 					stock_threshold: z.union([z.number(), z.string()]).nullish(),
 					weighted_average_cost: z.union([z.number(), z.string()]).nullish(),
@@ -5381,18 +5381,18 @@ export const axonautEndpointOutputSchemas = {
 		delivery_form_lines: z
 			.array(
 				z.looseObject({
-					id: identifier.nullish(),
-					product_id: identifier.nullish(),
+					id: replyId.nullish(),
+					product_id: replyId.nullish(),
 					name: z.string().nullish(),
 					details: z.string().nullish(),
 					quantity: z.union([z.number(), z.string()]).nullish(),
 				}),
 			)
 			.nullish(),
-		company_id: identifier.nullish(),
-		contract_id: identifier.nullish(),
-		invoice_id: identifier.nullish(),
-		project_id: identifier.nullish(),
+		company_id: replyId.nullish(),
+		contract_id: replyId.nullish(),
+		invoice_id: replyId.nullish(),
+		project_id: replyId.nullish(),
 	}),
 	'deliveryNotes.download': FileOutputSchema,
 	'deliveryNotes.create': z.looseObject({
@@ -5416,7 +5416,7 @@ export const axonautEndpointOutputSchemas = {
 		products: z
 			.array(
 				z.looseObject({
-					id: identifier.nullish(),
+					id: replyId.nullish(),
 					name: z.string().nullish(),
 					product_code: z.string().nullish(),
 					description: z.string().nullish(),
@@ -5432,7 +5432,7 @@ export const axonautEndpointOutputSchemas = {
 					location: z.string().nullish(),
 					unit: z.string().nullish(),
 					disabled: z.boolean().nullish(),
-					internal_id: identifier.nullish(),
+					internal_id: replyId.nullish(),
 					stock: z.union([z.number(), z.string()]).nullish(),
 					stock_threshold: z.union([z.number(), z.string()]).nullish(),
 					weighted_average_cost: z.union([z.number(), z.string()]).nullish(),
@@ -5448,22 +5448,22 @@ export const axonautEndpointOutputSchemas = {
 		delivery_form_lines: z
 			.array(
 				z.looseObject({
-					id: identifier.nullish(),
-					product_id: identifier.nullish(),
+					id: replyId.nullish(),
+					product_id: replyId.nullish(),
 					name: z.string().nullish(),
 					details: z.string().nullish(),
 					quantity: z.union([z.number(), z.string()]).nullish(),
 				}),
 			)
 			.nullish(),
-		company_id: identifier.nullish(),
-		contract_id: identifier.nullish(),
-		invoice_id: identifier.nullish(),
-		project_id: identifier.nullish(),
+		company_id: replyId.nullish(),
+		contract_id: replyId.nullish(),
+		invoice_id: replyId.nullish(),
+		project_id: replyId.nullish(),
 	}),
 	'expenses.list': z.array(
 		z.looseObject({
-			id: identifier.nullish(),
+			id: replyId.nullish(),
 			title: z.string().nullish(),
 			date: z.string().nullish(),
 			number: z.string().nullish(),
@@ -5485,21 +5485,21 @@ export const axonautEndpointOutputSchemas = {
 			currency: z.string().nullish(),
 			accounting_code: z.string().nullish(),
 			accounting_code_name: z.string().nullish(),
-			supplier_contract_id: identifier.nullish(),
-			supplier_id: identifier.nullish(),
+			supplier_contract_id: replyId.nullish(),
+			supplier_id: replyId.nullish(),
 			supplier_name: z.string().nullish(),
-			company_id: identifier.nullish(),
-			project_id: identifier.nullish(),
+			company_id: replyId.nullish(),
+			project_id: replyId.nullish(),
 			projects: z
 				.array(
 					z.looseObject({
-						project_id: identifier.nullish(),
+						project_id: replyId.nullish(),
 						amount: z.union([z.number(), z.string()]).nullish(),
 					}),
 				)
 				.nullish(),
-			workforce_id: identifier.nullish(),
-			payslip_id: identifier.nullish(),
+			workforce_id: replyId.nullish(),
+			payslip_id: replyId.nullish(),
 			public_path: z.string().nullish(),
 			expense_lines: z
 				.array(
@@ -5508,14 +5508,14 @@ export const axonautEndpointOutputSchemas = {
 						quantity: z.union([z.number(), z.string()]).nullish(),
 						total_pre_tax_amount: z.union([z.number(), z.string()]).nullish(),
 						accounting_code: z.string().nullish(),
-						product_id: identifier.nullish(),
+						product_id: replyId.nullish(),
 					}),
 				)
 				.nullish(),
 			tax_rates: z
 				.array(
 					z.looseObject({
-						id: identifier.nullish(),
+						id: replyId.nullish(),
 						name: z.string().nullish(),
 						tax_rate: z.union([z.number(), z.string()]).nullish(),
 						accounting_code: z.union([z.number(), z.string()]).nullish(),
@@ -5548,21 +5548,21 @@ export const axonautEndpointOutputSchemas = {
 		currency: z.string().nullish(),
 		accounting_code: z.string().nullish(),
 		accounting_code_name: z.string().nullish(),
-		supplier_contract_id: identifier.nullish(),
-		supplier_id: identifier.nullish(),
+		supplier_contract_id: replyId.nullish(),
+		supplier_id: replyId.nullish(),
 		supplier_name: z.string().nullish(),
-		company_id: identifier.nullish(),
-		project_id: identifier.nullish(),
+		company_id: replyId.nullish(),
+		project_id: replyId.nullish(),
 		projects: z
 			.array(
 				z.looseObject({
-					project_id: identifier.nullish(),
+					project_id: replyId.nullish(),
 					amount: z.union([z.number(), z.string()]).nullish(),
 				}),
 			)
 			.nullish(),
-		workforce_id: identifier.nullish(),
-		payslip_id: identifier.nullish(),
+		workforce_id: replyId.nullish(),
+		payslip_id: replyId.nullish(),
 		public_path: z.string().nullish(),
 		expense_lines: z
 			.array(
@@ -5571,14 +5571,14 @@ export const axonautEndpointOutputSchemas = {
 					quantity: z.union([z.number(), z.string()]).nullish(),
 					total_pre_tax_amount: z.union([z.number(), z.string()]).nullish(),
 					accounting_code: z.string().nullish(),
-					product_id: identifier.nullish(),
+					product_id: replyId.nullish(),
 				}),
 			)
 			.nullish(),
 		tax_rates: z
 			.array(
 				z.looseObject({
-					id: identifier.nullish(),
+					id: replyId.nullish(),
 					name: z.string().nullish(),
 					tax_rate: z.union([z.number(), z.string()]).nullish(),
 					accounting_code: z.union([z.number(), z.string()]).nullish(),
@@ -5610,21 +5610,21 @@ export const axonautEndpointOutputSchemas = {
 		currency: z.string().nullish(),
 		accounting_code: z.string().nullish(),
 		accounting_code_name: z.string().nullish(),
-		supplier_contract_id: identifier.nullish(),
-		supplier_id: identifier.nullish(),
+		supplier_contract_id: replyId.nullish(),
+		supplier_id: replyId.nullish(),
 		supplier_name: z.string().nullish(),
-		company_id: identifier.nullish(),
-		project_id: identifier.nullish(),
+		company_id: replyId.nullish(),
+		project_id: replyId.nullish(),
 		projects: z
 			.array(
 				z.looseObject({
-					project_id: identifier.nullish(),
+					project_id: replyId.nullish(),
 					amount: z.union([z.number(), z.string()]).nullish(),
 				}),
 			)
 			.nullish(),
-		workforce_id: identifier.nullish(),
-		payslip_id: identifier.nullish(),
+		workforce_id: replyId.nullish(),
+		payslip_id: replyId.nullish(),
 		public_path: z.string().nullish(),
 		expense_lines: z
 			.array(
@@ -5633,14 +5633,14 @@ export const axonautEndpointOutputSchemas = {
 					quantity: z.union([z.number(), z.string()]).nullish(),
 					total_pre_tax_amount: z.union([z.number(), z.string()]).nullish(),
 					accounting_code: z.string().nullish(),
-					product_id: identifier.nullish(),
+					product_id: replyId.nullish(),
 				}),
 			)
 			.nullish(),
 		tax_rates: z
 			.array(
 				z.looseObject({
-					id: identifier.nullish(),
+					id: replyId.nullish(),
 					name: z.string().nullish(),
 					tax_rate: z.union([z.number(), z.string()]).nullish(),
 					accounting_code: z.union([z.number(), z.string()]).nullish(),
@@ -5672,21 +5672,21 @@ export const axonautEndpointOutputSchemas = {
 		currency: z.string().nullish(),
 		accounting_code: z.string().nullish(),
 		accounting_code_name: z.string().nullish(),
-		supplier_contract_id: identifier.nullish(),
-		supplier_id: identifier.nullish(),
+		supplier_contract_id: replyId.nullish(),
+		supplier_id: replyId.nullish(),
 		supplier_name: z.string().nullish(),
-		company_id: identifier.nullish(),
-		project_id: identifier.nullish(),
+		company_id: replyId.nullish(),
+		project_id: replyId.nullish(),
 		projects: z
 			.array(
 				z.looseObject({
-					project_id: identifier.nullish(),
+					project_id: replyId.nullish(),
 					amount: z.union([z.number(), z.string()]).nullish(),
 				}),
 			)
 			.nullish(),
-		workforce_id: identifier.nullish(),
-		payslip_id: identifier.nullish(),
+		workforce_id: replyId.nullish(),
+		payslip_id: replyId.nullish(),
 		public_path: z.string().nullish(),
 		expense_lines: z
 			.array(
@@ -5695,14 +5695,14 @@ export const axonautEndpointOutputSchemas = {
 					quantity: z.union([z.number(), z.string()]).nullish(),
 					total_pre_tax_amount: z.union([z.number(), z.string()]).nullish(),
 					accounting_code: z.string().nullish(),
-					product_id: identifier.nullish(),
+					product_id: replyId.nullish(),
 				}),
 			)
 			.nullish(),
 		tax_rates: z
 			.array(
 				z.looseObject({
-					id: identifier.nullish(),
+					id: replyId.nullish(),
 					name: z.string().nullish(),
 					tax_rate: z.union([z.number(), z.string()]).nullish(),
 					accounting_code: z.union([z.number(), z.string()]).nullish(),
@@ -5713,11 +5713,11 @@ export const axonautEndpointOutputSchemas = {
 	}),
 	'expensePayments.list': z.array(
 		z.looseObject({
-			id: identifier.nullish(),
+			id: replyId.nullish(),
 			amount: z.union([z.number(), z.string()]).nullish(),
 			date: z.string().nullish(),
 			reference: z.string().nullish(),
-			expense_id: identifier.nullish(),
+			expense_id: replyId.nullish(),
 		}),
 	),
 	'expensePayments.create': z.looseObject({
@@ -5725,16 +5725,16 @@ export const axonautEndpointOutputSchemas = {
 		amount: z.union([z.number(), z.string()]).nullish(),
 		date: z.string().nullish(),
 		reference: z.string().nullish(),
-		expense_id: identifier.nullish(),
+		expense_id: replyId.nullish(),
 	}),
 	'supplierOrders.list': z.array(
 		z.looseObject({
-			id: identifier.nullish(),
+			id: replyId.nullish(),
 			title: z.string().nullish(),
 			supplier: z
 				.looseObject({
-					id: identifier.nullish(),
-					company_id: identifier.nullish(),
+					id: replyId.nullish(),
+					company_id: replyId.nullish(),
 					name: z.string().nullish(),
 					prefered_tax_rate: z.string().nullish(),
 					thirdparty_code: z.union([z.number(), z.string()]).nullish(),
@@ -5753,12 +5753,12 @@ export const axonautEndpointOutputSchemas = {
 			comments: z.string().nullish(),
 			pre_tax_amount: z.union([z.number(), z.string()]).nullish(),
 			total_amount: z.union([z.number(), z.string()]).nullish(),
-			project_id: identifier.nullish(),
+			project_id: replyId.nullish(),
 			products: z
 				.array(
 					z.looseObject({
-						id: identifier.nullish(),
-						product_id: identifier.nullish(),
+						id: replyId.nullish(),
+						product_id: replyId.nullish(),
 						name: z.string().nullish(),
 						price: z.union([z.number(), z.string()]).nullish(),
 						quantity: z.union([z.number(), z.string()]).nullish(),
@@ -5778,16 +5778,16 @@ export const axonautEndpointOutputSchemas = {
 			order_forms: z
 				.array(
 					z.looseObject({
-						id: identifier.nullish(),
+						id: replyId.nullish(),
 						number: z.string().nullish(),
 					}),
 				)
 				.nullish(),
-			supplier_delivery_id: identifier.nullish(),
+			supplier_delivery_id: replyId.nullish(),
 			expenses: z
 				.array(
 					z.looseObject({
-						id: identifier.nullish(),
+						id: replyId.nullish(),
 						title: z.string().nullish(),
 						date: z.string().nullish(),
 						number: z.string().nullish(),
@@ -5811,21 +5811,21 @@ export const axonautEndpointOutputSchemas = {
 						currency: z.string().nullish(),
 						accounting_code: z.string().nullish(),
 						accounting_code_name: z.string().nullish(),
-						supplier_contract_id: identifier.nullish(),
-						supplier_id: identifier.nullish(),
+						supplier_contract_id: replyId.nullish(),
+						supplier_id: replyId.nullish(),
 						supplier_name: z.string().nullish(),
-						company_id: identifier.nullish(),
-						project_id: identifier.nullish(),
+						company_id: replyId.nullish(),
+						project_id: replyId.nullish(),
 						projects: z
 							.array(
 								z.looseObject({
-									project_id: identifier.nullish(),
+									project_id: replyId.nullish(),
 									amount: z.union([z.number(), z.string()]).nullish(),
 								}),
 							)
 							.nullish(),
-						workforce_id: identifier.nullish(),
-						payslip_id: identifier.nullish(),
+						workforce_id: replyId.nullish(),
+						payslip_id: replyId.nullish(),
 						public_path: z.string().nullish(),
 						expense_lines: z
 							.array(
@@ -5836,14 +5836,14 @@ export const axonautEndpointOutputSchemas = {
 										.union([z.number(), z.string()])
 										.nullish(),
 									accounting_code: z.string().nullish(),
-									product_id: identifier.nullish(),
+									product_id: replyId.nullish(),
 								}),
 							)
 							.nullish(),
 						tax_rates: z
 							.array(
 								z.looseObject({
-									id: identifier.nullish(),
+									id: replyId.nullish(),
 									name: z.string().nullish(),
 									tax_rate: z.union([z.number(), z.string()]).nullish(),
 									accounting_code: z.union([z.number(), z.string()]).nullish(),
@@ -5867,8 +5867,8 @@ export const axonautEndpointOutputSchemas = {
 		title: z.string().nullish(),
 		supplier: z
 			.looseObject({
-				id: identifier.nullish(),
-				company_id: identifier.nullish(),
+				id: replyId.nullish(),
+				company_id: replyId.nullish(),
 				name: z.string().nullish(),
 				prefered_tax_rate: z.string().nullish(),
 				thirdparty_code: z.union([z.number(), z.string()]).nullish(),
@@ -5887,12 +5887,12 @@ export const axonautEndpointOutputSchemas = {
 		comments: z.string().nullish(),
 		pre_tax_amount: z.union([z.number(), z.string()]).nullish(),
 		total_amount: z.union([z.number(), z.string()]).nullish(),
-		project_id: identifier.nullish(),
+		project_id: replyId.nullish(),
 		products: z
 			.array(
 				z.looseObject({
-					id: identifier.nullish(),
-					product_id: identifier.nullish(),
+					id: replyId.nullish(),
+					product_id: replyId.nullish(),
 					name: z.string().nullish(),
 					price: z.union([z.number(), z.string()]).nullish(),
 					quantity: z.union([z.number(), z.string()]).nullish(),
@@ -5911,17 +5911,14 @@ export const axonautEndpointOutputSchemas = {
 			.nullish(),
 		order_forms: z
 			.array(
-				z.looseObject({
-					id: identifier.nullish(),
-					number: z.string().nullish(),
-				}),
+				z.looseObject({ id: replyId.nullish(), number: z.string().nullish() }),
 			)
 			.nullish(),
-		supplier_delivery_id: identifier.nullish(),
+		supplier_delivery_id: replyId.nullish(),
 		expenses: z
 			.array(
 				z.looseObject({
-					id: identifier.nullish(),
+					id: replyId.nullish(),
 					title: z.string().nullish(),
 					date: z.string().nullish(),
 					number: z.string().nullish(),
@@ -5945,21 +5942,21 @@ export const axonautEndpointOutputSchemas = {
 					currency: z.string().nullish(),
 					accounting_code: z.string().nullish(),
 					accounting_code_name: z.string().nullish(),
-					supplier_contract_id: identifier.nullish(),
-					supplier_id: identifier.nullish(),
+					supplier_contract_id: replyId.nullish(),
+					supplier_id: replyId.nullish(),
 					supplier_name: z.string().nullish(),
-					company_id: identifier.nullish(),
-					project_id: identifier.nullish(),
+					company_id: replyId.nullish(),
+					project_id: replyId.nullish(),
 					projects: z
 						.array(
 							z.looseObject({
-								project_id: identifier.nullish(),
+								project_id: replyId.nullish(),
 								amount: z.union([z.number(), z.string()]).nullish(),
 							}),
 						)
 						.nullish(),
-					workforce_id: identifier.nullish(),
-					payslip_id: identifier.nullish(),
+					workforce_id: replyId.nullish(),
+					payslip_id: replyId.nullish(),
 					public_path: z.string().nullish(),
 					expense_lines: z
 						.array(
@@ -5970,14 +5967,14 @@ export const axonautEndpointOutputSchemas = {
 									.union([z.number(), z.string()])
 									.nullish(),
 								accounting_code: z.string().nullish(),
-								product_id: identifier.nullish(),
+								product_id: replyId.nullish(),
 							}),
 						)
 						.nullish(),
 					tax_rates: z
 						.array(
 							z.looseObject({
-								id: identifier.nullish(),
+								id: replyId.nullish(),
 								name: z.string().nullish(),
 								tax_rate: z.union([z.number(), z.string()]).nullish(),
 								accounting_code: z.union([z.number(), z.string()]).nullish(),
@@ -6001,8 +5998,8 @@ export const axonautEndpointOutputSchemas = {
 			title: z.string().nullish(),
 			supplier: z
 				.looseObject({
-					id: identifier.nullish(),
-					company_id: identifier.nullish(),
+					id: replyId.nullish(),
+					company_id: replyId.nullish(),
 					name: z.string().nullish(),
 					prefered_tax_rate: z.string().nullish(),
 					thirdparty_code: z.union([z.number(), z.string()]).nullish(),
@@ -6021,12 +6018,12 @@ export const axonautEndpointOutputSchemas = {
 			comments: z.string().nullish(),
 			pre_tax_amount: z.union([z.number(), z.string()]).nullish(),
 			total_amount: z.union([z.number(), z.string()]).nullish(),
-			project_id: identifier.nullish(),
+			project_id: replyId.nullish(),
 			products: z
 				.array(
 					z.looseObject({
-						id: identifier.nullish(),
-						product_id: identifier.nullish(),
+						id: replyId.nullish(),
+						product_id: replyId.nullish(),
 						name: z.string().nullish(),
 						price: z.union([z.number(), z.string()]).nullish(),
 						quantity: z.union([z.number(), z.string()]).nullish(),
@@ -6046,16 +6043,16 @@ export const axonautEndpointOutputSchemas = {
 			order_forms: z
 				.array(
 					z.looseObject({
-						id: identifier.nullish(),
+						id: replyId.nullish(),
 						number: z.string().nullish(),
 					}),
 				)
 				.nullish(),
-			supplier_delivery_id: identifier.nullish(),
+			supplier_delivery_id: replyId.nullish(),
 			expenses: z
 				.array(
 					z.looseObject({
-						id: identifier.nullish(),
+						id: replyId.nullish(),
 						title: z.string().nullish(),
 						date: z.string().nullish(),
 						number: z.string().nullish(),
@@ -6079,21 +6076,21 @@ export const axonautEndpointOutputSchemas = {
 						currency: z.string().nullish(),
 						accounting_code: z.string().nullish(),
 						accounting_code_name: z.string().nullish(),
-						supplier_contract_id: identifier.nullish(),
-						supplier_id: identifier.nullish(),
+						supplier_contract_id: replyId.nullish(),
+						supplier_id: replyId.nullish(),
 						supplier_name: z.string().nullish(),
-						company_id: identifier.nullish(),
-						project_id: identifier.nullish(),
+						company_id: replyId.nullish(),
+						project_id: replyId.nullish(),
 						projects: z
 							.array(
 								z.looseObject({
-									project_id: identifier.nullish(),
+									project_id: replyId.nullish(),
 									amount: z.union([z.number(), z.string()]).nullish(),
 								}),
 							)
 							.nullish(),
-						workforce_id: identifier.nullish(),
-						payslip_id: identifier.nullish(),
+						workforce_id: replyId.nullish(),
+						payslip_id: replyId.nullish(),
 						public_path: z.string().nullish(),
 						expense_lines: z
 							.array(
@@ -6104,14 +6101,14 @@ export const axonautEndpointOutputSchemas = {
 										.union([z.number(), z.string()])
 										.nullish(),
 									accounting_code: z.string().nullish(),
-									product_id: identifier.nullish(),
+									product_id: replyId.nullish(),
 								}),
 							)
 							.nullish(),
 						tax_rates: z
 							.array(
 								z.looseObject({
-									id: identifier.nullish(),
+									id: replyId.nullish(),
 									name: z.string().nullish(),
 									tax_rate: z.union([z.number(), z.string()]).nullish(),
 									accounting_code: z.union([z.number(), z.string()]).nullish(),
@@ -6132,16 +6129,16 @@ export const axonautEndpointOutputSchemas = {
 		.nullable(),
 	'orderForms.list': z.array(
 		z.looseObject({
-			id: identifier.nullish(),
+			id: replyId.nullish(),
 			number: z.string().nullish(),
 			title: z.string().nullish(),
 			date: z.string().nullish(),
 			sent_date: z.string().nullish(),
-			supplier_contract_id: identifier.nullish(),
+			supplier_contract_id: replyId.nullish(),
 			supplier: z
 				.looseObject({
-					id: identifier.nullish(),
-					company_id: identifier.nullish(),
+					id: replyId.nullish(),
+					company_id: replyId.nullish(),
 					name: z.string().nullish(),
 					prefered_tax_rate: z.string().nullish(),
 					thirdparty_code: z.union([z.number(), z.string()]).nullish(),
@@ -6154,7 +6151,7 @@ export const axonautEndpointOutputSchemas = {
 					categories: z.array(z.string().nullable()).nullish(),
 				})
 				.nullish(),
-			project_id: identifier.nullish(),
+			project_id: replyId.nullish(),
 			comments: z.string().nullish(),
 			currency: z.string().nullish(),
 			invoice_address: z
@@ -6183,8 +6180,8 @@ export const axonautEndpointOutputSchemas = {
 			products: z
 				.array(
 					z.looseObject({
-						id: identifier.nullish(),
-						product_id: identifier.nullish(),
+						id: replyId.nullish(),
+						product_id: replyId.nullish(),
 						name: z.string().nullish(),
 						price: z.union([z.number(), z.string()]).nullish(),
 						quantity: z.union([z.number(), z.string()]).nullish(),
@@ -6201,11 +6198,11 @@ export const axonautEndpointOutputSchemas = {
 		title: z.string().nullish(),
 		date: z.string().nullish(),
 		sent_date: z.string().nullish(),
-		supplier_contract_id: identifier.nullish(),
+		supplier_contract_id: replyId.nullish(),
 		supplier: z
 			.looseObject({
-				id: identifier.nullish(),
-				company_id: identifier.nullish(),
+				id: replyId.nullish(),
+				company_id: replyId.nullish(),
 				name: z.string().nullish(),
 				prefered_tax_rate: z.string().nullish(),
 				thirdparty_code: z.union([z.number(), z.string()]).nullish(),
@@ -6218,7 +6215,7 @@ export const axonautEndpointOutputSchemas = {
 				categories: z.array(z.string().nullable()).nullish(),
 			})
 			.nullish(),
-		project_id: identifier.nullish(),
+		project_id: replyId.nullish(),
 		comments: z.string().nullish(),
 		currency: z.string().nullish(),
 		invoice_address: z
@@ -6247,8 +6244,8 @@ export const axonautEndpointOutputSchemas = {
 		products: z
 			.array(
 				z.looseObject({
-					id: identifier.nullish(),
-					product_id: identifier.nullish(),
+					id: replyId.nullish(),
+					product_id: replyId.nullish(),
 					name: z.string().nullish(),
 					price: z.union([z.number(), z.string()]).nullish(),
 					quantity: z.union([z.number(), z.string()]).nullish(),
@@ -6264,11 +6261,11 @@ export const axonautEndpointOutputSchemas = {
 		title: z.string().nullish(),
 		date: z.string().nullish(),
 		sent_date: z.string().nullish(),
-		supplier_contract_id: identifier.nullish(),
+		supplier_contract_id: replyId.nullish(),
 		supplier: z
 			.looseObject({
-				id: identifier.nullish(),
-				company_id: identifier.nullish(),
+				id: replyId.nullish(),
+				company_id: replyId.nullish(),
 				name: z.string().nullish(),
 				prefered_tax_rate: z.string().nullish(),
 				thirdparty_code: z.union([z.number(), z.string()]).nullish(),
@@ -6281,7 +6278,7 @@ export const axonautEndpointOutputSchemas = {
 				categories: z.array(z.string().nullable()).nullish(),
 			})
 			.nullish(),
-		project_id: identifier.nullish(),
+		project_id: replyId.nullish(),
 		comments: z.string().nullish(),
 		currency: z.string().nullish(),
 		invoice_address: z
@@ -6310,8 +6307,8 @@ export const axonautEndpointOutputSchemas = {
 		products: z
 			.array(
 				z.looseObject({
-					id: identifier.nullish(),
-					product_id: identifier.nullish(),
+					id: replyId.nullish(),
+					product_id: replyId.nullish(),
 					name: z.string().nullish(),
 					price: z.union([z.number(), z.string()]).nullish(),
 					quantity: z.union([z.number(), z.string()]).nullish(),
@@ -6328,11 +6325,11 @@ export const axonautEndpointOutputSchemas = {
 		title: z.string().nullish(),
 		date: z.string().nullish(),
 		sent_date: z.string().nullish(),
-		supplier_contract_id: identifier.nullish(),
+		supplier_contract_id: replyId.nullish(),
 		supplier: z
 			.looseObject({
-				id: identifier.nullish(),
-				company_id: identifier.nullish(),
+				id: replyId.nullish(),
+				company_id: replyId.nullish(),
 				name: z.string().nullish(),
 				prefered_tax_rate: z.string().nullish(),
 				thirdparty_code: z.union([z.number(), z.string()]).nullish(),
@@ -6345,7 +6342,7 @@ export const axonautEndpointOutputSchemas = {
 				categories: z.array(z.string().nullable()).nullish(),
 			})
 			.nullish(),
-		project_id: identifier.nullish(),
+		project_id: replyId.nullish(),
 		comments: z.string().nullish(),
 		currency: z.string().nullish(),
 		invoice_address: z
@@ -6374,8 +6371,8 @@ export const axonautEndpointOutputSchemas = {
 		products: z
 			.array(
 				z.looseObject({
-					id: identifier.nullish(),
-					product_id: identifier.nullish(),
+					id: replyId.nullish(),
+					product_id: replyId.nullish(),
 					name: z.string().nullish(),
 					price: z.union([z.number(), z.string()]).nullish(),
 					quantity: z.union([z.number(), z.string()]).nullish(),
@@ -6387,11 +6384,11 @@ export const axonautEndpointOutputSchemas = {
 	}),
 	'supplierDeliveries.list': z.array(
 		z.looseObject({
-			id: identifier.nullish(),
+			id: replyId.nullish(),
 			supplier: z
 				.looseObject({
-					id: identifier.nullish(),
-					company_id: identifier.nullish(),
+					id: replyId.nullish(),
+					company_id: replyId.nullish(),
 					name: z.string().nullish(),
 					prefered_tax_rate: z.string().nullish(),
 					thirdparty_code: z.union([z.number(), z.string()]).nullish(),
@@ -6404,17 +6401,17 @@ export const axonautEndpointOutputSchemas = {
 					categories: z.array(z.string().nullable()).nullish(),
 				})
 				.nullish(),
-			expense_id: identifier.nullish(),
-			supplier_contract_id: identifier.nullish(),
+			expense_id: replyId.nullish(),
+			supplier_contract_id: replyId.nullish(),
 			supplier_delivery_receipts: z
 				.array(
 					z.looseObject({
-						receipt_id: identifier.nullish(),
+						receipt_id: replyId.nullish(),
 						receipt_date: z.string().nullish(),
 						received_products: z
 							.array(
 								z.looseObject({
-									product_id: identifier.nullish(),
+									product_id: replyId.nullish(),
 									quantity_received: z
 										.union([z.number(), z.string()])
 										.nullish(),
@@ -6427,7 +6424,7 @@ export const axonautEndpointOutputSchemas = {
 			products_remaining_to_receive: z
 				.array(
 					z.looseObject({
-						product_id: identifier.nullish(),
+						product_id: replyId.nullish(),
 						remaining_quantity: z.union([z.number(), z.string()]).nullish(),
 					}),
 				)
@@ -6440,8 +6437,8 @@ export const axonautEndpointOutputSchemas = {
 		id: identifier,
 		supplier: z
 			.looseObject({
-				id: identifier.nullish(),
-				company_id: identifier.nullish(),
+				id: replyId.nullish(),
+				company_id: replyId.nullish(),
 				name: z.string().nullish(),
 				prefered_tax_rate: z.string().nullish(),
 				thirdparty_code: z.union([z.number(), z.string()]).nullish(),
@@ -6454,17 +6451,17 @@ export const axonautEndpointOutputSchemas = {
 				categories: z.array(z.string().nullable()).nullish(),
 			})
 			.nullish(),
-		expense_id: identifier.nullish(),
-		supplier_contract_id: identifier.nullish(),
+		expense_id: replyId.nullish(),
+		supplier_contract_id: replyId.nullish(),
 		supplier_delivery_receipts: z
 			.array(
 				z.looseObject({
-					receipt_id: identifier.nullish(),
+					receipt_id: replyId.nullish(),
 					receipt_date: z.string().nullish(),
 					received_products: z
 						.array(
 							z.looseObject({
-								product_id: identifier.nullish(),
+								product_id: replyId.nullish(),
 								quantity_received: z.union([z.number(), z.string()]).nullish(),
 							}),
 						)
@@ -6475,7 +6472,7 @@ export const axonautEndpointOutputSchemas = {
 		products_remaining_to_receive: z
 			.array(
 				z.looseObject({
-					product_id: identifier.nullish(),
+					product_id: replyId.nullish(),
 					remaining_quantity: z.union([z.number(), z.string()]).nullish(),
 				}),
 			)
@@ -6486,11 +6483,11 @@ export const axonautEndpointOutputSchemas = {
 	'supplierDeliveries.receive': z
 		.array(
 			z.looseObject({
-				id: identifier.nullish(),
+				id: replyId.nullish(),
 				supplier: z
 					.looseObject({
-						id: identifier.nullish(),
-						company_id: identifier.nullish(),
+						id: replyId.nullish(),
+						company_id: replyId.nullish(),
 						name: z.string().nullish(),
 						prefered_tax_rate: z.string().nullish(),
 						thirdparty_code: z.union([z.number(), z.string()]).nullish(),
@@ -6503,17 +6500,17 @@ export const axonautEndpointOutputSchemas = {
 						categories: z.array(z.string().nullable()).nullish(),
 					})
 					.nullish(),
-				expense_id: identifier.nullish(),
-				supplier_contract_id: identifier.nullish(),
+				expense_id: replyId.nullish(),
+				supplier_contract_id: replyId.nullish(),
 				supplier_delivery_receipts: z
 					.array(
 						z.looseObject({
-							receipt_id: identifier.nullish(),
+							receipt_id: replyId.nullish(),
 							receipt_date: z.string().nullish(),
 							received_products: z
 								.array(
 									z.looseObject({
-										product_id: identifier.nullish(),
+										product_id: replyId.nullish(),
 										quantity_received: z
 											.union([z.number(), z.string()])
 											.nullish(),
@@ -6526,7 +6523,7 @@ export const axonautEndpointOutputSchemas = {
 				products_remaining_to_receive: z
 					.array(
 						z.looseObject({
-							product_id: identifier.nullish(),
+							product_id: replyId.nullish(),
 							remaining_quantity: z.union([z.number(), z.string()]).nullish(),
 						}),
 					)
@@ -6539,14 +6536,14 @@ export const axonautEndpointOutputSchemas = {
 	'supplierDeliveries.removeReceipt': z.null(),
 	'journalEntries.list': z.array(
 		z.looseObject({
-			id: identifier.nullish(),
+			id: replyId.nullish(),
 			title: z.string().nullish(),
 			operation_date: z.string().nullish(),
 			amount: z.union([z.number(), z.string()]).nullish(),
 			left_to_pay: z.union([z.number(), z.string()]).nullish(),
 			accounting_code: z
 				.looseObject({
-					id: identifier.nullish(),
+					id: replyId.nullish(),
 					code: z.string().nullish(),
 					name: z.string().nullish(),
 				})
@@ -6562,7 +6559,7 @@ export const axonautEndpointOutputSchemas = {
 		left_to_pay: z.union([z.number(), z.string()]).nullish(),
 		accounting_code: z
 			.looseObject({
-				id: identifier.nullish(),
+				id: replyId.nullish(),
 				code: z.string().nullish(),
 				name: z.string().nullish(),
 			})
@@ -6571,7 +6568,7 @@ export const axonautEndpointOutputSchemas = {
 	}),
 	'accountingCodes.list': z.array(
 		z.looseObject({
-			id: identifier.nullish(),
+			id: replyId.nullish(),
 			name: z.string().nullish(),
 			code: z.union([z.number(), z.string()]).nullish(),
 			for_purchases: z.boolean().nullish(),
@@ -6587,7 +6584,7 @@ export const axonautEndpointOutputSchemas = {
 	}),
 	'taxRates.list': z.array(
 		z.looseObject({
-			id: identifier.nullish(),
+			id: replyId.nullish(),
 			name: z.string().nullish(),
 			rate: z.union([z.number(), z.string()]).nullish(),
 			for_sales: z.boolean().nullish(),
@@ -6602,7 +6599,7 @@ export const axonautEndpointOutputSchemas = {
 	),
 	'products.list': z.array(
 		z.looseObject({
-			id: identifier.nullish(),
+			id: replyId.nullish(),
 			name: z.string().nullish(),
 			product_code: z.string().nullish(),
 			description: z.string().nullish(),
@@ -6618,7 +6615,7 @@ export const axonautEndpointOutputSchemas = {
 			location: z.string().nullish(),
 			unit: z.string().nullish(),
 			disabled: z.boolean().nullish(),
-			internal_id: identifier.nullish(),
+			internal_id: replyId.nullish(),
 			stock: z.union([z.number(), z.string()]).nullish(),
 			stock_threshold: z.union([z.number(), z.string()]).nullish(),
 			weighted_average_cost: z.union([z.number(), z.string()]).nullish(),
@@ -6647,7 +6644,7 @@ export const axonautEndpointOutputSchemas = {
 		location: z.string().nullish(),
 		unit: z.string().nullish(),
 		disabled: z.boolean().nullish(),
-		internal_id: identifier.nullish(),
+		internal_id: replyId.nullish(),
 		stock: z.union([z.number(), z.string()]).nullish(),
 		stock_threshold: z.union([z.number(), z.string()]).nullish(),
 		weighted_average_cost: z.union([z.number(), z.string()]).nullish(),
@@ -6675,7 +6672,7 @@ export const axonautEndpointOutputSchemas = {
 		location: z.string().nullish(),
 		unit: z.string().nullish(),
 		disabled: z.boolean().nullish(),
-		internal_id: identifier.nullish(),
+		internal_id: replyId.nullish(),
 		stock: z.union([z.number(), z.string()]).nullish(),
 		stock_threshold: z.union([z.number(), z.string()]).nullish(),
 		weighted_average_cost: z.union([z.number(), z.string()]).nullish(),
@@ -6703,7 +6700,7 @@ export const axonautEndpointOutputSchemas = {
 		location: z.string().nullish(),
 		unit: z.string().nullish(),
 		disabled: z.boolean().nullish(),
-		internal_id: identifier.nullish(),
+		internal_id: replyId.nullish(),
 		stock: z.union([z.number(), z.string()]).nullish(),
 		stock_threshold: z.union([z.number(), z.string()]).nullish(),
 		weighted_average_cost: z.union([z.number(), z.string()]).nullish(),
@@ -6731,7 +6728,7 @@ export const axonautEndpointOutputSchemas = {
 		location: z.string().nullish(),
 		unit: z.string().nullish(),
 		disabled: z.boolean().nullish(),
-		internal_id: identifier.nullish(),
+		internal_id: replyId.nullish(),
 		stock: z.union([z.number(), z.string()]).nullish(),
 		stock_threshold: z.union([z.number(), z.string()]).nullish(),
 		weighted_average_cost: z.union([z.number(), z.string()]).nullish(),
@@ -6743,7 +6740,7 @@ export const axonautEndpointOutputSchemas = {
 			.nullish(),
 	}),
 	'products.getStock': z.looseObject({
-		product_id: identifier.nullish(),
+		product_id: replyId.nullish(),
 		current_stock: z.union([z.number(), z.string()]).nullish(),
 		weighted_average_cost: z.union([z.number(), z.string()]).nullish(),
 		raw_material: z
@@ -6758,14 +6755,14 @@ export const axonautEndpointOutputSchemas = {
 		product: z
 			.array(
 				z.looseObject({
-					internal_id: identifier.nullish(),
+					internal_id: replyId.nullish(),
 					product_code: z.string().nullish(),
 				}),
 			)
 			.nullish(),
 	}),
 	'products.setStock': z.looseObject({
-		product_id: identifier.nullish(),
+		product_id: replyId.nullish(),
 		current_stock: z.union([z.number(), z.string()]).nullish(),
 		weighted_average_cost: z.union([z.number(), z.string()]).nullish(),
 		raw_material: z
@@ -6780,7 +6777,7 @@ export const axonautEndpointOutputSchemas = {
 		product: z
 			.array(
 				z.looseObject({
-					internal_id: identifier.nullish(),
+					internal_id: replyId.nullish(),
 					product_code: z.string().nullish(),
 				}),
 			)
@@ -6788,10 +6785,10 @@ export const axonautEndpointOutputSchemas = {
 	}),
 	'projects.list': z.array(
 		z.looseObject({
-			id: identifier.nullish(),
+			id: replyId.nullish(),
 			name: z.string().nullish(),
 			number: z.string().nullish(),
-			company_id: identifier.nullish(),
+			company_id: replyId.nullish(),
 			comments: z.string().nullish(),
 			estimated_hours: z.union([z.number(), z.string()]).nullish(),
 			estimated_cost: z.union([z.number(), z.string()]).nullish(),
@@ -6806,12 +6803,12 @@ export const axonautEndpointOutputSchemas = {
 			estimated_end: z.string().nullish(),
 			actual_end: z.string().nullish(),
 			project_nature: z
-				.looseObject({ id: identifier.nullish(), name: z.string().nullish() })
+				.looseObject({ id: replyId.nullish(), name: z.string().nullish() })
 				.nullish(),
 			workforces: z
 				.array(
 					z.looseObject({
-						id: identifier.nullish(),
+						id: replyId.nullish(),
 						fullname: z.string().nullish(),
 						idUser: z.union([z.number(), z.string()]).nullish(),
 					}),
@@ -6819,20 +6816,17 @@ export const axonautEndpointOutputSchemas = {
 				.nullish(),
 			statuses: z
 				.looseObject({
-					id: identifier.nullish(),
+					id: replyId.nullish(),
 					name: z.string().nullish(),
 					date: z.string().nullish(),
 				})
 				.nullish(),
 			parent_project: z
-				.looseObject({ id: identifier.nullish(), name: z.string().nullish() })
+				.looseObject({ id: replyId.nullish(), name: z.string().nullish() })
 				.nullish(),
 			son_projects: z
 				.array(
-					z.looseObject({
-						id: identifier.nullish(),
-						name: z.string().nullish(),
-					}),
+					z.looseObject({ id: replyId.nullish(), name: z.string().nullish() }),
 				)
 				.nullish(),
 			custom_fields: z
@@ -6847,7 +6841,7 @@ export const axonautEndpointOutputSchemas = {
 		id: identifier,
 		name: z.string().nullish(),
 		number: z.string().nullish(),
-		company_id: identifier.nullish(),
+		company_id: replyId.nullish(),
 		comments: z.string().nullish(),
 		estimated_hours: z.union([z.number(), z.string()]).nullish(),
 		estimated_cost: z.union([z.number(), z.string()]).nullish(),
@@ -6862,12 +6856,12 @@ export const axonautEndpointOutputSchemas = {
 		estimated_end: z.string().nullish(),
 		actual_end: z.string().nullish(),
 		project_nature: z
-			.looseObject({ id: identifier.nullish(), name: z.string().nullish() })
+			.looseObject({ id: replyId.nullish(), name: z.string().nullish() })
 			.nullish(),
 		workforces: z
 			.array(
 				z.looseObject({
-					id: identifier.nullish(),
+					id: replyId.nullish(),
 					fullname: z.string().nullish(),
 					idUser: z.union([z.number(), z.string()]).nullish(),
 				}),
@@ -6875,17 +6869,17 @@ export const axonautEndpointOutputSchemas = {
 			.nullish(),
 		statuses: z
 			.looseObject({
-				id: identifier.nullish(),
+				id: replyId.nullish(),
 				name: z.string().nullish(),
 				date: z.string().nullish(),
 			})
 			.nullish(),
 		parent_project: z
-			.looseObject({ id: identifier.nullish(), name: z.string().nullish() })
+			.looseObject({ id: replyId.nullish(), name: z.string().nullish() })
 			.nullish(),
 		son_projects: z
 			.array(
-				z.looseObject({ id: identifier.nullish(), name: z.string().nullish() }),
+				z.looseObject({ id: replyId.nullish(), name: z.string().nullish() }),
 			)
 			.nullish(),
 		custom_fields: z
@@ -6899,7 +6893,7 @@ export const axonautEndpointOutputSchemas = {
 		id: identifier,
 		name: z.string().nullish(),
 		number: z.string().nullish(),
-		company_id: identifier.nullish(),
+		company_id: replyId.nullish(),
 		comments: z.string().nullish(),
 		estimated_hours: z.union([z.number(), z.string()]).nullish(),
 		estimated_cost: z.union([z.number(), z.string()]).nullish(),
@@ -6914,12 +6908,12 @@ export const axonautEndpointOutputSchemas = {
 		estimated_end: z.string().nullish(),
 		actual_end: z.string().nullish(),
 		project_nature: z
-			.looseObject({ id: identifier.nullish(), name: z.string().nullish() })
+			.looseObject({ id: replyId.nullish(), name: z.string().nullish() })
 			.nullish(),
 		workforces: z
 			.array(
 				z.looseObject({
-					id: identifier.nullish(),
+					id: replyId.nullish(),
 					fullname: z.string().nullish(),
 					idUser: z.union([z.number(), z.string()]).nullish(),
 				}),
@@ -6927,17 +6921,17 @@ export const axonautEndpointOutputSchemas = {
 			.nullish(),
 		statuses: z
 			.looseObject({
-				id: identifier.nullish(),
+				id: replyId.nullish(),
 				name: z.string().nullish(),
 				date: z.string().nullish(),
 			})
 			.nullish(),
 		parent_project: z
-			.looseObject({ id: identifier.nullish(), name: z.string().nullish() })
+			.looseObject({ id: replyId.nullish(), name: z.string().nullish() })
 			.nullish(),
 		son_projects: z
 			.array(
-				z.looseObject({ id: identifier.nullish(), name: z.string().nullish() }),
+				z.looseObject({ id: replyId.nullish(), name: z.string().nullish() }),
 			)
 			.nullish(),
 		custom_fields: z
@@ -6951,7 +6945,7 @@ export const axonautEndpointOutputSchemas = {
 		id: identifier,
 		name: z.string().nullish(),
 		number: z.string().nullish(),
-		company_id: identifier.nullish(),
+		company_id: replyId.nullish(),
 		comments: z.string().nullish(),
 		estimated_hours: z.union([z.number(), z.string()]).nullish(),
 		estimated_cost: z.union([z.number(), z.string()]).nullish(),
@@ -6966,12 +6960,12 @@ export const axonautEndpointOutputSchemas = {
 		estimated_end: z.string().nullish(),
 		actual_end: z.string().nullish(),
 		project_nature: z
-			.looseObject({ id: identifier.nullish(), name: z.string().nullish() })
+			.looseObject({ id: replyId.nullish(), name: z.string().nullish() })
 			.nullish(),
 		workforces: z
 			.array(
 				z.looseObject({
-					id: identifier.nullish(),
+					id: replyId.nullish(),
 					fullname: z.string().nullish(),
 					idUser: z.union([z.number(), z.string()]).nullish(),
 				}),
@@ -6979,17 +6973,17 @@ export const axonautEndpointOutputSchemas = {
 			.nullish(),
 		statuses: z
 			.looseObject({
-				id: identifier.nullish(),
+				id: replyId.nullish(),
 				name: z.string().nullish(),
 				date: z.string().nullish(),
 			})
 			.nullish(),
 		parent_project: z
-			.looseObject({ id: identifier.nullish(), name: z.string().nullish() })
+			.looseObject({ id: replyId.nullish(), name: z.string().nullish() })
 			.nullish(),
 		son_projects: z
 			.array(
-				z.looseObject({ id: identifier.nullish(), name: z.string().nullish() }),
+				z.looseObject({ id: replyId.nullish(), name: z.string().nullish() }),
 			)
 			.nullish(),
 		custom_fields: z
@@ -7002,14 +6996,14 @@ export const axonautEndpointOutputSchemas = {
 	'projects.remove': z.null(),
 	'projects.listTypes': z.array(
 		z.looseObject({
-			id: identifier.nullish(),
+			id: replyId.nullish(),
 			name: z.string().nullish(),
 			isDisabled: z.boolean().nullish(),
 		}),
 	),
 	'tasks.list': z.array(
 		z.looseObject({
-			id: identifier.nullish(),
+			id: replyId.nullish(),
 			number: z.string().nullish(),
 			title: z.string().nullish(),
 			description: z.string().nullish(),
@@ -7021,15 +7015,15 @@ export const axonautEndpointOutputSchemas = {
 			end_date: z.string().nullish(),
 			estimated_workload: z.union([z.number(), z.string()]).nullish(),
 			tracked_workload: z.union([z.number(), z.string()]).nullish(),
-			project_id: identifier.nullish(),
-			company_id: identifier.nullish(),
-			user_author_id: identifier.nullish(),
-			task_status_id: identifier.nullish(),
+			project_id: replyId.nullish(),
+			company_id: replyId.nullish(),
+			user_author_id: replyId.nullish(),
+			task_status_id: replyId.nullish(),
 			task_status_name: z.union([z.number(), z.string()]).nullish(),
 			workforces: z
 				.array(
 					z.looseObject({
-						id: identifier.nullish(),
+						id: replyId.nullish(),
 						firstname: z.string().nullish(),
 						lastname: z.string().nullish(),
 						email: z.string().nullish(),
@@ -7051,15 +7045,15 @@ export const axonautEndpointOutputSchemas = {
 		end_date: z.string().nullish(),
 		estimated_workload: z.union([z.number(), z.string()]).nullish(),
 		tracked_workload: z.union([z.number(), z.string()]).nullish(),
-		project_id: identifier.nullish(),
-		company_id: identifier.nullish(),
-		user_author_id: identifier.nullish(),
-		task_status_id: identifier.nullish(),
+		project_id: replyId.nullish(),
+		company_id: replyId.nullish(),
+		user_author_id: replyId.nullish(),
+		task_status_id: replyId.nullish(),
 		task_status_name: z.union([z.number(), z.string()]).nullish(),
 		workforces: z
 			.array(
 				z.looseObject({
-					id: identifier.nullish(),
+					id: replyId.nullish(),
 					firstname: z.string().nullish(),
 					lastname: z.string().nullish(),
 					email: z.string().nullish(),
@@ -7080,15 +7074,15 @@ export const axonautEndpointOutputSchemas = {
 		end_date: z.string().nullish(),
 		estimated_workload: z.union([z.number(), z.string()]).nullish(),
 		tracked_workload: z.union([z.number(), z.string()]).nullish(),
-		project_id: identifier.nullish(),
-		company_id: identifier.nullish(),
-		user_author_id: identifier.nullish(),
-		task_status_id: identifier.nullish(),
+		project_id: replyId.nullish(),
+		company_id: replyId.nullish(),
+		user_author_id: replyId.nullish(),
+		task_status_id: replyId.nullish(),
 		task_status_name: z.union([z.number(), z.string()]).nullish(),
 		workforces: z
 			.array(
 				z.looseObject({
-					id: identifier.nullish(),
+					id: replyId.nullish(),
 					firstname: z.string().nullish(),
 					lastname: z.string().nullish(),
 					email: z.string().nullish(),
@@ -7109,15 +7103,15 @@ export const axonautEndpointOutputSchemas = {
 		end_date: z.string().nullish(),
 		estimated_workload: z.union([z.number(), z.string()]).nullish(),
 		tracked_workload: z.union([z.number(), z.string()]).nullish(),
-		project_id: identifier.nullish(),
-		company_id: identifier.nullish(),
-		user_author_id: identifier.nullish(),
-		task_status_id: identifier.nullish(),
+		project_id: replyId.nullish(),
+		company_id: replyId.nullish(),
+		user_author_id: replyId.nullish(),
+		task_status_id: replyId.nullish(),
 		task_status_name: z.union([z.number(), z.string()]).nullish(),
 		workforces: z
 			.array(
 				z.looseObject({
-					id: identifier.nullish(),
+					id: replyId.nullish(),
 					firstname: z.string().nullish(),
 					lastname: z.string().nullish(),
 					email: z.string().nullish(),
@@ -7128,14 +7122,14 @@ export const axonautEndpointOutputSchemas = {
 	'tasks.remove': z.null(),
 	'tasks.listTypes': z.array(
 		z.looseObject({
-			id: identifier.nullish(),
+			id: replyId.nullish(),
 			name: z.string().nullish(),
 			backgroundColor: z.string().nullish(),
 		}),
 	),
 	'tasks.listStatuses': z.array(
 		z.looseObject({
-			id: identifier.nullish(),
+			id: replyId.nullish(),
 			name: z.string().nullish(),
 			is_start_status: z.boolean().nullish(),
 			is_close_status: z.boolean().nullish(),
@@ -7144,17 +7138,17 @@ export const axonautEndpointOutputSchemas = {
 	),
 	'timeEntries.list': z.array(
 		z.looseObject({
-			id: identifier.nullish(),
-			task_id: identifier.nullish(),
-			ticket_id: identifier.nullish(),
-			project_id: identifier.nullish(),
+			id: replyId.nullish(),
+			task_id: replyId.nullish(),
+			ticket_id: replyId.nullish(),
+			project_id: replyId.nullish(),
 			comment: z.string().nullish(),
 			startDate: z.string().nullish(),
 			endDate: z.string().nullish(),
 			hours: z.string().nullish(),
 			workforce: z
 				.looseObject({
-					id: identifier.nullish(),
+					id: replyId.nullish(),
 					first_name: z.string().nullish(),
 					last_name: z.string().nullish(),
 				})
@@ -7163,17 +7157,17 @@ export const axonautEndpointOutputSchemas = {
 	),
 	'timeEntries.listByTask': z.array(
 		z.looseObject({
-			id: identifier.nullish(),
-			task_id: identifier.nullish(),
-			ticket_id: identifier.nullish(),
-			project_id: identifier.nullish(),
+			id: replyId.nullish(),
+			task_id: replyId.nullish(),
+			ticket_id: replyId.nullish(),
+			project_id: replyId.nullish(),
 			comment: z.string().nullish(),
 			startDate: z.string().nullish(),
 			endDate: z.string().nullish(),
 			hours: z.string().nullish(),
 			workforce: z
 				.looseObject({
-					id: identifier.nullish(),
+					id: replyId.nullish(),
 					first_name: z.string().nullish(),
 					last_name: z.string().nullish(),
 				})
@@ -7182,17 +7176,17 @@ export const axonautEndpointOutputSchemas = {
 	),
 	'timeEntries.listByTicket': z.array(
 		z.looseObject({
-			id: identifier.nullish(),
-			task_id: identifier.nullish(),
-			ticket_id: identifier.nullish(),
-			project_id: identifier.nullish(),
+			id: replyId.nullish(),
+			task_id: replyId.nullish(),
+			ticket_id: replyId.nullish(),
+			project_id: replyId.nullish(),
 			comment: z.string().nullish(),
 			startDate: z.string().nullish(),
 			endDate: z.string().nullish(),
 			hours: z.string().nullish(),
 			workforce: z
 				.looseObject({
-					id: identifier.nullish(),
+					id: replyId.nullish(),
 					first_name: z.string().nullish(),
 					last_name: z.string().nullish(),
 				})
@@ -7201,16 +7195,16 @@ export const axonautEndpointOutputSchemas = {
 	),
 	'timeEntries.create': z.looseObject({
 		id: identifier,
-		task_id: identifier.nullish(),
-		ticket_id: identifier.nullish(),
-		project_id: identifier.nullish(),
+		task_id: replyId.nullish(),
+		ticket_id: replyId.nullish(),
+		project_id: replyId.nullish(),
 		comment: z.string().nullish(),
 		startDate: z.string().nullish(),
 		endDate: z.string().nullish(),
 		hours: z.string().nullish(),
 		workforce: z
 			.looseObject({
-				id: identifier.nullish(),
+				id: replyId.nullish(),
 				first_name: z.string().nullish(),
 				last_name: z.string().nullish(),
 			})
@@ -7218,16 +7212,16 @@ export const axonautEndpointOutputSchemas = {
 	}),
 	'timeEntries.update': z.looseObject({
 		id: identifier,
-		task_id: identifier.nullish(),
-		ticket_id: identifier.nullish(),
-		project_id: identifier.nullish(),
+		task_id: replyId.nullish(),
+		ticket_id: replyId.nullish(),
+		project_id: replyId.nullish(),
 		comment: z.string().nullish(),
 		startDate: z.string().nullish(),
 		endDate: z.string().nullish(),
 		hours: z.string().nullish(),
 		workforce: z
 			.looseObject({
-				id: identifier.nullish(),
+				id: replyId.nullish(),
 				first_name: z.string().nullish(),
 				last_name: z.string().nullish(),
 			})
@@ -7235,17 +7229,17 @@ export const axonautEndpointOutputSchemas = {
 	}),
 	'timeEntries.remove': z.array(
 		z.looseObject({
-			id: identifier.nullish(),
-			task_id: identifier.nullish(),
-			ticket_id: identifier.nullish(),
-			project_id: identifier.nullish(),
+			id: replyId.nullish(),
+			task_id: replyId.nullish(),
+			ticket_id: replyId.nullish(),
+			project_id: replyId.nullish(),
 			comment: z.string().nullish(),
 			startDate: z.string().nullish(),
 			endDate: z.string().nullish(),
 			hours: z.string().nullish(),
 			workforce: z
 				.looseObject({
-					id: identifier.nullish(),
+					id: replyId.nullish(),
 					first_name: z.string().nullish(),
 					last_name: z.string().nullish(),
 				})
@@ -7254,7 +7248,7 @@ export const axonautEndpointOutputSchemas = {
 	),
 	'opportunities.list': z.array(
 		z.looseObject({
-			id: identifier.nullish(),
+			id: replyId.nullish(),
 			name: z.string().nullish(),
 			comments: z.string().nullish(),
 			amount: z.union([z.number(), z.string()]).nullish(),
@@ -7275,7 +7269,7 @@ export const axonautEndpointOutputSchemas = {
 				.nullish(),
 			company: z
 				.looseObject({
-					id: identifier.nullish(),
+					id: replyId.nullish(),
 					name: z.union([z.number(), z.string()]).nullish(),
 					is_supplier: z.boolean().nullish(),
 					is_prospect: z.boolean().nullish(),
@@ -7285,7 +7279,7 @@ export const axonautEndpointOutputSchemas = {
 			employees: z
 				.array(
 					z.looseObject({
-						id: identifier.nullish(),
+						id: replyId.nullish(),
 						name: z.string().nullish(),
 						email: z.string().nullish(),
 						phone_number: z.string().nullish(),
@@ -7297,7 +7291,7 @@ export const axonautEndpointOutputSchemas = {
 	),
 	'opportunities.listByCompany': z.array(
 		z.looseObject({
-			id: identifier.nullish(),
+			id: replyId.nullish(),
 			name: z.string().nullish(),
 			comments: z.string().nullish(),
 			amount: z.union([z.number(), z.string()]).nullish(),
@@ -7318,7 +7312,7 @@ export const axonautEndpointOutputSchemas = {
 				.nullish(),
 			company: z
 				.looseObject({
-					id: identifier.nullish(),
+					id: replyId.nullish(),
 					name: z.union([z.number(), z.string()]).nullish(),
 					is_supplier: z.boolean().nullish(),
 					is_prospect: z.boolean().nullish(),
@@ -7328,7 +7322,7 @@ export const axonautEndpointOutputSchemas = {
 			employees: z
 				.array(
 					z.looseObject({
-						id: identifier.nullish(),
+						id: replyId.nullish(),
 						name: z.string().nullish(),
 						email: z.string().nullish(),
 						phone_number: z.string().nullish(),
@@ -7360,7 +7354,7 @@ export const axonautEndpointOutputSchemas = {
 			.nullish(),
 		company: z
 			.looseObject({
-				id: identifier.nullish(),
+				id: replyId.nullish(),
 				name: z.union([z.number(), z.string()]).nullish(),
 				is_supplier: z.boolean().nullish(),
 				is_prospect: z.boolean().nullish(),
@@ -7370,7 +7364,7 @@ export const axonautEndpointOutputSchemas = {
 		employees: z
 			.array(
 				z.looseObject({
-					id: identifier.nullish(),
+					id: replyId.nullish(),
 					name: z.string().nullish(),
 					email: z.string().nullish(),
 					phone_number: z.string().nullish(),
@@ -7401,7 +7395,7 @@ export const axonautEndpointOutputSchemas = {
 			.nullish(),
 		company: z
 			.looseObject({
-				id: identifier.nullish(),
+				id: replyId.nullish(),
 				name: z.union([z.number(), z.string()]).nullish(),
 				is_supplier: z.boolean().nullish(),
 				is_prospect: z.boolean().nullish(),
@@ -7411,7 +7405,7 @@ export const axonautEndpointOutputSchemas = {
 		employees: z
 			.array(
 				z.looseObject({
-					id: identifier.nullish(),
+					id: replyId.nullish(),
 					name: z.string().nullish(),
 					email: z.string().nullish(),
 					phone_number: z.string().nullish(),
@@ -7442,7 +7436,7 @@ export const axonautEndpointOutputSchemas = {
 			.nullish(),
 		company: z
 			.looseObject({
-				id: identifier.nullish(),
+				id: replyId.nullish(),
 				name: z.union([z.number(), z.string()]).nullish(),
 				is_supplier: z.boolean().nullish(),
 				is_prospect: z.boolean().nullish(),
@@ -7452,7 +7446,7 @@ export const axonautEndpointOutputSchemas = {
 		employees: z
 			.array(
 				z.looseObject({
-					id: identifier.nullish(),
+					id: replyId.nullish(),
 					name: z.string().nullish(),
 					email: z.string().nullish(),
 					phone_number: z.string().nullish(),
@@ -7483,7 +7477,7 @@ export const axonautEndpointOutputSchemas = {
 			.nullish(),
 		company: z
 			.looseObject({
-				id: identifier.nullish(),
+				id: replyId.nullish(),
 				name: z.union([z.number(), z.string()]).nullish(),
 				is_supplier: z.boolean().nullish(),
 				is_prospect: z.boolean().nullish(),
@@ -7493,7 +7487,7 @@ export const axonautEndpointOutputSchemas = {
 		employees: z
 			.array(
 				z.looseObject({
-					id: identifier.nullish(),
+					id: replyId.nullish(),
 					name: z.string().nullish(),
 					email: z.string().nullish(),
 					phone_number: z.string().nullish(),
@@ -7524,7 +7518,7 @@ export const axonautEndpointOutputSchemas = {
 			.nullish(),
 		company: z
 			.looseObject({
-				id: identifier.nullish(),
+				id: replyId.nullish(),
 				name: z.union([z.number(), z.string()]).nullish(),
 				is_supplier: z.boolean().nullish(),
 				is_prospect: z.boolean().nullish(),
@@ -7534,7 +7528,7 @@ export const axonautEndpointOutputSchemas = {
 		employees: z
 			.array(
 				z.looseObject({
-					id: identifier.nullish(),
+					id: replyId.nullish(),
 					name: z.string().nullish(),
 					email: z.string().nullish(),
 					phone_number: z.string().nullish(),
@@ -7546,7 +7540,7 @@ export const axonautEndpointOutputSchemas = {
 	'opportunities.remove': z.null(),
 	'pipelines.list': z.array(
 		z.looseObject({
-			id: identifier.nullish(),
+			id: replyId.nullish(),
 			name: z.string().nullish(),
 			pipe_steps: z
 				.array(
@@ -7572,66 +7566,68 @@ export const axonautEndpointOutputSchemas = {
 			.nullish(),
 		is_deleted: z.boolean().nullish(),
 	}),
-	'events.list': z.looseObject({
-		id: identifier,
-		company_id: identifier.nullish(),
-		ticket_id: identifier.nullish(),
-		title: z.string().nullish(),
-		date: z.string().nullish(),
-		timestamp: z.union([z.number(), z.string()]).nullish(),
-		duration: z.union([z.number(), z.string()]).nullish(),
-		content: z.string().nullish(),
-		nature: z.string().nullish(),
-		flow: z.union([z.number(), z.string()]).nullish(),
-		is_done: z.boolean().nullish(),
-		opportunity_id: identifier.nullish(),
-		users: z
-			.array(
-				z.looseObject({
-					id: identifier.nullish(),
-					email: z.string().nullish(),
-					fullname: z.string().nullish(),
-				}),
-			)
-			.nullish(),
-		employees: z
-			.array(
-				z.looseObject({
-					id: identifier.nullish(),
-					email: z.string().nullish(),
-					fullname: z.string().nullish(),
-				}),
-			)
-			.nullish(),
-		attachments: z
-			.looseObject({
-				invoices: z
+	'events.list': z.union([
+		z.array(
+			z.looseObject({
+				id: identifier.nullish(),
+				company_id: replyId.nullish(),
+				ticket_id: replyId.nullish(),
+				title: z.string().nullish(),
+				date: z.string().nullish(),
+				timestamp: z.union([z.number(), z.string()]).nullish(),
+				duration: z.union([z.number(), z.string()]).nullish(),
+				content: z.string().nullish(),
+				nature: z.string().nullish(),
+				flow: z.union([z.number(), z.string()]).nullish(),
+				is_done: z.boolean().nullish(),
+				opportunity_id: replyId.nullish(),
+				users: z
 					.array(
 						z.looseObject({
-							id: identifier.nullish(),
-							number: z.union([z.number(), z.string()]).nullish(),
+							id: replyId.nullish(),
+							email: z.string().nullish(),
+							fullname: z.string().nullish(),
 						}),
 					)
 					.nullish(),
-				quotations: z
+				employees: z
 					.array(
 						z.looseObject({
-							id: identifier.nullish(),
-							number: z.union([z.number(), z.string()]).nullish(),
+							id: replyId.nullish(),
+							email: z.string().nullish(),
+							fullname: z.string().nullish(),
 						}),
 					)
 					.nullish(),
-				documents: z
-					.array(z.looseObject({ id: identifier.nullish() }))
+				attachments: z
+					.looseObject({
+						invoices: z
+							.array(
+								z.looseObject({
+									id: replyId.nullish(),
+									number: z.union([z.number(), z.string()]).nullish(),
+								}),
+							)
+							.nullish(),
+						quotations: z
+							.array(
+								z.looseObject({
+									id: replyId.nullish(),
+									number: z.union([z.number(), z.string()]).nullish(),
+								}),
+							)
+							.nullish(),
+						documents: z
+							.array(z.looseObject({ id: replyId.nullish() }))
+							.nullish(),
+					})
 					.nullish(),
-			})
-			.nullish(),
-	}),
-	'events.listByCompany': z.array(
+			}),
+		),
 		z.looseObject({
-			id: identifier.nullish(),
-			company_id: identifier.nullish(),
-			ticket_id: identifier.nullish(),
+			id: identifier,
+			company_id: replyId.nullish(),
+			ticket_id: replyId.nullish(),
 			title: z.string().nullish(),
 			date: z.string().nullish(),
 			timestamp: z.union([z.number(), z.string()]).nullish(),
@@ -7640,11 +7636,11 @@ export const axonautEndpointOutputSchemas = {
 			nature: z.string().nullish(),
 			flow: z.union([z.number(), z.string()]).nullish(),
 			is_done: z.boolean().nullish(),
-			opportunity_id: identifier.nullish(),
+			opportunity_id: replyId.nullish(),
 			users: z
 				.array(
 					z.looseObject({
-						id: identifier.nullish(),
+						id: replyId.nullish(),
 						email: z.string().nullish(),
 						fullname: z.string().nullish(),
 					}),
@@ -7653,7 +7649,7 @@ export const axonautEndpointOutputSchemas = {
 			employees: z
 				.array(
 					z.looseObject({
-						id: identifier.nullish(),
+						id: replyId.nullish(),
 						email: z.string().nullish(),
 						fullname: z.string().nullish(),
 					}),
@@ -7664,7 +7660,7 @@ export const axonautEndpointOutputSchemas = {
 					invoices: z
 						.array(
 							z.looseObject({
-								id: identifier.nullish(),
+								id: replyId.nullish(),
 								number: z.union([z.number(), z.string()]).nullish(),
 							}),
 						)
@@ -7672,13 +7668,70 @@ export const axonautEndpointOutputSchemas = {
 					quotations: z
 						.array(
 							z.looseObject({
-								id: identifier.nullish(),
+								id: replyId.nullish(),
 								number: z.union([z.number(), z.string()]).nullish(),
 							}),
 						)
 						.nullish(),
 					documents: z
-						.array(z.looseObject({ id: identifier.nullish() }))
+						.array(z.looseObject({ id: replyId.nullish() }))
+						.nullish(),
+				})
+				.nullish(),
+		}),
+	]),
+	'events.listByCompany': z.array(
+		z.looseObject({
+			id: replyId.nullish(),
+			company_id: replyId.nullish(),
+			ticket_id: replyId.nullish(),
+			title: z.string().nullish(),
+			date: z.string().nullish(),
+			timestamp: z.union([z.number(), z.string()]).nullish(),
+			duration: z.union([z.number(), z.string()]).nullish(),
+			content: z.string().nullish(),
+			nature: z.string().nullish(),
+			flow: z.union([z.number(), z.string()]).nullish(),
+			is_done: z.boolean().nullish(),
+			opportunity_id: replyId.nullish(),
+			users: z
+				.array(
+					z.looseObject({
+						id: replyId.nullish(),
+						email: z.string().nullish(),
+						fullname: z.string().nullish(),
+					}),
+				)
+				.nullish(),
+			employees: z
+				.array(
+					z.looseObject({
+						id: replyId.nullish(),
+						email: z.string().nullish(),
+						fullname: z.string().nullish(),
+					}),
+				)
+				.nullish(),
+			attachments: z
+				.looseObject({
+					invoices: z
+						.array(
+							z.looseObject({
+								id: replyId.nullish(),
+								number: z.union([z.number(), z.string()]).nullish(),
+							}),
+						)
+						.nullish(),
+					quotations: z
+						.array(
+							z.looseObject({
+								id: replyId.nullish(),
+								number: z.union([z.number(), z.string()]).nullish(),
+							}),
+						)
+						.nullish(),
+					documents: z
+						.array(z.looseObject({ id: replyId.nullish() }))
 						.nullish(),
 				})
 				.nullish(),
@@ -7686,8 +7739,8 @@ export const axonautEndpointOutputSchemas = {
 	),
 	'events.create': z.looseObject({
 		id: identifier,
-		company_id: identifier.nullish(),
-		ticket_id: identifier.nullish(),
+		company_id: replyId.nullish(),
+		ticket_id: replyId.nullish(),
 		title: z.string().nullish(),
 		date: z.string().nullish(),
 		timestamp: z.union([z.number(), z.string()]).nullish(),
@@ -7696,11 +7749,11 @@ export const axonautEndpointOutputSchemas = {
 		nature: z.string().nullish(),
 		flow: z.union([z.number(), z.string()]).nullish(),
 		is_done: z.boolean().nullish(),
-		opportunity_id: identifier.nullish(),
+		opportunity_id: replyId.nullish(),
 		users: z
 			.array(
 				z.looseObject({
-					id: identifier.nullish(),
+					id: replyId.nullish(),
 					email: z.string().nullish(),
 					fullname: z.string().nullish(),
 				}),
@@ -7709,7 +7762,7 @@ export const axonautEndpointOutputSchemas = {
 		employees: z
 			.array(
 				z.looseObject({
-					id: identifier.nullish(),
+					id: replyId.nullish(),
 					email: z.string().nullish(),
 					fullname: z.string().nullish(),
 				}),
@@ -7720,7 +7773,7 @@ export const axonautEndpointOutputSchemas = {
 				invoices: z
 					.array(
 						z.looseObject({
-							id: identifier.nullish(),
+							id: replyId.nullish(),
 							number: z.union([z.number(), z.string()]).nullish(),
 						}),
 					)
@@ -7728,21 +7781,19 @@ export const axonautEndpointOutputSchemas = {
 				quotations: z
 					.array(
 						z.looseObject({
-							id: identifier.nullish(),
+							id: replyId.nullish(),
 							number: z.union([z.number(), z.string()]).nullish(),
 						}),
 					)
 					.nullish(),
-				documents: z
-					.array(z.looseObject({ id: identifier.nullish() }))
-					.nullish(),
+				documents: z.array(z.looseObject({ id: replyId.nullish() })).nullish(),
 			})
 			.nullish(),
 	}),
 	'events.send': z.null(),
 	'tickets.list': z.array(
 		z.looseObject({
-			id: identifier.nullish(),
+			id: replyId.nullish(),
 			title: z.string().nullish(),
 			description: z.string().nullish(),
 			reference: z.string().nullish(),
@@ -7751,9 +7802,9 @@ export const axonautEndpointOutputSchemas = {
 			creation_date: z.string().nullish(),
 			last_update_date: z.string().nullish(),
 			is_closed: z.boolean().nullish(),
-			company_id: identifier.nullish(),
-			workforce_id: identifier.nullish(),
-			project_id: identifier.nullish(),
+			company_id: replyId.nullish(),
+			workforce_id: replyId.nullish(),
+			project_id: replyId.nullish(),
 			comments: z
 				.array(
 					z.looseObject({
@@ -7766,9 +7817,9 @@ export const axonautEndpointOutputSchemas = {
 			emails: z
 				.array(
 					z.looseObject({
-						id: identifier.nullish(),
-						company_id: identifier.nullish(),
-						ticket_id: identifier.nullish(),
+						id: replyId.nullish(),
+						company_id: replyId.nullish(),
+						ticket_id: replyId.nullish(),
 						title: z.string().nullish(),
 						date: z.string().nullish(),
 						timestamp: z.union([z.number(), z.string()]).nullish(),
@@ -7777,11 +7828,11 @@ export const axonautEndpointOutputSchemas = {
 						nature: z.string().nullish(),
 						flow: z.union([z.number(), z.string()]).nullish(),
 						is_done: z.boolean().nullish(),
-						opportunity_id: identifier.nullish(),
+						opportunity_id: replyId.nullish(),
 						users: z
 							.array(
 								z.looseObject({
-									id: identifier.nullish(),
+									id: replyId.nullish(),
 									email: z.string().nullish(),
 									fullname: z.string().nullish(),
 								}),
@@ -7790,7 +7841,7 @@ export const axonautEndpointOutputSchemas = {
 						employees: z
 							.array(
 								z.looseObject({
-									id: identifier.nullish(),
+									id: replyId.nullish(),
 									email: z.string().nullish(),
 									fullname: z.string().nullish(),
 								}),
@@ -7801,7 +7852,7 @@ export const axonautEndpointOutputSchemas = {
 								invoices: z
 									.array(
 										z.looseObject({
-											id: identifier.nullish(),
+											id: replyId.nullish(),
 											number: z.union([z.number(), z.string()]).nullish(),
 										}),
 									)
@@ -7809,13 +7860,13 @@ export const axonautEndpointOutputSchemas = {
 								quotations: z
 									.array(
 										z.looseObject({
-											id: identifier.nullish(),
+											id: replyId.nullish(),
 											number: z.union([z.number(), z.string()]).nullish(),
 										}),
 									)
 									.nullish(),
 								documents: z
-									.array(z.looseObject({ id: identifier.nullish() }))
+									.array(z.looseObject({ id: replyId.nullish() }))
 									.nullish(),
 							})
 							.nullish(),
@@ -7834,7 +7885,7 @@ export const axonautEndpointOutputSchemas = {
 			employees: z
 				.array(
 					z.looseObject({
-						id: identifier.nullish(),
+						id: replyId.nullish(),
 						name: z.string().nullish(),
 						phone_number: z.string().nullish(),
 						cellphone_number: z.string().nullish(),
@@ -7861,9 +7912,9 @@ export const axonautEndpointOutputSchemas = {
 		creation_date: z.string().nullish(),
 		last_update_date: z.string().nullish(),
 		is_closed: z.boolean().nullish(),
-		company_id: identifier.nullish(),
-		workforce_id: identifier.nullish(),
-		project_id: identifier.nullish(),
+		company_id: replyId.nullish(),
+		workforce_id: replyId.nullish(),
+		project_id: replyId.nullish(),
 		comments: z
 			.array(
 				z.looseObject({
@@ -7876,9 +7927,9 @@ export const axonautEndpointOutputSchemas = {
 		emails: z
 			.array(
 				z.looseObject({
-					id: identifier.nullish(),
-					company_id: identifier.nullish(),
-					ticket_id: identifier.nullish(),
+					id: replyId.nullish(),
+					company_id: replyId.nullish(),
+					ticket_id: replyId.nullish(),
 					title: z.string().nullish(),
 					date: z.string().nullish(),
 					timestamp: z.union([z.number(), z.string()]).nullish(),
@@ -7887,11 +7938,11 @@ export const axonautEndpointOutputSchemas = {
 					nature: z.string().nullish(),
 					flow: z.union([z.number(), z.string()]).nullish(),
 					is_done: z.boolean().nullish(),
-					opportunity_id: identifier.nullish(),
+					opportunity_id: replyId.nullish(),
 					users: z
 						.array(
 							z.looseObject({
-								id: identifier.nullish(),
+								id: replyId.nullish(),
 								email: z.string().nullish(),
 								fullname: z.string().nullish(),
 							}),
@@ -7900,7 +7951,7 @@ export const axonautEndpointOutputSchemas = {
 					employees: z
 						.array(
 							z.looseObject({
-								id: identifier.nullish(),
+								id: replyId.nullish(),
 								email: z.string().nullish(),
 								fullname: z.string().nullish(),
 							}),
@@ -7911,7 +7962,7 @@ export const axonautEndpointOutputSchemas = {
 							invoices: z
 								.array(
 									z.looseObject({
-										id: identifier.nullish(),
+										id: replyId.nullish(),
 										number: z.union([z.number(), z.string()]).nullish(),
 									}),
 								)
@@ -7919,13 +7970,13 @@ export const axonautEndpointOutputSchemas = {
 							quotations: z
 								.array(
 									z.looseObject({
-										id: identifier.nullish(),
+										id: replyId.nullish(),
 										number: z.union([z.number(), z.string()]).nullish(),
 									}),
 								)
 								.nullish(),
 							documents: z
-								.array(z.looseObject({ id: identifier.nullish() }))
+								.array(z.looseObject({ id: replyId.nullish() }))
 								.nullish(),
 						})
 						.nullish(),
@@ -7944,7 +7995,7 @@ export const axonautEndpointOutputSchemas = {
 		employees: z
 			.array(
 				z.looseObject({
-					id: identifier.nullish(),
+					id: replyId.nullish(),
 					name: z.string().nullish(),
 					phone_number: z.string().nullish(),
 					cellphone_number: z.string().nullish(),
@@ -7970,9 +8021,9 @@ export const axonautEndpointOutputSchemas = {
 		creation_date: z.string().nullish(),
 		last_update_date: z.string().nullish(),
 		is_closed: z.boolean().nullish(),
-		company_id: identifier.nullish(),
-		workforce_id: identifier.nullish(),
-		project_id: identifier.nullish(),
+		company_id: replyId.nullish(),
+		workforce_id: replyId.nullish(),
+		project_id: replyId.nullish(),
 		comments: z
 			.array(
 				z.looseObject({
@@ -7985,9 +8036,9 @@ export const axonautEndpointOutputSchemas = {
 		emails: z
 			.array(
 				z.looseObject({
-					id: identifier.nullish(),
-					company_id: identifier.nullish(),
-					ticket_id: identifier.nullish(),
+					id: replyId.nullish(),
+					company_id: replyId.nullish(),
+					ticket_id: replyId.nullish(),
 					title: z.string().nullish(),
 					date: z.string().nullish(),
 					timestamp: z.union([z.number(), z.string()]).nullish(),
@@ -7996,11 +8047,11 @@ export const axonautEndpointOutputSchemas = {
 					nature: z.string().nullish(),
 					flow: z.union([z.number(), z.string()]).nullish(),
 					is_done: z.boolean().nullish(),
-					opportunity_id: identifier.nullish(),
+					opportunity_id: replyId.nullish(),
 					users: z
 						.array(
 							z.looseObject({
-								id: identifier.nullish(),
+								id: replyId.nullish(),
 								email: z.string().nullish(),
 								fullname: z.string().nullish(),
 							}),
@@ -8009,7 +8060,7 @@ export const axonautEndpointOutputSchemas = {
 					employees: z
 						.array(
 							z.looseObject({
-								id: identifier.nullish(),
+								id: replyId.nullish(),
 								email: z.string().nullish(),
 								fullname: z.string().nullish(),
 							}),
@@ -8020,7 +8071,7 @@ export const axonautEndpointOutputSchemas = {
 							invoices: z
 								.array(
 									z.looseObject({
-										id: identifier.nullish(),
+										id: replyId.nullish(),
 										number: z.union([z.number(), z.string()]).nullish(),
 									}),
 								)
@@ -8028,13 +8079,13 @@ export const axonautEndpointOutputSchemas = {
 							quotations: z
 								.array(
 									z.looseObject({
-										id: identifier.nullish(),
+										id: replyId.nullish(),
 										number: z.union([z.number(), z.string()]).nullish(),
 									}),
 								)
 								.nullish(),
 							documents: z
-								.array(z.looseObject({ id: identifier.nullish() }))
+								.array(z.looseObject({ id: replyId.nullish() }))
 								.nullish(),
 						})
 						.nullish(),
@@ -8053,7 +8104,7 @@ export const axonautEndpointOutputSchemas = {
 		employees: z
 			.array(
 				z.looseObject({
-					id: identifier.nullish(),
+					id: replyId.nullish(),
 					name: z.string().nullish(),
 					phone_number: z.string().nullish(),
 					cellphone_number: z.string().nullish(),
@@ -8079,9 +8130,9 @@ export const axonautEndpointOutputSchemas = {
 		creation_date: z.string().nullish(),
 		last_update_date: z.string().nullish(),
 		is_closed: z.boolean().nullish(),
-		company_id: identifier.nullish(),
-		workforce_id: identifier.nullish(),
-		project_id: identifier.nullish(),
+		company_id: replyId.nullish(),
+		workforce_id: replyId.nullish(),
+		project_id: replyId.nullish(),
 		comments: z
 			.array(
 				z.looseObject({
@@ -8094,9 +8145,9 @@ export const axonautEndpointOutputSchemas = {
 		emails: z
 			.array(
 				z.looseObject({
-					id: identifier.nullish(),
-					company_id: identifier.nullish(),
-					ticket_id: identifier.nullish(),
+					id: replyId.nullish(),
+					company_id: replyId.nullish(),
+					ticket_id: replyId.nullish(),
 					title: z.string().nullish(),
 					date: z.string().nullish(),
 					timestamp: z.union([z.number(), z.string()]).nullish(),
@@ -8105,11 +8156,11 @@ export const axonautEndpointOutputSchemas = {
 					nature: z.string().nullish(),
 					flow: z.union([z.number(), z.string()]).nullish(),
 					is_done: z.boolean().nullish(),
-					opportunity_id: identifier.nullish(),
+					opportunity_id: replyId.nullish(),
 					users: z
 						.array(
 							z.looseObject({
-								id: identifier.nullish(),
+								id: replyId.nullish(),
 								email: z.string().nullish(),
 								fullname: z.string().nullish(),
 							}),
@@ -8118,7 +8169,7 @@ export const axonautEndpointOutputSchemas = {
 					employees: z
 						.array(
 							z.looseObject({
-								id: identifier.nullish(),
+								id: replyId.nullish(),
 								email: z.string().nullish(),
 								fullname: z.string().nullish(),
 							}),
@@ -8129,7 +8180,7 @@ export const axonautEndpointOutputSchemas = {
 							invoices: z
 								.array(
 									z.looseObject({
-										id: identifier.nullish(),
+										id: replyId.nullish(),
 										number: z.union([z.number(), z.string()]).nullish(),
 									}),
 								)
@@ -8137,13 +8188,13 @@ export const axonautEndpointOutputSchemas = {
 							quotations: z
 								.array(
 									z.looseObject({
-										id: identifier.nullish(),
+										id: replyId.nullish(),
 										number: z.union([z.number(), z.string()]).nullish(),
 									}),
 								)
 								.nullish(),
 							documents: z
-								.array(z.looseObject({ id: identifier.nullish() }))
+								.array(z.looseObject({ id: replyId.nullish() }))
 								.nullish(),
 						})
 						.nullish(),
@@ -8162,7 +8213,7 @@ export const axonautEndpointOutputSchemas = {
 		employees: z
 			.array(
 				z.looseObject({
-					id: identifier.nullish(),
+					id: replyId.nullish(),
 					name: z.string().nullish(),
 					phone_number: z.string().nullish(),
 					cellphone_number: z.string().nullish(),
@@ -8188,9 +8239,9 @@ export const axonautEndpointOutputSchemas = {
 		creation_date: z.string().nullish(),
 		last_update_date: z.string().nullish(),
 		is_closed: z.boolean().nullish(),
-		company_id: identifier.nullish(),
-		workforce_id: identifier.nullish(),
-		project_id: identifier.nullish(),
+		company_id: replyId.nullish(),
+		workforce_id: replyId.nullish(),
+		project_id: replyId.nullish(),
 		comments: z
 			.array(
 				z.looseObject({
@@ -8203,9 +8254,9 @@ export const axonautEndpointOutputSchemas = {
 		emails: z
 			.array(
 				z.looseObject({
-					id: identifier.nullish(),
-					company_id: identifier.nullish(),
-					ticket_id: identifier.nullish(),
+					id: replyId.nullish(),
+					company_id: replyId.nullish(),
+					ticket_id: replyId.nullish(),
 					title: z.string().nullish(),
 					date: z.string().nullish(),
 					timestamp: z.union([z.number(), z.string()]).nullish(),
@@ -8214,11 +8265,11 @@ export const axonautEndpointOutputSchemas = {
 					nature: z.string().nullish(),
 					flow: z.union([z.number(), z.string()]).nullish(),
 					is_done: z.boolean().nullish(),
-					opportunity_id: identifier.nullish(),
+					opportunity_id: replyId.nullish(),
 					users: z
 						.array(
 							z.looseObject({
-								id: identifier.nullish(),
+								id: replyId.nullish(),
 								email: z.string().nullish(),
 								fullname: z.string().nullish(),
 							}),
@@ -8227,7 +8278,7 @@ export const axonautEndpointOutputSchemas = {
 					employees: z
 						.array(
 							z.looseObject({
-								id: identifier.nullish(),
+								id: replyId.nullish(),
 								email: z.string().nullish(),
 								fullname: z.string().nullish(),
 							}),
@@ -8238,7 +8289,7 @@ export const axonautEndpointOutputSchemas = {
 							invoices: z
 								.array(
 									z.looseObject({
-										id: identifier.nullish(),
+										id: replyId.nullish(),
 										number: z.union([z.number(), z.string()]).nullish(),
 									}),
 								)
@@ -8246,13 +8297,13 @@ export const axonautEndpointOutputSchemas = {
 							quotations: z
 								.array(
 									z.looseObject({
-										id: identifier.nullish(),
+										id: replyId.nullish(),
 										number: z.union([z.number(), z.string()]).nullish(),
 									}),
 								)
 								.nullish(),
 							documents: z
-								.array(z.looseObject({ id: identifier.nullish() }))
+								.array(z.looseObject({ id: replyId.nullish() }))
 								.nullish(),
 						})
 						.nullish(),
@@ -8271,7 +8322,7 @@ export const axonautEndpointOutputSchemas = {
 		employees: z
 			.array(
 				z.looseObject({
-					id: identifier.nullish(),
+					id: replyId.nullish(),
 					name: z.string().nullish(),
 					phone_number: z.string().nullish(),
 					cellphone_number: z.string().nullish(),
@@ -8297,9 +8348,9 @@ export const axonautEndpointOutputSchemas = {
 		creation_date: z.string().nullish(),
 		last_update_date: z.string().nullish(),
 		is_closed: z.boolean().nullish(),
-		company_id: identifier.nullish(),
-		workforce_id: identifier.nullish(),
-		project_id: identifier.nullish(),
+		company_id: replyId.nullish(),
+		workforce_id: replyId.nullish(),
+		project_id: replyId.nullish(),
 		comments: z
 			.array(
 				z.looseObject({
@@ -8312,9 +8363,9 @@ export const axonautEndpointOutputSchemas = {
 		emails: z
 			.array(
 				z.looseObject({
-					id: identifier.nullish(),
-					company_id: identifier.nullish(),
-					ticket_id: identifier.nullish(),
+					id: replyId.nullish(),
+					company_id: replyId.nullish(),
+					ticket_id: replyId.nullish(),
 					title: z.string().nullish(),
 					date: z.string().nullish(),
 					timestamp: z.union([z.number(), z.string()]).nullish(),
@@ -8323,11 +8374,11 @@ export const axonautEndpointOutputSchemas = {
 					nature: z.string().nullish(),
 					flow: z.union([z.number(), z.string()]).nullish(),
 					is_done: z.boolean().nullish(),
-					opportunity_id: identifier.nullish(),
+					opportunity_id: replyId.nullish(),
 					users: z
 						.array(
 							z.looseObject({
-								id: identifier.nullish(),
+								id: replyId.nullish(),
 								email: z.string().nullish(),
 								fullname: z.string().nullish(),
 							}),
@@ -8336,7 +8387,7 @@ export const axonautEndpointOutputSchemas = {
 					employees: z
 						.array(
 							z.looseObject({
-								id: identifier.nullish(),
+								id: replyId.nullish(),
 								email: z.string().nullish(),
 								fullname: z.string().nullish(),
 							}),
@@ -8347,7 +8398,7 @@ export const axonautEndpointOutputSchemas = {
 							invoices: z
 								.array(
 									z.looseObject({
-										id: identifier.nullish(),
+										id: replyId.nullish(),
 										number: z.union([z.number(), z.string()]).nullish(),
 									}),
 								)
@@ -8355,13 +8406,13 @@ export const axonautEndpointOutputSchemas = {
 							quotations: z
 								.array(
 									z.looseObject({
-										id: identifier.nullish(),
+										id: replyId.nullish(),
 										number: z.union([z.number(), z.string()]).nullish(),
 									}),
 								)
 								.nullish(),
 							documents: z
-								.array(z.looseObject({ id: identifier.nullish() }))
+								.array(z.looseObject({ id: replyId.nullish() }))
 								.nullish(),
 						})
 						.nullish(),
@@ -8380,7 +8431,7 @@ export const axonautEndpointOutputSchemas = {
 		employees: z
 			.array(
 				z.looseObject({
-					id: identifier.nullish(),
+					id: replyId.nullish(),
 					name: z.string().nullish(),
 					phone_number: z.string().nullish(),
 					cellphone_number: z.string().nullish(),
@@ -8404,7 +8455,7 @@ export const axonautEndpointOutputSchemas = {
 	),
 	'users.list': z.array(
 		z.looseObject({
-			id: identifier.nullish(),
+			id: replyId.nullish(),
 			email: z.string().nullish(),
 			fullname: z.string().nullish(),
 			firstname: z.string().nullish(),
@@ -8434,7 +8485,7 @@ export const axonautEndpointOutputSchemas = {
 	'languages.list': z.array(z.string().nullable()),
 	'staff.list': z.array(
 		z.looseObject({
-			id: identifier.nullish(),
+			id: replyId.nullish(),
 			firstname: z.string().nullish(),
 			lastname: z.string().nullish(),
 			email: z.string().nullish(),
@@ -8453,8 +8504,8 @@ export const axonautEndpointOutputSchemas = {
 			payslips: z
 				.array(
 					z.looseObject({
-						id: identifier.nullish(),
-						workforce_id: identifier.nullish(),
+						id: replyId.nullish(),
+						workforce_id: replyId.nullish(),
 						date: z.string().nullish(),
 						start_date: z.string().nullish(),
 						end_date: z.string().nullish(),
@@ -8486,8 +8537,8 @@ export const axonautEndpointOutputSchemas = {
 		payslips: z
 			.array(
 				z.looseObject({
-					id: identifier.nullish(),
-					workforce_id: identifier.nullish(),
+					id: replyId.nullish(),
+					workforce_id: replyId.nullish(),
 					date: z.string().nullish(),
 					start_date: z.string().nullish(),
 					end_date: z.string().nullish(),
@@ -8518,8 +8569,8 @@ export const axonautEndpointOutputSchemas = {
 		payslips: z
 			.array(
 				z.looseObject({
-					id: identifier.nullish(),
-					workforce_id: identifier.nullish(),
+					id: replyId.nullish(),
+					workforce_id: replyId.nullish(),
 					date: z.string().nullish(),
 					start_date: z.string().nullish(),
 					end_date: z.string().nullish(),
@@ -8532,17 +8583,17 @@ export const axonautEndpointOutputSchemas = {
 	}),
 	'absences.list': z.array(
 		z.looseObject({
-			id: identifier.nullish(),
+			id: replyId.nullish(),
 			workforce: z
 				.looseObject({
-					id: identifier.nullish(),
+					id: replyId.nullish(),
 					firstname: z.string().nullish(),
 					lastname: z.string().nullish(),
 					email: z.string().nullish(),
 				})
 				.nullish(),
 			nature: z
-				.looseObject({ id: identifier.nullish(), name: z.string().nullish() })
+				.looseObject({ id: replyId.nullish(), name: z.string().nullish() })
 				.nullish(),
 			start_date: z.string().nullish(),
 			end_date: z.string().nullish(),
@@ -8550,13 +8601,13 @@ export const axonautEndpointOutputSchemas = {
 			status: z.string().nullish(),
 			approval_date: z.string().nullish(),
 			rejected_date: z.string().nullish(),
-			payslip_id: identifier.nullish(),
+			payslip_id: replyId.nullish(),
 		}),
 	),
 	'payslips.list': z.array(
 		z.looseObject({
-			id: identifier.nullish(),
-			workforce_id: identifier.nullish(),
+			id: replyId.nullish(),
+			workforce_id: replyId.nullish(),
 			date: z.string().nullish(),
 			start_date: z.string().nullish(),
 			end_date: z.string().nullish(),

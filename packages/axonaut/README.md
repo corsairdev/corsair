@@ -57,7 +57,7 @@ pnpm add @corsair-dev/axonaut
 | `events.send` | `axonaut.api.events.send` | `destructive` | Send a recorded event to its people by email. |
 | `expensePayments.create` | `axonaut.api.expensePayments.create` | `destructive` | Record that an expense was paid. No money moves. The API can't remove it. |
 | `expensePayments.list` | `axonaut.api.expensePayments.list` | `read` | List payments made on expenses. |
-| `expenses.create` | `axonaut.api.expenses.create` | `write` | Record an expense. The API can't delete it. |
+| `expenses.create` | `axonaut.api.expenses.create` | `destructive` | Record an expense. The API can't delete it. |
 | `expenses.get` | `axonaut.api.expenses.get` | `read` | Get one expense. |
 | `expenses.list` | `axonaut.api.expenses.list` | `read` | List expenses by date or whether they are paid. Refused electronic invoices are left out unless you ask for them. |
 | `expenses.update` | `axonaut.api.expenses.update` | `write` | Change the title, project or person of an expense. 0 or null removes the project or person. |

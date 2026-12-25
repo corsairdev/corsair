@@ -362,7 +362,6 @@ it('keeps a finished change apart from a failed one, whatever the reply looks li
 	// Readable, but not what the reference describes.
 	for (const t of writes.filter(
 		(t) =>
-			!schemas[t.id].output.safeParse([[]]).success &&
 			![
 				'companies.remove',
 				'addresses.remove',

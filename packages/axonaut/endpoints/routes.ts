@@ -673,7 +673,7 @@ export const routes = {
 		path: '/api/v2/expenses',
 		query: [],
 		description: "Record an expense. The API can't delete it.",
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		empty: false,
 	},
 	'expenses.update': {
