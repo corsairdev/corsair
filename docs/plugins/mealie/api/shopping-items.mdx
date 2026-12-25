@@ -1,0 +1,446 @@
+---
+title: "Mealie API: Shopping Items"
+sidebarTitle: "Shopping Items"
+description: "Mealie API reference for Shopping Items: 6 `mealie.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Mealie API reference](/plugins/mealie/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`shoppingItems.create`
+
+Adds items to a shopping list. One that equals an open item is added to it, and comes back under updatedItems.
+
+**Risk:** `write`
+
+```ts
+await corsair.mealie.api.shoppingItems.create({
+	shoppingListId: '5b0d3c1e-8f0a-4c57-9d2b-6a1f3e7c9b10',
+	items: [{ note: 'Oat milk', quantity: 2 }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `shoppingListId` | `string` | Yes | List, from shoppingLists.list |
+| `items` | `object[]` | Yes | Items to add. Each needs a foodId or a note |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  quantity?: number,
+  unitId?: string,
+  foodId?: string,
+  note?: string,
+  labelId?: string,
+  checked?: boolean,
+  position?: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `createdItems` | `object[] \| null` | No | — |
+| `updatedItems` | `object[] \| null` | No | — |
+| `deletedItems` | `JsonValue[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="createdItems full type">
+
+```text
+{
+  quantity?: number | string | null,
+  food?: {
+    id?: string | number | null,
+    name?: string | number | null
+  } | null,
+  note?: string | number | null,
+  display?: string | number | null,
+  shoppingListId?: string | number | null,
+  checked?: boolean | number | string | null,
+  position?: number | string | null,
+  foodId?: string | number | null,
+  id?: string | number | null,
+  householdId?: string | number | null,
+  recipeReferences?: JsonValue[] | null,
+  createdAt?: string | number | null,
+  updatedAt?: string | number | null,
+  labelId?: string | number | null,
+  label?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    color?: string | number | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="updatedItems full type">
+
+```text
+{
+  quantity?: number | string | null,
+  unit?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    abbreviation?: string | number | null
+  } | null,
+  food?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    labelId?: string | number | null
+  } | null,
+  note?: string | number | null,
+  display?: string | number | null,
+  shoppingListId?: string | number | null,
+  checked?: boolean | number | string | null,
+  position?: number | string | null,
+  foodId?: string | number | null,
+  labelId?: string | number | null,
+  unitId?: string | number | null,
+  id?: string | number | null,
+  householdId?: string | number | null,
+  label?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    color?: string | number | null
+  } | null,
+  recipeReferences?: {
+    recipeId?: string | number | null,
+    recipeQuantity?: number | string | null,
+    recipeScale?: number | string | null,
+    recipeNote?: string | number | null,
+    id?: string | number | null,
+    shoppingListItemId?: string | number | null
+  }[] | null,
+  createdAt?: string | number | null,
+  updatedAt?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`shoppingItems.delete`
+
+Deletes items from their shopping lists.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.mealie.api.shoppingItems.delete({
+	ids: ['5b0d3c1e-8f0a-4c57-9d2b-6a1f3e7c9b10'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ids` | `string[]` | Yes | Items to delete, from shoppingLists.get |
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`shoppingItems.get`
+
+Reads one shopping item.
+
+**Risk:** `read`
+
+```ts
+await corsair.mealie.api.shoppingItems.get({ itemId: '5b0d3c1e-8f0a-4c57-9d2b-6a1f3e7c9b10' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `itemId` | `string` | Yes | Id of the item, from shoppingLists.get |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `quantity` | `number \| string \| null` | No | — |
+| `food` | `object \| null` | No | — |
+| `note` | `string \| number \| null` | No | — |
+| `display` | `string \| number \| null` | No | — |
+| `shoppingListId` | `string \| number \| null` | No | — |
+| `checked` | `boolean \| number \| string \| null` | No | — |
+| `position` | `number \| string \| null` | No | — |
+| `foodId` | `string \| number \| null` | No | — |
+| `id` | `string \| number` | Yes | — |
+| `householdId` | `string \| number \| null` | No | — |
+| `recipeReferences` | `JsonValue[] \| null` | No | — |
+| `createdAt` | `string \| number \| null` | No | — |
+| `updatedAt` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="food full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`shoppingItems.list`
+
+Lists the items of a shopping list, 50 at a time if perPage is left out.
+
+**Risk:** `read`
+
+```ts
+await corsair.mealie.api.shoppingItems.list({ shoppingListId: '5b0d3c1e-8f0a-4c57-9d2b-6a1f3e7c9b10' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `shoppingListId` | `string` | Yes | List, from shoppingLists.list |
+| `checked` | `boolean` | No | Only items that are checked off, or with false only open ones |
+| `page` | `number` | No | Page to read, starting at 1 |
+| `perPage` | `number` | No | Records per page, 50 if left out |
+| `orderBy` | `position \| created_at \| updated_at` | No | Order of the records |
+| `orderDirection` | `asc \| desc` | No | desc, the default, gives the last or newest first |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number \| string \| null` | No | — |
+| `per_page` | `number \| string \| null` | No | — |
+| `total` | `number \| string \| null` | No | — |
+| `total_pages` | `number \| string \| null` | No | — |
+| `items` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  quantity?: number | string | null,
+  note?: string | number | null,
+  display?: string | number | null,
+  shoppingListId?: string | number | null,
+  checked?: boolean | number | string | null,
+  position?: number | string | null,
+  labelId?: string | number | null,
+  id?: string | number | null,
+  householdId?: string | number | null,
+  label?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    color?: string | number | null
+  } | null,
+  recipeReferences?: {
+    recipeId?: string | number | null,
+    recipeQuantity?: number | string | null,
+    recipeScale?: number | string | null,
+    recipeNote?: string | number | null,
+    id?: string | number | null,
+    shoppingListItemId?: string | number | null
+  }[] | null,
+  createdAt?: string | number | null,
+  updatedAt?: string | number | null,
+  food?: {
+    id?: string | number | null,
+    name?: string | number | null
+  } | null,
+  foodId?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## setChecked
+
+`shoppingItems.setChecked`
+
+Checks items off, or opens them again.
+
+**Risk:** `write`
+
+```ts
+await corsair.mealie.api.shoppingItems.setChecked({
+	ids: ['5b0d3c1e-8f0a-4c57-9d2b-6a1f3e7c9b10'],
+	checked: true,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ids` | `string[]` | Yes | Items, from shoppingLists.get |
+| `checked` | `boolean` | Yes | true checks them off, false opens them again |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `createdItems` | `JsonValue[] \| null` | No | — |
+| `updatedItems` | `object[] \| null` | No | — |
+| `deletedItems` | `JsonValue[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="updatedItems full type">
+
+```text
+{
+  quantity?: number | string | null,
+  unit?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    abbreviation?: string | number | null
+  } | null,
+  food?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    labelId?: string | number | null
+  } | null,
+  note?: string | number | null,
+  display?: string | number | null,
+  shoppingListId?: string | number | null,
+  checked?: boolean | number | string | null,
+  position?: number | string | null,
+  foodId?: string | number | null,
+  labelId?: string | number | null,
+  unitId?: string | number | null,
+  id?: string | number | null,
+  householdId?: string | number | null,
+  label?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    color?: string | number | null
+  } | null,
+  recipeReferences?: {
+    recipeId?: string | number | null,
+    recipeQuantity?: number | string | null,
+    recipeScale?: number | string | null,
+    recipeNote?: string | number | null,
+    id?: string | number | null,
+    shoppingListItemId?: string | number | null
+  }[] | null,
+  createdAt?: string | number | null,
+  updatedAt?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`shoppingItems.update`
+
+Changes a shopping item. The plugin reads it first, so values left out stay. An item that then equals another open one is merged into it.
+
+**Risk:** `write`
+
+```ts
+await corsair.mealie.api.shoppingItems.update({ itemId: '5b0d3c1e-8f0a-4c57-9d2b-6a1f3e7c9b10', quantity: 3 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `itemId` | `string` | Yes | Id of the item, from shoppingLists.get |
+| `quantity` | `number` | No | Amount |
+| `unitId` | `string` | No | Unit, from units.list |
+| `foodId` | `string` | No | Food, from foods.list. It sorts the item under the label of the food |
+| `note` | `string` | No | What to buy, or a remark next to the food |
+| `labelId` | `string` | No | Label to sort it under, from labels.list |
+| `checked` | `boolean` | No | true is in the basket already |
+| `position` | `number` | No | Place in the list, 0 is the first |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `createdItems` | `JsonValue[] \| null` | No | — |
+| `updatedItems` | `object[] \| null` | No | — |
+| `deletedItems` | `JsonValue[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="updatedItems full type">
+
+```text
+{
+  quantity?: number | string | null,
+  food?: {
+    id?: string | number | null,
+    name?: string | number | null
+  } | null,
+  note?: string | number | null,
+  display?: string | number | null,
+  shoppingListId?: string | number | null,
+  checked?: boolean | number | string | null,
+  position?: number | string | null,
+  foodId?: string | number | null,
+  id?: string | number | null,
+  householdId?: string | number | null,
+  recipeReferences?: JsonValue[] | null,
+  createdAt?: string | number | null,
+  updatedAt?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

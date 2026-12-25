@@ -790,6 +790,7 @@ export const BaseProviders = [
 	'matomo',
 	'matrix',
 	'mautic',
+	'mealie',
 	'memberful',
 	'memberpress',
 	'meraki',
@@ -2688,6 +2689,7 @@ export const ProviderDisplayNames = {
 	matomo: 'Matomo',
 	matrix: 'Matrix',
 	mautic: 'Mautic',
+	mealie: 'Mealie',
 	memberful: 'Memberful',
 	memberpress: 'MemberPress',
 	meraki: 'Cisco Meraki',
@@ -4593,6 +4595,7 @@ export type AllProviders =
 	| 'matomo'
 	| 'matrix'
 	| 'mautic'
+	| 'mealie'
 	| 'memberful'
 	| 'memberpress'
 	| 'meraki'

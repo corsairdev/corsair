@@ -1,0 +1,299 @@
+---
+title: "Mealie API: Units"
+sidebarTitle: "Units"
+description: "Mealie API reference for Units: 6 `mealie.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Mealie API reference](/plugins/mealie/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`units.create`
+
+Adds a unit.
+
+**Risk:** `write`
+
+```ts
+await corsair.mealie.api.units.create({ name: 'tablespoon' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Name |
+| `pluralName` | `string` | No | Name for more than one |
+| `description` | `string` | No | What it is |
+| `abbreviation` | `string` | No | Short form |
+| `pluralAbbreviation` | `string` | No | Short form for more than one |
+| `useAbbreviation` | `boolean` | No | true shows the short form in recipes |
+| `fraction` | `boolean` | No | true shows amounts as fractions, such as 1/2 |
+| `aliases` | `string[]` | No | Other names, so that ingredients.parse finds it. The list replaces the old one |
+| `standardQuantity` | `number` | No | How many of standardUnit it is |
+| `standardUnit` | `string` | No | Unit to convert to, such as milliliter or gram |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `name` | `string \| number \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+| `fraction` | `boolean \| number \| string \| null` | No | — |
+| `abbreviation` | `string \| number \| null` | No | — |
+| `pluralAbbreviation` | `string \| number \| null` | No | — |
+| `useAbbreviation` | `boolean \| number \| string \| null` | No | — |
+| `aliases` | `object[] \| null` | No | — |
+| `standardQuantity` | `number \| string \| null` | No | — |
+| `standardUnit` | `string \| number \| null` | No | — |
+| `createdAt` | `string \| number \| null` | No | — |
+| `updatedAt` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="aliases full type">
+
+```text
+{
+  name?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`units.delete`
+
+Deletes a unit. Recipes and shopping items that use it keep their amount and lose the unit, so use units.merge for one that is in use.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.mealie.api.units.delete({ unitId: '5b0d3c1e-8f0a-4c57-9d2b-6a1f3e7c9b10' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `unitId` | `string` | Yes | Id of the unit, from units.list |
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`units.get`
+
+Reads one unit.
+
+**Risk:** `read`
+
+```ts
+await corsair.mealie.api.units.get({ unitId: '5b0d3c1e-8f0a-4c57-9d2b-6a1f3e7c9b10' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `unitId` | `string` | Yes | Id of the unit, from units.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `name` | `string \| number \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+| `fraction` | `boolean \| number \| string \| null` | No | — |
+| `abbreviation` | `string \| number \| null` | No | — |
+| `pluralAbbreviation` | `string \| number \| null` | No | — |
+| `useAbbreviation` | `boolean \| number \| string \| null` | No | — |
+| `aliases` | `object[] \| null` | No | — |
+| `standardQuantity` | `number \| string \| null` | No | — |
+| `standardUnit` | `string \| number \| null` | No | — |
+| `createdAt` | `string \| number \| null` | No | — |
+| `updatedAt` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="aliases full type">
+
+```text
+{
+  name?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`units.list`
+
+Lists the units, 50 at a time if perPage is left out.
+
+**Risk:** `read`
+
+```ts
+await corsair.mealie.api.units.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | Page to read, starting at 1 |
+| `perPage` | `number` | No | Records per page, 50 if left out |
+| `orderBy` | `name \| created_at \| updated_at` | No | Order of the records |
+| `orderDirection` | `asc \| desc` | No | desc, the default, gives the last or newest first |
+| `search` | `string` | No | Words in the name |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number \| string \| null` | No | — |
+| `per_page` | `number \| string \| null` | No | — |
+| `total` | `number \| string \| null` | No | — |
+| `total_pages` | `number \| string \| null` | No | — |
+| `items` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  description?: string | number | null,
+  fraction?: boolean | number | string | null,
+  abbreviation?: string | number | null,
+  pluralAbbreviation?: string | number | null,
+  useAbbreviation?: boolean | number | string | null,
+  aliases?: {
+    name?: string | number | null
+  }[] | null,
+  createdAt?: string | number | null,
+  updatedAt?: string | number | null,
+  standardQuantity?: number | string | null,
+  standardUnit?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## merge
+
+`units.merge`
+
+Puts one unit in the place of another everywhere, and deletes the other one.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.mealie.api.units.merge({ fromUnit: '5b0d3c1e-8f0a-4c57-9d2b-6a1f3e7c9b10', toUnit: 'c2a7f4d8-3b6e-4f19-8a5d-0e9b7c1d2f34' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fromUnit` | `string` | Yes | The unit that is deleted, from units.list |
+| `toUnit` | `string` | Yes | The unit that stays |
+
+
+
+**Output:** `null`
+
+
+---
+
+## update
+
+`units.update`
+
+Changes a unit for all recipes that use it. The plugin reads it first, so values left out stay.
+
+**Risk:** `write`
+
+```ts
+await corsair.mealie.api.units.update({ unitId: '5b0d3c1e-8f0a-4c57-9d2b-6a1f3e7c9b10', name: 'tablespoon' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `unitId` | `string` | Yes | Id of the unit, from units.list |
+| `name` | `string` | No | Name |
+| `pluralName` | `string` | No | Name for more than one |
+| `description` | `string` | No | What it is |
+| `abbreviation` | `string` | No | Short form |
+| `pluralAbbreviation` | `string` | No | Short form for more than one |
+| `useAbbreviation` | `boolean` | No | true shows the short form in recipes |
+| `fraction` | `boolean` | No | true shows amounts as fractions, such as 1/2 |
+| `aliases` | `string[]` | No | Other names, so that ingredients.parse finds it. The list replaces the old one |
+| `standardQuantity` | `number` | No | How many of standardUnit it is |
+| `standardUnit` | `string` | No | Unit to convert to, such as milliliter or gram |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `name` | `string \| number \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+| `fraction` | `boolean \| number \| string \| null` | No | — |
+| `abbreviation` | `string \| number \| null` | No | — |
+| `pluralAbbreviation` | `string \| number \| null` | No | — |
+| `useAbbreviation` | `boolean \| number \| string \| null` | No | — |
+| `aliases` | `object[] \| null` | No | — |
+| `standardQuantity` | `number \| string \| null` | No | — |
+| `standardUnit` | `string \| number \| null` | No | — |
+| `createdAt` | `string \| number \| null` | No | — |
+| `updatedAt` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="aliases full type">
+
+```text
+{
+  name?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

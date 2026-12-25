@@ -1,0 +1,342 @@
+---
+title: "Mealie API: Cookbooks"
+sidebarTitle: "Cookbooks"
+description: "Mealie API reference for Cookbooks: 7 `mealie.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Mealie API reference](/plugins/mealie/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`cookbooks.create`
+
+Creates a cookbook that holds all recipes its filter finds. Only the people of the group see it until cookbooks.setPublic.
+
+**Risk:** `write`
+
+```ts
+await corsair.mealie.api.cookbooks.create({ name: 'Quick dinners', queryFilterString: 'tags.name = "Quick"' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Name |
+| `description` | `string` | No | What it holds |
+| `position` | `number` | No | Place in the list, 1 is the first |
+| `queryFilterString` | `string` | Yes | Which recipes it holds, such as tags.name = "Quick" or recipeCategory.id IN ["…"]. AND, OR and brackets combine comparisons |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| number \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+| `slug` | `string \| number \| null` | No | — |
+| `position` | `number \| string \| null` | No | — |
+| `public` | `boolean \| number \| string \| null` | No | — |
+| `queryFilterString` | `JsonValue \| null` | No | — |
+| `householdId` | `string \| number \| null` | No | — |
+| `id` | `string \| number` | Yes | — |
+| `household` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="household full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`cookbooks.delete`
+
+Deletes a cookbook. Its recipes stay.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.mealie.api.cookbooks.delete({ cookbookId: '5b0d3c1e-8f0a-4c57-9d2b-6a1f3e7c9b10' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cookbookId` | `string` | Yes | Id of the cookbook, from cookbooks.list |
+
+
+
+**Output:** `null`
+
+
+---
+
+## exportPdf
+
+`cookbooks.exportPdf`
+
+Downloads all recipes of a cookbook as one PDF.
+
+**Risk:** `read`
+
+```ts
+await corsair.mealie.api.cookbooks.exportPdf({ cookbookId: '5b0d3c1e-8f0a-4c57-9d2b-6a1f3e7c9b10' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cookbookId` | `string` | Yes | Id of the cookbook, from cookbooks.list |
+| `include_images` | `boolean` | No | false leaves out the pictures. true is the default |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a file id (fil_…): pass it to another app wherever that app takes a file URL, or read its text a page at a time with corsair.files.api files.text. |
+| `sourceUrl` | `string` | No | The app's own short-lived link to this file, when it gives one. Anyone holding it can download the file until sourceUrlExpiresAt. |
+| `sourceUrlExpiresAt` | `string` | No | When sourceUrl stops working (ISO 8601), when the app says. Missing when the app gives no time. |
+
+
+
+---
+
+## get
+
+`cookbooks.get`
+
+Reads one cookbook.
+
+**Risk:** `read`
+
+```ts
+await corsair.mealie.api.cookbooks.get({ cookbookId: '5b0d3c1e-8f0a-4c57-9d2b-6a1f3e7c9b10' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cookbookId` | `string` | Yes | Id of the cookbook, from cookbooks.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| number \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+| `slug` | `string \| number \| null` | No | — |
+| `position` | `number \| string \| null` | No | — |
+| `public` | `boolean \| number \| string \| null` | No | — |
+| `queryFilterString` | `JsonValue \| null` | No | — |
+| `householdId` | `string \| number \| null` | No | — |
+| `id` | `string \| number` | Yes | — |
+| `household` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="household full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`cookbooks.list`
+
+Lists the cookbooks, 50 at a time if perPage is left out. A cookbook is a saved filter; for its recipes, use recipes.list with cookbook.
+
+**Risk:** `read`
+
+```ts
+await corsair.mealie.api.cookbooks.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | Page to read, starting at 1 |
+| `perPage` | `number` | No | Records per page, 50 if left out |
+| `orderBy` | `position \| name` | No | Order of the records |
+| `orderDirection` | `asc \| desc` | No | desc, the default, gives the last or newest first |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number \| string \| null` | No | — |
+| `per_page` | `number \| string \| null` | No | — |
+| `total` | `number \| string \| null` | No | — |
+| `total_pages` | `number \| string \| null` | No | — |
+| `items` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  name?: string | number | null,
+  description?: string | number | null,
+  slug?: string | number | null,
+  position?: number | string | null,
+  public?: boolean | number | string | null,
+  queryFilterString?: JsonValue | null,
+  householdId?: string | number | null,
+  id?: string | number | null,
+  household?: {
+    id?: string | number | null,
+    name?: string | number | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## setPublic
+
+`cookbooks.setPublic`
+
+Shows a cookbook to everyone without signing in, if the group and the household are public too, or hides it again.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mealie.api.cookbooks.setPublic({ cookbookId: '5b0d3c1e-8f0a-4c57-9d2b-6a1f3e7c9b10', public: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cookbookId` | `string` | Yes | Id of the cookbook, from cookbooks.list |
+| `public` | `boolean` | Yes | true shows it to everyone, false hides it |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| number \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+| `slug` | `string \| number \| null` | No | — |
+| `position` | `number \| string \| null` | No | — |
+| `public` | `boolean \| number \| string \| null` | No | — |
+| `queryFilterString` | `JsonValue \| null` | No | — |
+| `householdId` | `string \| number \| null` | No | — |
+| `id` | `string \| number` | Yes | — |
+| `household` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="household full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`cookbooks.update`
+
+Changes the name, description, place or filter of a cookbook. The plugin reads it first, so values left out stay.
+
+**Risk:** `write`
+
+```ts
+await corsair.mealie.api.cookbooks.update({ cookbookId: '5b0d3c1e-8f0a-4c57-9d2b-6a1f3e7c9b10', name: 'Quick dinners' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `cookbookId` | `string` | Yes | Id of the cookbook, from cookbooks.list |
+| `name` | `string` | No | Name |
+| `description` | `string` | No | What it holds |
+| `position` | `number` | No | Place in the list, 1 is the first |
+| `queryFilterString` | `string` | No | Which recipes it holds, such as tags.name = "Quick" or recipeCategory.id IN ["…"]. AND, OR and brackets combine comparisons |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| number \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+| `slug` | `string \| number \| null` | No | — |
+| `position` | `number \| string \| null` | No | — |
+| `public` | `boolean \| number \| string \| null` | No | — |
+| `queryFilterString` | `JsonValue \| null` | No | — |
+| `householdId` | `string \| number \| null` | No | — |
+| `id` | `string \| number` | Yes | — |
+| `household` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="household full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

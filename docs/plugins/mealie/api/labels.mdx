@@ -1,0 +1,245 @@
+---
+title: "Mealie API: Labels"
+sidebarTitle: "Labels"
+description: "Mealie API reference for Labels: 7 `mealie.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Mealie API reference](/plugins/mealie/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`labels.create`
+
+Adds a label.
+
+**Risk:** `write`
+
+```ts
+await corsair.mealie.api.labels.create({ name: 'Bakery' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Name |
+| `color` | `string` | No | Colour, as # and six digits |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| number \| null` | No | — |
+| `color` | `string \| number \| null` | No | — |
+| `id` | `string \| number` | Yes | — |
+
+
+
+---
+
+## delete
+
+`labels.delete`
+
+Deletes a label. Foods and shopping items that have it stay without one.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.mealie.api.labels.delete({ labelId: '5b0d3c1e-8f0a-4c57-9d2b-6a1f3e7c9b10' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `labelId` | `string` | Yes | Id of the label, from labels.list |
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`labels.get`
+
+Reads one label.
+
+**Risk:** `read`
+
+```ts
+await corsair.mealie.api.labels.get({ labelId: '5b0d3c1e-8f0a-4c57-9d2b-6a1f3e7c9b10' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `labelId` | `string` | Yes | Id of the label, from labels.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| number \| null` | No | — |
+| `color` | `string \| number \| null` | No | — |
+| `id` | `string \| number` | Yes | — |
+
+
+
+---
+
+## list
+
+`labels.list`
+
+Lists the labels that sort foods and shopping items, such as Bakery, 50 at a time if perPage is left out.
+
+**Risk:** `read`
+
+```ts
+await corsair.mealie.api.labels.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | Page to read, starting at 1 |
+| `perPage` | `number` | No | Records per page, 50 if left out |
+| `orderBy` | `name \| created_at \| updated_at` | No | Order of the records |
+| `orderDirection` | `asc \| desc` | No | desc, the default, gives the last or newest first |
+| `search` | `string` | No | Words in the name |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number \| string \| null` | No | — |
+| `per_page` | `number \| string \| null` | No | — |
+| `total` | `number \| string \| null` | No | — |
+| `total_pages` | `number \| string \| null` | No | — |
+| `items` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  name?: string | number | null,
+  color?: string | number | null,
+  id?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listUnused
+
+`labels.listUnused`
+
+Lists the labels no food and no shopping item uses.
+
+**Risk:** `read`
+
+```ts
+await corsair.mealie.api.labels.listUnused({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  name?: string | number | null,
+  color?: string | number | null,
+  id?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## merge
+
+`labels.merge`
+
+Puts one label in the place of another everywhere, and deletes the other one.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.mealie.api.labels.merge({ fromId: '5b0d3c1e-8f0a-4c57-9d2b-6a1f3e7c9b10', toId: 'c2a7f4d8-3b6e-4f19-8a5d-0e9b7c1d2f34' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fromId` | `string` | Yes | The label that is deleted, from labels.list |
+| `toId` | `string` | Yes | The label that stays |
+
+
+
+**Output:** `null`
+
+
+---
+
+## update
+
+`labels.update`
+
+Changes the name or colour of a label. The plugin reads it first, so values left out stay.
+
+**Risk:** `write`
+
+```ts
+await corsair.mealie.api.labels.update({ labelId: '5b0d3c1e-8f0a-4c57-9d2b-6a1f3e7c9b10', name: 'Bread' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `labelId` | `string` | Yes | Id of the label, from labels.list |
+| `name` | `string` | No | New name |
+| `color` | `string` | No | Colour, as # and six digits |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| number \| null` | No | — |
+| `color` | `string \| number \| null` | No | — |
+| `id` | `string \| number` | Yes | — |
+
+
+
+---
+

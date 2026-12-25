@@ -1,0 +1,2349 @@
+---
+title: "Mealie API: Recipes"
+sidebarTitle: "Recipes"
+description: "Mealie API reference for Recipes: 29 `mealie.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Mealie API reference](/plugins/mealie/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addAsset
+
+`recipes.addAsset`
+
+Attaches a file to a recipe, such as a scan of the original. Anyone who can reach the server and knows its address can open it.
+
+**Risk:** `write`
+
+```ts
+await corsair.mealie.api.recipes.addAsset({
+	recipe: 'pancakes',
+	name: 'Original recipe',
+	file: { base64: 'SGVsbG8=', filename: 'note.txt', contentType: 'text/plain' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `recipe` | `string` | Yes | Slug or id of the recipe, from recipes.list |
+| `name` | `string` | Yes | Name to show |
+| `icon` | `string` | No | Icon to show, mdi-file if left out |
+| `file` | `string \| object` | Yes | The file: a picture, video, sound, PDF, Office, text, CSV or JSON file |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| number \| null` | No | — |
+| `icon` | `string \| number \| null` | No | — |
+| `fileName` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## addAssetFromUrl
+
+`recipes.addAssetFromUrl`
+
+Attaches a file, at most 5 MB, that the Mealie server fetches from an address. Anyone who can reach the server and knows its address can open it.
+
+**Risk:** `write`
+
+```ts
+await corsair.mealie.api.recipes.addAssetFromUrl({ recipe: 'pancakes', url: 'https://example.org/pancakes.pdf' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `recipe` | `string` | Yes | Slug or id of the recipe, from recipes.list |
+| `url` | `string` | Yes | Address of the file itself |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| number \| null` | No | — |
+| `icon` | `string \| number \| null` | No | — |
+| `fileName` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## addCategories
+
+`recipes.addCategories`
+
+Adds categories to several recipes. The categories they have stay.
+
+**Risk:** `write`
+
+```ts
+await corsair.mealie.api.recipes.addCategories({
+	recipes: ['pancakes', 'apple-pie'],
+	categoryIds: ['5b0d3c1e-8f0a-4c57-9d2b-6a1f3e7c9b10'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `recipes` | `string[]` | Yes | Recipes, by slug or id |
+| `categoryIds` | `string[]` | Yes | Categories to add, from categories.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `changed` | `(string \| number)[] \| null` | No | — |
+| `notChanged` | `JsonValue[] \| null` | No | — |
+
+
+
+---
+
+## addTags
+
+`recipes.addTags`
+
+Adds tags to several recipes. The tags they have stay.
+
+**Risk:** `write`
+
+```ts
+await corsair.mealie.api.recipes.addTags({
+	recipes: ['pancakes', 'apple-pie'],
+	tagIds: ['5b0d3c1e-8f0a-4c57-9d2b-6a1f3e7c9b10'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `recipes` | `string[]` | Yes | Recipes, by slug or id |
+| `tagIds` | `string[]` | Yes | Tags to add, from tags.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `changed` | `(string \| number)[] \| null` | No | — |
+| `notChanged` | `JsonValue[] \| null` | No | — |
+
+
+
+---
+
+## create
+
+`recipes.create`
+
+Creates a recipe with only a name. Fill it with recipes.update, recipes.setIngredients and recipes.setInstructions, or give a whole recipe to recipes.createFromData.
+
+**Risk:** `write`
+
+```ts
+await corsair.mealie.api.recipes.create({ name: 'Pancakes' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Name of the recipe |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `slug` | `string \| number` | Yes | — |
+
+
+
+---
+
+## createFromData
+
+`recipes.createFromData`
+
+Creates a whole recipe in one go from schema.org Recipe data. Mealie reads the ingredients as lines of text.
+
+**Risk:** `write`
+
+```ts
+await corsair.mealie.api.recipes.createFromData({
+	name: 'Pancakes',
+	recipeIngredient: ['250 g flour', '2 eggs', '500 ml milk'],
+	recipeInstructions: ['Mix everything.', 'Fry thin pancakes.'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Name |
+| `description` | `string` | No | Short description |
+| `recipeIngredient` | `string[]` | No | Ingredients, one line each |
+| `recipeInstructions` | `string[]` | No | Steps in order, one text each |
+| `recipeYield` | `string` | No | How much it makes |
+| `prepTime` | `string` | No | Time to prepare, as ISO 8601 |
+| `cookTime` | `string` | No | Time to cook, as ISO 8601 |
+| `totalTime` | `string` | No | Time from start to end, as ISO 8601 |
+| `recipeCategory` | `string[]` | No | Categories by name. They are only taken over with includeCategories |
+| `keywords` | `string[]` | No | Tags by name. They are only taken over with includeTags |
+| `url` | `string` | No | Page the recipe comes from |
+| `includeTags` | `boolean` | No | true also takes over the keywords of the page as tags, and adds tags that do not exist yet |
+| `includeCategories` | `boolean` | No | true also takes over the categories of the page, and adds ones that do not exist yet |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `slug` | `string \| number` | Yes | — |
+
+
+
+---
+
+## createFromUrl
+
+`recipes.createFromUrl`
+
+Creates a recipe from a web page. The Mealie server itself opens the address, so only give one the person trusts.
+
+**Risk:** `write`
+
+```ts
+await corsair.mealie.api.recipes.createFromUrl({ url: 'https://example.org/recipes/pancakes' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string` | Yes | Page with one recipe |
+| `includeTags` | `boolean` | No | true also takes over the keywords of the page as tags, and adds tags that do not exist yet |
+| `includeCategories` | `boolean` | No | true also takes over the categories of the page, and adds ones that do not exist yet |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `slug` | `string \| number` | Yes | — |
+
+
+
+---
+
+## createFromUrls
+
+`recipes.createFromUrls`
+
+Creates recipes from several web pages. The Mealie server opens them one after the other in the background: read the outcome with reports.get.
+
+**Risk:** `write`
+
+```ts
+await corsair.mealie.api.recipes.createFromUrls({
+	urls: ['https://example.org/recipes/pancakes', 'https://example.org/recipes/apple-pie'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `urls` | `string[]` | Yes | Pages, each with one recipe |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `reportId` | `string \| number` | Yes | — |
+
+
+
+---
+
+## delete
+
+`recipes.delete`
+
+Deletes a recipe with its pictures, files, comments, timeline, ratings, share links and the meal plan entries that use it.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.mealie.api.recipes.delete({ recipe: 'pancakes' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `recipe` | `string` | Yes | Slug or id of the recipe, from recipes.list |
+
+
+
+**Output:** `null`
+
+
+---
+
+## deleteImage
+
+`recipes.deleteImage`
+
+Deletes the picture of a recipe.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.mealie.api.recipes.deleteImage({ recipe: 'pancakes' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `recipe` | `string` | Yes | Slug or id of the recipe, from recipes.list |
+
+
+
+**Output:** `null`
+
+
+---
+
+## deleteMany
+
+`recipes.deleteMany`
+
+Deletes several recipes, each with all that belongs to it, meal plan entries too.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.mealie.api.recipes.deleteMany({
+	recipes: ['pancakes', 'apple-pie'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `recipes` | `string[]` | Yes | Recipes to delete, by slug or id |
+
+
+
+**Output:** `null`
+
+
+---
+
+## duplicate
+
+`recipes.duplicate`
+
+Copies a recipe under a new name.
+
+**Risk:** `write`
+
+```ts
+await corsair.mealie.api.recipes.duplicate({ recipe: 'pancakes', name: 'Pancakes with apple' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `recipe` | `string` | Yes | Slug or id of the recipe, from recipes.list |
+| `name` | `string` | Yes | Name of the copy |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `userId` | `string \| number \| null` | No | — |
+| `householdId` | `string \| number \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `slug` | `string \| number \| null` | No | — |
+| `recipeServings` | `number \| string \| null` | No | — |
+| `recipeYieldQuantity` | `number \| string \| null` | No | — |
+| `prepTime` | `string \| number \| null` | No | — |
+| `prepTimeSeconds` | `number \| string \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+| `recipeCategory` | `object[] \| null` | No | — |
+| `tags` | `object[] \| null` | No | — |
+| `tools` | `object[] \| null` | No | — |
+| `dateAdded` | `string \| number \| null` | No | — |
+| `dateUpdated` | `string \| number \| null` | No | — |
+| `createdAt` | `string \| number \| null` | No | — |
+| `updatedAt` | `string \| number \| null` | No | — |
+| `recipeIngredient` | `object[] \| null` | No | — |
+| `recipeInstructions` | `object[] \| null` | No | — |
+| `nutrition` | `object \| null` | No | — |
+| `settings` | `object \| null` | No | — |
+| `assets` | `JsonValue[] \| null` | No | — |
+| `notes` | `object[] \| null` | No | — |
+| `comments` | `JsonValue[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="recipeCategory full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  slug?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="tags full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  slug?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="tools full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  slug?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="recipeIngredient full type">
+
+```text
+{
+  quantity?: number | string | null,
+  unit?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    abbreviation?: string | number | null
+  } | null,
+  food?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    labelId?: string | number | null
+  } | null,
+  note?: string | number | null,
+  display?: string | number | null,
+  title?: string | number | null,
+  substitutions?: JsonValue | null,
+  referenceId?: string | number | null,
+  referencedRecipe?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    slug?: string | number | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="recipeInstructions full type">
+
+```text
+{
+  id?: string | number | null,
+  summary?: string | number | null,
+  text?: string | number | null,
+  ingredientReferences?: {
+    referenceId?: string | number | null
+  }[] | null,
+  noteReferences?: JsonValue[] | null,
+  durationSeconds?: number | string | null,
+  title?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="nutrition full type">
+
+```text
+{
+  calories?: string | number | null,
+  fatContent?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="settings full type">
+
+```text
+{
+  public?: boolean | number | string | null,
+  showNutrition?: boolean | number | string | null,
+  showAssets?: boolean | number | string | null,
+  landscapeView?: boolean | number | string | null,
+  disableComments?: boolean | number | string | null,
+  locked?: boolean | number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="notes full type">
+
+```text
+{
+  title?: string | number | null,
+  text?: string | number | null,
+  referenceId?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## exportPdf
+
+`recipes.exportPdf`
+
+Downloads a recipe as PDF.
+
+**Risk:** `read`
+
+```ts
+await corsair.mealie.api.recipes.exportPdf({ recipe: 'pancakes' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `recipe` | `string` | Yes | Slug or id of the recipe, from recipes.list |
+| `include_images` | `boolean` | No | false leaves out the pictures. true is the default |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a file id (fil_…): pass it to another app wherever that app takes a file URL, or read its text a page at a time with corsair.files.api files.text. |
+| `sourceUrl` | `string` | No | The app's own short-lived link to this file, when it gives one. Anyone holding it can download the file until sourceUrlExpiresAt. |
+| `sourceUrlExpiresAt` | `string` | No | When sourceUrl stops working (ISO 8601), when the app says. Missing when the app gives no time. |
+
+
+
+---
+
+## get
+
+`recipes.get`
+
+Reads a recipe with its ingredients, steps, notes, nutrition, settings and comments.
+
+**Risk:** `read`
+
+```ts
+await corsair.mealie.api.recipes.get({ recipe: 'pancakes' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `recipe` | `string` | Yes | Slug or id of the recipe, from recipes.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `userId` | `string \| number \| null` | No | — |
+| `householdId` | `string \| number \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `slug` | `string \| number \| null` | No | — |
+| `recipeServings` | `number \| string \| null` | No | — |
+| `recipeYieldQuantity` | `number \| string \| null` | No | — |
+| `prepTime` | `string \| number \| null` | No | — |
+| `prepTimeSeconds` | `number \| string \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+| `recipeCategory` | `object[] \| null` | No | — |
+| `tags` | `object[] \| null` | No | — |
+| `tools` | `object[] \| null` | No | — |
+| `dateAdded` | `string \| number \| null` | No | — |
+| `dateUpdated` | `string \| number \| null` | No | — |
+| `createdAt` | `string \| number \| null` | No | — |
+| `updatedAt` | `string \| number \| null` | No | — |
+| `recipeIngredient` | `object[] \| null` | No | — |
+| `recipeInstructions` | `object[] \| null` | No | — |
+| `nutrition` | `object \| null` | No | — |
+| `settings` | `object \| null` | No | — |
+| `assets` | `object[] \| null` | No | — |
+| `notes` | `object[] \| null` | No | — |
+| `comments` | `JsonValue[] \| null` | No | — |
+| `image` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="recipeCategory full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  slug?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="tags full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  slug?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="tools full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  slug?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="recipeIngredient full type">
+
+```text
+{
+  quantity?: number | string | null,
+  unit?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    abbreviation?: string | number | null
+  } | null,
+  food?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    labelId?: string | number | null
+  } | null,
+  note?: string | number | null,
+  display?: string | number | null,
+  title?: string | number | null,
+  substitutions?: JsonValue | null,
+  referenceId?: string | number | null,
+  referencedRecipe?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    slug?: string | number | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="recipeInstructions full type">
+
+```text
+{
+  id?: string | number | null,
+  summary?: string | number | null,
+  text?: string | number | null,
+  ingredientReferences?: JsonValue[] | null,
+  noteReferences?: JsonValue[] | null,
+  durationSeconds?: number | string | null,
+  title?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="nutrition full type">
+
+```text
+{
+  calories?: string | number | null,
+  fatContent?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="settings full type">
+
+```text
+{
+  public?: boolean | number | string | null,
+  showNutrition?: boolean | number | string | null,
+  showAssets?: boolean | number | string | null,
+  landscapeView?: boolean | number | string | null,
+  disableComments?: boolean | number | string | null,
+  locked?: boolean | number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="assets full type">
+
+```text
+{
+  name?: string | number | null,
+  icon?: string | number | null,
+  fileName?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="notes full type">
+
+```text
+{
+  title?: string | number | null,
+  text?: string | number | null,
+  referenceId?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getAsset
+
+`recipes.getAsset`
+
+Downloads a file that is attached to a recipe.
+
+**Risk:** `read`
+
+```ts
+await corsair.mealie.api.recipes.getAsset({ recipeId: '5b0d3c1e-8f0a-4c57-9d2b-6a1f3e7c9b10', file: 'original-recipe.pdf' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `recipeId` | `string` | Yes | Id of the recipe, from recipes.list |
+| `file` | `string \| number` | Yes | fileName of the file, from the assets in recipes.get |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a file id (fil_…): pass it to another app wherever that app takes a file URL, or read its text a page at a time with corsair.files.api files.text. |
+| `sourceUrl` | `string` | No | The app's own short-lived link to this file, when it gives one. Anyone holding it can download the file until sourceUrlExpiresAt. |
+| `sourceUrlExpiresAt` | `string` | No | When sourceUrl stops working (ISO 8601), when the app says. Missing when the app gives no time. |
+
+
+
+---
+
+## getImage
+
+`recipes.getImage`
+
+Downloads the picture of a recipe as WebP.
+
+**Risk:** `read`
+
+```ts
+await corsair.mealie.api.recipes.getImage({ recipeId: '5b0d3c1e-8f0a-4c57-9d2b-6a1f3e7c9b10', file: 'min-original.webp' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `recipeId` | `string` | Yes | Id of the recipe, from recipes.list |
+| `file` | `string \| number` | Yes | Size of the picture: original.webp, min-original.webp is smaller, tiny-original.webp the smallest |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a file id (fil_…): pass it to another app wherever that app takes a file URL, or read its text a page at a time with corsair.files.api files.text. |
+| `sourceUrl` | `string` | No | The app's own short-lived link to this file, when it gives one. Anyone holding it can download the file until sourceUrlExpiresAt. |
+| `sourceUrlExpiresAt` | `string` | No | When sourceUrl stops working (ISO 8601), when the app says. Missing when the app gives no time. |
+
+
+
+---
+
+## getLastMade
+
+`recipes.getLastMade`
+
+Says when the household last cooked a recipe.
+
+**Risk:** `read`
+
+```ts
+await corsair.mealie.api.recipes.getLastMade({ recipe: 'pancakes' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `recipe` | `string` | Yes | Slug or id of the recipe, from recipes.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `lastMade` | `string \| number \| null` | No | — |
+| `recipeId` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## list
+
+`recipes.list`
+
+Lists the recipes with their times, tags and ratings, 50 at a time if perPage is left out. For the ingredients and steps, use recipes.get.
+
+**Risk:** `read`
+
+```ts
+await corsair.mealie.api.recipes.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | Page to read, starting at 1 |
+| `perPage` | `number` | No | Records per page, 50 if left out |
+| `orderBy` | `name \| created_at \| updated_at \| last_made \| rating \| slug` | No | Order of the records |
+| `orderDirection` | `asc \| desc` | No | desc, the default, gives the last or newest first |
+| `search` | `string` | No | Words in the name, description, ingredients or notes. "in quotes" looks for the exact words |
+| `categories` | `string[]` | No | Only recipes with one of these categories, by id from categories.list |
+| `tags` | `string[]` | No | Only recipes with one of these tags, by id from tags.list |
+| `tools` | `string[]` | No | Only recipes with one of these tools, by id from tools.list |
+| `foods` | `string[]` | No | Only recipes with one of these foods, by id from foods.list |
+| `households` | `string[]` | No | Only recipes of these households, by id from group.listHouseholds |
+| `cookbook` | `string` | No | Only recipes of this cookbook, by id from cookbooks.list |
+| `requireAllCategories` | `boolean` | No | true needs all the categories given, not just one of them |
+| `requireAllTags` | `boolean` | No | true needs all the tags given, not just one of them |
+| `requireAllTools` | `boolean` | No | true needs all the tools given, not just one of them |
+| `requireAllFoods` | `boolean` | No | true needs all the foods given, not just one of them |
+| `queryFilter` | `string` | No | More conditions, such as rating &gt;= 4 or last_made &lt; "2026-12-01". AND, OR and brackets combine them |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number \| string \| null` | No | — |
+| `per_page` | `number \| string \| null` | No | — |
+| `total` | `number \| string \| null` | No | — |
+| `total_pages` | `number \| string \| null` | No | — |
+| `items` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: string | number | null,
+  userId?: string | number | null,
+  householdId?: string | number | null,
+  name?: string | number | null,
+  slug?: string | number | null,
+  recipeServings?: number | string | null,
+  recipeYieldQuantity?: number | string | null,
+  prepTimeSeconds?: number | string | null,
+  description?: string | number | null,
+  recipeCategory?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    slug?: string | number | null
+  }[] | null,
+  tags?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    slug?: string | number | null
+  }[] | null,
+  tools?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    slug?: string | number | null
+  }[] | null,
+  dateAdded?: string | number | null,
+  dateUpdated?: string | number | null,
+  createdAt?: string | number | null,
+  updatedAt?: string | number | null,
+  prepTime?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## previewUrl
+
+`recipes.previewUrl`
+
+Shows what Mealie would read from a web page, without saving a recipe. The Mealie server itself opens the address.
+
+**Risk:** `read`
+
+```ts
+await corsair.mealie.api.recipes.previewUrl({ url: 'https://example.org/recipes/pancakes' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string` | Yes | Page with one recipe |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `@context` | `string \| number \| null` | No | — |
+| `@id` | `string \| number \| null` | No | — |
+| `@type` | `string \| number \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+| `image` | `object[] \| null` | No | — |
+| `mainEntityOfPage` | `object \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `url` | `string \| number \| null` | No | — |
+| `author` | `object[] \| null` | No | — |
+| `dateModified` | `string \| number \| null` | No | — |
+| `datePublished` | `string \| number \| null` | No | — |
+| `headline` | `string \| number \| null` | No | — |
+| `keywords` | `string \| number \| null` | No | — |
+| `publisher` | `object \| null` | No | — |
+| `cookTime` | `string \| number \| null` | No | — |
+| `nutrition` | `object \| null` | No | — |
+| `prepTime` | `string \| number \| null` | No | — |
+| `recipeCategory` | `string \| number \| null` | No | — |
+| `recipeCuisine` | `string \| number \| null` | No | — |
+| `recipeIngredient` | `(string \| number)[] \| null` | No | — |
+| `recipeInstructions` | `object[] \| null` | No | — |
+| `recipeYield` | `string \| number \| null` | No | — |
+| `suitableForDiet` | `string \| number \| null` | No | — |
+| `totalTime` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="image full type">
+
+```text
+{
+  @type?: string | number | null,
+  url?: string | number | null,
+  width?: number | string | null,
+  height?: number | string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="mainEntityOfPage full type">
+
+```text
+{
+  @type?: string | number | null,
+  @id?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="author full type">
+
+```text
+{
+  @type?: string | number | null,
+  name?: string | number | null,
+  url?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="publisher full type">
+
+```text
+{
+  @type?: string | number | null,
+  name?: string | number | null,
+  url?: string | number | null,
+  logo?: {
+    @type?: string | number | null,
+    height?: number | string | null,
+    url?: string | number | null,
+    width?: number | string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="nutrition full type">
+
+```text
+{
+  @type?: string | number | null,
+  calories?: string | number | null,
+  fatContent?: string | number | null,
+  saturatedFatContent?: string | number | null,
+  carbohydrateContent?: string | number | null,
+  sugarContent?: string | number | null,
+  proteinContent?: string | number | null,
+  sodiumContent?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="recipeInstructions full type">
+
+```text
+{
+  @type?: string | number | null,
+  text?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## setImageFromUrl
+
+`recipes.setImageFromUrl`
+
+Gives a recipe a picture that the Mealie server fetches from an address. The old picture is lost.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mealie.api.recipes.setImageFromUrl({ recipe: 'pancakes', url: 'https://example.org/pancakes.jpg' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `recipe` | `string` | Yes | Slug or id of the recipe, from recipes.list |
+| `url` | `string` | Yes | Address of the picture itself |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `image` | `string \| number` | Yes | — |
+
+
+
+---
+
+## setIngredients
+
+`recipes.setIngredients`
+
+Replaces ALL ingredients of a recipe. Ingredients left out are gone, so read recipes.get first and give the ones that stay too. Steps lose their link to an ingredient unless its referenceId is given again.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mealie.api.recipes.setIngredients({
+	recipe: 'pancakes',
+	ingredients: [{
+		quantity: 250,
+		unitId: '5b0d3c1e-8f0a-4c57-9d2b-6a1f3e7c9b10',
+		foodId: 'c2a7f4d8-3b6e-4f19-8a5d-0e9b7c1d2f34',
+		note: 'sifted',
+	}, { note: 'a pinch of salt' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `recipe` | `string` | Yes | Slug or id of the recipe, from recipes.list |
+| `ingredients` | `object[]` | Yes | All ingredients in order. An empty list removes them all |
+
+<AccordionGroup>
+<Accordion title="ingredients full type">
+
+```text
+{
+  quantity?: number,
+  unitId?: string,
+  foodId?: string,
+  note?: string,
+  title?: string,
+  originalText?: string,
+  recipeId?: string,
+  substitutions?: {
+    substituteFoodId: string,
+    note?: string
+  }[],
+  referenceId?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `userId` | `string \| number \| null` | No | — |
+| `householdId` | `string \| number \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `slug` | `string \| number \| null` | No | — |
+| `recipeServings` | `number \| string \| null` | No | — |
+| `recipeYieldQuantity` | `number \| string \| null` | No | — |
+| `prepTime` | `string \| number \| null` | No | — |
+| `prepTimeSeconds` | `number \| string \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+| `recipeCategory` | `JsonValue[] \| null` | No | — |
+| `tags` | `JsonValue[] \| null` | No | — |
+| `tools` | `JsonValue[] \| null` | No | — |
+| `dateAdded` | `string \| number \| null` | No | — |
+| `dateUpdated` | `string \| number \| null` | No | — |
+| `createdAt` | `string \| number \| null` | No | — |
+| `updatedAt` | `string \| number \| null` | No | — |
+| `recipeIngredient` | `object[] \| null` | No | — |
+| `recipeInstructions` | `JsonValue[] \| null` | No | — |
+| `nutrition` | `object \| null` | No | — |
+| `settings` | `object \| null` | No | — |
+| `assets` | `JsonValue[] \| null` | No | — |
+| `notes` | `JsonValue[] \| null` | No | — |
+| `comments` | `JsonValue[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="recipeIngredient full type">
+
+```text
+{
+  quantity?: number | string | null,
+  unit?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    abbreviation?: string | number | null
+  } | null,
+  food?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    labelId?: string | number | null
+  } | null,
+  note?: string | number | null,
+  display?: string | number | null,
+  title?: string | number | null,
+  substitutions?: JsonValue | null,
+  referenceId?: string | number | null,
+  referencedRecipe?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    slug?: string | number | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="nutrition full type">
+
+```text
+{
+  calories?: string | number | null,
+  fatContent?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="settings full type">
+
+```text
+{
+  public?: boolean | number | string | null,
+  showNutrition?: boolean | number | string | null,
+  showAssets?: boolean | number | string | null,
+  landscapeView?: boolean | number | string | null,
+  disableComments?: boolean | number | string | null,
+  locked?: boolean | number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## setInstructions
+
+`recipes.setInstructions`
+
+Replaces ALL steps of a recipe. Steps left out are gone, so read recipes.get first and give the ones that stay too.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mealie.api.recipes.setInstructions({
+	recipe: 'pancakes',
+	instructions: [{ text: 'Mix the flour with the milk.' }, { text: 'Fry in a little butter.', durationSeconds: 600 }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `recipe` | `string` | Yes | Slug or id of the recipe, from recipes.list |
+| `instructions` | `object[]` | Yes | All steps in order. An empty list removes them all |
+
+<AccordionGroup>
+<Accordion title="instructions full type">
+
+```text
+{
+  text: string,
+  title?: string,
+  summary?: string,
+  durationSeconds?: number,
+  ingredientReferenceIds?: string[],
+  noteReferenceIds?: string[],
+  id?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `userId` | `string \| number \| null` | No | — |
+| `householdId` | `string \| number \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `slug` | `string \| number \| null` | No | — |
+| `recipeServings` | `number \| string \| null` | No | — |
+| `recipeYieldQuantity` | `number \| string \| null` | No | — |
+| `prepTime` | `string \| number \| null` | No | — |
+| `prepTimeSeconds` | `number \| string \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+| `recipeCategory` | `JsonValue[] \| null` | No | — |
+| `tags` | `JsonValue[] \| null` | No | — |
+| `tools` | `JsonValue[] \| null` | No | — |
+| `dateAdded` | `string \| number \| null` | No | — |
+| `dateUpdated` | `string \| number \| null` | No | — |
+| `createdAt` | `string \| number \| null` | No | — |
+| `updatedAt` | `string \| number \| null` | No | — |
+| `recipeIngredient` | `object[] \| null` | No | — |
+| `recipeInstructions` | `object[] \| null` | No | — |
+| `nutrition` | `object \| null` | No | — |
+| `settings` | `object \| null` | No | — |
+| `assets` | `JsonValue[] \| null` | No | — |
+| `notes` | `JsonValue[] \| null` | No | — |
+| `comments` | `JsonValue[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="recipeIngredient full type">
+
+```text
+{
+  quantity?: number | string | null,
+  unit?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    abbreviation?: string | number | null
+  } | null,
+  food?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    labelId?: string | number | null
+  } | null,
+  note?: string | number | null,
+  display?: string | number | null,
+  title?: string | number | null,
+  substitutions?: JsonValue | null,
+  referenceId?: string | number | null,
+  referencedRecipe?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    slug?: string | number | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="recipeInstructions full type">
+
+```text
+{
+  id?: string | number | null,
+  summary?: string | number | null,
+  text?: string | number | null,
+  ingredientReferences?: {
+    referenceId?: string | number | null
+  }[] | null,
+  noteReferences?: JsonValue[] | null,
+  durationSeconds?: number | string | null,
+  title?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="nutrition full type">
+
+```text
+{
+  calories?: string | number | null,
+  fatContent?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="settings full type">
+
+```text
+{
+  public?: boolean | number | string | null,
+  showNutrition?: boolean | number | string | null,
+  showAssets?: boolean | number | string | null,
+  landscapeView?: boolean | number | string | null,
+  disableComments?: boolean | number | string | null,
+  locked?: boolean | number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## setLastMade
+
+`recipes.setLastMade`
+
+Records when the household last cooked a recipe. It replaces the time recorded before.
+
+**Risk:** `write`
+
+```ts
+await corsair.mealie.api.recipes.setLastMade({ recipe: 'pancakes', timestamp: '2027-01-08T18:30:00Z' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `recipe` | `string` | Yes | Slug or id of the recipe, from recipes.list |
+| `timestamp` | `string` | Yes | When it was cooked |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `userId` | `string \| number \| null` | No | — |
+| `householdId` | `string \| number \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `slug` | `string \| number \| null` | No | — |
+| `recipeServings` | `number \| string \| null` | No | — |
+| `recipeYieldQuantity` | `number \| string \| null` | No | — |
+| `prepTime` | `string \| number \| null` | No | — |
+| `prepTimeSeconds` | `number \| string \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+| `recipeCategory` | `object[] \| null` | No | — |
+| `tags` | `object[] \| null` | No | — |
+| `tools` | `object[] \| null` | No | — |
+| `dateAdded` | `string \| number \| null` | No | — |
+| `dateUpdated` | `string \| number \| null` | No | — |
+| `createdAt` | `string \| number \| null` | No | — |
+| `updatedAt` | `string \| number \| null` | No | — |
+| `recipeIngredient` | `object[] \| null` | No | — |
+| `recipeInstructions` | `object[] \| null` | No | — |
+| `nutrition` | `object \| null` | No | — |
+| `settings` | `object \| null` | No | — |
+| `assets` | `JsonValue[] \| null` | No | — |
+| `notes` | `object[] \| null` | No | — |
+| `comments` | `JsonValue[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="recipeCategory full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  slug?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="tags full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  slug?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="tools full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  slug?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="recipeIngredient full type">
+
+```text
+{
+  quantity?: number | string | null,
+  unit?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    abbreviation?: string | number | null
+  } | null,
+  food?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    labelId?: string | number | null
+  } | null,
+  note?: string | number | null,
+  display?: string | number | null,
+  title?: string | number | null,
+  substitutions?: JsonValue | null,
+  referenceId?: string | number | null,
+  referencedRecipe?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    slug?: string | number | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="recipeInstructions full type">
+
+```text
+{
+  id?: string | number | null,
+  summary?: string | number | null,
+  text?: string | number | null,
+  ingredientReferences?: {
+    referenceId?: string | number | null
+  }[] | null,
+  noteReferences?: JsonValue[] | null,
+  durationSeconds?: number | string | null,
+  title?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="nutrition full type">
+
+```text
+{
+  calories?: string | number | null,
+  fatContent?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="settings full type">
+
+```text
+{
+  public?: boolean | number | string | null,
+  showNutrition?: boolean | number | string | null,
+  showAssets?: boolean | number | string | null,
+  landscapeView?: boolean | number | string | null,
+  disableComments?: boolean | number | string | null,
+  locked?: boolean | number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="notes full type">
+
+```text
+{
+  title?: string | number | null,
+  text?: string | number | null,
+  referenceId?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## setNotes
+
+`recipes.setNotes`
+
+Replaces ALL notes of a recipe. Notes left out are gone.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mealie.api.recipes.setNotes({
+	recipe: 'pancakes',
+	notes: [{ title: 'Tip', text: 'Let the batter rest.' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `recipe` | `string` | Yes | Slug or id of the recipe, from recipes.list |
+| `notes` | `object[]` | Yes | All notes in order. An empty list removes them all |
+
+<AccordionGroup>
+<Accordion title="notes full type">
+
+```text
+{
+  title: string,
+  text: string,
+  referenceId?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `userId` | `string \| number \| null` | No | — |
+| `householdId` | `string \| number \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `slug` | `string \| number \| null` | No | — |
+| `recipeServings` | `number \| string \| null` | No | — |
+| `recipeYieldQuantity` | `number \| string \| null` | No | — |
+| `prepTime` | `string \| number \| null` | No | — |
+| `prepTimeSeconds` | `number \| string \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+| `recipeCategory` | `JsonValue[] \| null` | No | — |
+| `tags` | `JsonValue[] \| null` | No | — |
+| `tools` | `JsonValue[] \| null` | No | — |
+| `dateAdded` | `string \| number \| null` | No | — |
+| `dateUpdated` | `string \| number \| null` | No | — |
+| `createdAt` | `string \| number \| null` | No | — |
+| `updatedAt` | `string \| number \| null` | No | — |
+| `recipeIngredient` | `object[] \| null` | No | — |
+| `recipeInstructions` | `object[] \| null` | No | — |
+| `nutrition` | `object \| null` | No | — |
+| `settings` | `object \| null` | No | — |
+| `assets` | `JsonValue[] \| null` | No | — |
+| `notes` | `object[] \| null` | No | — |
+| `comments` | `JsonValue[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="recipeIngredient full type">
+
+```text
+{
+  quantity?: number | string | null,
+  unit?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    abbreviation?: string | number | null
+  } | null,
+  food?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    labelId?: string | number | null
+  } | null,
+  note?: string | number | null,
+  display?: string | number | null,
+  title?: string | number | null,
+  substitutions?: JsonValue | null,
+  referenceId?: string | number | null,
+  referencedRecipe?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    slug?: string | number | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="recipeInstructions full type">
+
+```text
+{
+  id?: string | number | null,
+  summary?: string | number | null,
+  text?: string | number | null,
+  ingredientReferences?: {
+    referenceId?: string | number | null
+  }[] | null,
+  noteReferences?: JsonValue[] | null,
+  durationSeconds?: number | string | null,
+  title?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="nutrition full type">
+
+```text
+{
+  calories?: string | number | null,
+  fatContent?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="settings full type">
+
+```text
+{
+  public?: boolean | number | string | null,
+  showNutrition?: boolean | number | string | null,
+  showAssets?: boolean | number | string | null,
+  landscapeView?: boolean | number | string | null,
+  disableComments?: boolean | number | string | null,
+  locked?: boolean | number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="notes full type">
+
+```text
+{
+  title?: string | number | null,
+  text?: string | number | null,
+  referenceId?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## setOrganizers
+
+`recipes.setOrganizers`
+
+Sets the categories, tags and tools of a recipe. A list that is given replaces the old one; one left out stays. To add to them only, use recipes.addTags or recipes.addCategories.
+
+**Risk:** `write`
+
+```ts
+await corsair.mealie.api.recipes.setOrganizers({
+	recipe: 'pancakes',
+	categoryIds: ['5b0d3c1e-8f0a-4c57-9d2b-6a1f3e7c9b10'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `recipe` | `string` | Yes | Slug or id of the recipe, from recipes.list |
+| `categoryIds` | `string[]` | No | All categories, from categories.list |
+| `tagIds` | `string[]` | No | All tags, from tags.list |
+| `toolIds` | `string[]` | No | All kitchen tools, from tools.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `userId` | `string \| number \| null` | No | — |
+| `householdId` | `string \| number \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `slug` | `string \| number \| null` | No | — |
+| `recipeServings` | `number \| string \| null` | No | — |
+| `recipeYieldQuantity` | `number \| string \| null` | No | — |
+| `prepTime` | `string \| number \| null` | No | — |
+| `prepTimeSeconds` | `number \| string \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+| `recipeCategory` | `object[] \| null` | No | — |
+| `tags` | `object[] \| null` | No | — |
+| `tools` | `object[] \| null` | No | — |
+| `dateAdded` | `string \| number \| null` | No | — |
+| `dateUpdated` | `string \| number \| null` | No | — |
+| `createdAt` | `string \| number \| null` | No | — |
+| `updatedAt` | `string \| number \| null` | No | — |
+| `recipeIngredient` | `object[] \| null` | No | — |
+| `recipeInstructions` | `object[] \| null` | No | — |
+| `nutrition` | `object \| null` | No | — |
+| `settings` | `object \| null` | No | — |
+| `assets` | `JsonValue[] \| null` | No | — |
+| `notes` | `object[] \| null` | No | — |
+| `comments` | `JsonValue[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="recipeCategory full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  slug?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="tags full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  slug?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="tools full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  slug?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="recipeIngredient full type">
+
+```text
+{
+  quantity?: number | string | null,
+  unit?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    abbreviation?: string | number | null
+  } | null,
+  food?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    labelId?: string | number | null
+  } | null,
+  note?: string | number | null,
+  display?: string | number | null,
+  title?: string | number | null,
+  substitutions?: JsonValue | null,
+  referenceId?: string | number | null,
+  referencedRecipe?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    slug?: string | number | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="recipeInstructions full type">
+
+```text
+{
+  id?: string | number | null,
+  summary?: string | number | null,
+  text?: string | number | null,
+  ingredientReferences?: {
+    referenceId?: string | number | null
+  }[] | null,
+  noteReferences?: JsonValue[] | null,
+  durationSeconds?: number | string | null,
+  title?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="nutrition full type">
+
+```text
+{
+  calories?: string | number | null,
+  fatContent?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="settings full type">
+
+```text
+{
+  public?: boolean | number | string | null,
+  showNutrition?: boolean | number | string | null,
+  showAssets?: boolean | number | string | null,
+  landscapeView?: boolean | number | string | null,
+  disableComments?: boolean | number | string | null,
+  locked?: boolean | number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="notes full type">
+
+```text
+{
+  title?: string | number | null,
+  text?: string | number | null,
+  referenceId?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## setSettings
+
+`recipes.setSettings`
+
+Changes who may see a recipe and what is shown with it. With public, anyone can read it without signing in if the group and the household are public too. Settings left out stay.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mealie.api.recipes.setSettings({ recipe: 'pancakes', public: false });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `recipe` | `string` | Yes | Slug or id of the recipe, from recipes.list |
+| `public` | `boolean` | No | true lets people without an account read it, if group and household are public too |
+| `showNutrition` | `boolean` | No | true shows the nutrition |
+| `showAssets` | `boolean` | No | true shows the attached files |
+| `landscapeView` | `boolean` | No | true shows it in landscape view |
+| `disableComments` | `boolean` | No | true switches comments off |
+| `locked` | `boolean` | No | true lets only its owner change it |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `userId` | `string \| number \| null` | No | — |
+| `householdId` | `string \| number \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `slug` | `string \| number \| null` | No | — |
+| `recipeServings` | `number \| string \| null` | No | — |
+| `recipeYieldQuantity` | `number \| string \| null` | No | — |
+| `prepTime` | `string \| number \| null` | No | — |
+| `prepTimeSeconds` | `number \| string \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+| `recipeCategory` | `object[] \| null` | No | — |
+| `tags` | `object[] \| null` | No | — |
+| `tools` | `object[] \| null` | No | — |
+| `dateAdded` | `string \| number \| null` | No | — |
+| `dateUpdated` | `string \| number \| null` | No | — |
+| `createdAt` | `string \| number \| null` | No | — |
+| `updatedAt` | `string \| number \| null` | No | — |
+| `recipeIngredient` | `object[] \| null` | No | — |
+| `recipeInstructions` | `object[] \| null` | No | — |
+| `nutrition` | `object \| null` | No | — |
+| `settings` | `object \| null` | No | — |
+| `assets` | `JsonValue[] \| null` | No | — |
+| `notes` | `object[] \| null` | No | — |
+| `comments` | `JsonValue[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="recipeCategory full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  slug?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="tags full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  slug?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="tools full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  slug?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="recipeIngredient full type">
+
+```text
+{
+  quantity?: number | string | null,
+  unit?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    abbreviation?: string | number | null
+  } | null,
+  food?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    labelId?: string | number | null
+  } | null,
+  note?: string | number | null,
+  display?: string | number | null,
+  title?: string | number | null,
+  substitutions?: JsonValue | null,
+  referenceId?: string | number | null,
+  referencedRecipe?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    slug?: string | number | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="recipeInstructions full type">
+
+```text
+{
+  id?: string | number | null,
+  summary?: string | number | null,
+  text?: string | number | null,
+  ingredientReferences?: {
+    referenceId?: string | number | null
+  }[] | null,
+  noteReferences?: JsonValue[] | null,
+  durationSeconds?: number | string | null,
+  title?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="nutrition full type">
+
+```text
+{
+  calories?: string | number | null,
+  fatContent?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="settings full type">
+
+```text
+{
+  public?: boolean | number | string | null,
+  showNutrition?: boolean | number | string | null,
+  showAssets?: boolean | number | string | null,
+  landscapeView?: boolean | number | string | null,
+  disableComments?: boolean | number | string | null,
+  locked?: boolean | number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="notes full type">
+
+```text
+{
+  title?: string | number | null,
+  text?: string | number | null,
+  referenceId?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## suggest
+
+`recipes.suggest`
+
+Finds recipes that can be cooked with the foods and tools given, and says what is missing. Without orderBy the ones that miss least come first.
+
+**Risk:** `read`
+
+```ts
+await corsair.mealie.api.recipes.suggest({
+	foods: ['5b0d3c1e-8f0a-4c57-9d2b-6a1f3e7c9b10'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `foods` | `string[]` | No | Foods at hand, by id from foods.list |
+| `tools` | `string[]` | No | Kitchen tools at hand, by id from tools.list |
+| `limit` | `number` | No | Most recipes to give, 10 if left out |
+| `maxMissingFoods` | `number` | No | How many foods may be missing, 5 if left out |
+| `maxMissingTools` | `number` | No | How many tools may be missing, 5 if left out |
+| `includeFoodsOnHand` | `boolean` | No | false leaves out the foods the household always has. true is the default |
+| `includeToolsOnHand` | `boolean` | No | false leaves out the tools the household has. true is the default |
+| `includeSubstitutions` | `boolean` | No | true also counts foods that can take the place of another |
+| `queryFilter` | `string` | No | More conditions, such as rating &gt;= 4 |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  recipe?: {
+    id?: string | number | null,
+    userId?: string | number | null,
+    householdId?: string | number | null,
+    name?: string | number | null,
+    slug?: string | number | null,
+    recipeServings?: number | string | null,
+    recipeYieldQuantity?: number | string | null,
+    prepTime?: string | number | null,
+    prepTimeSeconds?: number | string | null,
+    description?: string | number | null,
+    recipeCategory?: {
+      id?: string | number | null,
+      name?: string | number | null,
+      slug?: string | number | null
+    }[] | null,
+    tags?: {
+      id?: string | number | null,
+      name?: string | number | null,
+      slug?: string | number | null
+    }[] | null,
+    tools?: {
+      id?: string | number | null,
+      name?: string | number | null,
+      slug?: string | number | null
+    }[] | null,
+    dateAdded?: string | number | null,
+    dateUpdated?: string | number | null,
+    createdAt?: string | number | null,
+    updatedAt?: string | number | null
+  } | null,
+  missingFoods?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    description?: string | number | null,
+    aliases?: Record<string, JsonValue>[] | null,
+    substitutions?: JsonValue | null,
+    householdsWithIngredientFood?: JsonValue[] | null,
+    recipeCount?: number | string | null,
+    createdAt?: string | number | null,
+    updatedAt?: string | number | null
+  }[] | null,
+  substitutedFoods?: JsonValue[] | null,
+  missingTools?: JsonValue[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`recipes.update`
+
+Changes the name, description, times, servings, source or nutrition of a recipe. Values left out stay. A new name also changes the slug, so old links to the recipe stop working.
+
+**Risk:** `write`
+
+```ts
+await corsair.mealie.api.recipes.update({ recipe: 'pancakes', name: 'Best pancakes' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `recipe` | `string` | Yes | Slug or id of the recipe, from recipes.list |
+| `name` | `string` | No | New name |
+| `description` | `string` | No | Short description |
+| `recipeServings` | `number` | No | How many people it feeds |
+| `recipeYieldQuantity` | `number` | No | How much it makes, such as 12 |
+| `recipeYield` | `string` | No | What it makes, such as muffins |
+| `prepTime` | `string` | No | Time to prepare, as text to show. Give prepTimeSeconds too, or that one is cleared |
+| `prepTimeSeconds` | `number` | No | Time to prepare in seconds. Give prepTime too, or that one is cleared |
+| `performTime` | `string` | No | Time to cook, as text to show. Give performTimeSeconds too, or that one is cleared |
+| `performTimeSeconds` | `number` | No | Time to cook in seconds. Give performTime too, or that one is cleared |
+| `totalTime` | `string` | No | Time from start to end, as text to show. Give totalTimeSeconds too, or that one is cleared |
+| `totalTimeSeconds` | `number` | No | Time from start to end in seconds. Give totalTime too, or that one is cleared |
+| `orgURL` | `string` | No | Page or book it comes from |
+| `nutrition` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="nutrition full type">
+
+```text
+{
+  calories?: string,
+  carbohydrateContent?: string,
+  cholesterolContent?: string,
+  fatContent?: string,
+  fiberContent?: string,
+  proteinContent?: string,
+  saturatedFatContent?: string,
+  sodiumContent?: string,
+  sugarContent?: string,
+  transFatContent?: string,
+  unsaturatedFatContent?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `userId` | `string \| number \| null` | No | — |
+| `householdId` | `string \| number \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `slug` | `string \| number \| null` | No | — |
+| `recipeServings` | `number \| string \| null` | No | — |
+| `recipeYieldQuantity` | `number \| string \| null` | No | — |
+| `prepTime` | `string \| number \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+| `recipeCategory` | `JsonValue[] \| null` | No | — |
+| `tags` | `JsonValue[] \| null` | No | — |
+| `tools` | `JsonValue[] \| null` | No | — |
+| `dateAdded` | `string \| number \| null` | No | — |
+| `dateUpdated` | `string \| number \| null` | No | — |
+| `createdAt` | `string \| number \| null` | No | — |
+| `updatedAt` | `string \| number \| null` | No | — |
+| `recipeIngredient` | `JsonValue[] \| null` | No | — |
+| `recipeInstructions` | `JsonValue[] \| null` | No | — |
+| `nutrition` | `object \| null` | No | — |
+| `settings` | `object \| null` | No | — |
+| `assets` | `JsonValue[] \| null` | No | — |
+| `notes` | `JsonValue[] \| null` | No | — |
+| `comments` | `JsonValue[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="nutrition full type">
+
+```text
+{
+  calories?: string | number | null,
+  fatContent?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="settings full type">
+
+```text
+{
+  public?: boolean | number | string | null,
+  showNutrition?: boolean | number | string | null,
+  showAssets?: boolean | number | string | null,
+  landscapeView?: boolean | number | string | null,
+  disableComments?: boolean | number | string | null,
+  locked?: boolean | number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## uploadImage
+
+`recipes.uploadImage`
+
+Gives a recipe a picture from a file. The old picture is lost.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mealie.api.recipes.uploadImage({
+	recipe: 'pancakes',
+	image: { base64: 'SGVsbG8=', filename: 'note.txt', contentType: 'text/plain' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `recipe` | `string` | Yes | Slug or id of the recipe, from recipes.list |
+| `image` | `string \| object` | Yes | The picture, such as JPEG, PNG or WebP |
+
+<AccordionGroup>
+<Accordion title="image full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `image` | `string \| number` | Yes | — |
+
+
+
+---
+

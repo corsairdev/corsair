@@ -1,0 +1,228 @@
+---
+title: "Mealie API: Household"
+sidebarTitle: "Household"
+description: "Mealie API reference for Household: 5 `mealie.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Mealie API reference](/plugins/mealie/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`household.get`
+
+Reads the household of the user of the token.
+
+**Risk:** `read`
+
+```ts
+await corsair.mealie.api.household.get({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `name` | `string \| number \| null` | No | — |
+| `slug` | `string \| number \| null` | No | — |
+| `group` | `string \| number \| null` | No | — |
+| `preferences` | `object \| null` | No | — |
+| `users` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="preferences full type">
+
+```text
+{
+  privateHousehold?: boolean | number | string | null,
+  lockRecipeEditsFromOtherHouseholds?: boolean | number | string | null,
+  firstDayOfWeek?: number | string | null,
+  recipePublic?: boolean | number | string | null,
+  recipeShowNutrition?: boolean | number | string | null,
+  recipeShowAssets?: boolean | number | string | null,
+  recipeLandscapeView?: boolean | number | string | null,
+  recipeDisableComments?: boolean | number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="users full type">
+
+```text
+{
+  id?: string | number | null,
+  fullName?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getPreferences
+
+`household.getPreferences`
+
+Reads the preferences of the household.
+
+**Risk:** `read`
+
+```ts
+await corsair.mealie.api.household.getPreferences({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `privateHousehold` | `boolean \| number \| string \| null` | No | — |
+| `lockRecipeEditsFromOtherHouseholds` | `boolean \| number \| string \| null` | No | — |
+| `firstDayOfWeek` | `number \| string \| null` | No | — |
+| `recipePublic` | `boolean \| number \| string \| null` | No | — |
+| `recipeShowNutrition` | `boolean \| number \| string \| null` | No | — |
+| `recipeShowAssets` | `boolean \| number \| string \| null` | No | — |
+| `recipeLandscapeView` | `boolean \| number \| string \| null` | No | — |
+| `recipeDisableComments` | `boolean \| number \| string \| null` | No | — |
+
+
+
+---
+
+## getStatistics
+
+`household.getStatistics`
+
+Counts the recipes, users, categories, tags and tools of the household.
+
+**Risk:** `read`
+
+```ts
+await corsair.mealie.api.household.getStatistics({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `totalRecipes` | `number \| string \| null` | No | — |
+| `totalUsers` | `number \| string \| null` | No | — |
+| `totalCategories` | `number \| string \| null` | No | — |
+| `totalTags` | `number \| string \| null` | No | — |
+| `totalTools` | `number \| string \| null` | No | — |
+
+
+
+---
+
+## listMembers
+
+`household.listMembers`
+
+Lists the people of the household with their email addresses and rights, 50 at a time if perPage is left out.
+
+**Risk:** `read`
+
+```ts
+await corsair.mealie.api.household.listMembers({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | Page to read, starting at 1 |
+| `perPage` | `number` | No | Records per page, 50 if left out |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number \| string \| null` | No | — |
+| `per_page` | `number \| string \| null` | No | — |
+| `total` | `number \| string \| null` | No | — |
+| `total_pages` | `number \| string \| null` | No | — |
+| `items` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: string | number | null,
+  username?: string | number | null,
+  fullName?: string | number | null,
+  email?: string | number | null,
+  admin?: boolean | number | string | null,
+  canInvite?: boolean | number | string | null,
+  canManage?: boolean | number | string | null,
+  canManageHousehold?: boolean | number | string | null,
+  canOrganize?: boolean | number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updatePreferences
+
+`household.updatePreferences`
+
+Changes the preferences of the household for all its members. With privateHousehold false, and a public group, people without an account can see its public recipes. The plugin reads them first, so values left out stay.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.mealie.api.household.updatePreferences({ privateHousehold: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `privateHousehold` | `boolean` | No | false lets people without an account see the public recipes, if the group is public too |
+| `lockRecipeEditsFromOtherHouseholds` | `boolean` | No | true lets only this household change its recipes |
+| `firstDayOfWeek` | `number` | No | First day of the week: 0 is Sunday, 6 is Saturday |
+| `recipePublic` | `boolean` | No | true makes NEW recipes public |
+| `recipeShowNutrition` | `boolean` | No | true shows nutrition in new recipes |
+| `recipeShowAssets` | `boolean` | No | true shows attached files in new recipes |
+| `recipeLandscapeView` | `boolean` | No | true shows new recipes in landscape view |
+| `recipeDisableComments` | `boolean` | No | true switches comments off in new recipes |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `privateHousehold` | `boolean \| number \| string \| null` | No | — |
+| `lockRecipeEditsFromOtherHouseholds` | `boolean \| number \| string \| null` | No | — |
+| `firstDayOfWeek` | `number \| string \| null` | No | — |
+| `recipePublic` | `boolean \| number \| string \| null` | No | — |
+| `recipeShowNutrition` | `boolean \| number \| string \| null` | No | — |
+| `recipeShowAssets` | `boolean \| number \| string \| null` | No | — |
+| `recipeLandscapeView` | `boolean \| number \| string \| null` | No | — |
+| `recipeDisableComments` | `boolean \| number \| string \| null` | No | — |
+
+
+
+---
+

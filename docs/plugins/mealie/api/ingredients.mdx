@@ -1,0 +1,73 @@
+---
+title: "Mealie API: Ingredients"
+sidebarTitle: "Ingredients"
+description: "Mealie API reference for Ingredients: 1 `mealie.api.*` operation with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Mealie API reference](/plugins/mealie/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## parse
+
+`ingredients.parse`
+
+Splits lines such as "2 cups flour, sifted" into amount, unit, food and note, and finds the food and unit Mealie knows. Nothing is saved.
+
+**Risk:** `read`
+
+```ts
+await corsair.mealie.api.ingredients.parse({
+	ingredients: ['2 cups flour, sifted', '1 pinch of salt'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ingredients` | `string[]` | Yes | Lines, one ingredient each |
+| `parser` | `nlp \| brute` | No | How they are read, nlp if left out. brute is simpler, for when nlp gets it wrong |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  input?: string | number | null,
+  confidence?: {
+    average?: number | string | null,
+    comment?: number | string | null,
+    unit?: number | string | null,
+    quantity?: number | string | null,
+    food?: number | string | null
+  } | null,
+  ingredient?: {
+    quantity?: number | string | null,
+    unit?: {
+      id?: string | number | null,
+      name?: string | number | null,
+      abbreviation?: string | number | null
+    } | null,
+    food?: {
+      name?: string | number | null
+    } | null,
+    note?: string | number | null,
+    display?: string | number | null,
+    originalText?: string | number | null,
+    substitutions?: JsonValue | null,
+    referenceId?: string | number | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
