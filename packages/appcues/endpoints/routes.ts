@@ -452,7 +452,7 @@ export const routes = {
 		query: [],
 		description:
 			"Record an event for a user. It counts for targeting at once and shows in analytics after a few minutes. Appcues has no call to take an event back. The account's workflows and live experiences may react, and can message the user.",
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		empty: false,
 	},
 	'groups.getProfile': {
@@ -507,8 +507,8 @@ export const routes = {
 		path: '/import/events',
 		query: [],
 		description:
-			"Record many events at once. Appcues has no call to take events back. The account's workflows and live experiences may react, and can message the user. Runs in the background: check jobs.get with the returned job_id. One call takes up to 20 MB.",
-		riskLevel: 'write',
+			"Record many events at once. Details go in attributes, or straight in the row. Appcues has no call to take events back. The account's workflows and live experiences may react, and can message the user. Runs in the background: check jobs.get with the returned job_id. One call takes up to 20 MB.",
+		riskLevel: 'destructive',
 		empty: false,
 		lines: true,
 	},

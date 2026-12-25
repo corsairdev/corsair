@@ -20,6 +20,7 @@ type Sample = {
 	type?: string | null;
 	accept?: string;
 	file?: string;
+	form?: Record<string, string>;
 };
 const wire: Sample[] = JSON.parse(
 	readFileSync(join(__dirname, 'wire.json'), 'utf8'),
@@ -75,7 +76,17 @@ it.each(wire)('$id sends the documented request', async (t) => {
 				: 'application/json',
 	);
 	expect(headers.get('authorization')).toBe('Basic Zml4dHVyZTpzZWNyZXQ=');
-	if (t.sent !== undefined) expect(String(init?.body)).toBe(t.sent);
+	if (t.form) {
+		if (!(init?.body instanceof FormData)) throw new Error('Expected a form');
+		expect(
+			Object.fromEntries(
+				[...init.body].map(([k, v]) => [
+					k,
+					typeof v === 'string' ? v : v.name + ' ' + v.type + ' ' + v.size,
+				]),
+			),
+		).toEqual(t.form);
+	} else if (t.sent !== undefined) expect(String(init?.body)).toBe(t.sent);
 	else
 		expect(init?.body ? JSON.parse(String(init.body)) : undefined).toEqual(
 			t.args.body,
@@ -211,6 +222,27 @@ it('refuses events with an impossible date or nobody they belong to', async () =
 			rows: [{ name: 'Paid', timestamp: '2021-02-20T00:00:00Z' }],
 		}),
 	).rejects.toThrow('rows');
+});
+it('names no property of a profile in an error', async () => {
+	for (const id of ['users.updateProfile', 'groups.updateProfile'] as const) {
+		const error: Error = await call(id, {
+			user_id: 'u1',
+			group_id: 'g1',
+			body: { 'alice@example.com': undefined },
+		}).then(
+			() => new Error('not refused'),
+			(e) => e,
+		);
+		expect(error.message).toContain('Invalid Appcues');
+		expect(error.message).not.toContain('alice');
+	}
+	const { group_id: _, ...one } = {
+		group_id: 'g1',
+		body: { 'alice@example.com': undefined },
+	};
+	await expect(
+		call('users.updateProfile', { user_id: 'u1', ...one }),
+	).rejects.toThrow('Invalid Appcues users.updateProfile input at body');
 });
 it('says that a draft without screenshots was not found', async () => {
 	const mock = intercept();

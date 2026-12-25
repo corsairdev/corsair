@@ -29,7 +29,11 @@ function operation<K extends Id>(
 				'Invalid Appcues ' +
 					id +
 					' input at ' +
-					(place(input.error.issues[0]?.path) || 'request'),
+					(place(
+						id.endsWith('.updateProfile')
+							? input.error.issues[0]?.path.slice(0, 1)
+							: input.error.issues[0]?.path,
+					) || 'request'),
 			);
 		// Every input schema yields an object. The transport enumerates route-specific keys after validation.
 		const raw = await send(ctx.key, id, input.data as Record<string, unknown>);

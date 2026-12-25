@@ -563,7 +563,7 @@ export const appcuesEndpointInputSchemas = {
 		rows: z
 			.array(
 				z
-					.strictObject({
+					.looseObject({
 						user_id: identifier
 							.optional()
 							.describe(
@@ -582,6 +582,7 @@ export const appcuesEndpointInputSchemas = {
 								'Where it happened, such as {"url":"https://example.com"}.',
 							),
 					})
+					.catchall(z.json())
 					.refine((r) => r.user_id !== undefined || r.group_id !== undefined),
 			)
 			.min(1),
