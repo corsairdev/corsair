@@ -112,7 +112,11 @@ export async function request({
 		bytes = await read(response);
 	} catch (error) {
 		if (error instanceof RangeError) throw error;
-		throw new Error('Could not reach UniProt. Try again in a moment.');
+		throw new Error(
+			form
+				? 'UniProt sent no answer. It may have started the job without telling its ID. Another try starts a new job.'
+				: 'Could not reach UniProt. Try again in a moment.',
+		);
 	}
 	const { status, headers } = response;
 	// A finished ID mapping answers 303 with its status and the address of the results.

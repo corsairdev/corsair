@@ -24,11 +24,16 @@ const docs: {
 			// The job in the examples is deleted after a while, so the run's own job is read.
 			const input = 'job_id' in args ? { ...args, job_id } : args;
 			const reply = await Reflect.get(Reflect.get(api, group), action)(input);
-			if (id === 'idMapping.run') {
-				job_id = reply.jobId;
-				await wait(4000);
-			}
 			expect(reply).toBeDefined();
+			if (id !== 'idMapping.run') return;
+			job_id = reply.jobId;
+			// The results can only be read when the job is finished.
+			for (let tries = 0; tries < 20; tries++) {
+				await wait(2000);
+				const { jobStatus } = await api.idMapping.status({ job_id });
+				if (jobStatus === 'FINISHED') return;
+			}
+			throw new Error('The ID mapping did not finish within 40 seconds.');
 		},
 		60_000,
 	);

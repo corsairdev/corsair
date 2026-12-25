@@ -164,3 +164,26 @@ it('says in an empty reply what to check', async () => {
 	expect((await api.proteins.export({ query })).note).toBe(note);
 	expect(sent).toHaveBeenCalledTimes(2);
 });
+it('keeps an escaped quote inside a quoted text', async () => {
+	const sent = jest
+		.spyOn(globalThis, 'fetch')
+		.mockImplementation(async () => Response.json({ results: [] }));
+	const query = 'cc_function:"p\\"q and gene:APP"';
+	await api.proteins.search({ query });
+	expect(
+		new URL(String(sent.mock.calls[0]?.[0])).searchParams.get('query'),
+	).toBe(query);
+	await expect(
+		api.proteins.search({ query: `${query} and gene:APP` }),
+	).rejects.toThrow('in capitals');
+	expect(sent).toHaveBeenCalledTimes(1);
+});
+it('does not say that a job was not started when no answer came', async () => {
+	jest.spyOn(globalThis, 'fetch').mockRejectedValue(new Error('reset'));
+	await expect(
+		api.idMapping.run({ from: 'Gene_Name', to: 'UniProtKB', ids: ['APP'] }),
+	).rejects.toThrow('may have started the job');
+	await expect(api.proteins.get({ accession: 'P05067' })).rejects.toThrow(
+		'Could not reach',
+	);
+});
