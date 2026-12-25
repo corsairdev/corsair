@@ -76,6 +76,7 @@ describe('a refused call', () => {
 		[403, 'Feature not available with free / unpaid account.', 403, 'plan'],
 		[403, 'Something else', 403, 'do not allow'],
 		[401, 'This action is unauthorized.', 403, 'may not do this'],
+		[401, 'private text about a lock', 403, 'or the record is locked'],
 		[409, 'Still working.....', 409, 'still being made'],
 		[400, 'private text of a record', 400, 'no such record'],
 		[422, 'private value', 422, 'not accepted'],
@@ -86,6 +87,12 @@ describe('a refused call', () => {
 		expect(error.message).toContain(`(${status})`);
 		expect(error.message).toContain(words);
 		expect(error.message).not.toContain('private');
+	});
+	test('a refused token stays what it is', async () => {
+		replies = [json({ error: 'Unauthenticated.' }, 401)];
+		await expect(send(options, 'account.get', {})).rejects.toMatchObject({
+			status: 401,
+		});
 	});
 	test('names the fields, not what was in them', async () => {
 		replies = [
@@ -224,6 +231,92 @@ describe('a change keeps what the server would reset', () => {
 		expect(calls.map(({ method }) => method)).toEqual(['GET', 'PUT']);
 		return calls[1]?.body;
 	};
+	// The server replaces the settings of a client as a whole.
+	const settings = {
+		currency_id: '3',
+		payment_terms: '7',
+		language_id: '13',
+		send_reminders: false,
+		enable_reminder1: false,
+		auto_bill: 'off',
+	};
+	test('all settings of a client', async () => {
+		await expect(
+			change('clients.update', { settings }, { name: 'New' }),
+		).resolves.toEqual({ name: 'New', settings });
+		calls = [];
+		await expect(
+			change(
+				'clients.update',
+				{ settings },
+				{ settings: { payment_terms: '30', currency_id: '1' } },
+			),
+		).resolves.toEqual({
+			settings: { ...settings, payment_terms: '30', currency_id: '1' },
+		});
+		calls = [];
+		await expect(
+			change(
+				'clients.setContacts',
+				{ settings, contacts: [] },
+				{ contacts: [{ email: 'sam@example.org' }] },
+			),
+		).resolves.toEqual({ settings, contacts: [{ email: 'sam@example.org' }] });
+	});
+	test.each(['clients.setContacts', 'vendors.setContacts'] as const)(
+		'%s leaves who gets email and who comes first as it is',
+		async (name) => {
+			const contacts = [
+				{ id, is_primary: false, send_email: false, cc_only: true },
+				{ id: other, is_primary: true, send_email: true, cc_only: false },
+			];
+			const now = { settings: {}, contacts };
+			await expect(
+				change(name, now, {
+					contacts: [{ id, phone: '1' }, { id: other }, { first_name: 'Kim' }],
+				}),
+			).resolves.toMatchObject({
+				contacts: [
+					{ ...contacts[0], phone: '1' },
+					contacts[1],
+					{ first_name: 'Kim' },
+				],
+			});
+			calls = [];
+			await expect(
+				change(name, now, {
+					contacts: [{ id, is_primary: true }, { id: other }],
+				}),
+			).resolves.toMatchObject({
+				contacts: [
+					{ id, is_primary: true, send_email: false },
+					{ id: other, send_email: true, cc_only: false },
+				],
+			});
+			for (const broken of [now, { settings: {} }]) {
+				calls = [];
+				replies = [json({ data: { id, ...broken } })];
+				await expect(
+					send(options, name, { id, contacts: [{ id: 'someone' }] }),
+				).rejects.toThrow(/nothing was changed/i);
+				expect(calls).toHaveLength(1);
+			}
+		},
+	);
+	test('the plan of a recurring invoice when only the charging changes', async () => {
+		await expect(
+			change(
+				'recurringInvoices.setAutoBill',
+				{ exchange_rate: 1.2, next_send_date: '2027-01-01' },
+				{ auto_bill: 'optin' },
+			),
+		).resolves.toEqual({
+			auto_bill: 'optin',
+			exchange_rate: 1.2,
+			next_send_date: '2027-01-01',
+		});
+		expect(calls[1]?.url).toBe(`recurring_invoices/${id}`);
+	});
 	test('the times of a task', async () => {
 		const time_log = '[[1,2,"Old",true]]';
 		await expect(
@@ -249,7 +342,7 @@ describe('a change keeps what the server would reset', () => {
 		await expect(
 			change(
 				'clients.update',
-				{ settings: { currency_id: '3' } },
+				{ settings: { currency_id: 3 } },
 				{ settings: { payment_terms: '30' } },
 			),
 		).resolves.toEqual({ settings: { payment_terms: '30', currency_id: '3' } });
@@ -258,7 +351,11 @@ describe('a change keeps what the server would reset', () => {
 		await expect(
 			change(
 				'clients.setContacts',
-				{ settings: {}, group_settings: { settings: { currency_id: '2' } } },
+				{
+					settings: {},
+					contacts: [],
+					group_settings: { settings: { currency_id: '2' } },
+				},
 				{ contacts: [] },
 			),
 		).resolves.toEqual({ contacts: [], settings: { currency_id: '2' } });
@@ -402,6 +499,156 @@ describe('a change keeps what the server would reset', () => {
 	});
 });
 
+describe('payments', () => {
+	const provider = { company_gateway_id: 'g', is_manual: false };
+	test.each([
+		['payments.update', { status_id: '4', is_manual: true }, undefined],
+		// Matched with a bank transaction: no provider, though not by hand.
+		['payments.update', { status_id: '4', is_manual: false }, undefined],
+		['payments.update', { status_id: '4', ...provider }, 'payment provider'],
+		[
+			'payments.update',
+			{ status_id: '1', is_manual: true },
+			'only a completed',
+		],
+		[
+			'payments.update',
+			{ status_id: '6', is_manual: true },
+			'only a completed',
+		],
+		['payments.update', {}, 'only a completed'],
+		['payments.apply', { status_id: '4', ...provider }, undefined],
+		['payments.apply', { status_id: '1', ...provider }, 'only a completed'],
+	] as const)('%s on %j', async (name, now, refusal) => {
+		replies = [json({ data: { id, ...now } })];
+		const call = send(options, name, { id, private_notes: 'x' });
+		if (refusal) await expect(call).rejects.toThrow(refusal);
+		else await call;
+		expect(calls.map(({ method }) => method)).toEqual(
+			refusal ? ['GET'] : ['GET', 'PUT'],
+		);
+	});
+
+	const refund = (gateway_refund: boolean, reply: Response) => {
+		calls = [];
+		replies = [json({ data: { id, company_gateway_id: 'g' } }), reply];
+		if (!gateway_refund) replies.shift();
+		return failure(
+			send(options, 'payments.refund', {
+				id,
+				amount: 5,
+				date: '2026-12-31',
+				gateway_refund,
+			}),
+		);
+	};
+	test('a refund the provider declines says that it was recorded', async () => {
+		const error = await refund(true, json({ message: 'private reason' }, 401));
+		expect(error).toMatchObject({ status: 409 });
+		expect(error.message).toContain('provider refused the refund');
+		expect(error.message).toContain('Invoice Ninja recorded it');
+		expect(error.message).not.toContain('private');
+		expect(calls.map(({ url }) => url)).toEqual([
+			`payments/${id}`,
+			'payments/refund',
+		]);
+	});
+	test('other failures of a refund', async () => {
+		const denied = json({ message: 'This action is unauthorized.' }, 401);
+		expect(await refund(true, denied)).toMatchObject({ status: 403 });
+		expect(
+			(await refund(true, json({ message: 'private' }, 400))).message,
+		).toContain('part of it may be recorded');
+		// The provider broke off: a sentence with a good status.
+		const broke = json({ message: 'private reason', code: 402 });
+		expect((await refund(true, broke)).message).toMatch(
+			/part of it may be recorded.*before retrying/,
+		);
+		expect(
+			(await refund(false, json({ message: 'private' }, 401))).message,
+		).not.toContain('recorded');
+	});
+	test('a payment that cannot be read is no refund yet', async () => {
+		replies = [json({ message: 'private' }, 400)];
+		const error = await failure(
+			send(options, 'payments.refund', { id, amount: 5, gateway_refund: true }),
+		);
+		expect(error.message).toContain('no such record');
+		expect(calls).toHaveLength(1);
+	});
+	test('sends no refund to a provider the payment never had', async () => {
+		replies = [json({ data: { id, company_gateway_id: '' } })];
+		await expect(
+			send(options, 'payments.refund', { id, amount: 5, gateway_refund: true }),
+		).rejects.toThrow('did not come through a payment provider');
+		expect(calls).toHaveLength(1);
+	});
+});
+
+describe('what would count twice', () => {
+	const plan = {
+		invoice: id,
+		next_run: '2027-01-31',
+		frequency_id: '5',
+		remaining_cycles: 3,
+	};
+	test('a second set of installments is refused', async () => {
+		for (const [schedule, words] of [
+			[[{ id: 1 }], 'has installments already'],
+			[undefined, 'could not be read'],
+		] as const) {
+			calls = [];
+			replies = [json({ data: { id, schedule } })];
+			await expect(
+				send(options, 'invoices.createPaymentSchedule', plan),
+			).rejects.toThrow(words);
+			expect(calls.map(({ url }) => url)).toEqual([
+				`invoices/${id}?show_schedule=true`,
+			]);
+		}
+		replies = [json({ data: { id, schedule: [] } })];
+		await send(options, 'invoices.createPaymentSchedule', plan);
+		expect(calls.at(-1)).toMatchObject({
+			method: 'POST',
+			body: { parameters: { auto_bill: false } },
+		});
+	});
+	test.each([
+		[{ archived_at: 5, is_deleted: false, balance: 10 }, false],
+		[{ archived_at: 5, is_deleted: false }, false],
+		[{ archived_at: 5, is_deleted: false, balance: 0 }, true],
+		[{ archived_at: 5, is_deleted: true, balance: 10 }, true],
+	])('a credit note %j is brought back: %s', async (now, allowed) => {
+		replies = [
+			json({ data: { id, ...now } }),
+			json({ data: [{ id, archived_at: 0, is_deleted: false }] }),
+		];
+		const call = send(options, 'credits.restore', { ids: [id] });
+		if (allowed) await call;
+		else await expect(call).rejects.toThrow(/nothing was changed/i);
+		expect(calls.map(({ url }) => url)).toEqual(
+			allowed ? [`credits/${id}`, 'credits/bulk'] : [`credits/${id}`],
+		);
+	});
+});
+
+test('a file is deleted only when it is gone from the list', async () => {
+	replies = [
+		json({ data: [] }),
+		json({ data: [{ id }] }),
+		json({ message: 'x' }),
+	];
+	const remove = () => send(options, 'documents.delete', { document: id });
+	await expect(remove()).resolves.toEqual({ id, deleted: true });
+	expect(calls[0]).toEqual({
+		url: 'documents/bulk',
+		method: 'POST',
+		body: { ids: [id], action: 'delete' },
+	});
+	await expect(remove()).rejects.toThrow('still there');
+	await expect(remove()).rejects.toThrow('Check the outcome before retrying');
+});
+
 test('no payment or refund emails the client or moves money unasked', async () => {
 	await send(options, 'payments.create', { client_id: id, amount: 5 });
 	await send(options, 'payments.refund', { id, amount: 5, date: '2026-12-31' });
@@ -455,6 +702,24 @@ describe('replies', () => {
 			},
 		});
 	});
+	test('leave out the email keys of a client and of its group', async () => {
+		const settings = {
+			currency_id: '1',
+			postmark_secret: 'x',
+			brevo_secret: 'x',
+		};
+		const shown = { currency_id: '1' };
+		replies = [
+			json({ data: { id, settings, group_settings: { id, settings } } }),
+			json({ data: [{ id, settings }] }),
+		];
+		await expect(send(options, 'clients.get', { id })).resolves.toEqual({
+			data: { id, settings: shown, group_settings: { id, settings: shown } },
+		});
+		await expect(send(options, 'groupSettings.list', {})).resolves.toEqual({
+			data: [{ id, settings: shown }],
+		});
+	});
 	test('hide the headers of a webhook in every operation', async () => {
 		const hook = { id, event_id: '4', headers: { 'X-Secret': 'hidden' } };
 		const shown = {
@@ -484,9 +749,16 @@ describe('replies', () => {
 		];
 		await send(options, 'webhooks.update', { id, headers: { a: 'b' } });
 		expect(calls.at(-1)?.body).toMatchObject({ target_url });
-		await expect(
-			send(options, 'webhooks.update', { id, target_url: shown }),
-		).rejects.toThrow('stands for a value');
+		calls = [];
+		for (const change of [
+			{ target_url: shown },
+			{ target_url: encodeURI(shown) },
+			{ headers: { 'X-Secret': '[set]' } },
+		])
+			await expect(
+				send(options, 'webhooks.update', { id, ...change }),
+			).rejects.toThrow('stands for a value');
+		expect(calls).toEqual([]);
 	});
 	test('keep a time log that cannot be read as it is', async () => {
 		replies = [json({ data: { id, time_log: 'broken' } })];
@@ -528,6 +800,38 @@ test('refuses values that would do something else', () => {
 		['tasks.update', { id }],
 		['designs.setDefault', { design_id: id, entity: 'quote', client_id: id }],
 		['invoices.markSent', { ids: [] }],
+		['credits.restore', { ids: Array(11).fill(id) }],
+		['payments.create', { client_id: id, amount: 5, idempotency_key: '' }],
+		[
+			'payments.create',
+			{ client_id: id, amount: 5, idempotency_key: 'x'.repeat(65) },
+		],
+		[
+			'payments.refund',
+			{
+				id,
+				amount: 5,
+				date: '2026-12-31',
+				invoices: [{ invoice_id: id, amount: 7 }],
+			},
+		],
+		[
+			'invoices.createPaymentSchedule',
+			{
+				invoice: id,
+				next_run: '2027-01-31',
+				schedule: [{ date: '2027-01-31', amount: 50 }],
+			},
+		],
+		[
+			'emails.send',
+			{
+				entity: 'recurring_invoice',
+				entity_id: id,
+				template: 'email_template_invoice',
+			},
+		],
+		['clients.update', { id, group_settings_id: id }],
 		['invoices.markSent', { ids: Array(101).fill(id) }],
 	] as const;
 	for (const [name, args] of refused)
@@ -554,8 +858,9 @@ test('never sends a stored key to an address from the options', async () => {
 		);
 	expect(await resolve({})).toBe(options);
 	await expect(resolve({ url: 'https://a.example' })).rejects.toThrow();
-	const hosted = await resolve({ key: 'stored' });
-	expect(hosted).toBe('{"key":"stored"}');
-	await send(String(hosted), 'account.get', {});
-	expect(calls[0]?.url).toBe('https://invoicing.co/api/v1/ping');
+	// The options name a server, so a stored key must not go to the hosted one.
+	await expect(resolve({ key: 'stored' })).rejects.toThrow('base_url');
+	expect(await resolve({ key: 'stored', url: 'https://a.example' })).toBe(
+		'{"baseUrl":"https://a.example","key":"stored"}',
+	);
 });

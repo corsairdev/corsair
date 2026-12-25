@@ -78,7 +78,7 @@ const scheduleParametersInput = z.strictObject({
 	clients: z
 		.array(z.string())
 		.optional()
-		.describe('Client ids. All clients without it'),
+		.describe('Client ids. Every client without it'),
 	date_range: z
 		.enum([
 			'last7_days',
@@ -151,13 +151,24 @@ const lineItemInputInput = z.strictObject({
 	tax_name3: z.string().optional(),
 	tax_rate3: z.number().optional(),
 	type_id: z
-		.enum(['1', '2', '6'])
+		.enum(['1', '2', '3', '4', '5', '6'])
 		.optional()
-		.describe('1 product, 2 service, 6 expense'),
+		.describe(
+			'1 product, 2 service, 6 expense. 3, 4 and 5 are fees that Invoice Ninja added: only to keep such a line',
+		),
 	task_id: id.optional().describe('Task this line bills'),
 	expense_id: id.optional().describe('Expense this line bills'),
 	date: z.string().optional(),
 	tax_id: id.optional(),
+	is_optional: z
+		.boolean()
+		.optional()
+		.describe('The client can leave it out of a quote'),
+	product_cost: z.number().optional().describe('What it costs you'),
+	unit_code: z
+		.string()
+		.optional()
+		.describe('Unit for electronic invoices, such as C62'),
 	custom_value1: z.string().optional(),
 	custom_value2: z.string().optional(),
 	custom_value3: z.string().optional(),
@@ -177,7 +188,11 @@ const timeInputInput = z.strictObject({
 const installmentInput = z.strictObject({
 	date: z.string().describe('When it is due. As 2026-12-31'),
 	amount: z.number(),
-	is_amount: z.boolean().optional().describe('false: amount is a percentage'),
+	is_amount: z
+		.boolean()
+		.describe(
+			'false: amount is a percentage. The same for all installments, which add up to the amount of the invoice or to 100',
+		),
 });
 const contactInputInput = z.strictObject({
 	first_name: z.string().optional(),
@@ -1714,13 +1729,7 @@ export const invoiceninjaEndpointInputSchemas = {
 			.describe('Column and direction, such as created_at|desc'),
 	}),
 	'emails.send': z.strictObject({
-		entity: z.enum([
-			'invoice',
-			'quote',
-			'credit',
-			'recurring_invoice',
-			'purchase_order',
-		]),
+		entity: z.enum(['invoice', 'quote', 'credit', 'purchase_order']),
 		entity_id: id.describe('Id of the document'),
 		template: z
 			.enum([
@@ -1888,7 +1897,12 @@ export const invoiceninjaEndpointInputSchemas = {
 		currency_id: id.optional().describe('Currency id from statics.get'),
 		invoice_currency_id: id.optional(),
 		foreign_amount: z.number().optional(),
-		exchange_rate: z.number().optional(),
+		exchange_rate: z
+			.number()
+			.optional()
+			.describe(
+				'Without it, or with 1, the rate of that day is used for another currency than that of the company',
+			),
 		should_be_invoiced: z
 			.boolean()
 			.optional()
@@ -2159,9 +2173,7 @@ export const invoiceninjaEndpointInputSchemas = {
 		payment_date: z
 			.string()
 			.optional()
-			.describe(
-				'When you paid it. A setting of the company emails the vendor about that. As 2026-12-31',
-			),
+			.describe('When you paid it. As 2026-12-31'),
 		payment_type_id: id.optional().describe('Payment type id from statics.get'),
 		currency_id: id.optional().describe('Currency id from statics.get'),
 		invoice_currency_id: id.optional(),
@@ -2233,9 +2245,7 @@ export const invoiceninjaEndpointInputSchemas = {
 			payment_date: z
 				.string()
 				.optional()
-				.describe(
-					'When you paid it. A setting of the company emails the vendor about that. As 2026-12-31',
-				),
+				.describe('When you paid it. As 2026-12-31'),
 			payment_type_id: id
 				.optional()
 				.describe('Payment type id from statics.get'),
@@ -2854,7 +2864,9 @@ export const invoiceninjaEndpointInputSchemas = {
 			headers: z
 				.record(z.string(), z.string())
 				.optional()
-				.describe('Headers to send along, such as one with a secret'),
+				.describe(
+					'Headers to send along, such as one with a secret. Replaces the ones it has',
+				),
 		})
 		.refine(
 			(value) =>
@@ -2952,10 +2964,15 @@ export const invoiceninjaEndpointInputSchemas = {
 			.optional()
 			.describe('Must be new. Invoice Ninja numbers it by itself without one'),
 		po_number: z.string().optional(),
-		public_notes: z.string().optional().describe('Shown to the client'),
+		public_notes: z
+			.string()
+			.optional()
+			.describe(
+				'Shown to the client. The public notes of the client, when it has some, take their place',
+			),
 		private_notes: z.string().optional().describe('Only for your team'),
-		terms: z.string().optional(),
-		footer: z.string().optional(),
+		terms: z.string().optional().describe('The usual ones without it'),
+		footer: z.string().optional().describe('The usual one without it'),
 		discount: z.number().optional(),
 		is_amount_discount: z
 			.boolean()
@@ -2982,7 +2999,6 @@ export const invoiceninjaEndpointInputSchemas = {
 		custom_surcharge2: z.number().optional(),
 		custom_surcharge3: z.number().optional(),
 		custom_surcharge4: z.number().optional(),
-		exchange_rate: z.number().optional(),
 		design_id: id.optional().describe('Design id from designs.list'),
 		project_id: id.optional(),
 		location_id: id.optional().describe('Location of the client'),
@@ -3023,7 +3039,9 @@ export const invoiceninjaEndpointInputSchemas = {
 			line_items: z
 				.array(lineItemInputInput)
 				.optional()
-				.describe('Lines. Replaces all lines it has, so send every line'),
+				.describe(
+					'Lines. Replaces all lines it has, so send every line, with its task_id or expense_id. A task or expense without a line can be billed again',
+				),
 			number: z.string().optional().describe('Must be new'),
 			po_number: z.string().optional(),
 			public_notes: z.string().optional().describe('Shown to the client'),
@@ -3097,7 +3115,9 @@ export const invoiceninjaEndpointInputSchemas = {
 			line_items: z
 				.array(lineItemInputInput)
 				.optional()
-				.describe('Lines. Replaces all lines it has, so send every line'),
+				.describe(
+					'Lines. Replaces all lines it has, so send every line, with its task_id or expense_id. A task or expense without a line can be billed again',
+				),
 			number: z.string().optional().describe('Must be new'),
 			po_number: z.string().optional(),
 			public_notes: z.string().optional().describe('Shown to the client'),
@@ -3161,7 +3181,7 @@ export const invoiceninjaEndpointInputSchemas = {
 		ids: z.array(id).min(1).max(100).describe('Up to 100 ids'),
 	}),
 	'credits.restore': z.strictObject({
-		ids: z.array(id).min(1).max(100).describe('Up to 100 ids'),
+		ids: z.array(id).min(1).max(10).describe('Up to 10 ids'),
 	}),
 	'credits.delete': z.strictObject({
 		ids: z.array(id).min(1).max(100).describe('Up to 100 ids'),
@@ -3184,7 +3204,9 @@ export const invoiceninjaEndpointInputSchemas = {
 		document: segment.describe('Id'),
 		is_public: z.boolean(),
 	}),
-	'documents.delete': z.strictObject({ document: segment.describe('Id') }),
+	'documents.delete': z.strictObject({
+		document: z.string().describe('Id of the file'),
+	}),
 	'tags.list': z.strictObject({
 		page: z.number().int().min(1).optional().describe('Starts at 1'),
 		per_page: z
@@ -3431,10 +3453,15 @@ export const invoiceninjaEndpointInputSchemas = {
 			.optional()
 			.describe('Must be new. Invoice Ninja numbers it by itself without one'),
 		po_number: z.string().optional(),
-		public_notes: z.string().optional().describe('Shown to the client'),
+		public_notes: z
+			.string()
+			.optional()
+			.describe(
+				'Shown to the client. The public notes of the client, when it has some, take their place',
+			),
 		private_notes: z.string().optional().describe('Only for your team'),
-		terms: z.string().optional(),
-		footer: z.string().optional(),
+		terms: z.string().optional().describe('The usual ones without it'),
+		footer: z.string().optional().describe('The usual one without it'),
 		discount: z.number().optional(),
 		is_amount_discount: z
 			.boolean()
@@ -3455,7 +3482,6 @@ export const invoiceninjaEndpointInputSchemas = {
 		custom_surcharge2: z.number().optional(),
 		custom_surcharge3: z.number().optional(),
 		custom_surcharge4: z.number().optional(),
-		exchange_rate: z.number().optional(),
 		design_id: id.optional().describe('Design id from designs.list'),
 		project_id: id.optional(),
 		location_id: id.optional().describe('Location of the client'),
@@ -3511,7 +3537,9 @@ export const invoiceninjaEndpointInputSchemas = {
 			line_items: z
 				.array(lineItemInputInput)
 				.optional()
-				.describe('Lines. Replaces all lines it has, so send every line'),
+				.describe(
+					'Lines. Replaces all lines it has, so send every line, with its task_id or expense_id. A task or expense without a line can be billed again',
+				),
 			number: z.string().optional().describe('Must be new'),
 			po_number: z.string().optional(),
 			public_notes: z.string().optional().describe('Shown to the client'),
@@ -3565,6 +3593,10 @@ export const invoiceninjaEndpointInputSchemas = {
 				),
 			'Give at least one value to change',
 		),
+	'recurringInvoices.setAutoBill': z.strictObject({
+		id: segment.describe('Id'),
+		auto_bill: z.enum(['always', 'off', 'optin', 'optout']),
+	}),
 	'recurringInvoices.archive': z.strictObject({
 		ids: z.array(id).min(1).max(100).describe('Up to 100 ids'),
 	}),
@@ -3582,10 +3614,6 @@ export const invoiceninjaEndpointInputSchemas = {
 	}),
 	'recurringInvoices.sendNow': z.strictObject({
 		ids: z.array(id).min(1).max(100).describe('Up to 100 ids'),
-	}),
-	'recurringInvoices.setAutoBill': z.strictObject({
-		ids: z.array(id).min(1).max(100).describe('Up to 100 ids'),
-		auto_bill: z.enum(['always', 'off', 'optin', 'optout']),
 	}),
 	'recurringInvoices.setPaymentLink': z.strictObject({
 		ids: z.array(id).min(1).max(100).describe('Up to 100 ids'),
@@ -3862,10 +3890,15 @@ export const invoiceninjaEndpointInputSchemas = {
 			.optional()
 			.describe('Must be new. Invoice Ninja numbers it by itself without one'),
 		po_number: z.string().optional(),
-		public_notes: z.string().optional().describe('Shown to the client'),
+		public_notes: z
+			.string()
+			.optional()
+			.describe(
+				'Shown to the client. The public notes of the client, when it has some, take their place',
+			),
 		private_notes: z.string().optional().describe('Only for your team'),
-		terms: z.string().optional(),
-		footer: z.string().optional(),
+		terms: z.string().optional().describe('The usual ones without it'),
+		footer: z.string().optional().describe('The usual one without it'),
 		discount: z.number().optional(),
 		is_amount_discount: z
 			.boolean()
@@ -3892,7 +3925,6 @@ export const invoiceninjaEndpointInputSchemas = {
 		custom_surcharge2: z.number().optional(),
 		custom_surcharge3: z.number().optional(),
 		custom_surcharge4: z.number().optional(),
-		exchange_rate: z.number().optional(),
 		design_id: id.optional().describe('Design id from designs.list'),
 		project_id: id.optional(),
 		location_id: id.optional().describe('Location of the client'),
@@ -3933,7 +3965,9 @@ export const invoiceninjaEndpointInputSchemas = {
 			line_items: z
 				.array(lineItemInputInput)
 				.optional()
-				.describe('Lines. Replaces all lines it has, so send every line'),
+				.describe(
+					'Lines. Replaces all lines it has, so send every line, with its task_id or expense_id. A task or expense without a line can be billed again',
+				),
 			number: z.string().optional().describe('Must be new'),
 			po_number: z.string().optional(),
 			public_notes: z.string().optional().describe('Shown to the client'),
@@ -4007,7 +4041,9 @@ export const invoiceninjaEndpointInputSchemas = {
 			line_items: z
 				.array(lineItemInputInput)
 				.optional()
-				.describe('Lines. Replaces all lines it has, so send every line'),
+				.describe(
+					'Lines. Replaces all lines it has, so send every line, with its task_id or expense_id. A task or expense without a line can be billed again',
+				),
 			number: z.string().optional().describe('Must be new'),
 			po_number: z.string().optional(),
 			public_notes: z.string().optional().describe('Shown to the client'),
@@ -4159,10 +4195,15 @@ export const invoiceninjaEndpointInputSchemas = {
 			.optional()
 			.describe('Must be new. Invoice Ninja numbers it by itself without one'),
 		po_number: z.string().optional(),
-		public_notes: z.string().optional().describe('Shown to the client'),
+		public_notes: z
+			.string()
+			.optional()
+			.describe(
+				'Shown to the client. The public notes of the client, when it has some, take their place',
+			),
 		private_notes: z.string().optional().describe('Only for your team'),
-		terms: z.string().optional(),
-		footer: z.string().optional(),
+		terms: z.string().optional().describe('The usual ones without it'),
+		footer: z.string().optional().describe('The usual one without it'),
 		discount: z.number().optional(),
 		is_amount_discount: z
 			.boolean()
@@ -4189,7 +4230,6 @@ export const invoiceninjaEndpointInputSchemas = {
 		custom_surcharge2: z.number().optional(),
 		custom_surcharge3: z.number().optional(),
 		custom_surcharge4: z.number().optional(),
-		exchange_rate: z.number().optional(),
 		design_id: id.optional().describe('Design id from designs.list'),
 		project_id: id.optional(),
 		location_id: id.optional().describe('Location of the client'),
@@ -4230,7 +4270,9 @@ export const invoiceninjaEndpointInputSchemas = {
 			line_items: z
 				.array(lineItemInputInput)
 				.optional()
-				.describe('Lines. Replaces all lines it has, so send every line'),
+				.describe(
+					'Lines. Replaces all lines it has, so send every line, with its task_id or expense_id. A task or expense without a line can be billed again',
+				),
 			number: z.string().optional().describe('Must be new'),
 			po_number: z.string().optional(),
 			public_notes: z.string().optional().describe('Shown to the client'),
@@ -4304,7 +4346,9 @@ export const invoiceninjaEndpointInputSchemas = {
 			line_items: z
 				.array(lineItemInputInput)
 				.optional()
-				.describe('Lines. Replaces all lines it has, so send every line'),
+				.describe(
+					'Lines. Replaces all lines it has, so send every line, with its task_id or expense_id. A task or expense without a line can be billed again',
+				),
 			number: z.string().optional().describe('Must be new'),
 			po_number: z.string().optional(),
 			public_notes: z.string().optional().describe('Shown to the client'),
@@ -4445,6 +4489,11 @@ export const invoiceninjaEndpointInputSchemas = {
 				Boolean(value.schedule?.length) !==
 				Boolean(value.frequency_id && value.remaining_cycles),
 			'Give schedule, or frequency_id with remaining_cycles',
+		)
+		.refine(
+			(value) =>
+				new Set(value.schedule?.map(({ is_amount }) => is_amount)).size < 2,
+			'is_amount must be the same for all installments',
 		),
 	'invoices.deletePaymentSchedule': z.strictObject({
 		invoice: segment.describe('Id'),
@@ -4699,7 +4748,7 @@ export const invoiceninjaEndpointInputSchemas = {
 			.array(contactKeptInput)
 			.min(1)
 			.describe(
-				'All contacts. The one with is_primary, or the first, becomes the primary contact',
+				'All contacts. The one with is_primary becomes the primary contact',
 			),
 	}),
 	'vendors.archive': z.strictObject({
@@ -4804,10 +4853,17 @@ export const invoiceninjaEndpointInputSchemas = {
 			custom_value2: z.string().optional(),
 			custom_value3: z.string().optional(),
 			custom_value4: z.string().optional(),
-			exchange_rate: z.number().optional(),
+			exchange_rate: z
+				.number()
+				.optional()
+				.describe(
+					'Without it, or with 1, the rate of that day is used when the client pays in another currency',
+				),
 			exchange_currency_id: id.optional(),
 			idempotency_key: z
 				.string()
+				.min(1)
+				.max(64)
 				.optional()
 				.describe(
 					'Your own key. A second payment with the same key is refused',
@@ -4867,25 +4923,36 @@ export const invoiceninjaEndpointInputSchemas = {
 			.optional()
 			.describe('Credit notes used up by this payment'),
 	}),
-	'payments.refund': z.strictObject({
-		id: id.describe('Payment id'),
-		amount: z.number().describe('How much in all'),
-		date: z.string().describe('Day of the refund. As 2026-12-31'),
-		invoices: z
-			.array(invoicePartInput)
-			.optional()
-			.describe(
-				'How much of it on each invoice. Needed when the payment is on invoices',
-			),
-		gateway_refund: z
-			.boolean()
-			.optional()
-			.describe('Send the money back through the payment provider'),
-		email_receipt: z
-			.boolean()
-			.optional()
-			.describe('Email the client about the refund'),
-	}),
+	'payments.refund': z
+		.strictObject({
+			id: id.describe('Payment id'),
+			amount: z.number().describe('How much in all'),
+			date: z.string().describe('Day of the refund. As 2026-12-31'),
+			invoices: z
+				.array(invoicePartInput)
+				.optional()
+				.describe(
+					'How much of it on each invoice, adding up to amount. Needed when the payment is on invoices',
+				),
+			gateway_refund: z
+				.boolean()
+				.optional()
+				.describe(
+					'Send the money back through the payment provider. Refused for a payment that did not come through one',
+				),
+			email_receipt: z
+				.boolean()
+				.optional()
+				.describe('Email the client about the refund'),
+		})
+		.refine(
+			({ amount, invoices }) =>
+				!invoices?.length ||
+				Math.abs(
+					invoices.reduce((sum, part) => sum + part.amount, 0) - amount,
+				) < 0.005,
+			'The amounts on the invoices must add up to amount',
+		),
 	'payments.archive': z.strictObject({
 		ids: z.array(id).min(1).max(100).describe('Up to 100 ids'),
 	}),
@@ -5069,11 +5136,6 @@ export const invoiceninjaEndpointInputSchemas = {
 			is_tax_exempt: z.boolean().optional(),
 			public_notes: z.string().optional(),
 			private_notes: z.string().optional(),
-			group_settings_id: id
-				.optional()
-				.describe(
-					'Group id from groupSettings.list. Its settings then apply, such as those for reminders',
-				),
 			industry_id: id.optional(),
 			size_id: id.optional(),
 			settings: settingsInputInput
@@ -5104,7 +5166,7 @@ export const invoiceninjaEndpointInputSchemas = {
 			.array(contactKeptInput)
 			.min(1)
 			.describe(
-				'All contacts. The one with is_primary, or the first, becomes the primary contact',
+				'All contacts. The one with is_primary becomes the primary contact',
 			),
 	}),
 	'clients.archive': z.strictObject({
@@ -5224,8 +5286,8 @@ export const invoiceninjaEndpointInputSchemas = {
 		po_number: z.string().optional(),
 		public_notes: z.string().optional().describe('Shown to the vendor'),
 		private_notes: z.string().optional().describe('Only for your team'),
-		terms: z.string().optional(),
-		footer: z.string().optional(),
+		terms: z.string().optional().describe('The usual ones without it'),
+		footer: z.string().optional().describe('The usual one without it'),
 		discount: z.number().optional(),
 		is_amount_discount: z
 			.boolean()
@@ -5290,7 +5352,9 @@ export const invoiceninjaEndpointInputSchemas = {
 			line_items: z
 				.array(lineItemInputInput)
 				.optional()
-				.describe('Lines. Replaces all lines it has, so send every line'),
+				.describe(
+					'Lines. Replaces all lines it has, so send every line, with its task_id or expense_id. A task or expense without a line can be billed again',
+				),
 			number: z.string().optional().describe('Must be new'),
 			po_number: z.string().optional(),
 			public_notes: z.string().optional().describe('Shown to the vendor'),
@@ -5361,7 +5425,9 @@ export const invoiceninjaEndpointInputSchemas = {
 			line_items: z
 				.array(lineItemInputInput)
 				.optional()
-				.describe('Lines. Replaces all lines it has, so send every line'),
+				.describe(
+					'Lines. Replaces all lines it has, so send every line, with its task_id or expense_id. A task or expense without a line can be billed again',
+				),
 			number: z.string().optional().describe('Must be new'),
 			po_number: z.string().optional(),
 			public_notes: z.string().optional().describe('Shown to the vendor'),
@@ -6277,7 +6343,7 @@ export const invoiceninjaEndpointOutputSchemas = {
 	'documents.get': z.looseObject({ data: documentReply }),
 	'documents.update': z.looseObject({ data: documentReply }),
 	'documents.setPublic': z.looseObject({ data: documentReply }),
-	'documents.delete': z.looseObject({ message: text }),
+	'documents.delete': z.looseObject({ id, deleted: z.boolean() }),
 	'tags.list': z.looseObject({
 		data: z.array(tagReply),
 		meta: z.looseObject({ pagination: paginationReply.nullish() }).nullish(),
@@ -6329,6 +6395,9 @@ export const invoiceninjaEndpointOutputSchemas = {
 	'recurringInvoices.create': z.looseObject({ data: recurringInvoiceReply }),
 	'recurringInvoices.get': z.looseObject({ data: recurringInvoiceReply }),
 	'recurringInvoices.update': z.looseObject({ data: recurringInvoiceReply }),
+	'recurringInvoices.setAutoBill': z.looseObject({
+		data: recurringInvoiceReply,
+	}),
 	'recurringInvoices.archive': z.looseObject({
 		data: z.array(changedReply),
 		notFound: z.array(text).nullish(),
@@ -6355,11 +6424,6 @@ export const invoiceninjaEndpointOutputSchemas = {
 		unchanged: z.array(text).nullish(),
 	}),
 	'recurringInvoices.sendNow': z.looseObject({
-		data: z.array(changedReply),
-		notFound: z.array(text).nullish(),
-		unchanged: z.array(text).nullish(),
-	}),
-	'recurringInvoices.setAutoBill': z.looseObject({
 		data: z.array(changedReply),
 		notFound: z.array(text).nullish(),
 		unchanged: z.array(text).nullish(),

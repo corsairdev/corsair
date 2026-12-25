@@ -167,7 +167,7 @@ await corsair.invoiceninja.api.invoices.cancel({
 
 `invoices.create`
 
-Creates an invoice as a draft. invoices.markSent or invoices.email makes it count. When the company updates products by itself, the name, description and price of each product line are saved to the products too.
+Creates an invoice as a draft. invoices.markSent or invoices.email makes it count. Whether it is charged automatically follows the setting of the client: invoices.setAutoBill changes that. When the company updates products by itself, the name, description and price of each product line are saved to the products too.
 
 **Risk:** `write`
 
@@ -193,10 +193,10 @@ await corsair.invoiceninja.api.invoices.create({
 | `line_items` | `object[]` | No | Lines. |
 | `number` | `string` | No | Must be new. Invoice Ninja numbers it by itself without one |
 | `po_number` | `string` | No | — |
-| `public_notes` | `string` | No | Shown to the client |
+| `public_notes` | `string` | No | Shown to the client. The public notes of the client, when it has some, take their place |
 | `private_notes` | `string` | No | Only for your team |
-| `terms` | `string` | No | — |
-| `footer` | `string` | No | — |
+| `terms` | `string` | No | The usual ones without it |
+| `footer` | `string` | No | The usual one without it |
 | `discount` | `number` | No | — |
 | `is_amount_discount` | `boolean` | No | The discount is an amount, not a percentage |
 | `tax_name1` | `string` | No | Name of tax 1 |
@@ -212,7 +212,6 @@ await corsair.invoiceninja.api.invoices.create({
 | `custom_surcharge2` | `number` | No | — |
 | `custom_surcharge3` | `number` | No | — |
 | `custom_surcharge4` | `number` | No | — |
-| `exchange_rate` | `number` | No | — |
 | `design_id` | `string \| number` | No | Design id from designs.list |
 | `project_id` | `string \| number` | No | — |
 | `location_id` | `string \| number` | No | Location of the client |
@@ -241,11 +240,14 @@ await corsair.invoiceninja.api.invoices.create({
   tax_rate2?: number,
   tax_name3?: string,
   tax_rate3?: number,
-  type_id?: 1 | 2 | 6,
+  type_id?: 1 | 2 | 3 | 4 | 5 | 6,
   task_id?: string | number,
   expense_id?: string | number,
   date?: string,
   tax_id?: string | number,
+  is_optional?: boolean,
+  product_cost?: number,
+  unit_code?: string,
   custom_value1?: string,
   custom_value2?: string,
   custom_value3?: string,
@@ -392,7 +394,7 @@ await corsair.invoiceninja.api.invoices.create({
 
 `invoices.createPaymentSchedule`
 
-Splits an invoice into installments. The client is asked for each one on its date, or charged for it with auto_bill.
+Splits an invoice into installments. The client is asked for each one on its date, or charged for it with auto_bill. An invoice that has installments already is refused, since Invoice Ninja would bill both.
 
 **Risk:** `destructive`
 
@@ -423,7 +425,7 @@ await corsair.invoiceninja.api.invoices.createPaymentSchedule({
 {
   date: string,
   amount: number,
-  is_amount?: boolean
+  is_amount: boolean
 }[]
 ```
 </Accordion>
@@ -1558,7 +1560,7 @@ await corsair.invoiceninja.api.invoices.update({ id: 'VolejRejNm', due_date: '20
 | `id` | `string \| number` | Yes | Id |
 | `date` | `string` | No | Date of the document. As 2026-12-31 |
 | `due_date` | `string` | No | When it must be paid. As 2026-12-31 |
-| `line_items` | `object[]` | No | Lines. Replaces all lines it has, so send every line |
+| `line_items` | `object[]` | No | Lines. Replaces all lines it has, so send every line, with its task_id or expense_id. A task or expense without a line can be billed again |
 | `number` | `string` | No | Must be new |
 | `po_number` | `string` | No | — |
 | `public_notes` | `string` | No | Shown to the client |
@@ -1609,11 +1611,14 @@ await corsair.invoiceninja.api.invoices.update({ id: 'VolejRejNm', due_date: '20
   tax_rate2?: number,
   tax_name3?: string,
   tax_rate3?: number,
-  type_id?: 1 | 2 | 6,
+  type_id?: 1 | 2 | 3 | 4 | 5 | 6,
   task_id?: string | number,
   expense_id?: string | number,
   date?: string,
   tax_id?: string | number,
+  is_optional?: boolean,
+  product_cost?: number,
+  unit_code?: string,
   custom_value1?: string,
   custom_value2?: string,
   custom_value3?: string,
@@ -1775,7 +1780,7 @@ await corsair.invoiceninja.api.invoices.updateSent({ id: 'VolejRejNm', due_date:
 | `id` | `string \| number` | Yes | Id |
 | `date` | `string` | No | Date of the document. As 2026-12-31 |
 | `due_date` | `string` | No | When it must be paid. As 2026-12-31 |
-| `line_items` | `object[]` | No | Lines. Replaces all lines it has, so send every line |
+| `line_items` | `object[]` | No | Lines. Replaces all lines it has, so send every line, with its task_id or expense_id. A task or expense without a line can be billed again |
 | `number` | `string` | No | Must be new |
 | `po_number` | `string` | No | — |
 | `public_notes` | `string` | No | Shown to the client |
@@ -1826,11 +1831,14 @@ await corsair.invoiceninja.api.invoices.updateSent({ id: 'VolejRejNm', due_date:
   tax_rate2?: number,
   tax_name3?: string,
   tax_rate3?: number,
-  type_id?: 1 | 2 | 6,
+  type_id?: 1 | 2 | 3 | 4 | 5 | 6,
   task_id?: string | number,
   expense_id?: string | number,
   date?: string,
   tax_id?: string | number,
+  is_optional?: boolean,
+  product_cost?: number,
+  unit_code?: string,
   custom_value1?: string,
   custom_value2?: string,
   custom_value3?: string,

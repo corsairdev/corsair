@@ -248,7 +248,10 @@ const build = (ctx: object) =>
 it('uses options only for the default account and refuses a broken key', async () => {
 	const stored = await build({
 		hasExplicitAccount: false,
-		keys: { get_api_key: async () => 'stored' },
+		keys: {
+			get_base_url: async () => 'https://a.example',
+			get_api_key: async () => 'stored',
+		},
 	});
 	expect(JSON.parse(String(stored))).toMatchObject({ key: 'stored' });
 	for (const scope of [
@@ -301,13 +304,13 @@ const PATHS: Partial<Record<Id, readonly string[]>> = {
 	'documents.get': ['document'],
 	'documents.update': ['document'],
 	'documents.setPublic': ['document'],
-	'documents.delete': ['document'],
 	'tags.get': ['id'],
 	'tags.update': ['id'],
 	'locations.get': ['id'],
 	'locations.update': ['id'],
 	'recurringInvoices.get': ['id'],
 	'recurringInvoices.update': ['id'],
+	'recurringInvoices.setAutoBill': ['id'],
 	'tasks.get': ['id'],
 	'tasks.update': ['id'],
 	'tasks.addTime': ['id'],
@@ -382,6 +385,13 @@ const LISTS: readonly Id[] = [
 ];
 // Checked in their own test file.
 const UNSENT: readonly string[] = [
+	'payments.refund',
+	'payments.update',
+	'payments.apply',
+	'credits.restore',
+	'invoices.createPaymentSchedule',
+	'recurringInvoices.setAutoBill',
+	'vendors.setContacts',
 	'clients.update',
 	'clients.setContacts',
 	'recurringInvoices.update',

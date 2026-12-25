@@ -72,7 +72,8 @@ export const routes = {
 		path: '/api/v1/bank_transactions',
 		body: 'json',
 		riskLevel: 'write',
-		description: 'Adds a bank transaction.',
+		description:
+			'Adds a bank transaction. The bank rules run on it at once, and one with auto_convert books an expense or a payment.',
 	},
 	'bankTransactions.get': {
 		method: 'GET',
@@ -86,7 +87,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'write',
 		description:
-			'Changes a bank transaction. Fields you leave out keep their value.',
+			'Changes a bank transaction. Fields you leave out keep their value. The bank rules run on it at once, and one with auto_convert books an expense or a payment.',
 	},
 	'bankTransactions.archive': {
 		method: 'POST',
@@ -109,7 +110,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			'Deletes bank transactions. bankTransactions.restore brings them back.',
+			'Deletes bank transactions. The payments and expenses made from them stay. bankTransactions.restore brings them back, but not as booked.',
 	},
 	'bankTransactions.convertMatched': {
 		method: 'POST',
@@ -283,7 +284,8 @@ export const routes = {
 		path: '/api/v1/designs/bulk',
 		body: 'json',
 		riskLevel: 'destructive',
-		description: 'Deletes designs. designs.restore brings them back.',
+		description:
+			'Deletes designs. A standard design takes the place of one that is a default of the company. designs.restore brings the designs back, not the default.',
 	},
 	'documents.list': {
 		method: 'GET',
@@ -383,7 +385,8 @@ export const routes = {
 		path: '/api/v1/expenses',
 		body: 'json',
 		riskLevel: 'write',
-		description: 'Adds an expense.',
+		description:
+			'Adds an expense. When payment_date is set, the vendor can get an email that you paid, by a setting of the company.',
 	},
 	'expenses.get': {
 		method: 'GET',
@@ -398,7 +401,8 @@ export const routes = {
 		path: '/api/v1/expenses/{id}',
 		body: 'json',
 		riskLevel: 'write',
-		description: 'Changes an expense. Fields you leave out keep their value.',
+		description:
+			'Changes an expense. Fields you leave out keep their value. When payment_date is set, the vendor can get an email that you paid, by a setting of the company, and the purchase order it came from counts as paid.',
 	},
 	'expenses.archive': {
 		method: 'POST',
@@ -469,16 +473,17 @@ export const routes = {
 		method: 'POST',
 		path: '/api/v1/group_settings/bulk',
 		body: 'json',
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			'Archives settings groups. They leave the lists and keep their data.',
+			'Archives settings groups. They leave the lists and keep their data. Their settings no longer apply to the clients in them, which can start or stop reminders and automatic charges.',
 	},
 	'groupSettings.restore': {
 		method: 'POST',
 		path: '/api/v1/group_settings/bulk',
 		body: 'json',
-		riskLevel: 'write',
-		description: 'Brings back archived or deleted settings groups.',
+		riskLevel: 'destructive',
+		description:
+			'Brings back archived or deleted settings groups. Their settings apply again to the clients in them, which can start or stop reminders and automatic charges.',
 	},
 	'groupSettings.delete': {
 		method: 'POST',
@@ -486,7 +491,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			'Deletes settings groups. groupSettings.restore brings them back.',
+			'Deletes settings groups. Their settings no longer apply to the clients in them, which can start or stop reminders and automatic charges. groupSettings.restore brings them back.',
 	},
 	'paymentTerms.list': {
 		method: 'GET',
@@ -721,7 +726,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			'Schedules an email: statements for clients, a report for your team, or one document.',
+			'Schedules an email: statements for clients, a report for your team, or one document. A statement goes to every client when parameters.clients is left out.',
 	},
 	'schedules.get': {
 		method: 'GET',
@@ -811,7 +816,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			'Deletes task statuses. taskStatuses.restore brings them back.',
+			'Deletes task statuses. The tasks in them move to the first status of the company. taskStatuses.restore brings the statuses back, without those tasks.',
 	},
 	'taxRates.list': {
 		method: 'GET',
@@ -1004,23 +1009,25 @@ export const routes = {
 		method: 'POST',
 		path: '/api/v1/credits/bulk',
 		body: 'json',
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			'Archives credit notes. They leave the lists and keep their data.',
+			'Archives credit notes. They leave the lists and keep their data. One with an open balance cannot be restored here afterwards.',
 	},
 	'credits.restore': {
 		method: 'POST',
 		path: '/api/v1/credits/bulk',
 		body: 'json',
-		riskLevel: 'write',
-		description: 'Brings back archived or deleted credit notes.',
+		riskLevel: 'destructive',
+		description:
+			'Brings back archived or deleted credit notes. The clients can use the amounts again. One that was archived, not deleted, is refused while it has a balance, because Invoice Ninja would give the client that balance a second time.',
 	},
 	'credits.delete': {
 		method: 'POST',
 		path: '/api/v1/credits/bulk',
 		body: 'json',
 		riskLevel: 'destructive',
-		description: 'Deletes credit notes. credits.restore brings them back.',
+		description:
+			'Deletes credit notes. The clients can no longer use the amounts. For one that came from reversing an invoice, Invoice Ninja records its balance as a refund on the payments of that invoice. credits.restore undoes both.',
 	},
 	'credits.markSent': {
 		method: 'POST',
@@ -1070,8 +1077,9 @@ export const routes = {
 			'Sets whether clients see a file in their portal and get it with emailed documents.',
 	},
 	'documents.delete': {
-		method: 'DELETE',
-		path: '/api/v1/documents/{document}',
+		method: 'POST',
+		path: '/api/v1/documents/bulk',
+		body: 'json',
 		riskLevel: 'destructive',
 		irreversible: true,
 		description: 'Deletes a file for good.',
@@ -1211,7 +1219,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'write',
 		description:
-			'Creates a recurring invoice as a draft. Nothing goes out until recurringInvoices.start.',
+			'Creates a recurring invoice as a draft. Nothing goes out until recurringInvoices.start. Whether its invoices are charged automatically follows the setting of the client: recurringInvoices.setAutoBill changes that.',
 	},
 	'recurringInvoices.get': {
 		method: 'GET',
@@ -1227,7 +1235,15 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			'Changes a recurring invoice. Fields you leave out keep their value. On an active one, the client gets the change with the next invoice.',
+			'Changes a recurring invoice. Fields you leave out keep their value. On an active one, the client gets the change with the next invoice. A completed one starts billing again when remaining_cycles is not 0. One whose next_send_date has passed needs a new one.',
+	},
+	'recurringInvoices.setAutoBill': {
+		method: 'PUT',
+		path: '/api/v1/recurring_invoices/{id}',
+		body: 'json',
+		riskLevel: 'destructive',
+		description:
+			'Sets whether the invoices of a recurring invoice are charged to the payment method on file: always, off, or by choice of the client. With optout they are charged unless the client says no, with optin only when the client says yes. One whose next_send_date has passed needs a new one first, with recurringInvoices.update.',
 	},
 	'recurringInvoices.archive': {
 		method: 'POST',
@@ -1276,15 +1292,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			'Makes and emails the next invoice of recurring invoices that never sent one.',
-	},
-	'recurringInvoices.setAutoBill': {
-		method: 'POST',
-		path: '/api/v1/recurring_invoices/bulk',
-		body: 'json',
-		riskLevel: 'destructive',
-		description:
-			'Sets whether the invoices are charged to the payment method on file: always, off, or by choice of the client.',
+			'Starts recurring invoices that are a draft and makes their first invoice now. The later ones follow on their dates. The company setting for emailing invoices decides whether the client gets them by email, and auto_bill whether they are charged. One that is not a draft is skipped: its last_sent_date stays as it was.',
 	},
 	'recurringInvoices.setPaymentLink': {
 		method: 'POST',
@@ -1300,7 +1308,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			'Raises all prices on recurring invoices by a percentage. It runs in the background.',
+			'Raises all prices on recurring invoices by a percentage. It runs in the background. Only for administrators: for another user the server gives the same answer and changes nothing.',
 	},
 	'recurringInvoices.updatePrices': {
 		method: 'POST',
@@ -1309,7 +1317,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			'Sets the prices on recurring invoices to the current prices of the products. It runs in the background.',
+			'Sets the prices on recurring invoices to the current prices of the products. It runs in the background. Only for administrators: for another user the server gives the same answer and changes nothing.',
 	},
 	'tasks.list': {
 		method: 'GET',
@@ -1416,7 +1424,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'write',
 		description:
-			'Puts task statuses and the tasks under each in the order of the lists. A task moves to the status it is listed under.',
+			'Puts task statuses and the tasks under each in the order of the lists. A task moves to the status it is listed under. An unknown id stops it, after the ones before it were moved.',
 	},
 	'designs.setDefault': {
 		method: 'POST',
@@ -1589,7 +1597,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'write',
 		description:
-			'Creates an invoice as a draft. invoices.markSent or invoices.email makes it count. When the company updates products by itself, the name, description and price of each product line are saved to the products too.',
+			'Creates an invoice as a draft. invoices.markSent or invoices.email makes it count. Whether it is charged automatically follows the setting of the client: invoices.setAutoBill changes that. When the company updates products by itself, the name, description and price of each product line are saved to the products too.',
 	},
 	'invoices.get': {
 		method: 'GET',
@@ -1720,7 +1728,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			'Splits an invoice into installments. The client is asked for each one on its date, or charged for it with auto_bill.',
+			'Splits an invoice into installments. The client is asked for each one on its date, or charged for it with auto_bill. An invoice that has installments already is refused, since Invoice Ninja would bill both.',
 	},
 	'invoices.deletePaymentSchedule': {
 		method: 'DELETE',
@@ -1851,7 +1859,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			'Sets the whole list of contacts of a vendor. A contact that is not in the list is removed. Give the id of each one to keep.',
+			'Sets the whole list of contacts of a vendor. A contact that is not in the list is removed. Give the id of each one to keep. What you leave out of a contact stays as it is. Invoice Ninja needs one contact who gets email: when none has send_email, it switches that on for the primary contact.',
 	},
 	'vendors.archive': {
 		method: 'POST',
@@ -1918,7 +1926,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'write',
 		description:
-			'Changes a payment. Fields you leave out keep their value. The amount and the client stay. payments.apply puts the rest on invoices.',
+			'Changes a payment. Fields you leave out keep their value. The amount and the client stay. payments.apply puts the rest on invoices. Only for a completed payment that was entered by hand: Invoice Ninja would mark any other one as completed, and stop listening to its payment provider. activities.addNote works on all.',
 	},
 	'payments.apply': {
 		method: 'PUT',
@@ -1926,7 +1934,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			'Puts the part of a payment that is not used yet on invoices of the same client.',
+			'Puts the part of a payment that is not used yet on invoices of the same client. Only for a completed payment, because Invoice Ninja would mark any other one as completed. One that came through a payment provider counts as entered by hand from then on, so later news from the provider, such as a failed debit, does not reach it.',
 	},
 	'payments.refund': {
 		method: 'POST',
@@ -1935,7 +1943,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			'Refunds a payment, in full or in part. The money only goes back when gateway_refund is true. Without it, the refund is just recorded.',
+			'Refunds a payment, in full or in part. The money only goes back when gateway_refund is true. Without it, the refund is just recorded. What was paid with a credit note goes back to the credit note first. When the provider refuses, Invoice Ninja has recorded the refund all the same, and the error says so.',
 	},
 	'payments.archive': {
 		method: 'POST',
@@ -2027,7 +2035,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'write',
 		description:
-			'Changes a client. Fields you leave out keep their value. clients.setContacts changes its contacts. A client without a country gets that of your company.',
+			'Changes a client. Fields you leave out keep their value. clients.setContacts changes its contacts, and clients.assignGroup its group. A client without a country gets that of your company.',
 	},
 	'clients.setContacts': {
 		method: 'PUT',
@@ -2035,7 +2043,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			'Sets the whole list of contacts of a client. A contact that is not in the list is removed, and its links stop working. Give the id of each one to keep.',
+			'Sets the whole list of contacts of a client. A contact that is not in the list is removed, and its links stop working. Give the id of each one to keep. What you leave out of a contact stays as it is. Invoice Ninja needs one contact who gets email: when none has send_email, it switches that on for the primary contact.',
 	},
 	'clients.archive': {
 		method: 'POST',
@@ -2065,9 +2073,9 @@ export const routes = {
 		method: 'POST',
 		path: '/api/v1/clients/bulk',
 		body: 'json',
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			'Puts clients in a settings group. Its settings then apply to them, such as payment terms and those for reminders.',
+			'Puts clients in a settings group. Its settings then apply to them, such as payment terms, and those that send reminders or charge automatically.',
 	},
 	'clients.setField': {
 		method: 'POST',
@@ -2200,7 +2208,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'write',
 		description:
-			'Makes an expense from each purchase order. One that already has an expense stays as it is.',
+			'Makes an expense from each purchase order. A draft is marked as sent. One that already has an expense stays as it is.',
 	},
 	'purchaseOrders.addToInventory': {
 		method: 'POST',
@@ -2208,7 +2216,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'write',
 		description:
-			'Adds the quantities on purchase orders to the stock of the products. Running it twice adds them twice.',
+			'Adds the quantities on purchase orders to the stock of the products, adds products that do not exist yet, and marks the orders as received. One that was received before is skipped.',
 	},
 	'purchaseOrders.cancel': {
 		method: 'POST',

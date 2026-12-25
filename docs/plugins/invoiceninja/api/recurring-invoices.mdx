@@ -64,7 +64,7 @@ await corsair.invoiceninja.api.recurringInvoices.archive({
 
 `recurringInvoices.create`
 
-Creates a recurring invoice as a draft. Nothing goes out until recurringInvoices.start.
+Creates a recurring invoice as a draft. Nothing goes out until recurringInvoices.start. Whether its invoices are charged automatically follows the setting of the client: recurringInvoices.setAutoBill changes that.
 
 **Risk:** `write`
 
@@ -84,10 +84,10 @@ await corsair.invoiceninja.api.recurringInvoices.create({ client_id: 'abc123', f
 | `line_items` | `object[]` | No | Lines. |
 | `number` | `string` | No | Must be new. Invoice Ninja numbers it by itself without one |
 | `po_number` | `string` | No | — |
-| `public_notes` | `string` | No | Shown to the client |
+| `public_notes` | `string` | No | Shown to the client. The public notes of the client, when it has some, take their place |
 | `private_notes` | `string` | No | Only for your team |
-| `terms` | `string` | No | — |
-| `footer` | `string` | No | — |
+| `terms` | `string` | No | The usual ones without it |
+| `footer` | `string` | No | The usual one without it |
 | `discount` | `number` | No | — |
 | `is_amount_discount` | `boolean` | No | The discount is an amount, not a percentage |
 | `tax_name1` | `string` | No | Name of tax 1 |
@@ -102,7 +102,6 @@ await corsair.invoiceninja.api.recurringInvoices.create({ client_id: 'abc123', f
 | `custom_surcharge2` | `number` | No | — |
 | `custom_surcharge3` | `number` | No | — |
 | `custom_surcharge4` | `number` | No | — |
-| `exchange_rate` | `number` | No | — |
 | `design_id` | `string \| number` | No | Design id from designs.list |
 | `project_id` | `string \| number` | No | — |
 | `location_id` | `string \| number` | No | Location of the client |
@@ -131,11 +130,14 @@ await corsair.invoiceninja.api.recurringInvoices.create({ client_id: 'abc123', f
   tax_rate2?: number,
   tax_name3?: string,
   tax_rate3?: number,
-  type_id?: 1 | 2 | 6,
+  type_id?: 1 | 2 | 3 | 4 | 5 | 6,
   task_id?: string | number,
   expense_id?: string | number,
   date?: string,
   tax_id?: string | number,
+  is_optional?: boolean,
+  product_cost?: number,
+  unit_code?: string,
   custom_value1?: string,
   custom_value2?: string,
   custom_value3?: string,
@@ -472,7 +474,7 @@ await corsair.invoiceninja.api.recurringInvoices.get({ id: 'VolejRejNm' });
 
 `recurringInvoices.increasePrices`
 
-Raises all prices on recurring invoices by a percentage. It runs in the background.
+Raises all prices on recurring invoices by a percentage. It runs in the background. Only for administrators: for another user the server gives the same answer and changes nothing.
 
 **Risk:** `destructive` · **Irreversible**
 
@@ -725,7 +727,7 @@ await corsair.invoiceninja.api.recurringInvoices.restore({
 
 `recurringInvoices.sendNow`
 
-Makes and emails the next invoice of recurring invoices that never sent one.
+Starts recurring invoices that are a draft and makes their first invoice now. The later ones follow on their dates. The company setting for emailing invoices decides whether the client gets them by email, and auto_bill whether they are charged. One that is not a draft is skipped: its last_sent_date stays as it was.
 
 **Risk:** `destructive` · **Irreversible**
 
@@ -776,22 +778,19 @@ await corsair.invoiceninja.api.recurringInvoices.sendNow({
 
 `recurringInvoices.setAutoBill`
 
-Sets whether the invoices are charged to the payment method on file: always, off, or by choice of the client.
+Sets whether the invoices of a recurring invoice are charged to the payment method on file: always, off, or by choice of the client. With optout they are charged unless the client says no, with optin only when the client says yes. One whose next_send_date has passed needs a new one first, with recurringInvoices.update.
 
 **Risk:** `destructive`
 
 ```ts
-await corsair.invoiceninja.api.recurringInvoices.setAutoBill({
-	ids: ['VolejRejNm'],
-	auto_bill: 'always',
-});
+await corsair.invoiceninja.api.recurringInvoices.setAutoBill({ id: 'VolejRejNm', auto_bill: 'always' });
 ```
 
 **Input**
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `ids` | `(string \| number)[]` | Yes | Up to 100 ids |
+| `id` | `string \| number` | Yes | Id |
 | `auto_bill` | `always \| off \| optin \| optout` | Yes | — |
 
 
@@ -800,9 +799,7 @@ await corsair.invoiceninja.api.recurringInvoices.setAutoBill({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `data` | `object[]` | Yes | — |
-| `notFound` | `(string \| number)[] \| null` | No | — |
-| `unchanged` | `(string \| number)[] \| null` | No | — |
+| `data` | `object` | Yes | — |
 
 <AccordionGroup>
 <Accordion title="data full type">
@@ -810,13 +807,106 @@ await corsair.invoiceninja.api.recurringInvoices.setAutoBill({
 ```text
 {
   id?: string | number | null,
-  number?: string | number | null,
-  name?: string | number | null,
-  status_id?: string | number | null,
+  user_id?: string | number | null,
+  assigned_user_id?: string | number | null,
+  project_id?: string | number | null,
+  client_id?: string | number | null,
+  vendor_id?: string | number | null,
+  design_id?: string | number | null,
+  location_id?: string | number | null,
+  amount?: number | string | null,
   balance?: number | string | null,
+  paid_to_date?: number | string | null,
+  status_id?: string | number | null,
+  number?: string | number | null,
+  po_number?: string | number | null,
+  date?: string | number | null,
+  due_date?: string | number | null,
+  last_sent_date?: string | number | null,
+  terms?: string | number | null,
+  public_notes?: string | number | null,
+  private_notes?: string | number | null,
+  footer?: string | number | null,
+  discount?: number | string | null,
+  is_amount_discount?: boolean | number | string | null,
+  partial?: number | string | null,
+  partial_due_date?: string | number | null,
+  uses_inclusive_taxes?: boolean | number | string | null,
+  tax_name1?: string | number | null,
+  tax_rate1?: number | string | null,
+  tax_name2?: string | number | null,
+  tax_rate2?: number | string | null,
+  tax_name3?: string | number | null,
+  tax_rate3?: number | string | null,
+  total_taxes?: number | string | null,
+  custom_value1?: string | number | null,
+  custom_value2?: string | number | null,
+  custom_value3?: string | number | null,
+  custom_value4?: string | number | null,
+  custom_surcharge1?: number | string | null,
+  custom_surcharge2?: number | string | null,
+  custom_surcharge3?: number | string | null,
+  custom_surcharge4?: number | string | null,
+  exchange_rate?: number | string | null,
+  line_items?: {
+    quantity?: number | string | null,
+    cost?: number | string | null,
+    product_key?: string | number | null,
+    notes?: string | number | null,
+    discount?: number | string | null,
+    is_amount_discount?: boolean | number | string | null,
+    tax_name1?: string | number | null,
+    tax_rate1?: number | string | null,
+    tax_name2?: string | number | null,
+    tax_rate2?: number | string | null,
+    tax_name3?: string | number | null,
+    tax_rate3?: number | string | null,
+    line_total?: number | string | null,
+    gross_line_total?: number | string | null,
+    tax_amount?: number | string | null,
+    date?: string | number | null,
+    type_id?: string | number | null,
+    tax_id?: string | number | null,
+    task_id?: string | number | null,
+    expense_id?: string | number | null
+  }[] | null,
+  invitations?: {
+    id?: string | number | null,
+    client_contact_id?: string | number | null,
+    vendor_contact_id?: string | number | null,
+    link?: string | number | null,
+    sent_date?: string | number | null,
+    viewed_date?: string | number | null,
+    opened_date?: string | number | null,
+    email_status?: string | number | null,
+    email_error?: string | number | null
+  }[] | null,
+  documents?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    type?: string | number | null,
+    size?: number | string | null,
+    is_public?: boolean | number | string | null
+  }[] | null,
+  tags?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    color?: string | number | null
+  }[] | null,
+  created_at?: number | string | null,
+  updated_at?: number | string | null,
   archived_at?: number | string | null,
-  is_deleted?: boolean | number | string | null
-}[]
+  is_deleted?: boolean | number | string | null,
+  frequency_id?: string | number | null,
+  remaining_cycles?: number | string | null,
+  next_send_date?: string | number | null,
+  next_send_datetime?: string | number | null,
+  due_date_days?: string | number | null,
+  auto_bill?: string | number | null,
+  auto_bill_enabled?: boolean | number | string | null,
+  subscription_id?: string | number | null,
+  client?: JsonValue | null
+}
 ```
 </Accordion>
 </AccordionGroup>
@@ -984,7 +1074,7 @@ await corsair.invoiceninja.api.recurringInvoices.stop({
 
 `recurringInvoices.update`
 
-Changes a recurring invoice. Fields you leave out keep their value. On an active one, the client gets the change with the next invoice.
+Changes a recurring invoice. Fields you leave out keep their value. On an active one, the client gets the change with the next invoice. A completed one starts billing again when remaining_cycles is not 0. One whose next_send_date has passed needs a new one.
 
 **Risk:** `destructive`
 
@@ -1001,7 +1091,7 @@ await corsair.invoiceninja.api.recurringInvoices.update({ id: 'VolejRejNm', rema
 | `next_send_date` | `string` | No | When the next invoice is made. Not in the past. As 2026-12-31 |
 | `remaining_cycles` | `number` | No | How many more times. -1 has no end |
 | `due_date_days` | `string` | No | Day of the month the invoices are due, or terms to use the payment terms |
-| `line_items` | `object[]` | No | Lines. Replaces all lines it has, so send every line |
+| `line_items` | `object[]` | No | Lines. Replaces all lines it has, so send every line, with its task_id or expense_id. A task or expense without a line can be billed again |
 | `number` | `string` | No | Must be new |
 | `po_number` | `string` | No | — |
 | `public_notes` | `string` | No | Shown to the client |
@@ -1051,11 +1141,14 @@ await corsair.invoiceninja.api.recurringInvoices.update({ id: 'VolejRejNm', rema
   tax_rate2?: number,
   tax_name3?: string,
   tax_rate3?: number,
-  type_id?: 1 | 2 | 6,
+  type_id?: 1 | 2 | 3 | 4 | 5 | 6,
   task_id?: string | number,
   expense_id?: string | number,
   date?: string,
   tax_id?: string | number,
+  is_optional?: boolean,
+  product_cost?: number,
+  unit_code?: string,
   custom_value1?: string,
   custom_value2?: string,
   custom_value3?: string,
@@ -1200,7 +1293,7 @@ await corsair.invoiceninja.api.recurringInvoices.update({ id: 'VolejRejNm', rema
 
 `recurringInvoices.updatePrices`
 
-Sets the prices on recurring invoices to the current prices of the products. It runs in the background.
+Sets the prices on recurring invoices to the current prices of the products. It runs in the background. Only for administrators: for another user the server gives the same answer and changes nothing.
 
 **Risk:** `destructive` · **Irreversible**
 

@@ -108,6 +108,9 @@ export function invoiceninja<const T extends InvoiceNinjaPluginOptions>(
 			// A key belongs to one server, so options count only when nothing is stored.
 			const inline = fallback && Object.values(stored).every((value) => !value);
 			const { baseUrl, key } = inline ? options : stored;
+			// A stored key without an address goes to the hosted service, so another address has to be stored with it.
+			if (stored.key && !stored.baseUrl && options.baseUrl)
+				throw new AuthMissingError('invoiceninja', 'base_url');
 			if (baseUrl && /[^!-~]/.test(baseUrl))
 				throw new AuthMissingError('invoiceninja', 'base_url');
 			if (!key || /[^!-~]/.test(key))

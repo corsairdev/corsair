@@ -13,9 +13,9 @@ Part of the [Invoice Ninja API reference](/plugins/invoiceninja/api), which list
 
 `credits.archive`
 
-Archives credit notes. They leave the lists and keep their data.
+Archives credit notes. They leave the lists and keep their data. One with an open balance cannot be restored here afterwards.
 
-**Risk:** `write`
+**Risk:** `destructive`
 
 ```ts
 await corsair.invoiceninja.api.credits.archive({
@@ -82,10 +82,10 @@ await corsair.invoiceninja.api.credits.create({ client_id: 'abc123' });
 | `line_items` | `object[]` | No | Lines. |
 | `number` | `string` | No | Must be new. Invoice Ninja numbers it by itself without one |
 | `po_number` | `string` | No | — |
-| `public_notes` | `string` | No | Shown to the client |
+| `public_notes` | `string` | No | Shown to the client. The public notes of the client, when it has some, take their place |
 | `private_notes` | `string` | No | Only for your team |
-| `terms` | `string` | No | — |
-| `footer` | `string` | No | — |
+| `terms` | `string` | No | The usual ones without it |
+| `footer` | `string` | No | The usual one without it |
 | `discount` | `number` | No | — |
 | `is_amount_discount` | `boolean` | No | The discount is an amount, not a percentage |
 | `tax_name1` | `string` | No | Name of tax 1 |
@@ -101,7 +101,6 @@ await corsair.invoiceninja.api.credits.create({ client_id: 'abc123' });
 | `custom_surcharge2` | `number` | No | — |
 | `custom_surcharge3` | `number` | No | — |
 | `custom_surcharge4` | `number` | No | — |
-| `exchange_rate` | `number` | No | — |
 | `design_id` | `string \| number` | No | Design id from designs.list |
 | `project_id` | `string \| number` | No | — |
 | `location_id` | `string \| number` | No | Location of the client |
@@ -130,11 +129,14 @@ await corsair.invoiceninja.api.credits.create({ client_id: 'abc123' });
   tax_rate2?: number,
   tax_name3?: string,
   tax_rate3?: number,
-  type_id?: 1 | 2 | 6,
+  type_id?: 1 | 2 | 3 | 4 | 5 | 6,
   task_id?: string | number,
   expense_id?: string | number,
   date?: string,
   tax_id?: string | number,
+  is_optional?: boolean,
+  product_cost?: number,
+  unit_code?: string,
   custom_value1?: string,
   custom_value2?: string,
   custom_value3?: string,
@@ -276,7 +278,7 @@ await corsair.invoiceninja.api.credits.create({ client_id: 'abc123' });
 
 `credits.delete`
 
-Deletes credit notes. credits.restore brings them back.
+Deletes credit notes. The clients can no longer use the amounts. For one that came from reversing an invoice, Invoice Ninja records its balance as a refund on the payments of that invoice. credits.restore undoes both.
 
 **Risk:** `destructive`
 
@@ -772,9 +774,9 @@ await corsair.invoiceninja.api.credits.markSent({
 
 `credits.restore`
 
-Brings back archived or deleted credit notes.
+Brings back archived or deleted credit notes. The clients can use the amounts again. One that was archived, not deleted, is refused while it has a balance, because Invoice Ninja would give the client that balance a second time.
 
-**Risk:** `write`
+**Risk:** `destructive`
 
 ```ts
 await corsair.invoiceninja.api.credits.restore({
@@ -786,7 +788,7 @@ await corsair.invoiceninja.api.credits.restore({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `ids` | `(string \| number)[]` | Yes | Up to 100 ids |
+| `ids` | `(string \| number)[]` | Yes | Up to 10 ids |
 
 
 
@@ -838,7 +840,7 @@ await corsair.invoiceninja.api.credits.update({ id: 'VolejRejNm', due_date: '202
 | `id` | `string \| number` | Yes | Id |
 | `date` | `string` | No | Date of the document. As 2026-12-31 |
 | `due_date` | `string` | No | When it must be paid. As 2026-12-31 |
-| `line_items` | `object[]` | No | Lines. Replaces all lines it has, so send every line |
+| `line_items` | `object[]` | No | Lines. Replaces all lines it has, so send every line, with its task_id or expense_id. A task or expense without a line can be billed again |
 | `number` | `string` | No | Must be new |
 | `po_number` | `string` | No | — |
 | `public_notes` | `string` | No | Shown to the client |
@@ -889,11 +891,14 @@ await corsair.invoiceninja.api.credits.update({ id: 'VolejRejNm', due_date: '202
   tax_rate2?: number,
   tax_name3?: string,
   tax_rate3?: number,
-  type_id?: 1 | 2 | 6,
+  type_id?: 1 | 2 | 3 | 4 | 5 | 6,
   task_id?: string | number,
   expense_id?: string | number,
   date?: string,
   tax_id?: string | number,
+  is_optional?: boolean,
+  product_cost?: number,
+  unit_code?: string,
   custom_value1?: string,
   custom_value2?: string,
   custom_value3?: string,
@@ -1050,7 +1055,7 @@ await corsair.invoiceninja.api.credits.updateSent({ id: 'VolejRejNm', due_date: 
 | `id` | `string \| number` | Yes | Id |
 | `date` | `string` | No | Date of the document. As 2026-12-31 |
 | `due_date` | `string` | No | When it must be paid. As 2026-12-31 |
-| `line_items` | `object[]` | No | Lines. Replaces all lines it has, so send every line |
+| `line_items` | `object[]` | No | Lines. Replaces all lines it has, so send every line, with its task_id or expense_id. A task or expense without a line can be billed again |
 | `number` | `string` | No | Must be new |
 | `po_number` | `string` | No | — |
 | `public_notes` | `string` | No | Shown to the client |
@@ -1101,11 +1106,14 @@ await corsair.invoiceninja.api.credits.updateSent({ id: 'VolejRejNm', due_date: 
   tax_rate2?: number,
   tax_name3?: string,
   tax_rate3?: number,
-  type_id?: 1 | 2 | 6,
+  type_id?: 1 | 2 | 3 | 4 | 5 | 6,
   task_id?: string | number,
   expense_id?: string | number,
   date?: string,
   tax_id?: string | number,
+  is_optional?: boolean,
+  product_cost?: number,
+  unit_code?: string,
   custom_value1?: string,
   custom_value2?: string,
   custom_value3?: string,

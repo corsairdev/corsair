@@ -60,7 +60,6 @@ export const actions: Readonly<
 	'recurringInvoices.start': ['start', ['status_id', '2', '-1']],
 	'recurringInvoices.stop': ['stop', ['status_id', '3']],
 	'recurringInvoices.sendNow': ['send_now'],
-	'recurringInvoices.setAutoBill': ['bulk_update', { auto_bill: 'auto_bill' }],
 	'recurringInvoices.setPaymentLink': [
 		'set_payment_link',
 		{ subscription_id: 'subscription_id' },
@@ -93,7 +92,7 @@ export const actions: Readonly<
 	'purchaseOrders.markSent': ['mark_sent', ['status_id', '2', '3', '4']],
 	'purchaseOrders.email': ['email'],
 	'purchaseOrders.createExpense': ['expense', 'expense'],
-	'purchaseOrders.addToInventory': ['add_to_inventory'],
+	'purchaseOrders.addToInventory': ['add_to_inventory', ['status_id', '4']],
 	'purchaseOrders.cancel': ['cancel', ['status_id', '5']],
 	'purchaseOrders.getPdf': ['bulk_print'],
 	'expenses.archive': ['archive', 'archived'],

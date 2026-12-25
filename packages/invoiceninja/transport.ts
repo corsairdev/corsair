@@ -249,7 +249,10 @@ export async function run(
 		const found = problem(status, body, id);
 		const safe = (value: string) =>
 			/^[A-Za-z0-9_.:[\]-]{1,96}$/.test(value) &&
-			!target.secrets.some((secret) => secret.includes(value));
+			!target.secrets.some(
+				(secret) =>
+					secret && (secret.includes(value) || value.includes(secret)),
+			);
 		const code =
 			['string', 'number'].includes(typeof found.code) &&
 			safe(String(found.code))

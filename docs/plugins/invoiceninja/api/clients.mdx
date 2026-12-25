@@ -64,9 +64,9 @@ await corsair.invoiceninja.api.clients.archive({
 
 `clients.assignGroup`
 
-Puts clients in a settings group. Its settings then apply to them, such as payment terms and those for reminders.
+Puts clients in a settings group. Its settings then apply to them, such as payment terms, and those that send reminders or charge automatically.
 
-**Risk:** `write`
+**Risk:** `destructive`
 
 ```ts
 await corsair.invoiceninja.api.clients.assignGroup({
@@ -899,7 +899,7 @@ await corsair.invoiceninja.api.clients.restore({
 
 `clients.setContacts`
 
-Sets the whole list of contacts of a client. A contact that is not in the list is removed, and its links stop working. Give the id of each one to keep.
+Sets the whole list of contacts of a client. A contact that is not in the list is removed, and its links stop working. Give the id of each one to keep. What you leave out of a contact stays as it is. Invoice Ninja needs one contact who gets email: when none has send_email, it switches that on for the primary contact.
 
 **Risk:** `destructive`
 
@@ -920,7 +920,7 @@ await corsair.invoiceninja.api.clients.setContacts({
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `id` | `string \| number` | Yes | Id |
-| `contacts` | `object[]` | Yes | All contacts. The one with is_primary, or the first, becomes the primary contact |
+| `contacts` | `object[]` | Yes | All contacts. The one with is_primary becomes the primary contact |
 
 <AccordionGroup>
 <Accordion title="contacts full type">
@@ -1124,7 +1124,7 @@ await corsair.invoiceninja.api.clients.setField({
 
 `clients.update`
 
-Changes a client. Fields you leave out keep their value. clients.setContacts changes its contacts. A client without a country gets that of your company.
+Changes a client. Fields you leave out keep their value. clients.setContacts changes its contacts, and clients.assignGroup its group. A client without a country gets that of your company.
 
 **Risk:** `write`
 
@@ -1160,7 +1160,6 @@ await corsair.invoiceninja.api.clients.update({ id: 'VolejRejNm', phone: '+47 21
 | `is_tax_exempt` | `boolean` | No | — |
 | `public_notes` | `string` | No | — |
 | `private_notes` | `string` | No | — |
-| `group_settings_id` | `string \| number` | No | Group id from groupSettings.list. Its settings then apply, such as those for reminders |
 | `industry_id` | `string \| number` | No | — |
 | `size_id` | `string \| number` | No | — |
 | `settings` | `object` | No | Settings of this client only. Others come from its group or the company |

@@ -13,7 +13,7 @@ Part of the [Invoice Ninja API reference](/plugins/invoiceninja/api), which list
 
 `purchaseOrders.addToInventory`
 
-Adds the quantities on purchase orders to the stock of the products. Running it twice adds them twice.
+Adds the quantities on purchase orders to the stock of the products, adds products that do not exist yet, and marks the orders as received. One that was received before is skipped.
 
 **Risk:** `write`
 
@@ -186,8 +186,8 @@ await corsair.invoiceninja.api.purchaseOrders.create({ vendor_id: 'abc123' });
 | `po_number` | `string` | No | — |
 | `public_notes` | `string` | No | Shown to the vendor |
 | `private_notes` | `string` | No | Only for your team |
-| `terms` | `string` | No | — |
-| `footer` | `string` | No | — |
+| `terms` | `string` | No | The usual ones without it |
+| `footer` | `string` | No | The usual one without it |
 | `discount` | `number` | No | — |
 | `is_amount_discount` | `boolean` | No | The discount is an amount, not a percentage |
 | `tax_name1` | `string` | No | Name of tax 1 |
@@ -232,11 +232,14 @@ await corsair.invoiceninja.api.purchaseOrders.create({ vendor_id: 'abc123' });
   tax_rate2?: number,
   tax_name3?: string,
   tax_rate3?: number,
-  type_id?: 1 | 2 | 6,
+  type_id?: 1 | 2 | 3 | 4 | 5 | 6,
   task_id?: string | number,
   expense_id?: string | number,
   date?: string,
   tax_id?: string | number,
+  is_optional?: boolean,
+  product_cost?: number,
+  unit_code?: string,
   custom_value1?: string,
   custom_value2?: string,
   custom_value3?: string,
@@ -378,7 +381,7 @@ await corsair.invoiceninja.api.purchaseOrders.create({ vendor_id: 'abc123' });
 
 `purchaseOrders.createExpense`
 
-Makes an expense from each purchase order. One that already has an expense stays as it is.
+Makes an expense from each purchase order. A draft is marked as sent. One that already has an expense stays as it is.
 
 **Risk:** `write`
 
@@ -991,7 +994,7 @@ await corsair.invoiceninja.api.purchaseOrders.update({ id: 'VolejRejNm', due_dat
 | `id` | `string \| number` | Yes | Id |
 | `date` | `string` | No | Date of the document. As 2026-12-31 |
 | `due_date` | `string` | No | When it is due. As 2026-12-31 |
-| `line_items` | `object[]` | No | Lines. Replaces all lines it has, so send every line |
+| `line_items` | `object[]` | No | Lines. Replaces all lines it has, so send every line, with its task_id or expense_id. A task or expense without a line can be billed again |
 | `number` | `string` | No | Must be new |
 | `po_number` | `string` | No | — |
 | `public_notes` | `string` | No | Shown to the vendor |
@@ -1042,11 +1045,14 @@ await corsair.invoiceninja.api.purchaseOrders.update({ id: 'VolejRejNm', due_dat
   tax_rate2?: number,
   tax_name3?: string,
   tax_rate3?: number,
-  type_id?: 1 | 2 | 6,
+  type_id?: 1 | 2 | 3 | 4 | 5 | 6,
   task_id?: string | number,
   expense_id?: string | number,
   date?: string,
   tax_id?: string | number,
+  is_optional?: boolean,
+  product_cost?: number,
+  unit_code?: string,
   custom_value1?: string,
   custom_value2?: string,
   custom_value3?: string,
@@ -1203,7 +1209,7 @@ await corsair.invoiceninja.api.purchaseOrders.updateSent({ id: 'VolejRejNm', due
 | `id` | `string \| number` | Yes | Id |
 | `date` | `string` | No | Date of the document. As 2026-12-31 |
 | `due_date` | `string` | No | When it is due. As 2026-12-31 |
-| `line_items` | `object[]` | No | Lines. Replaces all lines it has, so send every line |
+| `line_items` | `object[]` | No | Lines. Replaces all lines it has, so send every line, with its task_id or expense_id. A task or expense without a line can be billed again |
 | `number` | `string` | No | Must be new |
 | `po_number` | `string` | No | — |
 | `public_notes` | `string` | No | Shown to the vendor |
@@ -1254,11 +1260,14 @@ await corsair.invoiceninja.api.purchaseOrders.updateSent({ id: 'VolejRejNm', due
   tax_rate2?: number,
   tax_name3?: string,
   tax_rate3?: number,
-  type_id?: 1 | 2 | 6,
+  type_id?: 1 | 2 | 3 | 4 | 5 | 6,
   task_id?: string | number,
   expense_id?: string | number,
   date?: string,
   tax_id?: string | number,
+  is_optional?: boolean,
+  product_cost?: number,
+  unit_code?: string,
   custom_value1?: string,
   custom_value2?: string,
   custom_value3?: string,

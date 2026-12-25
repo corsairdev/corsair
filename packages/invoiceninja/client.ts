@@ -54,13 +54,36 @@ const SAYS: readonly [text: string, status: number, meaning: string][] = [
 	['Still working.....', 409, 'the report is still being made, try again soon'],
 ];
 
-// The body of a failed reply can be anything.
-function problem(status: number, body: unknown): Problem & { status?: number } {
+/** What happened when a refund through the payment provider did not go well. */
+const REFUND = {
+	declined:
+		'the payment provider refused the refund, but Invoice Ninja recorded it all the same. Check the payment with payments.get, and its refunded amount, before doing anything else',
+	unclear:
+		'the refund did not go through as asked, and part of it may be recorded already. Check the payment with payments.get before retrying',
+};
+
+// Arguments and the body of a failed reply can be anything.
+function problem(
+	status: number,
+	body: unknown,
+	id: string,
+	args: Loose,
+): Problem & { status?: number } {
 	const { message, errors } = Object(body);
 	const known = SAYS.find(([text]) => text === message);
 	// The server answers 401 for a user who may not do something, never for a token.
-	if (status === 401 && typeof message === 'string')
+	if (status === 401 && message === 'This action is unauthorized.')
 		return { status: 403, text: 'the user of this API token may not do this' };
+	// It records a refund first, and then asks the payment provider.
+	if (id === 'payments.refund' && args.gateway_refund && !known) {
+		if (status === 401) return { status: 409, text: REFUND.declined };
+		if (status === 400) return { text: REFUND.unclear };
+	}
+	if (status === 401 && typeof message === 'string')
+		return {
+			status: 403,
+			text: 'the server refused this. The user of this API token may lack a permission, or the record is locked',
+		};
 	return {
 		status: known?.[1],
 		text:
@@ -89,7 +112,9 @@ export async function send(
 		let status: number | undefined;
 		try {
 			return await run(id, route, target, values, (code, body) => {
-				const found = problem(code, body);
+				// Reading the payment first records nothing yet.
+				const sent = route.riskLevel === 'read' ? '' : id;
+				const found = problem(code, body, sent, args);
 				status = found.status;
 				return found;
 			});
@@ -109,31 +134,25 @@ export async function send(
 			);
 		}
 	};
-	if (id.startsWith('webhooks.')) refuseHidden(args);
+	if (id.startsWith('webhooks.')) refuseHidden(args.target_url, args.headers);
 	const route: Route = routes[id];
-	const read = async (include?: string) => {
+	const read: Read = async (more = {}, path = route.path, one = args.id) => {
 		const reply = await call(
 			{
 				method: 'GET',
-				path: route.path,
-				query: ['include'],
+				path,
+				query: Object.keys(more),
 				riskLevel: 'read',
 				description: '',
 			},
-			{ id: args.id, include },
+			{ id: one, ...more },
 		);
 		const { data } = Object(reply);
 		if (!data?.id) throw unreadable(id);
 		return Object(data);
 	};
 
-	if (/^(invoices|quotes|credits|purchaseOrders)\.update$/.test(id)) {
-		const { status_id } = await read();
-		if (String(status_id) !== '1')
-			throw new Error(
-				`Invoice Ninja ${id}: this one was already sent, so nothing was changed. ${id}Sent changes it, and the other side sees that.`,
-			);
-	}
+	await guard(id, args, read);
 	const action = actions[id];
 	if (action) return act(id, action, args, (values) => call(route, values));
 	if (id === 'documents.upload')
@@ -151,8 +170,123 @@ export async function send(
 				},
 			),
 		);
+	if (id === 'documents.delete') return remove(args.document, call, route);
 	const reply = await call(route, await prepare(id, args, route, read));
+	// A provider that breaks off gives a sentence with a good status.
+	if (id === 'payments.refund' && !Object(Object(reply).data).id)
+		throw new Error(`Invoice Ninja ${id}: ${REFUND.unclear}.`);
 	return finish(id, reply, args);
+}
+
+/** Gives a record as the server sent it; no schema has checked it. */
+// So its values are unknown, and so are the query values.
+type Read = (more?: Loose, path?: string, one?: unknown) => Promise<Loose>;
+const refusal = (id: string, why: string) =>
+	new Error(`Invoice Ninja ${id}: ${why} Nothing was changed.`);
+
+/** Reads the record first where the server would do more than it was asked to. */
+async function guard(id: string, args: Loose, read: Read) {
+	switch (id) {
+		case 'invoices.update':
+		case 'quotes.update':
+		case 'credits.update':
+		case 'purchaseOrders.update':
+			if (String((await read()).status_id) !== '1')
+				throw refusal(
+					id,
+					`this one was already sent. ${id}Sent changes it, and the other side sees that.`,
+				);
+			return;
+		// The server marks a payment as completed and entered by hand on each change.
+		// https://github.com/invoiceninja/invoiceninja/blob/v5-stable/app/Repositories/PaymentRepository.php
+		case 'payments.update':
+		case 'payments.apply': {
+			const { status_id, company_gateway_id, is_manual } = await read();
+			if (String(status_id) !== '4')
+				throw refusal(
+					id,
+					'only a completed payment can be changed here, because Invoice Ninja would mark this one as completed. activities.addNote puts a note on it.',
+				);
+			if (id === 'payments.update' && company_gateway_id && is_manual !== true)
+				throw refusal(
+					id,
+					'this payment came through a payment provider. Invoice Ninja would count it as entered by hand after a change, and miss later news from the provider. activities.addNote puts a note on it.',
+				);
+			return;
+		}
+		// Without a provider, the server records the refund and sends no money.
+		case 'payments.refund':
+			if (
+				args.gateway_refund &&
+				!(await read({}, '/api/v1/payments/{id}')).company_gateway_id
+			)
+				throw refusal(
+					id,
+					'this payment did not come through a payment provider, so none can send the money back. Without gateway_refund, the refund is just recorded.',
+				);
+			return;
+		case 'invoices.createPaymentSchedule': {
+			const { schedule } = await read(
+				{ show_schedule: true },
+				'/api/v1/invoices/{id}',
+				args.invoice,
+			);
+			if (!Array.isArray(schedule)) throw unreadable(id);
+			if (schedule.length)
+				throw refusal(
+					id,
+					'this invoice has installments already, and Invoice Ninja would bill both.',
+				);
+			return;
+		}
+		// The server adds the balance of a restored credit note to the client,
+		// also when archiving never took it off.
+		case 'credits.restore':
+			for (const one of new Set(args.ids as string[])) {
+				const { archived_at, is_deleted, balance } = await read(
+					{},
+					'/api/v1/credits/{id}',
+					one,
+				);
+				if (balance === undefined || is_deleted === undefined)
+					throw unreadable(id);
+				if (Number(archived_at) > 0 && !is_deleted && Number(balance) !== 0)
+					throw refusal(
+						id,
+						`${one} was archived with an open balance, and Invoice Ninja would give the client that balance a second time.`,
+					);
+			}
+			return;
+	}
+}
+
+/** The endpoint for one file wants the password of the person; this one does not. */
+async function remove(
+	document: unknown,
+	call: (route: Route, values: Loose) => Promise<unknown>,
+	route: Route,
+) {
+	const { data } = Object(
+		await call(route, { ids: [document], action: 'delete' }),
+	);
+	if (!Array.isArray(data))
+		throw new Error(
+			'Invoice Ninja documents.delete: the answer does not say what happened. Check the outcome before retrying.',
+		);
+	// What the user may not delete is skipped without a word, and still listed.
+	if (data.some((file) => Object(file).id === document))
+		throw new ApiError(
+			{ method: route.method, url: 'documents.delete' },
+			{
+				url: 'documents.delete',
+				ok: false,
+				status: 403,
+				statusText: 'Request failed',
+				body: undefined,
+			},
+			'Invoice Ninja documents.delete failed (403): the file is still there. The user of this API token may not change the record it is on.',
+		);
+	return { id: document, deleted: true };
 }
 
 const unreadable = (id: string) =>
@@ -176,12 +310,38 @@ function stated(value: unknown): Loose {
 	);
 }
 
+// What the server switches off, or on, when a contact leaves it out.
+const CONTACT_FLAGS = ['is_primary', 'send_email', 'cc_only'];
+function people(id: string, args: Loose, now: Loose) {
+	const list = args.contacts as Loose[];
+	if (!Array.isArray(now.contacts)) throw unreadable(id);
+	const known = new Map(
+		now.contacts.map((contact) => [Object(contact).id, Object(contact)]),
+	);
+	const chosen = list.some(({ is_primary }) => is_primary);
+	return list.map((contact) => {
+		if (contact.id === undefined) return contact;
+		const was = known.get(contact.id);
+		if (!was)
+			throw refusal(
+				id,
+				`${contact.id} is not a contact of this record. Leave the id out to add someone.`,
+			);
+		return {
+			...Object.fromEntries(
+				CONTACT_FLAGS.filter(
+					(name) =>
+						typeof was[name] === 'boolean' &&
+						!(name === 'is_primary' && chosen),
+				).map((name) => [name, was[name]]),
+			),
+			...stated(contact),
+		};
+	});
+}
+
 /** Fields the server resets when a change leaves them out, read first and sent back. */
-async function kept(
-	id: string,
-	args: Loose,
-	read: (include?: string) => Promise<Loose>,
-): Promise<Loose> {
+async function kept(id: string, args: Loose, read: Read): Promise<Loose> {
 	const back = async (...names: string[]) => {
 		if (names.every((name) => args[name] !== undefined)) return {};
 		const now = await read();
@@ -195,17 +355,25 @@ async function kept(
 	switch (id) {
 		case 'clients.update':
 		case 'clients.setContacts': {
+			// The server replaces all settings of the client, also when none are given.
+			const now = await read({ include: 'group_settings' });
+			const settings: Loose = {
+				...whole(id, now.settings),
+				...stated(args.settings),
+			};
 			// A client without a currency gets that of the company otherwise.
-			const given = Object(args.settings);
-			if (given.currency_id) return {};
-			const now = await read('group_settings');
 			const currency =
-				whole(id, now.settings).currency_id ||
+				settings.currency_id ||
 				Object(Object(now.group_settings).settings).currency_id;
-			return currency
-				? { settings: { ...given, currency_id: String(currency) } }
-				: {};
+			if (currency) settings.currency_id = String(currency);
+			return {
+				settings,
+				...(args.contacts ? { contacts: people(id, args, now) } : {}),
+			};
 		}
+		case 'vendors.setContacts':
+			return { contacts: people(id, args, await read()) };
+		case 'recurringInvoices.setAutoBill':
 		case 'recurringInvoices.update':
 			return back('exchange_rate', 'next_send_date');
 		case 'products.update':
@@ -264,7 +432,7 @@ async function prepare(
 	id: string,
 	given: Loose,
 	route: Route,
-	read: (include?: string) => Promise<Loose>,
+	read: Read,
 ): Promise<Loose> {
 	const { event, ...rest } = given;
 	const args: Loose = event
@@ -364,15 +532,7 @@ async function act(
 ) {
 	const ids = [...new Set(args.ids as string[])];
 	// The reply lists the records page by page, 20 on each without a number.
-	let values: Loose = { ...args, ids, action, per_page: ids.length };
-	if (id === 'recurringInvoices.setAutoBill')
-		values = {
-			ids,
-			action,
-			per_page: ids.length,
-			column: 'auto_bill',
-			new_value: args.auto_bill,
-		};
+	const values: Loose = { ...args, ids, action, per_page: ids.length };
 	if (FLAGS.includes(String(args.column))) {
 		const flag = { true: '1', false: '0' }[String(args.new_value)];
 		if (!flag)
@@ -428,14 +588,25 @@ function reached(goal: Goal, record: Loose, values: Loose): boolean {
 	);
 }
 
-const CONTACT_LOGIN = ['password', 'contact_key', 'link'];
-/** Makes times readable, and leaves out what signs a contact in to the client portal. */
+const HIDDEN: Record<string, readonly string[]> = {
+	// These sign a contact in to the client portal.
+	contacts: ['password', 'contact_key', 'link'],
+	// Clients and groups can have an email service of their own.
+	settings: [
+		'brevo_secret',
+		'mailgun_secret',
+		'postmark_secret',
+		'ses_access_key',
+		'ses_secret_key',
+	],
+};
+/** Makes times readable, and leaves out logins and keys. */
 function clean(value: unknown, place = ''): unknown {
 	if (Array.isArray(value)) return value.map((item) => clean(item, place));
 	if (!value || typeof value !== 'object') return value;
 	return Object.fromEntries(
 		Object.entries(value)
-			.filter(([name]) => place !== 'contacts' || !CONTACT_LOGIN.includes(name))
+			.filter(([name]) => !HIDDEN[place]?.includes(name))
 			.map(([name, item]) => [
 				name,
 				name === 'time_log' && typeof item === 'string'

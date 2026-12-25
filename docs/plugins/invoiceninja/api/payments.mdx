@@ -13,7 +13,7 @@ Part of the [Invoice Ninja API reference](/plugins/invoiceninja/api), which list
 
 `payments.apply`
 
-Puts the part of a payment that is not used yet on invoices of the same client.
+Puts the part of a payment that is not used yet on invoices of the same client. Only for a completed payment, because Invoice Ninja would mark any other one as completed. One that came through a payment provider counts as entered by hand from then on, so later news from the provider, such as a failed debit, does not reach it.
 
 **Risk:** `destructive`
 
@@ -217,7 +217,7 @@ await corsair.invoiceninja.api.payments.create({
 | `custom_value2` | `string` | No | — |
 | `custom_value3` | `string` | No | — |
 | `custom_value4` | `string` | No | — |
-| `exchange_rate` | `number` | No | — |
+| `exchange_rate` | `number` | No | Without it, or with 1, the rate of that day is used when the client pays in another currency |
 | `exchange_currency_id` | `string \| number` | No | — |
 | `idempotency_key` | `string` | No | Your own key. A second payment with the same key is refused |
 | `email_receipt` | `boolean` | No | Email the client a receipt. No email without it |
@@ -646,12 +646,17 @@ await corsair.invoiceninja.api.payments.list({});
 
 `payments.refund`
 
-Refunds a payment, in full or in part. The money only goes back when gateway_refund is true. Without it, the refund is just recorded.
+Refunds a payment, in full or in part. The money only goes back when gateway_refund is true. Without it, the refund is just recorded. What was paid with a credit note goes back to the credit note first. When the provider refuses, Invoice Ninja has recorded the refund all the same, and the error says so.
 
 **Risk:** `destructive` · **Irreversible**
 
 ```ts
-await corsair.invoiceninja.api.payments.refund({ id: 'abc123', amount: 25, date: '2026-12-31' });
+await corsair.invoiceninja.api.payments.refund({
+	id: 'abc123',
+	amount: 100,
+	date: '2026-12-31',
+	invoices: [{ invoice_id: 'VolejRejNm', amount: 100 }],
+});
 ```
 
 **Input**
@@ -661,8 +666,8 @@ await corsair.invoiceninja.api.payments.refund({ id: 'abc123', amount: 25, date:
 | `id` | `string \| number` | Yes | Payment id |
 | `amount` | `number` | Yes | How much in all |
 | `date` | `string` | Yes | Day of the refund. As 2026-12-31 |
-| `invoices` | `object[]` | No | How much of it on each invoice. Needed when the payment is on invoices |
-| `gateway_refund` | `boolean` | No | Send the money back through the payment provider |
+| `invoices` | `object[]` | No | How much of it on each invoice, adding up to amount. Needed when the payment is on invoices |
+| `gateway_refund` | `boolean` | No | Send the money back through the payment provider. Refused for a payment that did not come through one |
 | `email_receipt` | `boolean` | No | Email the client about the refund |
 
 <AccordionGroup>
@@ -809,7 +814,7 @@ await corsair.invoiceninja.api.payments.restore({
 
 `payments.update`
 
-Changes a payment. Fields you leave out keep their value. The amount and the client stay. payments.apply puts the rest on invoices.
+Changes a payment. Fields you leave out keep their value. The amount and the client stay. payments.apply puts the rest on invoices. Only for a completed payment that was entered by hand: Invoice Ninja would mark any other one as completed, and stop listening to its payment provider. activities.addNote works on all.
 
 **Risk:** `write`
 
