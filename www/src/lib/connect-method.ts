@@ -153,7 +153,7 @@ export function connectStep(
 		case 'key_optional':
 			return `Add ${name} in Corsair and choose "Use without a key" for its public data, or paste your ${name} key for your account's own data. ${stored}`;
 		case 'contact':
-			return `Add ${name} in Corsair and give your email address. There is no sign-in and no key: ${name} asks every caller for a contact, and Corsair sends it along with your calls.`;
+			return `Add ${name} in Corsair and give your email address, or your name and email address where the form asks for both. There is no sign-in and no key: ${name} asks every caller for a contact, and Corsair sends it along with your calls.`;
 		case 'api_key':
 			return `Paste your ${name} API key once. You get it from your ${name} account or developer settings. ${stored}`;
 		case 'bot_token':
@@ -184,7 +184,7 @@ export function permissionsAnswer(
 		case 'key_optional':
 			return `Not for public data: ${name} works without a key, and calls cost no credits. To use your own ${name} account, paste your key when you connect. Corsair stores it encrypted and your agent never sees it.`;
 		case 'contact':
-			return `No. ${name} needs no account and no key, and calls cost no credits. It asks every caller for a contact address, so you give your email address when you connect.`;
+			return `No. ${name} needs no account and no key, and calls cost no credits. It asks every caller for a contact address, so you give your email address when you connect, and your name where the form asks for it.`;
 		case 'api_key':
 			return `Yes: an API key from your ${name} account. Corsair has no sign-in app for ${name}, so you paste the key when you connect. Corsair stores it encrypted and your agent never sees it. Give the key only the access you want your agent to have.`;
 		case 'bot_token':
