@@ -243,3 +243,24 @@ test('blocks time only for whom it is told to', async () => {
 		{ ...time, note: 'Lunch', time_blocked: false },
 	]);
 });
+
+test('keeps the wait of a refused sign-in, and does not retry a used-up day', async () => {
+	mock.mockResolvedValueOnce(
+		Response.json(
+			{ code: 403, message: 'Too many attempts please try later.' },
+			{ status: 403, headers: { 'Retry-After': '120' } },
+		),
+	);
+	await expect(app().bookings.cancel({ id: 41 })).rejects.toMatchObject({
+		status: 429,
+		retryAfter: 120_000,
+	});
+	mock
+		.mockReset()
+		.mockResolvedValueOnce(json({ token: 'session-day' }))
+		.mockResolvedValueOnce(
+			json({ code: 429, message: 'API Calls Limit Exhausted' }, 429),
+		);
+	await expect(app().company.get({})).rejects.toThrow('daily request limit');
+	expect(mock).toHaveBeenCalledTimes(2);
+});

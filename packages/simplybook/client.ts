@@ -18,9 +18,10 @@ const HINTS: readonly [says: RegExp, text: string][] = [
 	[/too long period/i, 'the range is too long, so ask for at most 45 days'],
 	[/too many attempts/i, 'too many sign-ins, so wait a few minutes'],
 	[
-		/limit exhausted|too many requests/i,
-		'the request limit of the account was reached, so wait before the next one',
+		/limit exhausted/i,
+		'the daily request limit of the company was reached, so try again tomorrow',
 	],
+	[/too many requests/i, 'too many requests, so wait before the next one'],
 ];
 const STATUS: Partial<Record<number, string>> = {
 	402: 'the SimplyBook.me plan of the company has ended',
@@ -54,7 +55,7 @@ const login: Route = {
 	riskLevel: 'read',
 	description: '',
 };
-const refusal = (status: number, words: string) =>
+const refusal = (status: number, words: string, retryAfter?: number) =>
 	new ApiError(
 		{ method: 'POST', url: 'sign-in' },
 		{
@@ -65,6 +66,7 @@ const refusal = (status: number, words: string) =>
 			body: undefined,
 		},
 		`SimplyBook.me sign-in failed (${status}): ${words}.`,
+		{ retryAfter },
 	);
 
 async function signIn({ key, companyLogin, userLogin, baseUrl }: Account) {
@@ -84,7 +86,12 @@ async function signIn({ key, companyLogin, userLogin, baseUrl }: Account) {
 			}),
 		);
 	} catch (error) {
-		if (limited) throw refusal(429, 'too many sign-ins, so wait a few minutes');
+		if (limited)
+			throw refusal(
+				429,
+				'too many sign-ins, so wait a few minutes',
+				error instanceof ApiError ? error.retryAfter : undefined,
+			);
 		// A wrong company, user, key or place answers 400, 401 or 403.
 		if (error instanceof ApiError && [400, 401, 403].includes(error.status))
 			throw refusal(

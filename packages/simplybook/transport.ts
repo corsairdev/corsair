@@ -122,7 +122,12 @@ function segment(name: string, value: unknown) {
 
 /** The argument that fills a query name: `filter[status]` is given as `status`. */
 const argument = (name: string) =>
-	name.replace('[]', '').replace(/^\w+\[(\w+)\]$/, '$1');
+	name
+		.replace('[]', '')
+		.replace(
+			/^\w+\[(\w+)\](?:\[(\w+)\])?$/,
+			(_, field: string, more?: string) => (more ? `${field}_${more}` : field),
+		);
 
 function filename(response: Response) {
 	const header = response.headers.get('Content-Disposition') ?? '';

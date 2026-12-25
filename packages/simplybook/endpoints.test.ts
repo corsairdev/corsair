@@ -188,6 +188,9 @@ it('refuses an unknown argument and a path that leaves its place', async () => {
 		await expect(call(c.id, { ...c.args, notAField: 1 })).rejects.toThrow(
 			'notAField',
 		);
+		const named = call(c.id, { ...c.args, 'ann@example.com': 1 });
+		await expect(named).rejects.toThrow('there is no field');
+		await expect(named).rejects.not.toThrow('ann@');
 		for (const name of Object.keys(c.args).filter((n) =>
 			PATHS[c.id]?.includes(n),
 		))

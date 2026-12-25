@@ -88,7 +88,8 @@ export async function subscribe(
 		...(current?.vendorId ?? '').split(',').filter(Boolean),
 	]);
 	for (const id of ids) old.delete(id);
-	for (const id of old) await remove(ctx, id);
+	// One that could not be deleted stays in the list, so the next setup or the removal of the connection tries again.
+	for (const id of old) await remove(ctx, id).catch(() => ids.push(id));
 	return { vendorId: ids.join(','), secret };
 }
 

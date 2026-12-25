@@ -13,6 +13,18 @@ type Id = keyof typeof routes;
 type Input<K extends Id> = z.input<(typeof inputs)[K]>;
 type Output<K extends Id> = z.output<(typeof outputs)[K]>;
 
+/** Names from a request or reply as they go into an error. A name can be data, such as an email address, so only what looks like a field is repeated. */
+const field = (name: PropertyKey) =>
+	/^(\d{1,4}|[a-z_][\w-]{0,63})$/i.test(String(name))
+		? String(name)
+		: '(name left out)';
+const place = (issue: z.core.$ZodIssue | undefined, top: string) =>
+	issue?.path.map(field).join('.') || top;
+const reason = (issue: z.core.$ZodIssue | undefined) =>
+	issue?.code === 'unrecognized_keys'
+		? `there is no field ${issue.keys.map(field).join(', ')}`
+		: (issue?.message ?? 'not accepted');
+
 function operation<K extends Id>(
 	id: K,
 ): CorsairEndpoint<SimplybookContext, Input<K>, Output<K>> {
@@ -21,7 +33,7 @@ function operation<K extends Id>(
 		if (!input.success) {
 			const issue = input.error.issues[0];
 			throw new Error(
-				`Invalid SimplyBook.me ${id} input at ${issue?.path.join('.') || 'request'}: ${issue?.message ?? 'not accepted'}`,
+				`Invalid SimplyBook.me ${id} input at ${place(issue, 'request')}: ${reason(issue)}`,
 			);
 		}
 		// Every input schema is an object. The transport reads only the keys the route names.
@@ -32,11 +44,11 @@ function operation<K extends Id>(
 		if (!output.success && empty && riskLevel !== 'read')
 			return null as Output<K>;
 		if (!output.success) {
-			const place = output.error.issues[0]?.path.join('.') || 'the top level';
+			const where = place(output.error.issues[0], 'the top level');
 			throw new Error(
 				riskLevel === 'read'
-					? `SimplyBook.me ${id} answered in a shape this operation does not know, at ${place}.`
-					: `SimplyBook.me accepted ${id}, but its reply has a shape this operation does not know, at ${place}. Check the outcome before retrying.`,
+					? `SimplyBook.me ${id} answered in a shape this operation does not know, at ${where}.`
+					: `SimplyBook.me accepted ${id}, but its reply has a shape this operation does not know, at ${where}. Check the outcome before retrying.`,
 			);
 		}
 		// The schema for this id checked the value; indexing by id widened its type.

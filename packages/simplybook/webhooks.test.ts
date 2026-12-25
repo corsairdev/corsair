@@ -115,9 +115,11 @@ describe('setup', () => {
 		is_active,
 	});
 	let fail: string | undefined;
+	let stuck: number | undefined;
 	beforeEach(() => {
 		hooks = [];
 		fail = undefined;
+		stuck = undefined;
 		let next = 100;
 		mock.mockReset().mockImplementation(async (input, init) => {
 			const { pathname } = new URL(String(input));
@@ -125,6 +127,7 @@ describe('setup', () => {
 			if (init?.method === 'GET') return Response.json(hooks);
 			if (init?.method === 'DELETE') {
 				const id = Number(pathname.split('/').at(-1));
+				if (id === stuck) return Response.json({}, { status: 503 });
 				if (!hooks.some((h) => h.id === id))
 					return Response.json({ code: 404 }, { status: 404 });
 				hooks = hooks.filter((h) => h.id !== id);
@@ -182,6 +185,17 @@ describe('setup', () => {
 			'100 change_booking',
 			'101 cancel_booking',
 		]);
+	});
+
+	test('keeps the id of an old webhook it could not delete', async () => {
+		hooks = [hook(4, 'new_booking', 'https://hooks.example.org/old')];
+		stuck = 4;
+		expect(
+			await contract.subscribe!(ctx(), {
+				...request,
+				current: { vendorId: '4' },
+			}),
+		).toMatchObject({ vendorId: '100,101,102,4' });
 	});
 
 	test('does not push out the webhook of someone else', async () => {

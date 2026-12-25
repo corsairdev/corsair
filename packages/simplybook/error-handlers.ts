@@ -11,6 +11,8 @@ export const errorHandlers = {
 				!(error instanceof ApiError) ||
 				!Object.hasOwn(routes, error.request.url) ||
 				routes[error.request.url as keyof typeof routes].riskLevel !== 'read' ||
+				// The limit for a day does not come back within a call.
+				error.message.includes('daily request limit') ||
 				(error.retryAfter ?? 0) > 60_000
 			)
 				return { maxRetries: 0 };
