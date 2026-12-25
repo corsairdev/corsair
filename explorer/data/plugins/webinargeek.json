@@ -1,0 +1,4019 @@
+{
+  "id": "webinargeek",
+  "displayName": "WebinarGeek",
+  "description": "Run webinars with WebinarGeek: register people, plan broadcasts, and read attendance, questions, polls and results.",
+  "npmPackageName": "@corsair-dev/webinargeek",
+  "authTypes": ["api_key"],
+  "recommendedAuth": "api_key",
+  "counts": {
+    "api": 35,
+    "webhooks": 3,
+    "db": 0
+  },
+  "category": "marketing",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": ["api_key", "webhook_signature"]
+    }
+  ],
+  "connect": {
+    "fields": {
+      "api_key": {
+        "required": true,
+        "label": "API key"
+      }
+    },
+    "check": {
+      "op": "account.get"
+    }
+  },
+  "api": [
+    {
+      "path": "webinargeek.api.account.get",
+      "shortPath": "account.get",
+      "description": "Get the account behind this API key, with its features and plan limits.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "company",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "email",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "features",
+            "optional": false,
+            "type": "(string | number)[]"
+          },
+          {
+            "key": "limits",
+            "optional": true,
+            "type": "{ maximum_live_viewers?: number | string | null, maximum_users?: number | string | null, maximum_webinar_users?: number | string | null, maximum_brandings?: number | string | null, maximum_video_files?: number | string | null, maximum_api_requests_per_minute?: number | string | null, maximum_api_requests_per_hour?: number | string | null, maximum_api_requests_per_day?: number | string | null, unlimited_departments?: boolean | number | string | null, unlimited_email_domains?: boolean | number | string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "webinargeek.api.broadcasts.create",
+      "shortPath": "broadcasts.create",
+      "description": "Add a broadcast to an episode of a live or automated webinar, which opens it for registration. People who chose auto-subscribe are registered for it. When the episode already has one at that time, that one is returned.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "episode_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Id of the episode"
+          },
+          {
+            "key": "date",
+            "optional": false,
+            "type": "string",
+            "description": "Start in ISO 8601, in the future, such as 2027-01-15T14:30:00+01:00"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "date",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "has_ended",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "cancelled",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "started_at",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "ended_at",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "duration",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "subscriptions_count",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "viewers_count",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "live_viewers_count",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "replay_available",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "replay_available_until",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "public_replay_link",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "replay_viewers_count",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "active_yesterdays_replay",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "active_jit",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "enrichments",
+            "optional": true,
+            "type": "{ summaries?: { short?: { en?: string | number | null } | null, long?: { en?: string | number | null } | null } | null } | null"
+          },
+          {
+            "key": "episode",
+            "optional": true,
+            "type": "{ webinar_id?: string | number | null, id?: string | number | null, title?: string | number | null, internal_title?: string | number | null, type?: string | number | null, subscriptions_count?: number | string | null, estimated_duration?: number | string | null } | null"
+          },
+          {
+            "key": "webinar",
+            "optional": true,
+            "type": "{ id?: string | number | null, title?: string | number | null, internal_title?: string | number | null, url?: string | number | null, ondemand?: boolean | number | string | null, registration_page?: { title?: string | number | null, image_url?: string | number | null, description_html?: string | number | null } | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "webinargeek.api.broadcasts.get",
+      "shortPath": "broadcasts.get",
+      "description": "Get one broadcast with its episode, webinar, viewer counts and AI summaries.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Id of the broadcast"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "date",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "has_ended",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "cancelled",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "started_at",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "ended_at",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "duration",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "subscriptions_count",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "viewers_count",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "live_viewers_count",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "replay_available",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "replay_available_until",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "public_replay_link",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "replay_viewers_count",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "active_yesterdays_replay",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "active_jit",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "enrichments",
+            "optional": true,
+            "type": "{ summaries?: { short?: { en?: string | number | null } | null, long?: { en?: string | number | null } | null } | null } | null"
+          },
+          {
+            "key": "episode",
+            "optional": true,
+            "type": "{ webinar_id?: string | number | null, id?: string | number | null, title?: string | number | null, internal_title?: string | number | null, type?: string | number | null, subscriptions_count?: number | string | null, estimated_duration?: number | string | null } | null"
+          },
+          {
+            "key": "webinar",
+            "optional": true,
+            "type": "{ id?: string | number | null, title?: string | number | null, internal_title?: string | number | null, url?: string | number | null, ondemand?: boolean | number | string | null, registration_page?: { title?: string | number | null, image_url?: string | number | null, description_html?: string | number | null } | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "webinargeek.api.broadcasts.getStatistics",
+      "shortPath": "broadcasts.getStatistics",
+      "description": "Retrieve counts, viewing durations, engagement rates, and conversion totals for a broadcast.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number",
+            "description": "ID of the broadcast"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "broadcast_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "counts",
+            "optional": true,
+            "type": "{ subscriptions?: number | string | null, viewers?: number | string | null, live_viewers?: number | string | null, replay_viewers?: number | string | null, public_messages?: number | string | null, questions?: number | string | null } | null"
+          },
+          {
+            "key": "durations",
+            "optional": true,
+            "type": "{ duration?: number | string | null, average_watch_time?: number | string | null } | null"
+          },
+          {
+            "key": "rates",
+            "optional": true,
+            "type": "{ chat?: number | string | null, public_question?: number | string | null, interaction?: number | string | null, poll?: number | string | null, quiz?: number | string | null, cta?: number | string | null } | null"
+          },
+          {
+            "key": "conversions",
+            "optional": true,
+            "type": "{ events?: number | string | null, subscribers?: number | string | null, completed?: number | string | null, revenue?: string | number | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "webinargeek.api.broadcasts.list",
+      "shortPath": "broadcasts.list",
+      "description": "List broadcasts, the dated runs of a webinar, with counts of registrations and viewers.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "nested_resources",
+            "optional": true,
+            "type": "string",
+            "description": "Related records to include, separated by commas: episode, webinar. episode also gives its webinar_id."
+          },
+          {
+            "key": "order",
+            "optional": true,
+            "type": "created_at | date",
+            "description": "Order of broadcasts"
+          },
+          {
+            "key": "sort",
+            "optional": true,
+            "type": "desc | asc",
+            "description": "Sort direction"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Page number, starting at 1. Zero and negative values return HTTP 400."
+          },
+          {
+            "key": "per_page",
+            "optional": true,
+            "type": "number",
+            "description": "Number of resources per page (max 1000)"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "broadcasts",
+            "optional": false,
+            "type": "{ episode?: { webinar_id?: string | number | null } | null, webinar?: { registration_page?: { title?: string | number | null, image_url?: string | number | null, description_html?: string | number | null } | null } | null, id?: string | number | null, date?: number | string | null, has_ended?: boolean | number | string | null, cancelled?: boolean | number | string | null, started_at?: number | string | null, ended_at?: number | string | null, duration?: number | string | null, subscriptions_count?: number | string | null, viewers_count?: number | string | null, live_viewers_count?: number | string | null, replay_available?: boolean | number | string | null, replay_available_until?: number | string | null, public_replay_link?: string | number | null, replay_viewers_count?: number | string | null, active_yesterdays_replay?: boolean | number | string | null, active_jit?: boolean | number | string | null, enrichments?: Record<string, JsonValue> | null }[]"
+          },
+          {
+            "key": "total_count",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "pages",
+            "optional": true,
+            "type": "{ page?: number | string | null, per_page?: number | string | null, total_pages?: number | string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "webinargeek.api.broadcasts.listChapters",
+      "shortPath": "broadcasts.listChapters",
+      "description": "List replay chapters for a live episode. The broadcast must have ended and its replay must be available.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "broadcast_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Broadcast ID."
+          },
+          {
+            "key": "order",
+            "optional": true,
+            "type": "start",
+            "description": "Field used to order chapters. Chapters with the same start time are ordered by ID in the same sort direction."
+          },
+          {
+            "key": "sort",
+            "optional": true,
+            "type": "asc | desc",
+            "description": "Sort direction."
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Page number, starting at 1. Zero and negative values return HTTP 400."
+          },
+          {
+            "key": "per_page",
+            "optional": true,
+            "type": "number",
+            "description": "Number of chapters per page (max 1000)."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "total_count",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "chapters",
+            "optional": false,
+            "type": "{ id?: string | number | null, episode_id?: string | number | null, broadcast_id?: string | number | null, name?: string | number | null, start?: number | string | null, created_at?: number | string | null, updated_at?: number | string | null }[]"
+          },
+          {
+            "key": "pages",
+            "optional": true,
+            "type": "{ next?: string | number | null, page?: number | string | null, per_page?: number | string | null, total_pages?: number | string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "webinargeek.api.broadcasts.reschedule",
+      "shortPath": "broadcasts.reschedule",
+      "description": "Move a planned broadcast to another time. Registered people get no notice of the change, and reminder emails follow the new date. The change can add or remove other broadcasts, as the episode refills its recurring schedule. Works only for a broadcast outside a recurring schedule and before the start.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number",
+            "description": "ID of the broadcast"
+          },
+          {
+            "key": "date",
+            "optional": false,
+            "type": "string",
+            "description": "New date and time in ISO8601 format."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "date",
+            "optional": true,
+            "type": "number | string | string | number | null"
+          },
+          {
+            "key": "has_ended",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "cancelled",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "started_at",
+            "optional": true,
+            "type": "number | string | string | number | null"
+          },
+          {
+            "key": "ended_at",
+            "optional": true,
+            "type": "number | string | string | number | null"
+          },
+          {
+            "key": "duration",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "subscriptions_count",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "viewers_count",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "live_viewers_count",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "replay_available",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "replay_available_until",
+            "optional": true,
+            "type": "number | string | string | number | null"
+          },
+          {
+            "key": "public_replay_link",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "replay_viewers_count",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "public_replay_viewers_count",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "active_yesterdays_replay",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "active_jit",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "enrichments",
+            "optional": true,
+            "type": "{ summaries?: { short?: Record<string, string | number> | null, long?: Record<string, string | number> | null } | null } | null"
+          },
+          {
+            "key": "episode",
+            "optional": true,
+            "type": "{ id?: string | number | null, webinar_id?: string | number | null, title?: string | number | null, internal_title?: string | number | null, type?: string | number | null, subscriptions_count?: number | string | null, estimated_duration?: number | string | null } | null"
+          },
+          {
+            "key": "webinar",
+            "optional": true,
+            "type": "{ id?: string | number | null, title?: string | number | null, internal_title?: string | number | null, url?: string | number | null, ondemand?: boolean | number | string | null, registration_page?: { title?: string | number | null, image_url?: string | number | null, description_html?: string | number | null } | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "webinargeek.api.broadcasts.subscribe",
+      "shortPath": "broadcasts.subscribe",
+      "description": "Register someone for a broadcast. WebinarGeek emails them a confirmation unless skip_confirmation_mail is true, and reminders follow. The reply has their personal watch_link. The webinar's registration_fields in webinars.get say which fields it asks for.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Id of the broadcast"
+          },
+          {
+            "key": "firstname",
+            "optional": false,
+            "type": "string",
+            "description": "First name of the subscribing user"
+          },
+          {
+            "key": "surname",
+            "optional": true,
+            "type": "string",
+            "description": "Surname of the user"
+          },
+          {
+            "key": "company",
+            "optional": true,
+            "type": "string",
+            "description": "Company that the user belongs to"
+          },
+          {
+            "key": "job_title",
+            "optional": true,
+            "type": "string",
+            "description": "Job title"
+          },
+          {
+            "key": "email",
+            "optional": false,
+            "type": "string",
+            "description": "Email address"
+          },
+          {
+            "key": "street",
+            "optional": true,
+            "type": "string",
+            "description": "Street address"
+          },
+          {
+            "key": "house_number",
+            "optional": true,
+            "type": "string",
+            "description": "House number"
+          },
+          {
+            "key": "city",
+            "optional": true,
+            "type": "string",
+            "description": "City"
+          },
+          {
+            "key": "postcode",
+            "optional": true,
+            "type": "string",
+            "description": "Zipcode or postal code"
+          },
+          {
+            "key": "province",
+            "optional": true,
+            "type": "string",
+            "description": "State or province"
+          },
+          {
+            "key": "country",
+            "optional": true,
+            "type": "string",
+            "description": "ISO Country code of the user's residence"
+          },
+          {
+            "key": "phone",
+            "optional": true,
+            "type": "string",
+            "description": "Phone number in any format"
+          },
+          {
+            "key": "webinar_discount_code",
+            "optional": true,
+            "type": "string",
+            "description": "Discount code for a paid webinar. Use an unexpired code created for this webinar. The discount applies to the webinar payment. When the discount-code registration field exists, an invalid or expired code returns HTTP 422. Without that field, invalid or expired codes are ignored. Omitting the code applies no discount."
+          },
+          {
+            "key": "question_to_presenter",
+            "optional": true,
+            "type": "string",
+            "description": "Question submitted before the webinar. A pre-submitted question is created only when the question-to-presenter registration field exists."
+          },
+          {
+            "key": "external_id",
+            "optional": true,
+            "type": "string | number",
+            "description": "ID used by end-user to identify themselves in their organization"
+          },
+          {
+            "key": "time_zone",
+            "optional": true,
+            "type": "string",
+            "description": "Time zone"
+          },
+          {
+            "key": "extra_fields",
+            "optional": true,
+            "type": "{ extra_field_123?: string }",
+            "description": "Additional webinar registration fields defined inside of the application"
+          },
+          {
+            "key": "consent_fields",
+            "optional": true,
+            "type": "{ Privacy policy?: string }",
+            "description": "Key value pairs of your privacy consent fields"
+          },
+          {
+            "key": "custom_field",
+            "optional": true,
+            "type": "string",
+            "description": "Custom field to store additional information"
+          },
+          {
+            "key": "registration_ip",
+            "optional": true,
+            "type": "string",
+            "description": "IP address of the client machine from where the subscription took place"
+          },
+          {
+            "key": "skip_confirmation_mail",
+            "optional": true,
+            "type": "boolean",
+            "description": "Allows to skip confirmation email for a subscription. If not explicitly set to true, every subscription will trigger a confirmation email sending."
+          },
+          {
+            "key": "auto_subscribe",
+            "optional": true,
+            "type": "boolean",
+            "description": "Enables auto-subscribing, which automatically subscribes the user to new broadcasts of the webinar when they are created. This value is only used when the webinar's auto subscribing setting leaves the choice per subscriber. When the webinar is set to \"always subscribe\", auto_subscribe will be true regardless of the submitted value."
+          },
+          {
+            "key": "subscription_utm_tag_attributes",
+            "optional": true,
+            "type": "{ utm_source?: string, utm_medium?: string, utm_campaign?: string, utm_term?: string, utm_content?: string }",
+            "description": "UTM tracking tags stored on the subscriber. Send tags nested inside this object when creating a subscription; responses return them as flat top-level fields on the subscription."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "episode",
+            "optional": true,
+            "type": "{ webinar_id?: string | number | null } | null"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "firstname",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "surname",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "company",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "job_title",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "email",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "country",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "phone",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "external_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "extra_fields",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          },
+          {
+            "key": "consent_fields",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          },
+          {
+            "key": "custom_field",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "registration_ip",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "registration_source",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "auto_subscribe",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "utm_source",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "utm_medium",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "utm_campaign",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "utm_term",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "utm_content",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "confirmation_link",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "watch_link",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "watched",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "watched_live",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "watched_replay",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "watch_duration_replay",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "captions_language",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "viewer_limit_hit_reason",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "given_access_after_viewer_limit",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "payment_to_watch_completed",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "eligible_to_watch",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "unsubscribed",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "time_zone",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "browser_language",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "email_verified",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "email_verified_at",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "broadcast",
+            "optional": true,
+            "type": "{ id?: string | number | null, date?: number | string | null, has_ended?: boolean | number | string | null, cancelled?: boolean | number | string | null, duration?: number | string | null, subscriptions_count?: number | string | null, viewers_count?: number | string | null, live_viewers_count?: number | string | null, replay_available?: boolean | number | string | null, replay_available_until?: number | string | null, public_replay_link?: string | number | null, replay_viewers_count?: number | string | null, active_yesterdays_replay?: boolean | number | string | null, active_jit?: boolean | number | string | null, enrichments?: { summaries?: { short?: { en?: string | number | null } | null, long?: { en?: string | number | null } | null } | null } | null } | null"
+          },
+          {
+            "key": "webinar",
+            "optional": true,
+            "type": "{ id?: string | number | null, title?: string | number | null, url?: string | number | null, ondemand?: boolean | number | string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "webinargeek.api.contacts.get",
+      "shortPath": "contacts.get",
+      "description": "Get one stored contact with their profile and number of registrations.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Contact ID."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "account_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "firstname",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "surname",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "email",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "company",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "country",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "street",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "house_number",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "postcode",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "city",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "province",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "phone",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "subscriptions_count",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "channel_subscriptions_count",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "number | string | string | number | null"
+          },
+          {
+            "key": "updated_at",
+            "optional": true,
+            "type": "number | string | string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "webinargeek.api.contacts.list",
+      "shortPath": "contacts.list",
+      "description": "List stored contacts, or find one by exact email address.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "email",
+            "optional": true,
+            "type": "string",
+            "description": "Filter by an exact email address."
+          },
+          {
+            "key": "order",
+            "optional": true,
+            "type": "created_at | updated_at",
+            "description": "Field used to order contacts. Contacts with the same timestamp are ordered by ID in the same sort direction."
+          },
+          {
+            "key": "sort",
+            "optional": true,
+            "type": "desc | asc",
+            "description": "Sort direction"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Page number, starting at 1. Zero and negative values return HTTP 400."
+          },
+          {
+            "key": "per_page",
+            "optional": true,
+            "type": "number",
+            "description": "Number of contacts per page (max 1000)."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "total_count",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "contacts",
+            "optional": false,
+            "type": "{ id?: string | number | null, account_id?: string | number | null, firstname?: string | number | null, surname?: string | number | null, email?: string | number | null, company?: string | number | null, country?: string | number | null, street?: string | number | null, house_number?: string | number | null, postcode?: string | number | null, city?: string | number | null, province?: string | number | null, phone?: string | number | null, subscriptions_count?: number | string | null, channel_subscriptions_count?: number | string | null, created_at?: number | string | string | number | null, updated_at?: number | string | string | number | null }[]"
+          },
+          {
+            "key": "pages",
+            "optional": true,
+            "type": "{ next?: string | number | null, page?: number | string | null, per_page?: number | string | null, total_pages?: number | string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "webinargeek.api.departments.list",
+      "shortPath": "departments.list",
+      "description": "List the departments of the account.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "order",
+            "optional": true,
+            "type": "created_at",
+            "description": "Field used to order departments."
+          },
+          {
+            "key": "sort",
+            "optional": true,
+            "type": "desc | asc",
+            "description": "Sort direction"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Page number, starting at 1. Zero and negative values return HTTP 400."
+          },
+          {
+            "key": "per_page",
+            "optional": true,
+            "type": "number",
+            "description": "Number of departments per page (1 to 1000)."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "total_count",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "departments",
+            "optional": false,
+            "type": "{ id?: string | number | null, name?: string | number | null }[]"
+          },
+          {
+            "key": "pages",
+            "optional": true,
+            "type": "{ next?: string | number | null, page?: number | string | null, per_page?: number | string | null, total_pages?: number | string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "webinargeek.api.episodes.listChapters",
+      "shortPath": "episodes.listChapters",
+      "description": "List chapters shared by all broadcasts of an on-demand or automated episode.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "episode_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Episode ID."
+          },
+          {
+            "key": "order",
+            "optional": true,
+            "type": "start",
+            "description": "Field used to order chapters. Chapters with the same start time are ordered by ID in the same sort direction."
+          },
+          {
+            "key": "sort",
+            "optional": true,
+            "type": "asc | desc",
+            "description": "Sort direction."
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Page number, starting at 1. Zero and negative values return HTTP 400."
+          },
+          {
+            "key": "per_page",
+            "optional": true,
+            "type": "number",
+            "description": "Number of chapters per page (max 1000)."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "total_count",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "chapters",
+            "optional": false,
+            "type": "{ id?: string | number | null, episode_id?: string | number | null, broadcast_id?: string | number | null, name?: string | number | null, start?: number | string | null, created_at?: number | string | null, updated_at?: number | string | null }[]"
+          },
+          {
+            "key": "pages",
+            "optional": true,
+            "type": "{ next?: string | number | null, page?: number | string | null, per_page?: number | string | null, total_pages?: number | string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "webinargeek.api.interactions.delete",
+      "shortPath": "interactions.delete",
+      "description": "Delete a poll or quiz from an episode, including its question and answer options. Your account must be able to organize webinars.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "episode_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Episode ID."
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Interaction ID."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "webinar_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "episode_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "default_duration",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "number | string | string | number | null"
+          },
+          {
+            "key": "updated_at",
+            "optional": true,
+            "type": "number | string | string | number | null"
+          },
+          {
+            "key": "question",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "multiple_options",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "allow_other",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "options",
+            "optional": true,
+            "type": "{ id?: string | number | null, label?: string | number | null, correct?: boolean | number | string | null }[] | null"
+          },
+          {
+            "key": "show_overall_results",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "show_correct_answers",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "webinargeek.api.interactions.get",
+      "shortPath": "interactions.get",
+      "description": "Get one poll or quiz with its question and answer options.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "episode_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Episode ID."
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Interaction ID."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "webinar_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "episode_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "default_duration",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "number | string | string | number | null"
+          },
+          {
+            "key": "updated_at",
+            "optional": true,
+            "type": "number | string | string | number | null"
+          },
+          {
+            "key": "question",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "multiple_options",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "allow_other",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "options",
+            "optional": true,
+            "type": "{ id?: string | number | null, label?: string | number | null, correct?: boolean | number | string | null }[] | null"
+          },
+          {
+            "key": "show_overall_results",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "show_correct_answers",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "webinargeek.api.interactions.getResults",
+      "shortPath": "interactions.getResults",
+      "description": "Get the votes per answer of a poll or quiz, for one broadcast or the whole episode.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "episode_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "ID of the episode."
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number",
+            "description": "ID of the interaction."
+          },
+          {
+            "key": "broadcast_id",
+            "optional": true,
+            "type": "string | number",
+            "description": "ID of a broadcast in the episode. For a just-in-time broadcast (active_jit: true), the results cover the broadcasts that were created from it. If omitted, the results cover all broadcasts of the episode, without test broadcasts."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "interaction_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "scope",
+            "optional": true,
+            "type": "{ webinar_id?: string | number | null, episode_id?: string | number | null, broadcast_id?: string | number | null } | null"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "total_votes",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "correct_votes",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "options",
+            "optional": false,
+            "type": "{ id?: string | number | null, label?: string | number | null, correct?: boolean | number | string | null, votes?: number | string | null }[]"
+          },
+          {
+            "key": "other_votes",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "webinargeek.api.interactions.list",
+      "shortPath": "interactions.list",
+      "description": "List the polls and quizzes for an episode in your account. Other interaction types are excluded.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "episode_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Episode ID."
+          },
+          {
+            "key": "order",
+            "optional": true,
+            "type": "created_at",
+            "description": "Field used to order interactions. Interactions with the same creation time are ordered by ID in the same sort direction."
+          },
+          {
+            "key": "sort",
+            "optional": true,
+            "type": "desc | asc",
+            "description": "Sort direction"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Page number, starting at 1. Zero and negative values return HTTP 400."
+          },
+          {
+            "key": "per_page",
+            "optional": true,
+            "type": "number",
+            "description": "Number of interactions per page (max 1000)."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "total_count",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "interactions",
+            "optional": false,
+            "type": "{ id?: string | number | null, webinar_id?: string | number | null, episode_id?: string | number | null, type?: string | number | null, title?: string | number | null, default_duration?: number | string | null, created_at?: number | string | string | number | null, updated_at?: number | string | string | number | null, question?: string | number | null, multiple_options?: boolean | number | string | null, allow_other?: boolean | number | string | null, options?: { id?: string | number | null, label?: string | number | null, correct?: boolean | number | string | null }[] | null, show_overall_results?: boolean | number | string | null, show_correct_answers?: boolean | number | string | null }[]"
+          },
+          {
+            "key": "pages",
+            "optional": true,
+            "type": "{ next?: string | number | null, page?: number | string | null, per_page?: number | string | null, total_pages?: number | string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "webinargeek.api.messages.list",
+      "shortPath": "messages.list",
+      "description": "List chat messages and question box messages, for the account or one webinar, episode or broadcast.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "episode_id",
+            "optional": true,
+            "type": "string | number",
+            "description": "Filter on episode"
+          },
+          {
+            "key": "broadcast_id",
+            "optional": true,
+            "type": "string | number",
+            "description": "Filter on broadcast"
+          },
+          {
+            "key": "webinar_id",
+            "optional": true,
+            "type": "string | number",
+            "description": "Filter on webinar"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "public | private | question",
+            "description": "Message type"
+          },
+          {
+            "key": "order",
+            "optional": true,
+            "type": "created_at | recipient_id",
+            "description": "Order of messages. Recipient ID can be used to group messages by conversation."
+          },
+          {
+            "key": "sort",
+            "optional": true,
+            "type": "desc | asc",
+            "description": "Sort direction"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Page number, starting at 1. Zero and negative values return HTTP 400."
+          },
+          {
+            "key": "per_page",
+            "optional": true,
+            "type": "number",
+            "description": "Number of resources per page (max 1000)"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "total_count",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "messages",
+            "optional": false,
+            "type": "{ id?: string | number | null, type?: string | number | null, message?: string | number | null, recipient_id?: string | number | null, is_viewer?: boolean | number | string | null, is_reply?: boolean | number | string | null, reply_to_id?: string | number | null, reply_to_name?: string | number | null, reply_to_message?: string | number | null, created_at?: number | string | null, subscription?: { id?: string | number | null, firstname?: string | number | null, surname?: string | number | null, company?: string | number | null, job_title?: string | number | null, email?: string | number | null, street?: string | number | null, house_number?: string | number | null, city?: string | number | null, postcode?: string | number | null, province?: string | number | null, country?: string | number | null, phone?: string | number | null, external_id?: string | number | null, extra_fields?: { extra_field_123?: string | number | null } | null, consent_fields?: { Privacy policy?: string | number | null } | null, custom_field?: string | number | null, registration_ip?: string | number | null, registration_source?: string | number | null, watch_link?: string | number | null, watched?: boolean | number | string | null, watched_true_set_at?: number | string | null, watch_start?: number | string | null, watch_end?: number | string | null, watch_duration?: number | string | null, watched_live?: boolean | number | string | null, watched_replay?: boolean | number | string | null, watch_start_replay?: number | string | null, watch_end_replay?: number | string | null, watch_duration_replay?: number | string | null, captions_language?: string | number | null, viewer_limit_hit_reason?: string | number | null, given_access_after_viewer_limit?: boolean | number | string | null, payment_to_watch_completed?: boolean | number | string | null, eligible_to_watch?: boolean | number | string | null, unsubscribed?: boolean | number | string | null, unsubscription_source?: string | number | null, unsubscribed_at?: number | string | null, time_zone?: string | number | null, browser_language?: string | number | null, created_at?: number | string | null, email_updated_at?: number | string | null, email_verified?: boolean | number | string | null, email_verified_at?: number | string | null, auto_subscribe?: boolean | number | string | null, utm_source?: string | number | null, utm_medium?: string | number | null, utm_campaign?: string | number | null, utm_term?: string | number | null, utm_content?: string | number | null } | null }[]"
+          },
+          {
+            "key": "pages",
+            "optional": true,
+            "type": "{ next?: string | number | null, page?: number | string | null, per_page?: number | string | null, total_pages?: number | string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "webinargeek.api.payments.list",
+      "shortPath": "payments.list",
+      "description": "List completed and refunded payments for paid webinars.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "episode_id",
+            "optional": true,
+            "type": "string | number",
+            "description": "Filter by episode"
+          },
+          {
+            "key": "broadcast_id",
+            "optional": true,
+            "type": "string | number",
+            "description": "Filter by broadcast"
+          },
+          {
+            "key": "webinar_id",
+            "optional": true,
+            "type": "string | number",
+            "description": "Filter by webinar"
+          },
+          {
+            "key": "nested_resources",
+            "optional": true,
+            "type": "string",
+            "description": "Related records to include, separated by commas: broadcast, episode, webinar."
+          },
+          {
+            "key": "order",
+            "optional": true,
+            "type": "created_at",
+            "description": "Order of subscription payments"
+          },
+          {
+            "key": "sort",
+            "optional": true,
+            "type": "desc | asc",
+            "description": "Sort direction"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Page number, starting at 1. Zero and negative values return HTTP 400."
+          },
+          {
+            "key": "per_page",
+            "optional": true,
+            "type": "number",
+            "description": "Number of resources per page (max 1000)"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "total_count",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "subscription_payments",
+            "optional": false,
+            "type": "{ payment_key?: string | number | null, provider_payment_id?: string | number | null, provider_payment_state?: string | number | null, payment_method?: string | number | null, amount?: string | number | null, amount_paid?: string | number | null, amount_includes_taxes?: boolean | number | string | null, amount_tax_calculated_automatically?: boolean | number | string | null, currency?: string | number | null, discount_used?: boolean | number | string | null, application_fee?: string | number | null, created_at?: number | string | null, payment_completed_at?: number | string | null, subscription?: { id?: string | number | null, firstname?: string | number | null, surname?: string | number | null, company?: string | number | null, job_title?: string | number | null, email?: string | number | null, street?: string | number | null, house_number?: string | number | null, city?: string | number | null, postcode?: string | number | null, province?: string | number | null, country?: string | number | null, phone?: string | number | null, external_id?: string | number | null, extra_fields?: { extra_field_123?: string | number | null } | null, consent_fields?: { Privacy policy?: string | number | null } | null, custom_field?: string | number | null, registration_ip?: string | number | null, registration_source?: string | number | null, watch_link?: string | number | null, watched?: boolean | number | string | null, watched_true_set_at?: number | string | null, watch_start?: number | string | null, watch_end?: number | string | null, watch_duration?: number | string | null, watched_live?: boolean | number | string | null, watched_replay?: boolean | number | string | null, watch_start_replay?: number | string | null, watch_end_replay?: number | string | null, watch_duration_replay?: number | string | null, captions_language?: string | number | null, viewer_limit_hit_reason?: string | number | null, given_access_after_viewer_limit?: boolean | number | string | null, payment_to_watch_completed?: boolean | number | string | null, eligible_to_watch?: boolean | number | string | null, unsubscribed?: boolean | number | string | null, unsubscription_source?: string | number | null, unsubscribed_at?: number | string | null, time_zone?: string | number | null, browser_language?: string | number | null, created_at?: number | string | null, email_updated_at?: number | string | null, email_verified?: boolean | number | string | null, email_verified_at?: number | string | null, auto_subscribe?: boolean | number | string | null, utm_source?: string | number | null, utm_medium?: string | number | null, utm_campaign?: string | number | null, utm_term?: string | number | null, utm_content?: string | number | null } | null }[]"
+          },
+          {
+            "key": "pages",
+            "optional": true,
+            "type": "{ next?: string | number | null, page?: number | string | null, per_page?: number | string | null, total_pages?: number | string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "webinargeek.api.questionRequests.list",
+      "shortPath": "questionRequests.list",
+      "description": "List Q&A questions as they were submitted, before a moderator showed or hid them, with who asked.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "webinar_id",
+            "optional": true,
+            "type": "string | number",
+            "description": "Filter by webinar ID."
+          },
+          {
+            "key": "episode_id",
+            "optional": true,
+            "type": "string | number",
+            "description": "Filter by episode ID."
+          },
+          {
+            "key": "broadcast_id",
+            "optional": true,
+            "type": "string | number",
+            "description": "Filter by broadcast ID."
+          },
+          {
+            "key": "kind",
+            "optional": true,
+            "type": "live | pre_submitted",
+            "description": "Use live for questions asked during a webinar or pre_submitted for questions asked at registration."
+          },
+          {
+            "key": "reposted",
+            "optional": true,
+            "type": "boolean",
+            "description": "Filter by whether the submission has been reposted."
+          },
+          {
+            "key": "order",
+            "optional": true,
+            "type": "created_at",
+            "description": "Submissions with the same creation time are sorted by ID in the same direction."
+          },
+          {
+            "key": "sort",
+            "optional": true,
+            "type": "desc | asc",
+            "description": "Sort direction"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Page number, starting at 1. Zero and negative values return HTTP 400."
+          },
+          {
+            "key": "per_page",
+            "optional": true,
+            "type": "number",
+            "description": "Number of submissions per page."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "total_count",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "question_requests",
+            "optional": false,
+            "type": "{ id?: string | number | null, webinar_id?: string | number | null, episode_id?: string | number | null, broadcast_id?: string | number | null, subscription_id?: string | number | null, subscription_name?: string | number | null, subscription_email?: string | number | null, question?: string | number | null, kind?: string | number | null, hidden?: boolean | number | string | null, reposted?: boolean | number | string | null, created_at?: number | string | null, updated_at?: number | string | null }[]"
+          },
+          {
+            "key": "pages",
+            "optional": true,
+            "type": "{ next?: string | number | null, page?: number | string | null, per_page?: number | string | null, total_pages?: number | string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "webinargeek.api.questions.list",
+      "shortPath": "questions.list",
+      "description": "List published Q&A questions with their answers, for the account or one webinar, episode or broadcast.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "episode_id",
+            "optional": true,
+            "type": "string | number",
+            "description": "Filter on episode"
+          },
+          {
+            "key": "broadcast_id",
+            "optional": true,
+            "type": "string | number",
+            "description": "Filter on broadcast"
+          },
+          {
+            "key": "webinar_id",
+            "optional": true,
+            "type": "string | number",
+            "description": "Filter on webinar"
+          },
+          {
+            "key": "order",
+            "optional": true,
+            "type": "created_at",
+            "description": "Order of questions."
+          },
+          {
+            "key": "sort",
+            "optional": true,
+            "type": "desc | asc",
+            "description": "Sort direction"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Page number, starting at 1. Zero and negative values return HTTP 400."
+          },
+          {
+            "key": "per_page",
+            "optional": true,
+            "type": "number",
+            "description": "Number of resources per page (max 1000)"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "total_count",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "questions",
+            "optional": false,
+            "type": "{ id?: string | number | null, broadcast_id?: string | number | null, question_request_id?: string | number | null, question?: string | number | null, upvotes_count?: number | string | null, subscription_name?: string | number | null, subscription_email?: string | number | null, subscription_level?: string | number | null, created_at?: number | string | null, answers?: { id?: string | number | null, answer?: string | number | null, subscription_name?: string | number | null, subscription_email?: string | number | null, subscription_level?: string | number | null, created_at?: number | string | null, live?: boolean | number | string | null }[] | null, subscription?: { id?: string | number | null, firstname?: string | number | null, surname?: string | number | null, email?: string | number | null, street?: string | number | null, house_number?: string | number | null, city?: string | number | null, postcode?: string | number | null, province?: string | number | null, country?: string | number | null, phone?: string | number | null, external_id?: string | number | null, extra_fields?: { extra_field_123?: string | number | null } | null, consent_fields?: { Privacy policy?: string | number | null } | null, custom_field?: string | number | null, registration_ip?: string | number | null, registration_source?: string | number | null, watch_link?: string | number | null, watched?: boolean | number | string | null, watched_true_set_at?: number | string | null, watch_start?: number | string | null, watch_end?: number | string | null, watch_duration?: number | string | null, watched_live?: boolean | number | string | null, watched_replay?: boolean | number | string | null, watch_start_replay?: number | string | null, watch_end_replay?: number | string | null, watch_duration_replay?: number | string | null, captions_language?: string | number | null, payment_to_watch_completed?: boolean | number | string | null, eligible_to_watch?: boolean | number | string | null, unsubscribed?: boolean | number | string | null, unsubscription_source?: string | number | null, unsubscribed_at?: number | string | null, time_zone?: string | number | null, browser_language?: string | number | null, created_at?: number | string | null, email_updated_at?: number | string | null, email_verified?: boolean | number | string | null, email_verified_at?: number | string | null, auto_subscribe?: boolean | number | string | null, utm_source?: string | number | null, utm_medium?: string | number | null, utm_campaign?: string | number | null, utm_term?: string | number | null, utm_content?: string | number | null } | null }[]"
+          },
+          {
+            "key": "pages",
+            "optional": true,
+            "type": "{ next?: string | number | null, page?: number | string | null, per_page?: number | string | null, total_pages?: number | string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "webinargeek.api.subscriptions.get",
+      "shortPath": "subscriptions.get",
+      "description": "Get one registration with the person's viewing sessions, up to 100 messages and questions, votes and payments.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Id of the subscription"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "episode",
+            "optional": true,
+            "type": "{ webinar_id?: string | number | null } | null"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "firstname",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "surname",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "company",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "job_title",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "street",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "house_number",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "city",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "postcode",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "province",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "country",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "phone",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "external_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "extra_fields",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          },
+          {
+            "key": "consent_fields",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          },
+          {
+            "key": "custom_field",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "registration_ip",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "registration_source",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "auto_subscribe",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "utm_source",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "utm_medium",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "utm_campaign",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "utm_term",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "utm_content",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "confirmation_link",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "watch_link",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "watched",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "watched_true_set_at",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "watch_start",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "watch_end",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "watch_duration",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "watched_live",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "watched_replay",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "watch_start_replay",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "watch_end_replay",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "watch_duration_replay",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "captions_language",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "viewer_limit_hit_reason",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "given_access_after_viewer_limit",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "payment_to_watch_completed",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "eligible_to_watch",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "unsubscribed",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "time_zone",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "browser_language",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "email_updated_at",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "email_verified",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "email_verified_at",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "assessment",
+            "optional": true,
+            "type": "{ result?: boolean | number | string | null, criteria?: { type?: string | number | null, result?: boolean | number | string | null }[] | null } | null"
+          },
+          {
+            "key": "poll_votes",
+            "optional": true,
+            "type": "{ question?: string | number | null, answers?: (string | number)[] | null }[] | null"
+          },
+          {
+            "key": "quiz_answers",
+            "optional": true,
+            "type": "{ question?: string | number | null, answered_correctly?: boolean | number | string | null, answers?: (string | number)[] | null }[] | null"
+          },
+          {
+            "key": "evaluation_form_answers",
+            "optional": true,
+            "type": "{ question?: string | number | null, answers?: (string | number)[] | null }[] | null"
+          },
+          {
+            "key": "calls_to_action",
+            "optional": true,
+            "type": "{ title?: string | number | null, type?: string | number | null, url?: string | number | null, created_at?: number | string | null, form?: { key?: string | number | null, value?: string | number | null }[] | null }[] | null"
+          },
+          {
+            "key": "messages",
+            "optional": true,
+            "type": "{ id?: string | number | null, type?: string | number | null, message?: string | number | null, created_at?: number | string | null }[] | null"
+          },
+          {
+            "key": "questions",
+            "optional": true,
+            "type": "{ id?: string | number | null, question_request_id?: string | number | null, question?: string | number | null, upvotes_count?: number | string | null, created_at?: number | string | null }[] | null"
+          },
+          {
+            "key": "payments",
+            "optional": true,
+            "type": "{ payment_key?: string | number | null, provider_payment_id?: string | number | null, provider_payment_state?: string | number | null, payment_method?: string | number | null, amount?: string | number | null, amount_paid?: string | number | null, amount_includes_taxes?: boolean | number | string | null, amount_tax_calculated_automatically?: boolean | number | string | null, currency?: string | number | null, discount_used?: boolean | number | string | null, application_fee?: string | number | null, created_at?: number | string | null, payment_completed_at?: number | string | null }[] | null"
+          },
+          {
+            "key": "broadcast",
+            "optional": true,
+            "type": "{ id?: string | number | null, date?: number | string | null, has_ended?: boolean | number | string | null, cancelled?: boolean | number | string | null, started_at?: number | string | null, ended_at?: number | string | null, duration?: number | string | null, subscriptions_count?: number | string | null, viewers_count?: number | string | null, live_viewers_count?: number | string | null, replay_viewers_count?: number | string | null, active_yesterdays_replay?: boolean | number | string | null, active_jit?: boolean | number | string | null, enrichments?: { summaries?: { short?: { en?: string | number | null } | null, long?: { en?: string | number | null } | null } | null } | null } | null"
+          },
+          {
+            "key": "webinar",
+            "optional": true,
+            "type": "{ id?: string | number | null, title?: string | number | null, url?: string | number | null, ondemand?: boolean | number | string | null } | null"
+          },
+          {
+            "key": "viewing_sessions",
+            "optional": true,
+            "type": "{ start_at?: number | string | null, end_at?: number | string | null, start_position?: number | string | null, end_position?: number | string | null, duration?: number | string | null }[] | null"
+          },
+          {
+            "key": "replay_viewing_sessions",
+            "optional": true,
+            "type": "{ start_at?: number | string | null, end_at?: number | string | null, start_position?: number | string | null, end_position?: number | string | null, duration?: number | string | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "webinargeek.api.subscriptions.list",
+      "shortPath": "subscriptions.list",
+      "description": "List people registered for a broadcast, an episode, a webinar or the whole account, with what they watched. People who still have to confirm their email address are left out.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "email",
+            "optional": true,
+            "type": "string",
+            "description": "Filter subscribers on email address"
+          },
+          {
+            "key": "external_id",
+            "optional": true,
+            "type": "string | number",
+            "description": "Filter subscribers on external_id"
+          },
+          {
+            "key": "watched_webinar",
+            "optional": true,
+            "type": "boolean",
+            "description": "Filter by subscribers that watched the webinar"
+          },
+          {
+            "key": "watched_replay",
+            "optional": true,
+            "type": "boolean",
+            "description": "Filter by subscribers that watched the replay"
+          },
+          {
+            "key": "watched_live",
+            "optional": true,
+            "type": "boolean",
+            "description": "Filter by subscribers that watched the live webinar"
+          },
+          {
+            "key": "viewer_started_watching",
+            "optional": true,
+            "type": "boolean",
+            "description": "Filter by subscribers that started watching a webinar"
+          },
+          {
+            "key": "broadcast_ended",
+            "optional": true,
+            "type": "boolean",
+            "description": "Filter by ended broadcasts for live or automated webinars"
+          },
+          {
+            "key": "unsubscribed",
+            "optional": true,
+            "type": "boolean",
+            "description": "Return only unsubscribed subscribers"
+          },
+          {
+            "key": "assessment_passed",
+            "optional": true,
+            "type": "boolean",
+            "description": "Return only successfully assessed subscriptions"
+          },
+          {
+            "key": "episode_id",
+            "optional": true,
+            "type": "string | number",
+            "description": "Filter by episode"
+          },
+          {
+            "key": "broadcast_id",
+            "optional": true,
+            "type": "string | number",
+            "description": "Filter by broadcast"
+          },
+          {
+            "key": "webinar_id",
+            "optional": true,
+            "type": "string | number",
+            "description": "Filter by webinar"
+          },
+          {
+            "key": "watch_end_from",
+            "optional": true,
+            "type": "string",
+            "description": "Filter subscriptions where watch_end is on or after this timestamp. ISO8601 format in UTC. Must be used together with watch_end_to. Only returns subscriptions with a non-null watch_end."
+          },
+          {
+            "key": "watch_end_to",
+            "optional": true,
+            "type": "string",
+            "description": "Filter subscriptions where watch_end is on or before this timestamp. ISO8601 format in UTC. Must be used together with watch_end_from. Only returns subscriptions with a non-null watch_end."
+          },
+          {
+            "key": "nested_resources",
+            "optional": true,
+            "type": "string",
+            "description": "Related records to include, separated by commas: broadcast, episode, webinar. episode also gives its webinar_id."
+          },
+          {
+            "key": "order",
+            "optional": true,
+            "type": "created_at | unsubscribed_at | watched_true_set_at | watch_end",
+            "description": "Order of subscriptions"
+          },
+          {
+            "key": "sort",
+            "optional": true,
+            "type": "desc | asc",
+            "description": "Sort direction"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Page number, starting at 1. Zero and negative values return HTTP 400."
+          },
+          {
+            "key": "per_page",
+            "optional": true,
+            "type": "number",
+            "description": "Number of resources per page (max 1000)"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "total_count",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "subscriptions",
+            "optional": false,
+            "type": "{ episode?: { webinar_id?: string | number | null } | null, id?: string | number | null, firstname?: string | number | null, surname?: string | number | null, company?: string | number | null, job_title?: string | number | null, email?: string | number | null, street?: string | number | null, house_number?: string | number | null, city?: string | number | null, postcode?: string | number | null, province?: string | number | null, country?: string | number | null, phone?: string | number | null, external_id?: string | number | null, extra_fields?: { extra_field_123?: string | number | null } | null, consent_fields?: { Privacy policy?: string | number | null } | null, custom_field?: string | number | null, registration_ip?: string | number | null, registration_source?: string | number | null, confirmation_link?: string | number | null, watch_link?: string | number | null, watched?: boolean | number | string | null, watched_true_set_at?: number | string | null, watch_start?: number | string | null, watch_end?: number | string | null, watch_duration?: number | string | null, watched_live?: boolean | number | string | null, watched_replay?: boolean | number | string | null, watch_start_replay?: number | string | null, watch_end_replay?: number | string | null, watch_duration_replay?: number | string | null, captions_language?: string | number | null, viewer_limit_hit_reason?: string | number | null, given_access_after_viewer_limit?: boolean | number | string | null, payment_to_watch_completed?: boolean | number | string | null, eligible_to_watch?: boolean | number | string | null, unsubscribed?: boolean | number | string | null, unsubscription_source?: string | number | null, unsubscribed_at?: number | string | null, time_zone?: string | number | null, browser_language?: string | number | null, created_at?: number | string | null, email_updated_at?: number | string | null, email_verified?: boolean | number | string | null, email_verified_at?: number | string | null, auto_subscribe?: boolean | number | string | null, utm_source?: string | number | null, utm_medium?: string | number | null, utm_campaign?: string | number | null, utm_term?: string | number | null, utm_content?: string | number | null }[]"
+          },
+          {
+            "key": "pages",
+            "optional": true,
+            "type": "{ next?: string | number | null, page?: number | string | null, per_page?: number | string | null, total_pages?: number | string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "webinargeek.api.subscriptions.unsubscribe",
+      "shortPath": "subscriptions.unsubscribe",
+      "description": "Take someone off a broadcast. They can no longer watch it and get no more emails about it. Registering them again makes a new registration.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Id of the subscription"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "episode",
+            "optional": true,
+            "type": "{ webinar_id?: string | number | null } | null"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "firstname",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "surname",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "company",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "job_title",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "email",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "street",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "house_number",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "city",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "postcode",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "province",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "country",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "phone",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "external_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "extra_fields",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          },
+          {
+            "key": "consent_fields",
+            "optional": true,
+            "type": "Record<string, JsonValue> | null"
+          },
+          {
+            "key": "custom_field",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "registration_ip",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "registration_source",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "auto_subscribe",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "utm_source",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "utm_medium",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "utm_campaign",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "utm_term",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "utm_content",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "confirmation_link",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "watch_link",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "watched",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "watched_true_set_at",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "watch_start",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "watch_end",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "watch_duration",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "watched_live",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "watched_replay",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "watch_start_replay",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "watch_end_replay",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "watch_duration_replay",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "captions_language",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "viewer_limit_hit_reason",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "given_access_after_viewer_limit",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "payment_to_watch_completed",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "eligible_to_watch",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "unsubscribed",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "unsubscription_source",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "unsubscribed_at",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "time_zone",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "browser_language",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "email_updated_at",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "email_verified",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "email_verified_at",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "assessment",
+            "optional": true,
+            "type": "{ result?: boolean | number | string | null, criteria?: { type?: string | number | null, result?: boolean | number | string | null }[] | null } | null"
+          },
+          {
+            "key": "poll_votes",
+            "optional": true,
+            "type": "{ question?: string | number | null, answers?: (string | number)[] | null }[] | null"
+          },
+          {
+            "key": "quiz_answers",
+            "optional": true,
+            "type": "{ question?: string | number | null, answered_correctly?: boolean | number | string | null, answers?: (string | number)[] | null }[] | null"
+          },
+          {
+            "key": "evaluation_form_answers",
+            "optional": true,
+            "type": "{ question?: string | number | null, answers?: (string | number)[] | null }[] | null"
+          },
+          {
+            "key": "calls_to_action",
+            "optional": true,
+            "type": "{ title?: string | number | null, type?: string | number | null, url?: string | number | null, created_at?: number | string | null, form?: { key?: string | number | null, value?: string | number | null }[] | null }[] | null"
+          },
+          {
+            "key": "messages",
+            "optional": true,
+            "type": "{ id?: string | number | null, type?: string | number | null, message?: string | number | null, created_at?: number | string | null }[] | null"
+          },
+          {
+            "key": "payments",
+            "optional": true,
+            "type": "{ payment_key?: string | number | null, provider_payment_id?: string | number | null, provider_payment_state?: string | number | null, payment_method?: string | number | null, amount?: string | number | null, amount_paid?: string | number | null, amount_includes_taxes?: boolean | number | string | null, amount_tax_calculated_automatically?: boolean | number | string | null, currency?: string | number | null, discount_used?: boolean | number | string | null, application_fee?: string | number | null, created_at?: number | string | null, payment_completed_at?: number | string | null }[] | null"
+          },
+          {
+            "key": "broadcast",
+            "optional": true,
+            "type": "{ id?: string | number | null, date?: number | string | null, has_ended?: boolean | number | string | null, cancelled?: boolean | number | string | null, started_at?: number | string | null, ended_at?: number | string | null, duration?: number | string | null, subscriptions_count?: number | string | null, viewers_count?: number | string | null, live_viewers_count?: number | string | null, replay_viewers_count?: number | string | null, active_yesterdays_replay?: boolean | number | string | null, active_jit?: boolean | number | string | null, enrichments?: { summaries?: { short?: { en?: string | number | null } | null, long?: { en?: string | number | null } | null } | null } | null } | null"
+          },
+          {
+            "key": "webinar",
+            "optional": true,
+            "type": "{ id?: string | number | null, title?: string | number | null, url?: string | number | null, ondemand?: boolean | number | string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "webinargeek.api.videos.getTranscription",
+      "shortPath": "videos.getTranscription",
+      "description": "Get a transcription line by line, with times in seconds.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "video_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Video ID."
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Transcription ID."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "video_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "language",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "state",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "number | string | string | number | null"
+          },
+          {
+            "key": "updated_at",
+            "optional": true,
+            "type": "number | string | string | number | null"
+          },
+          {
+            "key": "original_transcription_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "lines",
+            "optional": true,
+            "type": "{ index?: number | string | null, text?: string | number | null, start?: number | string | null, end?: number | string | null, language?: string | number | null, speaker_subscription_id?: string | number | null }[] | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "webinargeek.api.videos.list",
+      "shortPath": "videos.list",
+      "description": "List uploaded videos, recordings and linked videos.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "order",
+            "optional": true,
+            "type": "created_at",
+            "description": "Field used to order videos. Videos with the same timestamp are ordered by ID in the same sort direction."
+          },
+          {
+            "key": "sort",
+            "optional": true,
+            "type": "desc | asc",
+            "description": "Sort direction"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Page number, starting at 1. Zero and negative values return HTTP 400."
+          },
+          {
+            "key": "per_page",
+            "optional": true,
+            "type": "number",
+            "description": "Number of videos per page (max 1000)."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "total_count",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "videos",
+            "optional": false,
+            "type": "{ id?: string | number | null, title?: string | number | null, type?: string | number | null, state?: string | number | null, url?: string | number | null, broadcast_id?: string | number | null, duration?: number | string | null, available_to_all_users?: boolean | number | string | null, created_at?: number | string | string | number | null, updated_at?: number | string | string | number | null, user?: { id?: string | number | null, firstname?: string | number | null, surname?: string | number | null, email?: string | number | null } | null }[]"
+          },
+          {
+            "key": "pages",
+            "optional": true,
+            "type": "{ next?: string | number | null, page?: number | string | null, per_page?: number | string | null, total_pages?: number | string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "webinargeek.api.videos.listTranscriptions",
+      "shortPath": "videos.listTranscriptions",
+      "description": "List a video's transcription and its translations, without their text.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "video_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Video ID."
+          },
+          {
+            "key": "order",
+            "optional": true,
+            "type": "created_at",
+            "description": "Field used to order transcriptions. Transcriptions with the same creation time are ordered by ID in the same sort direction."
+          },
+          {
+            "key": "sort",
+            "optional": true,
+            "type": "desc | asc",
+            "description": "Sort direction"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Page number, starting at 1. Zero and negative values return HTTP 400."
+          },
+          {
+            "key": "per_page",
+            "optional": true,
+            "type": "number",
+            "description": "Number of transcriptions per page (max 1000)."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "total_count",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "transcriptions",
+            "optional": false,
+            "type": "{ id?: string | number | null, video_id?: string | number | null, type?: string | number | null, language?: string | number | null, state?: string | number | null, created_at?: number | string | string | number | null, updated_at?: number | string | string | number | null }[]"
+          },
+          {
+            "key": "pages",
+            "optional": true,
+            "type": "{ next?: string | number | null, page?: number | string | null, per_page?: number | string | null, total_pages?: number | string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "webinargeek.api.webinarEmails.delete",
+      "shortPath": "webinarEmails.delete",
+      "description": "Delete a scheduled email, or the one sent after a passed assessment. Its template, conditions, sendings and click data go with it and cannot be brought back.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "webinar_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "ID of a webinar belonging to the authenticated account."
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number",
+            "description": "ID of an email belonging to the requested webinar."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "webinar_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "episode_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "scope",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "subject",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "template_type",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "invocation",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "active",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "updated_at",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "schedule",
+            "optional": true,
+            "type": "{ days?: number | string | null, hours?: number | string | null, minutes?: number | string | null } | null"
+          },
+          {
+            "key": "from",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "from_email",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "effective_from_email",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "reply_to",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "effective_reply_to",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "bcc",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "send_to_episode_users",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "conditions",
+            "optional": true,
+            "type": "{ type?: string | number | null, settings?: Record<string, JsonValue> | null }[] | null"
+          },
+          {
+            "key": "content",
+            "optional": true,
+            "type": "{ editor?: string | number | null, html?: string | number | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "webinargeek.api.webinarEmails.get",
+      "shortPath": "webinarEmails.get",
+      "description": "Get one webinar email with its sender, conditions and content.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "webinar_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "ID of a webinar belonging to the authenticated account."
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number",
+            "description": "ID of an email belonging to the requested webinar."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "webinar_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "episode_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "scope",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "subject",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "template_type",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "invocation",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "active",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "updated_at",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "schedule",
+            "optional": true,
+            "type": "{ days?: number | string | null, hours?: number | string | null, minutes?: number | string | null } | null"
+          },
+          {
+            "key": "from",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "from_email",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "effective_from_email",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "reply_to",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "effective_reply_to",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "bcc",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "send_to_episode_users",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "conditions",
+            "optional": true,
+            "type": "{ type?: string | number | null, settings?: Record<string, JsonValue> | null }[] | null"
+          },
+          {
+            "key": "content",
+            "optional": true,
+            "type": "{ editor?: string | number | null, html?: string | number | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "webinargeek.api.webinarEmails.list",
+      "shortPath": "webinarEmails.list",
+      "description": "List the emails set up for a webinar and its episodes: confirmations, reminders and follow-ups, active or not.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "webinar_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "ID of a webinar belonging to the authenticated account."
+          },
+          {
+            "key": "episode_id",
+            "optional": true,
+            "type": "string | number",
+            "description": "Return shared webinar emails and emails for this episode. The episode must belong to the webinar."
+          },
+          {
+            "key": "order",
+            "optional": true,
+            "type": "created_at",
+            "description": "Field used to order emails."
+          },
+          {
+            "key": "sort",
+            "optional": true,
+            "type": "desc | asc",
+            "description": "Sort direction"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Page number, starting at 1. Zero and negative values return HTTP 400."
+          },
+          {
+            "key": "per_page",
+            "optional": true,
+            "type": "number",
+            "description": "Number of resources per page (max 1000)"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "total_count",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "emails",
+            "optional": false,
+            "type": "{ id?: string | number | null, webinar_id?: string | number | null, episode_id?: string | number | null, scope?: string | number | null, name?: string | number | null, subject?: string | number | null, template_type?: string | number | null, invocation?: string | number | null, active?: boolean | number | string | null, created_at?: number | string | null, updated_at?: number | string | null, schedule?: { days?: number | string | null, hours?: number | string | null, minutes?: number | string | null } | null }[]"
+          },
+          {
+            "key": "pages",
+            "optional": true,
+            "type": "{ next?: string | number | null, page?: number | string | null, per_page?: number | string | null, total_pages?: number | string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "webinargeek.api.webinarEmails.listSendings",
+      "shortPath": "webinarEmails.listSendings",
+      "description": "List who one webinar email went to and whether it was delivered, opened or bounced.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "webinar_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "ID of a webinar belonging to the authenticated account."
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number",
+            "description": "ID of an email belonging to the requested webinar."
+          },
+          {
+            "key": "episode_id",
+            "optional": true,
+            "type": "string | number",
+            "description": "Limit sendings and subscription details to this episode. The episode must belong to the webinar."
+          },
+          {
+            "key": "broadcast_id",
+            "optional": true,
+            "type": "string | number",
+            "description": "Limit sendings and subscription details to this broadcast. The broadcast must belong to the webinar and, when supplied, the requested episode."
+          },
+          {
+            "key": "state",
+            "optional": true,
+            "type": "requested | delivered | opened | soft_bounced | hard_bounced",
+            "description": "Filter by current sending state."
+          },
+          {
+            "key": "updated_from",
+            "optional": true,
+            "type": "string",
+            "description": "Inclusive lower bound for state_updated_at in ISO8601 format. Must be before or equal to updated_to when both are supplied."
+          },
+          {
+            "key": "updated_to",
+            "optional": true,
+            "type": "string",
+            "description": "Inclusive upper bound for state_updated_at in ISO8601 format."
+          },
+          {
+            "key": "order",
+            "optional": true,
+            "type": "created_at | state_updated_at",
+            "description": "Field used to order sendings."
+          },
+          {
+            "key": "sort",
+            "optional": true,
+            "type": "desc | asc",
+            "description": "Sort direction"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Page number, starting at 1. Zero and negative values return HTTP 400."
+          },
+          {
+            "key": "per_page",
+            "optional": true,
+            "type": "number",
+            "description": "Number of resources per page (max 1000)."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "total_count",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "email_sendings",
+            "optional": false,
+            "type": "{ id?: string | number | null, email_id?: string | number | null, state?: string | number | null, resend?: boolean | number | string | null, created_at?: number | string | string | number | null, state_updated_at?: number | string | string | number | null, subscriptions?: { id?: string | number | null, broadcast_id?: string | number | null, email?: string | number | null, firstname?: string | number | null, surname?: string | number | null, external_id?: string | number | null }[] | null }[]"
+          },
+          {
+            "key": "pages",
+            "optional": true,
+            "type": "{ next?: string | number | null, page?: number | string | null, per_page?: number | string | null, total_pages?: number | string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "webinargeek.api.webinarEmails.previewRecipients",
+      "shortPath": "webinarEmails.previewRecipients",
+      "description": "See who would get a scheduled email if it went out now. Nothing is sent.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "webinar_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "ID of a webinar belonging to the authenticated account."
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number",
+            "description": "ID of an email belonging to the requested webinar."
+          },
+          {
+            "key": "broadcast_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "ID of a broadcast in the webinar. For an episode email, the broadcast must belong to that episode."
+          },
+          {
+            "key": "order",
+            "optional": true,
+            "type": "id",
+            "description": "Order recipients by subscription ID."
+          },
+          {
+            "key": "sort",
+            "optional": true,
+            "type": "asc | desc",
+            "description": "Sort direction."
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Page number, starting at 1. Zero and negative values return HTTP 400."
+          },
+          {
+            "key": "per_page",
+            "optional": true,
+            "type": "number",
+            "description": "Number of resources per page (max 1000)."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "total_count",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "recipients",
+            "optional": false,
+            "type": "{ email_id?: string | number | null, broadcast_id?: string | number | null, subscription_id?: string | number | null, email?: string | number | null, firstname?: string | number | null, surname?: string | number | null, external_id?: string | number | null }[]"
+          },
+          {
+            "key": "pages",
+            "optional": true,
+            "type": "{ next?: string | number | null, page?: number | string | null, per_page?: number | string | null, total_pages?: number | string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "webinargeek.api.webinars.get",
+      "shortPath": "webinars.get",
+      "description": "Get one webinar with its episodes, broadcasts and registration fields.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Id of the webinar"
+          },
+          {
+            "key": "include_past",
+            "optional": true,
+            "type": "boolean",
+            "description": "Include broadcasts from the past"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "published",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "episodes",
+            "optional": true,
+            "type": "{ webinar_id?: string | number | null }[] | null"
+          },
+          {
+            "key": "registration_page",
+            "optional": true,
+            "type": "{ title?: string | number | null, image_url?: string | number | null, description_html?: string | number | null } | null"
+          },
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number"
+          },
+          {
+            "key": "title",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "language",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "url",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "view_without_registration_url",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "ondemand",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "maximum_number_of_subscribers",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "maximum_number_of_viewers",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "metadata_title",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "metadata_description",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "metadata_image",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "archived",
+            "optional": true,
+            "type": "boolean | number | string | null"
+          },
+          {
+            "key": "created_at",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "registration_fields",
+            "optional": true,
+            "type": "{ name?: string | number | null, label?: string | number | null, input_type?: string | number | null, position?: number | string | null, mandatory?: boolean | number | string | null, extra_field?: boolean | number | string | null, field_options?: { label?: string | number | null }[] | null }[] | null"
+          },
+          {
+            "key": "department",
+            "optional": true,
+            "type": "{ id?: string | number | null, name?: string | number | null } | null"
+          },
+          {
+            "key": "user",
+            "optional": true,
+            "type": "{ id?: string | number | null, firstname?: string | number | null, surname?: string | number | null, email?: string | number | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "webinargeek.api.webinars.getStatistics",
+      "shortPath": "webinars.getStatistics",
+      "description": "Retrieve totals and averages for broadcasts from published episodes of a webinar. Includes on-demand broadcasts, stopped scheduled broadcasts, and Yesterday's Replay broadcasts. Dummy and canceled broadcasts are excluded.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number",
+            "description": "ID of the webinar."
+          },
+          {
+            "key": "include_past",
+            "optional": true,
+            "type": "boolean",
+            "description": "Accepted for webinar requests. This parameter has no effect on the statistics."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "webinar_id",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "counts",
+            "optional": true,
+            "type": "{ subscriptions?: number | string | null, viewers?: number | string | null, live_viewers?: number | string | null, replay_viewers?: number | string | null, public_messages?: number | string | null, questions?: number | string | null } | null"
+          },
+          {
+            "key": "durations",
+            "optional": true,
+            "type": "{ duration?: number | string | null, average_watch_time?: number | string | null } | null"
+          },
+          {
+            "key": "rates",
+            "optional": true,
+            "type": "{ chat?: number | string | null, public_question?: number | string | null, interaction?: number | string | null, poll?: number | string | null, quiz?: number | string | null, cta?: number | string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "webinargeek.api.webinars.list",
+      "shortPath": "webinars.list",
+      "description": "List webinars with their episodes and registration fields. Set include_past to see broadcasts that have been.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "include_past",
+            "optional": true,
+            "type": "boolean",
+            "description": "Include broadcasts from the past"
+          },
+          {
+            "key": "series_only",
+            "optional": true,
+            "type": "boolean",
+            "description": "Only include webinars that form a series, i.e. webinars that consist of at least 2 episodes."
+          },
+          {
+            "key": "language",
+            "optional": true,
+            "type": "nl | en | de | fi | fr | it | es | pl | sv | da | nb | cs | sk | tr | et | sl",
+            "description": "Only include webinars of language"
+          },
+          {
+            "key": "type",
+            "optional": true,
+            "type": "live | automated | ondemand",
+            "description": "Type of episodes to filter on. You can only filter by 1 type at a time"
+          },
+          {
+            "key": "user_id",
+            "optional": true,
+            "type": "string | number",
+            "description": "Filter on webinars created by a certain user"
+          },
+          {
+            "key": "department_id",
+            "optional": true,
+            "type": "string | number",
+            "description": "Filter on webinars created in a specific department"
+          },
+          {
+            "key": "nested_resources",
+            "optional": true,
+            "type": "string",
+            "description": "Related records to include, separated by commas: team_member."
+          },
+          {
+            "key": "order",
+            "optional": true,
+            "type": "created_at",
+            "description": "Order of webinars"
+          },
+          {
+            "key": "sort",
+            "optional": true,
+            "type": "desc | asc",
+            "description": "Sort direction"
+          },
+          {
+            "key": "page",
+            "optional": true,
+            "type": "number",
+            "description": "Page number, starting at 1. Zero and negative values return HTTP 400."
+          },
+          {
+            "key": "per_page",
+            "optional": true,
+            "type": "number",
+            "description": "Number of resources per page (max 1000)"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "webinars",
+            "optional": false,
+            "type": "{ published?: boolean | number | string | null, episodes?: { webinar_id?: string | number | null }[] | null, registration_page?: { title?: string | number | null, image_url?: string | number | null, description_html?: string | number | null } | null, id?: string | number | null, title?: string | number | null, language?: string | number | null, url?: string | number | null, view_without_registration_url?: string | number | null, ondemand?: boolean | number | string | null, maximum_number_of_subscribers?: number | string | null, maximum_number_of_viewers?: number | string | null, metadata_title?: string | number | null, metadata_description?: string | number | null, metadata_image?: string | number | null, archived?: boolean | number | string | null, created_at?: number | string | null, registration_fields?: { name?: string | number | null, label?: string | number | null, input_type?: string | number | null, position?: number | string | null, mandatory?: boolean | number | string | null, extra_field?: boolean | number | string | null, field_options?: { label?: JsonValue | null }[] | null }[] | null, department?: { id?: string | number | null, name?: string | number | null } | null, user?: { id?: string | number | null, firstname?: string | number | null, surname?: string | number | null, email?: string | number | null } | null }[]"
+          },
+          {
+            "key": "total_count",
+            "optional": true,
+            "type": "number | string | null"
+          },
+          {
+            "key": "pages",
+            "optional": true,
+            "type": "{ page?: number | string | null, per_page?: number | string | null, total_pages?: number | string | null } | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "webinargeek.api.webinars.subscribe",
+      "shortPath": "webinars.subscribe",
+      "description": "Register someone for a whole webinar series, one broadcast per episode. WebinarGeek emails them a confirmation unless skip_confirmation_mail is true, and reminders follow. Leave broadcasts out to take the first open broadcast of each episode.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Id of the webinar"
+          },
+          {
+            "key": "firstname",
+            "optional": false,
+            "type": "string",
+            "description": "First name of the subscribing user"
+          },
+          {
+            "key": "surname",
+            "optional": true,
+            "type": "string",
+            "description": "Surname of the user"
+          },
+          {
+            "key": "company",
+            "optional": true,
+            "type": "string",
+            "description": "Company that the user belongs to"
+          },
+          {
+            "key": "job_title",
+            "optional": true,
+            "type": "string",
+            "description": "Job title"
+          },
+          {
+            "key": "email",
+            "optional": false,
+            "type": "string",
+            "description": "Email address"
+          },
+          {
+            "key": "street",
+            "optional": true,
+            "type": "string",
+            "description": "Street address"
+          },
+          {
+            "key": "house_number",
+            "optional": true,
+            "type": "string",
+            "description": "House number"
+          },
+          {
+            "key": "city",
+            "optional": true,
+            "type": "string",
+            "description": "City"
+          },
+          {
+            "key": "postcode",
+            "optional": true,
+            "type": "string",
+            "description": "Zipcode or postal code"
+          },
+          {
+            "key": "province",
+            "optional": true,
+            "type": "string",
+            "description": "State or province"
+          },
+          {
+            "key": "country",
+            "optional": true,
+            "type": "string",
+            "description": "ISO Country code of the user's residence"
+          },
+          {
+            "key": "phone",
+            "optional": true,
+            "type": "string",
+            "description": "Phone number in any format"
+          },
+          {
+            "key": "webinar_discount_code",
+            "optional": true,
+            "type": "string",
+            "description": "Discount code for a paid webinar. Use an unexpired code created for this webinar. The discount applies to the webinar payment. When the discount-code registration field exists, an invalid or expired code returns HTTP 422. Without that field, invalid or expired codes are ignored. Omitting the code applies no discount."
+          },
+          {
+            "key": "question_to_presenter",
+            "optional": true,
+            "type": "string",
+            "description": "Question submitted before the webinar. A pre-submitted question is created only when the question-to-presenter registration field exists."
+          },
+          {
+            "key": "external_id",
+            "optional": true,
+            "type": "string | number",
+            "description": "ID used by end-user to identify themselves in their organization"
+          },
+          {
+            "key": "time_zone",
+            "optional": true,
+            "type": "string",
+            "description": "Time zone"
+          },
+          {
+            "key": "extra_fields",
+            "optional": true,
+            "type": "{ extra_field_123?: string }",
+            "description": "Additional webinar registration fields defined inside of the application"
+          },
+          {
+            "key": "consent_fields",
+            "optional": true,
+            "type": "{ Privacy policy?: string }",
+            "description": "Key value pairs of your privacy consent fields"
+          },
+          {
+            "key": "custom_field",
+            "optional": true,
+            "type": "string",
+            "description": "Custom field to store additional information"
+          },
+          {
+            "key": "registration_ip",
+            "optional": true,
+            "type": "string",
+            "description": "IP address of the client machine from where the subscription took place"
+          },
+          {
+            "key": "skip_confirmation_mail",
+            "optional": true,
+            "type": "boolean",
+            "description": "Allows to skip confirmation email for a subscription. If not explicitly set to true, every subscription will trigger a confirmation email sending."
+          },
+          {
+            "key": "broadcasts",
+            "optional": true,
+            "type": "number[]",
+            "description": "Optional unique broadcast identifiers to subscribe to. If provided, it must be exactly 1 broadcast per episode and match a broadcast in every episode."
+          },
+          {
+            "key": "auto_subscribe",
+            "optional": true,
+            "type": "boolean",
+            "description": "Enables auto-subscribing, which automatically subscribes the user to new broadcasts of the webinar when they are created. This value is only used when the webinar's auto subscribing setting leaves the choice per subscriber. When the webinar is set to \"always subscribe\", auto_subscribe will be true regardless of the submitted value."
+          },
+          {
+            "key": "subscription_utm_tag_attributes",
+            "optional": true,
+            "type": "{ utm_source?: string, utm_medium?: string, utm_campaign?: string, utm_term?: string, utm_content?: string }",
+            "description": "UTM tracking tags stored on the subscriber. Send tags nested inside this object when creating a subscription; responses return them as flat top-level fields on the subscription."
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "subscriptions",
+            "optional": false,
+            "type": "{ episode?: { webinar_id?: string | number | null } | null, id?: string | number | null, firstname?: string | number | null, surname?: string | number | null, company?: string | number | null, job_title?: string | number | null, email?: string | number | null, country?: string | number | null, phone?: string | number | null, external_id?: string | number | null, extra_fields?: Record<string, JsonValue> | null, consent_fields?: Record<string, JsonValue> | null, custom_field?: string | number | null, registration_ip?: string | number | null, registration_source?: string | number | null, auto_subscribe?: boolean | number | string | null, utm_source?: string | number | null, utm_medium?: string | number | null, utm_campaign?: string | number | null, utm_term?: string | number | null, utm_content?: string | number | null, watch_link?: string | number | null, watched?: boolean | number | string | null, watched_true_set_at?: number | string | null, watch_start?: number | string | null, watch_end?: number | string | null, watch_duration?: number | string | null, watched_live?: boolean | number | string | null, watched_replay?: boolean | number | string | null, watch_start_replay?: number | string | null, watch_end_replay?: number | string | null, watch_duration_replay?: number | string | null, captions_language?: string | number | null, viewer_limit_hit_reason?: string | number | null, given_access_after_viewer_limit?: boolean | number | string | null, payment_to_watch_completed?: boolean | number | string | null, eligible_to_watch?: boolean | number | string | null, unsubscribed?: boolean | number | string | null, time_zone?: string | number | null, browser_language?: string | number | null, created_at?: number | string | null, email_updated_at?: number | string | null, email_verified?: boolean | number | string | null, email_verified_at?: number | string | null, broadcast?: { id?: string | number | null, date?: number | string | null, has_ended?: boolean | number | string | null, cancelled?: boolean | number | string | null, started_at?: number | string | null, ended_at?: number | string | null, duration?: number | string | null, subscriptions_count?: number | string | null, viewers_count?: number | string | null, live_viewers_count?: number | string | null, replay_viewers_count?: number | string | null, active_yesterdays_replay?: boolean | number | string | null, active_jit?: boolean | number | string | null, enrichments?: { summaries?: { short?: { en?: JsonValue | null } | null, long?: { en?: JsonValue | null } | null } | null } | null, public_replay_viewers_count?: number | string | null } | null, webinar?: { id?: string | number | null, title?: string | number | null, internal_title?: string | number | null, url?: string | number | null, ondemand?: boolean | number | string | null } | null }[]"
+          },
+          {
+            "key": "total_count",
+            "optional": true,
+            "type": "number | string | null"
+          }
+        ]
+      }
+    }
+  ],
+  "webhooks": [
+    {
+      "path": "webinargeek.webhooks.activity.received",
+      "shortPath": "activity.received",
+      "description": "Any other trigger, such as an unsubscribe, a payment, a viewer, a no-show or a webinar that ended. eventName says which.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event",
+            "optional": false,
+            "type": "activity"
+          },
+          {
+            "key": "eventName",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "deliveryId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "timestamp",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "entityType",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "entityId",
+            "optional": false,
+            "type": "string | number | null"
+          },
+          {
+            "key": "webinarId",
+            "optional": false,
+            "type": "string | number | null"
+          },
+          {
+            "key": "episodeId",
+            "optional": false,
+            "type": "string | number | null"
+          },
+          {
+            "key": "broadcastId",
+            "optional": false,
+            "type": "string | number | null"
+          },
+          {
+            "key": "subscriptionId",
+            "optional": false,
+            "type": "string | number | null"
+          }
+        ]
+      },
+      "responseType": "{ event: webinar_subscribed | webinar_question_request | activity, eventName: string, deliveryId: string, timestamp?: string | number | null, entityType: string, entityId: string | number | null, webinarId: string | number | null, episodeId: string | number | null, broadcastId: string | number | null, subscriptionId: string | number | null }",
+      "usageExample": "webinargeek({\n    webhookHooks: {\n        activity: {\n            received: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "webinargeek.webhooks.questionRequest.created",
+      "shortPath": "questionRequest.created",
+      "description": "Someone asked a Q&A question, during a webinar or while registering. Needs the trigger \"New Q&A question (before moderation)\". questionRequests.list has the text.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event",
+            "optional": false,
+            "type": "webinar_question_request"
+          },
+          {
+            "key": "eventName",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "deliveryId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "timestamp",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "entityType",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "entityId",
+            "optional": false,
+            "type": "string | number | null"
+          },
+          {
+            "key": "webinarId",
+            "optional": false,
+            "type": "string | number | null"
+          },
+          {
+            "key": "episodeId",
+            "optional": false,
+            "type": "string | number | null"
+          },
+          {
+            "key": "broadcastId",
+            "optional": false,
+            "type": "string | number | null"
+          },
+          {
+            "key": "subscriptionId",
+            "optional": false,
+            "type": "string | number | null"
+          }
+        ]
+      },
+      "responseType": "{ event: webinar_subscribed | webinar_question_request | activity, eventName: string, deliveryId: string, timestamp?: string | number | null, entityType: string, entityId: string | number | null, webinarId: string | number | null, episodeId: string | number | null, broadcastId: string | number | null, subscriptionId: string | number | null }",
+      "usageExample": "webinargeek({\n    webhookHooks: {\n        questionRequest: {\n            created: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    },
+    {
+      "path": "webinargeek.webhooks.registration.created",
+      "shortPath": "registration.created",
+      "description": "Someone registered for a broadcast.",
+      "payload": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "event",
+            "optional": false,
+            "type": "webinar_subscribed"
+          },
+          {
+            "key": "eventName",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "deliveryId",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "timestamp",
+            "optional": true,
+            "type": "string | number | null"
+          },
+          {
+            "key": "entityType",
+            "optional": false,
+            "type": "string"
+          },
+          {
+            "key": "entityId",
+            "optional": false,
+            "type": "string | number | null"
+          },
+          {
+            "key": "webinarId",
+            "optional": false,
+            "type": "string | number | null"
+          },
+          {
+            "key": "episodeId",
+            "optional": false,
+            "type": "string | number | null"
+          },
+          {
+            "key": "broadcastId",
+            "optional": false,
+            "type": "string | number | null"
+          },
+          {
+            "key": "subscriptionId",
+            "optional": false,
+            "type": "string | number | null"
+          }
+        ]
+      },
+      "responseType": "{ event: webinar_subscribed | webinar_question_request | activity, eventName: string, deliveryId: string, timestamp?: string | number | null, entityType: string, entityId: string | number | null, webinarId: string | number | null, episodeId: string | number | null, broadcastId: string | number | null, subscriptionId: string | number | null }",
+      "usageExample": "webinargeek({\n    webhookHooks: {\n        registration: {\n            created: {\n                before(ctx, args) {\n                    return { ctx, args };\n                },\n                after(ctx, response) {\n                },\n            },\n        },\n    },\n})"
+    }
+  ],
+  "db": []
+}
