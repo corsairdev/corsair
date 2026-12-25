@@ -4,6 +4,8 @@ import type {
 	CorsairWebhook,
 	PluginWebhookContract,
 	RawWebhookRequest,
+	WebhookContractRequest,
+	WebhookHandshakeResponse,
 	WebhookRequest,
 	WebhookResponse,
 } from 'corsair/core';
@@ -25,15 +27,24 @@ const events = {
 type Event = keyof typeof events;
 
 const descriptions: Record<(typeof events)[Event], string> = {
-	'calendarEvent.created': 'A calendar event was created.',
-	'calendarEvent.changed': 'A calendar event was changed.',
-	'calendarEvent.deleted': 'A calendar event was deleted.',
-	'signup.created': 'A signup for an event was created.',
-	'signup.changed': 'A signup for an event was changed.',
-	'signup.deleted': 'A signup for an event was deleted.',
-	'comment.created': 'A comment on an event was created.',
-	'comment.changed': 'A comment on an event was changed.',
-	'comment.deleted': 'A comment on an event was deleted.',
+	'calendarEvent.created':
+		'A calendar event was created. A delivery can carry several triggers: it is named after the first one, and changes lists them all.',
+	'calendarEvent.changed':
+		'A calendar event was changed. A delivery can carry several triggers: it is named after the first one, and changes lists them all.',
+	'calendarEvent.deleted':
+		'A calendar event was deleted. A delivery can carry several triggers: it is named after the first one, and changes lists them all.',
+	'signup.created':
+		'A signup for an event was created. A delivery can carry several triggers: it is named after the first one, and changes lists them all.',
+	'signup.changed':
+		'A signup for an event was changed. A delivery can carry several triggers: it is named after the first one, and changes lists them all.',
+	'signup.deleted':
+		'A signup for an event was deleted. A delivery can carry several triggers: it is named after the first one, and changes lists them all.',
+	'comment.created':
+		'A comment on an event was created. A delivery can carry several triggers: it is named after the first one, and changes lists them all.',
+	'comment.changed':
+		'A comment on an event was changed. A delivery can carry several triggers: it is named after the first one, and changes lists them all.',
+	'comment.deleted':
+		'A comment on an event was deleted. A delivery can carry several triggers: it is named after the first one, and changes lists them all.',
 };
 
 const id = z.union([z.string(), z.number()]).nullish().catch(undefined);
@@ -137,6 +148,41 @@ function verify({ headers, rawBody }: Delivery, secret: string) {
 	);
 }
 
+/** Teamup makes long secrets. Until one is saved there is none, or the one of 43 characters that Hub makes for itself. */
+const unsaved = (secret: string) => /^([\w-]{43})?$/.test(secret.trim());
+
+/**
+ * Teamup tests a new address before it shows the secret, and wants a status 2xx.
+ * It does not document that request, so only a body that cannot be an event is
+ * answered, and only until a secret is saved. The answer tells nothing.
+ */
+function handshake(
+	{ rawBody }: WebhookContractRequest,
+	secret: string,
+): WebhookHandshakeResponse | null {
+	return unsaved(secret ?? '') && !eventLike(rawBody)
+		? { status: 200, body: { ok: true } }
+		: null;
+}
+
+/** Whether a body could be an event, also one of a kind that is not known here. */
+function eventLike(rawBody: string) {
+	if (!rawBody.trim()) return false;
+	try {
+		const body = JSON.parse(rawBody);
+		return (
+			Object(body) !== body ||
+			Array.isArray(body) ||
+			'event' in body ||
+			'trigger' in body ||
+			(body.dispatch !== undefined &&
+				!(Array.isArray(body.dispatch) && !body.dispatch.length))
+		);
+	} catch {
+		return true;
+	}
+}
+
 export const match = (request: RawWebhookRequest) =>
 	marked(request.headers) && parse(request.body) !== undefined;
 
@@ -203,6 +249,7 @@ export const webhookContract: PluginWebhookContract = {
 		const data = parse(request.rawBody);
 		return data ? events[data.event] : null;
 	},
+	handshake,
 };
 
 type Result = BeforeHookResult<TeamupcalendarContext, WebhookRequest<Payload>>;

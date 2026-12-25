@@ -132,3 +132,55 @@ test('refuses what Teamup did not sign', async () => {
 	for (const other of ['', '[]', '{"id":5}', 'x', body([])])
 		expect(contract.eventName({ ...good, rawBody: other })).toBeNull();
 });
+
+test('names the delivery of Teamup after its first trigger and lists both', async () => {
+	const seen = jest.fn();
+	const corsair = createCorsair({
+		plugins: [
+			teamupcalendar({
+				...options,
+				webhookHooks: {
+					signup: {
+						created: {
+							before: (ctx, args) => {
+								seen(args.payload);
+								return { ctx, args };
+							},
+						},
+					},
+				},
+			}),
+		],
+	});
+	const { headers } = signed(vendor.body);
+	const result = await processWebhook(corsair, headers, vendor.body);
+	expect(result.action).toBe('signup.created');
+	expect(
+		seen.mock.calls[0]![0].changes.map(
+			({ trigger }: { trigger: string }) => trigger,
+		),
+	).toEqual(['event_signup.created', 'event.modified']);
+	for (const { description } of Object.values(plugin.webhookSchemas!))
+		expect(description).toContain('changes lists them all');
+});
+
+test('answers the test request only until a secret is saved, and never an event', () => {
+	const answer = (rawBody: string, secret: string) =>
+		contract.handshake!({ ...signed(rawBody), rawBody }, secret);
+	// Hub fills in a secret of its own until the one of Teamup is saved.
+	for (const secret of ['', 'A'.repeat(43)]) {
+		for (const test of ['', '{}', '{"id":"01JB"}', body([])])
+			expect(answer(test, secret)).toEqual({ status: 200, body: { ok: true } });
+		for (const real of [
+			vendor.body,
+			body({ trigger: 'event.created', event }),
+			body([{ trigger: 'event.archived', event }]),
+			'{"trigger":"event.created"}',
+			'[]',
+			'"x"',
+			'{"dispatch":',
+		])
+			expect(answer(real, secret)).toBeNull();
+	}
+	for (const test of ['', '{}']) expect(answer(test, vendor.secret)).toBeNull();
+});

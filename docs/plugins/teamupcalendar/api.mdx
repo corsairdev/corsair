@@ -995,7 +995,7 @@ await corsair.teamupcalendar.api.events.list({ startDate: '2027-01-15', endDate:
 
 `events.listChanged`
 
-List events that were created, changed or deleted since a Unix time of at most 30 days ago. Use timestamp from the reply for the next call.
+List events that were created, changed or deleted since a Unix time of at most 30 days ago. Events that were created and deleted since then are left out unless mode is monitor. Use timestamp from the reply for the next call.
 
 **Risk:** `read`
 
@@ -1008,6 +1008,7 @@ await corsair.teamupcalendar.api.events.listChanged({ modifiedSince: Math.floor(
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `modifiedSince` | `number` | Yes | A timestamp at most 30 days into the past. All events that were created, updated or deleted after this time will be returned. |
+| `mode` | `synchronize \| monitor` | No | synchronize leaves out events that were created and deleted since then, monitor includes them. synchronize when left out |
 
 
 
@@ -1233,7 +1234,7 @@ await corsair.teamupcalendar.api.events.undo({ undoId: '6e2f1b' });
 
 `events.update`
 
-Change an event. Send the whole event: read it with events.get first, since Teamup does not say what happens to values that are left out. For a recurring event, redit says which occurrences change. People who follow the calendar can get a notification.
+Change an event. Send the whole event: read it with events.get first. Teamup documents a default for notes (empty), rrule (empty) and all_day (false) when they are left out, so they are required here. For other values it does not say what happens. For a recurring event, redit says which occurrences change. People who follow the calendar can get a notification.
 
 **Risk:** `destructive`
 
@@ -1243,6 +1244,9 @@ await corsair.teamupcalendar.api.events.update({
 	subcalendar_ids: [4822408],
 	start_dt: '2027-01-15T10:00:00',
 	end_dt: '2027-01-15T11:00:00',
+	all_day: false,
+	rrule: '',
+	notes: '<p>Bring the site plan</p>',
 	signup_enabled: false,
 	comments_enabled: true,
 	title: 'Site visit',
@@ -1258,9 +1262,9 @@ await corsair.teamupcalendar.api.events.update({
 | `subcalendar_ids` | `(string \| number)[]` | Yes | Ids of the sub-calendars the event is in, from subcalendars.list |
 | `start_dt` | `string \| number` | Yes | Start, such as 2027-01-15T10:00:00 in the time zone of the calendar, or a Unix time in seconds |
 | `end_dt` | `string \| number` | Yes | End, such as 2027-01-15T11:00:00, or a Unix time in seconds |
-| `all_day` | `boolean` | No | true for an all-day event |
-| `rrule` | `string` | No | Rule for a recurring event, in the iCal RRULE format |
-| `notes` | `string` | No | Text of the event |
+| `all_day` | `boolean` | Yes | true for an all-day event, false for one with times |
+| `rrule` | `string` | Yes | Rule for a recurring event, in the iCal RRULE format, or an empty text for no rule |
+| `notes` | `string` | Yes | Text of the event. An empty text clears it |
 | `version` | `string \| null` | No | Version you read. The change fails when the event has another one by now |
 | `remote_id` | `string \| number \| null` | No | This can be used to link Teamup events to events in third-party applications. |
 | `redit` | `single \| future \| all` | No | For a recurring event: single is this occurrence, future is it and all later ones, all is the whole series |

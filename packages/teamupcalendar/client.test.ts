@@ -146,6 +146,32 @@ test('fills in what Teamup requires for a new event', async () => {
 	});
 });
 
+test('wants what Teamup would clear from an event that is changed', async () => {
+	const event = {
+		eventId: '5',
+		subcalendar_ids: [4822408],
+		start_dt: '2027-01-15T10:00:00',
+		end_dt: '2027-01-15T11:00:00',
+		signup_enabled: false,
+		comments_enabled: true,
+	};
+	const kept = { notes: '<p>Hi</p>', rrule: 'FREQ=WEEKLY', all_day: false };
+	for (const name of ['notes', 'rrule', 'all_day'] as const)
+		await expect(
+			api.events.update({ ...event, ...kept, [name]: undefined } as never),
+		).rejects.toThrow(name);
+	expect(mock).not.toHaveBeenCalled();
+	mock.mockResolvedValueOnce(Response.json({ event: { id: '5' } }));
+	await api.events.update({ ...event, ...kept });
+	expect(body()).toMatchObject(kept);
+});
+
+test('can ask for events that are already gone again', async () => {
+	mock.mockResolvedValueOnce(Response.json({ events: [], timestamp: 1 }));
+	await api.events.listChanged({ modifiedSince: 1793383200, mode: 'monitor' });
+	expect(String(mock.mock.calls[0]![0])).toContain('mode=monitor');
+});
+
 describe('attachments.upload', () => {
 	const file = { base64: 'SGVsbG8=', filename: 'plan.txt' };
 	const storage = 'https://storage.example.org/up?signature=abc';

@@ -628,12 +628,18 @@ export const teamupcalendarEndpointInputSchemas = {
 		end_dt: z
 			.union([when, z.number().int()])
 			.describe('End, such as 2027-01-15T11:00:00, or a Unix time in seconds'),
-		all_day: z.boolean().optional().describe('true for an all-day event'),
+		all_day: z
+			.boolean()
+			.describe('true for an all-day event, false for one with times'),
 		rrule: z
 			.string()
-			.optional()
-			.describe('Rule for a recurring event, in the iCal RRULE format'),
-		notes: z.string().max(65535).optional().describe('Text of the event'),
+			.describe(
+				'Rule for a recurring event, in the iCal RRULE format, or an empty text for no rule',
+			),
+		notes: z
+			.string()
+			.max(65535)
+			.describe('Text of the event. An empty text clears it'),
 		version: z
 			.string()
 			.max(12)
@@ -731,6 +737,12 @@ export const teamupcalendarEndpointInputSchemas = {
 			.int()
 			.describe(
 				'A timestamp at most 30 days into the past. All events that were created, updated or deleted after this time will be returned.',
+			),
+		mode: z
+			.enum(['synchronize', 'monitor'])
+			.optional()
+			.describe(
+				'synchronize leaves out events that were created and deleted since then, monitor includes them. synchronize when left out',
 			),
 	}),
 	'events.search': z.strictObject({

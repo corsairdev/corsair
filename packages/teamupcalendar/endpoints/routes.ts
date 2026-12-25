@@ -73,7 +73,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			'Change an event. Send the whole event: read it with events.get first, since Teamup does not say what happens to values that are left out. For a recurring event, redit says which occurrences change. People who follow the calendar can get a notification.',
+			'Change an event. Send the whole event: read it with events.get first. Teamup documents a default for notes (empty), rrule (empty) and all_day (false) when they are left out, so they are required here. For other values it does not say what happens. For a recurring event, redit says which occurrences change. People who follow the calendar can get a notification.',
 	},
 	'events.delete': {
 		method: 'DELETE',
@@ -111,10 +111,10 @@ export const routes = {
 	'events.listChanged': {
 		method: 'GET',
 		path: '/events',
-		query: ['modifiedSince'],
+		query: ['modifiedSince', 'mode'],
 		riskLevel: 'read',
 		description:
-			'List events that were created, changed or deleted since a Unix time of at most 30 days ago. Use timestamp from the reply for the next call.',
+			'List events that were created, changed or deleted since a Unix time of at most 30 days ago. Events that were created and deleted since then are left out unless mode is monitor. Use timestamp from the reply for the next call.',
 	},
 	'events.search': {
 		method: 'GET',
