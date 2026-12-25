@@ -13,7 +13,7 @@ let replies: Response[];
 // Some replies are broken on purpose.
 const json = (body: unknown, status = 200) =>
 	new Response(JSON.stringify(body), { status });
-const failure = async (call: Promise<unknown>): Promise<Error> =>
+const failure = async <T>(call: Promise<T>): Promise<Error> =>
 	call.then(
 		() => {
 			throw new Error('The call was expected to fail');

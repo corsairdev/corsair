@@ -155,6 +155,7 @@ const PATHS = new Set(
 const IDS = /_ids?$|^(assignees|labels|add_labels|remove_labels)$/;
 
 /** Ids pass as text too, and the server wants numbers. The input schema lets only whole numbers through. */
+// Goes through a whole reply of any shape, which has passed no schema yet.
 function numbers(value: unknown, name = ''): unknown {
 	if (Array.isArray(value)) return value.map((item) => numbers(item, name));
 	if (value && typeof value === 'object')
