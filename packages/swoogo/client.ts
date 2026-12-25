@@ -41,7 +41,9 @@ function masked(id: Id, reply: unknown) {
 			return value.map((row) =>
 				Object(row).value ? { ...row, value: '[set]' } : row,
 			);
-		return group === 'webhooks' && name === 'url' ? hidden(value) : value;
+		return group.startsWith('webhook') && name === 'url'
+			? hidden(value)
+			: value;
 	});
 }
 
@@ -57,9 +59,12 @@ export async function send(resolved: string, id: Id, args: Loose) {
 	// Swoogo reads this one list as JSON text.
 	if (id === 'contacts.forget' && args.registrantIds)
 		input.registrantIds = JSON.stringify(args.registrantIds);
+	// Each record is known by its id, so a choice of fields keeps it.
+	if (route.standard) {
+		const chosen = String(args.fields ?? route.standard);
+		input.fields = /(^|,)\s*id\s*(,|$)/.test(chosen) ? chosen : `id,${chosen}`;
+	}
 	const query: Record<string, string> = {
-		...(route.standard &&
-			args.fields === undefined && { fields: route.standard }),
 		// The same address adds the session, so this is what makes it a check.
 		...(id === 'registrants.checkSession' && { validate_only: 'true' }),
 	};

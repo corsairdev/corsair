@@ -1,11 +1,11 @@
 import { FileInputSchema } from 'corsair/http';
 import { z } from 'zod';
 
-/** One part of a path: refuses what would leave the part, such as a slash or "..". */
+/** One part of a path: refuses what would leave the part, such as a slash, "..", or either of them encoded. */
 const segment = z
 	.union([z.string().min(1), z.number()])
 	.refine(
-		(value) => !/^\.{1,2}$|[\\/\u0000-\u001f\u007f]/.test(String(value)),
+		(value) => !/^\.{1,2}$|[\\/%?#\s\u0000-\u001f\u007f]/.test(String(value)),
 		'Not a valid id',
 	);
 /** Ids are accepted as text or as a number, so one read from a reply works as it is. */
@@ -16,6 +16,14 @@ const count = z.union([z.number(), z.string()]);
 const flag = z.union([z.boolean(), z.number(), z.string()]);
 // Swoogo documents these by example only: custom fields, choices and parts that depend on the type.
 const open = z.json();
+// The API reference does not say what comes back. false, 0 or a word is not taken for a finished change.
+const done = z
+	.union([z.record(z.string(), z.json()), z.array(z.json()), z.literal(true)])
+	.refine(
+		(reply) =>
+			!/^(reject|refus|den(y|ied)|invalid)/i.test(String(Object(reply).status)),
+		'Its status says no',
+	);
 // Custom fields by their key, such as c_1001.
 const map = z.record(z.string(), z.json());
 
@@ -41,7 +49,12 @@ const color = z
 /** Fields an account made itself. Other names are refused, so a call cannot change what has its own operation. */
 const custom = z.record(
 	z.string().regex(/^c_\d+$/, 'Custom fields are named c_ and a number'),
-	z.json(),
+	z
+		.json()
+		.refine(
+			(value) => value !== null && !(Array.isArray(value) && !value.length),
+			'null and an empty list are not sent. Give a value',
+		),
 );
 /** Swoogo documents no reply for these reads. Its other replies are records, and this takes any of them. */
 const reply = z.record(z.string(), z.json());
@@ -428,7 +441,7 @@ export const swoogoEndpointInputSchemas = {
 			.string()
 			.optional()
 			.describe(
-				'Fields to return, with commas between them. All standard fields when left out.',
+				'Fields to return, with commas between them. All standard fields when left out. id always comes along.',
 			),
 		search: z
 			.string()
@@ -468,7 +481,7 @@ export const swoogoEndpointInputSchemas = {
 			.string()
 			.optional()
 			.describe(
-				'Fields to return, with commas between them. All standard fields when left out.',
+				'Fields to return, with commas between them. All standard fields when left out. id always comes along.',
 			),
 		expand: z
 			.string()
@@ -512,7 +525,7 @@ export const swoogoEndpointInputSchemas = {
 			.string()
 			.optional()
 			.describe(
-				'Fields to return, with commas between them. All standard fields when left out.',
+				'Fields to return, with commas between them. All standard fields when left out. id always comes along.',
 			),
 		search: z
 			.string()
@@ -552,12 +565,12 @@ export const swoogoEndpointInputSchemas = {
 			.string()
 			.optional()
 			.describe(
-				'Fields to return, with commas between them. All standard fields when left out.',
+				'Fields to return, with commas between them. All standard fields when left out. id always comes along.',
 			),
 	}),
 	'submissionReviews.update': z
 		.strictObject({
-			review_id: segment.describe('The ID of the review you want to delete'),
+			review_id: segment.describe('The review to change.'),
 			notes: z.string().optional(),
 			rating: z.number().optional().describe('The score.'),
 		})
@@ -587,7 +600,7 @@ export const swoogoEndpointInputSchemas = {
 			.string()
 			.optional()
 			.describe(
-				'Fields to return, with commas between them. All standard fields when left out.',
+				'Fields to return, with commas between them. All standard fields when left out. id always comes along.',
 			),
 		expand: z
 			.string()
@@ -633,7 +646,7 @@ export const swoogoEndpointInputSchemas = {
 			.string()
 			.optional()
 			.describe(
-				'Fields to return, with commas between them. All standard fields when left out.',
+				'Fields to return, with commas between them. All standard fields when left out. id always comes along.',
 			),
 		expand: z
 			.string()
@@ -660,7 +673,7 @@ export const swoogoEndpointInputSchemas = {
 			.string()
 			.optional()
 			.describe(
-				'Fields to return, with commas between them. All standard fields when left out.',
+				'Fields to return, with commas between them. All standard fields when left out. id always comes along.',
 			),
 		expand: z
 			.string()
@@ -706,7 +719,7 @@ export const swoogoEndpointInputSchemas = {
 			.string()
 			.optional()
 			.describe(
-				'Fields to return, with commas between them. All standard fields when left out.',
+				'Fields to return, with commas between them. All standard fields when left out. id always comes along.',
 			),
 		expand: z
 			.string()
@@ -744,6 +757,7 @@ export const swoogoEndpointInputSchemas = {
 			.describe('Whether to erase the name on saved credit cards too.'),
 		registrantIds: z
 			.array(z.number().int())
+			.min(1)
 			.optional()
 			.describe('Registrations whose personal data goes too.'),
 	}),
@@ -752,7 +766,7 @@ export const swoogoEndpointInputSchemas = {
 			.string()
 			.optional()
 			.describe(
-				'Fields to return, with commas between them. All standard fields when left out.',
+				'Fields to return, with commas between them. All standard fields when left out. id always comes along.',
 			),
 		expand: z
 			.string()
@@ -798,7 +812,7 @@ export const swoogoEndpointInputSchemas = {
 			.string()
 			.optional()
 			.describe(
-				'Fields to return, with commas between them. All standard fields when left out.',
+				'Fields to return, with commas between them. All standard fields when left out. id always comes along.',
 			),
 		expand: z
 			.string()
@@ -853,7 +867,7 @@ export const swoogoEndpointInputSchemas = {
 			.string()
 			.optional()
 			.describe(
-				'Fields to return, with commas between them. All standard fields when left out.',
+				'Fields to return, with commas between them. All standard fields when left out. id always comes along.',
 			),
 		search: z
 			.string()
@@ -887,7 +901,7 @@ export const swoogoEndpointInputSchemas = {
 			.string()
 			.optional()
 			.describe(
-				'Fields to return, with commas between them. All standard fields when left out.',
+				'Fields to return, with commas between them. All standard fields when left out. id always comes along.',
 			),
 	}),
 	'dataListItems.update': z
@@ -914,7 +928,7 @@ export const swoogoEndpointInputSchemas = {
 			.string()
 			.optional()
 			.describe(
-				'Fields to return, with commas between them. All standard fields when left out.',
+				'Fields to return, with commas between them. All standard fields when left out. id always comes along.',
 			),
 		search: z
 			.string()
@@ -954,7 +968,7 @@ export const swoogoEndpointInputSchemas = {
 			.string()
 			.optional()
 			.describe(
-				'Fields to return, with commas between them. All standard fields when left out.',
+				'Fields to return, with commas between them. All standard fields when left out. id always comes along.',
 			),
 	}),
 	'dataLists.update': z
@@ -1057,7 +1071,11 @@ export const swoogoEndpointInputSchemas = {
 			.array(
 				z.looseObject({
 					attribute: z.string().optional(),
-					value: open.optional(),
+					value: open
+						.optional()
+						.describe(
+							'A valid choice ID (integer or string), a list of valid choice IDs for a checkbox question, or null to clear the answer.',
+						),
 				}),
 			)
 			.optional()
@@ -1088,7 +1106,7 @@ export const swoogoEndpointInputSchemas = {
 			.string()
 			.optional()
 			.describe(
-				'Fields to return, with commas between them. All standard fields when left out.',
+				'Fields to return, with commas between them. All standard fields when left out. id always comes along.',
 			),
 		expand: z
 			.string()
@@ -1134,7 +1152,7 @@ export const swoogoEndpointInputSchemas = {
 			.string()
 			.optional()
 			.describe(
-				'Fields to return, with commas between them. All standard fields when left out.',
+				'Fields to return, with commas between them. All standard fields when left out. id always comes along.',
 			),
 		expand: z
 			.string()
@@ -1197,7 +1215,7 @@ export const swoogoEndpointInputSchemas = {
 			.string()
 			.optional()
 			.describe(
-				'Fields to return, with commas between them. All standard fields when left out.',
+				'Fields to return, with commas between them. All standard fields when left out. id always comes along.',
 			),
 		page: z
 			.number()
@@ -1237,7 +1255,7 @@ export const swoogoEndpointInputSchemas = {
 			.string()
 			.optional()
 			.describe(
-				'Fields to return, with commas between them. All standard fields when left out.',
+				'Fields to return, with commas between them. All standard fields when left out. id always comes along.',
 			),
 	}),
 	'eventFields.create': z.strictObject({
@@ -1260,7 +1278,7 @@ export const swoogoEndpointInputSchemas = {
 			.string()
 			.optional()
 			.describe(
-				'Fields to return, with commas between them. All standard fields when left out.',
+				'Fields to return, with commas between them. All standard fields when left out. id always comes along.',
 			),
 	}),
 	'eventFields.update': z
@@ -1292,7 +1310,7 @@ export const swoogoEndpointInputSchemas = {
 			.string()
 			.optional()
 			.describe(
-				'Fields to return, with commas between them. All standard fields when left out.',
+				'Fields to return, with commas between them. All standard fields when left out. id always comes along.',
 			),
 		expand: z
 			.string()
@@ -1331,7 +1349,7 @@ export const swoogoEndpointInputSchemas = {
 			.string()
 			.optional()
 			.describe(
-				'Fields to return, with commas between them. All standard fields when left out.',
+				'Fields to return, with commas between them. All standard fields when left out. id always comes along.',
 			),
 		page: z
 			.number()
@@ -1371,7 +1389,7 @@ export const swoogoEndpointInputSchemas = {
 			.string()
 			.optional()
 			.describe(
-				'Fields to return, with commas between them. All standard fields when left out.',
+				'Fields to return, with commas between them. All standard fields when left out. id always comes along.',
 			),
 	}),
 	'questions.list': z.strictObject({
@@ -1382,7 +1400,7 @@ export const swoogoEndpointInputSchemas = {
 			.string()
 			.optional()
 			.describe(
-				'Fields to return, with commas between them. All standard fields when left out.',
+				'Fields to return, with commas between them. All standard fields when left out. id always comes along.',
 			),
 		expand: z
 			.string()
@@ -1428,7 +1446,7 @@ export const swoogoEndpointInputSchemas = {
 			.string()
 			.optional()
 			.describe(
-				'Fields to return, with commas between them. All standard fields when left out.',
+				'Fields to return, with commas between them. All standard fields when left out. id always comes along.',
 			),
 		expand: z
 			.string()
@@ -1445,7 +1463,7 @@ export const swoogoEndpointInputSchemas = {
 			.string()
 			.optional()
 			.describe(
-				'Fields to return, with commas between them. All standard fields when left out.',
+				'Fields to return, with commas between them. All standard fields when left out. id always comes along.',
 			),
 		search: z
 			.string()
@@ -1485,7 +1503,7 @@ export const swoogoEndpointInputSchemas = {
 			.string()
 			.optional()
 			.describe(
-				'Fields to return, with commas between them. All standard fields when left out.',
+				'Fields to return, with commas between them. All standard fields when left out. id always comes along.',
 			),
 	}),
 	'events.clone': z.strictObject({
@@ -1569,7 +1587,7 @@ export const swoogoEndpointInputSchemas = {
 			.string()
 			.optional()
 			.describe(
-				'Fields to return, with commas between them. All standard fields when left out.',
+				'Fields to return, with commas between them. All standard fields when left out. id always comes along.',
 			),
 		expand: z
 			.string()
@@ -1615,7 +1633,7 @@ export const swoogoEndpointInputSchemas = {
 			.string()
 			.optional()
 			.describe(
-				'Fields to return, with commas between them. All standard fields when left out.',
+				'Fields to return, with commas between them. All standard fields when left out. id always comes along.',
 			),
 		expand: z
 			.string()
@@ -1626,7 +1644,7 @@ export const swoogoEndpointInputSchemas = {
 	}),
 	'events.update': z
 		.strictObject({
-			event_id: segment.describe('The ID of the event you want to delete'),
+			event_id: segment.describe('The event to change.'),
 			folder_id: id.optional(),
 			name: z.string().optional(),
 			description: z.string().optional(),
@@ -1641,7 +1659,7 @@ export const swoogoEndpointInputSchemas = {
 		),
 	'events.setDates': z
 		.strictObject({
-			event_id: segment.describe('The ID of the event you want to delete'),
+			event_id: segment.describe('The event to change.'),
 			end_date: day.optional(),
 			end_time: clock.optional(),
 			start_date: day.optional(),
@@ -1661,26 +1679,40 @@ export const swoogoEndpointInputSchemas = {
 			'Give at least one value to change',
 		),
 	'images.getUrl': z.strictObject({
-		image_type: segment.describe('The ID of the image you want to get'),
-		image_id: segment.describe('The ID of the image you want to get'),
-		field_id: segment.describe('The ID of the image you want to get'),
+		image_type: z
+			.enum(['registrant', 'contact', 'sponsor'])
+			.describe('What the image belongs to.'),
+		image_id: segment.describe(
+			'The id of that registrant, contact or sponsor.',
+		),
+		field_id: segment.describe(
+			'The image field, such as profile_picture or c_12345.',
+		),
 	}),
 	'images.upload': z.strictObject({
-		image_type: segment.describe(
-			"The model type of the object being affected ('registrant', 'contact' or 'sponsor')",
+		image_type: z
+			.enum(['registrant', 'contact', 'sponsor'])
+			.describe('What the image belongs to.'),
+		image_id: segment.describe(
+			'The id of that registrant, contact or sponsor.',
 		),
-		image_id: segment.describe('The Swoogo ID of the object being affected'),
 		field_id: segment.describe(
-			'The ID of the image field to be updated (e.g. profile_picture, c_12345)',
+			'The image field, such as profile_picture or c_12345.',
 		),
 		file: FileInputSchema.describe(
 			"Image file no larger than 5MB in size and has one of these valid extensions 'jpg', 'jpeg', 'gif', 'png', 'webp', 'svg'",
 		),
 	}),
 	'images.delete': z.strictObject({
-		image_type: segment.describe('The ID of the image you want to delete'),
-		image_id: segment.describe('The ID of the image you want to delete'),
-		field_id: segment.describe('The ID of the image you want to delete'),
+		image_type: z
+			.enum(['registrant', 'contact', 'sponsor'])
+			.describe('What the image belongs to.'),
+		image_id: segment.describe(
+			'The id of that registrant, contact or sponsor.',
+		),
+		field_id: segment.describe(
+			'The image field, such as profile_picture or c_12345.',
+		),
 	}),
 	'invitationLists.addContact': z.strictObject({
 		invitation_list_id: segment.describe('The ID of the invitation list'),
@@ -1705,7 +1737,7 @@ export const swoogoEndpointInputSchemas = {
 			.string()
 			.optional()
 			.describe(
-				'Fields to return, with commas between them. All standard fields when left out.',
+				'Fields to return, with commas between them. All standard fields when left out. id always comes along.',
 			),
 		search: z
 			.string()
@@ -1740,7 +1772,7 @@ export const swoogoEndpointInputSchemas = {
 			.string()
 			.optional()
 			.describe(
-				'Fields to return, with commas between them. All standard fields when left out.',
+				'Fields to return, with commas between them. All standard fields when left out. id always comes along.',
 			),
 		search: z
 			.string()
@@ -1780,7 +1812,7 @@ export const swoogoEndpointInputSchemas = {
 			.string()
 			.optional()
 			.describe(
-				'Fields to return, with commas between them. All standard fields when left out.',
+				'Fields to return, with commas between them. All standard fields when left out. id always comes along.',
 			),
 	}),
 	'invitationLists.update': z.strictObject({
@@ -1834,7 +1866,7 @@ export const swoogoEndpointInputSchemas = {
 			.string()
 			.optional()
 			.describe(
-				'Fields to return, with commas between them. All standard fields when left out.',
+				'Fields to return, with commas between them. All standard fields when left out. id always comes along.',
 			),
 		expand: z
 			.string()
@@ -1886,7 +1918,7 @@ export const swoogoEndpointInputSchemas = {
 			.string()
 			.optional()
 			.describe(
-				'Fields to return, with commas between them. All standard fields when left out.',
+				'Fields to return, with commas between them. All standard fields when left out. id always comes along.',
 			),
 		expand: z
 			.string()
@@ -1912,7 +1944,7 @@ export const swoogoEndpointInputSchemas = {
 			.string()
 			.optional()
 			.describe(
-				'Fields to return, with commas between them. All standard fields when left out.',
+				'Fields to return, with commas between them. All standard fields when left out. id always comes along.',
 			),
 		expand: z
 			.string()
@@ -1958,7 +1990,7 @@ export const swoogoEndpointInputSchemas = {
 			.string()
 			.optional()
 			.describe(
-				'Fields to return, with commas between them. All standard fields when left out.',
+				'Fields to return, with commas between them. All standard fields when left out. id always comes along.',
 			),
 		expand: z
 			.string()
@@ -1984,7 +2016,7 @@ export const swoogoEndpointInputSchemas = {
 			.string()
 			.optional()
 			.describe(
-				'Fields to return, with commas between them. All standard fields when left out.',
+				'Fields to return, with commas between them. All standard fields when left out. id always comes along.',
 			),
 		search: z
 			.string()
@@ -2026,7 +2058,7 @@ export const swoogoEndpointInputSchemas = {
 			.string()
 			.optional()
 			.describe(
-				'Fields to return, with commas between them. All standard fields when left out.',
+				'Fields to return, with commas between them. All standard fields when left out. id always comes along.',
 			),
 		search: z
 			.string()
@@ -2096,7 +2128,7 @@ export const swoogoEndpointInputSchemas = {
 			.boolean()
 			.optional()
 			.describe(
-				'Set to 1 to ignore this registration type when calculating event capacity (for example staff), or 0 to count it. New registration types count towards capacity unless this is set.',
+				'true when people of this type do not count for the capacity of the event, such as staff.',
 			),
 		name: z.string(),
 	}),
@@ -2113,7 +2145,7 @@ export const swoogoEndpointInputSchemas = {
 			.string()
 			.optional()
 			.describe(
-				'Fields to return, with commas between them. All standard fields when left out.',
+				'Fields to return, with commas between them. All standard fields when left out. id always comes along.',
 			),
 		search: z
 			.string()
@@ -2155,7 +2187,7 @@ export const swoogoEndpointInputSchemas = {
 			.string()
 			.optional()
 			.describe(
-				'Fields to return, with commas between them. All standard fields when left out.',
+				'Fields to return, with commas between them. All standard fields when left out. id always comes along.',
 			),
 		expand: z
 			.string()
@@ -2173,7 +2205,7 @@ export const swoogoEndpointInputSchemas = {
 				.boolean()
 				.optional()
 				.describe(
-					'Set to 1 to ignore this registration type when calculating event capacity (for example staff), or 0 to count it. New registration types count towards capacity unless this is set.',
+					'true when people of this type do not count for the capacity of the event, such as staff.',
 				),
 			name: z.string().optional(),
 			public_short_name: z.string().optional(),
@@ -2240,7 +2272,11 @@ export const swoogoEndpointInputSchemas = {
 		bio: z.string().optional().describe('Biography.'),
 		package_id: id.optional().describe('From packages.list.'),
 		reg_type_id: id.optional().describe('From registrationTypes.list.'),
-		session_ids: z.array(id).optional().describe('The whole list of sessions.'),
+		session_ids: z
+			.array(id)
+			.min(1)
+			.optional()
+			.describe('The whole list of sessions.'),
 		custom_fields: custom
 			.optional()
 			.describe('Custom fields by their key, such as c_12345.'),
@@ -2249,9 +2285,16 @@ export const swoogoEndpointInputSchemas = {
 		registrant_id: segment.describe(
 			'The ID of the registrant to send the email to.',
 		),
-		email_type: segment.describe(
-			'The type of email to trigger. Must be one of: registration_created (confirmation), registration_abandoned (reminder to complete), registration_modified (update notice), registration_cancelled (cancellation notice).',
-		),
+		email_type: z
+			.enum([
+				'registration_created',
+				'registration_abandoned',
+				'registration_modified',
+				'registration_cancelled',
+			])
+			.describe(
+				'The type of email to trigger. Must be one of: registration_created (confirmation), registration_abandoned (reminder to complete), registration_modified (update notice), registration_cancelled (cancellation notice).',
+			),
 	}),
 	'registrants.list': z.strictObject({
 		event_id: id.describe(
@@ -2261,7 +2304,7 @@ export const swoogoEndpointInputSchemas = {
 			.string()
 			.optional()
 			.describe(
-				'Fields to return, with commas between them. All standard fields when left out.',
+				'Fields to return, with commas between them. All standard fields when left out. id always comes along.',
 			),
 		expand: z
 			.string()
@@ -2307,7 +2350,7 @@ export const swoogoEndpointInputSchemas = {
 			.string()
 			.optional()
 			.describe(
-				'Fields to return, with commas between them. All standard fields when left out.',
+				'Fields to return, with commas between them. All standard fields when left out. id always comes along.',
 			),
 		expand: z
 			.string()
@@ -2366,8 +2409,11 @@ export const swoogoEndpointInputSchemas = {
 			reg_type_id: id.optional().describe('From registrationTypes.list.'),
 			session_ids: z
 				.array(id)
+				.min(1)
 				.optional()
-				.describe('The whole list of sessions.'),
+				.describe(
+					'The whole list of sessions, at least one. To take sessions away one by one, use registrants.removeSession.',
+				),
 			discount_code: z.string().optional(),
 		})
 		.refine(
@@ -2392,7 +2438,7 @@ export const swoogoEndpointInputSchemas = {
 			.string()
 			.optional()
 			.describe(
-				'Fields to return, with commas between them. All standard fields when left out.',
+				'Fields to return, with commas between them. All standard fields when left out. id always comes along.',
 			),
 		page: z
 			.number()
@@ -2422,7 +2468,7 @@ export const swoogoEndpointInputSchemas = {
 			.string()
 			.optional()
 			.describe(
-				'Fields to return, with commas between them. All standard fields when left out.',
+				'Fields to return, with commas between them. All standard fields when left out. id always comes along.',
 			),
 		page: z
 			.number()
@@ -2452,7 +2498,7 @@ export const swoogoEndpointInputSchemas = {
 			.string()
 			.optional()
 			.describe(
-				'Fields to return, with commas between them. All standard fields when left out.',
+				'Fields to return, with commas between them. All standard fields when left out. id always comes along.',
 			),
 		status_mode: z
 			.enum(['current', 'combined'])
@@ -2490,7 +2536,7 @@ export const swoogoEndpointInputSchemas = {
 			.string()
 			.optional()
 			.describe(
-				'Fields to return, with commas between them. All standard fields when left out.',
+				'Fields to return, with commas between them. All standard fields when left out. id always comes along.',
 			),
 		expand: z
 			.string()
@@ -2538,7 +2584,7 @@ export const swoogoEndpointInputSchemas = {
 			.string()
 			.optional()
 			.describe(
-				'Fields to return, with commas between them. All standard fields when left out.',
+				'Fields to return, with commas between them. All standard fields when left out. id always comes along.',
 			),
 		expand: z
 			.string()
@@ -2598,7 +2644,7 @@ export const swoogoEndpointInputSchemas = {
 			.string()
 			.optional()
 			.describe(
-				'Fields to return, with commas between them. All standard fields when left out.',
+				'Fields to return, with commas between them. All standard fields when left out. id always comes along.',
 			),
 	}),
 	'sessionFields.update': z
@@ -2628,7 +2674,7 @@ export const swoogoEndpointInputSchemas = {
 			.string()
 			.optional()
 			.describe(
-				'Fields to return, with commas between them. All standard fields when left out.',
+				'Fields to return, with commas between them. All standard fields when left out. id always comes along.',
 			),
 		search: z
 			.string()
@@ -2679,9 +2725,7 @@ export const swoogoEndpointInputSchemas = {
 		use_event_address: z
 			.boolean()
 			.optional()
-			.describe(
-				"1 when the location reuses the event's address (no standalone address is created); 0 to use the location's own address. Defaults to 1 when omitted. Only 0 and 1 are accepted: true/false will be rejected with a 422 validation error.",
-			),
+			.describe('true when the location has the address of the event.'),
 	}),
 	'sessionLocations.delete': z.strictObject({
 		location_id: segment.describe('The ID of the location you want to delete'),
@@ -2694,7 +2738,7 @@ export const swoogoEndpointInputSchemas = {
 			.string()
 			.optional()
 			.describe(
-				'Fields to return, with commas between them. All standard fields when left out.',
+				'Fields to return, with commas between them. All standard fields when left out. id always comes along.',
 			),
 		expand: z
 			.string()
@@ -2740,7 +2784,7 @@ export const swoogoEndpointInputSchemas = {
 			.string()
 			.optional()
 			.describe(
-				'Fields to return, with commas between them. All standard fields when left out.',
+				'Fields to return, with commas between them. All standard fields when left out. id always comes along.',
 			),
 		expand: z
 			.string()
@@ -2757,7 +2801,10 @@ export const swoogoEndpointInputSchemas = {
 			capacity: z.number().int().min(0).optional(),
 			color: color.optional(),
 			name: z.string().optional(),
-			use_event_address: z.boolean().optional(),
+			use_event_address: z
+				.boolean()
+				.optional()
+				.describe('true when the location has the address of the event.'),
 		})
 		.refine(
 			(value) =>
@@ -2791,7 +2838,7 @@ export const swoogoEndpointInputSchemas = {
 			.string()
 			.optional()
 			.describe(
-				'Fields to return, with commas between them. All standard fields when left out.',
+				'Fields to return, with commas between them. All standard fields when left out. id always comes along.',
 			),
 		page: z
 			.number()
@@ -2912,7 +2959,7 @@ export const swoogoEndpointInputSchemas = {
 			.string()
 			.optional()
 			.describe(
-				'Fields to return, with commas between them. All standard fields when left out.',
+				'Fields to return, with commas between them. All standard fields when left out. id always comes along.',
 			),
 		expand: z
 			.string()
@@ -2958,7 +3005,7 @@ export const swoogoEndpointInputSchemas = {
 			.string()
 			.optional()
 			.describe(
-				'Fields to return, with commas between them. All standard fields when left out.',
+				'Fields to return, with commas between them. All standard fields when left out. id always comes along.',
 			),
 		expand: z
 			.string()
@@ -3064,11 +3111,7 @@ export const swoogoEndpointInputSchemas = {
 		speaker_id: segment.describe(
 			'The ID of the speaker you want to associate sessions with',
 		),
-		session_ids: z
-			.array(id)
-			.describe(
-				'array of integers - required - The list of session IDs to associate with the speaker',
-			),
+		session_ids: z.array(id).min(1).describe('The sessions to add.'),
 	}),
 	'speakers.removeSession': z.strictObject({
 		speaker_id: segment.describe('The ID of the speaker you want to use'),
@@ -3086,7 +3129,7 @@ export const swoogoEndpointInputSchemas = {
 			.string()
 			.optional()
 			.describe(
-				'Fields to return, with commas between them. All standard fields when left out.',
+				'Fields to return, with commas between them. All standard fields when left out. id always comes along.',
 			),
 		expand: z
 			.string()
@@ -3130,7 +3173,7 @@ export const swoogoEndpointInputSchemas = {
 			.string()
 			.optional()
 			.describe(
-				'Fields to return, with commas between them. All standard fields when left out.',
+				'Fields to return, with commas between them. All standard fields when left out. id always comes along.',
 			),
 		expand: z
 			.string()
@@ -3193,7 +3236,7 @@ export const swoogoEndpointInputSchemas = {
 			.string()
 			.optional()
 			.describe(
-				'Fields to return, with commas between them. All standard fields when left out.',
+				'Fields to return, with commas between them. All standard fields when left out. id always comes along.',
 			),
 		expand: z
 			.string()
@@ -3222,7 +3265,7 @@ export const swoogoEndpointInputSchemas = {
 			.string()
 			.optional()
 			.describe(
-				'Fields to return, with commas between them. All standard fields when left out.',
+				'Fields to return, with commas between them. All standard fields when left out. id always comes along.',
 			),
 	}),
 	'sponsorFields.update': z
@@ -3252,7 +3295,7 @@ export const swoogoEndpointInputSchemas = {
 			.string()
 			.optional()
 			.describe(
-				'Fields to return, with commas between them. All standard fields when left out.',
+				'Fields to return, with commas between them. All standard fields when left out. id always comes along.',
 			),
 		expand: z
 			.string()
@@ -3308,7 +3351,7 @@ export const swoogoEndpointInputSchemas = {
 			.string()
 			.optional()
 			.describe(
-				'Fields to return, with commas between them. All standard fields when left out.',
+				'Fields to return, with commas between them. All standard fields when left out. id always comes along.',
 			),
 		expand: z
 			.string()
@@ -3354,7 +3397,7 @@ export const swoogoEndpointInputSchemas = {
 			.string()
 			.optional()
 			.describe(
-				'Fields to return, with commas between them. All standard fields when left out.',
+				'Fields to return, with commas between them. All standard fields when left out. id always comes along.',
 			),
 		expand: z
 			.string()
@@ -3388,7 +3431,7 @@ export const swoogoEndpointInputSchemas = {
 			.string()
 			.optional()
 			.describe(
-				'Fields to return, with commas between them. All standard fields when left out.',
+				'Fields to return, with commas between them. All standard fields when left out. id always comes along.',
 			),
 		page: z
 			.number()
@@ -3424,7 +3467,7 @@ export const swoogoEndpointInputSchemas = {
 			.string()
 			.optional()
 			.describe(
-				'Fields to return, with commas between them. All standard fields when left out.',
+				'Fields to return, with commas between them. All standard fields when left out. id always comes along.',
 			),
 		expand: z
 			.string()
@@ -3468,7 +3511,7 @@ export const swoogoEndpointInputSchemas = {
 			.string()
 			.optional()
 			.describe(
-				'Fields to return, with commas between them. All standard fields when left out.',
+				'Fields to return, with commas between them. All standard fields when left out. id always comes along.',
 			),
 		expand: z
 			.string()
@@ -3507,7 +3550,7 @@ export const swoogoEndpointInputSchemas = {
 			.string()
 			.optional()
 			.describe(
-				'Fields to return, with commas between them. All standard fields when left out.',
+				'Fields to return, with commas between them. All standard fields when left out. id always comes along.',
 			),
 		expand: z
 			.string()
@@ -3551,7 +3594,7 @@ export const swoogoEndpointInputSchemas = {
 			.string()
 			.optional()
 			.describe(
-				'Fields to return, with commas between them. All standard fields when left out.',
+				'Fields to return, with commas between them. All standard fields when left out. id always comes along.',
 			),
 		search: z
 			.string()
@@ -3591,7 +3634,7 @@ export const swoogoEndpointInputSchemas = {
 			.string()
 			.optional()
 			.describe(
-				'Fields to return, with commas between them. All standard fields when left out.',
+				'Fields to return, with commas between them. All standard fields when left out. id always comes along.',
 			),
 	}),
 	'tracks.update': z
@@ -3647,7 +3690,7 @@ export const swoogoEndpointInputSchemas = {
 			.string()
 			.optional()
 			.describe(
-				'Fields to return, with commas between them. All standard fields when left out.',
+				'Fields to return, with commas between them. All standard fields when left out. id always comes along.',
 			),
 		expand: z
 			.string()
@@ -3688,12 +3731,12 @@ export const swoogoEndpointInputSchemas = {
 			),
 	}),
 	'transactions.get': z.strictObject({
-		transaction_id: segment.describe('The ID of the track you want to get'),
+		transaction_id: segment.describe('The transaction to get.'),
 		fields: z
 			.string()
 			.optional()
 			.describe(
-				'Fields to return, with commas between them. All standard fields when left out.',
+				'Fields to return, with commas between them. All standard fields when left out. id always comes along.',
 			),
 		expand: z
 			.string()
@@ -3709,16 +3752,21 @@ export const swoogoEndpointInputSchemas = {
 		headers: z
 			.array(
 				z.looseObject({
-					key: z.string().optional(),
-					value: z.string().optional(),
+					key: z.string().optional().describe('The key for the header.'),
+					value: z
+						.string()
+						.optional()
+						.describe('The value associated with the header key.'),
 				}),
 			)
+			.min(1)
 			.optional()
 			.describe(
 				'A list of key-value pairs representing headers for the webhook group.',
 			),
 		notification_emails: z
 			.array(z.string())
+			.min(1)
 			.optional()
 			.describe('Notification email list for failure alerts.'),
 	}),
@@ -3732,7 +3780,7 @@ export const swoogoEndpointInputSchemas = {
 			.string()
 			.optional()
 			.describe(
-				'Fields to return, with commas between them. All standard fields when left out.',
+				'Fields to return, with commas between them. All standard fields when left out. id always comes along.',
 			),
 		expand: z
 			.string()
@@ -3778,7 +3826,7 @@ export const swoogoEndpointInputSchemas = {
 			.string()
 			.optional()
 			.describe(
-				'Fields to return, with commas between them. All standard fields when left out.',
+				'Fields to return, with commas between them. All standard fields when left out. id always comes along.',
 			),
 	}),
 	'webhookGroups.update': z
@@ -3792,16 +3840,21 @@ export const swoogoEndpointInputSchemas = {
 			headers: z
 				.array(
 					z.looseObject({
-						key: z.string().optional(),
-						value: z.string().optional(),
+						key: z.string().optional().describe('The key for the header.'),
+						value: z
+							.string()
+							.optional()
+							.describe('The value associated with the header key.'),
 					}),
 				)
+				.min(1)
 				.optional()
 				.describe(
 					'A list of key-value pairs representing headers for the webhook group.',
 				),
 			notification_emails: z
 				.array(z.string())
+				.min(1)
 				.optional()
 				.describe('Notification email list for failure alerts.'),
 		})
@@ -3829,10 +3882,11 @@ export const swoogoEndpointInputSchemas = {
 		headers: z
 			.array(
 				z.looseObject({
-					key: z.string().optional(),
-					value: z.string().optional(),
+					key: z.string().optional().describe('Header key.'),
+					value: z.string().optional().describe('Header value.'),
 				}),
 			)
+			.min(1)
 			.optional()
 			.describe(
 				'Headers Swoogo sends along, such as a key your address checks.',
@@ -3876,10 +3930,12 @@ export const swoogoEndpointInputSchemas = {
 		enabled: z.boolean().describe('Whether it is on.'),
 		event_ids: z
 			.array(id)
+			.min(1)
 			.optional()
 			.describe('List of event IDs to trigger the webhook.'),
 		fields: z
 			.array(open)
+			.min(1)
 			.optional()
 			.describe('Array of fields to trigger the webhook when changed.'),
 		content_type: z
@@ -3889,12 +3945,16 @@ export const swoogoEndpointInputSchemas = {
 		notes: z.string().optional().describe('Additional notes for the webhook.'),
 		post_field_data: z
 			.array(z.enum(['id', 'value']))
+			.min(1)
 			.optional()
 			.describe('Fields to include in the webhook POST data.'),
 		custom_fields: z
 			.array(
 				z.looseObject({
-					key: z.string().optional(),
+					key: z
+						.string()
+						.optional()
+						.describe('Key to identify value on response.'),
 					type: z
 						.enum([
 							'event',
@@ -3906,10 +3966,12 @@ export const swoogoEndpointInputSchemas = {
 							'session_attendance',
 							'registrant_line_item',
 						])
-						.optional(),
-					value: z.string().optional(),
+						.optional()
+						.describe('The object that will cause the webhook to trigger.'),
+					value: z.string().optional().describe('Field name.'),
 				}),
 			)
+			.min(1)
 			.optional()
 			.describe('Custom fields for the webhook (type unspecified).'),
 	}),
@@ -3921,7 +3983,7 @@ export const swoogoEndpointInputSchemas = {
 			.string()
 			.optional()
 			.describe(
-				'Fields to return, with commas between them. All standard fields when left out.',
+				'Fields to return, with commas between them. All standard fields when left out. id always comes along.',
 			),
 		expand: z
 			.string()
@@ -3965,7 +4027,7 @@ export const swoogoEndpointInputSchemas = {
 			.string()
 			.optional()
 			.describe(
-				'Fields to return, with commas between them. All standard fields when left out.',
+				'Fields to return, with commas between them. All standard fields when left out. id always comes along.',
 			),
 	}),
 	'webhooks.update': z
@@ -3989,10 +4051,11 @@ export const swoogoEndpointInputSchemas = {
 			headers: z
 				.array(
 					z.looseObject({
-						key: z.string().optional(),
-						value: z.string().optional(),
+						key: z.string().optional().describe('Header key.'),
+						value: z.string().optional().describe('Header value.'),
 					}),
 				)
+				.min(1)
 				.optional()
 				.describe(
 					'Headers Swoogo sends along, such as a key your address checks.',
@@ -4036,10 +4099,12 @@ export const swoogoEndpointInputSchemas = {
 			enabled: z.boolean().optional().describe('Whether it is on.'),
 			event_ids: z
 				.array(id)
+				.min(1)
 				.optional()
 				.describe('List of event IDs to trigger the webhook.'),
 			fields: z
 				.array(open)
+				.min(1)
 				.optional()
 				.describe('Array of fields to trigger the webhook when changed.'),
 			content_type: z
@@ -4052,12 +4117,16 @@ export const swoogoEndpointInputSchemas = {
 				.describe('Additional notes for the webhook.'),
 			post_field_data: z
 				.array(z.enum(['id', 'value']))
+				.min(1)
 				.optional()
 				.describe('Fields to include in the webhook POST data.'),
 			custom_fields: z
 				.array(
 					z.looseObject({
-						key: z.string().optional(),
+						key: z
+							.string()
+							.optional()
+							.describe('Key to identify value on response.'),
 						type: z
 							.enum([
 								'event',
@@ -4069,10 +4138,12 @@ export const swoogoEndpointInputSchemas = {
 								'session_attendance',
 								'registrant_line_item',
 							])
-							.optional(),
-						value: z.string().optional(),
+							.optional()
+							.describe('The object that will cause the webhook to trigger.'),
+						value: z.string().optional().describe('Field name.'),
 					}),
 				)
+				.min(1)
 				.optional()
 				.describe('Custom fields for the webhook (type unspecified).'),
 		})
@@ -4201,7 +4272,7 @@ export const swoogoEndpointOutputSchemas = {
 			.nullish(),
 	}),
 	'submissionReviews.get': reply,
-	'submissionReviews.update': z.null(),
+	'submissionReviews.update': done.nullable(),
 	'submissions.create': z
 		.looseObject({ created_at: text.nullish(), updated_at: text.nullish() })
 		.nullable(),
@@ -4227,7 +4298,7 @@ export const swoogoEndpointOutputSchemas = {
 			.nullish(),
 	}),
 	'submissions.get': reply,
-	'submissions.update': z.null(),
+	'submissions.update': done.nullable(),
 	'contactFields.list': z.looseObject({
 		items: z.array(
 			z.looseObject({ created_at: text.nullish(), updated_at: text.nullish() }),
@@ -4252,7 +4323,7 @@ export const swoogoEndpointOutputSchemas = {
 	'contacts.create': z
 		.looseObject({ created_at: text.nullish(), updated_at: text.nullish() })
 		.nullable(),
-	'contacts.forget': z.null(),
+	'contacts.forget': done.nullable(),
 	'contacts.list': z.looseObject({
 		items: z.array(
 			z.looseObject({ created_at: text.nullish(), updated_at: text.nullish() }),
@@ -4301,7 +4372,7 @@ export const swoogoEndpointOutputSchemas = {
 		vat_number: text.nullish(),
 		work_phone: text.nullish(),
 	}),
-	'contacts.update': z.null(),
+	'contacts.update': done.nullable(),
 	'dataListItems.create': z
 		.looseObject({ created_at: text.nullish(), updated_at: text.nullish() })
 		.nullable(),
@@ -4499,7 +4570,7 @@ export const swoogoEndpointOutputSchemas = {
 		.looseObject({ created_at: text.nullish(), updated_at: text.nullish() })
 		.nullable(),
 	'eventFields.get': reply,
-	'eventFields.update': z.null(),
+	'eventFields.update': done.nullable(),
 	'eventFields.delete': z.null(),
 	'eventFields.list': z.looseObject({
 		items: z.array(
@@ -4602,7 +4673,7 @@ export const swoogoEndpointOutputSchemas = {
 		id: text,
 		url: text.nullish(),
 	}),
-	'events.clone': z.null(),
+	'events.clone': done.nullable(),
 	'events.create': z
 		.looseObject({ created_at: text.nullish(), updated_at: text.nullish() })
 		.nullable(),
@@ -4627,8 +4698,8 @@ export const swoogoEndpointOutputSchemas = {
 			.nullish(),
 	}),
 	'events.get': reply,
-	'events.update': z.null(),
-	'events.setDates': z.null(),
+	'events.update': done.nullable(),
+	'events.setDates': done.nullable(),
 	'images.getUrl': z.looseObject({
 		field: text.nullish(),
 		id: text,
@@ -5078,7 +5149,7 @@ export const swoogoEndpointOutputSchemas = {
 	'registrants.create': z
 		.looseObject({ created_at: text.nullish(), updated_at: text.nullish() })
 		.nullable(),
-	'registrants.sendEmail': z.null(),
+	'registrants.sendEmail': done.nullable(),
 	'registrants.list': z.looseObject({
 		items: z.array(
 			z.looseObject({ created_at: text.nullish(), updated_at: text.nullish() }),
@@ -5481,7 +5552,7 @@ export const swoogoEndpointOutputSchemas = {
 			.nullish(),
 	}),
 	'sessionLocations.get': reply,
-	'sessionLocations.update': z.null(),
+	'sessionLocations.update': done.nullable(),
 	'scans.create': z
 		.looseObject({
 			id: text,
@@ -5538,7 +5609,7 @@ export const swoogoEndpointOutputSchemas = {
 			selection_control: text.nullish(),
 			selected_by_default: count.nullish(),
 			prevent_session_conflicts: count.nullish(),
-			custom_fields: z.record(z.string(), text).nullish(),
+			custom_fields: map.nullish(),
 		})
 		.nullable(),
 	'sessions.delete': z.null(),
@@ -5614,7 +5685,7 @@ export const swoogoEndpointOutputSchemas = {
 		selection_control: text.nullish(),
 		selected_by_default: count.nullish(),
 		prevent_session_conflicts: count.nullish(),
-		custom_fields: z.record(z.string(), text).nullish(),
+		custom_fields: map.nullish(),
 	}),
 	'sessions.update': z
 		.looseObject({
@@ -5640,7 +5711,7 @@ export const swoogoEndpointOutputSchemas = {
 			selection_control: text.nullish(),
 			selected_by_default: count.nullish(),
 			prevent_session_conflicts: count.nullish(),
-			custom_fields: z.record(z.string(), text).nullish(),
+			custom_fields: map.nullish(),
 		})
 		.nullable(),
 	'sessions.setSchedule': z
@@ -5667,7 +5738,7 @@ export const swoogoEndpointOutputSchemas = {
 			selection_control: text.nullish(),
 			selected_by_default: count.nullish(),
 			prevent_session_conflicts: count.nullish(),
-			custom_fields: z.record(z.string(), text).nullish(),
+			custom_fields: map.nullish(),
 		})
 		.nullable(),
 	'speakers.addSessions': z
@@ -6120,7 +6191,7 @@ export const swoogoEndpointOutputSchemas = {
 			.nullish(),
 	}),
 	'tracks.get': reply,
-	'tracks.update': z.null(),
+	'tracks.update': done.nullable(),
 	'transactions.create': z
 		.looseObject({
 			registrant_id: text.nullish(),

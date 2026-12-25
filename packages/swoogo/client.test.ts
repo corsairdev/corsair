@@ -111,6 +111,52 @@ it('asks for all standard fields unless the caller names some', async () => {
 	});
 });
 
+it('keeps the id in a choice of fields, and names what a contact field is', async () => {
+	const api = connect();
+	token();
+	answer({
+		id: 1,
+		name: 'Symposium',
+		custom_fields: { c_1002: [{ id: 123 }] },
+	});
+	expect(
+		await api.sessions.get({ session_id: 1, fields: 'name,event_id' }),
+	).toMatchObject({
+		custom_fields: { c_1002: [{ id: 123 }] },
+	});
+	expect(last().url.searchParams.get('fields')).toBe('id,name,event_id');
+	answer({ items: [] });
+	await api.contactFields.list({});
+	expect(last().url.searchParams.get('fields')!.split(',')).toEqual(
+		expect.arrayContaining(['id', 'attribute', 'name', 'type']),
+	);
+});
+
+it('does not take an odd reply for a finished change', async () => {
+	const api = connect();
+	token();
+	for (const [change, reply] of [
+		[
+			() =>
+				api.registrants.createPrefilledLink({
+					event_id: 1,
+					fields: { email: 'a@example.org' },
+				}),
+			{ id: [] },
+		],
+		[
+			() => api.contacts.update({ contact_id: 1, first_name: 'Ada' }),
+			{ status: 'rejected' },
+		],
+		[() => api.tracks.delete({ track_id: 1 }), { deleted: false }],
+	] as const) {
+		answer(reply);
+		await expect(change()).rejects.toThrow(
+			'Check the outcome before retrying.',
+		);
+	}
+});
+
 it('sends custom fields next to the others, lists by place and yes as 1', async () => {
 	const api = connect();
 	token();
@@ -187,6 +233,10 @@ it('hides codes that open a registration, and what webhooks send along', async (
 		url: 'https://example.org/[set]',
 		headers: [{ key: 'X-Key', value: '[set]' }],
 	});
+	answer({ id: 2, name: 'b', webhooks: [hook] });
+	expect(
+		JSON.stringify(await api.webhookGroups.get({ webhook_group_id: 2 })),
+	).not.toContain('private');
 	for (const change of [
 		{ url: 'https://example.org/[set]' },
 		{ headers: [{ key: 'X-Key', value: '[set]' }] },
@@ -200,7 +250,7 @@ it('hides codes that open a registration, and what webhooks send along', async (
 				...change,
 			}),
 		).rejects.toThrow('stands for a value');
-	expect(mock).toHaveBeenCalledTimes(3);
+	expect(mock).toHaveBeenCalledTimes(4);
 });
 
 it('names the refused fields and waits as told', async () => {
@@ -240,6 +290,12 @@ it.each([
 		{ registrant_id: 1, custom_fields: { registration_status: 'cancelled' } },
 	],
 	['registrants.update', { registrant_id: 1 }],
+	['registrants.update', { registrant_id: 1, custom_fields: { c_1: null } }],
+	['registrants.setRegistration', { registrant_id: 1, session_ids: [] }],
+	[
+		'webhookGroups.update',
+		{ webhook_group_id: 1, name: 'a', notification_emails: [] },
+	],
 	['events.update', { event_id: 1, start_date: '2027-06-01' }],
 	['events.setDates', { event_id: 1, start_date: '2027-02-30' }],
 	['sessions.update', { session_id: 1, capacity: 5 }],

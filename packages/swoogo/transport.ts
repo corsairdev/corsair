@@ -104,10 +104,13 @@ function parse(text: string) {
 /** A reply can say no with a status that says yes. */
 // The reply has passed no schema yet.
 function refused(route: Route, data: unknown) {
-	const { error, errors, success, ok } = Object(data);
+	const { error, errors, success, ok, status } = Object(data);
 	return (
 		success === false ||
 		ok === false ||
+		// In a read, a status can be that of the record.
+		(route.riskLevel !== 'read' &&
+			/^(error|fail(ed|ure)?)$/i.test(String(status))) ||
 		(!route.mixed && Boolean(error || Object.keys(Object(errors)).length))
 	);
 }
@@ -119,7 +122,7 @@ function segment(name: string, value: unknown) {
 	if (
 		(typeof value !== 'string' && typeof value !== 'number') ||
 		!text ||
-		/^\.{1,2}$|[\\/\u0000-\u001f\u007f]/.test(text)
+		/^\.{1,2}$|[\\/%?#\s\u0000-\u001f\u007f]/.test(text)
 	)
 		throw new Error(`Invalid ${name}`);
 	return encodeURIComponent(text);

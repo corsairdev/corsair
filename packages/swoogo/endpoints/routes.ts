@@ -159,7 +159,7 @@ export const routes = {
 		path: '/contacts/fields',
 		query: ['fields', 'expand', 'search', 'page', 'per-page', 'sort', 'ids'],
 		standard:
-			'account_id,created_at,created_by,deleted,event_id,id,notes,updated_at,updated_by',
+			'id,attribute,name,type,account_id,created_at,created_by,deleted,event_id,notes,updated_at,updated_by',
 		riskLevel: 'read',
 		description: 'List the custom fields contacts can have.',
 	},
@@ -168,7 +168,7 @@ export const routes = {
 		path: '/contacts/field/{field_id}',
 		query: ['fields', 'expand'],
 		standard:
-			'account_id,created_at,created_by,deleted,event_id,id,notes,updated_at,updated_by',
+			'id,attribute,name,type,account_id,created_at,created_by,deleted,event_id,notes,updated_at,updated_by',
 		riskLevel: 'read',
 		description: 'Get one custom field for contacts.',
 	},
