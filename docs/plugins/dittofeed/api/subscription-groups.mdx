@@ -1,0 +1,243 @@
+---
+title: "Dittofeed API: Subscription Groups"
+sidebarTitle: "Subscription Groups"
+description: "Dittofeed API reference for Subscription Groups: 6 `dittofeed.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Dittofeed API reference](/plugins/dittofeed/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`subscriptionGroups.create`
+
+Add a subscription group. A name that exists is refused.
+
+**Risk:** `write`
+
+```ts
+await corsair.dittofeed.api.subscriptionGroups.create({ name: 'News', type: 'OptOut', channel: 'Email' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `type` | `OptIn \| OptOut` | Yes | OptIn: only who subscribed gets messages. OptOut: everyone who did not unsubscribe. |
+| `channel` | `Email \| MobilePush \| Sms \| Webhook` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `workspaceId` | `string \| number \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `channel` | `string \| number \| null` | No | — |
+| `type` | `string \| number \| null` | No | — |
+| `segmentId` | `string \| number \| null` | No | — |
+| `unsubscribedSegmentId` | `string \| number \| null` | No | — |
+| `createdAt` | `number \| string \| null` | No | — |
+| `updatedAt` | `number \| string \| null` | No | — |
+
+
+
+---
+
+## delete
+
+`subscriptionGroups.delete`
+
+Delete a subscription group with its segments. Who had unsubscribed from it is no longer known.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.dittofeed.api.subscriptionGroups.delete({ id: 'e012ba8c-2d90-467c-9f5e-cc615bbaef1c' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Id of the subscription group, from subscriptionGroups.list. |
+
+
+
+**Output:** `null`
+
+
+---
+
+## importUsers
+
+`subscriptionGroups.importUsers`
+
+Subscribe or unsubscribe users from a CSV file with a column id or email. A column action has subscribe or unsubscribe, and without it everyone is subscribed. An email nobody has makes a new user. Other columns are saved as traits. Subscribe only people who agreed.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.dittofeed.api.subscriptionGroups.importUsers({
+	subscriptionGroupId: 'e012ba8c-2d90-467c-9f5e-cc615bbaef1c',
+	file: { base64: 'aWQsY2l0eQ==', filename: 'users.csv', contentType: 'text/csv' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subscriptionGroupId` | `string \| number` | Yes | Id of the group, from subscriptionGroups.list. |
+| `file` | `string \| object` | Yes | The CSV file. |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+
+## list
+
+`subscriptionGroups.list`
+
+List subscription groups, the kinds of messages people can subscribe to.
+
+**Risk:** `read`
+
+```ts
+await corsair.dittofeed.api.subscriptionGroups.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  workspaceId?: string | number | null,
+  name?: string | number | null,
+  channel?: string | number | null,
+  type?: string | number | null,
+  segmentId?: string | number | null,
+  unsubscribedSegmentId?: string | number | null,
+  createdAt?: number | string | null,
+  updatedAt?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## setSubscriptions
+
+`subscriptionGroups.setSubscriptions`
+
+Subscribe users to groups or unsubscribe them. Subscribe only with the agreement of the person.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.dittofeed.api.subscriptionGroups.setSubscriptions({
+	userUpdates: [{
+		userId: 'u-ana-1798182605',
+		changes: { 'e012ba8c-2d90-467c-9f5e-cc615bbaef1c': false },
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userUpdates` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="userUpdates full type">
+
+```text
+{
+  userId: string | number,
+  changes: Record<string, boolean>
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+
+## update
+
+`subscriptionGroups.update`
+
+Rename a subscription group or change its type. OptOut makes everyone subscribed who did not unsubscribe.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.dittofeed.api.subscriptionGroups.update({ id: 'e012ba8c-2d90-467c-9f5e-cc615bbaef1c', name: 'News' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Id of the subscription group, from subscriptionGroups.list. |
+| `name` | `string` | No | — |
+| `type` | `OptIn \| OptOut` | No | OptIn: only who subscribed gets messages. OptOut: everyone who did not unsubscribe. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `workspaceId` | `string \| number \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `channel` | `string \| number \| null` | No | — |
+| `type` | `string \| number \| null` | No | — |
+| `segmentId` | `string \| number \| null` | No | — |
+| `unsubscribedSegmentId` | `string \| number \| null` | No | — |
+| `createdAt` | `number \| string \| null` | No | — |
+| `updatedAt` | `number \| string \| null` | No | — |
+
+
+
+---
+

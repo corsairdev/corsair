@@ -1,0 +1,494 @@
+---
+title: "Dittofeed API: Journeys"
+sidebarTitle: "Journeys"
+description: "Dittofeed API reference for Journeys: 6 `dittofeed.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Dittofeed API reference](/plugins/dittofeed/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`journeys.create`
+
+Add a journey, the steps that send messages. It is off until journeys.setStatus starts it. A name that exists is refused.
+
+**Risk:** `write`
+
+```ts
+await corsair.dittofeed.api.journeys.create({
+	name: 'Thanks',
+	definition: {
+		entryNode: { type: 'EventEntryNode', event: 'Order placed', child: 'thanks' },
+		exitNode: { type: 'ExitNode' },
+		nodes: [{
+			id: 'thanks',
+			type: 'MessageNode',
+			name: 'Thanks',
+			variant: { type: 'Email', templateId: '9c220c4d-14f5-4bb8-ae7d-068ce5a815f7' },
+			child: 'ExitNode',
+		}],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `definition` | `object` | Yes | The steps. entryNode starts it with a segment (EntryNode) or an event (EventEntryNode). child names the id of the next node, and ExitNode ends it. |
+| `canRunMultiple` | `boolean` | No | Whether one user can be in it more than once at a time. |
+
+<AccordionGroup>
+<Accordion title="definition full type">
+
+```text
+{
+  entryNode: {
+    type: EntryNode,
+    segment: string,
+    child: string,
+    reEnter?: boolean
+  } | {
+    type: EventEntryNode,
+    event: string,
+    key?: string,
+    child: string
+  },
+  exitNode: {
+    type: ExitNode
+  },
+  nodes: (
+    {
+      type: MessageNode,
+      id: string,
+      name?: string,
+      subscriptionGroupId?: string,
+      variant: {
+        type: Email,
+        templateId: string,
+        providerOverride?: SendGrid | AmazonSes | Resend | PostMark | Smtp | Test | MailChimp
+      } | {
+        type: MobilePush,
+        templateId: string,
+        providerOverride?: Firebase | Test
+      } | {
+        type: Sms,
+        providerOverride: Twilio,
+        senderOverride?: {
+          type: MessageSid,
+          messagingServiceSid: string
+        } | {
+          type: PhoneNumber,
+          phone: string
+        } | null,
+        templateId: string
+      } | {
+        type: Sms,
+        providerOverride: SignalWire,
+        senderOverride?: {
+          type: PhoneNumber,
+          phone: string
+        } | null,
+        templateId: string
+      } | {
+        type: Sms,
+        providerOverride?: Test | null,
+        senderOverride?: null,
+        templateId: string
+      } | {
+        type: Webhook,
+        templateId: string
+      },
+      child: string,
+      syncProperties?: boolean,
+      skipOnFailure?: boolean,
+      retryCount?: number
+    } | {
+      type: DelayNode,
+      id: string,
+      variant: {
+        type: Second,
+        seconds: number
+      } | {
+        type: LocalTime,
+        minute?: number,
+        hour: number,
+        allowedDaysOfWeek?: number[],
+        defaultTimezone?: string
+      } | {
+        type: UserProperty,
+        userProperty: string,
+        offsetSeconds?: number,
+        offsetDirection?: after | before
+      },
+      child: string
+    } | {
+      type: SegmentSplitNode,
+      id: string,
+      name?: string,
+      variant: {
+        type: Boolean,
+        segment: string,
+        trueChild: string,
+        falseChild: string
+      }
+    } | {
+      type: WaitForNode,
+      id: string,
+      timeoutSeconds: number,
+      timeoutChild: string,
+      segmentChildren: {
+        id: string,
+        segmentId: string
+      }[]
+    } | {
+      type: RandomCohortNode,
+      id: string,
+      children: {
+        id: string,
+        percent: number,
+        name: string
+      }[]
+    }
+  )[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `workspaceId` | `string \| number \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `status` | `string \| number \| null` | No | — |
+| `canRunMultiple` | `boolean \| number \| string \| null` | No | — |
+| `createdAt` | `number \| string \| null` | No | — |
+| `updatedAt` | `number \| string \| null` | No | — |
+| `definition` | `Record<string, JsonValue> \| null` | No | — |
+| `draft` | `Record<string, JsonValue> \| null` | No | — |
+
+
+
+---
+
+## delete
+
+`journeys.delete`
+
+Delete a journey.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.dittofeed.api.journeys.delete({ id: '4b254b5a-ded1-40c4-a506-70f4dabe74e0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Id of the journey, from journeys.list. |
+
+
+
+**Output:** `null`
+
+
+---
+
+## getStats
+
+`journeys.getStats`
+
+Get how many users passed each step of journeys, and what happened to the messages, as rates.
+
+**Risk:** `read`
+
+```ts
+await corsair.dittofeed.api.journeys.getStats({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `journeyIds` | `(string \| number)[]` | No | Only these journeys. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  journeyId?: string | number | null,
+  workspaceId?: string | number | null,
+  nodeStats?: Record<string, JsonValue> | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`journeys.list`
+
+List journeys with their steps. draft is a change made in the dashboard that is not live yet.
+
+**Risk:** `read`
+
+```ts
+await corsair.dittofeed.api.journeys.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ids` | `(string \| number)[]` | No | Only these. |
+| `resourceType` | `Declarative \| Internal` | No | Internal ones are made by Dittofeed itself. |
+| `getPartial` | `boolean` | No | Leave out the steps. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `journeys` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="journeys full type">
+
+```text
+{
+  id?: string | number | null,
+  workspaceId?: string | number | null,
+  name?: string | number | null,
+  status?: string | number | null,
+  canRunMultiple?: boolean | number | string | null,
+  createdAt?: number | string | null,
+  updatedAt?: number | string | null,
+  definition?: Record<string, JsonValue> | null,
+  draft?: Record<string, JsonValue> | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## setStatus
+
+`journeys.setStatus`
+
+Start or pause a journey. A running one writes to people. When it starts with a segment, that includes the users who are in it already.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.dittofeed.api.journeys.setStatus({ id: '4b254b5a-ded1-40c4-a506-70f4dabe74e0', status: 'Running' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Id of the journey, from journeys.list. |
+| `status` | `Running \| Paused` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `workspaceId` | `string \| number \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `status` | `string \| number \| null` | No | — |
+| `canRunMultiple` | `boolean \| number \| string \| null` | No | — |
+| `createdAt` | `number \| string \| null` | No | — |
+| `updatedAt` | `number \| string \| null` | No | — |
+| `definition` | `Record<string, JsonValue> \| null` | No | — |
+| `draft` | `Record<string, JsonValue> \| null` | No | — |
+
+
+
+---
+
+## update
+
+`journeys.update`
+
+Change a journey. Values that are not given stay. New steps are live at once when it is running, and drop a draft made in the dashboard.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.dittofeed.api.journeys.update({ id: '4b254b5a-ded1-40c4-a506-70f4dabe74e0', name: 'Thanks' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Id of the journey, from journeys.list. |
+| `name` | `string` | No | — |
+| `definition` | `object` | No | Takes the place of all old steps. entryNode starts it with a segment (EntryNode) or an event (EventEntryNode). child names the id of the next node, and ExitNode ends it. |
+| `canRunMultiple` | `boolean` | No | Whether one user can be in it more than once at a time. |
+
+<AccordionGroup>
+<Accordion title="definition full type">
+
+```text
+{
+  entryNode: {
+    type: EntryNode,
+    segment: string,
+    child: string,
+    reEnter?: boolean
+  } | {
+    type: EventEntryNode,
+    event: string,
+    key?: string,
+    child: string
+  },
+  exitNode: {
+    type: ExitNode
+  },
+  nodes: (
+    {
+      type: MessageNode,
+      id: string,
+      name?: string,
+      subscriptionGroupId?: string,
+      variant: {
+        type: Email,
+        templateId: string,
+        providerOverride?: SendGrid | AmazonSes | Resend | PostMark | Smtp | Test | MailChimp
+      } | {
+        type: MobilePush,
+        templateId: string,
+        providerOverride?: Firebase | Test
+      } | {
+        type: Sms,
+        providerOverride: Twilio,
+        senderOverride?: {
+          type: MessageSid,
+          messagingServiceSid: string
+        } | {
+          type: PhoneNumber,
+          phone: string
+        } | null,
+        templateId: string
+      } | {
+        type: Sms,
+        providerOverride: SignalWire,
+        senderOverride?: {
+          type: PhoneNumber,
+          phone: string
+        } | null,
+        templateId: string
+      } | {
+        type: Sms,
+        providerOverride?: Test | null,
+        senderOverride?: null,
+        templateId: string
+      } | {
+        type: Webhook,
+        templateId: string
+      },
+      child: string,
+      syncProperties?: boolean,
+      skipOnFailure?: boolean,
+      retryCount?: number
+    } | {
+      type: DelayNode,
+      id: string,
+      variant: {
+        type: Second,
+        seconds: number
+      } | {
+        type: LocalTime,
+        minute?: number,
+        hour: number,
+        allowedDaysOfWeek?: number[],
+        defaultTimezone?: string
+      } | {
+        type: UserProperty,
+        userProperty: string,
+        offsetSeconds?: number,
+        offsetDirection?: after | before
+      },
+      child: string
+    } | {
+      type: SegmentSplitNode,
+      id: string,
+      name?: string,
+      variant: {
+        type: Boolean,
+        segment: string,
+        trueChild: string,
+        falseChild: string
+      }
+    } | {
+      type: WaitForNode,
+      id: string,
+      timeoutSeconds: number,
+      timeoutChild: string,
+      segmentChildren: {
+        id: string,
+        segmentId: string
+      }[]
+    } | {
+      type: RandomCohortNode,
+      id: string,
+      children: {
+        id: string,
+        percent: number,
+        name: string
+      }[]
+    }
+  )[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `workspaceId` | `string \| number \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `status` | `string \| number \| null` | No | — |
+| `canRunMultiple` | `boolean \| number \| string \| null` | No | — |
+| `createdAt` | `number \| string \| null` | No | — |
+| `updatedAt` | `number \| string \| null` | No | — |
+| `definition` | `Record<string, JsonValue> \| null` | No | — |
+| `draft` | `Record<string, JsonValue> \| null` | No | — |
+
+
+
+---
+

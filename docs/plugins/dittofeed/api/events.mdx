@@ -1,0 +1,303 @@
+---
+title: "Dittofeed API: Events"
+sidebarTitle: "Events"
+description: "Dittofeed API reference for Events: 7 `dittofeed.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Dittofeed API reference](/plugins/dittofeed/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## batch
+
+`events.batch`
+
+Record up to 100 events at once: identify, track, page, screen and group. Each takes the values the operation of its name takes. Journeys that wait for this start or go on, and may write to the person.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.dittofeed.api.events.batch({
+	batch: [{ type: 'track', userId: 'u-ana-1798182605', event: 'Signed up' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `batch` | `object[]` | Yes | The events. |
+
+<AccordionGroup>
+<Accordion title="batch full type">
+
+```text
+(
+  {
+    type: identify,
+    userId?: string,
+    anonymousId?: string,
+    messageId?: string,
+    timestamp?: string,
+    context?: Record<string, any>,
+    traits?: Record<string, any>
+  } | {
+    type: track,
+    userId?: string,
+    anonymousId?: string,
+    messageId?: string,
+    timestamp?: string,
+    context?: Record<string, any>,
+    event: string,
+    properties?: Record<string, any>
+  } | {
+    type: page,
+    userId?: string,
+    anonymousId?: string,
+    messageId?: string,
+    timestamp?: string,
+    context?: Record<string, any>,
+    name?: string,
+    properties?: Record<string, any>
+  } | {
+    type: screen,
+    userId?: string,
+    anonymousId?: string,
+    messageId?: string,
+    timestamp?: string,
+    context?: Record<string, any>,
+    name?: string,
+    properties?: Record<string, any>
+  } | {
+    type: group,
+    userId?: string,
+    anonymousId?: string,
+    messageId?: string,
+    timestamp?: string,
+    context?: Record<string, any>,
+    groupId: string,
+    assigned?: boolean,
+    traits?: Record<string, any>
+  }
+)[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+
+## group
+
+`events.group`
+
+Put a user in a group, such as a company, or take them out. The group is then listed among the users too, under its own id. Journeys that wait for this start or go on, and may write to the person.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.dittofeed.api.events.group({ groupId: 'acme', userId: 'u-ana-1798182605' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `string \| number` | No | Your own id of the person. |
+| `anonymousId` | `string \| number` | No | Id of a visitor who is not signed in. |
+| `messageId` | `string \| number` | No | Your own id for this event. A new one is made without it. |
+| `timestamp` | `string` | No | When it happened, such as 2026-12-24T09:00:00Z. Now without it. |
+| `groupId` | `string \| number` | Yes | Your own id of the group. |
+| `assigned` | `boolean` | No | false takes the user out of the group. |
+| `traits` | `Record<string, JsonValue>` | No | Values of the group. |
+| `context` | `Record<string, JsonValue>` | No | More about the circumstances, such as the device. |
+
+
+
+**Output:** `null`
+
+
+---
+
+## identify
+
+`events.identify`
+
+Save traits of a user, such as email. Traits that are not given stay. Journeys that wait for this start or go on, and may write to the person.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.dittofeed.api.events.identify({
+	userId: 'u-ana-1798182605',
+	traits: { email: 'ana@example.org', plan: 'pro' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `string \| number` | No | Your own id of the person. |
+| `anonymousId` | `string \| number` | No | Id of a visitor who is not signed in. |
+| `messageId` | `string \| number` | No | Your own id for this event. A new one is made without it. |
+| `timestamp` | `string` | No | When it happened, such as 2026-12-24T09:00:00Z. Now without it. |
+| `traits` | `Record<string, JsonValue>` | No | Values such as email and firstName. |
+| `context` | `Record<string, JsonValue>` | No | More about the circumstances, such as the device. |
+
+
+
+**Output:** `null`
+
+
+---
+
+## list
+
+`events.list`
+
+List the newest events, with the number of all that match. traits holds the traits or properties as JSON text, and the address and headers of a webhook are hidden in it. Names that start with DF are events of Dittofeed itself.
+
+**Risk:** `read`
+
+```ts
+await corsair.dittofeed.api.events.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `string \| number` | No | Only events of this user. |
+| `event` | `string[]` | No | Only events with one of these names. |
+| `eventType` | `identify \| track \| page \| screen \| group` | No | — |
+| `searchTerm` | `string` | No | Part of a user id, event name or message id. |
+| `messageId` | `string \| number` | No | Only the event with this id. |
+| `broadcastId` | `string \| number` | No | Only events of this broadcast. |
+| `journeyId` | `string \| number` | No | Only events of this journey. |
+| `startDate` | `number` | No | From this time, in milliseconds since 1970. |
+| `endDate` | `number` | No | Until this time, in milliseconds since 1970. |
+| `limit` | `number` | No | How many, 100 without it. |
+| `offset` | `number` | No | How many to skip. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `events` | `object[]` | Yes | — |
+| `count` | `number \| string` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="events full type">
+
+```text
+{
+  messageId?: string | number | null,
+  eventType?: string | number | null,
+  event?: string | number | null,
+  userId?: string | number | null,
+  anonymousId?: string | number | null,
+  processingTime?: string | number | null,
+  eventTime?: string | number | null,
+  traits?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listProperties
+
+`events.listProperties`
+
+List the names of the properties of each event.
+
+**Risk:** `read`
+
+```ts
+await corsair.dittofeed.api.events.listProperties({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `properties` | `Record<string, (string \| number)[]>` | Yes | — |
+
+
+
+---
+
+## listTraits
+
+`events.listTraits`
+
+List the names of the traits users have.
+
+**Risk:** `read`
+
+```ts
+await corsair.dittofeed.api.events.listTraits({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `traits` | `(string \| number)[]` | Yes | — |
+
+
+
+---
+
+## track
+
+`events.track`
+
+Record something a user did. Journeys that wait for this start or go on, and may write to the person.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.dittofeed.api.events.track({
+	event: 'Order placed',
+	userId: 'u-ana-1798182605',
+	properties: { total: 12.5 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `string \| number` | No | Your own id of the person. |
+| `anonymousId` | `string \| number` | No | Id of a visitor who is not signed in. |
+| `messageId` | `string \| number` | No | Your own id for this event. A new one is made without it. |
+| `timestamp` | `string` | No | When it happened, such as 2026-12-24T09:00:00Z. Now without it. |
+| `event` | `string` | Yes | Name of the event. Names of events of Dittofeed itself, such as DFSubscriptionChange, are refused. |
+| `properties` | `Record<string, JsonValue>` | No | Values of the event. |
+| `context` | `Record<string, JsonValue>` | No | More about the circumstances, such as the device. |
+
+
+
+**Output:** `null`
+
+
+---
+

@@ -1,0 +1,241 @@
+---
+title: "Dittofeed API: Deliveries"
+sidebarTitle: "Deliveries"
+description: "Dittofeed API reference for Deliveries: 3 `dittofeed.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Dittofeed API reference](/plugins/dittofeed/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## count
+
+`deliveries.count`
+
+Count messages that were sent.
+
+**Risk:** `read`
+
+```ts
+await corsair.dittofeed.api.deliveries.count({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `(string \| number)[]` | No | Only messages to these users. |
+| `channels` | `(Email \| MobilePush \| Sms \| Webhook)[]` | No | — |
+| `statuses` | `string[]` | No | Such as DFInternalMessageSent, DFEmailDelivered, DFEmailOpened, DFEmailClicked, DFEmailBounced, DFSmsFailed or DFMessageFailure. |
+| `to` | `string[]` | No | Only to these addresses. |
+| `from` | `string[]` | No | Only from these addresses. |
+| `journeyId` | `string \| number` | No | — |
+| `broadcastId` | `string \| number` | No | — |
+| `templateIds` | `(string \| number)[]` | No | — |
+| `groupId` | `(string \| number)[]` | No | Only to users in these groups. |
+| `startDate` | `string` | No | From this time. |
+| `endDate` | `string` | No | Until this time. |
+| `triggeringProperties` | `object[]` | No | Only messages started by an event with these properties. |
+| `contextValues` | `object[]` | No | Only messages with these context values. Together with triggeringProperties, one of the two is enough. |
+
+<AccordionGroup>
+<Accordion title="triggeringProperties full type">
+
+```text
+{
+  key: string,
+  value: string | number
+}[]
+```
+</Accordion>
+
+<Accordion title="contextValues full type">
+
+```text
+{
+  key: string,
+  value: string | number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| string` | Yes | — |
+
+
+
+---
+
+## export
+
+`deliveries.export`
+
+Get up to 10,000 messages as a CSV file. Webhooks are not in it, see deliveries.list.
+
+**Risk:** `read`
+
+```ts
+await corsair.dittofeed.api.deliveries.export({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `(string \| number)[]` | No | Only messages to these users. |
+| `channels` | `(Email \| MobilePush \| Sms)[]` | No | All three without it. |
+| `statuses` | `string[]` | No | Such as DFInternalMessageSent, DFEmailDelivered, DFEmailOpened, DFEmailClicked, DFEmailBounced, DFSmsFailed or DFMessageFailure. |
+| `to` | `string[]` | No | Only to these addresses. |
+| `from` | `string[]` | No | Only from these addresses. |
+| `journeyId` | `string \| number` | No | — |
+| `broadcastId` | `string \| number` | No | — |
+| `templateIds` | `(string \| number)[]` | No | — |
+| `groupId` | `(string \| number)[]` | No | Only to users in these groups. |
+| `startDate` | `string` | No | From this time. |
+| `endDate` | `string` | No | Until this time. |
+| `sortBy` | `from \| to \| status \| sentAt` | No | sentAt without it. |
+| `sortDirection` | `Asc \| Desc` | No | Desc without it. |
+| `triggeringProperties` | `object[]` | No | Only messages started by an event with these properties. |
+| `contextValues` | `object[]` | No | Only messages with these context values. Together with triggeringProperties, one of the two is enough. |
+
+<AccordionGroup>
+<Accordion title="triggeringProperties full type">
+
+```text
+{
+  key: string,
+  value: string | number
+}[]
+```
+</Accordion>
+
+<Accordion title="contextValues full type">
+
+```text
+{
+  key: string,
+  value: string | number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a file id (fil_…): pass it to another app wherever that app takes a file URL, or read its text a page at a time with corsair.files.api files.text. |
+| `sourceUrl` | `string` | No | The app's own short-lived link to this file, when it gives one. Anyone holding it can download the file until sourceUrlExpiresAt. |
+| `sourceUrlExpiresAt` | `string` | No | When sourceUrl stops working (ISO 8601), when the app says. Missing when the app gives no time. |
+
+
+
+---
+
+## list
+
+`deliveries.list`
+
+List messages that were sent, newest first, with their last status. The address and headers of a webhook are hidden.
+
+**Risk:** `read`
+
+```ts
+await corsair.dittofeed.api.deliveries.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `userId` | `(string \| number)[]` | No | Only messages to these users. |
+| `channels` | `(Email \| MobilePush \| Sms \| Webhook)[]` | No | — |
+| `statuses` | `string[]` | No | Such as DFInternalMessageSent, DFEmailDelivered, DFEmailOpened, DFEmailClicked, DFEmailBounced, DFSmsFailed or DFMessageFailure. |
+| `to` | `string[]` | No | Only to these addresses. |
+| `from` | `string[]` | No | Only from these addresses. |
+| `journeyId` | `string \| number` | No | — |
+| `broadcastId` | `string \| number` | No | — |
+| `templateIds` | `(string \| number)[]` | No | — |
+| `groupId` | `(string \| number)[]` | No | Only to users in these groups. |
+| `startDate` | `string` | No | From this time. |
+| `endDate` | `string` | No | Until this time. |
+| `sortBy` | `from \| to \| status \| sentAt` | No | sentAt without it. |
+| `sortDirection` | `Asc \| Desc` | No | Desc without it. |
+| `triggeringProperties` | `object[]` | No | Only messages started by an event with these properties. |
+| `contextValues` | `object[]` | No | Only messages with these context values. Together with triggeringProperties, one of the two is enough. |
+| `limit` | `number` | No | How many, 20 without it. |
+| `cursor` | `string` | No | cursor or previousCursor of the last reply. |
+
+<AccordionGroup>
+<Accordion title="triggeringProperties full type">
+
+```text
+{
+  key: string,
+  value: string | number
+}[]
+```
+</Accordion>
+
+<Accordion title="contextValues full type">
+
+```text
+{
+  key: string,
+  value: string | number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `workspaceId` | `string \| number \| null` | No | — |
+| `items` | `object[]` | Yes | — |
+| `cursor` | `string \| number \| null` | No | — |
+| `previousCursor` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  status?: string | number | null,
+  variant?: Record<string, JsonValue> | null,
+  sentAt?: string | number | null,
+  updatedAt?: string | number | null,
+  journeyId?: string | number | null,
+  broadcastId?: string | number | null,
+  userId?: string | number | null,
+  isAnonymous?: boolean | number | string | null,
+  originMessageId?: string | number | null,
+  triggeringMessageId?: string | number | null,
+  templateId?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

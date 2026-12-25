@@ -1,0 +1,921 @@
+---
+title: "Dittofeed API: Broadcasts"
+sidebarTitle: "Broadcasts"
+description: "Dittofeed API reference for Broadcasts: 10 `dittofeed.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Dittofeed API reference](/plugins/dittofeed/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## archive
+
+`broadcasts.archive`
+
+Hide a broadcast from the dashboard, or bring it back. This does not stop it.
+
+**Risk:** `write`
+
+```ts
+await corsair.dittofeed.api.broadcasts.archive({ broadcastId: 'a2cdf1f3-718c-418c-a4a1-bd6362e9a78f', archived: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `broadcastId` | `string \| number` | Yes | Id of the broadcast, from broadcasts.list. |
+| `archived` | `boolean` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| number` | Yes | — |
+
+
+
+---
+
+## cancel
+
+`broadcasts.cancel`
+
+Stop a broadcast that is scheduled, being sent or paused, for good. It takes effect after the current batch.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.dittofeed.api.broadcasts.cancel({ broadcastId: 'a2cdf1f3-718c-418c-a4a1-bd6362e9a78f' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `broadcastId` | `string \| number` | Yes | Id of the broadcast, from broadcasts.list. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| number` | Yes | — |
+
+
+
+---
+
+## create
+
+`broadcasts.create`
+
+Add a broadcast as a draft. Nothing is sent until broadcasts.start. A name that exists is refused. Dittofeed would pick a subscription group by itself, so give the one that is meant.
+
+**Risk:** `write`
+
+```ts
+await corsair.dittofeed.api.broadcasts.create({
+	name: 'Sale',
+	subscriptionGroupId: 'e012ba8c-2d90-467c-9f5e-cc615bbaef1c',
+	segmentId: 'f323222e-162a-4ec9-814e-9785282d97db',
+	messageTemplateId: '9c220c4d-14f5-4bb8-ae7d-068ce5a815f7',
+	config: {
+		type: 'V2',
+		message: { type: 'Email' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `segmentId` | `string \| number` | No | Who gets it, from segments.list. |
+| `messageTemplateId` | `string \| number` | No | What they get, from templates.list. |
+| `subscriptionGroupId` | `string \| number` | Yes | Only people subscribed to this group get it, from subscriptionGroups.list. |
+| `config` | `object` | No | How it is sent. For an email: &#123;"type": "V2", "message": &#123;"type": "Email"&#125;&#125;. rateLimit is messages a second. scheduledAt needs defaultTimezone, such as Europe/Paris. |
+| `scheduledAt` | `string` | No | Local time in defaultTimezone to send it at once it is started, such as 2027-01-15T09:00:00. |
+
+<AccordionGroup>
+<Accordion title="config full type">
+
+```text
+{
+  type: V2,
+  message: {
+    type: Email,
+    providerOverride?: SendGrid | AmazonSes | Resend | PostMark | Smtp | Test | MailChimp | Gmail
+  } | {
+    type: Sms,
+    providerOverride: Twilio,
+    senderOverride?: {
+      type: MessageSid,
+      messagingServiceSid: string
+    } | {
+      type: PhoneNumber,
+      phone: string
+    } | null
+  } | {
+    type: Sms,
+    providerOverride: SignalWire,
+    senderOverride?: {
+      type: PhoneNumber,
+      phone: string
+    } | null
+  } | {
+    type: Sms,
+    providerOverride?: Test | null,
+    senderOverride?: null
+  } | {
+    type: Webhook
+  },
+  rateLimit?: number,
+  batchSize?: number,
+  defaultTimezone?: string,
+  useIndividualTimezone?: boolean,
+  errorHandling?: PauseOnError | SkipOnError
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `workspaceId` | `string \| number \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `status` | `string \| number \| null` | No | — |
+| `version` | `string \| number \| null` | No | — |
+| `segmentId` | `string \| number \| null` | No | — |
+| `messageTemplateId` | `string \| number \| null` | No | — |
+| `subscriptionGroupId` | `string \| number \| null` | No | — |
+| `journeyId` | `string \| number \| null` | No | — |
+| `scheduledAt` | `string \| number \| null` | No | — |
+| `archived` | `boolean \| number \| string \| null` | No | — |
+| `triggeredAt` | `number \| string \| null` | No | — |
+| `createdAt` | `number \| string \| null` | No | — |
+| `updatedAt` | `number \| string \| null` | No | — |
+| `config` | `Record<string, JsonValue> \| null` | No | — |
+
+
+
+---
+
+## execute
+
+`broadcasts.execute`
+
+Make a segment, a template and a broadcast in one go and send it right away. A name that exists is refused. It cannot be paused.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.dittofeed.api.broadcasts.execute({
+	broadcastName: 'Sale',
+	segmentDefinition: {
+		entryNode: {
+			type: 'Trait',
+			id: '1',
+			path: 'plan',
+			operator: { type: 'Equals', value: 'pro' },
+		},
+		nodes: [],
+	},
+	messageTemplateDefinition: {
+		type: 'Email',
+		from: 'team@example.org',
+		subject: 'Sale',
+		body: '<p>Sale</p>',
+	},
+	subscriptionGroupId: 'e012ba8c-2d90-467c-9f5e-cc615bbaef1c',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `broadcastName` | `string` | Yes | — |
+| `segmentDefinition` | `object` | Yes | Who gets it. entryNode is the condition, and nodes has the conditions that And and Or name in children. For users on the plan pro: &#123;"entryNode": &#123;"type": "Trait", "id": "1", "path": "plan", "operator": &#123;"type": "Equals", "value": "pro"&#125;&#125;, "nodes": []&#125;. A list you fill yourself has &#123;"type": "Manual", "id": "1", "version": 1&#125; as its entryNode. |
+| `messageTemplateDefinition` | `object` | Yes | What they get. For an email: &#123;"type": "Email", "from": "team@example.org", "subject": "Hi &#123;&#123; user.firstName &#125;&#125;", "body": " ... "&#125;. The body of a Webhook template is JSON text with config and secret. Refer to keys as &#123;&#123; secrets.name &#125;&#125; there, as others can read the template. |
+| `subscriptionGroupId` | `string \| number` | Yes | Only people subscribed to this group get it, from subscriptionGroups.list. |
+
+<AccordionGroup>
+<Accordion title="segmentDefinition full type">
+
+```text
+{
+  entryNode: {
+    type: Trait,
+    id: string,
+    path: string,
+    operator: {
+      type: Equals,
+      value: string | number
+    } | {
+      type: NotEquals,
+      value: string | number
+    } | {
+      type: Exists
+    } | {
+      type: GreaterThanOrEqual,
+      value: number
+    } | {
+      type: LessThan,
+      value: number
+    } | {
+      type: NotExists
+    } | {
+      type: Within,
+      windowSeconds: number
+    } | {
+      type: AbsoluteTimestamp,
+      absoluteTimestamp: string,
+      direction: after | before
+    } | {
+      type: HasBeen,
+      comparator: GTE | LT,
+      value: string | number,
+      windowSeconds: number
+    }
+  } | {
+    type: And,
+    id: string,
+    children: string[]
+  } | {
+    type: Or,
+    id: string,
+    children: string[]
+  } | {
+    type: Performed,
+    id: string,
+    event: string,
+    times?: number,
+    timesOperator?: = |
+  >= | <, timeOperator?: Within | AfterAbsolute | BeforeAbsolute, withinSeconds?: number, absoluteTimestamp?: string, properties?: {
+    path: string,
+    operator: {
+      type: Equals,
+      value: string | number
+    } | {
+      type: NotEquals,
+      value: string | number
+    } | {
+      type: Exists
+    } | {
+      type: GreaterThanOrEqual,
+      value: number
+    } | {
+      type: LessThan,
+      value: number
+    } | {
+      type: NotExists
+    } | {
+      type: Within,
+      windowSeconds: number
+    } | {
+      type: AbsoluteTimestamp,
+      absoluteTimestamp: string,
+      direction: after | before
+    } | {
+      type: HasBeen,
+      comparator: GTE | LT,
+      value: string | number,
+      windowSeconds: number
+    }
+  }[]} | {
+    type: LastPerformed,
+    id: string,
+    event: string,
+    whereProperties?: {
+      path: string,
+      operator: {
+        type: Equals,
+        value: string | number
+      } | {
+        type: NotEquals,
+        value: string | number
+      } | {
+        type: Exists
+      } | {
+        type: GreaterThanOrEqual,
+        value: number
+      } | {
+        type: LessThan,
+        value: number
+      } | {
+        type: NotExists
+      } | {
+        type: Within,
+        windowSeconds: number
+      } | {
+        type: AbsoluteTimestamp,
+        absoluteTimestamp: string,
+        direction: after | before
+      } | {
+        type: HasBeen,
+        comparator: GTE | LT,
+        value: string | number,
+        windowSeconds: number
+      }
+    }[],
+    hasProperties?: {
+      path: string,
+      operator: {
+        type: Equals,
+        value: string | number
+      } | {
+        type: NotEquals,
+        value: string | number
+      } | {
+        type: Exists
+      } | {
+        type: GreaterThanOrEqual,
+        value: number
+      } | {
+        type: LessThan,
+        value: number
+      } | {
+        type: NotExists
+      } | {
+        type: Within,
+        windowSeconds: number
+      } | {
+        type: AbsoluteTimestamp,
+        absoluteTimestamp: string,
+        direction: after | before
+      } | {
+        type: HasBeen,
+        comparator: GTE | LT,
+        value: string | number,
+        windowSeconds: number
+      }
+    }[]
+  } | {
+    type: Email,
+    id: string,
+    event: DFInternalMessageSent | DFEmailDropped | DFEmailDelivered | DFEmailOpened | DFEmailClicked | DFEmailBounced | DFEmailMarkedSpam,
+    times?: number,
+    templateId: string
+  } | {
+    type: Broadcast,
+    id: string
+  } | {
+    type: SubscriptionGroup,
+    id: string,
+    subscriptionGroupId: string,
+    subscriptionGroupType: OptIn | OptOut
+  } | {
+    type: RandomBucket,
+    id: string,
+    percent: number
+  } | {
+    type: Includes,
+    id: string,
+    path: string,
+    item: string
+  } | {
+    type: Manual,
+    id: string,
+    version: number
+  } | {
+    type: Everyone,
+    id: string
+  } | {
+    type: KeyedPerformed,
+    id: string,
+    event: string,
+    key: string,
+    times?: number,
+    timesOperator?: = |
+  >= | <, properties?: {
+    path: string,
+    operator: {
+      type: Equals,
+      value: string | number
+    } | {
+      type: NotEquals,
+      value: string | number
+    } | {
+      type: Exists
+    } | {
+      type: GreaterThanOrEqual,
+      value: number
+    } | {
+      type: LessThan,
+      value: number
+    }
+  }[]},
+  nodes: (
+    {
+      type: Trait,
+      id: string,
+      path: string,
+      operator: {
+        type: Equals,
+        value: string | number
+      } | {
+        type: NotEquals,
+        value: string | number
+      } | {
+        type: Exists
+      } | {
+        type: GreaterThanOrEqual,
+        value: number
+      } | {
+        type: LessThan,
+        value: number
+      } | {
+        type: NotExists
+      } | {
+        type: Within,
+        windowSeconds: number
+      } | {
+        type: AbsoluteTimestamp,
+        absoluteTimestamp: string,
+        direction: after | before
+      } | {
+        type: HasBeen,
+        comparator: GTE | LT,
+        value: string | number,
+        windowSeconds: number
+      }
+    } | {
+      type: And,
+      id: string,
+      children: string[]
+    } | {
+      type: Or,
+      id: string,
+      children: string[]
+    } | {
+      type: Performed,
+      id: string,
+      event: string,
+      times?: number,
+      timesOperator?: = |
+    >= | <, timeOperator?: Within | AfterAbsolute | BeforeAbsolute, withinSeconds?: number, absoluteTimestamp?: string, properties?: {
+      path: string,
+      operator: {
+        type: Equals,
+        value: string | number
+      } | {
+        type: NotEquals,
+        value: string | number
+      } | {
+        type: Exists
+      } | {
+        type: GreaterThanOrEqual,
+        value: number
+      } | {
+        type: LessThan,
+        value: number
+      } | {
+        type: NotExists
+      } | {
+        type: Within,
+        windowSeconds: number
+      } | {
+        type: AbsoluteTimestamp,
+        absoluteTimestamp: string,
+        direction: after | before
+      } | {
+        type: HasBeen,
+        comparator: GTE | LT,
+        value: string | number,
+        windowSeconds: number
+      }
+    }[]} | {
+      type: LastPerformed,
+      id: string,
+      event: string,
+      whereProperties?: {
+        path: string,
+        operator: {
+          type: Equals,
+          value: string | number
+        } | {
+          type: NotEquals,
+          value: string | number
+        } | {
+          type: Exists
+        } | {
+          type: GreaterThanOrEqual,
+          value: number
+        } | {
+          type: LessThan,
+          value: number
+        } | {
+          type: NotExists
+        } | {
+          type: Within,
+          windowSeconds: number
+        } | {
+          type: AbsoluteTimestamp,
+          absoluteTimestamp: string,
+          direction: after | before
+        } | {
+          type: HasBeen,
+          comparator: GTE | LT,
+          value: string | number,
+          windowSeconds: number
+        }
+      }[],
+      hasProperties?: {
+        path: string,
+        operator: {
+          type: Equals,
+          value: string | number
+        } | {
+          type: NotEquals,
+          value: string | number
+        } | {
+          type: Exists
+        } | {
+          type: GreaterThanOrEqual,
+          value: number
+        } | {
+          type: LessThan,
+          value: number
+        } | {
+          type: NotExists
+        } | {
+          type: Within,
+          windowSeconds: number
+        } | {
+          type: AbsoluteTimestamp,
+          absoluteTimestamp: string,
+          direction: after | before
+        } | {
+          type: HasBeen,
+          comparator: GTE | LT,
+          value: string | number,
+          windowSeconds: number
+        }
+      }[]
+    } | {
+      type: Email,
+      id: string,
+      event: DFInternalMessageSent | DFEmailDropped | DFEmailDelivered | DFEmailOpened | DFEmailClicked | DFEmailBounced | DFEmailMarkedSpam,
+      times?: number,
+      templateId: string
+    } | {
+      type: Broadcast,
+      id: string
+    } | {
+      type: SubscriptionGroup,
+      id: string,
+      subscriptionGroupId: string,
+      subscriptionGroupType: OptIn | OptOut
+    } | {
+      type: RandomBucket,
+      id: string,
+      percent: number
+    } | {
+      type: Includes,
+      id: string,
+      path: string,
+      item: string
+    }
+  )[]
+}
+```
+</Accordion>
+
+<Accordion title="messageTemplateDefinition full type">
+
+```text
+{
+  type: Email,
+  from: string,
+  subject: string,
+  replyTo?: string,
+  cc?: string,
+  bcc?: string,
+  name?: string,
+  headers?: {
+    name: string,
+    value: string
+  }[],
+  attachmentUserProperties?: string[],
+  emailContentsType?: Code,
+  body: string
+} | {
+  type: Email,
+  from: string,
+  subject: string,
+  replyTo?: string,
+  cc?: string,
+  bcc?: string,
+  name?: string,
+  headers?: {
+    name: string,
+    value: string
+  }[],
+  attachmentUserProperties?: string[],
+  emailContentsType: LowCode,
+  body: Record<string, any>
+} | {
+  type: Sms,
+  body: string
+} | {
+  type: MobilePush,
+  title?: string,
+  body?: string,
+  imageUrl?: string,
+  android?: {
+    notification: {
+      channelId?: string
+    }
+  }
+} | {
+  type: Webhook,
+  identifierKey: string,
+  body: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `broadcastId` | `string \| number` | Yes | — |
+| `broadcastName` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## list
+
+`broadcasts.list`
+
+List broadcasts, messages that go once to a segment, with their status.
+
+**Risk:** `read`
+
+```ts
+await corsair.dittofeed.api.broadcasts.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ids` | `(string \| number)[]` | No | Only these. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  workspaceId?: string | number | null,
+  name?: string | number | null,
+  status?: string | number | null,
+  version?: string | number | null,
+  segmentId?: string | number | null,
+  messageTemplateId?: string | number | null,
+  subscriptionGroupId?: string | number | null,
+  journeyId?: string | number | null,
+  scheduledAt?: string | number | null,
+  archived?: boolean | number | string | null,
+  triggeredAt?: number | string | null,
+  createdAt?: number | string | null,
+  updatedAt?: number | string | null,
+  config?: Record<string, JsonValue> | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## pause
+
+`broadcasts.pause`
+
+Pause a broadcast that is being sent. It takes effect after the current batch.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.dittofeed.api.broadcasts.pause({ broadcastId: 'a2cdf1f3-718c-418c-a4a1-bd6362e9a78f' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `broadcastId` | `string \| number` | Yes | Id of the broadcast, from broadcasts.list. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| number` | Yes | — |
+
+
+
+---
+
+## recomputeSegment
+
+`broadcasts.recomputeSegment`
+
+Work out again who is in the segment of a broadcast, before starting it.
+
+**Risk:** `write`
+
+```ts
+await corsair.dittofeed.api.broadcasts.recomputeSegment({ broadcastId: 'a2cdf1f3-718c-418c-a4a1-bd6362e9a78f' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `broadcastId` | `string \| number` | Yes | Id of the broadcast, from broadcasts.list. |
+
+
+
+**Output:** `null`
+
+
+---
+
+## resume
+
+`broadcasts.resume`
+
+Go on sending a paused broadcast.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.dittofeed.api.broadcasts.resume({ broadcastId: 'a2cdf1f3-718c-418c-a4a1-bd6362e9a78f' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `broadcastId` | `string \| number` | Yes | Id of the broadcast, from broadcasts.list. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| number` | Yes | — |
+
+
+
+---
+
+## start
+
+`broadcasts.start`
+
+Send a broadcast that is a draft to its segment, now or at scheduledAt. This cannot be taken back for messages that went out. Look at the status in broadcasts.list afterwards.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.dittofeed.api.broadcasts.start({ broadcastId: 'a2cdf1f3-718c-418c-a4a1-bd6362e9a78f' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `broadcastId` | `string \| number` | Yes | Id of the broadcast, from broadcasts.list. |
+| `everyone` | `boolean` | No | Has to be true to send a broadcast without a segment, which goes to everyone in the subscription group. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| number` | Yes | — |
+
+
+
+---
+
+## update
+
+`broadcasts.update`
+
+Change a broadcast that is a draft. Values that are not given stay, and null clears one. config takes the place of the whole old one.
+
+**Risk:** `write`
+
+```ts
+await corsair.dittofeed.api.broadcasts.update({ id: 'a2cdf1f3-718c-418c-a4a1-bd6362e9a78f', name: 'Sale' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Id of the broadcast, from broadcasts.list. |
+| `name` | `string` | No | — |
+| `segmentId` | `string \| number \| null` | No | Who gets it, from segments.list. |
+| `messageTemplateId` | `string \| number \| null` | No | What they get, from templates.list. |
+| `subscriptionGroupId` | `string \| number \| null` | No | Only people subscribed to this group get it, from subscriptionGroups.list. |
+| `config` | `object` | No | How it is sent. For an email: &#123;"type": "V2", "message": &#123;"type": "Email"&#125;&#125;. rateLimit is messages a second. scheduledAt needs defaultTimezone, such as Europe/Paris. |
+| `scheduledAt` | `string \| null` | No | Local time in defaultTimezone to send it at once it is started, such as 2027-01-15T09:00:00. |
+
+<AccordionGroup>
+<Accordion title="config full type">
+
+```text
+{
+  type: V2,
+  message: {
+    type: Email,
+    providerOverride?: SendGrid | AmazonSes | Resend | PostMark | Smtp | Test | MailChimp | Gmail
+  } | {
+    type: Sms,
+    providerOverride: Twilio,
+    senderOverride?: {
+      type: MessageSid,
+      messagingServiceSid: string
+    } | {
+      type: PhoneNumber,
+      phone: string
+    } | null
+  } | {
+    type: Sms,
+    providerOverride: SignalWire,
+    senderOverride?: {
+      type: PhoneNumber,
+      phone: string
+    } | null
+  } | {
+    type: Sms,
+    providerOverride?: Test | null,
+    senderOverride?: null
+  } | {
+    type: Webhook
+  },
+  rateLimit?: number,
+  batchSize?: number,
+  defaultTimezone?: string,
+  useIndividualTimezone?: boolean,
+  errorHandling?: PauseOnError | SkipOnError
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `workspaceId` | `string \| number \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `status` | `string \| number \| null` | No | — |
+| `version` | `string \| number \| null` | No | — |
+| `segmentId` | `string \| number \| null` | No | — |
+| `messageTemplateId` | `string \| number \| null` | No | — |
+| `subscriptionGroupId` | `string \| number \| null` | No | — |
+| `journeyId` | `string \| number \| null` | No | — |
+| `scheduledAt` | `string \| number \| null` | No | — |
+| `archived` | `boolean \| number \| string \| null` | No | — |
+| `triggeredAt` | `number \| string \| null` | No | — |
+| `createdAt` | `number \| string \| null` | No | — |
+| `updatedAt` | `number \| string \| null` | No | — |
+| `config` | `Record<string, JsonValue> \| null` | No | — |
+
+
+
+---
+

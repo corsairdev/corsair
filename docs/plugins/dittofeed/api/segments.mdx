@@ -1,0 +1,1185 @@
+---
+title: "Dittofeed API: Segments"
+sidebarTitle: "Segments"
+description: "Dittofeed API reference for Segments: 11 `dittofeed.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Dittofeed API reference](/plugins/dittofeed/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addUsers
+
+`segments.addUsers`
+
+Add users to a Manual segment. Journeys that start with this segment can write to them.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.dittofeed.api.segments.addUsers({
+	segmentId: 'f323222e-162a-4ec9-814e-9785282d97db',
+	userIds: ['u-ana-1798182605'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `segmentId` | `string \| number` | Yes | Id of a Manual segment, from segments.list. |
+| `userIds` | `(string \| number)[]` | Yes | Ids of the users. |
+| `sync` | `boolean` | No | Answer only once it is done. Without it the answer comes at once, and users.count with segmentFilter shows when it is. |
+
+
+
+**Output:** `null`
+
+
+---
+
+## clear
+
+`segments.clear`
+
+Take all users out of a Manual segment.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.dittofeed.api.segments.clear({ segmentId: 'f323222e-162a-4ec9-814e-9785282d97db' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `segmentId` | `string \| number` | Yes | Id of a Manual segment, from segments.list. |
+
+
+
+**Output:** `null`
+
+
+---
+
+## create
+
+`segments.create`
+
+Add a segment, a group of users. It fills by itself, unless it is a Manual one. A name that exists is refused.
+
+**Risk:** `write`
+
+```ts
+await corsair.dittofeed.api.segments.create({
+	name: 'Pro',
+	definition: {
+		entryNode: {
+			type: 'Trait',
+			id: '1',
+			path: 'plan',
+			operator: { type: 'Equals', value: 'pro' },
+		},
+		nodes: [],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `definition` | `object` | Yes | Who is in it. entryNode is the condition, and nodes has the conditions that And and Or name in children. For users on the plan pro: &#123;"entryNode": &#123;"type": "Trait", "id": "1", "path": "plan", "operator": &#123;"type": "Equals", "value": "pro"&#125;&#125;, "nodes": []&#125;. A list you fill yourself has &#123;"type": "Manual", "id": "1", "version": 1&#125; as its entryNode. |
+
+<AccordionGroup>
+<Accordion title="definition full type">
+
+```text
+{
+  entryNode: {
+    type: Trait,
+    id: string,
+    path: string,
+    operator: {
+      type: Equals,
+      value: string | number
+    } | {
+      type: NotEquals,
+      value: string | number
+    } | {
+      type: Exists
+    } | {
+      type: GreaterThanOrEqual,
+      value: number
+    } | {
+      type: LessThan,
+      value: number
+    } | {
+      type: NotExists
+    } | {
+      type: Within,
+      windowSeconds: number
+    } | {
+      type: AbsoluteTimestamp,
+      absoluteTimestamp: string,
+      direction: after | before
+    } | {
+      type: HasBeen,
+      comparator: GTE | LT,
+      value: string | number,
+      windowSeconds: number
+    }
+  } | {
+    type: And,
+    id: string,
+    children: string[]
+  } | {
+    type: Or,
+    id: string,
+    children: string[]
+  } | {
+    type: Performed,
+    id: string,
+    event: string,
+    times?: number,
+    timesOperator?: = |
+  >= | <, timeOperator?: Within | AfterAbsolute | BeforeAbsolute, withinSeconds?: number, absoluteTimestamp?: string, properties?: {
+    path: string,
+    operator: {
+      type: Equals,
+      value: string | number
+    } | {
+      type: NotEquals,
+      value: string | number
+    } | {
+      type: Exists
+    } | {
+      type: GreaterThanOrEqual,
+      value: number
+    } | {
+      type: LessThan,
+      value: number
+    } | {
+      type: NotExists
+    } | {
+      type: Within,
+      windowSeconds: number
+    } | {
+      type: AbsoluteTimestamp,
+      absoluteTimestamp: string,
+      direction: after | before
+    } | {
+      type: HasBeen,
+      comparator: GTE | LT,
+      value: string | number,
+      windowSeconds: number
+    }
+  }[]} | {
+    type: LastPerformed,
+    id: string,
+    event: string,
+    whereProperties?: {
+      path: string,
+      operator: {
+        type: Equals,
+        value: string | number
+      } | {
+        type: NotEquals,
+        value: string | number
+      } | {
+        type: Exists
+      } | {
+        type: GreaterThanOrEqual,
+        value: number
+      } | {
+        type: LessThan,
+        value: number
+      } | {
+        type: NotExists
+      } | {
+        type: Within,
+        windowSeconds: number
+      } | {
+        type: AbsoluteTimestamp,
+        absoluteTimestamp: string,
+        direction: after | before
+      } | {
+        type: HasBeen,
+        comparator: GTE | LT,
+        value: string | number,
+        windowSeconds: number
+      }
+    }[],
+    hasProperties?: {
+      path: string,
+      operator: {
+        type: Equals,
+        value: string | number
+      } | {
+        type: NotEquals,
+        value: string | number
+      } | {
+        type: Exists
+      } | {
+        type: GreaterThanOrEqual,
+        value: number
+      } | {
+        type: LessThan,
+        value: number
+      } | {
+        type: NotExists
+      } | {
+        type: Within,
+        windowSeconds: number
+      } | {
+        type: AbsoluteTimestamp,
+        absoluteTimestamp: string,
+        direction: after | before
+      } | {
+        type: HasBeen,
+        comparator: GTE | LT,
+        value: string | number,
+        windowSeconds: number
+      }
+    }[]
+  } | {
+    type: Email,
+    id: string,
+    event: DFInternalMessageSent | DFEmailDropped | DFEmailDelivered | DFEmailOpened | DFEmailClicked | DFEmailBounced | DFEmailMarkedSpam,
+    times?: number,
+    templateId: string
+  } | {
+    type: Broadcast,
+    id: string
+  } | {
+    type: SubscriptionGroup,
+    id: string,
+    subscriptionGroupId: string,
+    subscriptionGroupType: OptIn | OptOut
+  } | {
+    type: RandomBucket,
+    id: string,
+    percent: number
+  } | {
+    type: Includes,
+    id: string,
+    path: string,
+    item: string
+  } | {
+    type: Manual,
+    id: string,
+    version: number
+  } | {
+    type: Everyone,
+    id: string
+  } | {
+    type: KeyedPerformed,
+    id: string,
+    event: string,
+    key: string,
+    times?: number,
+    timesOperator?: = |
+  >= | <, properties?: {
+    path: string,
+    operator: {
+      type: Equals,
+      value: string | number
+    } | {
+      type: NotEquals,
+      value: string | number
+    } | {
+      type: Exists
+    } | {
+      type: GreaterThanOrEqual,
+      value: number
+    } | {
+      type: LessThan,
+      value: number
+    }
+  }[]},
+  nodes: (
+    {
+      type: Trait,
+      id: string,
+      path: string,
+      operator: {
+        type: Equals,
+        value: string | number
+      } | {
+        type: NotEquals,
+        value: string | number
+      } | {
+        type: Exists
+      } | {
+        type: GreaterThanOrEqual,
+        value: number
+      } | {
+        type: LessThan,
+        value: number
+      } | {
+        type: NotExists
+      } | {
+        type: Within,
+        windowSeconds: number
+      } | {
+        type: AbsoluteTimestamp,
+        absoluteTimestamp: string,
+        direction: after | before
+      } | {
+        type: HasBeen,
+        comparator: GTE | LT,
+        value: string | number,
+        windowSeconds: number
+      }
+    } | {
+      type: And,
+      id: string,
+      children: string[]
+    } | {
+      type: Or,
+      id: string,
+      children: string[]
+    } | {
+      type: Performed,
+      id: string,
+      event: string,
+      times?: number,
+      timesOperator?: = |
+    >= | <, timeOperator?: Within | AfterAbsolute | BeforeAbsolute, withinSeconds?: number, absoluteTimestamp?: string, properties?: {
+      path: string,
+      operator: {
+        type: Equals,
+        value: string | number
+      } | {
+        type: NotEquals,
+        value: string | number
+      } | {
+        type: Exists
+      } | {
+        type: GreaterThanOrEqual,
+        value: number
+      } | {
+        type: LessThan,
+        value: number
+      } | {
+        type: NotExists
+      } | {
+        type: Within,
+        windowSeconds: number
+      } | {
+        type: AbsoluteTimestamp,
+        absoluteTimestamp: string,
+        direction: after | before
+      } | {
+        type: HasBeen,
+        comparator: GTE | LT,
+        value: string | number,
+        windowSeconds: number
+      }
+    }[]} | {
+      type: LastPerformed,
+      id: string,
+      event: string,
+      whereProperties?: {
+        path: string,
+        operator: {
+          type: Equals,
+          value: string | number
+        } | {
+          type: NotEquals,
+          value: string | number
+        } | {
+          type: Exists
+        } | {
+          type: GreaterThanOrEqual,
+          value: number
+        } | {
+          type: LessThan,
+          value: number
+        } | {
+          type: NotExists
+        } | {
+          type: Within,
+          windowSeconds: number
+        } | {
+          type: AbsoluteTimestamp,
+          absoluteTimestamp: string,
+          direction: after | before
+        } | {
+          type: HasBeen,
+          comparator: GTE | LT,
+          value: string | number,
+          windowSeconds: number
+        }
+      }[],
+      hasProperties?: {
+        path: string,
+        operator: {
+          type: Equals,
+          value: string | number
+        } | {
+          type: NotEquals,
+          value: string | number
+        } | {
+          type: Exists
+        } | {
+          type: GreaterThanOrEqual,
+          value: number
+        } | {
+          type: LessThan,
+          value: number
+        } | {
+          type: NotExists
+        } | {
+          type: Within,
+          windowSeconds: number
+        } | {
+          type: AbsoluteTimestamp,
+          absoluteTimestamp: string,
+          direction: after | before
+        } | {
+          type: HasBeen,
+          comparator: GTE | LT,
+          value: string | number,
+          windowSeconds: number
+        }
+      }[]
+    } | {
+      type: Email,
+      id: string,
+      event: DFInternalMessageSent | DFEmailDropped | DFEmailDelivered | DFEmailOpened | DFEmailClicked | DFEmailBounced | DFEmailMarkedSpam,
+      times?: number,
+      templateId: string
+    } | {
+      type: Broadcast,
+      id: string
+    } | {
+      type: SubscriptionGroup,
+      id: string,
+      subscriptionGroupId: string,
+      subscriptionGroupType: OptIn | OptOut
+    } | {
+      type: RandomBucket,
+      id: string,
+      percent: number
+    } | {
+      type: Includes,
+      id: string,
+      path: string,
+      item: string
+    }
+  )[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `workspaceId` | `string \| number \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `subscriptionGroupId` | `string \| number \| null` | No | — |
+| `lastRecomputed` | `number \| string \| null` | No | — |
+| `resourceType` | `string \| number \| null` | No | — |
+| `status` | `string \| number \| null` | No | — |
+| `definitionUpdatedAt` | `number \| string \| null` | No | — |
+| `createdAt` | `number \| string \| null` | No | — |
+| `updatedAt` | `number \| string \| null` | No | — |
+| `definition` | `Record<string, JsonValue> \| null` | No | — |
+
+
+
+---
+
+## delete
+
+`segments.delete`
+
+Delete a segment. Journeys and broadcasts that use it no longer find it.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.dittofeed.api.segments.delete({ id: '61e6e482-5c32-4e16-a850-dbef5b5a541d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Id of the segment, from segments.list. |
+
+
+
+**Output:** `null`
+
+
+---
+
+## export
+
+`segments.export`
+
+Get a CSV file with every user and segment, and whether the user is in it.
+
+**Risk:** `read`
+
+```ts
+await corsair.dittofeed.api.segments.export({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a file id (fil_…): pass it to another app wherever that app takes a file URL, or read its text a page at a time with corsair.files.api files.text. |
+| `sourceUrl` | `string` | No | The app's own short-lived link to this file, when it gives one. Anyone holding it can download the file until sourceUrlExpiresAt. |
+| `sourceUrlExpiresAt` | `string` | No | When sourceUrl stops working (ISO 8601), when the app says. Missing when the app gives no time. |
+
+
+
+---
+
+## getManualStatus
+
+`segments.getManualStatus`
+
+Get when Dittofeed last worked out a Manual segment as a whole. null means not yet since its last change. users.count with segmentFilter shows who is in it already.
+
+**Risk:** `read`
+
+```ts
+await corsair.dittofeed.api.segments.getManualStatus({ segmentId: 'f323222e-162a-4ec9-814e-9785282d97db' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `segmentId` | `string \| number` | Yes | Id of a Manual segment, from segments.list. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `lastComputedAt` | `string \| number \| null` | Yes | — |
+
+
+
+---
+
+## importUsers
+
+`segments.importUsers`
+
+Fill a Manual segment from a CSV file with a column id. Other columns are saved as traits of the users, as text. Journeys that start with this segment can write to them.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.dittofeed.api.segments.importUsers({
+	segmentId: 'f323222e-162a-4ec9-814e-9785282d97db',
+	file: { base64: 'aWQsY2l0eQ==', filename: 'users.csv', contentType: 'text/csv' },
+	keep: true,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `segmentId` | `string \| number` | Yes | Id of a Manual segment, from segments.list. |
+| `file` | `string \| object` | Yes | The CSV file. |
+| `keep` | `boolean` | Yes | true keeps the users who are in it. false takes everyone out who is not in the file. |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+
+## list
+
+`segments.list`
+
+List segments with their conditions.
+
+**Risk:** `read`
+
+```ts
+await corsair.dittofeed.api.segments.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ids` | `(string \| number)[]` | No | Only these. |
+| `resourceType` | `Declarative \| Internal` | No | Internal ones are made by Dittofeed itself. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `segments` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="segments full type">
+
+```text
+{
+  id?: string | number | null,
+  workspaceId?: string | number | null,
+  name?: string | number | null,
+  subscriptionGroupId?: string | number | null,
+  lastRecomputed?: number | string | null,
+  resourceType?: string | number | null,
+  status?: string | number | null,
+  definitionUpdatedAt?: number | string | null,
+  createdAt?: number | string | null,
+  updatedAt?: number | string | null,
+  definition?: Record<string, JsonValue> | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## replaceUsers
+
+`segments.replaceUsers`
+
+Fill a Manual segment with these users only. Everyone else leaves it. Journeys that start with this segment can write to them.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.dittofeed.api.segments.replaceUsers({
+	segmentId: 'f323222e-162a-4ec9-814e-9785282d97db',
+	userIds: ['u-ana-1798182605'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `segmentId` | `string \| number` | Yes | Id of a Manual segment, from segments.list. |
+| `userIds` | `(string \| number)[]` | Yes | Ids of all users it should have. |
+| `sync` | `boolean` | No | Answer only once it is done. Without it the answer comes at once, and users.count with segmentFilter shows when it is. |
+
+
+
+**Output:** `null`
+
+
+---
+
+## setStatus
+
+`segments.setStatus`
+
+Stop or start working out a segment. While it is paused, nobody enters or leaves. Not for Manual segments.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.dittofeed.api.segments.setStatus({ id: '61e6e482-5c32-4e16-a850-dbef5b5a541d', status: 'Paused' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Id of the segment, from segments.list. |
+| `status` | `Running \| Paused` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `workspaceId` | `string \| number \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `subscriptionGroupId` | `string \| number \| null` | No | — |
+| `lastRecomputed` | `number \| string \| null` | No | — |
+| `resourceType` | `string \| number \| null` | No | — |
+| `status` | `string \| number \| null` | No | — |
+| `definitionUpdatedAt` | `number \| string \| null` | No | — |
+| `createdAt` | `number \| string \| null` | No | — |
+| `updatedAt` | `number \| string \| null` | No | — |
+| `definition` | `Record<string, JsonValue> \| null` | No | — |
+
+
+
+---
+
+## update
+
+`segments.update`
+
+Rename a segment or change its conditions. Who is in it is worked out again, and journeys that start with it can write to the users who enter.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.dittofeed.api.segments.update({ id: '61e6e482-5c32-4e16-a850-dbef5b5a541d', name: 'Pro users' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Id of the segment, from segments.list. |
+| `name` | `string` | No | — |
+| `definition` | `object` | No | Takes the place of the old one. entryNode is the condition, and nodes has the conditions that And and Or name in children. For users on the plan pro: &#123;"entryNode": &#123;"type": "Trait", "id": "1", "path": "plan", "operator": &#123;"type": "Equals", "value": "pro"&#125;&#125;, "nodes": []&#125;. A list you fill yourself has &#123;"type": "Manual", "id": "1", "version": 1&#125; as its entryNode. |
+
+<AccordionGroup>
+<Accordion title="definition full type">
+
+```text
+{
+  entryNode: {
+    type: Trait,
+    id: string,
+    path: string,
+    operator: {
+      type: Equals,
+      value: string | number
+    } | {
+      type: NotEquals,
+      value: string | number
+    } | {
+      type: Exists
+    } | {
+      type: GreaterThanOrEqual,
+      value: number
+    } | {
+      type: LessThan,
+      value: number
+    } | {
+      type: NotExists
+    } | {
+      type: Within,
+      windowSeconds: number
+    } | {
+      type: AbsoluteTimestamp,
+      absoluteTimestamp: string,
+      direction: after | before
+    } | {
+      type: HasBeen,
+      comparator: GTE | LT,
+      value: string | number,
+      windowSeconds: number
+    }
+  } | {
+    type: And,
+    id: string,
+    children: string[]
+  } | {
+    type: Or,
+    id: string,
+    children: string[]
+  } | {
+    type: Performed,
+    id: string,
+    event: string,
+    times?: number,
+    timesOperator?: = |
+  >= | <, timeOperator?: Within | AfterAbsolute | BeforeAbsolute, withinSeconds?: number, absoluteTimestamp?: string, properties?: {
+    path: string,
+    operator: {
+      type: Equals,
+      value: string | number
+    } | {
+      type: NotEquals,
+      value: string | number
+    } | {
+      type: Exists
+    } | {
+      type: GreaterThanOrEqual,
+      value: number
+    } | {
+      type: LessThan,
+      value: number
+    } | {
+      type: NotExists
+    } | {
+      type: Within,
+      windowSeconds: number
+    } | {
+      type: AbsoluteTimestamp,
+      absoluteTimestamp: string,
+      direction: after | before
+    } | {
+      type: HasBeen,
+      comparator: GTE | LT,
+      value: string | number,
+      windowSeconds: number
+    }
+  }[]} | {
+    type: LastPerformed,
+    id: string,
+    event: string,
+    whereProperties?: {
+      path: string,
+      operator: {
+        type: Equals,
+        value: string | number
+      } | {
+        type: NotEquals,
+        value: string | number
+      } | {
+        type: Exists
+      } | {
+        type: GreaterThanOrEqual,
+        value: number
+      } | {
+        type: LessThan,
+        value: number
+      } | {
+        type: NotExists
+      } | {
+        type: Within,
+        windowSeconds: number
+      } | {
+        type: AbsoluteTimestamp,
+        absoluteTimestamp: string,
+        direction: after | before
+      } | {
+        type: HasBeen,
+        comparator: GTE | LT,
+        value: string | number,
+        windowSeconds: number
+      }
+    }[],
+    hasProperties?: {
+      path: string,
+      operator: {
+        type: Equals,
+        value: string | number
+      } | {
+        type: NotEquals,
+        value: string | number
+      } | {
+        type: Exists
+      } | {
+        type: GreaterThanOrEqual,
+        value: number
+      } | {
+        type: LessThan,
+        value: number
+      } | {
+        type: NotExists
+      } | {
+        type: Within,
+        windowSeconds: number
+      } | {
+        type: AbsoluteTimestamp,
+        absoluteTimestamp: string,
+        direction: after | before
+      } | {
+        type: HasBeen,
+        comparator: GTE | LT,
+        value: string | number,
+        windowSeconds: number
+      }
+    }[]
+  } | {
+    type: Email,
+    id: string,
+    event: DFInternalMessageSent | DFEmailDropped | DFEmailDelivered | DFEmailOpened | DFEmailClicked | DFEmailBounced | DFEmailMarkedSpam,
+    times?: number,
+    templateId: string
+  } | {
+    type: Broadcast,
+    id: string
+  } | {
+    type: SubscriptionGroup,
+    id: string,
+    subscriptionGroupId: string,
+    subscriptionGroupType: OptIn | OptOut
+  } | {
+    type: RandomBucket,
+    id: string,
+    percent: number
+  } | {
+    type: Includes,
+    id: string,
+    path: string,
+    item: string
+  } | {
+    type: Manual,
+    id: string,
+    version: number
+  } | {
+    type: Everyone,
+    id: string
+  } | {
+    type: KeyedPerformed,
+    id: string,
+    event: string,
+    key: string,
+    times?: number,
+    timesOperator?: = |
+  >= | <, properties?: {
+    path: string,
+    operator: {
+      type: Equals,
+      value: string | number
+    } | {
+      type: NotEquals,
+      value: string | number
+    } | {
+      type: Exists
+    } | {
+      type: GreaterThanOrEqual,
+      value: number
+    } | {
+      type: LessThan,
+      value: number
+    }
+  }[]},
+  nodes: (
+    {
+      type: Trait,
+      id: string,
+      path: string,
+      operator: {
+        type: Equals,
+        value: string | number
+      } | {
+        type: NotEquals,
+        value: string | number
+      } | {
+        type: Exists
+      } | {
+        type: GreaterThanOrEqual,
+        value: number
+      } | {
+        type: LessThan,
+        value: number
+      } | {
+        type: NotExists
+      } | {
+        type: Within,
+        windowSeconds: number
+      } | {
+        type: AbsoluteTimestamp,
+        absoluteTimestamp: string,
+        direction: after | before
+      } | {
+        type: HasBeen,
+        comparator: GTE | LT,
+        value: string | number,
+        windowSeconds: number
+      }
+    } | {
+      type: And,
+      id: string,
+      children: string[]
+    } | {
+      type: Or,
+      id: string,
+      children: string[]
+    } | {
+      type: Performed,
+      id: string,
+      event: string,
+      times?: number,
+      timesOperator?: = |
+    >= | <, timeOperator?: Within | AfterAbsolute | BeforeAbsolute, withinSeconds?: number, absoluteTimestamp?: string, properties?: {
+      path: string,
+      operator: {
+        type: Equals,
+        value: string | number
+      } | {
+        type: NotEquals,
+        value: string | number
+      } | {
+        type: Exists
+      } | {
+        type: GreaterThanOrEqual,
+        value: number
+      } | {
+        type: LessThan,
+        value: number
+      } | {
+        type: NotExists
+      } | {
+        type: Within,
+        windowSeconds: number
+      } | {
+        type: AbsoluteTimestamp,
+        absoluteTimestamp: string,
+        direction: after | before
+      } | {
+        type: HasBeen,
+        comparator: GTE | LT,
+        value: string | number,
+        windowSeconds: number
+      }
+    }[]} | {
+      type: LastPerformed,
+      id: string,
+      event: string,
+      whereProperties?: {
+        path: string,
+        operator: {
+          type: Equals,
+          value: string | number
+        } | {
+          type: NotEquals,
+          value: string | number
+        } | {
+          type: Exists
+        } | {
+          type: GreaterThanOrEqual,
+          value: number
+        } | {
+          type: LessThan,
+          value: number
+        } | {
+          type: NotExists
+        } | {
+          type: Within,
+          windowSeconds: number
+        } | {
+          type: AbsoluteTimestamp,
+          absoluteTimestamp: string,
+          direction: after | before
+        } | {
+          type: HasBeen,
+          comparator: GTE | LT,
+          value: string | number,
+          windowSeconds: number
+        }
+      }[],
+      hasProperties?: {
+        path: string,
+        operator: {
+          type: Equals,
+          value: string | number
+        } | {
+          type: NotEquals,
+          value: string | number
+        } | {
+          type: Exists
+        } | {
+          type: GreaterThanOrEqual,
+          value: number
+        } | {
+          type: LessThan,
+          value: number
+        } | {
+          type: NotExists
+        } | {
+          type: Within,
+          windowSeconds: number
+        } | {
+          type: AbsoluteTimestamp,
+          absoluteTimestamp: string,
+          direction: after | before
+        } | {
+          type: HasBeen,
+          comparator: GTE | LT,
+          value: string | number,
+          windowSeconds: number
+        }
+      }[]
+    } | {
+      type: Email,
+      id: string,
+      event: DFInternalMessageSent | DFEmailDropped | DFEmailDelivered | DFEmailOpened | DFEmailClicked | DFEmailBounced | DFEmailMarkedSpam,
+      times?: number,
+      templateId: string
+    } | {
+      type: Broadcast,
+      id: string
+    } | {
+      type: SubscriptionGroup,
+      id: string,
+      subscriptionGroupId: string,
+      subscriptionGroupType: OptIn | OptOut
+    } | {
+      type: RandomBucket,
+      id: string,
+      percent: number
+    } | {
+      type: Includes,
+      id: string,
+      path: string,
+      item: string
+    }
+  )[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `workspaceId` | `string \| number \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `subscriptionGroupId` | `string \| number \| null` | No | — |
+| `lastRecomputed` | `number \| string \| null` | No | — |
+| `resourceType` | `string \| number \| null` | No | — |
+| `status` | `string \| number \| null` | No | — |
+| `definitionUpdatedAt` | `number \| string \| null` | No | — |
+| `createdAt` | `number \| string \| null` | No | — |
+| `updatedAt` | `number \| string \| null` | No | — |
+| `definition` | `Record<string, JsonValue> \| null` | No | — |
+
+
+
+---
+

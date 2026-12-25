@@ -1,0 +1,524 @@
+---
+title: "Dittofeed API: Templates"
+sidebarTitle: "Templates"
+description: "Dittofeed API reference for Templates: 7 `dittofeed.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Dittofeed API reference](/plugins/dittofeed/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`templates.create`
+
+Add a message template. A name that exists is refused.
+
+**Risk:** `write`
+
+```ts
+await corsair.dittofeed.api.templates.create({
+	name: 'Welcome',
+	definition: {
+		type: 'Email',
+		from: 'team@example.org',
+		subject: 'Hi {{ user.firstName }}',
+		body: '<p>Hello</p>',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | — |
+| `definition` | `object` | Yes | The message. For an email: &#123;"type": "Email", "from": "team@example.org", "subject": "Hi &#123;&#123; user.firstName &#125;&#125;", "body": " ... "&#125;. The body of a Webhook template is JSON text with config and secret. Refer to keys as &#123;&#123; secrets.name &#125;&#125; there, as others can read the template. |
+
+<AccordionGroup>
+<Accordion title="definition full type">
+
+```text
+{
+  type: Email,
+  from: string,
+  subject: string,
+  replyTo?: string,
+  cc?: string,
+  bcc?: string,
+  name?: string,
+  headers?: {
+    name: string,
+    value: string
+  }[],
+  attachmentUserProperties?: string[],
+  emailContentsType?: Code,
+  body: string
+} | {
+  type: Email,
+  from: string,
+  subject: string,
+  replyTo?: string,
+  cc?: string,
+  bcc?: string,
+  name?: string,
+  headers?: {
+    name: string,
+    value: string
+  }[],
+  attachmentUserProperties?: string[],
+  emailContentsType: LowCode,
+  body: Record<string, any>
+} | {
+  type: Sms,
+  body: string
+} | {
+  type: MobilePush,
+  title?: string,
+  body?: string,
+  imageUrl?: string,
+  android?: {
+    notification: {
+      channelId?: string
+    }
+  }
+} | {
+  type: Webhook,
+  identifierKey: string,
+  body: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `workspaceId` | `string \| number \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `type` | `string \| number \| null` | No | — |
+| `createdAt` | `number \| string \| null` | No | — |
+| `updatedAt` | `number \| string \| null` | No | — |
+| `definition` | `Record<string, JsonValue> \| null` | No | — |
+| `draft` | `Record<string, JsonValue> \| null` | No | — |
+
+
+
+---
+
+## delete
+
+`templates.delete`
+
+Delete a message template. Journeys and broadcasts that use it can no longer send it.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.dittofeed.api.templates.delete({ id: '9c220c4d-14f5-4bb8-ae7d-068ce5a815f7', type: 'Email' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Id of the template, from templates.list. |
+| `type` | `Email \| MobilePush \| Sms \| Webhook` | Yes | Channel of the template. |
+
+
+
+**Output:** `null`
+
+
+---
+
+## list
+
+`templates.list`
+
+List message templates with their text. draft is a change that is not live yet.
+
+**Risk:** `read`
+
+```ts
+await corsair.dittofeed.api.templates.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ids` | `(string \| number)[]` | No | Only these. |
+| `resourceType` | `Declarative \| Internal` | No | Internal ones are made by Dittofeed itself. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `templates` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="templates full type">
+
+```text
+{
+  id?: string | number | null,
+  workspaceId?: string | number | null,
+  name?: string | number | null,
+  type?: string | number | null,
+  createdAt?: number | string | null,
+  updatedAt?: number | string | null,
+  definition?: Record<string, JsonValue> | null,
+  draft?: Record<string, JsonValue> | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## render
+
+`templates.render`
+
+Fill in texts for a user without sending anything. Secrets show as asterisks. Each text gives Ok with a value, or Err.
+
+**Risk:** `read`
+
+```ts
+await corsair.dittofeed.api.templates.render({
+	channel: 'Email',
+	contents: {
+		subject: { type: 'PlainText', value: 'Hi {{ user.firstName }}' },
+	},
+	userProperties: { firstName: 'Ana' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `channel` | `Email \| MobilePush \| Sms \| Webhook` | Yes | — |
+| `contents` | `object` | Yes | The texts, each under a name of your choice. |
+| `userProperties` | `Record<string, JsonValue>` | Yes | Values of the user, such as firstName. |
+| `subscriptionGroupId` | `string \| number` | No | For the unsubscribe link, from subscriptionGroups.list. |
+
+<AccordionGroup>
+<Accordion title="contents full type">
+
+```text
+Record<string, {
+  type: PlainText | Mjml,
+  value: string
+}>
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contents` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="contents full type">
+
+```text
+Record<string, {
+  type?: string | number | null,
+  value?: string | number | null,
+  err?: string | number | null
+}>
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## send
+
+`templates.send`
+
+Send a template to users right away. With subscriptionGroupId, people who are not subscribed are skipped. Without it everyone gets the message, also who unsubscribed, so leave it out only for messages people need, such as receipts. Look at the type of each result.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.dittofeed.api.templates.send({
+	templateId: '9c220c4d-14f5-4bb8-ae7d-068ce5a815f7',
+	channel: 'Email',
+	users: [{ id: 'u-ana-1798182605' }],
+	subscriptionGroupId: 'e012ba8c-2d90-467c-9f5e-cc615bbaef1c',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `templateId` | `string \| number` | Yes | Id of the template, from templates.list. |
+| `channel` | `Email \| Sms \| Webhook` | Yes | — |
+| `subscriptionGroupId` | `string \| number` | No | Group that decides who may get it, from subscriptionGroups.list. |
+| `ignoreSubscriptions` | `boolean` | No | Has to be true to send without subscriptionGroupId. |
+| `users` | `object[]` | Yes | Who gets it. |
+| `context` | `Record<string, JsonValue>` | No | Kept with each message. |
+| `provider` | `SendGrid \| AmazonSes \| Resend \| PostMark \| Smtp \| Test \| MailChimp \| Gmail \| Twilio \| SignalWire` | No | The provider to send with, in place of the default one. Test sends nothing. |
+
+<AccordionGroup>
+<Accordion title="users full type">
+
+```text
+{
+  id: string | number,
+  properties?: Record<string, JsonValue>,
+  messageId?: string | number,
+  context?: Record<string, JsonValue>
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  userId?: string | number | null,
+  type?: string | number | null,
+  messageId?: string | number | null,
+  reason?: string | number | null,
+  error?: Record<string, JsonValue> | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## sendTest
+
+`templates.sendTest`
+
+Send a template once, for real, to the address in userProperties. A draft goes before the live text. type is Err when it was not sent, with suggestions.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.dittofeed.api.templates.sendTest({
+	templateId: '9c220c4d-14f5-4bb8-ae7d-068ce5a815f7',
+	channel: 'Email',
+	userProperties: { email: 'ana@example.org', firstName: 'Ana' },
+	provider: 'Test',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `templateId` | `string \| number` | Yes | Id of the template, from templates.list. |
+| `channel` | `Email \| MobilePush \| Sms \| Webhook` | Yes | — |
+| `userProperties` | `Record<string, JsonValue>` | Yes | Values of the user. Needs the address: email, phone or deviceToken. |
+| `provider` | `SendGrid \| AmazonSes \| Resend \| PostMark \| Smtp \| Test \| MailChimp \| Gmail \| Twilio \| SignalWire` | No | The provider to send with, in place of the default one. Test sends nothing. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `string \| number` | Yes | — |
+| `value` | `Record<string, JsonValue> \| null` | No | — |
+| `err` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="err full type">
+
+```text
+{
+  suggestions?: (string | number)[] | null,
+  responseData?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`templates.update`
+
+Change a message template. Journeys and broadcasts send the new definition from then on. A draft is only used by templates.sendTest.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.dittofeed.api.templates.update({ id: '9c220c4d-14f5-4bb8-ae7d-068ce5a815f7', name: 'Welcome' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Id of the template, from templates.list. |
+| `name` | `string` | No | — |
+| `definition` | `object` | No | Takes the place of the old one. For an email: &#123;"type": "Email", "from": "team@example.org", "subject": "Hi &#123;&#123; user.firstName &#125;&#125;", "body": " ... "&#125;. The body of a Webhook template is JSON text with config and secret. Refer to keys as &#123;&#123; secrets.name &#125;&#125; there, as others can read the template. |
+| `draft` | `object \| null` | No | A change to try first. null drops the draft. |
+
+<AccordionGroup>
+<Accordion title="definition full type">
+
+```text
+{
+  type: Email,
+  from: string,
+  subject: string,
+  replyTo?: string,
+  cc?: string,
+  bcc?: string,
+  name?: string,
+  headers?: {
+    name: string,
+    value: string
+  }[],
+  attachmentUserProperties?: string[],
+  emailContentsType?: Code,
+  body: string
+} | {
+  type: Email,
+  from: string,
+  subject: string,
+  replyTo?: string,
+  cc?: string,
+  bcc?: string,
+  name?: string,
+  headers?: {
+    name: string,
+    value: string
+  }[],
+  attachmentUserProperties?: string[],
+  emailContentsType: LowCode,
+  body: Record<string, any>
+} | {
+  type: Sms,
+  body: string
+} | {
+  type: MobilePush,
+  title?: string,
+  body?: string,
+  imageUrl?: string,
+  android?: {
+    notification: {
+      channelId?: string
+    }
+  }
+} | {
+  type: Webhook,
+  identifierKey: string,
+  body: string
+}
+```
+</Accordion>
+
+<Accordion title="draft full type">
+
+```text
+{
+  type: Email,
+  from: string,
+  subject: string,
+  replyTo?: string,
+  cc?: string,
+  bcc?: string,
+  name?: string,
+  headers?: {
+    name: string,
+    value: string
+  }[],
+  attachmentUserProperties?: string[],
+  emailContentsType?: Code,
+  body: string
+} | {
+  type: Email,
+  from: string,
+  subject: string,
+  replyTo?: string,
+  cc?: string,
+  bcc?: string,
+  name?: string,
+  headers?: {
+    name: string,
+    value: string
+  }[],
+  attachmentUserProperties?: string[],
+  emailContentsType: LowCode,
+  body: Record<string, any>
+} | {
+  type: Sms,
+  body: string
+} | {
+  type: MobilePush,
+  title?: string,
+  body?: string,
+  imageUrl?: string,
+  android?: {
+    notification: {
+      channelId?: string
+    }
+  }
+} | {
+  type: Webhook,
+  identifierKey: string,
+  body: string
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `workspaceId` | `string \| number \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `type` | `string \| number \| null` | No | — |
+| `createdAt` | `number \| string \| null` | No | — |
+| `updatedAt` | `number \| string \| null` | No | — |
+| `definition` | `Record<string, JsonValue> \| null` | No | — |
+| `draft` | `Record<string, JsonValue> \| null` | No | — |
+
+
+
+---
+

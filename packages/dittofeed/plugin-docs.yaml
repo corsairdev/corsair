@@ -1,0 +1,367 @@
+displayName: Dittofeed
+domain: dittofeed.com
+description: 'Run customer messaging on your own Dittofeed server: users and events, segments, journeys, templates
+  and broadcasts.'
+category: marketing
+readmeAuthLine: In Dittofeed, open Settings, then Admin API Keys, and create a key. Copy it right away, as it is
+  shown once. The id of the workspace is on the same page. Enter the address of your server, such as https://dittofeed.example.org.
+  Corsair has to be able to reach it over HTTPS.
+recommendedAuth: api_key
+connect:
+  fields:
+    base_url:
+      required: true
+      label: Server address
+      placeholder: https://dittofeed.example.org
+    workspace_id:
+      required: true
+      label: Workspace id
+      placeholder: From Settings > Admin API Keys
+    api_key:
+      required: true
+      label: Admin API key
+      placeholder: From Settings > Admin API Keys
+  check:
+    op: userProperties.list
+overviewNote: 'In Dittofeed, open Settings, then Admin API Keys, and create a key. Copy it right away, as it is
+  shown once. The id of the workspace is on the same page. Enter the address of your server, such as https://dittofeed.example.org.
+  Corsair has to be able to reach it over HTTPS.
+
+
+  Works with your own Dittofeed server, tested with version 0.23. A key belongs to one workspace. The events operations
+  send with a write key of the workspace, which the plugin finds by itself. Saving a name that exists would change
+  that record in Dittofeed, so the create operations refuse it. Manual segments need a server that runs with USE_GLOBAL_COMPUTED_PROPERTIES=true,
+  or Dittofeed 0.23 cannot finish changes to them. Segments and journeys follow new events within a minute or so.
+  Keep keys for webhooks in the settings of Dittofeed and not in templates. Dittofeed has no webhooks about its
+  own events, so this plugin has no triggers.
+
+
+  [Dittofeed API reference](https://docs.dittofeed.com/api-reference)'
+examples:
+  read:
+    path: users.list
+    title: Find users in a segment
+    args:
+      segmentFilter:
+      - 61e6e482-5c32-4e16-a850-dbef5b5a541d
+      limit: 20
+  write:
+    path: userProperties.create
+    title: Add a user property
+    args:
+      name: plan
+      definition:
+        type: Trait
+        path: plan
+apiExamples:
+  users.list:
+    args:
+      limit: 1
+  users.count:
+    args:
+      segmentFilter:
+      - f323222e-162a-4ec9-814e-9785282d97db
+  users.listSubscriptions:
+    args:
+      userId: u-ana-1798182605
+  users.delete:
+    args:
+      userIds:
+      - u-ana-1798182605
+  events.list:
+    args: {}
+  events.listTraits:
+    args: {}
+  events.listProperties:
+    args: {}
+  events.identify:
+    args:
+      userId: u-ana-1798182605
+      traits:
+        email: ana@example.org
+        plan: pro
+  events.track:
+    args:
+      event: Order placed
+      userId: u-ana-1798182605
+      properties:
+        total: 12.5
+  events.group:
+    args:
+      groupId: acme
+      userId: u-ana-1798182605
+  events.batch:
+    args:
+      batch:
+      - type: track
+        userId: u-ana-1798182605
+        event: Signed up
+  userProperties.list:
+    args: {}
+  userProperties.create:
+    args:
+      name: plan
+      definition:
+        type: Trait
+        path: plan
+  userProperties.update:
+    args:
+      id: e5b3b75d-3793-4562-8b38-f612d211da74
+      definition:
+        type: Trait
+        path: plan
+  userProperties.delete:
+    args:
+      id: e5b3b75d-3793-4562-8b38-f612d211da74
+  userProperties.setStatus:
+    args:
+      id: e5b3b75d-3793-4562-8b38-f612d211da74
+      status: Paused
+  segments.list:
+    args: {}
+  segments.create:
+    args:
+      name: Pro
+      definition:
+        entryNode:
+          type: Trait
+          id: '1'
+          path: plan
+          operator:
+            type: Equals
+            value: pro
+        nodes: []
+  segments.update:
+    args:
+      id: 61e6e482-5c32-4e16-a850-dbef5b5a541d
+      name: Pro users
+  segments.setStatus:
+    args:
+      id: 61e6e482-5c32-4e16-a850-dbef5b5a541d
+      status: Paused
+  segments.addUsers:
+    args:
+      segmentId: f323222e-162a-4ec9-814e-9785282d97db
+      userIds:
+      - u-ana-1798182605
+  segments.replaceUsers:
+    args:
+      segmentId: f323222e-162a-4ec9-814e-9785282d97db
+      userIds:
+      - u-ana-1798182605
+  segments.importUsers:
+    args:
+      segmentId: f323222e-162a-4ec9-814e-9785282d97db
+      file:
+        base64: aWQsY2l0eQ==
+        filename: users.csv
+        contentType: text/csv
+      keep: true
+  segments.clear:
+    args:
+      segmentId: f323222e-162a-4ec9-814e-9785282d97db
+  segments.getManualStatus:
+    args:
+      segmentId: f323222e-162a-4ec9-814e-9785282d97db
+  segments.export:
+    args: {}
+  segments.delete:
+    args:
+      id: 61e6e482-5c32-4e16-a850-dbef5b5a541d
+  journeys.list:
+    args: {}
+  journeys.create:
+    args:
+      name: Thanks
+      definition:
+        entryNode:
+          type: EventEntryNode
+          event: Order placed
+          child: thanks
+        exitNode:
+          type: ExitNode
+        nodes:
+        - id: thanks
+          type: MessageNode
+          name: Thanks
+          variant:
+            type: Email
+            templateId: 9c220c4d-14f5-4bb8-ae7d-068ce5a815f7
+          child: ExitNode
+  journeys.update:
+    args:
+      id: 4b254b5a-ded1-40c4-a506-70f4dabe74e0
+      name: Thanks
+  journeys.setStatus:
+    args:
+      id: 4b254b5a-ded1-40c4-a506-70f4dabe74e0
+      status: Running
+  journeys.delete:
+    args:
+      id: 4b254b5a-ded1-40c4-a506-70f4dabe74e0
+  journeys.getStats:
+    args: {}
+  templates.list:
+    args: {}
+  templates.create:
+    args:
+      name: Welcome
+      definition:
+        type: Email
+        from: team@example.org
+        subject: Hi {{ user.firstName }}
+        body: <p>Hello</p>
+  templates.update:
+    args:
+      id: 9c220c4d-14f5-4bb8-ae7d-068ce5a815f7
+      name: Welcome
+  templates.delete:
+    args:
+      id: 9c220c4d-14f5-4bb8-ae7d-068ce5a815f7
+      type: Email
+  templates.render:
+    args:
+      channel: Email
+      contents:
+        subject:
+          type: PlainText
+          value: Hi {{ user.firstName }}
+      userProperties:
+        firstName: Ana
+  templates.sendTest:
+    args:
+      templateId: 9c220c4d-14f5-4bb8-ae7d-068ce5a815f7
+      channel: Email
+      userProperties:
+        email: ana@example.org
+        firstName: Ana
+      provider: Test
+  templates.send:
+    args:
+      templateId: 9c220c4d-14f5-4bb8-ae7d-068ce5a815f7
+      channel: Email
+      users:
+      - id: u-ana-1798182605
+      subscriptionGroupId: e012ba8c-2d90-467c-9f5e-cc615bbaef1c
+  subscriptionGroups.list:
+    args: {}
+  subscriptionGroups.create:
+    args:
+      name: News
+      type: OptOut
+      channel: Email
+  subscriptionGroups.update:
+    args:
+      id: e012ba8c-2d90-467c-9f5e-cc615bbaef1c
+      name: News
+  subscriptionGroups.delete:
+    args:
+      id: e012ba8c-2d90-467c-9f5e-cc615bbaef1c
+  subscriptionGroups.setSubscriptions:
+    args:
+      userUpdates:
+      - userId: u-ana-1798182605
+        changes:
+          e012ba8c-2d90-467c-9f5e-cc615bbaef1c: false
+  subscriptionGroups.importUsers:
+    args:
+      subscriptionGroupId: e012ba8c-2d90-467c-9f5e-cc615bbaef1c
+      file:
+        base64: aWQsY2l0eQ==
+        filename: users.csv
+        contentType: text/csv
+  broadcasts.list:
+    args: {}
+  broadcasts.create:
+    args:
+      name: Sale
+      subscriptionGroupId: e012ba8c-2d90-467c-9f5e-cc615bbaef1c
+      segmentId: f323222e-162a-4ec9-814e-9785282d97db
+      messageTemplateId: 9c220c4d-14f5-4bb8-ae7d-068ce5a815f7
+      config:
+        type: V2
+        message:
+          type: Email
+  broadcasts.update:
+    args:
+      id: a2cdf1f3-718c-418c-a4a1-bd6362e9a78f
+      name: Sale
+  broadcasts.start:
+    args:
+      broadcastId: a2cdf1f3-718c-418c-a4a1-bd6362e9a78f
+  broadcasts.pause:
+    args:
+      broadcastId: a2cdf1f3-718c-418c-a4a1-bd6362e9a78f
+  broadcasts.resume:
+    args:
+      broadcastId: a2cdf1f3-718c-418c-a4a1-bd6362e9a78f
+  broadcasts.cancel:
+    args:
+      broadcastId: a2cdf1f3-718c-418c-a4a1-bd6362e9a78f
+  broadcasts.archive:
+    args:
+      broadcastId: a2cdf1f3-718c-418c-a4a1-bd6362e9a78f
+      archived: true
+  broadcasts.recomputeSegment:
+    args:
+      broadcastId: a2cdf1f3-718c-418c-a4a1-bd6362e9a78f
+  broadcasts.execute:
+    args:
+      broadcastName: Sale
+      segmentDefinition:
+        entryNode:
+          type: Trait
+          id: '1'
+          path: plan
+          operator:
+            type: Equals
+            value: pro
+        nodes: []
+      messageTemplateDefinition:
+        type: Email
+        from: team@example.org
+        subject: Sale
+        body: <p>Sale</p>
+      subscriptionGroupId: e012ba8c-2d90-467c-9f5e-cc615bbaef1c
+  deliveries.list:
+    args: {}
+  deliveries.count:
+    args: {}
+  deliveries.export:
+    args: {}
+  groups.listUsers:
+    args:
+      groupId: acme
+  groups.listByUser:
+    args:
+      userId: u-ana-1798182605
+  computedProperties.listPeriods:
+    args:
+      step: ComputeState
+  computedProperties.recompute:
+    args: {}
+  analysis.getChart:
+    args:
+      startDate: '2026-12-20T00:00:00Z'
+      endDate: '2026-12-31T00:00:00Z'
+  analysis.getSummary:
+    args:
+      startDate: '2026-12-20T00:00:00Z'
+      endDate: '2026-12-31T00:00:00Z'
+  analysis.getJourneyStats:
+    args:
+      journeyId: 4b254b5a-ded1-40c4-a506-70f4dabe74e0
+      startDate: '2026-12-20T00:00:00Z'
+      endDate: '2026-12-31T00:00:00Z'
+  writeKeys.list:
+    args: {}
+  writeKeys.create:
+    args:
+      writeKeyName: corsair
+  writeKeys.delete:
+    args:
+      writeKeyName: corsair
+  settings.setDefaultEmailProvider:
+    args:
+      emailProvider: SendGrid
+      fromAddress: team@example.org
