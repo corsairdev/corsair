@@ -780,6 +780,7 @@ export const BaseProviders = [
 	'pipefy',
 	'plugandpay',
 	'repairdesk',
+	'productive',
 	'rezdy',
 	'rocketchat',
 	'samcart',
@@ -2628,6 +2629,7 @@ export const ProviderDisplayNames = {
 	pipefy: 'Pipefy',
 	plugandpay: 'Plug&Pay',
 	repairdesk: 'RepairDesk',
+	productive: 'Productive',
 	rezdy: 'Rezdy',
 	rocketchat: 'Rocket.Chat',
 	samcart: 'SamCart',
@@ -4483,6 +4485,7 @@ export type AllProviders =
 	| 'pipefy'
 	| 'plugandpay'
 	| 'repairdesk'
+	| 'productive'
 	| 'rezdy'
 	| 'rocketchat'
 	| 'samcart'
