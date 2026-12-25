@@ -251,7 +251,15 @@ export const TaxTaxonBreakdown = z.looseObject({
 	taxonRank: z.string().nullish(),
 	scientificName: z.string().nullish(),
 	species: z.number().nullish(),
-	breakdown: open.array().nullish(),
+	breakdown: z
+		.looseObject({
+			taxonID: z.string().nullish(),
+			taxonRank: z.string().nullish(),
+			scientificName: z.string().nullish(),
+			species: z.number().nullish(),
+		})
+		.array()
+		.nullish(),
 });
 export const ParsedName = z.looseObject({
 	key: z.number().nullish(),

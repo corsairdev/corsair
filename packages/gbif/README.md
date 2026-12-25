@@ -55,7 +55,7 @@ pnpm add @corsair-dev/gbif
 | `taxa.listChildren` | `gbif.api.taxa.listChildren` | `read` | List the taxa right below one. |
 | `taxa.listRelated` | `gbif.api.taxa.listRelated` | `read` | List the same taxon in other lists of names. |
 | `taxa.listRoots` | `gbif.api.taxa.listRoots` | `read` | List the taxa at the top of a list of names. |
-| `taxa.match` | `gbif.api.taxa.match` | `read` | Find the taxon for a scientific name, also when the spelling is a little off. Read diagnostics.matchType first: HIGHERRANK means that the name itself is not known and the key is a wider group, such as its genus, and NONE means no key. When synonym is true, use acceptedUsage.key, because the key of a synonym finds almost no records. diagnostics.confidence is in percent. |
+| `taxa.match` | `gbif.api.taxa.match` | `read` | Find the taxon for a scientific name, also when the spelling is a little off. Read diagnostics.matchType first: HIGHERRANK means that the key is only that of a wider group, such as the genus, because the name is not known or fits more than one taxon. Giving genus or family can settle it. NONE means no key. When synonym is true, use acceptedUsage.key, because the key of a synonym finds almost no records. diagnostics.confidence is in percent. |
 | `taxa.parseName` | `gbif.api.taxa.parseName` | `read` | Split a scientific name into genus, species, author and year. |
 | `taxa.search` | `gbif.api.taxa.search` | `read` | Search taxa by scientific name, common name or author. |
 | `taxa.suggest` | `gbif.api.taxa.suggest` | `read` | Complete the start of a scientific name. |

@@ -265,7 +265,6 @@ const occurrenceFilters = {
 			longitude: z.number().min(-180).max(180),
 			km: z.number().positive(),
 		})
-		.transform((n) => `${n.latitude},${n.longitude},${n.km}km`)
 		.optional()
 		.describe('Only records within this many kilometres of a point.'),
 	polygon: words
@@ -343,7 +342,6 @@ const occurrenceFilters = {
 	status: z
 		.enum(['PRESENT', 'ABSENT', 'ANY'])
 		.default('PRESENT')
-		.transform((status) => (status === 'ANY' ? undefined : status))
 		.describe(
 			'PRESENT, the default, leaves out records that say a species was looked for and not found. ABSENT returns only those, ANY both. In the records the two are called DETECTED and NOT_DETECTED.',
 		),
@@ -391,6 +389,7 @@ const occurrenceFilters = {
 			'Any other filter of the GBIF occurrence search, by its exact name there, such as {"lifeStage": ["Juvenile"]}. Others are sex, stateProvince, locality, typeStatus, establishmentMeans, publishingCountry, issue, and elevation and depth in metres, which take ranges such as 100,200. An unknown name is refused, because GBIF would ignore it.',
 		),
 };
+// Built here and not in the inputs, because some adapters read the inputs twice.
 function filters(a: z.output<z.ZodObject<typeof occurrenceFilters>>) {
 	return {
 		...a.more,
@@ -402,7 +401,8 @@ function filters(a: z.output<z.ZodObject<typeof occurrenceFilters>>) {
 			country: a.country,
 			continent: a.continent,
 			gadmGid: a.region_id,
-			geoDistance: a.near,
+			geoDistance:
+				a.near && `${a.near.latitude},${a.near.longitude},${a.near.km}km`,
 			geometry: a.polygon,
 			year: a.year,
 			month: a.month,
@@ -413,7 +413,7 @@ function filters(a: z.output<z.ZodObject<typeof occurrenceFilters>>) {
 			iucnRedListCategory: a.red_list_category,
 			hasCoordinate: a.has_coordinate,
 			hasGeospatialIssue: a.has_geospatial_issue,
-			occurrenceStatus: a.status,
+			occurrenceStatus: a.status === 'ANY' ? undefined : a.status,
 			datasetKey: a.dataset_key,
 			publishingOrg: a.publisher_key,
 			institutionCode: a.institution_code,
@@ -426,7 +426,7 @@ function filters(a: z.output<z.ZodObject<typeof occurrenceFilters>>) {
 
 const operations = {
 	'taxa.match': operation(
-		'Find the taxon for a scientific name, also when the spelling is a little off. Read diagnostics.matchType first: HIGHERRANK means that the name itself is not known and the key is a wider group, such as its genus, and NONE means no key. When synonym is true, use acceptedUsage.key, because the key of a synonym finds almost no records. diagnostics.confidence is in percent.',
+		'Find the taxon for a scientific name, also when the spelling is a little off. Read diagnostics.matchType first: HIGHERRANK means that the key is only that of a wider group, such as the genus, because the name is not known or fits more than one taxon. Giving genus or family can settle it. NONE means no key. When synonym is true, use acceptedUsage.key, because the key of a synonym finds almost no records. diagnostics.confidence is in percent.',
 		z.strictObject({
 			scientific_name: words.describe(
 				'Scientific name, with or without its author, such as Puma concolor. Common names do not work here, use taxa.search.',

@@ -1,5 +1,5 @@
 import { createCorsair } from 'corsair/core';
-import { gbif } from './index';
+import { gbif, gbifEndpointInputSchemas } from './index';
 
 const { api } = createCorsair({
 	plugins: [gbif({ permissions: { mode: 'open' } })],
@@ -110,4 +110,29 @@ it('refuses an area or key that cannot be right', async () => {
 		'use a key such as',
 	);
 	expect(sent).not.toHaveBeenCalled();
+});
+it('searches the same when an adapter has read the inputs before', async () => {
+	const sent = reply('{"count":1,"results":[]}');
+	const near = { latitude: 55.7, longitude: 12.6, km: 10 };
+	const input = gbifEndpointInputSchemas['occurrences.search'];
+	await api.occurrences.search(input.parse({ near, status: 'ANY' }));
+	const { searchParams } = new URL(String(sent.mock.calls[0]?.[0]));
+	expect(searchParams.get('geoDistance')).toBe('55.7,12.6,10km');
+	expect(searchParams.has('occurrenceStatus')).toBe(false);
+});
+it('types and checks the rows of a count of species', async () => {
+	const read = (row: object) => {
+		reply(JSON.stringify({ taxonID: 'JKL', species: 82, breakdown: [row] }));
+		return api.taxa.countSpecies({ taxon_key: 'JKL' });
+	};
+	const { breakdown } = await read({
+		taxonID: '75F9',
+		scientificName: 'Puma',
+		species: 1,
+	});
+	expect(breakdown?.[0]?.scientificName).toBe('Puma');
+	expect(breakdown?.[0]?.species).toBe(1);
+	await expect(read({ taxonID: '75F9', species: 'one' })).rejects.toThrow(
+		'unexpected reply',
+	);
 });
