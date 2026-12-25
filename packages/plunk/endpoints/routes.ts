@@ -18,7 +18,7 @@ export const routes = {
 		own: true,
 		riskLevel: 'write',
 		description:
-			'Add a contact. An address that is a contact already is refused, see contacts.update. When someone adds the same address at the same moment, this changes that contact and says so. Keys of data that Plunk keeps for itself, such as id, and empty texts are dropped.',
+			'Add a contact. An address that is a contact already is refused, see contacts.update. When someone adds the same address at the same moment, this changes that contact and says so. This can move the contact in or out of segments, and workflows that listen to that start. A subscribed contact also gets the scheduled campaigns that go to everyone. Keys of data that Plunk keeps for itself, such as id, and empty texts are dropped.',
 	},
 	'contacts.get': {
 		method: 'GET',
@@ -34,7 +34,7 @@ export const routes = {
 		own: true,
 		riskLevel: 'write',
 		description:
-			'Change the address or the data of a contact. Keys that are not given stay, null removes a key, and an empty text is skipped.',
+			'Change the address or the data of a contact. Keys that are not given stay, null removes a key, and an empty text is skipped. This can move the contact in or out of segments, and workflows that listen to that start.',
 	},
 	'contacts.setSubscribed': {
 		method: 'PATCH',
@@ -43,7 +43,7 @@ export const routes = {
 		own: true,
 		riskLevel: 'destructive',
 		description:
-			'Subscribe a contact to marketing emails or unsubscribe it. Subscribe only with the agreement of the person. Workflows that listen to this start.',
+			'Subscribe a contact to marketing emails or unsubscribe it. Subscribe only with the agreement of the person: contacts whose emails bounced or who reported spam are unsubscribed as well. Workflows that listen to this start.',
 	},
 	'contacts.delete': {
 		method: 'DELETE',
@@ -74,6 +74,7 @@ export const routes = {
 		method: 'GET',
 		path: '/contacts/fields/{field}/values',
 		query: ['limit'],
+		names: ['field'],
 		own: true,
 		riskLevel: 'read',
 		description: 'List the different values contacts have in a field.',
@@ -81,19 +82,21 @@ export const routes = {
 	'contacts.getFieldUsage': {
 		method: 'GET',
 		path: '/contacts/fields/{field}/usage',
+		names: ['field'],
 		own: true,
 		riskLevel: 'read',
 		description:
-			'Show which segments and campaigns use a field, and whether it can be deleted.',
+			'Show which segments use a field. Plunk does not check campaigns, workflows and templates, so canDelete says nothing about them.',
 	},
 	'contacts.deleteField': {
 		method: 'DELETE',
 		path: '/contacts/fields/{field}',
+		names: ['field'],
 		own: true,
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			'Delete an own field and its values from all contacts. A field in use is refused.',
+			'Delete an own field and its values from all contacts, for good. Only a field that a segment uses is refused. Campaigns, workflows and templates are not checked, and a scheduled campaign that filters on the field can reach other people then.',
 	},
 	'contacts.import': {
 		method: 'POST',
@@ -103,7 +106,7 @@ export const routes = {
 		own: true,
 		riskLevel: 'destructive',
 		description:
-			'Add and change contacts from a CSV file of up to 5 MB. It needs a column email. A column subscribed sets the consent, and new contacts without it are subscribed. Other columns become own values, with the name in lower case. The work goes on in the background, see contacts.getImport.',
+			'Add and change contacts from a CSV file of up to 5 MB. It needs a column email. A column subscribed sets the consent: true, 1 and yes subscribe, any other text unsubscribes, also contacts that are there already. New contacts without it are subscribed. Other columns become own values, with the name in lower case. The work goes on in the background, see contacts.getImport.',
 	},
 	'contacts.getImport': {
 		method: 'GET',
@@ -120,7 +123,7 @@ export const routes = {
 		own: true,
 		riskLevel: 'destructive',
 		description:
-			'Subscribe contacts to marketing emails. Do this only with their agreement. Workflows that listen to it start. Give contactIds, or a filter for everyone it matches. The work goes on in the background, see contacts.getBulkJob.',
+			'Subscribe contacts to marketing emails. Do this only with the agreement of each of them. Contacts whose emails bounced or who reported spam are unsubscribed as well. Workflows that listen to it start. Give their ids. The work goes on in the background, see contacts.getBulkJob.',
 	},
 	'contacts.unsubscribeMany': {
 		method: 'POST',
@@ -129,7 +132,7 @@ export const routes = {
 		own: true,
 		riskLevel: 'destructive',
 		description:
-			'Unsubscribe contacts from marketing emails. Workflows that listen to it start. Give contactIds, or a filter for everyone it matches. The work goes on in the background, see contacts.getBulkJob.',
+			'Unsubscribe contacts from marketing emails. Workflows that listen to it start. Give contactIds, or a filter for everyone it matches: read total from contacts.list with the same filter first, and name that number to the user. The work goes on in the background, see contacts.getBulkJob.',
 	},
 	'contacts.deleteMany': {
 		method: 'POST',
@@ -139,7 +142,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			'Delete contacts with their emails and events. Give contactIds, or a filter for everyone it matches. The work goes on in the background, see contacts.getBulkJob.',
+			'Delete contacts with their emails and events, for good. Give contactIds, or a filter for everyone it matches: read total from contacts.list with the same filter first, and name that number to the user. The work goes on in the background, see contacts.getBulkJob.',
 	},
 	'contacts.getBulkJob': {
 		method: 'GET',
@@ -236,7 +239,7 @@ export const routes = {
 		own: true,
 		riskLevel: 'write',
 		description:
-			'Create a segment: DYNAMIC finds contacts by a condition, STATIC holds the contacts you add.',
+			'Create a segment: DYNAMIC finds contacts by a condition, STATIC holds the contacts you add. segments.configure switches trackMembership on.',
 	},
 	'segments.get': {
 		method: 'GET',
@@ -284,17 +287,18 @@ export const routes = {
 		path: '/segments/{id}/members',
 		body: 'json',
 		own: true,
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			'Add contacts to a STATIC segment. Addresses that are no contacts come back in notFound.',
+			'Add contacts to a STATIC segment. A scheduled campaign for this segment reaches them too. Addresses that are no contacts come back in notFound.',
 	},
 	'segments.removeContacts': {
 		method: 'DELETE',
 		path: '/segments/{id}/members',
 		body: 'json',
 		own: true,
-		riskLevel: 'write',
-		description: 'Take contacts out of a STATIC segment. The contacts stay.',
+		riskLevel: 'destructive',
+		description:
+			'Take contacts out of a STATIC segment. The contacts stay. A campaign that leaves this segment out reaches them then.',
 	},
 	'segments.refresh': {
 		method: 'POST',
@@ -410,15 +414,13 @@ export const routes = {
 		method: 'POST',
 		path: '/campaigns/{id}/send',
 		body: 'json',
-		own: true,
 		riskLevel: 'destructive',
 		description:
-			'Send a draft to its whole audience, now or at a time. Plunk forbids cold email: write only to people who agreed.',
+			'Send a draft to its whole audience, now or at a time. A campaign that is scheduled already goes out now when no time is given. Who gets it is worked out when it is sent. TRANSACTIONAL also reaches people who unsubscribed. Plunk forbids cold email: write only to people who agreed.',
 	},
 	'campaigns.cancel': {
 		method: 'POST',
 		path: '/campaigns/{id}/cancel',
-		own: true,
 		riskLevel: 'destructive',
 		description:
 			'Stop a scheduled campaign or one that is being sent. It goes back to a draft if no email has left yet. With revertPending true that takes a moment. Otherwise it stays CANCELLED for good.',
@@ -427,7 +429,6 @@ export const routes = {
 		method: 'POST',
 		path: '/campaigns/{id}/test',
 		body: 'json',
-		own: true,
 		riskLevel: 'destructive',
 		description:
 			'Email a campaign to one member of the project as a test. Values such as {{firstName}} are not filled in.',
@@ -439,7 +440,7 @@ export const routes = {
 		own: true,
 		riskLevel: 'destructive',
 		description:
-			'Send an email to one or more people, from a template or with a subject and body. Each address gets an email of its own and becomes a contact if it is none. Plunk forbids cold email.',
+			'Send an email to one or more people, from a template or with a subject and body. Each address gets an email of its own and becomes a contact if it is none, unsubscribed without subscribed. For mail to one person at a time, such as a receipt: it reaches people who unsubscribed too and has no unsubscribe link. Only a MARKETING template is refused for them, and it takes one address here, so use campaigns for news and offers. Each email costs a credit, two with attachments. A refused email can still have added or changed the contact. Plunk forbids cold email.',
 	},
 	'emails.get': {
 		method: 'GET',
@@ -583,7 +584,7 @@ export const routes = {
 		own: true,
 		riskLevel: 'write',
 		description:
-			'Change a step. The workflow has to be off, with nobody in it.',
+			'Change a step. config replaces all settings of the step: for a webhook, ask for its address and headers again, since they show as [set] and headers that are not given are removed. The workflow has to be off, with nobody in it.',
 	},
 	'workflows.deleteStep': {
 		method: 'DELETE',
@@ -593,7 +594,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			'Delete a step. Contacts do not get past its place unless splice joins the steps around it.',
+			'Delete a step. With splice true only this step goes, and the step before leads to the one after. With splice false every step after it is deleted as well, for good. A CONDITION step cannot be spliced.',
 	},
 	'workflows.connectSteps': {
 		method: 'POST',
@@ -644,7 +645,7 @@ export const routes = {
 		own: true,
 		riskLevel: 'destructive',
 		description:
-			'Stop one run. An email that a step has queued still goes out.',
+			'Stop a run that has not ended. An email that a step has queued still goes out.',
 	},
 	'workflows.cancelAllExecutions': {
 		method: 'POST',
@@ -697,6 +698,7 @@ export const routes = {
 	'events.getUsage': {
 		method: 'GET',
 		path: '/events/{eventName}/usage',
+		names: ['eventName'],
 		own: true,
 		riskLevel: 'read',
 		description:
@@ -705,6 +707,7 @@ export const routes = {
 	'events.delete': {
 		method: 'DELETE',
 		path: '/events/{eventName}',
+		names: ['eventName'],
 		own: true,
 		riskLevel: 'destructive',
 		irreversible: true,
@@ -752,7 +755,8 @@ export const routes = {
 		path: '/activity/emails/{id}',
 		own: true,
 		riskLevel: 'read',
-		description: 'Get the HTML of an email as it was sent.',
+		description:
+			'Get the HTML of an email as it was sent. It can hold codes and links that only the recipient should have.',
 	},
 	'analytics.getOverview': {
 		method: 'GET',
@@ -859,7 +863,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			'Remove a sending domain. Templates, campaigns and workflows that send from it stop working.',
+			'Remove a sending domain. A domain that a template, a workflow step or an open campaign sends from is refused.',
 	},
 	'project.getSetup': {
 		method: 'GET',

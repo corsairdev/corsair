@@ -47,7 +47,7 @@ const CODES: Record<string, string> = {
 	BILLING_LIMIT_EXCEEDED: 'the project has reached its billing limit',
 	EMAIL_NOT_SCHEDULED: 'the email is not waiting to be sent any more',
 	IDEMPOTENCY_KEY_REUSED:
-		'this idempotencyKey was used before, so nothing new was sent',
+		'this idempotencyKey was used before, so nothing new was sent. The first call may have failed, see activity.list',
 };
 /** Said only in the text of the reply: https://github.com/useplunk/plunk */
 const SAID: [RegExp, string][] = [
@@ -63,6 +63,11 @@ const SAID: [RegExp, string][] = [
 	],
 	[/[Oo]nly cancel/, 'the campaign is not scheduled or being sent'],
 	[/project members/, 'a test can only go to a member of the project'],
+	[
+		/Cannot send marketing template/,
+		'a MARKETING template only goes to subscribed contacts, and a new address is not one without subscribed',
+	],
+	[/splice a condition/, 'a CONDITION step cannot be taken out with splice'],
 	[/active execution|execution\(s\)/, 'the workflow has runs in progress'],
 	[/[Cc]annot delete/, 'something still uses it'],
 	[/STATIC segments/, 'only a STATIC segment has a list of its own'],
@@ -176,13 +181,23 @@ export async function send(resolved: string, id: Id, args: Loose) {
 				refuse(
 					'contacts are still going through the workflow. Change a copy from workflows.duplicate.',
 				);
-			if (JSON.stringify(args.config ?? {}).includes(HIDDEN))
+			if (MARKED.test(JSON.stringify(args.config ?? {})))
 				refuse(`give the real address and headers in place of ${HIDDEN}.`);
 			return hide(await call());
 		}
 		case 'emails.send': {
 			const { idempotencyKey, attachments, ...email } = args;
-			return call(
+			const many = Array.isArray(args.to) && args.to.length > 1;
+			if (many && args.template) {
+				const { type } = Object(
+					await look('/templates/{template}', { template: args.template }),
+				);
+				if (type !== 'TRANSACTIONAL' && type !== 'HEADLESS')
+					refuse(
+						'a MARKETING template goes to one address here. Send it to more people with campaigns.create and campaigns.send.',
+					);
+			}
+			const sent = call(
 				{
 					...email,
 					attachments: attachments && (await attach(attachments, refuse)),
@@ -198,6 +213,22 @@ export async function send(resolved: string, id: Id, args: Loose) {
 						}
 					: target,
 			);
+			if (!many) return sent;
+			// The server takes one person after the other and stops at the first it refuses.
+			return sent.catch((error) => {
+				if (![400, 403, 409, 429].includes(Object(error).status)) throw error;
+				throw new Error(
+					`${error.message} Some of these people may already have got it. Check activity.list before sending again.`,
+				);
+			});
+		}
+		case 'workflows.cancelExecution': {
+			const { status } = Object(
+				await look('/workflows/{id}/executions/{executionId}'),
+			);
+			if (status !== 'RUNNING' && status !== 'WAITING')
+				refuse('this run has ended already.');
+			return hide(await call());
 		}
 		case 'emails.reschedule':
 			return call({ id: args.id, delivery: { at: args.at } });
@@ -231,6 +262,8 @@ export async function send(resolved: string, id: Id, args: Loose) {
 }
 
 const HIDDEN = '[set]';
+/** The mark as it is, or as an address holds it. */
+const MARKED = /(\[|%5b)set(\]|%5d)/i;
 /** The address and headers of a webhook step carry the keys of other services. */
 // Any part of a reply; only webhook steps in it are changed.
 function hide(value: unknown): unknown {

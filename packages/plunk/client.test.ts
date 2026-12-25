@@ -261,6 +261,7 @@ test.each([
 });
 test.each([
 	[{ url: shown.url }],
+	[{ url: 'https://hooks.example.org/%5Bset%5D' }],
 	[{ url: 'https://a.example', headers: shown.headers }],
 ])('does not save the mask %j', async (config) => {
 	replies = off();
@@ -398,6 +399,97 @@ test('sends no more than 10 MB of files', async () => {
 	).rejects.toThrow('over 10 MB together');
 	expect(seen()).toEqual([]);
 });
+const SEND = 'POST /v1/send';
+const two = [{ email: 'ana@example.org' }, { email: 'ben@example.org' }];
+test.each(['TRANSACTIONAL', 'HEADLESS'])(
+	'sends a %s template to several people',
+	async (type) => {
+		replies = {
+			[`GET ${T}`]: json({ id, type }),
+			[SEND]: json({ success: true, data: { emails: [] } }),
+		};
+		await send(options, 'emails.send', { to: two, template: id });
+		expect(body(SEND)).toEqual({ to: two, template: id });
+	},
+);
+test.each([{ id, type: 'MARKETING' }, {}])(
+	'sends the template %j to one person only',
+	async (template) => {
+		replies = { [`GET ${T}`]: json(template) };
+		await expect(
+			send(options, 'emails.send', { to: two, template: id }),
+		).rejects.toThrow('campaigns.send. Nothing was changed.');
+		expect(seen()).toEqual([`GET ${T}`]);
+		calls = [];
+		for (const to of ['ana@example.org', [{ email: 'ana@example.org' }]]) {
+			replies = { [SEND]: json({ success: true, data: { emails: [] } }) };
+			await send(options, 'emails.send', { to, template: id });
+		}
+		expect(seen()).toEqual([SEND, SEND]);
+	},
+);
+test.each([
+	[
+		400,
+		'BAD_REQUEST',
+		'Cannot send marketing template to unsubscribed contact ben@example.org.',
+	],
+	[429, 'BILLING_LIMIT_EXCEEDED', 'Limit reached'],
+])(
+	'says that some may have got it when a send to several stops with %s',
+	async (status, code, message) => {
+		const said =
+			'Some of these people may already have got it. Check activity.list';
+		const text = { subject: 'Hi', body: 'Hi' };
+		replies = { [SEND]: refusal(code, message, status) };
+		await expect(
+			send(options, 'emails.send', { to: two, ...text }),
+		).rejects.toThrow(said);
+		replies = { [SEND]: refusal(code, message, status) };
+		const one = await send(options, 'emails.send', {
+			to: [two[0]],
+			...text,
+		}).catch((e: Error) => e.message);
+		expect(one).toContain(`(${status} ${code})`);
+		expect(one).not.toContain(said);
+		expect(one).not.toContain('ben@example.org');
+	},
+);
+
+const RUN = `/workflows/${id}/executions/${other}`;
+test.each(['RUNNING', 'WAITING'])('stops a run that is %s', async (status) => {
+	replies = {
+		[`GET ${RUN}`]: json({ id: other, status }),
+		[`DELETE ${RUN}`]: json({ id: other, status: 'CANCELLED' }),
+	};
+	await expect(
+		send(options, 'workflows.cancelExecution', { id, executionId: other }),
+	).resolves.toEqual({ id: other, status: 'CANCELLED' });
+});
+test.each([{ status: 'COMPLETED' }, {}])(
+	'leaves a run alone that reads %j',
+	async (run) => {
+		replies = { [`GET ${RUN}`]: json(run) };
+		await expect(
+			send(options, 'workflows.cancelExecution', { id, executionId: other }),
+		).rejects.toThrow('has ended already. Nothing was changed.');
+		expect(seen()).toEqual([`GET ${RUN}`]);
+	},
+);
+
+test.each([true, false])(
+	'says whether the steps after a deleted one stay: %s',
+	async (splice) => {
+		const at = `DELETE ${W}/steps/${other}?splice=${splice}`;
+		replies = { [at]: new Response(null, { status: 204 }) };
+		const { api } = createCorsair({
+			plugins: [plunk({ key: 'sk_long', permissions: { mode: 'open' } })],
+		}).plunk;
+		await api.workflows.deleteStep({ id, stepId: other, splice });
+		expect(seen()).toEqual([at]);
+	},
+);
+
 test('moves an email', async () => {
 	replies = { [`PATCH /emails/${id}`]: json({ id }) };
 	await send(options, 'emails.reschedule', { id, at: '2026-12-29T09:00:00Z' });
@@ -508,6 +600,33 @@ test.each([
 	expect(error).not.toMatch(/sk_long|private text|x\.org/);
 });
 
+test.each([
+	['campaigns.send', `POST ${C}/send`],
+	['campaigns.cancel', `POST ${C}/cancel`],
+	['campaigns.sendTest', `POST ${C}/test`],
+] as const)('%s is done only when the reply says so', async (operation, at) => {
+	const { api } = createCorsair({
+		plugins: [plunk({ key: 'sk_long', permissions: { mode: 'open' } })],
+	}).plunk;
+	const call = () =>
+		operation === 'campaigns.sendTest'
+			? api.campaigns.sendTest({ id, email: 'sam@example.org' })
+			: operation === 'campaigns.send'
+				? api.campaigns.send({ id })
+				: api.campaigns.cancel({ id });
+	for (const reply of [
+		{},
+		{ status: 'rejected' },
+		{ success: false },
+		{ success: false, data: { id } },
+	]) {
+		replies = { [at]: json(reply) };
+		await expect(call()).rejects.toThrow();
+	}
+	replies = { [at]: json({ success: true, data: { id } }) };
+	await expect(call()).resolves.toMatchObject({ success: true });
+});
+
 test('refuses unclear input before any call', async () => {
 	const { api } = createCorsair({
 		plugins: [plunk({ key: 'sk_long', permissions: { mode: 'open' } })],
@@ -544,6 +663,25 @@ test('refuses unclear input before any call', async () => {
 		() => api.campaigns.send({ id, scheduledFor: 'tomorrow' }),
 		() => api.templates.update({ id, subject: '' }),
 		() => api.contacts.get({ id: '../users' }),
+		// @ts-expect-error splice has to be given
+		() => api.workflows.deleteStep({ id, stepId: other }),
+		// @ts-expect-error consent is given per person
+		() => api.contacts.subscribeMany({ filter: { status: 'unsubscribed' } }),
+		() => api.contacts.deleteMany({ filter: { search: '@' } }),
+		() => api.contacts.deleteMany({ filter: { search: '.co' } }),
+		() => api.contacts.unsubscribeMany({ filter: { search: 'exam%' } }),
+		() => api.contacts.unsubscribeMany({ filter: { search: 'exam_le' } }),
+		() =>
+			api.emails.send({
+				to,
+				template: id,
+				delivery: { at: '2020-01-01T00:00:00Z' },
+			}),
+		() => api.emails.send({ to, template: id, delivery: { at: 'tomorrow' } }),
+		// @ts-expect-error a throttle without a window means once, ever
+		() => api.emails.send({ to, template: id, delivery: { throttle: {} } }),
+		// @ts-expect-error the same for who enters a workflow
+		() => api.workflows.configure({ id, throttle: { key: 'event.orgId' } }),
 	];
 	for (const call of wrong) await expect(call()).rejects.toThrow();
 	expect(seen()).toEqual([]);

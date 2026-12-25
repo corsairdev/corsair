@@ -5,8 +5,17 @@ import { z } from 'zod';
 const segment = z
 	.union([z.string().min(1), z.number()])
 	.refine(
-		(value) => !/^\.{1,2}$|[\\/\u0000-\u001f\u007f]/.test(String(value)),
+		(value) =>
+			!/^\.{1,2}$|[\\/%?#;\s\u0000-\u001f\u007f]|\[set\]/i.test(String(value)),
 		'Not a valid id',
+	);
+/** A name in a path. It can have a space or a sign in it, but cannot leave its part. */
+const pathName = z
+	.string()
+	.min(1)
+	.refine(
+		(value) => !/^\.{1,2}$|[\\/\u0000-\u001f\u007f]|\[set\]/i.test(value),
+		'Not a valid name',
 	);
 /** Ids are accepted as text or as a number, so one read from a reply works as it is. */
 const id = z.union([z.string().min(1), z.number()]);
@@ -18,6 +27,10 @@ const flag = z.union([z.boolean(), z.number(), z.string()]);
 const open = z.json();
 // Named values the customer defines.
 const map = z.record(z.string(), z.json());
+const person = z.strictObject({
+	email: z.string().min(3),
+	name: z.string().optional(),
+});
 
 const filterInput = z.strictObject({
 	field: z
@@ -295,7 +308,7 @@ export const plunkEndpointInputSchemas = {
 	}),
 	'contacts.listFields': z.strictObject({}),
 	'contacts.getFieldValues': z.strictObject({
-		field: segment.describe(
+		field: pathName.describe(
 			'Name from contacts.listFields. Own values start with data.',
 		),
 		limit: z
@@ -307,12 +320,12 @@ export const plunkEndpointInputSchemas = {
 			.describe('How many, 100 without it.'),
 	}),
 	'contacts.getFieldUsage': z.strictObject({
-		field: segment.describe(
+		field: pathName.describe(
 			'Name from contacts.listFields. Own values start with data.',
 		),
 	}),
 	'contacts.deleteField': z.strictObject({
-		field: segment.describe(
+		field: pathName.describe(
 			'Name from contacts.listFields. Own values start with data.',
 		),
 	}),
@@ -324,39 +337,9 @@ export const plunkEndpointInputSchemas = {
 	'contacts.getImport': z.strictObject({
 		jobId: segment.describe('jobId from contacts.import.'),
 	}),
-	'contacts.subscribeMany': z
-		.strictObject({
-			contactIds: z
-				.array(id)
-				.min(1)
-				.max(1000)
-				.optional()
-				.describe('Ids of the contacts.'),
-			filter: z
-				.strictObject({
-					search: z
-						.string()
-						.min(1)
-						.max(255)
-						.optional()
-						.describe('Part of the email address.'),
-					status: z.enum(['subscribed', 'snoozed', 'unsubscribed']).optional(),
-				})
-				.optional()
-				.describe('Who it is about.'),
-			excludeIds: z
-				.array(id)
-				.max(10000)
-				.optional()
-				.describe('Ids to leave out of what the filter matches.'),
-		})
-		.refine(
-			(v) =>
-				v.contactIds
-					? !v.filter && !v.excludeIds
-					: Boolean(v.filter?.search || v.filter?.status),
-			'Give contactIds, or a filter with search or status',
-		),
+	'contacts.subscribeMany': z.strictObject({
+		contactIds: z.array(id).min(1).max(1000).describe('Ids of the contacts.'),
+	}),
 	'contacts.unsubscribeMany': z
 		.strictObject({
 			contactIds: z
@@ -369,10 +352,19 @@ export const plunkEndpointInputSchemas = {
 				.strictObject({
 					search: z
 						.string()
-						.min(1)
 						.max(255)
+						.regex(
+							/^[^%_\\]*$/,
+							'Leave out %, _ and \\, which stand for any text',
+						)
+						.refine(
+							(v) => (v.match(/[a-z0-9]/gi) ?? []).length >= 3,
+							'Give at least three letters or digits',
+						)
 						.optional()
-						.describe('Part of the email address.'),
+						.describe(
+							'Part of the email address, at least three letters or digits.',
+						),
 					status: z.enum(['subscribed', 'snoozed', 'unsubscribed']).optional(),
 				})
 				.optional()
@@ -402,10 +394,19 @@ export const plunkEndpointInputSchemas = {
 				.strictObject({
 					search: z
 						.string()
-						.min(1)
 						.max(255)
+						.regex(
+							/^[^%_\\]*$/,
+							'Leave out %, _ and \\, which stand for any text',
+						)
+						.refine(
+							(v) => (v.match(/[a-z0-9]/gi) ?? []).length >= 3,
+							'Give at least three letters or digits',
+						)
 						.optional()
-						.describe('Part of the email address.'),
+						.describe(
+							'Part of the email address, at least three letters or digits.',
+						),
 					status: z.enum(['subscribed', 'snoozed', 'unsubscribed']).optional(),
 				})
 				.optional()
@@ -470,7 +471,7 @@ export const plunkEndpointInputSchemas = {
 		type: z
 			.enum(['TRANSACTIONAL', 'MARKETING', 'HEADLESS'])
 			.describe(
-				'MARKETING adds an unsubscribe link and only reaches subscribed contacts. HEADLESS only reaches them too, without the link. TRANSACTIONAL reaches everyone.',
+				'In campaigns and workflows, MARKETING adds an unsubscribe link and only reaches subscribed contacts, HEADLESS only reaches them too, without the link, and TRANSACTIONAL reaches everyone. See emails.send for what it does there.',
 			),
 	}),
 	'templates.get': z.strictObject({
@@ -506,7 +507,7 @@ export const plunkEndpointInputSchemas = {
 				.enum(['TRANSACTIONAL', 'MARKETING', 'HEADLESS'])
 				.optional()
 				.describe(
-					'MARKETING adds an unsubscribe link and only reaches subscribed contacts. HEADLESS only reaches them too, without the link. TRANSACTIONAL reaches everyone.',
+					'In campaigns and workflows, MARKETING adds an unsubscribe link and only reaches subscribed contacts, HEADLESS only reaches them too, without the link, and TRANSACTIONAL reaches everyone. See emails.send for what it does there.',
 				),
 		})
 		.refine(
@@ -543,7 +544,7 @@ export const plunkEndpointInputSchemas = {
 				.enum(['TRANSACTIONAL', 'MARKETING', 'HEADLESS'])
 				.optional()
 				.describe(
-					'MARKETING adds an unsubscribe link and only reaches subscribed contacts. HEADLESS only reaches them too, without the link. TRANSACTIONAL reaches everyone.',
+					'In campaigns and workflows, MARKETING adds an unsubscribe link and only reaches subscribed contacts, HEADLESS only reaches them too, without the link, and TRANSACTIONAL reaches everyone. See emails.send for what it does there.',
 				),
 		})
 		.refine(
@@ -686,7 +687,7 @@ export const plunkEndpointInputSchemas = {
 			type: z
 				.enum(['TRANSACTIONAL', 'MARKETING', 'HEADLESS'])
 				.describe(
-					'MARKETING adds an unsubscribe link and only reaches subscribed contacts. HEADLESS only reaches them too, without the link. TRANSACTIONAL reaches everyone.',
+					'In campaigns and workflows, MARKETING adds an unsubscribe link and only reaches subscribed contacts, HEADLESS only reaches them too, without the link, and TRANSACTIONAL reaches everyone. See emails.send for what it does there.',
 				),
 			audienceType: z
 				.enum(['ALL', 'SEGMENT', 'FILTERED'])
@@ -741,7 +742,7 @@ export const plunkEndpointInputSchemas = {
 				.enum(['TRANSACTIONAL', 'MARKETING', 'HEADLESS'])
 				.optional()
 				.describe(
-					'MARKETING adds an unsubscribe link and only reaches subscribed contacts. HEADLESS only reaches them too, without the link. TRANSACTIONAL reaches everyone.',
+					'In campaigns and workflows, MARKETING adds an unsubscribe link and only reaches subscribed contacts, HEADLESS only reaches them too, without the link, and TRANSACTIONAL reaches everyone. See emails.send for what it does there.',
 				),
 			audienceType: z
 				.enum(['ALL', 'SEGMENT', 'FILTERED'])
@@ -816,10 +817,10 @@ export const plunkEndpointInputSchemas = {
 	'emails.send': z
 		.strictObject({
 			to: z
-				.array(
-					z.strictObject({ email: z.string(), name: z.string().optional() }),
-				)
-				.min(1),
+				.union([z.string().min(3), person, z.array(person).min(1)])
+				.describe(
+					'Who gets it: one address, or a list with addresses and names. A name is saved as data.name of the contact.',
+				),
 			template: z.string().optional().describe('Id of a template.'),
 			subject: z
 				.string()
@@ -856,10 +857,13 @@ export const plunkEndpointInputSchemas = {
 				.describe('Extra headers.'),
 			delivery: z
 				.strictObject({
-					at: z.string().optional(),
+					at: z.iso
+						.datetime({ offset: true })
+						.refine((v) => Date.parse(v) > Date.now(), 'This time is over')
+						.optional(),
 					throttle: z
 						.strictObject({
-							window: z.string().optional(),
+							window: z.string(),
 							key: z.string().optional(),
 							scope: z.enum(['recipient', 'project']).optional(),
 						})
@@ -867,7 +871,7 @@ export const plunkEndpointInputSchemas = {
 				})
 				.optional()
 				.describe(
-					'at is when to send it, up to 30 days ahead. throttle skips people who got it lately, and they come back with status throttled.',
+					'at is when to send it, such as 2027-01-15T09:00:00Z, up to 30 days ahead. throttle skips people who got it within window, and they come back with status throttled. With scope project, one person gets it and the others are skipped.',
 				),
 			attachments: z
 				.array(
@@ -890,7 +894,7 @@ export const plunkEndpointInputSchemas = {
 				.regex(/^[\x21-\x7e]{1,255}$/)
 				.optional()
 				.describe(
-					'Own unique text for this email. For 24 hours, a second call with it is refused and sends nothing.',
+					'Own unique text for this email. For 24 hours, a second call with it is refused and sends nothing. A call that Plunk refused does not count, also when some people got their email before that.',
 				),
 		})
 		.refine(
@@ -911,7 +915,9 @@ export const plunkEndpointInputSchemas = {
 	}),
 	'emails.verify': z.strictObject({ email: z.string() }),
 	'images.upload': z.strictObject({
-		image: FileInputSchema.describe('The image.'),
+		image: FileInputSchema.describe(
+			'The image. base64 needs contentType, such as image/png.',
+		),
 	}),
 	'workflows.list': z.strictObject({
 		page: z.number().int().min(1).optional().describe('Page number, from 1.'),
@@ -964,13 +970,12 @@ export const plunkEndpointInputSchemas = {
 			allowReentry: z
 				.boolean()
 				.optional()
-				.describe('Whether a contact can enter more than once.'),
+				.describe(
+					'Whether a contact can enter more than once. false also removes the throttle.',
+				),
 			throttle: z
 				.strictObject({
-					window: z
-						.string()
-						.optional()
-						.describe('Once in this time, such as 24h.'),
+					window: z.string().describe('Once in this time, such as 24h.'),
 					key: z
 						.string()
 						.optional()
@@ -978,7 +983,9 @@ export const plunkEndpointInputSchemas = {
 				})
 				.nullable()
 				.optional()
-				.describe('Limits how often a contact enters. null removes the limit.'),
+				.describe(
+					'Limits how often a contact enters, and lets contacts enter again. null removes the limit.',
+				),
 		})
 		.refine(
 			({ id: _, ...rest }) => Object.values(rest).some((v) => v !== undefined),
@@ -1012,7 +1019,7 @@ export const plunkEndpointInputSchemas = {
 		]),
 		name: z.string(),
 		config: map.describe(
-			'DELAY: amount and unit (minutes, hours, days). SEND_EMAIL: templateId, or recipient {type: CUSTOM, customEmail}. WAIT_FOR_EVENT: eventName and timeout in seconds. CONDITION: field, operator, value. WEBHOOK: url, method, headers, body. UPDATE_CONTACT: updates, or subscriptionAction (subscribe, unsubscribe). EXIT: reason.',
+			'DELAY: amount and unit (minutes, hours, days). SEND_EMAIL: templateId, or recipient {type: CUSTOM, customEmail}. WAIT_FOR_EVENT: eventName and timeout in seconds, without which it waits forever. CONDITION: field, operator, value. WEBHOOK: url, method, headers, body. UPDATE_CONTACT: updates, or subscriptionAction (subscribe, unsubscribe). EXIT: reason.',
 		),
 		templateId: id
 			.optional()
@@ -1040,7 +1047,7 @@ export const plunkEndpointInputSchemas = {
 		]),
 		name: z.string(),
 		config: map.describe(
-			'DELAY: amount and unit (minutes, hours, days). SEND_EMAIL: templateId, or recipient {type: CUSTOM, customEmail}. WAIT_FOR_EVENT: eventName and timeout in seconds. CONDITION: field, operator, value. WEBHOOK: url, method, headers, body. UPDATE_CONTACT: updates, or subscriptionAction (subscribe, unsubscribe). EXIT: reason.',
+			'DELAY: amount and unit (minutes, hours, days). SEND_EMAIL: templateId, or recipient {type: CUSTOM, customEmail}. WAIT_FOR_EVENT: eventName and timeout in seconds, without which it waits forever. CONDITION: field, operator, value. WEBHOOK: url, method, headers, body. UPDATE_CONTACT: updates, or subscriptionAction (subscribe, unsubscribe). EXIT: reason.',
 		),
 		templateId: id
 			.optional()
@@ -1060,7 +1067,7 @@ export const plunkEndpointInputSchemas = {
 			config: map
 				.optional()
 				.describe(
-					'The complete new settings. DELAY: amount and unit (minutes, hours, days). SEND_EMAIL: templateId, or recipient {type: CUSTOM, customEmail}. WAIT_FOR_EVENT: eventName and timeout in seconds. CONDITION: field, operator, value. WEBHOOK: url, method, headers, body. UPDATE_CONTACT: updates, or subscriptionAction (subscribe, unsubscribe). EXIT: reason.',
+					'The complete new settings. DELAY: amount and unit (minutes, hours, days). SEND_EMAIL: templateId, or recipient {type: CUSTOM, customEmail}. WAIT_FOR_EVENT: eventName and timeout in seconds, without which it waits forever. CONDITION: field, operator, value. WEBHOOK: url, method, headers, body. UPDATE_CONTACT: updates, or subscriptionAction (subscribe, unsubscribe). EXIT: reason.',
 				),
 			templateId: id
 				.nullable()
@@ -1083,8 +1090,7 @@ export const plunkEndpointInputSchemas = {
 		stepId: segment.describe('Id of the step, from workflows.get.'),
 		splice: z
 			.boolean()
-			.optional()
-			.describe('Connect the step before to the one after.'),
+			.describe('true keeps the steps after it, false deletes them too.'),
 	}),
 	'workflows.connectSteps': z.strictObject({
 		id: segment.describe('Id of the workflow, from workflows.list.'),
@@ -1185,10 +1191,10 @@ export const plunkEndpointInputSchemas = {
 	}),
 	'events.listNames': z.strictObject({}),
 	'events.getUsage': z.strictObject({
-		eventName: segment.describe('Name from events.listNames.'),
+		eventName: pathName.describe('Name from events.listNames.'),
 	}),
 	'events.delete': z.strictObject({
-		eventName: segment.describe('Name from events.listNames.'),
+		eventName: pathName.describe('Name from events.listNames.'),
 	}),
 	'activity.list': z.strictObject({
 		limit: z
@@ -1721,9 +1727,9 @@ export const plunkEndpointOutputSchemas = {
 	'segments.removeContacts': z.looseObject({ removed: count }),
 	'segments.refresh': z.looseObject({ memberCount: count }),
 	'segments.compute': z.looseObject({
-		added: count.nullish(),
-		removed: count.nullish(),
-		total: count.nullish(),
+		added: count,
+		removed: count,
+		total: count,
 	}),
 	'campaigns.list': z.looseObject({
 		data: z.array(campaignReply),
@@ -1794,18 +1800,18 @@ export const plunkEndpointOutputSchemas = {
 	'campaigns.setArchivedMany': z.looseObject({ updated: count }),
 	'campaigns.deleteMany': z.looseObject({ deleted: count }),
 	'campaigns.send': z.looseObject({
-		success: flag.nullish(),
-		data: campaignReply.nullish(),
+		success: flag,
+		data: campaignReply,
 		message: text.nullish(),
 	}),
 	'campaigns.cancel': z.looseObject({
-		success: flag.nullish(),
-		data: campaignReply.nullish(),
+		success: flag,
+		data: campaignReply,
 		revertPending: flag.nullish(),
 		message: text.nullish(),
 	}),
 	'campaigns.sendTest': z.looseObject({
-		success: flag.nullish(),
+		success: flag,
 		message: text.nullish(),
 	}),
 	'emails.send': z.looseObject({
