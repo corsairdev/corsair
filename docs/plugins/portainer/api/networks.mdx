@@ -18,7 +18,7 @@ Connects a container to a network. It and the containers there can reach each ot
 **Risk:** `destructive`
 
 ```ts
-await corsair.portainer.api.networks.connect({ environmentId: 1, networkId: 'shop', Container: 'web' });
+await corsair.portainer.api.networks.connect({ environmentId: 900001, networkId: 'shop', Container: 'web' });
 ```
 
 **Input**
@@ -45,7 +45,7 @@ Creates a network on a Docker environment.
 **Risk:** `write`
 
 ```ts
-await corsair.portainer.api.networks.create({ environmentId: 1, Name: 'shop' });
+await corsair.portainer.api.networks.create({ environmentId: 900001, Name: 'shop' });
 ```
 
 **Input**
@@ -65,7 +65,7 @@ await corsair.portainer.api.networks.create({ environmentId: 1, Name: 'shop' });
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `Id` | `string \| number \| null` | No | — |
+| `Id` | `string \| number` | Yes | — |
 | `Portainer` | `object \| null` | No | — |
 | `Warning` | `string \| number \| null` | No | — |
 
@@ -101,12 +101,12 @@ await corsair.portainer.api.networks.create({ environmentId: 1, Name: 'shop' });
 
 `networks.delete`
 
-Deletes a network. One with containers on it is refused.
+Deletes a network. One with containers on it is refused, stopped ones included, because they could not start without it.
 
 **Risk:** `destructive` · **Irreversible**
 
 ```ts
-await corsair.portainer.api.networks.delete({ environmentId: 1, networkId: 'shop' });
+await corsair.portainer.api.networks.delete({ environmentId: 900001, networkId: 'shop' });
 ```
 
 **Input**
@@ -127,12 +127,12 @@ await corsair.portainer.api.networks.delete({ environmentId: 1, networkId: 'shop
 
 `networks.deleteUnused`
 
-Deletes every network that no container uses.
+Deletes every network that no RUNNING container uses. A stopped container that was on one cannot start any more, so look with containers.list and all true first.
 
 **Risk:** `destructive` · **Irreversible**
 
 ```ts
-await corsair.portainer.api.networks.deleteUnused({ environmentId: 1 });
+await corsair.portainer.api.networks.deleteUnused({ environmentId: 900001 });
 ```
 
 **Input**
@@ -157,12 +157,12 @@ await corsair.portainer.api.networks.deleteUnused({ environmentId: 1 });
 
 `networks.disconnect`
 
-Takes a container off a network. Open connections break.
+Takes a container off a network. Open connections break. The container Portainer itself runs in is refused.
 
 **Risk:** `destructive`
 
 ```ts
-await corsair.portainer.api.networks.disconnect({ environmentId: 1, networkId: 'shop', Container: 'web' });
+await corsair.portainer.api.networks.disconnect({ environmentId: 900001, networkId: 'shop', Container: 'web' });
 ```
 
 **Input**
@@ -185,7 +185,7 @@ await corsair.portainer.api.networks.disconnect({ environmentId: 1, networkId: '
 
 `networks.get`
 
-Gives one network with the containers on it and their addresses.
+Gives one network with the running containers on it and their addresses. Stopped ones are not listed.
 
 **Risk:** `read`
 

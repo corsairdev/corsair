@@ -1,7 +1,7 @@
 import { ApiError } from 'corsair/http';
 import { routes } from './endpoints/routes';
 import { HIDDEN, restore } from './hidden';
-import { record, shape } from './shapes';
+import { items, record, shape } from './shapes';
 import type { Problem, Route, Target } from './transport';
 import { run } from './transport';
 import { inTurn } from './turns';
@@ -135,13 +135,28 @@ const seconds = (value: unknown) =>
 		? undefined
 		: Math.floor(Date.parse(String(value)) / 1000);
 const pairs = (value: unknown) =>
-	Object.entries(record(value)).map(([name, one]) => ({ name, value: one }));
+	Object.entries(record(value)).map(([name, one]) => ({
+		name,
+		value: String(one),
+	}));
 const lines = (value: unknown) =>
 	Object.entries(record(value)).map(([name, one]) => `${name}=${one}`);
 const policies = (ids: unknown, old: unknown) =>
 	Object.fromEntries(
 		(ids as number[]).map((id) => [id, record(old)[id] ?? { RoleId: 0 }]),
 	);
+
+// The ones Portainer counts as part of the cluster. Its own holds the agent it reaches the cluster through.
+const SYSTEM = new Set([
+	'kube-system',
+	'kube-public',
+	'kube-node-lease',
+	'portainer',
+]);
+const TAKES_AWAY =
+	/^(kubernetes\.(delete\w+|scaleDeployment)|helm\.uninstall)$/;
+// Docker gives a volume without a name a long random one.
+const UNNAMED = /^[0-9a-f]{64}$/;
 
 const LINES = 200;
 
@@ -273,12 +288,37 @@ function whole(content: unknown, old: unknown, stop: Tools['stop']) {
 	}
 }
 
-async function perform(
-	id: Id,
-	args: Loose,
-	{ call, before, read, stop }: Tools,
-): Promise<unknown> {
-	const { environmentId, stackId } = args;
+/** Docker and Portainer say nothing when a state is reached. Other words could be a refusal. */
+function silent(id: Id, reply: unknown) {
+	if (typeof reply !== 'object' || Object.keys(reply ?? {}).length)
+		throw new Error(
+			`Portainer ${id}: the server gave an answer that is not known. Check the outcome before retrying.`,
+		);
+}
+
+/** Reads a container, and refuses the one Portainer runs in: once that is down, nothing here can start it again. */
+async function notItself(
+	{ environmentId, containerId }: Loose,
+	{ read, stop }: Tools,
+) {
+	const found = record(
+		await read('containers.get', { environmentId, containerId }),
+	);
+	if (typeof found.Id !== 'string') stop('the container could not be read');
+	if (found.IsPortainer === true)
+		stop(
+			'Portainer itself runs in this container, and nothing here could bring it back. Do this on the machine',
+		);
+	return found;
+}
+
+async function perform(id: Id, args: Loose, tools: Tools): Promise<unknown> {
+	const { call, before, read, stop } = tools;
+	const { environmentId } = args;
+	if (TAKES_AWAY.test(id) && SYSTEM.has(String(args.namespace)))
+		stop(
+			'this namespace belongs to the cluster or to Portainer, and all of it can depend on what is there',
+		);
 	switch (id) {
 		case 'environments.list':
 		case 'environments.get':
@@ -300,12 +340,14 @@ async function perform(
 		}
 		case 'docker.listEvents': {
 			const { since, until } = args;
+			// Up to a later moment the server would wait for it.
+			const now = Math.floor(Date.now() / 1000);
 			return parts(
 				(await call(
 					{
 						environmentId,
 						since: seconds(since),
-						until: seconds(until) ?? Math.floor(Date.now() / 1000),
+						until: Math.min(seconds(until) ?? now, now),
 						...filters({ type: [args.type] }),
 					},
 					{ query: ['since', 'until', 'filters'], reply: 'bytes' },
@@ -367,14 +409,81 @@ async function perform(
 			)) as Bytes;
 			return { text: bytes.toString('utf8') };
 		}
-		case 'containers.start':
-		case 'containers.stop':
+		case 'containers.kill':
+		case 'containers.pause':
+		case 'containers.restart':
+		case 'containers.delete':
+			await notItself(args, tools);
+			return call(args);
+		case 'containers.recreate': {
+			const { acceptEmptyVolumes, ...rest } = args;
+			const { HostConfig, Mounts } = await notItself(args, tools);
+			if (!HostConfig || !Array.isArray(Mounts))
+				stop('the container could not be read');
+			if (record(HostConfig).AutoRemove === true)
+				stop(
+					'this container was started with --rm. Docker deletes it with its unnamed volumes as soon as it stops, and then there is nothing left to recreate. Make a new one with containers.create',
+				);
+			if (
+				acceptEmptyVolumes !== true &&
+				items(Mounts).some(
+					({ Type, Name }) => Type === 'volume' && UNNAMED.test(String(Name)),
+				)
+			)
+				stop(
+					'it keeps data in a volume without a name, which stays behind: the new container starts with an empty one. See mounts of containers.get. Copy the data first, or give acceptEmptyVolumes true',
+				);
+			return call(rest);
+		}
+		case 'networks.disconnect':
 			try {
-				const reply = await call(args, { empty: true });
-				if (typeof reply !== 'object' || Object.keys(reply ?? {}).length)
-					throw new Error(
-						`Portainer ${id}: the server gave an answer that is not known. Check the outcome before retrying.`,
-					);
+				await notItself({ environmentId, containerId: args.Container }, tools);
+			} catch (error) {
+				// Force is there for a container that is gone.
+				if (
+					!(
+						args.Force === true &&
+						error instanceof ApiError &&
+						error.status === 404
+					)
+				)
+					throw error;
+			}
+			return call(args);
+		case 'networks.delete': {
+			const { networkId } = args;
+			const { Id, Name } = record(
+				await read('networks.get', { environmentId, networkId }),
+			);
+			const containers = await read('containers.list', {
+				environmentId,
+				all: true,
+			});
+			if (typeof Id !== 'string' || !Array.isArray(containers))
+				return stop('the network and its containers could not be read');
+			// Docker counts only the running ones, and a stopped one could not start any more.
+			const used = containers.some((one) =>
+				Object.entries(
+					record(record(record(one).NetworkSettings).Networks),
+				).some(
+					([name, network]) =>
+						name === Name || record(network).NetworkID === Id,
+				),
+			);
+			if (used)
+				stop(
+					'containers are on this network, running or stopped, and could not start without it. See containers.list with all true. Take them off with networks.disconnect first',
+				);
+			return call(args);
+		}
+		case 'accessControls.create':
+			return control(args, tools);
+		case 'containers.stop':
+			await notItself(args, tools);
+		// falls through
+		case 'containers.start':
+			try {
+				silent(id, await call(args, { empty: true }));
 				return { changed: true };
 			} catch (error) {
 				// Docker answers 304 when the container is in that state already.
@@ -387,6 +496,7 @@ async function perform(
 		case 'containers.create':
 			return create(args, call);
 		case 'containers.runCommand':
+			await notItself(args, tools);
 			return command(args, call);
 		case 'images.pull': {
 			const { image, registryId } = args;
@@ -523,7 +633,7 @@ async function perform(
 		case 'stacks.start':
 		case 'stacks.stop':
 		case 'stacks.delete':
-			return change(id, args, { call, before, read, stop });
+			return change(id, args, tools);
 		case 'customTemplates.create':
 			return call({ ...args, IsComposeFormat: undefined });
 		case 'customTemplates.update': {
@@ -570,13 +680,12 @@ async function perform(
 			return call({
 				environmentId,
 				Name,
-				...((memory ?? cpu) !== undefined && {
-					ResourceQuota: {
-						enabled: true,
-						memory: memory ?? '0',
-						cpu: cpu ?? '0',
-					},
-				}),
+				// Without this part the server makes the namespace, crashes and answers with nothing.
+				ResourceQuota: {
+					enabled: (memory ?? cpu) !== undefined,
+					memory: memory ?? '0',
+					cpu: cpu ?? '0',
+				},
 			});
 		}
 		case 'kubernetes.listApplications':
@@ -593,39 +702,13 @@ async function perform(
 				...args,
 				...(args.Username !== undefined && { Authentication: true }),
 			});
-		case 'kubernetes.deleteNamespaces': {
-			await present(id, args, { read, stop });
-			const reply = await call(
-				{ environmentId, body: args.names },
-				{ whole: true },
-			);
-			// The server repeats the names it took.
-			return Array.isArray(reply) &&
-				reply.every((name) => (args.names as string[]).includes(name))
-				? null
-				: reply;
-		}
+		case 'kubernetes.deleteNamespaces':
 		case 'kubernetes.deleteVolumeClaims':
-			await present(id, args, { read, stop });
-			return call(
-				{
-					environmentId,
-					body: (args.names as string[]).map((name) => ({
-						name,
-						namespace: args.namespace,
-					})),
-				},
-				{ whole: true },
-			);
 		case 'kubernetes.deleteJobs':
 		case 'kubernetes.deleteCronJobs':
 		case 'kubernetes.deleteServices':
 		case 'kubernetes.deleteIngresses':
-			await present(id, args, { read, stop });
-			return call(
-				{ environmentId, body: { [String(args.namespace)]: args.names } },
-				{ whole: true },
-			);
+			return remove(id, args, tools);
 	}
 	return call(args);
 }
@@ -638,32 +721,179 @@ const LISTS = {
 	'kubernetes.deleteServices': 'kubernetes.listServices',
 	'kubernetes.deleteIngresses': 'kubernetes.listIngresses',
 } as const satisfies Partial<Record<Id, Id>>;
+const nameOf = (item: Loose) => String(item.Name ?? item.name);
 
-/** The server passes over a name that is not there, or stops halfway, so all are looked up first. */
-async function present(
+/** Deletes several things of a cluster. The server passes over a name that is not there and can stop halfway. */
+async function remove(
 	id: keyof typeof LISTS,
 	args: Loose,
-	{ read, stop }: Pick<Tools, 'read' | 'stop'>,
+	{ call, read, stop }: Tools,
 ) {
 	const { environmentId, namespace } = args;
-	const list =
-		(await read(LISTS[id], {
-			environmentId,
-			...(id === 'kubernetes.deleteJobs' && { includeCronJobChildren: true }),
-		})) ?? [];
-	if (!Array.isArray(list)) return stop('the current list could not be read');
-	const there = list
-		.map(record)
-		.filter(
-			(item) =>
-				namespace === undefined ||
-				(item.Namespace ?? item.namespace) === namespace,
-		)
-		.map((item) => item.Name ?? item.name);
-	const missing = (args.names as string[]).filter(
-		(name) => !there.includes(name),
+	const names = [...new Set(args.names as string[])];
+	const list = async () => {
+		const found =
+			(await read(LISTS[id], {
+				environmentId,
+				...(id === 'kubernetes.deleteJobs' && { includeCronJobChildren: true }),
+			})) ?? [];
+		if (!Array.isArray(found))
+			throw new Error(
+				`Portainer ${id}: the current list could not be read. Nothing was changed.`,
+			);
+		return found
+			.map(record)
+			.filter(
+				(item) =>
+					names.includes(nameOf(item)) &&
+					(namespace === undefined ||
+						(item.Namespace ?? item.namespace) === namespace),
+			);
+	};
+	const found = await list();
+	const missing = names.filter(
+		(name) => !found.some((item) => nameOf(item) === name),
 	);
 	if (missing.length) stop(`there is no ${missing.join(', ')}`);
+	const body =
+		id === 'kubernetes.deleteNamespaces'
+			? names
+			: id === 'kubernetes.deleteVolumeClaims'
+				? names.map((name) => ({ name, namespace }))
+				: { [String(namespace)]: names };
+	if (id === 'kubernetes.deleteNamespaces') {
+		const kept = found.filter(
+			(item) =>
+				item.IsSystem !== false ||
+				item.IsDefault === true ||
+				SYSTEM.has(nameOf(item)) ||
+				nameOf(item) === 'default',
+		);
+		if (kept.length)
+			stop(
+				`${kept.map(nameOf).join(', ')} belongs to the cluster or to Portainer and stays`,
+			);
+	}
+	const jobs = id === 'kubernetes.deleteJobs' ? found.map(({ Id }) => Id) : [];
+	if (jobs.some((job) => typeof job !== 'string'))
+		stop('the jobs could not be read');
+	let reply: unknown;
+	try {
+		reply = await call({ environmentId, body }, { whole: true });
+	} catch (error) {
+		// Tells what is left, as some can be gone by now.
+		const left = await list().catch(() => undefined);
+		const stay = left
+			?.filter((item) => record(item.Status).phase !== 'Terminating')
+			.map(nameOf);
+		const gone = names.filter((name) => stay && !stay.includes(name));
+		if (error instanceof Error)
+			error.message += !stay
+				? ` Some of them can be gone already: see ${LISTS[id]}.`
+				: gone.length
+					? ` Gone already: ${gone.join(', ')}. Still there: ${stay.join(', ') || 'none'}.`
+					: ' All of them are still there.';
+		throw error;
+	}
+	if (id === 'kubernetes.deleteNamespaces') {
+		// The server repeats the names it took.
+		if (
+			!Array.isArray(reply) ||
+			names.some((name) => !(reply as unknown[]).includes(name))
+		)
+			throw new Error(
+				`Portainer ${id}: the server did not name all of them in its answer. Check the outcome with ${LISTS[id]} before retrying.`,
+			);
+		return null;
+	}
+	if (jobs.length) {
+		silent(id, reply);
+		await endPods(
+			id,
+			{
+				environmentId,
+				namespace,
+				labelSelector: `controller-uid in (${jobs.join(',')})`,
+			},
+			{ call, read },
+		);
+	}
+	return reply;
+}
+
+/** Kubernetes keeps the pods of a job that Portainer deletes, and a running one would go on unseen. */
+async function endPods(
+	id: Id,
+	{ environmentId, namespace, labelSelector }: Loose,
+	{ call, read }: Pick<Tools, 'call' | 'read'>,
+) {
+	try {
+		const { items: pods } = record(
+			await read('kubernetes.listPods', {
+				environmentId,
+				namespace,
+				labelSelector,
+			}),
+		);
+		if (!Array.isArray(pods)) throw new Error('The pods could not be read.');
+		for (const pod of pods.map((one) => record(record(one).metadata).name))
+			try {
+				silent(
+					id,
+					await call(
+						{ environmentId, namespace, pod },
+						{
+							...routes['kubernetes.deletePod'],
+							body: undefined,
+							whole: undefined,
+						},
+					),
+				);
+			} catch (error) {
+				// A pod that ended by itself is what was asked for.
+				if (!(error instanceof ApiError && error.status === 404)) throw error;
+			}
+	} catch (error) {
+		if (error instanceof Error)
+			error.message = `Portainer ${id}: the jobs are deleted, but not all of their pods, and a running one goes on. End them with kubernetes.deletePod: kubernetes.listPods finds them by the label job-name. ${error.message}`;
+		throw error;
+	}
+}
+
+/** The server takes any id for an access control, also one that nothing has. */
+async function control(args: Loose, { call, read, stop }: Tools) {
+	const { environmentId, ...rest } = args;
+	const { ResourceID: id, Type } = rest;
+	const one = async (from: Id, sent: Loose, name: string) => {
+		try {
+			return record(await read(from, { environmentId, ...sent }))[name] === id;
+		} catch (error) {
+			if (error instanceof ApiError && error.status === 404) return false;
+			throw error;
+		}
+	};
+	const there =
+		Type === 1
+			? await one('containers.get', { containerId: id }, 'Id')
+			: Type === 2
+				? await one('services.get', { serviceId: id }, 'ID')
+				: Type === 4
+					? await one('networks.get', { networkId: id }, 'Id')
+					: Type === 3
+						? items(
+								record(await read('volumes.list', { environmentId })).Volumes,
+							).some(({ ResourceID }) => ResourceID === id)
+						: items(await read('stacks.list', {})).some(
+								({ EndpointId, Name, Type: kind }) =>
+									EndpointId === environmentId &&
+									kind !== 3 &&
+									`${EndpointId}_${Name}` === id,
+							);
+	if (!there)
+		stop(
+			'nothing on this environment has this ResourceID. A container, service or network takes its full id, a volume its ResourceID from volumes.list, a stack the environment and its name, such as 1_shop',
+		);
+	return call(rest);
 }
 
 async function create(args: Loose, call: Tools['call']) {
@@ -738,14 +968,17 @@ async function create(args: Loose, call: Tools['call']) {
 	if (typeof Id !== 'string' || !start)
 		return { Id, Warnings: Warnings ?? [], started: false };
 	try {
-		await call(
-			{ environmentId, containerId: Id },
-			{ ...routes['containers.start'], body: undefined, empty: true },
+		silent(
+			'containers.start',
+			await call(
+				{ environmentId, containerId: Id },
+				{ ...routes['containers.start'], body: undefined, empty: true },
+			),
 		);
 	} catch (error) {
 		// The kind of the error says when to try again.
 		if (error instanceof Error)
-			error.message = `Portainer containers.create: the container ${Id} was created but did not start. ${error.message}`;
+			error.message = `Portainer containers.create: the container ${Id} was created, but nothing shows that it started. ${error.message}`;
 		throw error;
 	}
 	return { Id, Warnings: Warnings ?? [], started: true };
@@ -790,7 +1023,15 @@ async function change(
 	args: Loose,
 	{ call, before, read, stop }: Tools,
 ) {
-	const { stackId, content, set, remove, Prune, RepullImageAndRedeploy } = args;
+	const {
+		stackId,
+		content,
+		set,
+		remove,
+		Prune,
+		RepullImageAndRedeploy,
+		startStopped,
+	} = args;
 	const found = await before('stacks.get', { stackId }, 'Id', stackId);
 	const { EndpointId: endpointId, Type, Name, WorkflowID } = found;
 	if (typeof endpointId !== 'number')
@@ -805,6 +1046,18 @@ async function change(
 		);
 	if (id === 'stacks.redeployFromGit' && !git)
 		stop('this stack does not come from Git. Use stacks.update');
+	if (found.Status === 2 && startStopped !== true)
+		stop(
+			'this stack is stopped, and a change would start it. Give startStopped true if it may run',
+		);
+	if (Type === 3 && (set !== undefined || remove !== undefined))
+		stop('a Kubernetes stack has no variables here. Change its file');
+	// Portainer writes one variable per line, so the rest of the value would be taken for more of them.
+	if (
+		Type === 2 &&
+		Object.values(record(set)).some((value) => /[\r\n]/.test(String(value)))
+	)
+		stop('a variable of a Compose stack cannot hold a line break');
 	// A stack without variables has null here.
 	const variables = found.Env ?? [];
 	const old = Array.isArray(variables) ? variables.map(record) : [{}];
@@ -831,12 +1084,8 @@ async function change(
 		await read('stacks.getFile', { stackId }),
 	);
 	const StackFileContent = whole(content, file, stop);
-	// A Kubernetes stack has no variables of its own.
-	if (Type === 3) {
-		if (set !== undefined || remove !== undefined)
-			stop('a Kubernetes stack has no variables here. Change its file');
+	if (Type === 3)
 		return call({ stackId, endpointId, StackFileContent, StackName: Name }, to);
-	}
 	return call(
 		{
 			stackId,

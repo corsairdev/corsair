@@ -17,6 +17,11 @@ const NAME_ONLY = /^\$(\{[A-Za-z_]\w*\}|[A-Za-z_]\w*)$/;
 // The password in an address such as postgres://user:password@host.
 const LOGIN =
 	/(\b[a-z][a-z\d+.-]{0,30}:\/\/[^\s:/@'"]{0,200}:)([^\s'"]{1,4000})(@[^\s/@'"?#]*)/gi;
+// A token alone, such as https://token@host.
+const TOKEN = /(\bhttps?:\/\/)([^\s:/@'"<>]{1,4000})(@[^\s/@'"?#]*)/gi;
+const TOKEN_HIDDEN = /(\bhttps?:\/\/)<hidden>(@[^\s/@'"?#]*)/gi;
+// kubectl keeps the whole object here as it was applied, a Secret included.
+const APPLIED = 'kubectl.kubernetes.io/last-applied-configuration';
 // A small file can name one part of itself so often that reading it takes forever.
 const MOST = { letters: 1_000_000, steps: 20_000, aliases: 500 };
 
@@ -38,7 +43,9 @@ type Spot = {
 
 // The fields that hold them.
 const HOLDS = new Set(
-	'env environment args data stringData binaryData content'.split(' '),
+	`env environment args data stringData binaryData content driver_opts ${APPLIED}`.split(
+		' ',
+	),
 );
 
 export class Unreadable extends Error {}
@@ -52,11 +59,16 @@ const text = (node: unknown) =>
 		: undefined;
 
 /**
- * Tells whether a part of the file could be a Secret without looking like one: in Kubernetes a
- * merge can bring in the kind, and so can a key that is given twice or is no plain word.
+ * Tells whether this is Kubernetes: only then `args` is a command and `$NAME` no variable. Only the
+ * document itself says so, as a label or a service of a Compose file can be called kind too.
+ * A part of the file could be a Secret without looking like one: a merge can bring in the kind,
+ * and so can a key that is given twice, is no plain word or is used again elsewhere.
  */
 function unclear(document: Document) {
-	let kube = false;
+	const { contents } = document;
+	const compose = isMap(contents) && contents.has('services');
+	const kube = isMap(contents) && contents.has('kind') && !compose;
+	let kinds = false;
 	let merge = false;
 	let odd = false;
 	visit(document, {
@@ -67,14 +79,19 @@ function unclear(document: Document) {
 					isScalar(key) && typeof key.value !== 'symbol'
 						? text(key)
 						: undefined;
-				if (name === undefined || keys.has(name)) odd = true;
+				if (
+					name === undefined ||
+					keys.has(name) ||
+					(isScalar(key) && key.anchor)
+				)
+					odd = true;
 				else keys.add(name);
 			}
-			kube ||= keys.has('kind');
+			kinds ||= keys.has('kind');
 			merge ||= keys.has('<<');
 		},
 	});
-	return { kube, unsure: odd || (kube && merge) };
+	return { compose, kube, kinds, unsure: odd || (kinds && merge) };
 }
 
 /**
@@ -98,7 +115,7 @@ function spots(file: string): { found: Spot[]; sure: boolean } {
 	for (const document of documents) {
 		if (document.errors.length) throw new Unreadable();
 		// Kubernetes fills in no variables, so there `$NAME` is the value itself.
-		const { kube, unsure } = unclear(document);
+		const { compose, kube, kinds, unsure } = unclear(document);
 		if (unsure) {
 			sure = false;
 			visit(document, {
@@ -121,7 +138,7 @@ function spots(file: string): { found: Spot[]; sure: boolean } {
 		/** What a map in a list, or a whole document, is called. */
 		const called = (node: unknown) => {
 			if (!isMap(node)) return undefined;
-			const kind = field(node, 'kind');
+			const kind = compose ? undefined : field(node, 'kind');
 			if (!kind) return field(node, 'name');
 			// A list has no name, and what is in it has.
 			if (kind.endsWith('List')) return kind;
@@ -152,7 +169,7 @@ function spots(file: string): { found: Spot[]; sure: boolean } {
 			if (!isScalar(node) || !node.range || !value) return;
 			const [from, to] = node.range;
 			if (!line) {
-				if (kube || !NAME_ONLY.test(value))
+				if (kinds || !NAME_ONLY.test(value))
 					keep(
 						{ from, to, value, bare: typeof node.value !== 'string' },
 						join(path, name),
@@ -164,7 +181,7 @@ function spots(file: string): { found: Spot[]; sure: boolean } {
 			if (at < 0) return;
 			const rest = value.slice(at + 1);
 			const label = value.slice(0, at);
-			if (rest && (kube || !NAME_ONLY.test(rest)))
+			if (rest && (kinds || !NAME_ONLY.test(rest)))
 				keep({ from, to, value: rest, name: label }, join(path, label));
 		};
 		// Everything below a node that holds variables, whatever form it has.
@@ -206,7 +223,10 @@ function spots(file: string): { found: Spot[]; sure: boolean } {
 				let path: string | undefined = '';
 				for (const [n, node] of parents.entries())
 					if (isPair(node)) path = join(path, text(node.key));
-					else if (isMap(node) && (node.has('kind') || isSeq(parents[n - 1])))
+					else if (
+						isMap(node) &&
+						((node.has('kind') && !compose) || isSeq(parents[n - 1]))
+					)
 						path = join(path, called(node));
 				path = join(path, key);
 				if (key === 'env') named(pair.value, path);
@@ -219,6 +239,8 @@ function spots(file: string): { found: Spot[]; sure: boolean } {
 					['data', 'stringData', 'binaryData'].includes(key ?? '')
 				)
 					all(pair.value, path);
+				else if (key === 'driver_opts') all(pair.value, path);
+				else if (key === APPLIED) add(pair.value, path, '');
 				// The text of a config or secret in a Compose file.
 				else if (key === 'content' && !kube) add(pair.value, path, '');
 			},
@@ -252,7 +274,7 @@ export function hide(file: string) {
 			),
 		})),
 	);
-	return masked.replace(LOGIN, `$1${HIDDEN}$3`);
+	return masked.replace(LOGIN, `$1${HIDDEN}$3`).replace(TOKEN, `$1${HIDDEN}$3`);
 }
 
 /** The values by name. One name for several values is as good as none. */
@@ -297,19 +319,26 @@ export function restore(file: string, old: string) {
 	};
 	// Only for the same user at the same host.
 	const login = known(
-		[...old.matchAll(LOGIN)].map(([, start, password, host]) => [
-			`${start}${host}`,
-			password!,
-		]),
+		[...old.matchAll(LOGIN), ...old.matchAll(TOKEN)].map(
+			([, start, password, host]) => [`${start}${host}`, password!],
+		),
 	);
 	const back = put(
 		file,
 		after.found
 			.filter((spot) => spot.value === HIDDEN)
 			.map((spot) => ({ ...spot, text: again(spot) })),
-	).replace(LOGIN, (whole, start: string, password: string, host: string) =>
-		password === HIDDEN ? `${start}${login(`${start}${host}`)}${host}` : whole,
-	);
+	)
+		.replace(LOGIN, (whole, start: string, password: string, host: string) =>
+			password === HIDDEN
+				? `${start}${login(`${start}${host}`)}${host}`
+				: whole,
+		)
+		.replace(
+			TOKEN_HIDDEN,
+			(_, start: string, host: string) =>
+				`${start}${login(`${start}${host}`)}${host}`,
+		);
 	if (back.includes(HIDDEN)) throw new Unreadable();
 	return back;
 }

@@ -66,13 +66,13 @@ await corsair.portainer.api.helm.getRelease({ environmentId: 1, release: 'web', 
 
 `helm.install`
 
-Installs a Helm chart, or upgrades the release if one with this name is there. A chart can create anything in the cluster. An upgrade with values uses only those; without values it keeps the earlier ones.
+Installs a Helm chart, or upgrades the release if one with this name is there. A chart can create anything in the cluster. An upgrade with values uses only those; without values, or with an empty &#123;&#125;, it keeps the earlier ones.
 
 **Risk:** `destructive`
 
 ```ts
 await corsair.portainer.api.helm.install({
-	environmentId: 1,
+	environmentId: 900001,
 	name: 'web',
 	namespace: 'shop',
 	chart: 'podinfo',
@@ -90,7 +90,7 @@ await corsair.portainer.api.helm.install({
 | `chart` | `string` | Yes | Name of the chart |
 | `repo` | `string` | Yes | Address of the chart repository. The server fetches it |
 | `version` | `string` | No | Version of the chart. Left out, the newest |
-| `values` | `string` | No | Settings for the chart as YAML. In an upgrade they replace all earlier ones; left out, the earlier ones stay |
+| `values` | `string` | No | Settings for the chart as YAML. In an upgrade they replace all earlier ones; left out or empty, such as &#123;&#125;, the earlier ones stay |
 | `atomic` | `boolean` | No | true takes everything back if it fails |
 
 
@@ -99,7 +99,7 @@ await corsair.portainer.api.helm.install({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `name` | `string \| number \| null` | No | — |
+| `name` | `string \| number` | Yes | — |
 | `namespace` | `string \| number \| null` | No | — |
 | `version` | `number \| string \| null` | No | — |
 | `chart` | `object \| null` | No | — |
@@ -221,7 +221,7 @@ Puts a Helm release back to an earlier revision, the one before unless you name 
 **Risk:** `destructive`
 
 ```ts
-await corsair.portainer.api.helm.rollback({ environmentId: 1, release: 'web', namespace: 'shop' });
+await corsair.portainer.api.helm.rollback({ environmentId: 900001, release: 'web', namespace: 'shop' });
 ```
 
 **Input**
@@ -233,7 +233,7 @@ await corsair.portainer.api.helm.rollback({ environmentId: 1, release: 'web', na
 | `namespace` | `string` | Yes | Namespace, from kubernetes.listNamespaces |
 | `revision` | `number` | No | Revision, from helm.listRevisions |
 | `wait` | `boolean` | No | true waits until everything runs |
-| `timeout` | `number` | No | Most seconds to wait |
+| `timeout` | `number` | No | Most seconds to wait, at most 50 |
 
 
 
@@ -241,7 +241,7 @@ await corsair.portainer.api.helm.rollback({ environmentId: 1, release: 'web', na
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `name` | `string \| number \| null` | No | — |
+| `name` | `string \| number` | Yes | — |
 | `namespace` | `string \| number \| null` | No | — |
 | `version` | `number \| string \| null` | No | — |
 | `chart` | `object \| null` | No | — |
@@ -317,12 +317,12 @@ await corsair.portainer.api.helm.searchCharts({ repo: 'https://stefanprodan.gith
 
 `helm.uninstall`
 
-Uninstalls a Helm release and deletes what its chart made.
+Uninstalls a Helm release and deletes what its chart made. Storage claims of the chart go too, and with most storage classes their DATA. Namespaces of the cluster and of Portainer are refused.
 
 **Risk:** `destructive` · **Irreversible**
 
 ```ts
-await corsair.portainer.api.helm.uninstall({ environmentId: 1, release: 'web', namespace: 'shop' });
+await corsair.portainer.api.helm.uninstall({ environmentId: 900001, release: 'web', namespace: 'shop' });
 ```
 
 **Input**

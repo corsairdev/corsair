@@ -13,17 +13,18 @@ Part of the [Portainer API reference](/plugins/portainer/api), which lists every
 
 `accessControls.create`
 
-Sets who may see and manage one container, service, volume, network or stack that has no access control yet.
+Sets who may see and manage one container, service, volume, network or stack that has no access control yet. A resource that is not on the environment is refused.
 
 **Risk:** `destructive`
 
 ```ts
 await corsair.portainer.api.accessControls.create({
+	environmentId: 900001,
 	ResourceID: '1_shop',
 	Type: 6,
 	AdministratorsOnly: false,
 	Public: false,
-	Users: [3],
+	Users: [900003],
 });
 ```
 
@@ -31,10 +32,11 @@ await corsair.portainer.api.accessControls.create({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `ResourceID` | `string` | Yes | For a container, service or network its id; for a volume or stack the id Portainer uses for it, such as 1_shop |
+| `environmentId` | `number` | Yes | Id of the environment, from environments.list |
+| `ResourceID` | `string` | Yes | The full id of a container, service or network; for a volume its ResourceID from volumes.list; for a stack the environment and its name, such as 1_shop |
 | `Type` | `1 \| 2 \| 3 \| 4 \| 6` | Yes | 1 is a container, 2 a service, 3 a volume, 4 a network, 6 a stack |
-| `AdministratorsOnly` | `boolean` | Yes | true keeps it for administrators |
-| `Public` | `boolean` | Yes | true opens it to everyone who can use the environment |
+| `AdministratorsOnly` | `boolean` | Yes | true keeps it for administrators. Leave Users and Teams empty then |
+| `Public` | `boolean` | Yes | true opens it to everyone who can use the environment. Leave Users and Teams empty then |
 | `Users` | `number[]` | No | Users who may use it |
 | `Teams` | `number[]` | No | Teams that may use it |
 
@@ -44,7 +46,7 @@ await corsair.portainer.api.accessControls.create({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `Id` | `number \| string \| null` | No | — |
+| `Id` | `number \| string` | Yes | — |
 | `Type` | `number \| string \| null` | No | — |
 | `Public` | `boolean \| number \| string \| null` | No | — |
 | `AdministratorsOnly` | `boolean \| number \| string \| null` | No | — |
@@ -64,7 +66,7 @@ Removes the access control of a resource. Only administrators can use it afterwa
 **Risk:** `destructive`
 
 ```ts
-await corsair.portainer.api.accessControls.delete({ controlId: 1 });
+await corsair.portainer.api.accessControls.delete({ controlId: 900001 });
 ```
 
 **Input**
@@ -90,11 +92,11 @@ Changes who may see and manage a resource. The lists replace the ones it has, an
 
 ```ts
 await corsair.portainer.api.accessControls.update({
-	controlId: 1,
+	controlId: 900001,
 	AdministratorsOnly: false,
 	Public: false,
-	Users: [3],
-	Teams: [1],
+	Users: [900003],
+	Teams: [900001],
 });
 ```
 
@@ -103,8 +105,8 @@ await corsair.portainer.api.accessControls.update({
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `controlId` | `number` | Yes | Id of the access control: access.Id of the resource |
-| `AdministratorsOnly` | `boolean` | Yes | true keeps it for administrators |
-| `Public` | `boolean` | Yes | true opens it to everyone who can use the environment |
+| `AdministratorsOnly` | `boolean` | Yes | true keeps it for administrators. Leave Users and Teams empty then |
+| `Public` | `boolean` | Yes | true opens it to everyone who can use the environment. Leave Users and Teams empty then |
 | `Users` | `number[]` | Yes | All users who may use it |
 | `Teams` | `number[]` | Yes | All teams that may use it |
 
@@ -114,7 +116,7 @@ await corsair.portainer.api.accessControls.update({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `Id` | `number \| string \| null` | No | — |
+| `Id` | `number \| string` | Yes | — |
 | `Type` | `number \| string \| null` | No | — |
 | `Public` | `boolean \| number \| string \| null` | No | — |
 | `AdministratorsOnly` | `boolean \| number \| string \| null` | No | — |

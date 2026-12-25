@@ -54,7 +54,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			'Replaces a container with a new one that has the same settings, for example after a new version of its image was pulled. Files it wrote outside its volumes are lost, and its id changes.',
+			'Replaces a container with a new one that has the same settings, for example after a new version of its image was pulled, and starts it, also if it was stopped. Files it wrote outside its volumes are lost, and its id changes. Data in a volume without a name stays behind in the old volume, and the new container starts with an EMPTY one, so that needs acceptEmptyVolumes; volumes.deleteUnused then deletes the old volume for good. One started with --rm is refused, because Docker would delete it with its data before the new one is made, and so is the container Portainer itself runs in.',
 	},
 	'docker.getSummary': {
 		method: 'GET',
@@ -125,7 +125,7 @@ export const routes = {
 		comma: ['groupIds', 'status', 'types'],
 		riskLevel: 'read',
 		description:
-			'Lists the environments: the Docker hosts, swarms and Kubernetes clusters that Portainer manages. Other operations need their ids. Gives 100 unless limit says otherwise.',
+			'Lists the environments: the Docker hosts, swarms and Kubernetes clusters that Portainer manages. Other operations need their ids. Gives 100 unless limit says otherwise, and the next ones with start 101.',
 	},
 	'environments.get': {
 		method: 'GET',
@@ -180,7 +180,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			'Installs a Helm chart, or upgrades the release if one with this name is there. A chart can create anything in the cluster. An upgrade with values uses only those; without values it keeps the earlier ones.',
+			'Installs a Helm chart, or upgrades the release if one with this name is there. A chart can create anything in the cluster. An upgrade with values uses only those; without values, or with an empty {}, it keeps the earlier ones.',
 	},
 	'helm.getRelease': {
 		method: 'GET',
@@ -197,7 +197,8 @@ export const routes = {
 		empty: true,
 		riskLevel: 'destructive',
 		irreversible: true,
-		description: 'Uninstalls a Helm release and deletes what its chart made.',
+		description:
+			'Uninstalls a Helm release and deletes what its chart made. Storage claims of the chart go too, and with most storage classes their DATA. Namespaces of the cluster and of Portainer are refused.',
 	},
 	'helm.listRevisions': {
 		method: 'GET',
@@ -265,7 +266,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			'Deletes scheduled jobs of a namespace. They no longer run. If one of the names is not there, nothing is deleted.',
+			'Deletes scheduled jobs of a namespace with the jobs they started and the pods of those. One that runs right now ends. If one of the names is not there, or the namespace belongs to the cluster or to Portainer, nothing is deleted. If the server fails halfway, the error says which are gone.',
 	},
 	'kubernetes.getSummary': {
 		method: 'GET',
@@ -289,7 +290,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			'Deletes ingresses of a namespace. Their host names no longer lead to an application. If one of the names is not there, nothing is deleted.',
+			'Deletes ingresses of a namespace. Their host names no longer lead to an application. If one of the names is not there, or the namespace belongs to the cluster or to Portainer, nothing is deleted. If the server fails halfway, the error says which are gone.',
 	},
 	'kubernetes.listJobs': {
 		method: 'GET',
@@ -307,7 +308,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			'Deletes jobs of a namespace with their pods and logs. A running job ends. If one of the names is not there, nothing is deleted.',
+			'Deletes jobs of a namespace, and then their pods with the logs. A running job ends. If one of the names is not there, or the namespace belongs to the cluster or to Portainer, nothing is deleted. If the server fails halfway, the error says which are gone.',
 	},
 	'kubernetes.getNodeUsage': {
 		method: 'GET',
@@ -339,7 +340,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			'DELETES NAMESPACES WITH EVERYTHING IN THEM: applications, settings, secrets and volumes with their data. If one of the names is not there, nothing is deleted. The cluster goes on deleting after the answer: see kubernetes.listNamespaces.',
+			'DELETES NAMESPACES WITH EVERYTHING IN THEM: applications, settings, secrets and volumes with their data. Stacks deployed there leave Portainer too. If one of the names is not there, or is default or a namespace of the cluster or of Portainer, nothing is deleted. If the server fails halfway, the error says which are gone. The cluster goes on deleting after the answer: see kubernetes.listNamespaces.',
 	},
 	'kubernetes.listDeployments': {
 		method: 'GET',
@@ -356,7 +357,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			'Deletes a deployment and its pods. Services and volumes stay.',
+			'Deletes a deployment and its pods. Services and volumes stay. Namespaces of the cluster and of Portainer are refused.',
 	},
 	'kubernetes.rollbackDeployment': {
 		method: 'POST',
@@ -372,7 +373,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			'Changes how many copies of a deployment run. 0 takes it offline.',
+			'Changes how many copies of a deployment run. 0 takes it offline. Namespaces of the cluster and of Portainer are refused.',
 	},
 	'kubernetes.listEvents': {
 		method: 'GET',
@@ -396,7 +397,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			'Deletes a pod. A deployment starts a new one in its place; a pod on its own is gone. Files outside its volumes are lost.',
+			'Deletes a pod. A deployment starts a new one in its place; a pod on its own is gone. Files outside its volumes are lost. Namespaces of the cluster and of Portainer are refused.',
 	},
 	'kubernetes.getPodLogs': {
 		method: 'GET',
@@ -428,7 +429,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			'DELETES STORAGE OF A NAMESPACE. With most storage classes the data is gone too. If one of the names is not there, nothing is deleted.',
+			'DELETES STORAGE OF A NAMESPACE. With most storage classes the data is gone too. If one of the names is not there, or the namespace belongs to the cluster or to Portainer, nothing is deleted. If the server fails halfway, the error says which are gone.',
 	},
 	'kubernetes.listSecrets': {
 		method: 'GET',
@@ -452,7 +453,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			'Deletes services of a namespace. Whoever reaches an application through one can no longer do so. If one of the names is not there, nothing is deleted.',
+			'Deletes services of a namespace. Whoever reaches an application through one can no longer do so. If one of the names is not there, or the namespace belongs to the cluster or to Portainer, nothing is deleted. If the server fails halfway, the error says which are gone.',
 	},
 	'kubernetes.getVersion': {
 		method: 'GET',
@@ -498,7 +499,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			'Sets who may see and manage one container, service, volume, network or stack that has no access control yet.',
+			'Sets who may see and manage one container, service, volume, network or stack that has no access control yet. A resource that is not on the environment is refused.',
 	},
 	'accessControls.update': {
 		method: 'PUT',
@@ -522,14 +523,14 @@ export const routes = {
 		query: ['environmentId'],
 		riskLevel: 'read',
 		description:
-			'Lists the stacks: groups of containers or Kubernetes resources deployed from one file. Environment variables are shown by name only.',
+			'Lists the stacks: groups of containers or Kubernetes resources deployed from one file. Status 1 runs, 2 is stopped, 3 is being deployed, 4 failed. Environment variables are shown by name only.',
 	},
 	'stacks.get': {
 		method: 'GET',
 		path: '/stacks/{stackId}',
 		riskLevel: 'read',
 		description:
-			'Gives one stack with its state, and the message if its deployment failed. Environment variables are shown by name only.',
+			'Gives one stack with its state, and the message if its deployment failed. Status 1 runs, 2 is stopped, 3 is being deployed, 4 failed. Environment variables are shown by name only.',
 	},
 	'stacks.update': {
 		method: 'PUT',
@@ -537,7 +538,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			"Changes the file or the environment variables of a stack and deploys it again. Its containers are replaced where something changed. Values shown as <hidden> stay as they are, and so do variables you don't name. A change someone else makes at the same moment can be undone. A stack from Git is refused, because this would cut it off from its repository.",
+			"Changes the file or the environment variables of a stack and deploys it again. Its containers are replaced where something changed. Values shown as <hidden> stay as they are, and so do variables you don't name. A stopped stack would be started by this, so it is refused without startStopped. A Docker stack answers before the deployment is done: see Status of stacks.get. If that fails, the old file comes back, but the new variables stay. On Kubernetes, what you take out of the file stays in the cluster. A change someone else makes at the same moment can be undone. A stack from Git is refused, because this would cut it off from its repository.",
 	},
 	'stacks.delete': {
 		method: 'DELETE',
@@ -546,7 +547,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			'Deletes a stack with its containers, networks and file. Volumes of Docker stacks stay. For a Kubernetes stack everything in its manifest is deleted, and that can include volumes with their data.',
+			'Deletes a stack with its containers, networks and file. Volumes of Docker stacks stay. For a Kubernetes stack everything in its manifest is deleted, and that can include volumes with their data. If the manifest holds a Namespace, EVERYTHING in that namespace goes, also what other stacks put there.',
 	},
 	'stacks.getFile': {
 		method: 'GET',
@@ -561,7 +562,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			"Fetches the file of a stack from its Git repository again and deploys it. Variables you don't name stay as they are. A change someone else makes to them at the same moment can be undone.",
+			"Fetches the file of a stack from its Git repository again and deploys it. EVERY container of a Docker stack is replaced, changed or not. Variables you don't name stay as they are. A stopped stack would be started by this, so it is refused without startStopped. A Docker stack answers before the deployment is done: see Status of stacks.get. A change someone else makes to the variables at the same moment can be undone.",
 	},
 	'stacks.start': {
 		method: 'POST',
@@ -575,7 +576,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			'Stops a stack by removing its containers and networks. Files the containers wrote outside their volumes are lost. Volumes and the file of the stack stay.',
+			'Stops a stack by removing its containers and networks. Files the containers wrote outside their volumes are lost. Volumes with a name and the file of the stack stay. Data in volumes without a name stays behind there, and the stack starts with EMPTY ones again.',
 	},
 	'stacks.createOnKubernetes': {
 		method: 'POST',
@@ -593,7 +594,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			'Creates a stack from a Compose file in a Git repository and starts it. The file can run any image and use folders of the host, so read it first. It answers before the deployment is done: see stacks.get.',
+			'Creates a stack from a Compose file in a Git repository and starts it. The file can run any image, build one on the host and use folders of the host, so read it first. It answers before the deployment is done: see Status of stacks.get.',
 	},
 	'stacks.create': {
 		method: 'POST',
@@ -602,7 +603,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			'Creates a stack from a Compose file and starts it. The file can run any image, publish ports and use folders of the host, so read it first. It answers before the deployment is done: see stacks.get.',
+			'Creates a stack from a Compose file and starts it. The file can run any image, build one on the host, publish ports and use folders of the host, so read it first. It answers before the deployment is done: see Status of stacks.get.',
 	},
 	'stacks.createOnSwarm': {
 		method: 'POST',
@@ -611,7 +612,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			'Creates a stack from a Compose file on a Docker swarm and starts it. The file can run any image and use folders of the machines, so read it first. It answers before the deployment is done: see stacks.get.',
+			'Creates a stack from a Compose file on a Docker swarm and starts it. The file can run any image and use folders of the machines, so read it first. It answers before the deployment is done: see Status of stacks.get.',
 	},
 	'server.getStatus': {
 		method: 'GET',
@@ -773,14 +774,14 @@ export const routes = {
 		query: ['all', 'name', 'status', 'stack'],
 		riskLevel: 'read',
 		description:
-			'Lists the containers of a Docker environment. Only running ones unless all is true. Commands, environment variables and label values are not shown.',
+			'Lists the containers of a Docker environment. Only running ones unless all is true. isPortainer marks the one Portainer itself runs in. Commands, environment variables and label values are not shown.',
 	},
 	'containers.get': {
 		method: 'GET',
 		path: '/endpoints/{environmentId}/docker/containers/{containerId}/json',
 		riskLevel: 'read',
 		description:
-			'Gives one container: state, exit code, health, image, ports, mounts, networks, limits and access. Environment variables are shown by name only, and the command is left out, because both can hold passwords.',
+			'Gives one container: state, exit code, health, image, ports, mounts, networks, limits and access. autoRemove true means that it was started with --rm. Environment variables are shown by name only, and the command is left out, because both can hold passwords.',
 	},
 	'containers.getLogs': {
 		method: 'GET',
@@ -818,7 +819,7 @@ export const routes = {
 		query: ['t'],
 		riskLevel: 'destructive',
 		description:
-			'Stops a container. What it serves is offline until it starts again. For one that is stopped already changed is false.',
+			'Stops a container. What it serves is offline until it starts again. One started with --rm is DELETED by this, with the data in its volumes without a name: see autoRemove of containers.get. For one that is stopped already changed is false. The container Portainer itself runs in is refused.',
 	},
 	'containers.restart': {
 		method: 'POST',
@@ -827,7 +828,7 @@ export const routes = {
 		empty: true,
 		riskLevel: 'destructive',
 		description:
-			'Stops a container and starts it again. What it serves is offline for a moment.',
+			'Stops a container and starts it again. What it serves is offline for a moment. The container Portainer itself runs in is refused.',
 	},
 	'containers.kill': {
 		method: 'POST',
@@ -836,7 +837,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			'Ends a container at once, without time to save. Data it had not written yet is lost. Use containers.stop first.',
+			'Ends a container at once, without time to save. Data it had not written yet is lost. One started with --rm is DELETED by this, with the data in its volumes without a name. Use containers.stop first. The container Portainer itself runs in is refused.',
 	},
 	'containers.pause': {
 		method: 'POST',
@@ -844,7 +845,7 @@ export const routes = {
 		empty: true,
 		riskLevel: 'destructive',
 		description:
-			'Freezes a container. It answers nobody until containers.unpause.',
+			'Freezes a container. It answers nobody until containers.unpause. The container Portainer itself runs in is refused.',
 	},
 	'containers.unpause': {
 		method: 'POST',
@@ -877,7 +878,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			'Runs a command inside a running container and gives its output and exit code. The command can change or delete anything the container can reach. It waits up to a minute; a longer command goes on running without its output.',
+			'Runs a command inside a running container and gives its output and exit code. The command can change or delete anything the container can reach. It waits up to a minute; a longer command goes on running without its output. The container Portainer itself runs in is refused.',
 	},
 	'containers.delete': {
 		method: 'DELETE',
@@ -887,7 +888,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			'Deletes a container. Files it wrote outside its volumes are lost. A running one is refused unless force is true.',
+			'Deletes a container. Files it wrote outside its volumes are lost. A running one is refused unless force is true, and the one Portainer itself runs in always.',
 	},
 	'containers.deleteStopped': {
 		method: 'POST',
@@ -929,7 +930,7 @@ export const routes = {
 		query: ['unused', 'name'],
 		riskLevel: 'read',
 		description:
-			'Lists the volumes of a Docker environment, or only those that no container uses. Option values are not shown, because they can hold passwords.',
+			'Lists the volumes of a Docker environment, or only those that no container uses. Option values are not shown, because they can hold passwords. ResourceID is the id that accessControls.create takes.',
 	},
 	'volumes.create': {
 		method: 'POST',
@@ -968,7 +969,7 @@ export const routes = {
 		path: '/endpoints/{environmentId}/docker/networks/{networkId}',
 		riskLevel: 'read',
 		description:
-			'Gives one network with the containers on it and their addresses.',
+			'Gives one network with the running containers on it and their addresses. Stopped ones are not listed.',
 	},
 	'networks.delete': {
 		method: 'DELETE',
@@ -976,7 +977,8 @@ export const routes = {
 		empty: true,
 		riskLevel: 'destructive',
 		irreversible: true,
-		description: 'Deletes a network. One with containers on it is refused.',
+		description:
+			'Deletes a network. One with containers on it is refused, stopped ones included, because they could not start without it.',
 	},
 	'networks.create': {
 		method: 'POST',
@@ -1000,14 +1002,16 @@ export const routes = {
 		body: 'json',
 		empty: true,
 		riskLevel: 'destructive',
-		description: 'Takes a container off a network. Open connections break.',
+		description:
+			'Takes a container off a network. Open connections break. The container Portainer itself runs in is refused.',
 	},
 	'networks.deleteUnused': {
 		method: 'POST',
 		path: '/endpoints/{environmentId}/docker/networks/prune',
 		riskLevel: 'destructive',
 		irreversible: true,
-		description: 'Deletes every network that no container uses.',
+		description:
+			'Deletes every network that no RUNNING container uses. A stopped container that was on one cannot start any more, so look with containers.list and all true first.',
 	},
 	'services.list': {
 		method: 'GET',

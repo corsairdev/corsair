@@ -38,6 +38,16 @@ const value = z
 		(text) => !text.includes('<hidden>'),
 		'Give the value itself, not <hidden>',
 	);
+/** The server wants text, and people write PORT: 8080. */
+const setting = z.union(
+	[value, z.number(), z.boolean()],
+	'Give text, a number or a boolean',
+);
+/** Portainer writes the variables of a Compose stack one per line. */
+const line = setting.refine(
+	(one) => !/[\r\n]/.test(String(one)),
+	'A variable of a Compose stack cannot hold a line break',
+);
 
 export const portainerEndpointInputSchemas = {
 	'customTemplates.list': z.strictObject({}),
@@ -57,7 +67,7 @@ export const portainerEndpointInputSchemas = {
 				.min(1)
 				.optional()
 				.describe(
-					'The whole new file. Values that say stay as they are. Left out, the file stays',
+					'The whole new file. Values that say <hidden> stay as they are. Left out, the file stays',
 				),
 		})
 		.refine(
@@ -96,6 +106,12 @@ export const portainerEndpointInputSchemas = {
 		PullImage: z
 			.boolean()
 			.describe('true downloads the newest image of the same name first'),
+		acceptEmptyVolumes: z
+			.boolean()
+			.optional()
+			.describe(
+				'true goes on although the container keeps data in a volume without a name. The new one starts with an empty volume',
+			),
 	}),
 	'docker.getSummary': z.strictObject({
 		environmentId: whole.describe(
@@ -162,7 +178,7 @@ export const portainerEndpointInputSchemas = {
 			.max(1000)
 			.optional()
 			.describe(
-				'Most environments to give, 100 if left out. 0 is not accepted',
+				'Most environments to give, 100 if left out. For more give start 101, and so on. 0 is not accepted',
 			),
 		search: z
 			.string()
@@ -277,7 +293,7 @@ export const portainerEndpointInputSchemas = {
 		values: value
 			.optional()
 			.describe(
-				'Settings for the chart as YAML. In an upgrade they replace all earlier ones; left out, the earlier ones stay',
+				'Settings for the chart as YAML. In an upgrade they replace all earlier ones; left out or empty, such as {}, the earlier ones stay',
 			),
 		atomic: z
 			.boolean()
@@ -328,8 +344,9 @@ export const portainerEndpointInputSchemas = {
 			.number()
 			.int()
 			.min(1)
+			.max(50)
 			.optional()
-			.describe('Most seconds to wait'),
+			.describe('Most seconds to wait, at most 50'),
 	}),
 	'environments.refresh': z.strictObject({
 		environmentId: whole.describe(
@@ -637,11 +654,14 @@ export const portainerEndpointInputSchemas = {
 	}),
 	'accessControls.create': z
 		.strictObject({
+			environmentId: whole.describe(
+				'Id of the environment, from environments.list',
+			),
 			ResourceID: z
 				.string()
 				.min(1)
 				.describe(
-					'For a container, service or network its id; for a volume or stack the id Portainer uses for it, such as 1_shop',
+					'The full id of a container, service or network; for a volume its ResourceID from volumes.list; for a stack the environment and its name, such as 1_shop',
 				),
 			Type: z
 				.literal([1, 2, 3, 4, 6])
@@ -650,10 +670,14 @@ export const portainerEndpointInputSchemas = {
 				),
 			AdministratorsOnly: z
 				.boolean()
-				.describe('true keeps it for administrators'),
+				.describe(
+					'true keeps it for administrators. Leave Users and Teams empty then',
+				),
 			Public: z
 				.boolean()
-				.describe('true opens it to everyone who can use the environment'),
+				.describe(
+					'true opens it to everyone who can use the environment. Leave Users and Teams empty then',
+				),
 			Users: z.array(whole).min(0).optional().describe('Users who may use it'),
 			Teams: z.array(whole).min(0).optional().describe('Teams that may use it'),
 		})
@@ -667,6 +691,12 @@ export const portainerEndpointInputSchemas = {
 		.refine(
 			(v) => !(v.AdministratorsOnly && v.Public),
 			'Give AdministratorsOnly or Public, not both',
+		)
+		.refine(
+			(v) =>
+				!(v.AdministratorsOnly || v.Public) ||
+				!(v.Users?.length || v.Teams?.length),
+			'With AdministratorsOnly or Public leave Users and Teams empty: they only count when neither is true',
 		),
 	'accessControls.update': z
 		.strictObject({
@@ -675,10 +705,14 @@ export const portainerEndpointInputSchemas = {
 			),
 			AdministratorsOnly: z
 				.boolean()
-				.describe('true keeps it for administrators'),
+				.describe(
+					'true keeps it for administrators. Leave Users and Teams empty then',
+				),
 			Public: z
 				.boolean()
-				.describe('true opens it to everyone who can use the environment'),
+				.describe(
+					'true opens it to everyone who can use the environment. Leave Users and Teams empty then',
+				),
 			Users: z.array(whole).min(0).describe('All users who may use it'),
 			Teams: z.array(whole).min(0).describe('All teams that may use it'),
 		})
@@ -690,6 +724,12 @@ export const portainerEndpointInputSchemas = {
 		.refine(
 			(v) => !(v.AdministratorsOnly && v.Public),
 			'Give AdministratorsOnly or Public, not both',
+		)
+		.refine(
+			(v) =>
+				!(v.AdministratorsOnly || v.Public) ||
+				!(v.Users?.length || v.Teams?.length),
+			'With AdministratorsOnly or Public leave Users and Teams empty: they only count when neither is true',
 		),
 	'accessControls.delete': z.strictObject({
 		controlId: whole.describe(
@@ -712,9 +752,10 @@ export const portainerEndpointInputSchemas = {
 				.min(1)
 				.optional()
 				.describe(
-					'The whole new file. Values that say stay as they are. Left out, the file stays',
+					'The whole new file. Values that say <hidden> stay as they are. Left out, the file stays',
 				),
-			set: map
+			set: z
+				.record(variable, setting)
 				.optional()
 				.describe('Variables to add or change, by name. The others stay'),
 			remove: z
@@ -731,7 +772,15 @@ export const portainerEndpointInputSchemas = {
 			RepullImageAndRedeploy: z
 				.boolean()
 				.optional()
-				.describe('true downloads the images again'),
+				.describe(
+					'true downloads the images again and replaces every container, changed or not',
+				),
+			startStopped: z
+				.boolean()
+				.optional()
+				.describe(
+					'true may start a stack that is stopped. Without it such a stack is refused',
+				),
 		})
 		.refine(
 			({ stackId: _0, ...rest }) =>
@@ -746,7 +795,8 @@ export const portainerEndpointInputSchemas = {
 	}),
 	'stacks.redeployFromGit': z.strictObject({
 		stackId: whole.describe('Id of the stack, from stacks.list'),
-		set: map
+		set: z
+			.record(variable, setting)
 			.optional()
 			.describe('Variables to add or change, by name. The others stay'),
 		remove: z
@@ -764,6 +814,12 @@ export const portainerEndpointInputSchemas = {
 			.boolean()
 			.optional()
 			.describe('true downloads the images again'),
+		startStopped: z
+			.boolean()
+			.optional()
+			.describe(
+				'true may start a stack that is stopped. Without it such a stack is refused',
+			),
 	}),
 	'stacks.start': z.strictObject({
 		stackId: whole.describe('Id of the stack, from stacks.list'),
@@ -816,7 +872,8 @@ export const portainerEndpointInputSchemas = {
 				.describe(
 					'Place of the file in the repository, docker-compose.yml if left out',
 				),
-			variables: map
+			variables: z
+				.record(variable, line)
 				.optional()
 				.describe('Values for the variables the file uses, by name'),
 		})
@@ -833,7 +890,8 @@ export const portainerEndpointInputSchemas = {
 			.regex(/^[a-z0-9][a-z0-9_-]*$/, 'Use small letters, digits, - and _')
 			.describe('Name of the stack, not used by another one'),
 		StackFileContent: value.min(1).describe('The whole Compose file'),
-		variables: map
+		variables: z
+			.record(variable, line)
 			.optional()
 			.describe('Values for the variables the file uses, by name'),
 	}),
@@ -847,7 +905,8 @@ export const portainerEndpointInputSchemas = {
 			.describe('Name of the stack, not used by another one'),
 		SwarmID: ref.describe('Id of the swarm: swarm.swarmId of docker.getInfo'),
 		StackFileContent: value.min(1).describe('The whole Compose file'),
-		variables: map
+		variables: z
+			.record(variable, setting)
 			.optional()
 			.describe('Values for the variables the file uses, by name'),
 	}),
@@ -938,7 +997,7 @@ export const portainerEndpointInputSchemas = {
 		until: z.iso
 			.datetime({ offset: true })
 			.optional()
-			.describe('End of the period, now if left out'),
+			.describe('End of the period, at the latest now'),
 		type: z
 			.enum([
 				'container',
@@ -1033,7 +1092,7 @@ export const portainerEndpointInputSchemas = {
 				'Command to run instead of the one of the image, one part per entry',
 			),
 		variables: z
-			.record(variable, value)
+			.record(variable, setting)
 			.optional()
 			.describe('Environment variables, by name'),
 		ports: z
@@ -1345,7 +1404,7 @@ export const portainerEndpointInputSchemas = {
 		all: z
 			.boolean()
 			.describe(
-				'true deletes named volumes too, false only those without a name',
+				'true deletes named volumes too, false only those without a name. Docker before version 23 refuses both',
 			),
 	}),
 	'networks.list': z.strictObject({
@@ -1524,7 +1583,7 @@ export const portainerEndpointOutputSchemas = {
 			.nullish(),
 	}),
 	'customTemplates.update': z.looseObject({
-		Id: count.nullish(),
+		Id: count,
 		Title: text.nullish(),
 		Description: text.nullish(),
 		Note: text.nullish(),
@@ -1548,7 +1607,7 @@ export const portainerEndpointOutputSchemas = {
 	'customTemplates.delete': z.null(),
 	'customTemplates.getFile': z.looseObject({ content: text }),
 	'customTemplates.create': z.looseObject({
-		Id: count.nullish(),
+		Id: count,
 		Title: text.nullish(),
 		Description: text.nullish(),
 		Note: text.nullish(),
@@ -1570,7 +1629,7 @@ export const portainerEndpointOutputSchemas = {
 			.nullish(),
 	}),
 	'containers.recreate': z.looseObject({
-		Id: text.nullish(),
+		Id: text,
 		Name: text.nullish(),
 		Created: text.nullish(),
 		RestartCount: count.nullish(),
@@ -1643,6 +1702,7 @@ export const portainerEndpointOutputSchemas = {
 			)
 			.nullish(),
 		labelNames: z.array(open).nullish(),
+		autoRemove: flag.nullish(),
 	}),
 	'docker.getSummary': z.looseObject({
 		containers: z
@@ -1683,7 +1743,7 @@ export const portainerEndpointOutputSchemas = {
 		}),
 	),
 	'environmentGroups.create': z.looseObject({
-		Id: count.nullish(),
+		Id: count,
 		Name: text.nullish(),
 		Description: text.nullish(),
 		TagIds: z.array(count).nullish(),
@@ -1691,7 +1751,7 @@ export const portainerEndpointOutputSchemas = {
 		teamIds: z.array(open).nullish(),
 	}),
 	'environmentGroups.update': z.looseObject({
-		Id: count.nullish(),
+		Id: count,
 		Name: text.nullish(),
 		Description: text.nullish(),
 		TagIds: z.array(count).nullish(),
@@ -1771,7 +1831,7 @@ export const portainerEndpointOutputSchemas = {
 		TagIds: z.array(count).nullish(),
 	}),
 	'environments.update': z.looseObject({
-		Id: count.nullish(),
+		Id: count,
 		Name: text.nullish(),
 		Type: count.nullish(),
 		URL: text.nullish(),
@@ -1805,7 +1865,7 @@ export const portainerEndpointOutputSchemas = {
 			.nullish(),
 	}),
 	'environments.setAccess': z.looseObject({
-		Id: count.nullish(),
+		Id: count,
 		Name: text.nullish(),
 		Type: count.nullish(),
 		URL: text.nullish(),
@@ -1839,7 +1899,7 @@ export const portainerEndpointOutputSchemas = {
 			.nullish(),
 	}),
 	'environments.delete': z.null(),
-	'services.redeploy': map,
+	'services.redeploy': z.looseObject({ Warnings: z.array(text).nullable() }),
 	'helm.listReleases': z.array(
 		z.looseObject({
 			name: text.nullish(),
@@ -1852,7 +1912,7 @@ export const portainerEndpointOutputSchemas = {
 		}),
 	),
 	'helm.install': z.looseObject({
-		name: text.nullish(),
+		name: text,
 		namespace: text.nullish(),
 		version: count.nullish(),
 		chart: z
@@ -1898,7 +1958,7 @@ export const portainerEndpointOutputSchemas = {
 		}),
 	),
 	'helm.rollback': z.looseObject({
-		name: text.nullish(),
+		name: text,
 		namespace: text.nullish(),
 		version: count.nullish(),
 		chart: z
@@ -2064,40 +2124,10 @@ export const portainerEndpointOutputSchemas = {
 		}),
 	),
 	'kubernetes.createNamespace': z.looseObject({
-		metadata: z
-			.looseObject({
-				name: text.nullish(),
-				uid: text.nullish(),
-				resourceVersion: text.nullish(),
-				creationTimestamp: text.nullish(),
-				labels: z
-					.looseObject({
-						'io.portainer.kubernetes.resourcepool.name': text.nullish(),
-						'io.portainer.kubernetes.resourcepool.owner': text.nullish(),
-						'kubernetes.io/metadata.name': text.nullish(),
-					})
-					.nullish(),
-				managedFields: z
-					.array(
-						z.looseObject({
-							manager: text.nullish(),
-							operation: text.nullish(),
-							apiVersion: text.nullish(),
-							time: text.nullish(),
-							fieldsType: text.nullish(),
-							fieldsV1: z
-								.looseObject({
-									'f:metadata': z
-										.looseObject({ 'f:labels': map.nullish() })
-										.nullish(),
-								})
-								.nullish(),
-						}),
-					)
-					.nullish(),
-			})
-			.nullish(),
-		spec: z.looseObject({ finalizers: z.array(text).nullish() }).nullish(),
+		metadata: z.looseObject({
+			name: text.nullish(),
+			creationTimestamp: text.nullish(),
+		}),
 		status: z.looseObject({ phase: text.nullish() }).nullish(),
 	}),
 	'kubernetes.deleteNamespaces': z.null(),
@@ -2136,11 +2166,11 @@ export const portainerEndpointOutputSchemas = {
 	),
 	'kubernetes.deleteDeployment': z.null(),
 	'kubernetes.rollbackDeployment': z.looseObject({
-		name: text.nullish(),
+		name: text,
 		namespace: text.nullish(),
 		creationTimestamp: text.nullish(),
 		revision: text.nullish(),
-		replicas: count.nullish(),
+		replicas: count,
 		readyReplicas: count.nullish(),
 		updatedReplicas: count.nullish(),
 		availableReplicas: count.nullish(),
@@ -2167,11 +2197,11 @@ export const portainerEndpointOutputSchemas = {
 			.nullish(),
 	}),
 	'kubernetes.scaleDeployment': z.looseObject({
-		name: text.nullish(),
+		name: text,
 		namespace: text.nullish(),
 		creationTimestamp: text.nullish(),
 		revision: text.nullish(),
-		replicas: count.nullish(),
+		replicas: count,
 		readyReplicas: count.nullish(),
 		updatedReplicas: count.nullish(),
 		availableReplicas: count.nullish(),
@@ -2353,7 +2383,7 @@ export const portainerEndpointOutputSchemas = {
 		}),
 	),
 	'registries.create': z.looseObject({
-		Id: count.nullish(),
+		Id: count,
 		Type: count.nullish(),
 		Name: text.nullish(),
 		URL: text.nullish(),
@@ -2362,7 +2392,7 @@ export const portainerEndpointOutputSchemas = {
 		Username: text.nullish(),
 	}),
 	'registries.update': z.looseObject({
-		Id: count.nullish(),
+		Id: count,
 		Type: count.nullish(),
 		Name: text.nullish(),
 		URL: text.nullish(),
@@ -2372,7 +2402,7 @@ export const portainerEndpointOutputSchemas = {
 	}),
 	'registries.delete': z.null(),
 	'accessControls.create': z.looseObject({
-		Id: count.nullish(),
+		Id: count,
 		Type: count.nullish(),
 		Public: flag.nullish(),
 		AdministratorsOnly: flag.nullish(),
@@ -2380,7 +2410,7 @@ export const portainerEndpointOutputSchemas = {
 		teamIds: z.array(open).nullish(),
 	}),
 	'accessControls.update': z.looseObject({
-		Id: count.nullish(),
+		Id: count,
 		Type: count.nullish(),
 		Public: flag.nullish(),
 		AdministratorsOnly: flag.nullish(),
@@ -2459,7 +2489,7 @@ export const portainerEndpointOutputSchemas = {
 			.nullish(),
 	}),
 	'stacks.update': z.looseObject({
-		Id: count.nullish(),
+		Id: count,
 		Name: text.nullish(),
 		Type: count.nullish(),
 		EndpointId: count.nullish(),
@@ -2480,7 +2510,7 @@ export const portainerEndpointOutputSchemas = {
 	'stacks.delete': z.null(),
 	'stacks.getFile': z.looseObject({ content: text }),
 	'stacks.redeployFromGit': z.looseObject({
-		Id: count.nullish(),
+		Id: count,
 		Name: text.nullish(),
 		Type: count.nullish(),
 		EndpointId: count.nullish(),
@@ -2507,7 +2537,7 @@ export const portainerEndpointOutputSchemas = {
 			.nullish(),
 	}),
 	'stacks.start': z.looseObject({
-		Id: count.nullish(),
+		Id: count,
 		Name: text.nullish(),
 		Type: count.nullish(),
 		EndpointId: count.nullish(),
@@ -2544,7 +2574,7 @@ export const portainerEndpointOutputSchemas = {
 			.nullish(),
 	}),
 	'stacks.stop': z.looseObject({
-		Id: count.nullish(),
+		Id: count,
 		Name: text.nullish(),
 		Type: count.nullish(),
 		EndpointId: count.nullish(),
@@ -2582,7 +2612,7 @@ export const portainerEndpointOutputSchemas = {
 	}),
 	'stacks.createOnKubernetes': z.looseObject({ output: text }),
 	'stacks.createFromGit': z.looseObject({
-		Id: count.nullish(),
+		Id: count,
 		Name: text.nullish(),
 		Type: count.nullish(),
 		EndpointId: count.nullish(),
@@ -2619,7 +2649,7 @@ export const portainerEndpointOutputSchemas = {
 			.nullish(),
 	}),
 	'stacks.create': z.looseObject({
-		Id: count.nullish(),
+		Id: count,
 		Name: text.nullish(),
 		Type: count.nullish(),
 		EndpointId: count.nullish(),
@@ -2648,7 +2678,7 @@ export const portainerEndpointOutputSchemas = {
 			.nullish(),
 	}),
 	'stacks.createOnSwarm': z.looseObject({
-		Id: count.nullish(),
+		Id: count,
 		Name: text.nullish(),
 		Type: count.nullish(),
 		EndpointId: count.nullish(),
@@ -2689,14 +2719,14 @@ export const portainerEndpointOutputSchemas = {
 		}),
 	),
 	'tags.create': z.looseObject({
-		ID: count.nullish(),
+		ID: count,
 		Name: text.nullish(),
 		Endpoints: map.nullish(),
 		EndpointGroups: map.nullish(),
 	}),
 	'tags.delete': z.null(),
 	'teams.addMember': z.looseObject({
-		Id: count.nullish(),
+		Id: count,
 		UserID: count.nullish(),
 		TeamID: count.nullish(),
 		Role: count.nullish(),
@@ -2710,11 +2740,11 @@ export const portainerEndpointOutputSchemas = {
 		}),
 	),
 	'teams.create': z.looseObject({
-		Id: count.nullish(),
+		Id: count,
 		Name: text.nullish(),
 		DenyPortainerAccess: flag.nullish(),
 	}),
-	'teams.rename': z.looseObject({ Id: count.nullish(), Name: text.nullish() }),
+	'teams.rename': z.looseObject({ Id: count, Name: text.nullish() }),
 	'teams.delete': z.null(),
 	'teams.listMembers': z.array(
 		z.looseObject({
@@ -2776,14 +2806,14 @@ export const portainerEndpointOutputSchemas = {
 		}),
 	),
 	'users.create': z.looseObject({
-		Id: count.nullish(),
+		Id: count,
 		Username: text.nullish(),
 		Role: count.nullish(),
 	}),
 	'users.setRole': z.looseObject({
-		Id: count.nullish(),
+		Id: count,
 		Username: text.nullish(),
-		Role: count.nullish(),
+		Role: count,
 	}),
 	'users.delete': z.null(),
 	'users.listAccess': z.array(open),
@@ -2831,7 +2861,16 @@ export const portainerEndpointOutputSchemas = {
 			Created: count.nullish(),
 			State: text.nullish(),
 			Status: text.nullish(),
-			ports: z.array(open).nullish(),
+			ports: z
+				.array(
+					z.looseObject({
+						IP: text.nullish(),
+						PrivatePort: count.nullish(),
+						PublicPort: count.nullish(),
+						Type: text.nullish(),
+					}),
+				)
+				.nullish(),
 			mounts: z
 				.array(
 					z.looseObject({
@@ -2844,8 +2883,6 @@ export const portainerEndpointOutputSchemas = {
 				)
 				.nullish(),
 			networks: z.array(text).nullish(),
-			stack: text.nullish(),
-			service: text.nullish(),
 			labelNames: z.array(text).nullish(),
 			access: z
 				.looseObject({
@@ -2853,7 +2890,7 @@ export const portainerEndpointOutputSchemas = {
 					Type: count.nullish(),
 					Public: flag.nullish(),
 					AdministratorsOnly: flag.nullish(),
-					userIds: z.array(open).nullish(),
+					userIds: z.array(count).nullish(),
 					teamIds: z.array(open).nullish(),
 				})
 				.nullish(),
@@ -2943,6 +2980,7 @@ export const portainerEndpointOutputSchemas = {
 				teamIds: z.array(open).nullish(),
 			})
 			.nullish(),
+		autoRemove: flag.nullish(),
 	}),
 	'containers.getLogs': open,
 	'containers.getUsage': z.looseObject({
@@ -2958,9 +2996,9 @@ export const portainerEndpointOutputSchemas = {
 		processes: count.nullish(),
 	}),
 	'containers.create': z.looseObject({
-		Id: text.nullish(),
+		Id: text,
 		Warnings: z.array(open).nullish(),
-		started: flag.nullish(),
+		started: flag,
 	}),
 	'containers.start': z.looseObject({ changed: flag }),
 	'containers.stop': z.looseObject({ changed: flag }),
@@ -2969,28 +3007,26 @@ export const portainerEndpointOutputSchemas = {
 	'containers.pause': z.null(),
 	'containers.unpause': z.null(),
 	'containers.rename': z.null(),
-	'containers.setLimits': map,
+	'containers.setLimits': z.looseObject({ Warnings: z.array(text).nullable() }),
 	'containers.runCommand': z.looseObject({
-		stdout: text.nullish(),
-		stderr: text.nullish(),
+		stdout: text,
+		stderr: text,
 		exitCode: count.nullish(),
-		running: flag.nullish(),
+		running: flag,
 	}),
 	'containers.delete': z.null(),
 	'containers.deleteStopped': z.looseObject({
-		ContainersDeleted: z.array(text).nullish(),
+		ContainersDeleted: z.array(text),
 		SpaceReclaimed: count.nullish(),
 	}),
-	'images.pull': open,
+	'images.pull': z.looseObject({ status: text, updated: flag }),
 	'images.delete': z.array(
 		z.looseObject({ Untagged: text.nullish(), Deleted: text.nullish() }),
 	),
 	'images.deleteUnused': z.looseObject({
-		ImagesDeleted: z
-			.array(
-				z.looseObject({ Untagged: text.nullish(), Deleted: text.nullish() }),
-			)
-			.nullish(),
+		ImagesDeleted: z.array(
+			z.looseObject({ Untagged: text.nullish(), Deleted: text.nullish() }),
+		),
 		SpaceReclaimed: count.nullish(),
 	}),
 	'volumes.list': z.array(
@@ -3002,6 +3038,8 @@ export const portainerEndpointOutputSchemas = {
 			Scope: text.nullish(),
 			optionNames: z.array(open).nullish(),
 			labelNames: z.array(text).nullish(),
+			ResourceID: text.nullish(),
+			stack: text.nullish(),
 			access: z
 				.looseObject({
 					Id: count.nullish(),
@@ -3012,11 +3050,10 @@ export const portainerEndpointOutputSchemas = {
 					teamIds: z.array(open).nullish(),
 				})
 				.nullish(),
-			stack: text.nullish(),
 		}),
 	),
 	'volumes.create': z.looseObject({
-		Name: text.nullish(),
+		Name: text,
 		Driver: text.nullish(),
 		Mountpoint: text.nullish(),
 		CreatedAt: text.nullish(),
@@ -3033,10 +3070,11 @@ export const portainerEndpointOutputSchemas = {
 				teamIds: z.array(open).nullish(),
 			})
 			.nullish(),
+		ResourceID: text.nullish(),
 	}),
 	'volumes.delete': z.null(),
 	'volumes.deleteUnused': z.looseObject({
-		VolumesDeleted: z.array(text).nullish(),
+		VolumesDeleted: z.array(text),
 		SpaceReclaimed: count.nullish(),
 	}),
 	'networks.list': z.array(
@@ -3106,7 +3144,7 @@ export const portainerEndpointOutputSchemas = {
 	}),
 	'networks.delete': z.null(),
 	'networks.create': z.looseObject({
-		Id: text.nullish(),
+		Id: text,
 		Portainer: z
 			.looseObject({
 				ResourceControl: z

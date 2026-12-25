@@ -7,7 +7,7 @@ export const record = (value: unknown): Loose =>
 	value && typeof value === 'object' && !Array.isArray(value)
 		? (value as Loose)
 		: {};
-const items = (value: unknown) =>
+export const items = (value: unknown) =>
 	Array.isArray(value) ? value.map(record) : [];
 const keys = (value: unknown) => Object.keys(record(value)).sort();
 const text = (value: unknown) =>
@@ -66,9 +66,14 @@ const controlled = (value: unknown) => {
 };
 const ids = (value: unknown) => keys(value).map(Number);
 
+/** Portainer marks the container it runs in. */
+const itself = (item: Loose) =>
+	item.IsPortainer === true ? { isPortainer: true } : {};
+
 const mount = (item: Loose) => take(item, 'Type Name Source Destination RW');
 const container = (item: Loose): Loose => ({
 	...take(item, 'Id Names Image ImageID Created State Status'),
+	...itself(item),
 	ports: items(item.Ports).map((port) =>
 		take(port, 'IP PrivatePort PublicPort Type'),
 	),
@@ -83,6 +88,7 @@ const inspected = (item: Loose): Loose => {
 	const { Health } = record(State);
 	return {
 		...take(item, 'Id Name Created RestartCount Platform'),
+		...itself(item),
 		image: Image,
 		imageId: item.Image,
 		state: {
@@ -106,8 +112,9 @@ const inspected = (item: Loose): Loose => {
 			{
 				privileged: record(HostConfig).Privileged,
 				networkMode: record(HostConfig).NetworkMode,
+				autoRemove: record(HostConfig).AutoRemove,
 			},
-			'privileged networkMode',
+			'privileged networkMode autoRemove',
 		),
 		ports: Object.entries(record(record(NetworkSettings).Ports)).map(
 			([port, hosts]) => ({
@@ -172,7 +179,7 @@ const usage = (item: Loose): Loose => {
 };
 
 const volume = (item: Loose): Loose => ({
-	...take(item, 'Name Driver Mountpoint CreatedAt Scope'),
+	...take(item, 'Name Driver Mountpoint CreatedAt Scope ResourceID'),
 	optionNames: keys(item.Options),
 	...belongs(item.Labels),
 	...controlled(item.Portainer),
@@ -487,6 +494,15 @@ const happened = (item: Loose): Loose => ({
 	),
 });
 
+/** Docker writes null when it removed none. Without the list nothing shows what happened. */
+const removed = (reply: unknown, name: string) => {
+	const { [name]: list, SpaceReclaimed } = record(reply);
+	return {
+		[name]: list === null ? [] : list,
+		...(SpaceReclaimed !== undefined && { SpaceReclaimed }),
+	};
+};
+
 const shapes: Record<string, (reply: unknown) => unknown> = {
 	'environments.list': (reply) => each(reply, environment),
 	'environmentGroups.list': (reply) => each(reply, group),
@@ -535,11 +551,10 @@ const shapes: Record<string, (reply: unknown) => unknown> = {
 	'kubernetes.listCronJobs': (reply) => each(reply, scheduled),
 	'kubernetes.listEvents': (reply) => each(reply, reported),
 	'kubernetes.listNamespaces': (reply) => each(reply, namespace),
-	// Docker writes null when it removed none.
-	'networks.deleteUnused': (reply) => {
-		const { NetworksDeleted } = record(reply);
-		return { NetworksDeleted: NetworksDeleted === null ? [] : NetworksDeleted };
-	},
+	'networks.deleteUnused': (reply) => removed(reply, 'NetworksDeleted'),
+	'containers.deleteStopped': (reply) => removed(reply, 'ContainersDeleted'),
+	'images.deleteUnused': (reply) => removed(reply, 'ImagesDeleted'),
+	'volumes.deleteUnused': (reply) => removed(reply, 'VolumesDeleted'),
 	// Some repositories hold hundreds of versions of each chart.
 	'helm.searchCharts': (reply) => {
 		// An empty repository leaves it out or says null. Anything else is a fault, which the schema refuses.
@@ -592,12 +607,15 @@ const ONE: readonly [ids: RegExp, shape: (item: Loose) => Loose][] = [
 	[/^accessControls\.(create|update)$/, (item) => record(access(item))],
 ];
 
+/** The same without the fields that have no value: some schemas take only what JSON can say. */
+const whole = (value: unknown): unknown => JSON.parse(JSON.stringify(value));
+
 /** Keeps the parts of a reply that an agent may see. */
 export function shape(id: string, reply: unknown) {
 	const one = ONE.find(([ids]) => ids.test(id))?.[1] ?? shapes[id];
 	// Only a list may be null. Text, numbers and nothing stay as they are, and the schema refuses them.
 	if (!one || (typeof reply !== 'object' && reply !== null)) return reply;
 	if (Array.isArray(reply) || reply === null)
-		return shapes[id] ? shapes[id](reply) : reply;
-	return one(record(reply));
+		return shapes[id] ? whole(shapes[id](reply)) : reply;
+	return whole(one(record(reply)));
 }

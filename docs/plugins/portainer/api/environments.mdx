@@ -18,7 +18,7 @@ Takes an environment out of Portainer, with its settings and access rights. What
 **Risk:** `destructive` · **Irreversible**
 
 ```ts
-await corsair.portainer.api.environments.delete({ environmentId: 1 });
+await corsair.portainer.api.environments.delete({ environmentId: 900001 });
 ```
 
 **Input**
@@ -173,7 +173,7 @@ await corsair.portainer.api.environments.getSummary({});
 
 `environments.list`
 
-Lists the environments: the Docker hosts, swarms and Kubernetes clusters that Portainer manages. Other operations need their ids. Gives 100 unless limit says otherwise.
+Lists the environments: the Docker hosts, swarms and Kubernetes clusters that Portainer manages. Other operations need their ids. Gives 100 unless limit says otherwise, and the next ones with start 101.
 
 **Risk:** `read`
 
@@ -186,7 +186,7 @@ await corsair.portainer.api.environments.list({});
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `start` | `number` | No | Number of the first environment to give, starting at 1 |
-| `limit` | `number` | No | Most environments to give, 100 if left out. 0 is not accepted |
+| `limit` | `number` | No | Most environments to give, 100 if left out. For more give start 101, and so on. 0 is not accepted |
 | `search` | `string` | No | Words in the name, group or tags |
 | `groupIds` | `number[]` | No | Only environments of these groups |
 | `status` | `(1 \| 2)[]` | No | Only in this state: 1 is up, 2 is down |
@@ -246,7 +246,7 @@ Reads the state of an environment again, so that its counts are up to date.
 **Risk:** `write`
 
 ```ts
-await corsair.portainer.api.environments.refresh({ environmentId: 1 });
+await corsair.portainer.api.environments.refresh({ environmentId: 900001 });
 ```
 
 **Input**
@@ -272,8 +272,8 @@ Sets which users and teams may use an environment. The two lists replace the one
 
 ```ts
 await corsair.portainer.api.environments.setAccess({
-	environmentId: 1,
-	userIds: [3],
+	environmentId: 900001,
+	userIds: [900003],
 	teamIds: [],
 });
 ```
@@ -292,7 +292,7 @@ await corsair.portainer.api.environments.setAccess({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `Id` | `number \| string \| null` | No | — |
+| `Id` | `number \| string` | Yes | — |
 | `Name` | `string \| number \| null` | No | — |
 | `Type` | `number \| string \| null` | No | — |
 | `URL` | `string \| number \| null` | No | — |
@@ -343,7 +343,7 @@ Changes the name, public address or tags of an environment. The tags replace the
 **Risk:** `destructive`
 
 ```ts
-await corsair.portainer.api.environments.update({ environmentId: 1, Name: 'Workshop' });
+await corsair.portainer.api.environments.update({ environmentId: 900001, PublicURL: 'docker.example.org' });
 ```
 
 **Input**
@@ -361,7 +361,7 @@ await corsair.portainer.api.environments.update({ environmentId: 1, Name: 'Works
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `Id` | `number \| string \| null` | No | — |
+| `Id` | `number \| string` | Yes | — |
 | `Name` | `string \| number \| null` | No | — |
 | `Type` | `number \| string \| null` | No | — |
 | `URL` | `string \| number \| null` | No | — |

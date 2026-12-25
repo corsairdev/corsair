@@ -19,7 +19,7 @@ Creates a container from an image that is on the environment already, and starts
 
 ```ts
 await corsair.portainer.api.containers.create({
-	environmentId: 1,
+	environmentId: 900001,
 	name: 'web',
 	Image: 'nginx:1.29-alpine',
 	start: true,
@@ -35,7 +35,7 @@ await corsair.portainer.api.containers.create({
 | `Image` | `string` | Yes | Image that is on the environment already, with its version |
 | `start` | `boolean` | Yes | true starts it at once |
 | `Cmd` | `string[]` | No | Command to run instead of the one of the image, one part per entry |
-| `variables` | `Record<string, string>` | No | Environment variables, by name |
+| `variables` | `Record<string, string \| number \| boolean>` | No | Environment variables, by name |
 | `ports` | `object[]` | No | Ports to publish on the machine |
 | `volumes` | `object[]` | No | Named volumes to use |
 | `network` | `string` | No | Network to join, by name |
@@ -74,9 +74,9 @@ await corsair.portainer.api.containers.create({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `Id` | `string \| number \| null` | No | — |
+| `Id` | `string \| number` | Yes | — |
 | `Warnings` | `JsonValue[] \| null` | No | — |
-| `started` | `boolean \| number \| string \| null` | No | — |
+| `started` | `boolean \| number \| string` | Yes | — |
 
 
 
@@ -86,12 +86,12 @@ await corsair.portainer.api.containers.create({
 
 `containers.delete`
 
-Deletes a container. Files it wrote outside its volumes are lost. A running one is refused unless force is true.
+Deletes a container. Files it wrote outside its volumes are lost. A running one is refused unless force is true, and the one Portainer itself runs in always.
 
 **Risk:** `destructive` · **Irreversible**
 
 ```ts
-await corsair.portainer.api.containers.delete({ environmentId: 1, containerId: 'web' });
+await corsair.portainer.api.containers.delete({ environmentId: 900001, containerId: 'web' });
 ```
 
 **Input**
@@ -119,7 +119,7 @@ Deletes every stopped container of an environment, also those somebody means to 
 **Risk:** `destructive` · **Irreversible**
 
 ```ts
-await corsair.portainer.api.containers.deleteStopped({ environmentId: 1 });
+await corsair.portainer.api.containers.deleteStopped({ environmentId: 900001 });
 ```
 
 **Input**
@@ -134,7 +134,7 @@ await corsair.portainer.api.containers.deleteStopped({ environmentId: 1 });
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `ContainersDeleted` | `(string \| number)[] \| null` | No | — |
+| `ContainersDeleted` | `(string \| number)[]` | Yes | — |
 | `SpaceReclaimed` | `number \| string \| null` | No | — |
 
 
@@ -145,7 +145,7 @@ await corsair.portainer.api.containers.deleteStopped({ environmentId: 1 });
 
 `containers.get`
 
-Gives one container: state, exit code, health, image, ports, mounts, networks, limits and access. Environment variables are shown by name only, and the command is left out, because both can hold passwords.
+Gives one container: state, exit code, health, image, ports, mounts, networks, limits and access. autoRemove true means that it was started with --rm. Environment variables are shown by name only, and the command is left out, because both can hold passwords.
 
 **Risk:** `read`
 
@@ -187,6 +187,7 @@ await corsair.portainer.api.containers.get({ environmentId: 1, containerId: 'web
 | `networks` | `object[] \| null` | No | — |
 | `labelNames` | `JsonValue[] \| null` | No | — |
 | `access` | `object \| null` | No | — |
+| `autoRemove` | `boolean \| number \| string \| null` | No | — |
 
 <AccordionGroup>
 <Accordion title="state full type">
@@ -358,12 +359,12 @@ await corsair.portainer.api.containers.getUsage({ environmentId: 1, containerId:
 
 `containers.kill`
 
-Ends a container at once, without time to save. Data it had not written yet is lost. Use containers.stop first.
+Ends a container at once, without time to save. Data it had not written yet is lost. One started with --rm is DELETED by this, with the data in its volumes without a name. Use containers.stop first. The container Portainer itself runs in is refused.
 
 **Risk:** `destructive` · **Irreversible**
 
 ```ts
-await corsair.portainer.api.containers.kill({ environmentId: 1, containerId: 'web' });
+await corsair.portainer.api.containers.kill({ environmentId: 900001, containerId: 'web' });
 ```
 
 **Input**
@@ -384,7 +385,7 @@ await corsair.portainer.api.containers.kill({ environmentId: 1, containerId: 'we
 
 `containers.list`
 
-Lists the containers of a Docker environment. Only running ones unless all is true. Commands, environment variables and label values are not shown.
+Lists the containers of a Docker environment. Only running ones unless all is true. isPortainer marks the one Portainer itself runs in. Commands, environment variables and label values are not shown.
 
 **Risk:** `read`
 
@@ -418,7 +419,12 @@ await corsair.portainer.api.containers.list({ environmentId: 1 });
   Created?: number | string | null,
   State?: string | number | null,
   Status?: string | number | null,
-  ports?: JsonValue[] | null,
+  ports?: {
+    IP?: string | number | null,
+    PrivatePort?: number | string | null,
+    PublicPort?: number | string | null,
+    Type?: string | number | null
+  }[] | null,
   mounts?: {
     Type?: string | number | null,
     Name?: string | number | null,
@@ -427,15 +433,13 @@ await corsair.portainer.api.containers.list({ environmentId: 1 });
     RW?: boolean | number | string | null
   }[] | null,
   networks?: (string | number)[] | null,
-  stack?: string | number | null,
-  service?: string | number | null,
   labelNames?: (string | number)[] | null,
   access?: {
     Id?: number | string | null,
     Type?: number | string | null,
     Public?: boolean | number | string | null,
     AdministratorsOnly?: boolean | number | string | null,
-    userIds?: JsonValue[] | null,
+    userIds?: (number | string)[] | null,
     teamIds?: JsonValue[] | null
   } | null
 }[]
@@ -450,12 +454,12 @@ await corsair.portainer.api.containers.list({ environmentId: 1 });
 
 `containers.pause`
 
-Freezes a container. It answers nobody until containers.unpause.
+Freezes a container. It answers nobody until containers.unpause. The container Portainer itself runs in is refused.
 
 **Risk:** `destructive`
 
 ```ts
-await corsair.portainer.api.containers.pause({ environmentId: 1, containerId: 'web' });
+await corsair.portainer.api.containers.pause({ environmentId: 900001, containerId: 'web' });
 ```
 
 **Input**
@@ -476,12 +480,12 @@ await corsair.portainer.api.containers.pause({ environmentId: 1, containerId: 'w
 
 `containers.recreate`
 
-Replaces a container with a new one that has the same settings, for example after a new version of its image was pulled. Files it wrote outside its volumes are lost, and its id changes.
+Replaces a container with a new one that has the same settings, for example after a new version of its image was pulled, and starts it, also if it was stopped. Files it wrote outside its volumes are lost, and its id changes. Data in a volume without a name stays behind in the old volume, and the new container starts with an EMPTY one, so that needs acceptEmptyVolumes; volumes.deleteUnused then deletes the old volume for good. One started with --rm is refused, because Docker would delete it with its data before the new one is made, and so is the container Portainer itself runs in.
 
 **Risk:** `destructive` · **Irreversible**
 
 ```ts
-await corsair.portainer.api.containers.recreate({ environmentId: 1, containerId: 'web', PullImage: true });
+await corsair.portainer.api.containers.recreate({ environmentId: 900001, containerId: 'web', PullImage: true });
 ```
 
 **Input**
@@ -491,6 +495,7 @@ await corsair.portainer.api.containers.recreate({ environmentId: 1, containerId:
 | `environmentId` | `number` | Yes | Id of the environment, from environments.list |
 | `containerId` | `string` | Yes | Id or name of the container, from containers.list |
 | `PullImage` | `boolean` | Yes | true downloads the newest image of the same name first |
+| `acceptEmptyVolumes` | `boolean` | No | true goes on although the container keeps data in a volume without a name. The new one starts with an empty volume |
 
 
 
@@ -498,7 +503,7 @@ await corsair.portainer.api.containers.recreate({ environmentId: 1, containerId:
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `Id` | `string \| number \| null` | No | — |
+| `Id` | `string \| number` | Yes | — |
 | `Name` | `string \| number \| null` | No | — |
 | `Created` | `string \| number \| null` | No | — |
 | `RestartCount` | `number \| string \| null` | No | — |
@@ -518,6 +523,7 @@ await corsair.portainer.api.containers.recreate({ environmentId: 1, containerId:
 | `mounts` | `object[] \| null` | No | — |
 | `networks` | `object[] \| null` | No | — |
 | `labelNames` | `JsonValue[] \| null` | No | — |
+| `autoRemove` | `boolean \| number \| string \| null` | No | — |
 
 <AccordionGroup>
 <Accordion title="state full type">
@@ -610,7 +616,7 @@ Changes the name of a container. Other containers that reach it by the old name 
 **Risk:** `destructive`
 
 ```ts
-await corsair.portainer.api.containers.rename({ environmentId: 1, containerId: 'web', name: 'web-old' });
+await corsair.portainer.api.containers.rename({ environmentId: 900001, containerId: 'example', name: 'example-old' });
 ```
 
 **Input**
@@ -632,12 +638,12 @@ await corsair.portainer.api.containers.rename({ environmentId: 1, containerId: '
 
 `containers.restart`
 
-Stops a container and starts it again. What it serves is offline for a moment.
+Stops a container and starts it again. What it serves is offline for a moment. The container Portainer itself runs in is refused.
 
 **Risk:** `destructive`
 
 ```ts
-await corsair.portainer.api.containers.restart({ environmentId: 1, containerId: 'web' });
+await corsair.portainer.api.containers.restart({ environmentId: 900001, containerId: 'web' });
 ```
 
 **Input**
@@ -659,13 +665,13 @@ await corsair.portainer.api.containers.restart({ environmentId: 1, containerId: 
 
 `containers.runCommand`
 
-Runs a command inside a running container and gives its output and exit code. The command can change or delete anything the container can reach. It waits up to a minute; a longer command goes on running without its output.
+Runs a command inside a running container and gives its output and exit code. The command can change or delete anything the container can reach. It waits up to a minute; a longer command goes on running without its output. The container Portainer itself runs in is refused.
 
 **Risk:** `destructive` · **Irreversible**
 
 ```ts
 await corsair.portainer.api.containers.runCommand({
-	environmentId: 1,
+	environmentId: 900001,
 	containerId: 'web',
 	command: ['ls', '-la', '/data'],
 });
@@ -687,10 +693,10 @@ await corsair.portainer.api.containers.runCommand({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `stdout` | `string \| number \| null` | No | — |
-| `stderr` | `string \| number \| null` | No | — |
+| `stdout` | `string \| number` | Yes | — |
+| `stderr` | `string \| number` | Yes | — |
 | `exitCode` | `number \| string \| null` | No | — |
-| `running` | `boolean \| number \| string \| null` | No | — |
+| `running` | `boolean \| number \| string` | Yes | — |
 
 
 
@@ -705,7 +711,7 @@ Changes the memory limit, processor limit or restart policy of a container while
 **Risk:** `destructive`
 
 ```ts
-await corsair.portainer.api.containers.setLimits({ environmentId: 1, containerId: 'web', Memory: 268435456 });
+await corsair.portainer.api.containers.setLimits({ environmentId: 900001, containerId: 'web', Memory: 268435456 });
 ```
 
 **Input**
@@ -733,7 +739,12 @@ await corsair.portainer.api.containers.setLimits({ environmentId: 1, containerId
 
 
 
-**Output:** `Record<string, JsonValue>`
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Warnings` | `(string \| number)[] \| null` | Yes | — |
+
 
 
 ---
@@ -747,7 +758,7 @@ Starts a stopped container. One that runs already goes on, and changed is false.
 **Risk:** `write`
 
 ```ts
-await corsair.portainer.api.containers.start({ environmentId: 1, containerId: 'web' });
+await corsair.portainer.api.containers.start({ environmentId: 900001, containerId: 'web' });
 ```
 
 **Input**
@@ -773,12 +784,12 @@ await corsair.portainer.api.containers.start({ environmentId: 1, containerId: 'w
 
 `containers.stop`
 
-Stops a container. What it serves is offline until it starts again. For one that is stopped already changed is false.
+Stops a container. What it serves is offline until it starts again. One started with --rm is DELETED by this, with the data in its volumes without a name: see autoRemove of containers.get. For one that is stopped already changed is false. The container Portainer itself runs in is refused.
 
 **Risk:** `destructive`
 
 ```ts
-await corsair.portainer.api.containers.stop({ environmentId: 1, containerId: 'web' });
+await corsair.portainer.api.containers.stop({ environmentId: 900001, containerId: 'web' });
 ```
 
 **Input**
@@ -810,7 +821,7 @@ Lets a frozen container go on.
 **Risk:** `write`
 
 ```ts
-await corsair.portainer.api.containers.unpause({ environmentId: 1, containerId: 'web' });
+await corsair.portainer.api.containers.unpause({ environmentId: 900001, containerId: 'web' });
 ```
 
 **Input**

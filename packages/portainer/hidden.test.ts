@@ -312,3 +312,51 @@ test('gives up on a file that repeats itself without end', () => {
 	expect(Date.now() - start).toBeLessThan(5000);
 	expect(() => hide(`a: ${'b'.repeat(1_000_001)}`)).toThrow();
 });
+
+test.each([
+	[
+		'a label',
+		'services:\n  a:\n    labels: { kind: worker }\n    build: { context: ., args: [TOKEN=private] }\nconfigs: { app: { content: private } }\n',
+	],
+	[
+		'a service',
+		'services:\n  kind: { build: { context: ., args: [TOKEN=private] } }\nconfigs: { app: { content: private } }\n',
+	],
+	[
+		'a field beside the services',
+		'kind: shop\nservices:\n  a: { build: { context: ., args: [TOKEN=private] } }\nconfigs: { app: { content: private } }\n',
+	],
+])('a Compose file with %s called kind stays one', (_, file) => {
+	const shown = hide(file);
+	expect(shown).not.toContain('private');
+	expect(shown).toContain(`"TOKEN=${HIDDEN}"`);
+	expect(restore(shown, file)).toContain('"TOKEN=private"');
+});
+
+test('hides a token in an address, the options of a volume and what kubectl keeps', () => {
+	const compose =
+		'services:\n  a:\n    build: https://private@example.org/a.git\n    labels: [mail=sam@example.org, "u=https://example.org/@sam"]\nvolumes:\n  data: { driver_opts: { o: "username=sam,password=private", type: cifs } }\n';
+	const shown = hide(compose);
+	expect(shown).not.toContain('private');
+	expect(shown).toContain(`https://${HIDDEN}@example.org/a.git`);
+	expect(shown).toContain(
+		'[mail=sam@example.org, "u=https://example.org/@sam"]',
+	);
+	expect(restore(shown, compose)).toContain(
+		'https://private@example.org/a.git',
+	);
+	expect(restore(shown, compose)).toContain('password=private');
+	expect(() =>
+		restore(shown.replace('example.org/a.git', 'example.com/a.git'), compose),
+	).toThrow();
+	const applied = `kind: Secret\nmetadata:\n  name: x\n  annotations:\n    kubectl.kubernetes.io/last-applied-configuration: |\n      {"stringData":{"token":"private"}}\n`;
+	expect(hide(applied)).not.toContain('private');
+	expect(restore(hide(applied), applied)).toContain('private');
+});
+
+test('hides every value of a file with a key that is used again elsewhere', () => {
+	const file =
+		'services:\n  a:\n    environment: { &token TOKEN: private }\n    command: [*token]\n';
+	expect(hide(file)).not.toContain('private');
+	expect(() => restore(hide(file), file)).toThrow();
+});

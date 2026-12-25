@@ -18,7 +18,7 @@ Creates an empty volume on the disk of a Docker environment. For a name that is 
 **Risk:** `write`
 
 ```ts
-await corsair.portainer.api.volumes.create({ environmentId: 1, Name: 'web-data' });
+await corsair.portainer.api.volumes.create({ environmentId: 900001, Name: 'web-data' });
 ```
 
 **Input**
@@ -34,7 +34,7 @@ await corsair.portainer.api.volumes.create({ environmentId: 1, Name: 'web-data' 
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `Name` | `string \| number \| null` | No | — |
+| `Name` | `string \| number` | Yes | — |
 | `Driver` | `string \| number \| null` | No | — |
 | `Mountpoint` | `string \| number \| null` | No | — |
 | `CreatedAt` | `string \| number \| null` | No | — |
@@ -42,6 +42,7 @@ await corsair.portainer.api.volumes.create({ environmentId: 1, Name: 'web-data' 
 | `optionNames` | `JsonValue[] \| null` | No | — |
 | `labelNames` | `JsonValue[] \| null` | No | — |
 | `access` | `object \| null` | No | — |
+| `ResourceID` | `string \| number \| null` | No | — |
 
 <AccordionGroup>
 <Accordion title="access full type">
@@ -72,7 +73,7 @@ DELETES A VOLUME WITH ALL DATA IN IT. One that a container uses is refused.
 **Risk:** `destructive` · **Irreversible**
 
 ```ts
-await corsair.portainer.api.volumes.delete({ environmentId: 1, volume: 'web-data' });
+await corsair.portainer.api.volumes.delete({ environmentId: 900001, volume: 'web-data' });
 ```
 
 **Input**
@@ -98,7 +99,7 @@ DELETES THE DATA in the volumes that no container uses: with all false only volu
 **Risk:** `destructive` · **Irreversible**
 
 ```ts
-await corsair.portainer.api.volumes.deleteUnused({ environmentId: 1, all: false });
+await corsair.portainer.api.volumes.deleteUnused({ environmentId: 900001, all: false });
 ```
 
 **Input**
@@ -106,7 +107,7 @@ await corsair.portainer.api.volumes.deleteUnused({ environmentId: 1, all: false 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `environmentId` | `number` | Yes | Id of the environment, from environments.list |
-| `all` | `boolean` | Yes | true deletes named volumes too, false only those without a name |
+| `all` | `boolean` | Yes | true deletes named volumes too, false only those without a name. Docker before version 23 refuses both |
 
 
 
@@ -114,7 +115,7 @@ await corsair.portainer.api.volumes.deleteUnused({ environmentId: 1, all: false 
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `VolumesDeleted` | `(string \| number)[] \| null` | No | — |
+| `VolumesDeleted` | `(string \| number)[]` | Yes | — |
 | `SpaceReclaimed` | `number \| string \| null` | No | — |
 
 
@@ -125,7 +126,7 @@ await corsair.portainer.api.volumes.deleteUnused({ environmentId: 1, all: false 
 
 `volumes.list`
 
-Lists the volumes of a Docker environment, or only those that no container uses. Option values are not shown, because they can hold passwords.
+Lists the volumes of a Docker environment, or only those that no container uses. Option values are not shown, because they can hold passwords. ResourceID is the id that accessControls.create takes.
 
 **Risk:** `read`
 
@@ -157,6 +158,8 @@ await corsair.portainer.api.volumes.list({ environmentId: 1 });
   Scope?: string | number | null,
   optionNames?: JsonValue[] | null,
   labelNames?: (string | number)[] | null,
+  ResourceID?: string | number | null,
+  stack?: string | number | null,
   access?: {
     Id?: number | string | null,
     Type?: number | string | null,
@@ -164,8 +167,7 @@ await corsair.portainer.api.volumes.list({ environmentId: 1 });
     AdministratorsOnly?: boolean | number | string | null,
     userIds?: (number | string)[] | null,
     teamIds?: JsonValue[] | null
-  } | null,
-  stack?: string | number | null
+  } | null
 }[]
 ```
 </Accordion>

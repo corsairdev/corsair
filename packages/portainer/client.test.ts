@@ -170,14 +170,18 @@ const plain: [Id, object, string, object, unknown][] = [
 			environmentId: 1,
 			Name: 'shop',
 			StackFileContent: 'services: {}',
-			variables: { A: 'b' },
+			variables: { A: 'b', PORT: 8080, DEBUG: false },
 		},
 		'POST /api/stacks/create/standalone/string',
 		{ endpointId: '1' },
 		{
 			Name: 'shop',
 			StackFileContent: 'services: {}',
-			Env: [{ name: 'A', value: 'b' }],
+			Env: [
+				{ name: 'A', value: 'b' },
+				{ name: 'PORT', value: '8080' },
+				{ name: 'DEBUG', value: 'false' },
+			],
 		},
 	],
 	[
@@ -228,7 +232,7 @@ const plain: [Id, object, string, object, unknown][] = [
 		{ environmentId: 2, Name: 'shop' },
 		'POST /api/kubernetes/2/namespaces',
 		{},
-		{ Name: 'shop' },
+		{ Name: 'shop', ResourceQuota: { enabled: false, memory: '0', cpu: '0' } },
 	],
 	[
 		'kubernetes.listApplications',
@@ -321,9 +325,8 @@ const REPLIES: Partial<Record<Id, unknown>> = {
 	},
 	'stacks.createOnKubernetes': { Output: '' },
 	'kubernetes.createNamespace': {
-		Id: 'u1',
-		Name: 'shop',
-		Status: { phase: 'Active' },
+		metadata: { name: 'shop' },
+		status: { phase: 'Active' },
 	},
 	'kubernetes.listApplications': [
 		{
@@ -403,13 +406,23 @@ test.each(removals)(
 		const item = (name: string, namespace = 'shop') =>
 			kind === 'VolumeClaims'
 				? { name, namespace }
-				: { Name: name, Namespace: namespace };
+				: {
+						Id: `${name}-uid`,
+						Name: name,
+						Namespace: namespace,
+						IsSystem: false,
+					};
 		replies = [
 			json([item('a'), item('b'), item('c')]),
 			kind === 'Namespaces' ? json(['a', 'b']) : done(),
+			json({ items: [] }),
 		];
-		expect(await run(id, args)).toBeNull();
-		expect(calls[0]!.url.split('?')[0]).toBe(`/api/kubernetes/2/${list}`);
+		// A name given twice is one thing.
+		expect(await run(id, { ...args, names: ['a', 'b', 'a'] })).toBeNull();
+		expect(calls).toHaveLength(kind === 'Jobs' ? 3 : 2);
+		expect(calls[0]!.url).toBe(
+			`/api/kubernetes/2/${list}${kind === 'Jobs' ? '?includeCronJobChildren=true' : ''}`,
+		);
 		expect(calls[1]).toEqual({
 			method: kind === 'Namespaces' ? 'DELETE' : 'POST',
 			url,
@@ -424,6 +437,354 @@ test.each(removals)(
 			);
 			expect(calls).toHaveLength(1);
 		}
+		// The server stops at the first fault, and some are gone by then.
+		for (const [left, words] of [
+			[[item('b')], 'Gone already: a. Still there: b.'],
+			[[], 'Gone already: a, b. Still there: none.'],
+			[[item('a'), item('b')], 'All of them are still there.'],
+			[{}, `see kubernetes.list${kind}`],
+		] as const) {
+			replies = [
+				json([item('a'), item('b')]),
+				json({ message: 'private' }, 500),
+				json(left),
+			];
+			const error = await failure(run(id, args));
+			expect(error).toMatchObject({ status: 500 });
+			expect(error.message).toContain(words);
+			expect(error.message).not.toContain('private');
+		}
+		if (kind === 'Namespaces') return;
+		for (const namespace of ['kube-system', 'portainer']) {
+			calls = [];
+			expect(
+				(await failure(run(id, { ...args, namespace }))).message,
+			).toContain('belongs to the cluster or to Portainer');
+			expect(calls).toEqual([]);
+		}
+	},
+);
+
+test('namespaces of the cluster stay, and the server has to name the ones it took', async () => {
+	const args = { environmentId: 2, names: ['shop', 'other'] };
+	const shop = { Name: 'shop', IsSystem: false, IsDefault: false };
+	for (const other of [
+		{ IsSystem: true },
+		{ IsSystem: undefined },
+		{ IsSystem: false, IsDefault: true },
+		{ Name: 'portainer', IsSystem: false },
+		{ Name: 'default', IsSystem: false },
+	]) {
+		calls = [];
+		const second = { Name: 'other', ...other };
+		replies = [json([shop, second]), json([])];
+		expect(
+			(
+				await failure(
+					run('kubernetes.deleteNamespaces', {
+						...args,
+						names: ['shop', second.Name],
+					}),
+				)
+			).message,
+		).toContain(
+			`${second.Name} belongs to the cluster or to Portainer and stays. Nothing was changed`,
+		);
+		expect(calls).toHaveLength(1);
+	}
+	for (const odd of [['shop'], [], {}, null]) {
+		replies = [json([shop, { ...shop, Name: 'other' }]), json(odd)];
+		expect(
+			(await failure(run('kubernetes.deleteNamespaces', args))).message,
+		).toContain('Check the outcome with kubernetes.listNamespaces');
+	}
+	// One that is on its way out counts as gone.
+	replies = [
+		json([shop, { ...shop, Name: 'other' }]),
+		json({}, 500),
+		json([
+			{ ...shop, Status: { phase: 'Terminating' } },
+			{ ...shop, Name: 'other' },
+		]),
+	];
+	expect(
+		(await failure(run('kubernetes.deleteNamespaces', args))).message,
+	).toContain('Gone already: shop. Still there: other.');
+});
+
+test('deleting a job ends its pods', async () => {
+	const args = { environmentId: 2, namespace: 'shop', names: ['import'] };
+	const jobs = [{ Id: 'uid-1', Name: 'import', Namespace: 'shop' }];
+	const pods = {
+		items: [
+			{ metadata: { name: 'import-a' } },
+			{ metadata: { name: 'import-b' } },
+		],
+	};
+	const status = { kind: 'Status', status: 'Success' };
+	replies = [
+		json(jobs),
+		done(),
+		json(pods),
+		done(),
+		json({ message: 'not found' }, 404),
+	];
+	expect(await run('kubernetes.deleteJobs', args)).toBeNull();
+	expect(
+		calls
+			.slice(2)
+			.map(({ method, url }) => [
+				method,
+				decodeURIComponent(url).replaceAll('+', ' '),
+			]),
+	).toEqual([
+		[
+			'GET',
+			'/api/kubernetes/2/namespaces/shop/pods?labelSelector=controller-uid in (uid-1)',
+		],
+		['DELETE', '/api/kubernetes/2/namespaces/shop/pods/import-a'],
+		['DELETE', '/api/kubernetes/2/namespaces/shop/pods/import-b'],
+	]);
+	for (const [reply, words] of [
+		[json({ items: 'private' }), 'could not be read'],
+		[json({ message: 'private' }, 500), 'kubernetes.deletePod'],
+	] as const) {
+		replies = [json(jobs), done(), reply];
+		const error = await failure(run('kubernetes.deleteJobs', args));
+		expect(error.message).toContain(
+			'the jobs are deleted, but not all of their pods',
+		);
+		expect(error.message).toContain(words);
+		expect(error.message).not.toContain('private');
+	}
+	calls = [];
+	replies = [json(jobs), json(status)];
+	expect((await failure(run('kubernetes.deleteJobs', args))).message).toContain(
+		'not known',
+	);
+	replies = [json([{ ...jobs[0], Id: undefined }])];
+	expect((await failure(run('kubernetes.deleteJobs', args))).message).toContain(
+		'Nothing was changed',
+	);
+});
+
+const MINE = 'the container Portainer runs in';
+const web = {
+	Id: 'c1',
+	IsPortainer: false,
+	HostConfig: { AutoRemove: false },
+	Mounts: [
+		{ Type: 'volume', Name: 'data' },
+		{ Type: 'bind', Source: '/srv' },
+	],
+};
+const itself = { ...web, IsPortainer: true };
+const NAMELESS = 'a'.repeat(64);
+test.each<[Id, object, string]>([
+	['containers.stop', {}, 'POST /containers/web/stop'],
+	['containers.kill', {}, 'POST /containers/web/kill'],
+	['containers.pause', {}, 'POST /containers/web/pause'],
+	['containers.restart', {}, 'POST /containers/web/restart'],
+	['containers.delete', { force: true }, 'DELETE /containers/web'],
+	['containers.runCommand', { command: ['ls'] }, 'POST /containers/web/exec'],
+	['containers.recreate', { PullImage: false }, 'POST recreate'],
+	[
+		'networks.disconnect',
+		{ networkId: 'shop' },
+		'POST /networks/shop/disconnect',
+	],
+])(`%s leaves ${MINE} alone`, async (id, more, sent) => {
+	const args = {
+		environmentId: 1,
+		...(id === 'networks.disconnect'
+			? { Container: 'web' }
+			: { containerId: 'web' }),
+		...more,
+	};
+	expect(inputs[id].safeParse(args).error).toBeUndefined();
+	replies = [json(itself)];
+	expect((await failure(run(id, args))).message).toContain(
+		'Portainer itself runs in this container',
+	);
+	for (const odd of [null, {}, []]) {
+		replies = [json(odd)];
+		expect((await failure(run(id, args))).message).toContain(
+			'Nothing was changed',
+		);
+	}
+	expect(
+		calls.every(
+			({ method, url }) =>
+				method === 'GET' && url === `${HOME}/containers/web/json`,
+		),
+	).toBe(true);
+	calls = [];
+	const nothing = /kill|pause|restart|delete|disconnect/.test(id);
+	replies = [json(web), nothing ? done() : json({ message: 'stop here' }, 500)];
+	if (nothing) expect(await run(id, args)).toBeNull();
+	else await failure(run(id, args));
+	const url = calls[1]!.url.split('?')[0]!;
+	expect(
+		`${calls[1]!.method} ${url.endsWith('/recreate') ? 'recreate' : url.replace(HOME, '')}`,
+	).toBe(sent);
+});
+
+test('a container that is gone can be taken off a network only with force', async () => {
+	const args = { environmentId: 1, networkId: 'shop', Container: 'web' };
+	replies = [json({ message: 'No such container' }, 404)];
+	expect(await failure(run('networks.disconnect', args))).toMatchObject({
+		status: 404,
+	});
+	replies = [json({ message: 'No such container' }, 404), done()];
+	expect(await run('networks.disconnect', { ...args, Force: true })).toBeNull();
+	replies = [json({ message: 'private' }, 500)];
+	expect(
+		await failure(run('networks.disconnect', { ...args, Force: true })),
+	).toMatchObject({ status: 500 });
+	expect(calls).toHaveLength(4);
+});
+
+test('a container is recreated only when no data is lost by surprise', async () => {
+	const args = { environmentId: 1, containerId: 'web', PullImage: false };
+	const nameless = {
+		...web,
+		Mounts: [...web.Mounts, { Type: 'volume', Name: NAMELESS }],
+	};
+	for (const [found, more, words] of [
+		[nameless, {}, 'acceptEmptyVolumes'],
+		[
+			{ ...web, HostConfig: { AutoRemove: true } },
+			{ acceptEmptyVolumes: true },
+			'started with --rm',
+		],
+		[{ ...web, HostConfig: undefined }, {}, 'could not be read'],
+		[{ ...web, Mounts: undefined }, {}, 'could not be read'],
+	] as const) {
+		calls = [];
+		replies = [json(found), json(web)];
+		const error = await failure(
+			run('containers.recreate', { ...args, ...more }),
+		);
+		expect(error.message).toContain(words);
+		expect(error.message).toContain('Nothing was changed');
+		expect(calls).toHaveLength(1);
+	}
+	for (const [found, more] of [
+		[web, {}],
+		[nameless, { acceptEmptyVolumes: true }],
+	] as const) {
+		calls = [];
+		replies = [json(found), json({ ...web, Id: 'c2' })];
+		expect(
+			await run('containers.recreate', { ...args, ...more }),
+		).toMatchObject({ Id: 'c2' });
+		expect(calls[1]).toMatchObject({
+			method: 'POST',
+			body: { PullImage: false },
+		});
+	}
+});
+
+test('a network that a container needs stays, also when that container is stopped', async () => {
+	const args = { environmentId: 1, networkId: 'n1' };
+	const network = { Id: 'n1', Name: 'shop', Containers: {} };
+	const on = (networks: object) => [
+		{ Id: 'c1', State: 'exited', NetworkSettings: { Networks: networks } },
+	];
+	for (const [read, containers] of [
+		[network, on({ shop: { NetworkID: 'n1' } })],
+		// A container that never started has the name only.
+		[network, on({ shop: { NetworkID: '' } })],
+		[network, on({ other: { NetworkID: 'n1' } })],
+		[network, null],
+		[{}, []],
+	] as const) {
+		calls = [];
+		replies = [json(read), json(containers), done()];
+		expect((await failure(run('networks.delete', args))).message).toContain(
+			'Nothing was changed',
+		);
+		expect(calls.map(({ method, url }) => `${method} ${url}`)).toEqual([
+			`GET ${HOME}/networks/n1`,
+			`GET ${HOME}/containers/json?all=true`,
+		]);
+	}
+	replies = [json(network), json(on({ bridge: { NetworkID: 'n2' } })), done()];
+	expect(await run('networks.delete', args)).toBeNull();
+	expect(calls.at(-1)).toMatchObject({
+		method: 'DELETE',
+		url: `${HOME}/networks/n1`,
+	});
+});
+
+test.each<[string, number, string, string, unknown, unknown]>([
+	[
+		'container',
+		1,
+		'c1',
+		`${HOME}/containers/c1/json`,
+		web,
+		{ ...web, Id: 'c1-long' },
+	],
+	['service', 2, 's1', `${HOME}/services/s1`, { ID: 's1' }, { ID: 's2' }],
+	[
+		'volume',
+		3,
+		'data_docker',
+		`${HOME}/volumes`,
+		{ Volumes: [{ Name: 'data', ResourceID: 'data_docker' }] },
+		{ Volumes: [{ Name: 'data_docker', ResourceID: 'x' }] },
+	],
+	['network', 4, 'n1', `${HOME}/networks/n1`, { Id: 'n1' }, {}],
+	[
+		'stack',
+		6,
+		'1_shop',
+		'/api/stacks',
+		[{ Name: 'shop', EndpointId: 1, Type: 2 }],
+		[{ Name: 'shop', EndpointId: 2, Type: 2 }],
+	],
+])(
+	'access to a %s is set only when it is there',
+	async (_, Type, ResourceID, url, found, other) => {
+		const args = {
+			environmentId: 1,
+			ResourceID,
+			Type,
+			AdministratorsOnly: false,
+			Public: false,
+			Users: [3],
+		};
+		expect(
+			inputs['accessControls.create'].safeParse(args).error,
+		).toBeUndefined();
+		const { environmentId: __, ...body } = args;
+		replies = [
+			json(found),
+			json({ Id: 9, Type, UserAccesses: [{ UserId: 3 }] }),
+		];
+		expect(await run('accessControls.create', args)).toMatchObject({
+			Id: 9,
+			userIds: [3],
+		});
+		expect(calls).toEqual([
+			{ method: 'GET', url, body: undefined },
+			{ method: 'POST', url: '/api/resource_controls', body },
+		]);
+		calls = [];
+		for (const reply of [json(other), json(null)]) {
+			replies = [reply, done()];
+			expect(
+				(await failure(run('accessControls.create', args))).message,
+			).toContain('nothing on this environment has this ResourceID. ');
+		}
+		if (Type !== 3 && Type !== 6) {
+			replies = [json({ message: 'No such thing' }, 404)];
+			expect(
+				(await failure(run('accessControls.create', args))).message,
+			).toContain('Nothing was changed');
+		}
+		expect(calls.every(({ method }) => method === 'GET')).toBe(true);
 	},
 );
 
@@ -510,6 +871,7 @@ test('takes the output of a program apart', async () => {
 
 test('runs a command and gives its output and exit code', async () => {
 	replies = [
+		json(web),
 		json({ Id: 'e1' }, 201),
 		bytes(frame(1, 'hi\n')),
 		json({
@@ -526,7 +888,7 @@ test('runs a command and gives its output and exit code', async () => {
 			user: 'app',
 		}),
 	).toEqual({ stdout: 'hi\n', stderr: '', exitCode: 3, running: false });
-	expect(calls).toEqual([
+	expect(calls.slice(1)).toEqual([
 		{
 			method: 'POST',
 			url: `${HOME}/containers/web/exec`,
@@ -544,7 +906,7 @@ test('runs a command and gives its output and exit code', async () => {
 		},
 		{ method: 'GET', url: `${HOME}/exec/e1/json`, body: undefined },
 	]);
-	replies = [json({})];
+	replies = [json(web), json({})];
 	expect(
 		(
 			await failure(
@@ -622,9 +984,15 @@ test('creates a container without rights on the host, and starts it on request',
 		),
 	];
 	const error = await failure(run('containers.create', args));
-	expect(error.message).toContain('c2 was created but did not start');
+	expect(error.message).toContain(
+		'c2 was created, but nothing shows that it started',
+	);
 	expect(error).toHaveProperty('status', 500);
 	expect(error.message).toContain('the port is in use already');
+	replies = [json({ Id: 'c3' }, 201), json({ message: 'Not started' })];
+	expect((await failure(run('containers.create', args))).message).toContain(
+		'c3 was created, but nothing shows that it started',
+	);
 	const free = {
 		environmentId: 1,
 		name: 'web',
@@ -645,23 +1013,26 @@ test('creates a container without rights on the host, and starts it on request',
 });
 
 test('a container that is in the state already is no fault', async () => {
-	const answers = jest.mocked(fetch);
 	for (const id of ['containers.start', 'containers.stop'] as const) {
-		answers.mockResolvedValueOnce({
-			ok: false,
-			status: 304,
-			headers: new Headers(),
-			body: null,
-		} as Response);
+		const first = id === 'containers.stop' ? [json(web)] : [];
+		replies = [
+			...first.map((one) => one.clone()),
+			{
+				ok: false,
+				status: 304,
+				headers: new Headers(),
+				body: null,
+			} as Response,
+		];
 		expect(await run(id, { environmentId: 1, containerId: 'web' })).toEqual({
 			changed: false,
 		});
-		replies = [done()];
+		replies = [...first.map((one) => one.clone()), done()];
 		expect(await run(id, { environmentId: 1, containerId: 'web' })).toEqual({
 			changed: true,
 		});
 		for (const odd of [{ message: 'Not saved' }, false, 'Failed', ['x']]) {
-			replies = [json(odd)];
+			replies = [...first.map((one) => one.clone()), json(odd)];
 			expect(
 				(await failure(run(id, { environmentId: 1, containerId: 'web' })))
 					.message,
@@ -735,8 +1106,23 @@ test('events name no commands and keep the period', async () => {
 			name: 'web',
 		},
 	]);
-	// Without an end the server would never finish its answer.
+	// Without an end, or with a later one, the server would not finish its answer.
 	expect(Number(query(calls[0]!.url).until)).toBeGreaterThan(1_700_000_000);
+	replies = [new Response(''), new Response('')];
+	await run('docker.listEvents', {
+		environmentId: 1,
+		since: '2026-12-25T00:00:00Z',
+		until: '2999-01-01T00:00:00Z',
+	});
+	await run('docker.listEvents', {
+		environmentId: 1,
+		since: '2026-12-25T00:00:00Z',
+		until: '2026-12-25T01:00:00Z',
+	});
+	expect(Number(query(calls[1]!.url).until)).toBeLessThanOrEqual(
+		Date.now() / 1000,
+	);
+	expect(query(calls[2]!.url).until).toBe('1798160400');
 });
 
 const service = {
@@ -863,6 +1249,53 @@ test('a stack keeps the variables and hidden values nobody names', async () => {
 	});
 });
 
+test('a stopped stack starts only on request, and Swarm keeps a value of several lines', async () => {
+	replies = [
+		json({ ...stack, Status: 2 }),
+		json({ StackFileContent: FILE }),
+		json(stack),
+	];
+	await run('stacks.update', { stackId: 4, set: { A: 1 }, startStopped: true });
+	expect(calls[2]!.body).toMatchObject({
+		Env: [
+			{ name: 'B', value: 'two' },
+			{ name: 'A', value: '1' },
+		],
+	});
+	expect(calls[2]!.body).not.toHaveProperty('startStopped');
+	replies = [
+		json({ ...stack, Type: 1 }),
+		json({ StackFileContent: FILE }),
+		json(stack),
+	];
+	await run('stacks.update', { stackId: 4, set: { A: 'x\ny' } });
+	expect(calls[5]!.body).toMatchObject({
+		Env: [
+			{ name: 'B', value: 'two' },
+			{ name: 'A', value: 'x\ny' },
+		],
+	});
+	const create = {
+		environmentId: 1,
+		Name: 'shop',
+		StackFileContent: 'services: {}',
+		variables: { A: 'x\ny' },
+	};
+	expect(inputs['stacks.create'].safeParse(create).success).toBe(false);
+	expect(
+		inputs['stacks.createOnSwarm'].safeParse({ ...create, SwarmID: 'x' })
+			.success,
+	).toBe(true);
+	for (const value of [null, ['a'], { a: 1 }])
+		expect(
+			inputs['stacks.createOnSwarm'].safeParse({
+				...create,
+				SwarmID: 'x',
+				variables: { A: value },
+			}).success,
+		).toBe(false);
+});
+
 test('a stack from Git keeps its repository', async () => {
 	const git = {
 		...stack,
@@ -935,7 +1368,31 @@ test.each<[string, Id, object, unknown[]]>([
 		'variables of a Kubernetes stack',
 		'stacks.update',
 		{ set: { A: 'x' } },
-		[{ ...stack, Type: 3 }, { StackFileContent: 'kind: Pod' }],
+		[{ ...stack, Type: 3 }],
+	],
+	[
+		'variables of a Kubernetes stack from Git',
+		'stacks.redeployFromGit',
+		{ remove: ['A'] },
+		[{ ...stack, Type: 3, GitConfig: {} }],
+	],
+	[
+		'a stopped stack',
+		'stacks.update',
+		{ set: { A: 'x' } },
+		[{ ...stack, Status: 2 }],
+	],
+	[
+		'a stopped stack from Git',
+		'stacks.redeployFromGit',
+		{},
+		[{ ...stack, Status: 2, GitConfig: {} }],
+	],
+	[
+		'a variable of a Compose stack into two',
+		'stacks.update',
+		{ set: { A: 'x\nADMIN=1' } },
+		[stack],
 	],
 ])('does not change %s', async (_, id, args, reads) => {
 	replies = [...reads.map((read) => json(read)), done()];
@@ -1174,7 +1631,7 @@ test.each([
 		'the container runs',
 	],
 ])('explains a %i', async (status, body, words) => {
-	replies = [json(body, status)];
+	replies = [json(web), json(body, status)];
 	const error = await failure(
 		run('containers.delete', { environmentId: 1, containerId: 'web' }),
 	);
@@ -1221,6 +1678,35 @@ test('ids and names stay in their place', () => {
 			Teams: [],
 		}).success,
 	).toBe(false);
+	expect(
+		inputs['accessControls.update'].safeParse({
+			controlId: 1,
+			AdministratorsOnly: true,
+			Public: false,
+			Users: [3],
+			Teams: [],
+		}).success,
+	).toBe(false);
+});
+
+test('volumes show the id that access control takes, and containers which one is Portainer', async () => {
+	replies = [
+		json({ Volumes: [{ Name: 'data', ResourceID: 'data_docker' }] }),
+		json([
+			{ Id: 'c1', IsPortainer: true },
+			{ Id: 'c2', IsPortainer: false },
+		]),
+		json({ ...itself, HostConfig: { AutoRemove: true } }),
+	];
+	expect(await run('volumes.list', { environmentId: 1 })).toMatchObject([
+		{ ResourceID: 'data_docker' },
+	]);
+	const listed = await run('containers.list', { environmentId: 1 });
+	expect(listed).toMatchObject([{ isPortainer: true }, { Id: 'c2' }]);
+	expect(JSON.stringify(listed).match(/isPortainer/g)).toHaveLength(1);
+	expect(
+		await run('containers.get', { environmentId: 1, containerId: 'web' }),
+	).toMatchObject({ isPortainer: true, autoRemove: true });
 });
 
 test('two changes of one stack wait for each other', async () => {
@@ -1249,10 +1735,20 @@ test('two changes of one stack wait for each other', async () => {
 });
 
 test('nothing to remove and no charts are answers, and an odd list of charts is not', async () => {
-	replies = [json({ NetworksDeleted: null })];
-	expect(await run('networks.deleteUnused', { environmentId: 1 })).toEqual({
-		NetworksDeleted: [],
-	});
+	for (const [id, name] of [
+		['networks.deleteUnused', 'NetworksDeleted'],
+		['containers.deleteStopped', 'ContainersDeleted'],
+		['images.deleteUnused', 'ImagesDeleted'],
+		['volumes.deleteUnused', 'VolumesDeleted'],
+	] as const) {
+		replies = [json({ [name]: null }), json({ message: 'Not done' })];
+		const args = {
+			environmentId: 1,
+			...(/images|volumes/.test(id) && { all: false }),
+		};
+		expect(await run(id, args)).toEqual({ [name]: [] });
+		expect(outputs[id].safeParse(await run(id, args)).success).toBe(false);
+	}
 	const search = async (body: unknown) => {
 		replies = [json(body)];
 		return outputs['helm.searchCharts'].safeParse(

@@ -13,12 +13,12 @@ Part of the [Portainer API reference](/plugins/portainer/api), which lists every
 
 `stacks.create`
 
-Creates a stack from a Compose file and starts it. The file can run any image, publish ports and use folders of the host, so read it first. It answers before the deployment is done: see stacks.get.
+Creates a stack from a Compose file and starts it. The file can run any image, build one on the host, publish ports and use folders of the host, so read it first. It answers before the deployment is done: see Status of stacks.get.
 
 **Risk:** `destructive`
 
 ```ts
-await corsair.portainer.api.stacks.create({ environmentId: 1, Name: 'shop', StackFileContent: 'services:\n  web:\n    image: nginx:1.29-alpine\n    ports:\n      - "8080:80"\n' });
+await corsair.portainer.api.stacks.create({ environmentId: 900001, Name: 'shop', StackFileContent: 'services:\n  web:\n    image: nginx:1.29-alpine\n    ports:\n      - "8080:80"\n' });
 ```
 
 **Input**
@@ -28,7 +28,7 @@ await corsair.portainer.api.stacks.create({ environmentId: 1, Name: 'shop', Stac
 | `environmentId` | `number` | Yes | Id of the environment, from environments.list |
 | `Name` | `string` | Yes | Name of the stack, not used by another one |
 | `StackFileContent` | `string` | Yes | The whole Compose file |
-| `variables` | `Record<string, JsonValue>` | No | Values for the variables the file uses, by name |
+| `variables` | `Record<string, string \| number \| boolean>` | No | Values for the variables the file uses, by name |
 
 
 
@@ -36,7 +36,7 @@ await corsair.portainer.api.stacks.create({ environmentId: 1, Name: 'shop', Stac
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `Id` | `number \| string \| null` | No | — |
+| `Id` | `number \| string` | Yes | — |
 | `Name` | `string \| number \| null` | No | — |
 | `Type` | `number \| string \| null` | No | — |
 | `EndpointId` | `number \| string \| null` | No | — |
@@ -87,12 +87,12 @@ await corsair.portainer.api.stacks.create({ environmentId: 1, Name: 'shop', Stac
 
 `stacks.createFromGit`
 
-Creates a stack from a Compose file in a Git repository and starts it. The file can run any image and use folders of the host, so read it first. It answers before the deployment is done: see stacks.get.
+Creates a stack from a Compose file in a Git repository and starts it. The file can run any image, build one on the host and use folders of the host, so read it first. It answers before the deployment is done: see Status of stacks.get.
 
 **Risk:** `destructive`
 
 ```ts
-await corsair.portainer.api.stacks.createFromGit({ environmentId: 1, Name: 'shop', RepositoryURL: 'https://github.com/docker/awesome-compose' });
+await corsair.portainer.api.stacks.createFromGit({ environmentId: 900001, Name: 'shop', RepositoryURL: 'https://github.com/docker/awesome-compose' });
 ```
 
 **Input**
@@ -105,7 +105,7 @@ await corsair.portainer.api.stacks.createFromGit({ environmentId: 1, Name: 'shop
 | `SourceID` | `number` | No | A repository Portainer knows already, with its sign-in, from gitSources.list |
 | `RepositoryReferenceName` | `string` | No | Branch or tag. Left out, the main branch |
 | `ComposeFile` | `string` | No | Place of the file in the repository, docker-compose.yml if left out |
-| `variables` | `Record<string, JsonValue>` | No | Values for the variables the file uses, by name |
+| `variables` | `Record<string, string \| number \| boolean>` | No | Values for the variables the file uses, by name |
 
 
 
@@ -113,7 +113,7 @@ await corsair.portainer.api.stacks.createFromGit({ environmentId: 1, Name: 'shop
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `Id` | `number \| string \| null` | No | — |
+| `Id` | `number \| string` | Yes | — |
 | `Name` | `string \| number \| null` | No | — |
 | `Type` | `number \| string \| null` | No | — |
 | `EndpointId` | `number \| string \| null` | No | — |
@@ -183,7 +183,7 @@ Applies a Kubernetes manifest to a cluster and keeps it as a stack, which stacks
 
 ```ts
 await corsair.portainer.api.stacks.createOnKubernetes({
-	environmentId: 1,
+	environmentId: 900001,
 	StackName: 'shop',
 	Namespace: 'shop',
 	StackFileContent: 'apiVersion: v1\nkind: Namespace\nmetadata:\n  name: shop\n',
@@ -215,13 +215,13 @@ await corsair.portainer.api.stacks.createOnKubernetes({
 
 `stacks.createOnSwarm`
 
-Creates a stack from a Compose file on a Docker swarm and starts it. The file can run any image and use folders of the machines, so read it first. It answers before the deployment is done: see stacks.get.
+Creates a stack from a Compose file on a Docker swarm and starts it. The file can run any image and use folders of the machines, so read it first. It answers before the deployment is done: see Status of stacks.get.
 
 **Risk:** `destructive`
 
 ```ts
 await corsair.portainer.api.stacks.createOnSwarm({
-	environmentId: 1,
+	environmentId: 900001,
 	Name: 'shop',
 	SwarmID: 'jpofkc0i9uo9wtx1zesuk649w',
 	StackFileContent: 'services:\n  web:\n    image: nginx:1.29-alpine\n    ports:\n      - "8080:80"\n',
@@ -236,7 +236,7 @@ await corsair.portainer.api.stacks.createOnSwarm({
 | `Name` | `string` | Yes | Name of the stack, not used by another one |
 | `SwarmID` | `string` | Yes | Id of the swarm: swarm.swarmId of docker.getInfo |
 | `StackFileContent` | `string` | Yes | The whole Compose file |
-| `variables` | `Record<string, JsonValue>` | No | Values for the variables the file uses, by name |
+| `variables` | `Record<string, string \| number \| boolean>` | No | Values for the variables the file uses, by name |
 
 
 
@@ -244,7 +244,7 @@ await corsair.portainer.api.stacks.createOnSwarm({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `Id` | `number \| string \| null` | No | — |
+| `Id` | `number \| string` | Yes | — |
 | `Name` | `string \| number \| null` | No | — |
 | `Type` | `number \| string \| null` | No | — |
 | `EndpointId` | `number \| string \| null` | No | — |
@@ -295,12 +295,12 @@ await corsair.portainer.api.stacks.createOnSwarm({
 
 `stacks.delete`
 
-Deletes a stack with its containers, networks and file. Volumes of Docker stacks stay. For a Kubernetes stack everything in its manifest is deleted, and that can include volumes with their data.
+Deletes a stack with its containers, networks and file. Volumes of Docker stacks stay. For a Kubernetes stack everything in its manifest is deleted, and that can include volumes with their data. If the manifest holds a Namespace, EVERYTHING in that namespace goes, also what other stacks put there.
 
 **Risk:** `destructive` · **Irreversible**
 
 ```ts
-await corsair.portainer.api.stacks.delete({ stackId: 4 });
+await corsair.portainer.api.stacks.delete({ stackId: 900004 });
 ```
 
 **Input**
@@ -320,7 +320,7 @@ await corsair.portainer.api.stacks.delete({ stackId: 4 });
 
 `stacks.get`
 
-Gives one stack with its state, and the message if its deployment failed. Environment variables are shown by name only.
+Gives one stack with its state, and the message if its deployment failed. Status 1 runs, 2 is stopped, 3 is being deployed, 4 failed. Environment variables are shown by name only.
 
 **Risk:** `read`
 
@@ -434,7 +434,7 @@ await corsair.portainer.api.stacks.getFile({ stackId: 4 });
 
 `stacks.list`
 
-Lists the stacks: groups of containers or Kubernetes resources deployed from one file. Environment variables are shown by name only.
+Lists the stacks: groups of containers or Kubernetes resources deployed from one file. Status 1 runs, 2 is stopped, 3 is being deployed, 4 failed. Environment variables are shown by name only.
 
 **Risk:** `read`
 
@@ -495,12 +495,12 @@ await corsair.portainer.api.stacks.list({});
 
 `stacks.redeployFromGit`
 
-Fetches the file of a stack from its Git repository again and deploys it. Variables you don't name stay as they are. A change someone else makes to them at the same moment can be undone.
+Fetches the file of a stack from its Git repository again and deploys it. EVERY container of a Docker stack is replaced, changed or not. Variables you don't name stay as they are. A stopped stack would be started by this, so it is refused without startStopped. A Docker stack answers before the deployment is done: see Status of stacks.get. A change someone else makes to the variables at the same moment can be undone.
 
 **Risk:** `destructive`
 
 ```ts
-await corsair.portainer.api.stacks.redeployFromGit({ stackId: 4 });
+await corsair.portainer.api.stacks.redeployFromGit({ stackId: 900004 });
 ```
 
 **Input**
@@ -508,10 +508,11 @@ await corsair.portainer.api.stacks.redeployFromGit({ stackId: 4 });
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `stackId` | `number` | Yes | Id of the stack, from stacks.list |
-| `set` | `Record<string, JsonValue>` | No | Variables to add or change, by name. The others stay |
+| `set` | `Record<string, string \| number \| boolean>` | No | Variables to add or change, by name. The others stay |
 | `remove` | `string[]` | No | Names of variables to take out |
 | `Prune` | `boolean` | No | true also removes containers of services that are no longer in the file. Left out, it stays as it was |
 | `RepullImageAndRedeploy` | `boolean` | No | true downloads the images again |
+| `startStopped` | `boolean` | No | true may start a stack that is stopped. Without it such a stack is refused |
 
 
 
@@ -519,7 +520,7 @@ await corsair.portainer.api.stacks.redeployFromGit({ stackId: 4 });
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `Id` | `number \| string \| null` | No | — |
+| `Id` | `number \| string` | Yes | — |
 | `Name` | `string \| number \| null` | No | — |
 | `Type` | `number \| string \| null` | No | — |
 | `EndpointId` | `number \| string \| null` | No | — |
@@ -573,7 +574,7 @@ Starts a stopped stack from the file Portainer keeps.
 **Risk:** `write`
 
 ```ts
-await corsair.portainer.api.stacks.start({ stackId: 4 });
+await corsair.portainer.api.stacks.start({ stackId: 900004 });
 ```
 
 **Input**
@@ -588,7 +589,7 @@ await corsair.portainer.api.stacks.start({ stackId: 4 });
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `Id` | `number \| string \| null` | No | — |
+| `Id` | `number \| string` | Yes | — |
 | `Name` | `string \| number \| null` | No | — |
 | `Type` | `number \| string \| null` | No | — |
 | `EndpointId` | `number \| string \| null` | No | — |
@@ -652,12 +653,12 @@ await corsair.portainer.api.stacks.start({ stackId: 4 });
 
 `stacks.stop`
 
-Stops a stack by removing its containers and networks. Files the containers wrote outside their volumes are lost. Volumes and the file of the stack stay.
+Stops a stack by removing its containers and networks. Files the containers wrote outside their volumes are lost. Volumes with a name and the file of the stack stay. Data in volumes without a name stays behind there, and the stack starts with EMPTY ones again.
 
 **Risk:** `destructive` · **Irreversible**
 
 ```ts
-await corsair.portainer.api.stacks.stop({ stackId: 4 });
+await corsair.portainer.api.stacks.stop({ stackId: 900004 });
 ```
 
 **Input**
@@ -672,7 +673,7 @@ await corsair.portainer.api.stacks.stop({ stackId: 4 });
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `Id` | `number \| string \| null` | No | — |
+| `Id` | `number \| string` | Yes | — |
 | `Name` | `string \| number \| null` | No | — |
 | `Type` | `number \| string \| null` | No | — |
 | `EndpointId` | `number \| string \| null` | No | — |
@@ -736,12 +737,12 @@ await corsair.portainer.api.stacks.stop({ stackId: 4 });
 
 `stacks.update`
 
-Changes the file or the environment variables of a stack and deploys it again. Its containers are replaced where something changed. Values shown as &lt;hidden&gt; stay as they are, and so do variables you don't name. A change someone else makes at the same moment can be undone. A stack from Git is refused, because this would cut it off from its repository.
+Changes the file or the environment variables of a stack and deploys it again. Its containers are replaced where something changed. Values shown as &lt;hidden&gt; stay as they are, and so do variables you don't name. A stopped stack would be started by this, so it is refused without startStopped. A Docker stack answers before the deployment is done: see Status of stacks.get. If that fails, the old file comes back, but the new variables stay. On Kubernetes, what you take out of the file stays in the cluster. A change someone else makes at the same moment can be undone. A stack from Git is refused, because this would cut it off from its repository.
 
 **Risk:** `destructive`
 
 ```ts
-await corsair.portainer.api.stacks.update({ stackId: 4, content: 'services:\n  web:\n    image: nginx:1.29-alpine\n' });
+await corsair.portainer.api.stacks.update({ stackId: 900004, content: 'services:\n  web:\n    image: nginx:1.29-alpine\n' });
 ```
 
 **Input**
@@ -749,11 +750,12 @@ await corsair.portainer.api.stacks.update({ stackId: 4, content: 'services:\n  w
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `stackId` | `number` | Yes | Id of the stack, from stacks.list |
-| `content` | `string` | No | The whole new file. Values that say stay as they are. Left out, the file stays |
-| `set` | `Record<string, JsonValue>` | No | Variables to add or change, by name. The others stay |
+| `content` | `string` | No | The whole new file. Values that say &lt;hidden&gt; stay as they are. Left out, the file stays |
+| `set` | `Record<string, string \| number \| boolean>` | No | Variables to add or change, by name. The others stay |
 | `remove` | `string[]` | No | Names of variables to take out |
 | `Prune` | `boolean` | No | true also removes containers of services that are no longer in the file. Left out, it stays as it was |
-| `RepullImageAndRedeploy` | `boolean` | No | true downloads the images again |
+| `RepullImageAndRedeploy` | `boolean` | No | true downloads the images again and replaces every container, changed or not |
+| `startStopped` | `boolean` | No | true may start a stack that is stopped. Without it such a stack is refused |
 
 
 
@@ -761,7 +763,7 @@ await corsair.portainer.api.stacks.update({ stackId: 4, content: 'services:\n  w
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `Id` | `number \| string \| null` | No | — |
+| `Id` | `number \| string` | Yes | — |
 | `Name` | `string \| number \| null` | No | — |
 | `Type` | `number \| string \| null` | No | — |
 | `EndpointId` | `number \| string \| null` | No | — |
