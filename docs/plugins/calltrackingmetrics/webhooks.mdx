@@ -1,0 +1,384 @@
+---
+title: "CallTrackingMetrics webhooks"
+sidebarTitle: "Webhooks"
+description: "CallTrackingMetrics incoming webhooks in Corsair: the event paths to subscribe to, the payload each event carries, and the response data."
+robots: "noindex"
+---
+
+The CallTrackingMetrics plugin handles incoming webhooks. Point your provider’s subscription URL at your Corsair HTTP handler (see [Overview](/plugins/calltrackingmetrics/overview) for setup context and the exact URL shape).
+
+<Info>
+**New to Corsair?** See [webhooks](/concepts/webhooks) and [hooks](/concepts/hooks).
+</Info>
+
+## Webhook map
+
+- `call`
+  - `inbound` (`call.inbound`)
+  - `outbound` (`call.outbound`)
+- `form`
+  - `submitted` (`form.submitted`)
+- `text`
+  - `inbound` (`text.inbound`)
+  - `outbound` (`text.outbound`)
+
+## HTTP handler setup
+
+```ts app/api/webhook/route.ts
+import { processWebhook } from "corsair";
+import { corsair } from "@/server/corsair";
+
+export async function POST(request: Request) {
+    const headers = Object.fromEntries(request.headers);
+    // With multiTenancy, give each tenant its own URL (/api/webhook?tenantId=acme):
+    // the query says whose account, secret and hooks handle the delivery.
+    const query = Object.fromEntries(new URL(request.url).searchParams);
+    // The raw text, not request.json(): signatures are checked over the exact bytes sent.
+    const body = await request.text();
+    const result = await processWebhook(corsair, headers, body, query);
+    if (!result.plugin) {
+        return Response.json({ success: false }, { status: 404 });
+    }
+    // Preserve explicit refusals such as 401. A refusal without a status defaults to 400.
+    const status =
+        result.response?.success === false ? (result.response.statusCode ?? 400) : 200;
+    return Response.json(result.response ?? { success: true }, {
+        status,
+        headers: result.responseHeaders,
+    });
+}
+```
+
+## Events
+
+## Call
+
+### Inbound
+
+`call.inbound`
+
+Someone called a tracking number. It comes when the call is over.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `kind` | `inbound` | Yes | — |
+| `id` | `string` | Yes | — |
+| `sid` | `number \| string \| null` | No | — |
+| `accountId` | `number \| string \| null` | No | — |
+| `status` | `number \| string \| null` | No | — |
+| `startedAt` | `number \| string \| null` | No | — |
+| `durationSeconds` | `number \| string \| null` | No | — |
+| `talkSeconds` | `number \| string \| null` | No | — |
+| `trackingNumberId` | `number \| string \| null` | No | — |
+| `agentId` | `number \| string \| null` | No | — |
+| `sourceId` | `number \| string \| null` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  kind: inbound | outbound | msg_inbound | msg_outbound | form,
+  id: string,
+  sid?: number | string | null,
+  accountId?: number | string | null,
+  status?: number | string | null,
+  startedAt?: number | string | null,
+  durationSeconds?: number | string | null,
+  talkSeconds?: number | string | null,
+  trackingNumberId?: number | string | null,
+  agentId?: number | string | null,
+  sourceId?: number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+calltrackingmetrics({
+    webhookHooks: {
+        call: {
+            inbound: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Outbound
+
+`call.outbound`
+
+Someone in the account made a call. It comes when the call is over.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `kind` | `outbound` | Yes | — |
+| `id` | `string` | Yes | — |
+| `sid` | `number \| string \| null` | No | — |
+| `accountId` | `number \| string \| null` | No | — |
+| `status` | `number \| string \| null` | No | — |
+| `startedAt` | `number \| string \| null` | No | — |
+| `durationSeconds` | `number \| string \| null` | No | — |
+| `talkSeconds` | `number \| string \| null` | No | — |
+| `trackingNumberId` | `number \| string \| null` | No | — |
+| `agentId` | `number \| string \| null` | No | — |
+| `sourceId` | `number \| string \| null` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  kind: inbound | outbound | msg_inbound | msg_outbound | form,
+  id: string,
+  sid?: number | string | null,
+  accountId?: number | string | null,
+  status?: number | string | null,
+  startedAt?: number | string | null,
+  durationSeconds?: number | string | null,
+  talkSeconds?: number | string | null,
+  trackingNumberId?: number | string | null,
+  agentId?: number | string | null,
+  sourceId?: number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+calltrackingmetrics({
+    webhookHooks: {
+        call: {
+            outbound: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Form
+
+### Submitted
+
+`form.submitted`
+
+Someone sent a web form.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `kind` | `form` | Yes | — |
+| `id` | `string` | Yes | — |
+| `sid` | `number \| string \| null` | No | — |
+| `accountId` | `number \| string \| null` | No | — |
+| `status` | `number \| string \| null` | No | — |
+| `startedAt` | `number \| string \| null` | No | — |
+| `durationSeconds` | `number \| string \| null` | No | — |
+| `talkSeconds` | `number \| string \| null` | No | — |
+| `trackingNumberId` | `number \| string \| null` | No | — |
+| `agentId` | `number \| string \| null` | No | — |
+| `sourceId` | `number \| string \| null` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  kind: inbound | outbound | msg_inbound | msg_outbound | form,
+  id: string,
+  sid?: number | string | null,
+  accountId?: number | string | null,
+  status?: number | string | null,
+  startedAt?: number | string | null,
+  durationSeconds?: number | string | null,
+  talkSeconds?: number | string | null,
+  trackingNumberId?: number | string | null,
+  agentId?: number | string | null,
+  sourceId?: number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+calltrackingmetrics({
+    webhookHooks: {
+        form: {
+            submitted: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Text
+
+### Inbound
+
+`text.inbound`
+
+A text message came in.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `kind` | `msg_inbound` | Yes | — |
+| `id` | `string` | Yes | — |
+| `sid` | `number \| string \| null` | No | — |
+| `accountId` | `number \| string \| null` | No | — |
+| `status` | `number \| string \| null` | No | — |
+| `startedAt` | `number \| string \| null` | No | — |
+| `durationSeconds` | `number \| string \| null` | No | — |
+| `talkSeconds` | `number \| string \| null` | No | — |
+| `trackingNumberId` | `number \| string \| null` | No | — |
+| `agentId` | `number \| string \| null` | No | — |
+| `sourceId` | `number \| string \| null` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  kind: inbound | outbound | msg_inbound | msg_outbound | form,
+  id: string,
+  sid?: number | string | null,
+  accountId?: number | string | null,
+  status?: number | string | null,
+  startedAt?: number | string | null,
+  durationSeconds?: number | string | null,
+  talkSeconds?: number | string | null,
+  trackingNumberId?: number | string | null,
+  agentId?: number | string | null,
+  sourceId?: number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+calltrackingmetrics({
+    webhookHooks: {
+        text: {
+            inbound: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Outbound
+
+`text.outbound`
+
+A text message was sent.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `kind` | `msg_outbound` | Yes | — |
+| `id` | `string` | Yes | — |
+| `sid` | `number \| string \| null` | No | — |
+| `accountId` | `number \| string \| null` | No | — |
+| `status` | `number \| string \| null` | No | — |
+| `startedAt` | `number \| string \| null` | No | — |
+| `durationSeconds` | `number \| string \| null` | No | — |
+| `talkSeconds` | `number \| string \| null` | No | — |
+| `trackingNumberId` | `number \| string \| null` | No | — |
+| `agentId` | `number \| string \| null` | No | — |
+| `sourceId` | `number \| string \| null` | No | — |
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  kind: inbound | outbound | msg_inbound | msg_outbound | form,
+  id: string,
+  sid?: number | string | null,
+  accountId?: number | string | null,
+  status?: number | string | null,
+  startedAt?: number | string | null,
+  durationSeconds?: number | string | null,
+  talkSeconds?: number | string | null,
+  trackingNumberId?: number | string | null,
+  agentId?: number | string | null,
+  sourceId?: number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+calltrackingmetrics({
+    webhookHooks: {
+        text: {
+            outbound: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+

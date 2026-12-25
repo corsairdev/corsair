@@ -1,0 +1,972 @@
+---
+title: "Vitally API: Meetings"
+sidebarTitle: "Meetings"
+description: "Vitally API reference for Meetings: 10 `vitally.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Vitally API reference](/plugins/vitally/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addParticipant
+
+`meetings.addParticipant`
+
+Add a participant to a meeting. It invites nobody.
+
+**Risk:** `write`
+
+```ts
+await corsair.vitally.api.meetings.addParticipant({
+	id: '0b6f1c2e-5d3a-4c7b-9e21-7a4f3c8d1e50',
+	body: { email: 'jane@example.org', type: 'attendee' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Vitally ID or your externalId. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  userId?: string,
+  vitallyUserId?: string | number,
+  email?: string,
+  type: organizer | attendee,
+  responseStatus?: needsAction | accepted | tentative | declined,
+  isOrganizer?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object \| JsonValue[] \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null
+} | JsonValue[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## find
+
+`meetings.find`
+
+Find a meeting by calendar event, recording, time or people. Each match says how sure it is.
+
+**Risk:** `read`
+
+```ts
+await corsair.vitally.api.meetings.find({
+	body: { calendarEventId: 'abc123_20260115T170000Z', startDateTime: '2026-01-15T17:00:00Z' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  calendarEventId?: string,
+  iCalUID?: string,
+  recorderCallId?: string,
+  startDateTime?: string,
+  endDateTime?: string,
+  title?: string,
+  participantEmails?: string[],
+  conferenceUrl?: string,
+  timeWindowMinutes?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `matches` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="matches full type">
+
+```text
+{
+  meeting?: {
+    id?: string | number | null,
+    name?: string | null
+  } | null,
+  confidence?: string | null,
+  matchReasons?: JsonValue[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`meetings.get`
+
+Get one meeting, also when it is archived.
+
+**Risk:** `read`
+
+```ts
+await corsair.vitally.api.meetings.get({ id: '0b6f1c2e-5d3a-4c7b-9e21-7a4f3c8d1e50' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Vitally ID or your externalId. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `externalId` | `string \| number \| null` | No | — |
+| `title` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `location` | `string \| null` | No | — |
+| `startDate` | `string \| null` | No | — |
+| `startDateTime` | `string \| null` | No | — |
+| `startTimeZone` | `string \| null` | No | — |
+| `endDate` | `string \| null` | No | — |
+| `endDateTime` | `string \| null` | No | — |
+| `endTimeZone` | `string \| null` | No | — |
+| `externalStatus` | `string \| null` | No | — |
+| `recordingUrl` | `string \| null` | No | — |
+| `recordingUrlFormatted` | `string \| null` | No | — |
+| `joiningInstructionsUri` | `string \| null` | No | — |
+| `videoConferenceUri` | `string \| null` | No | — |
+| `phoneConferenceNumbers` | `JsonValue[] \| null` | No | — |
+| `conferenceSolution` | `JsonValue \| null` | No | — |
+| `summary` | `string \| null` | No | — |
+| `keyPoints` | `JsonValue[] \| null` | No | — |
+| `riskAssessment` | `string \| null` | No | — |
+| `source` | `string \| null` | No | — |
+| `participants` | `object[] \| null` | No | — |
+| `accounts` | `object[] \| null` | No | — |
+| `organizations` | `object[] \| null` | No | — |
+| `notes` | `object[] \| null` | No | — |
+| `tasks` | `object[] \| null` | No | — |
+| `traits` | `JsonValue \| null` | No | — |
+| `archivedAt` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="participants full type">
+
+```text
+{
+  id?: string | number | null,
+  email?: string | null,
+  type?: string | null,
+  responseStatus?: string | null,
+  vitallyUser?: {
+    id?: string | number | null,
+    name?: string | null,
+    email?: string | null,
+    licenseStatus?: string | null,
+    role?: string | null
+  } | null,
+  user?: {
+    id?: string | number | null,
+    name?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="accounts full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="organizations full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="notes full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="tasks full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`meetings.list`
+
+List meetings, newest change first.
+
+**Risk:** `read`
+
+```ts
+await corsair.vitally.api.meetings.list({
+	limit: 10,
+	from: 'c29tZWJhc2U2NA==',
+	archived: true,
+	source: 'hubspot',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | Records on a page, 100 at most. |
+| `from` | `string` | No | The next value of the last reply. |
+| `sortBy` | `createdAt \| updatedAt` | No | Send the same value for every page. |
+| `archived` | `boolean` | No | true lists only archived ones. |
+| `source` | `string` | No | Only those an integration made, such as hubspot or salesforce. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object[]` | Yes | — |
+| `next` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  id?: string | number | null,
+  externalId?: string | number | null,
+  title?: string | null,
+  description?: string | null,
+  location?: string | null,
+  startDate?: string | null,
+  startDateTime?: string | null,
+  startTimeZone?: string | null,
+  endDate?: string | null,
+  endDateTime?: string | null,
+  endTimeZone?: string | null,
+  externalStatus?: string | null,
+  recordingUrl?: string | null,
+  recordingUrlFormatted?: string | null,
+  joiningInstructionsUri?: string | null,
+  videoConferenceUri?: string | null,
+  phoneConferenceNumbers?: JsonValue[] | null,
+  conferenceSolution?: JsonValue | null,
+  summary?: string | null,
+  keyPoints?: JsonValue[] | null,
+  riskAssessment?: string | null,
+  source?: string | null,
+  participants?: {
+    id?: string | number | null,
+    email?: string | null,
+    type?: string | null,
+    responseStatus?: string | null,
+    vitallyUser?: {
+      id?: string | number | null,
+      name?: string | null,
+      email?: string | null,
+      licenseStatus?: string | null,
+      role?: string | null
+    } | null,
+    user?: {
+      id?: string | number | null,
+      name?: string | null
+    } | null
+  }[] | null,
+  accounts?: {
+    id?: string | number | null,
+    name?: string | null
+  }[] | null,
+  organizations?: {
+    id?: string | number | null,
+    name?: string | null
+  }[] | null,
+  notes?: {
+    id?: string | number | null,
+    name?: string | null
+  }[] | null,
+  tasks?: {
+    id?: string | number | null,
+    name?: string | null
+  }[] | null,
+  traits?: JsonValue | null,
+  archivedAt?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listByAccount
+
+`meetings.listByAccount`
+
+List the meetings of one account.
+
+**Risk:** `read`
+
+```ts
+await corsair.vitally.api.meetings.listByAccount({
+	accountId: '0b6f1c2e-5d3a-4c7b-9e21-7a4f3c8d1e50',
+	limit: 10,
+	from: 'c29tZWJhc2U2NA==',
+	source: 'hubspot',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string \| number` | Yes | Vitally ID or your externalId of the account. |
+| `limit` | `number` | No | Records on a page, 100 at most. |
+| `from` | `string` | No | The next value of the last reply. |
+| `sortBy` | `createdAt \| updatedAt` | No | Send the same value for every page. |
+| `source` | `string` | No | Only those an integration made, such as hubspot or salesforce. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object[]` | Yes | — |
+| `next` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  id?: string | number | null,
+  externalId?: string | number | null,
+  title?: string | null,
+  description?: string | null,
+  location?: string | null,
+  startDate?: string | null,
+  startDateTime?: string | null,
+  startTimeZone?: string | null,
+  endDate?: string | null,
+  endDateTime?: string | null,
+  endTimeZone?: string | null,
+  externalStatus?: string | null,
+  recordingUrl?: string | null,
+  recordingUrlFormatted?: string | null,
+  joiningInstructionsUri?: string | null,
+  videoConferenceUri?: string | null,
+  phoneConferenceNumbers?: JsonValue[] | null,
+  conferenceSolution?: JsonValue | null,
+  summary?: string | null,
+  keyPoints?: JsonValue[] | null,
+  riskAssessment?: string | null,
+  source?: string | null,
+  participants?: {
+    id?: string | number | null,
+    email?: string | null,
+    type?: string | null,
+    responseStatus?: string | null,
+    vitallyUser?: {
+      id?: string | number | null,
+      name?: string | null,
+      email?: string | null,
+      licenseStatus?: string | null,
+      role?: string | null
+    } | null,
+    user?: {
+      id?: string | number | null,
+      name?: string | null
+    } | null
+  }[] | null,
+  accounts?: {
+    id?: string | number | null,
+    name?: string | null
+  }[] | null,
+  organizations?: {
+    id?: string | number | null,
+    name?: string | null
+  }[] | null,
+  notes?: {
+    id?: string | number | null,
+    name?: string | null
+  }[] | null,
+  tasks?: {
+    id?: string | number | null,
+    name?: string | null
+  }[] | null,
+  traits?: JsonValue | null,
+  archivedAt?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listByOrganization
+
+`meetings.listByOrganization`
+
+List the meetings of one organization.
+
+**Risk:** `read`
+
+```ts
+await corsair.vitally.api.meetings.listByOrganization({
+	organizationId: '0b6f1c2e-5d3a-4c7b-9e21-7a4f3c8d1e50',
+	limit: 10,
+	from: 'c29tZWJhc2U2NA==',
+	source: 'hubspot',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organizationId` | `string \| number` | Yes | Vitally ID or your externalId of the organization. |
+| `limit` | `number` | No | Records on a page, 100 at most. |
+| `from` | `string` | No | The next value of the last reply. |
+| `sortBy` | `createdAt \| updatedAt` | No | Send the same value for every page. |
+| `source` | `string` | No | Only those an integration made, such as hubspot or salesforce. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object[]` | Yes | — |
+| `next` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  id?: string | number | null,
+  externalId?: string | number | null,
+  title?: string | null,
+  description?: string | null,
+  location?: string | null,
+  startDate?: string | null,
+  startDateTime?: string | null,
+  startTimeZone?: string | null,
+  endDate?: string | null,
+  endDateTime?: string | null,
+  endTimeZone?: string | null,
+  externalStatus?: string | null,
+  recordingUrl?: string | null,
+  recordingUrlFormatted?: string | null,
+  joiningInstructionsUri?: string | null,
+  videoConferenceUri?: string | null,
+  phoneConferenceNumbers?: JsonValue[] | null,
+  conferenceSolution?: JsonValue | null,
+  summary?: string | null,
+  keyPoints?: JsonValue[] | null,
+  riskAssessment?: string | null,
+  source?: string | null,
+  participants?: {
+    id?: string | number | null,
+    email?: string | null,
+    type?: string | null,
+    responseStatus?: string | null,
+    vitallyUser?: {
+      id?: string | number | null,
+      name?: string | null,
+      email?: string | null,
+      licenseStatus?: string | null,
+      role?: string | null
+    } | null,
+    user?: {
+      id?: string | number | null,
+      name?: string | null
+    } | null
+  }[] | null,
+  accounts?: {
+    id?: string | number | null,
+    name?: string | null
+  }[] | null,
+  organizations?: {
+    id?: string | number | null,
+    name?: string | null
+  }[] | null,
+  notes?: {
+    id?: string | number | null,
+    name?: string | null
+  }[] | null,
+  tasks?: {
+    id?: string | number | null,
+    name?: string | null
+  }[] | null,
+  traits?: JsonValue | null,
+  archivedAt?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## remove
+
+`meetings.remove`
+
+Archive a meeting. This API can't bring it back.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.vitally.api.meetings.remove({ id: '0b6f1c2e-5d3a-4c7b-9e21-7a4f3c8d1e50' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Vitally ID or your externalId. |
+
+
+
+**Output:** `object \| JsonValue[] \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null
+} | JsonValue[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## removeParticipant
+
+`meetings.removeParticipant`
+
+Take a participant off a meeting.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.vitally.api.meetings.removeParticipant({ id: '0b6f1c2e-5d3a-4c7b-9e21-7a4f3c8d1e50', participantId: '0b6f1c2e-5d3a-4c7b-9e21-7a4f3c8d1e50' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Vitally ID. |
+| `participantId` | `string \| number` | Yes | The id in participants of meetings.get. |
+
+
+
+**Output:** `object \| JsonValue[] \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null
+} | JsonValue[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## save
+
+`meetings.save`
+
+Add a meeting that took place or will. It invites nobody. If the externalId exists, that meeting is changed instead.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.vitally.api.meetings.save({
+	body: {
+		externalId: 'meeting-q1',
+		title: 'Q1 business review',
+		participants: [{ userId: 'user-101', type: 'attendee' }],
+		startDateTime: '2026-05-01T17:00:00Z',
+		endDateTime: '2026-05-01T18:00:00Z',
+		riskAssessment: 'Low',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  externalId: string,
+  title: string,
+  participants: {
+    userId?: string,
+    vitallyUserId?: string | number,
+    email?: string,
+    type: organizer | attendee,
+    responseStatus?: needsAction | accepted | tentative | declined,
+    isOrganizer?: boolean
+  }[],
+  description?: string,
+  location?: string,
+  startDateTime?: string,
+  endDateTime?: string,
+  recordingUrl?: string,
+  summary?: string,
+  keyPoints?: string[],
+  riskAssessment?: string,
+  traits?: Record<string, JsonValue>,
+  source?: string,
+  transcript?: {
+    speaker: {
+      externalId: string,
+      email?: string,
+      name?: string
+    },
+    sentences: {
+      text: string,
+      startTime: number,
+      endTime: number
+    }[]
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number \| null` | No | — |
+| `externalId` | `string \| number \| null` | No | — |
+| `title` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `location` | `string \| null` | No | — |
+| `startDate` | `string \| null` | No | — |
+| `startDateTime` | `string \| null` | No | — |
+| `startTimeZone` | `string \| null` | No | — |
+| `endDate` | `string \| null` | No | — |
+| `endDateTime` | `string \| null` | No | — |
+| `endTimeZone` | `string \| null` | No | — |
+| `externalStatus` | `string \| null` | No | — |
+| `recordingUrl` | `string \| null` | No | — |
+| `recordingUrlFormatted` | `string \| null` | No | — |
+| `joiningInstructionsUri` | `string \| null` | No | — |
+| `videoConferenceUri` | `string \| null` | No | — |
+| `phoneConferenceNumbers` | `JsonValue[] \| null` | No | — |
+| `conferenceSolution` | `JsonValue \| null` | No | — |
+| `summary` | `string \| null` | No | — |
+| `keyPoints` | `JsonValue[] \| null` | No | — |
+| `riskAssessment` | `string \| null` | No | — |
+| `source` | `string \| null` | No | — |
+| `participants` | `object[] \| null` | No | — |
+| `accounts` | `object[] \| null` | No | — |
+| `organizations` | `object[] \| null` | No | — |
+| `notes` | `object[] \| null` | No | — |
+| `tasks` | `object[] \| null` | No | — |
+| `traits` | `JsonValue \| null` | No | — |
+| `archivedAt` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="participants full type">
+
+```text
+{
+  id?: string | number | null,
+  email?: string | null,
+  type?: string | null,
+  responseStatus?: string | null,
+  vitallyUser?: {
+    id?: string | number | null,
+    name?: string | null,
+    email?: string | null,
+    licenseStatus?: string | null,
+    role?: string | null
+  } | null,
+  user?: {
+    id?: string | number | null,
+    name?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="accounts full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="organizations full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="notes full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="tasks full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`meetings.update`
+
+Change a meeting that is not archived.
+
+**Risk:** `write`
+
+```ts
+await corsair.vitally.api.meetings.update({
+	id: '0b6f1c2e-5d3a-4c7b-9e21-7a4f3c8d1e50',
+	body: { summary: 'Follow-up is booked.', riskAssessment: 'Medium' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Vitally ID or your externalId. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  title?: string,
+  description?: string,
+  location?: string,
+  startDateTime?: string,
+  endDateTime?: string,
+  recordingUrl?: string,
+  summary?: string,
+  keyPoints?: string[],
+  riskAssessment?: string,
+  traits?: Record<string, JsonValue>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number \| null` | No | — |
+| `externalId` | `string \| number \| null` | No | — |
+| `title` | `string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `location` | `string \| null` | No | — |
+| `startDate` | `string \| null` | No | — |
+| `startDateTime` | `string \| null` | No | — |
+| `startTimeZone` | `string \| null` | No | — |
+| `endDate` | `string \| null` | No | — |
+| `endDateTime` | `string \| null` | No | — |
+| `endTimeZone` | `string \| null` | No | — |
+| `externalStatus` | `string \| null` | No | — |
+| `recordingUrl` | `string \| null` | No | — |
+| `recordingUrlFormatted` | `string \| null` | No | — |
+| `joiningInstructionsUri` | `string \| null` | No | — |
+| `videoConferenceUri` | `string \| null` | No | — |
+| `phoneConferenceNumbers` | `JsonValue[] \| null` | No | — |
+| `conferenceSolution` | `JsonValue \| null` | No | — |
+| `summary` | `string \| null` | No | — |
+| `keyPoints` | `JsonValue[] \| null` | No | — |
+| `riskAssessment` | `string \| null` | No | — |
+| `source` | `string \| null` | No | — |
+| `participants` | `object[] \| null` | No | — |
+| `accounts` | `object[] \| null` | No | — |
+| `organizations` | `object[] \| null` | No | — |
+| `notes` | `object[] \| null` | No | — |
+| `tasks` | `object[] \| null` | No | — |
+| `traits` | `JsonValue \| null` | No | — |
+| `archivedAt` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="participants full type">
+
+```text
+{
+  id?: string | number | null,
+  email?: string | null,
+  type?: string | null,
+  responseStatus?: string | null,
+  vitallyUser?: {
+    id?: string | number | null,
+    name?: string | null,
+    email?: string | null,
+    licenseStatus?: string | null,
+    role?: string | null
+  } | null,
+  user?: {
+    id?: string | number | null,
+    name?: string | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="accounts full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="organizations full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="notes full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="tasks full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
