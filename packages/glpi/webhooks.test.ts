@@ -254,6 +254,7 @@ describe('setting up the webhooks', () => {
 	const target = 'https://hooks.example.org/ours?t=1';
 	type Hook = { id: number; url: string; itemtype: string; event: string };
 	let there: Hook[];
+	// Each test checks the fields it needs.
 	type Body = Record<string, unknown>;
 	let calls: [method: string, path: string, body?: Body][];
 	let status: number;

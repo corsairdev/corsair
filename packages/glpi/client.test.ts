@@ -30,7 +30,7 @@ function client(key = 'pass word é') {
 }
 const token = (access_token = 'first') =>
 	Response.json({ token_type: 'Bearer', access_token, expires_in: 3600 });
-const list = (items: unknown[], range?: string) =>
+const list = (items: object[], range?: string) =>
 	Response.json(items, range ? { headers: { 'Content-Range': range } } : {});
 const none = () => new Response(null, { status: 204 });
 const missing = () =>
@@ -201,7 +201,11 @@ describe('filters', () => {
 		await api.tickets.list(args);
 		return new URL(String(mock.mock.lastCall![0])).searchParams;
 	};
-	const F = (field: string, op: string, value?: unknown) => ({
+	const F = (
+		field: string,
+		op: string,
+		value?: string | number | boolean | (string | number)[],
+	) => ({
 		field,
 		op,
 		value,
@@ -587,10 +591,10 @@ describe('an entry of another record', () => {
 });
 
 describe('errors', () => {
-	const fail = async (
+	const fail = async <T>(
 		status: number,
 		body: object | null,
-		work: (api: ReturnType<typeof client>) => Promise<unknown>,
+		work: (api: ReturnType<typeof client>) => Promise<T>,
 	) => {
 		const api = client();
 		mock
@@ -659,4 +663,72 @@ it('keeps notes on the root entity, which has the id 0', async () => {
 			api.notes.list({ itemtype: 'Computer', items_id }),
 		).rejects.toThrow('Only an Entity');
 	expect(mock).not.toHaveBeenCalled();
+});
+
+describe('a 0 in place of a record', () => {
+	const ticket = {
+		id: 4,
+		name: 'Printer',
+		category: 0,
+		location: '0',
+		entity: 0,
+		status: { id: 1, name: 'New' },
+		actiontime: 0,
+		team: [{ id: 2, name: 'glpi' }],
+	};
+	const clean = {
+		...ticket,
+		category: null,
+		location: null,
+		entity: { id: 0 },
+	};
+	it('is null when a ticket is read or listed, and stays where it counts something', async () => {
+		const api = client();
+		mock
+			.mockResolvedValueOnce(token())
+			.mockResolvedValueOnce(Response.json(ticket))
+			.mockResolvedValueOnce(list([ticket]));
+		expect(await api.tickets.get({ id: 4 })).toEqual(clean);
+		expect((await api.tickets.list({})).items).toEqual([clean]);
+	});
+	it('does not make a saved change fail', async () => {
+		const api = client();
+		mock
+			.mockResolvedValueOnce(token())
+			.mockResolvedValueOnce(Response.json(ticket));
+		expect(await api.tickets.update({ id: 4, category: null })).toEqual(clean);
+	});
+	it('is null inside the entries of a timeline too', async () => {
+		const api = client();
+		const item = {
+			id: 5,
+			items_id: 4,
+			user: 0,
+			source_item_id: 0,
+			content: 'x',
+		};
+		mock
+			.mockResolvedValueOnce(token())
+			.mockResolvedValueOnce(list([{ type: 'Followup', item }]))
+			.mockResolvedValueOnce(list([{ type: 'Followup', item }]));
+		const at = { itemtype: 'Ticket', items_id: 4 } as const;
+		const wanted = { ...item, user: null, source_item_id: null };
+		expect((await api.timeline.list(at)).items).toEqual([
+			{ type: 'Followup', item: wanted },
+		]);
+		expect((await api.followups.list(at)).items).toEqual([wanted]);
+	});
+	it('is the root when it stands for an entity', async () => {
+		const api = client();
+		mock
+			.mockResolvedValueOnce(token())
+			.mockResolvedValueOnce(
+				Response.json({ id: 3, name: 'Berlin', parent: 0 }),
+			)
+			.mockResolvedValueOnce(Response.json({ id: 3, name: 'Hall', parent: 0 }));
+		expect(await api.entities.get({ id: 3 })).toMatchObject({
+			parent: { id: 0 },
+		});
+		expect(await api.locations.get({ id: 3 })).toMatchObject({ parent: null });
+	});
 });

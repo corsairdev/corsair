@@ -1,7 +1,9 @@
 import { ApiError } from 'corsair/http';
+import { z } from 'zod';
 import type { Credentials } from './auth';
 import { accessToken, forget } from './auth';
 import { routes } from './endpoints/routes';
+import { glpiEndpointOutputSchemas as outputs } from './endpoints/types';
 import type { Problem, Route } from './transport';
 import { run } from './transport';
 
@@ -41,6 +43,7 @@ export type Ask = (
 	id: string,
 	route: Route,
 	args: Loose,
+	// The body of a failed reply can be anything, and each operation has its own reply, which its schema checks later.
 	problem?: (status: number, body: unknown, id: string) => Problem,
 ) => Promise<unknown>;
 
@@ -154,7 +157,11 @@ export function connect(resolved: string): Ask {
 	};
 }
 
-type Condition = { field: string; op: string; value?: unknown };
+type Condition = {
+	field: string;
+	op: string;
+	value?: string | number | boolean | readonly (string | number)[];
+};
 const SIGNS: Record<string, string> = {
 	eq: '==',
 	ne: '!=',
@@ -289,6 +296,7 @@ function missing(id: Id) {
 	);
 }
 
+// Ids come as numbers and as texts, from arguments and from replies that have passed no schema yet.
 const same = (a: unknown, b: unknown) => String(a) === String(b);
 
 const read = (path: string): Route => ({
@@ -299,6 +307,7 @@ const read = (path: string): Route => ({
 });
 
 /** Locking or deleting the account of this connection would end it. */
+// An id from the arguments, which are looked up by name here.
 async function notSelf(ask: Ask, id: Id, record: unknown) {
 	const session = await ask('session.get', read('/session'), {});
 	if (same(Object(session).user_id, record))
@@ -308,6 +317,7 @@ async function notSelf(ask: Ask, id: Id, record: unknown) {
 }
 
 /** GLPI deletes for good also what is not in the trash. */
+// An id from the arguments, which are looked up by name here.
 async function inTrash(ask: Ask, path: string, id: unknown) {
 	const record = await ask('trash.purge', read(path), { id });
 	if (Object(record).is_deleted !== true)
@@ -367,6 +377,7 @@ async function guard(ask: Ask, id: Id, route: Route, args: Loose) {
 }
 
 /** Only for a cost does GLPI also answer a read under another record. */
+// Read from a reply, which has passed no schema yet.
 function checkCost(id: Id, { itemtype, items_id }: Loose, cost: unknown) {
 	const parent = Object(cost)[String(itemtype).toLowerCase()];
 	if (!same(Object(parent).id, items_id)) throw missing(id);
@@ -382,6 +393,7 @@ const ENTRIES: ReadonlySet<Id> = new Set([
 	'attachments.list',
 ]);
 /** A kind of entry GLPI failed to read stands in the list as the parts of its error, which are no objects. */
+// Read from a reply, which has passed no schema yet.
 function unwrap(id: Id, reply: unknown) {
 	const { items, ...rest } = Object(reply);
 	if (!Array.isArray(items)) return reply;
@@ -404,7 +416,68 @@ function unwrap(id: Id, reply: unknown) {
 	return { ...rest, items: good.map((entry) => entry.item) };
 }
 
+/** What each kind of entry in a timeline is, by the operation that lists only that kind. */
+const KINDS: Record<string, z.ZodType> = {
+	Followup: outputs['followups.list'].shape.items.element,
+	Task: outputs['ticketTasks.list'].shape.items.element,
+	Solution: outputs['solutions.list'].shape.items.element,
+	Validation: outputs['approvals.list'].shape.items.element,
+	Document: outputs['attachments.list'].shape.items.element,
+};
+
+/** GLPI knows 0 as "no record". Only for entities is it a real one, the root. */
+// A single field of a reply that has passed no schema yet.
+const none = (value: unknown) => value === 0 || value === '0';
+
+/**
+ * Puts null where a record points to none. The schema says which fields point to a record, because
+ * the 0 of a duration or a status is a real one.
+ */
+// Goes through a whole reply of any shape, which has passed no schema yet.
+function unlinked(id: Id, schema: z.core.$ZodType, value: unknown): unknown {
+	if (schema instanceof z.ZodOptional || schema instanceof z.ZodNullable)
+		return unlinked(id, schema.unwrap(), value);
+	if (schema instanceof z.ZodArray)
+		return Array.isArray(value)
+			? value.map((one) => unlinked(id, schema.element, one))
+			: value;
+	if (!(schema instanceof z.ZodObject) || Object(value) !== value) return value;
+	const { shape } = schema;
+	return Object.fromEntries(
+		// The check above leaves only objects.
+		Object.entries(value as Loose).map(([name, one]) => {
+			if (!Object.hasOwn(shape, name)) return [name, one];
+			if (!none(one)) return [name, unlinked(id, shape[name], one)];
+			if (name.endsWith('_id')) return [name, name === 'items_id' ? one : null];
+			if (!points(shape[name])) return [name, one];
+			const root =
+				name.endsWith('entity') ||
+				(name === 'parent' && id.startsWith('entities.'));
+			return [name, root ? { id: 0 } : null];
+		}),
+	);
+}
+const points = (schema: z.core.$ZodType): boolean =>
+	schema instanceof z.ZodOptional || schema instanceof z.ZodNullable
+		? points(schema.unwrap())
+		: schema instanceof z.ZodObject;
+
 export async function send(resolved: string, id: Id, args: Loose) {
+	const reply = unlinked(id, outputs[id], await answer(resolved, id, args));
+	if (id !== 'timeline.list') return reply;
+	const { items, ...rest } = Object(reply);
+	if (!Array.isArray(items)) return reply;
+	return {
+		...rest,
+		items: items.map((entry) => {
+			const { type, item } = Object(entry);
+			const kind = KINDS[String(type)];
+			return kind ? { ...entry, item: unlinked(id, kind, item) } : entry;
+		}),
+	};
+}
+
+async function answer(resolved: string, id: Id, args: Loose) {
 	const ask = connect(resolved);
 	const route: Route = routes[id];
 	const nested =

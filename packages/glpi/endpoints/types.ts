@@ -20,6 +20,7 @@ const map = z.record(z.string(), z.json());
 /** The id of another record. The server takes 0 for none, so only a real one passes. */
 const ref = z.number().int().min(1);
 type Kind = 'number' | 'text' | 'date' | 'yesNo';
+// Gets the value of a condition before its kind is known.
 const VALUES: Record<Kind, (value: unknown) => boolean> = {
 	number: (value) => typeof value === 'number',
 	text: (value) => typeof value === 'string' && value !== '',

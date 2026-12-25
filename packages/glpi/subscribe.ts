@@ -47,7 +47,7 @@ const found = z.array(
 );
 const PAGE = 1000;
 
-async function refuse(work: Promise<unknown>) {
+async function refuse<T>(work: Promise<T>) {
 	try {
 		return await work;
 	} catch (error) {
@@ -65,6 +65,7 @@ function client(ask: Ask) {
 	const call = (
 		method: Route['method'],
 		path: string,
+		// Each request has its own arguments, all built in this file.
 		args: Record<string, unknown> = {},
 	) =>
 		refuse(
@@ -94,6 +95,7 @@ function client(ask: Ask) {
 				if (page.length < PAGE) return all.filter(({ url }) => url === target);
 			}
 		},
+		// The fields GLPI has for a webhook: texts, numbers and yes or no.
 		save: (id: number | undefined, webhook: Record<string, unknown>) =>
 			id === undefined
 				? call('POST', '/Setup/Webhook', { ...webhook, entity: 0 })
