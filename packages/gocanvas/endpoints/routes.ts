@@ -560,7 +560,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Save answers in a submission and keep it a draft. An answer sent without a value is cleared, and a photo or file sent without its content_guid is deleted for good. It also brings back a deleted submission. GoCanvas does not say what happens to one that was finished before.',
+			'Save answers in a submission and keep it a draft. An answer sent without a value is cleared, and a photo or file sent without its content_guid is deleted for good, unless you send updated false. It also brings back a deleted submission. GoCanvas does not say what happens to one that was finished before.',
 		fixed: { finalize: false },
 	},
 	'submissions.update': {
@@ -569,7 +569,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Change answers of a submission and finish it. This sends a draft, and it brings back a deleted submission. Answers you leave out stay, an empty value clears one, and delete removes it. A photo or file sent without its content_guid is deleted for good. submissions.saveDraft keeps a draft.',
+			'Change answers of a submission and finish it. This sends a draft, and it brings back a deleted submission. Answers you leave out stay, an empty value clears one, and delete removes it. A photo or file sent without its content_guid is deleted for good, unless you send updated false. submissions.saveDraft keeps a draft.',
 	},
 	'submissions.replace': {
 		method: 'PUT',

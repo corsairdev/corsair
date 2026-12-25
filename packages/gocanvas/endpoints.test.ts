@@ -244,6 +244,22 @@ it.each([
 });
 it.each<[string, Json, string]>([
 	[
+		'referenceData.updateRows',
+		{
+			reference_data_id: 1,
+			body: { headers: [' GC_row_index', 'Name'], rows: [['3', '']] },
+		},
+		'body.rows',
+	],
+	[
+		'referenceData.updateRows',
+		{
+			reference_data_id: 1,
+			body: { headers: ['gc_row_index', 'gc_row_index'], rows: [['', '3']] },
+		},
+		'body.rows',
+	],
+	[
 		'customers.update',
 		{
 			customer_id: 1,
@@ -464,4 +480,10 @@ it('returns answers exactly as people gave them', async () => {
 	};
 	mock().mockResolvedValueOnce(Response.json(record));
 	expect(await call('submissions.get', { submission_id: 1 })).toEqual(record);
+});
+it('checks who holds a submission after assigning it', () => {
+	const { output } = endpointSchemas['submissions.assign'];
+	const reply = (next: Json | number | null) =>
+		output.safeParse({ next_assigned_workflow_user_id: next }).success;
+	expect([reply(843211), reply(null), reply({})]).toEqual([true, true, false]);
 });

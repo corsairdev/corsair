@@ -84,7 +84,7 @@ const hints: [RegExp, string][] = [
 		'A submission with this GUID exists already, so it was sent before',
 	],
 ];
-const hint = (value: unknown) =>
+const hint = (value: Unchecked) =>
 	hints.find(([pattern]) => pattern.test(JSON.stringify(value) ?? ''))?.[1];
 
 const REFUSAL = ['success', 'status', 'error', 'errors', 'code', 'message'];

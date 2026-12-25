@@ -386,6 +386,9 @@ const webhook = z.looseObject({
 	source: z.string().nullish(),
 });
 const submission = z.looseObject({
+	next_assigned_workflow_user_id: reference
+		.nullish()
+		.describe('Who holds the submission. null means that it is in the pool.'),
 	id: reference.nullish(),
 	type: z.string().nullish(),
 	client_guid: z.string().nullish(),
@@ -623,6 +626,12 @@ const keepsRows = ({
 	headers: string[];
 	rows: (string | number | null)[][];
 }) => {
+	// Only the exact name counts as the index. One that GoCanvas might still read as it is refused.
+	const named = headers.filter(
+		(h) => h.trim().toLowerCase() === 'gc_row_index',
+	);
+	if (named.length > 1 || (named[0] && named[0] !== 'gc_row_index'))
+		return false;
 	const at = headers.indexOf('gc_row_index');
 	return rows.every(
 		(row) =>
