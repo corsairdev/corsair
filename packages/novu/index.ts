@@ -14,6 +14,15 @@ import { endpointMeta, endpointSchemas, endpoints } from './endpoints';
 
 import { errorHandlers } from './error-handlers';
 import { NovuSchema } from './schema';
+import type { SafeHooks } from './webhooks';
+import {
+	match,
+	protectHooks,
+	webhookContract,
+	webhookSchemas,
+	webhooks,
+} from './webhooks';
+
 export const novuAuthConfig = {
 	api_key: { account: ['base_url'] as const },
 } as const satisfies PluginAuthConfig;
@@ -22,9 +31,9 @@ export type NovuPluginOptions = {
 	authType?: PickAuth<'api_key'>;
 	key?: string;
 	baseUrl?: string;
-
+	webhookSecret?: string;
 	hooks?: NovuPlugin<NovuPluginOptions>['hooks'];
-
+	webhookHooks?: SafeHooks;
 	errorHandlers?: CorsairErrorHandler;
 	permissions?: PluginPermissionsConfig<typeof endpoints>;
 };
@@ -40,7 +49,7 @@ export type NovuPlugin<T extends NovuPluginOptions> = CorsairPlugin<
 	'novu',
 	typeof NovuSchema,
 	typeof endpoints,
-	{},
+	typeof webhooks,
 	T,
 	'api_key',
 	typeof novuAuthConfig
@@ -76,15 +85,16 @@ export function novu<const T extends NovuPluginOptions>(
 		schema: NovuSchema,
 		options,
 		hooks: options.hooks,
+		webhookHooks: protectHooks(options.webhookHooks),
 		endpoints,
-		webhooks: {},
-
+		webhooks,
+		webhookSchemas,
 		endpointMeta: endpointMeta satisfies RequiredPluginEndpointMeta<
 			typeof endpoints
 		>,
 		endpointSchemas,
-		pluginWebhookMatcher: () => false,
-
+		pluginWebhookMatcher: match,
+		webhookContract,
 		errorHandlers: {
 			...caller,
 			...Object.fromEntries(
@@ -100,6 +110,13 @@ export function novu<const T extends NovuPluginOptions>(
 		) => {
 			const fallback =
 				ctx.tenantId === 'default' && ctx.hasExplicitAccount === false;
+			if (source === 'webhook') {
+				const secret =
+					(await storedValue(() => ctx.keys?.get_webhook_signature?.())) ??
+					(fallback ? options.webhookSecret?.trim() : undefined);
+				if (!secret) throw new AuthMissingError('novu', 'webhook_signature');
+				return secret;
+			}
 			if (source !== 'endpoint') return '';
 			const key =
 				(await storedValue(() => ctx.keys?.get_api_key?.())) ??

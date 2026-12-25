@@ -7,8 +7,11 @@ const segment = identifier.refine(
 		!['.', '..'].includes(String(value)) &&
 		!/[\\/\x00-\x1f\x7f]/.test(String(value)),
 );
+// Vendors send an empty ID where there is none.
+const anyId = z.union([z.string(), z.number()]);
 const dateTime = z.iso.datetime({ offset: true, local: true });
 
+// Open JSON: the API leaves the shape to the customer or does not document it.
 const stepsOverridesInput = z.strictObject({
 	providers: z
 		.record(z.string(), z.record(z.string(), z.json()))
@@ -70,6 +73,7 @@ const subscriberChannelDtoInput = z.strictObject({
 		})
 		.describe('Credentials for the channel.'),
 });
+// Open JSON in data: the API leaves the shape to the customer or does not document it.
 const subscriberPayloadDtoInput = z.strictObject({
 	firstName: z
 		.string()
@@ -122,19 +126,22 @@ const topicPayloadDtoInput = z.strictObject({
 			'Optional array of subscriber IDs to exclude from the topic trigger',
 		),
 });
+// Open JSON in data: the API leaves the shape to the customer or does not document it.
 const tenantPayloadDtoInput = z.strictObject({
 	identifier: z.string().optional(),
 	name: z.string().optional(),
 	data: z.record(z.string(), z.json()).optional(),
 });
+// Open JSON in jobData: the API leaves the shape to the customer or does not document it.
 const triggerEventResponseDtoRecord = z.looseObject({
 	acknowledged: z.boolean().nullish(),
 	status: z.string().nullish(),
 	error: z.array(z.string().nullable()).nullish(),
-	transactionId: identifier.nullish(),
+	transactionId: anyId.nullish(),
 	activityFeedLink: z.string().nullish(),
 	jobData: z.record(z.string(), z.json()).nullish(),
 });
+// Open JSON in payload, email, push, sms, chat, data: the API leaves the shape to the customer or does not document it.
 const triggerEventRequestDtoInput = z.strictObject({
 	name: z
 		.string()
@@ -146,12 +153,6 @@ const triggerEventRequestDtoInput = z.strictObject({
 		.optional()
 		.describe(
 			'The payload object is used to pass additional custom information that could be used to render the workflow, or perform routing rules based on it. This data will also be available when fetching the notifications feed from the API to display certain parts of the UI.',
-		),
-	bridgeUrl: z
-		.string()
-		.optional()
-		.describe(
-			"Optional Bridge Endpoint URL used to route this trigger to a specific Bridge application. Useful during local development when multiple engineers share an organization: set this to your personal tunnel URL from `npx novu@latest dev` (for example via NOVU_BRIDGE_URL) so app-fired triggers hit your machine instead of the environment's synced Bridge URL. Must be a publicly reachable https URL — private or localhost addresses are rejected.",
 		),
 	overrides: z
 		.strictObject({
@@ -283,13 +284,13 @@ const notificationTriggerDtoRecord = z.looseObject({
 	subscriberVariables: z.array(notificationTriggerVariableRecord).nullish(),
 });
 const activityNotificationExecutionDetailResponseDtoRecord = z.looseObject({
-	_id: identifier.nullish(),
+	_id: anyId.nullish(),
 	createdAt: z.string().nullish(),
 	status: z.string().nullish(),
 	detail: z.string().nullish(),
 	isRetry: z.boolean().nullish(),
 	isTest: z.boolean().nullish(),
-	providerId: identifier.nullish(),
+	providerId: anyId.nullish(),
 	raw: z.string().nullish(),
 	source: z.string().nullish(),
 });
@@ -305,8 +306,9 @@ const stepFilterDtoRecord = z.looseObject({
 	value: z.string().nullish(),
 	children: z.array(fieldFilterPartDtoRecord).nullish(),
 });
+// Open JSON in replyCallback, controlVariables, metadata, issues, template, variants: the API leaves the shape to the customer or does not document it.
 const activityNotificationStepResponseDtoRecord = z.looseObject({
-	_id: identifier.nullish(),
+	_id: anyId.nullish(),
 	active: z.boolean().nullish(),
 	replyCallback: z.record(z.string(), z.json()).nullish(),
 	controlVariables: z.record(z.string(), z.json()).nullish(),
@@ -315,13 +317,14 @@ const activityNotificationStepResponseDtoRecord = z.looseObject({
 	filters: z.array(stepFilterDtoRecord).nullish(),
 	template: z.record(z.string(), z.json()).nullish(),
 	variants: z.array(z.json()).nullish(),
-	_templateId: identifier.nullish(),
+	_templateId: anyId.nullish(),
 	name: z.string().nullish(),
-	stepId: identifier.nullish(),
-	_parentId: identifier.nullish(),
+	stepId: anyId.nullish(),
+	_parentId: anyId.nullish(),
 });
+// Open JSON in events, replyCallback, controlVariables, metadata, issues, template and others: the API leaves the shape to the customer or does not document it.
 const activityNotificationJobResponseDtoRecord = z.looseObject({
-	_id: identifier.nullish(),
+	_id: anyId.nullish(),
 	type: z.string().nullish(),
 	digest: z
 		.looseObject({
@@ -355,7 +358,7 @@ const activityNotificationJobResponseDtoRecord = z.looseObject({
 		.nullish(),
 	step: z
 		.looseObject({
-			_id: identifier.nullish(),
+			_id: anyId.nullish(),
 			active: z.boolean().nullish(),
 			replyCallback: z.record(z.string(), z.json()).nullish(),
 			controlVariables: z.record(z.string(), z.json()).nullish(),
@@ -364,43 +367,44 @@ const activityNotificationJobResponseDtoRecord = z.looseObject({
 			filters: z.array(stepFilterDtoRecord).nullish(),
 			template: z.record(z.string(), z.json()).nullish(),
 			variants: z.array(activityNotificationStepResponseDtoRecord).nullish(),
-			_templateId: identifier.nullish(),
+			_templateId: anyId.nullish(),
 			name: z.string().nullish(),
-			stepId: identifier.nullish(),
-			_parentId: identifier.nullish(),
+			stepId: anyId.nullish(),
+			_parentId: anyId.nullish(),
 		})
 		.nullish(),
 	overrides: z.record(z.string(), z.json()).nullish(),
 	payload: z.record(z.string(), z.json()).nullish(),
-	providerId: identifier.nullish(),
+	providerId: anyId.nullish(),
 	status: z.string().nullish(),
 	updatedAt: z.string().nullish(),
 	scheduleExtensionsCount: z.union([z.number(), z.string()]).nullish(),
 });
 const activityTopicDtoRecord = z.looseObject({
-	_topicId: identifier.nullish(),
+	_topicId: anyId.nullish(),
 	topicKey: z.string().nullish(),
 });
 const redactionFilteredFieldDtoRecord = z.looseObject({
 	path: z.string().nullish(),
 	word: z.string().nullish(),
 });
+// Open JSON in payload, overrides, controls, to: the API leaves the shape to the customer or does not document it.
 const activityNotificationResponseDtoRecord = z.looseObject({
-	_id: identifier.nullish(),
-	_environmentId: identifier.nullish(),
-	_organizationId: identifier.nullish(),
-	_subscriberId: identifier.nullish(),
-	transactionId: identifier.nullish(),
-	_templateId: identifier.nullish(),
-	_digestedNotificationId: identifier.nullish(),
+	_id: anyId.nullish(),
+	_environmentId: anyId.nullish(),
+	_organizationId: anyId.nullish(),
+	_subscriberId: anyId.nullish(),
+	transactionId: anyId.nullish(),
+	_templateId: anyId.nullish(),
+	_digestedNotificationId: anyId.nullish(),
 	createdAt: z.string().nullish(),
 	updatedAt: z.string().nullish(),
 	channels: z.array(z.string().nullable()).nullish(),
 	subscriber: z
 		.looseObject({
 			firstName: z.string().nullish(),
-			subscriberId: identifier.nullish(),
-			_id: identifier.nullish(),
+			subscriberId: anyId.nullish(),
+			_id: anyId.nullish(),
 			lastName: z.string().nullish(),
 			email: z.string().nullish(),
 			phone: z.string().nullish(),
@@ -408,7 +412,7 @@ const activityNotificationResponseDtoRecord = z.looseObject({
 		.nullish(),
 	template: z
 		.looseObject({
-			_id: identifier.nullish(),
+			_id: anyId.nullish(),
 			name: z.string().nullish(),
 			origin: z.string().nullish(),
 			triggers: z.array(notificationTriggerDtoRecord).nullish(),
@@ -432,8 +436,9 @@ const activityNotificationResponseDtoRecord = z.looseObject({
 		})
 		.nullish(),
 });
+// Open JSON in transactionId: the API leaves the shape to the customer or does not document it.
 const requestLogResponseDtoRecord = z.looseObject({
-	id: identifier.nullish(),
+	id: anyId.nullish(),
 	createdAt: z.string().nullish(),
 	url: z.string().nullish(),
 	urlPattern: z.string().nullish(),
@@ -447,9 +452,9 @@ const requestLogResponseDtoRecord = z.looseObject({
 	userAgent: z.string().nullish(),
 	requestBody: z.string().nullish(),
 	responseBody: z.string().nullish(),
-	userId: identifier.nullish(),
-	organizationId: identifier.nullish(),
-	environmentId: identifier.nullish(),
+	userId: anyId.nullish(),
+	organizationId: anyId.nullish(),
+	environmentId: anyId.nullish(),
 	authType: z.string().nullish(),
 	durationMs: z.union([z.number(), z.string()]).nullish(),
 	source: z.string().nullish(),
@@ -461,8 +466,9 @@ const requestLogResponseDtoRecord = z.looseObject({
 		})
 		.nullish(),
 });
+// Open JSON in message, rawData, userId, externalSubscriberId, subscriberId: the API leaves the shape to the customer or does not document it.
 const traceResponseDtoRecord = z.looseObject({
-	id: identifier.nullish(),
+	id: anyId.nullish(),
 	createdAt: z.string().nullish(),
 	eventType: z.string().nullish(),
 	title: z.string().nullish(),
@@ -470,17 +476,18 @@ const traceResponseDtoRecord = z.looseObject({
 	rawData: z.record(z.string(), z.json()).nullish(),
 	status: z.string().nullish(),
 	entityType: z.string().nullish(),
-	entityId: identifier.nullish(),
-	organizationId: identifier.nullish(),
-	environmentId: identifier.nullish(),
+	entityId: anyId.nullish(),
+	organizationId: anyId.nullish(),
+	environmentId: anyId.nullish(),
 	userId: z.record(z.string(), z.json()).nullish(),
 	externalSubscriberId: z.record(z.string(), z.json()).nullish(),
 	subscriberId: z.record(z.string(), z.json()).nullish(),
 });
+// Open JSON in transactionId: the API leaves the shape to the customer or does not document it.
 const getRequestResponseDtoRecord = z.looseObject({
 	request: z
 		.looseObject({
-			id: identifier.nullish(),
+			id: anyId.nullish(),
 			createdAt: z.string().nullish(),
 			url: z.string().nullish(),
 			urlPattern: z.string().nullish(),
@@ -494,9 +501,9 @@ const getRequestResponseDtoRecord = z.looseObject({
 			userAgent: z.string().nullish(),
 			requestBody: z.string().nullish(),
 			responseBody: z.string().nullish(),
-			userId: identifier.nullish(),
-			organizationId: identifier.nullish(),
-			environmentId: identifier.nullish(),
+			userId: anyId.nullish(),
+			organizationId: anyId.nullish(),
+			environmentId: anyId.nullish(),
 			authType: z.string().nullish(),
 			durationMs: z.union([z.number(), z.string()]).nullish(),
 			source: z.string().nullish(),
@@ -519,24 +526,25 @@ const getRequestResponseDtoRecord = z.looseObject({
 		.nullish(),
 });
 const channelSettingsDtoRecord = z.looseObject({
-	providerId: identifier.nullish(),
+	providerId: anyId.nullish(),
 	integrationIdentifier: z.string().nullish(),
 	credentials: z
 		.looseObject({
 			webhookUrl: z.string().nullish(),
 			channel: z.string().nullish(),
 			deviceTokens: z.array(z.string().nullable()).nullish(),
-			alertUid: identifier.nullish(),
+			alertUid: anyId.nullish(),
 			title: z.string().nullish(),
 			imageUrl: z.string().nullish(),
 			state: z.string().nullish(),
 			externalUrl: z.string().nullish(),
 		})
 		.nullish(),
-	_integrationId: identifier.nullish(),
+	_integrationId: anyId.nullish(),
 });
+// Open JSON in data: the API leaves the shape to the customer or does not document it.
 const subscriberResponseDtoRecord = z.looseObject({
-	_id: identifier.nullish(),
+	_id: anyId.nullish(),
 	firstName: z.string().nullish(),
 	lastName: z.string().nullish(),
 	email: z.string().nullish(),
@@ -550,9 +558,9 @@ const subscriberResponseDtoRecord = z.looseObject({
 	__v: z.union([z.number(), z.string()]).nullish(),
 	data: z.record(z.string(), z.json()).nullish(),
 	timezone: z.string().nullish(),
-	subscriberId: identifier.nullish(),
-	_organizationId: identifier.nullish(),
-	_environmentId: identifier.nullish(),
+	subscriberId: anyId.nullish(),
+	_organizationId: anyId.nullish(),
+	_environmentId: anyId.nullish(),
 	deleted: z.boolean().nullish(),
 	createdAt: z.string().nullish(),
 	updatedAt: z.string().nullish(),
@@ -564,6 +572,7 @@ const subscriberResponseDtoRecord = z.looseObject({
 		})
 		.nullish(),
 });
+// Open JSON in data: the API leaves the shape to the customer or does not document it.
 const createSubscriberRequestDtoInput = z.strictObject({
 	firstName: z
 		.string()
@@ -600,14 +609,14 @@ const createSubscriberRequestDtoInput = z.strictObject({
 	subscriberId: identifier.describe('Unique identifier of the subscriber'),
 });
 const updatedSubscriberDtoRecord = z.looseObject({
-	subscriberId: identifier.nullish(),
+	subscriberId: anyId.nullish(),
 });
 const createdSubscriberDtoRecord = z.looseObject({
-	subscriberId: identifier.nullish(),
+	subscriberId: anyId.nullish(),
 });
 const failedOperationDtoRecord = z.looseObject({
 	message: z.string().nullish(),
-	subscriberId: identifier.nullish(),
+	subscriberId: anyId.nullish(),
 });
 const bulkCreateSubscriberResponseDtoRecord = z.looseObject({
 	updated: z.array(updatedSubscriberDtoRecord).nullish(),
@@ -739,11 +748,12 @@ const bulkUpdateSubscriberPreferenceItemDtoInput = z.strictObject({
 		.describe('Channel-specific preference settings'),
 	workflowId: identifier.describe('Workflow internal _id, identifier or slug'),
 });
+// Open JSON in data, condition: the API leaves the shape to the customer or does not document it.
 const getPreferencesResponseDtoRecord = z.looseObject({
 	level: z.string().nullish(),
 	workflow: z
 		.looseObject({
-			id: identifier.nullish(),
+			id: anyId.nullish(),
 			identifier: z.string().nullish(),
 			name: z.string().nullish(),
 			critical: z.boolean().nullish(),
@@ -765,11 +775,12 @@ const getPreferencesResponseDtoRecord = z.looseObject({
 		.nullish(),
 	condition: z.record(z.string(), z.json()).nullish(),
 });
+// Open JSON in data, condition: the API leaves the shape to the customer or does not document it.
 const subscriptionPreferenceDtoRecord = z.looseObject({
-	subscriptionId: identifier.nullish(),
+	subscriptionId: anyId.nullish(),
 	workflow: z
 		.looseObject({
-			id: identifier.nullish(),
+			id: anyId.nullish(),
 			identifier: z.string().nullish(),
 			name: z.string().nullish(),
 			critical: z.boolean().nullish(),
@@ -781,13 +792,14 @@ const subscriptionPreferenceDtoRecord = z.looseObject({
 	enabled: z.boolean().nullish(),
 	condition: z.record(z.string(), z.json()).nullish(),
 });
+// Open JSON in data: the API leaves the shape to the customer or does not document it.
 const topicSubscriptionResponseDtoRecord = z.looseObject({
-	_id: identifier.nullish(),
+	_id: anyId.nullish(),
 	identifier: z.string().nullish(),
 	createdAt: z.string().nullish(),
 	topic: z
 		.looseObject({
-			_id: identifier.nullish(),
+			_id: anyId.nullish(),
 			key: z.string().nullish(),
 			name: z.string().nullish(),
 			data: z.record(z.string(), z.json()).nullish(),
@@ -797,8 +809,8 @@ const topicSubscriptionResponseDtoRecord = z.looseObject({
 		.nullish(),
 	subscriber: z
 		.looseObject({
-			_id: identifier.nullish(),
-			subscriberId: identifier.nullish(),
+			_id: anyId.nullish(),
+			subscriberId: anyId.nullish(),
 			avatar: z.string().nullish(),
 			firstName: z.string().nullish(),
 			lastName: z.string().nullish(),
@@ -815,18 +827,19 @@ const topicSubscriptionResponseDtoRecord = z.looseObject({
 		})
 		.nullish(),
 });
+// Open JSON in data: the API leaves the shape to the customer or does not document it.
 const inboxNotificationDtoRecord = z.looseObject({
-	id: identifier.nullish(),
-	transactionId: identifier.nullish(),
+	id: anyId.nullish(),
+	transactionId: anyId.nullish(),
 	subject: z.string().nullish(),
 	body: z.string().nullish(),
 	to: z
 		.looseObject({
-			id: identifier.nullish(),
+			id: anyId.nullish(),
 			firstName: z.string().nullish(),
 			lastName: z.string().nullish(),
 			avatar: z.string().nullish(),
-			subscriberId: identifier.nullish(),
+			subscriberId: anyId.nullish(),
 		})
 		.nullish(),
 	isRead: z.boolean().nullish(),
@@ -872,7 +885,7 @@ const inboxNotificationDtoRecord = z.looseObject({
 		.nullish(),
 	workflow: z
 		.looseObject({
-			id: identifier.nullish(),
+			id: anyId.nullish(),
 			identifier: z.string().nullish(),
 			name: z.string().nullish(),
 			critical: z.boolean().nullish(),
@@ -890,6 +903,7 @@ const inboxNotificationDtoRecord = z.looseObject({
 		})
 		.nullish(),
 });
+// Open JSON in filter: the API leaves the shape to the customer or does not document it.
 const getSubscriberNotificationsCountResponseDtoRecord = z.looseObject({
 	count: z.union([z.number(), z.string()]).nullish(),
 	filter: z.record(z.string(), z.json()).nullish(),
@@ -936,16 +950,17 @@ const delayScheduledMetadataRecord = z.looseObject({
 	type: z.string().nullish(),
 	delayPath: z.string().nullish(),
 });
+// Open JSON in template: the API leaves the shape to the customer or does not document it.
 const notificationStepDataRecord = z.looseObject({
-	_id: identifier.nullish(),
+	_id: anyId.nullish(),
 	uuid: z.string().nullish(),
 	name: z.string().nullish(),
-	_templateId: identifier.nullish(),
+	_templateId: anyId.nullish(),
 	active: z.boolean().nullish(),
 	shouldStopOnFail: z.boolean().nullish(),
 	template: z.record(z.string(), z.json()).nullish(),
 	filters: z.array(stepFilterDtoRecord).nullish(),
-	_parentId: identifier.nullish(),
+	_parentId: anyId.nullish(),
 	metadata: z
 		.union([
 			digestRegularMetadataRecord,
@@ -958,16 +973,17 @@ const notificationStepDataRecord = z.looseObject({
 		.looseObject({ active: z.boolean().nullish(), url: z.string().nullish() })
 		.nullish(),
 });
+// Open JSON in template: the API leaves the shape to the customer or does not document it.
 const notificationStepDtoRecord = z.looseObject({
-	_id: identifier.nullish(),
+	_id: anyId.nullish(),
 	uuid: z.string().nullish(),
 	name: z.string().nullish(),
-	_templateId: identifier.nullish(),
+	_templateId: anyId.nullish(),
 	active: z.boolean().nullish(),
 	shouldStopOnFail: z.boolean().nullish(),
 	template: z.record(z.string(), z.json()).nullish(),
 	filters: z.array(stepFilterDtoRecord).nullish(),
-	_parentId: identifier.nullish(),
+	_parentId: anyId.nullish(),
 	metadata: z
 		.union([
 			digestRegularMetadataRecord,
@@ -988,11 +1004,11 @@ const notificationTriggerRecord = z.looseObject({
 	subscriberVariables: z.array(notificationTriggerVariableRecord).nullish(),
 });
 const notificationGroupRecord = z.looseObject({
-	_id: identifier.nullish(),
+	_id: anyId.nullish(),
 	name: z.string().nullish(),
-	_environmentId: identifier.nullish(),
-	_organizationId: identifier.nullish(),
-	_parentId: identifier.nullish(),
+	_environmentId: anyId.nullish(),
+	_organizationId: anyId.nullish(),
+	_parentId: anyId.nullish(),
 });
 const emailBlockRecord = z.looseObject({
 	type: z.string().nullish(),
@@ -1005,17 +1021,18 @@ const messageButtonRecord = z.looseObject({
 	content: z.string().nullish(),
 	resultContent: z.string().nullish(),
 });
+// Open JSON in data, workflowIntegrationStatus, payload, overrides: the API leaves the shape to the customer or does not document it.
 const messageResponseDtoRecord = z.looseObject({
-	_id: identifier.nullish(),
-	_templateId: identifier.nullish(),
-	_environmentId: identifier.nullish(),
-	_messageTemplateId: identifier.nullish(),
-	_organizationId: identifier.nullish(),
-	_notificationId: identifier.nullish(),
-	_subscriberId: identifier.nullish(),
+	_id: anyId.nullish(),
+	_templateId: anyId.nullish(),
+	_environmentId: anyId.nullish(),
+	_messageTemplateId: anyId.nullish(),
+	_organizationId: anyId.nullish(),
+	_notificationId: anyId.nullish(),
+	_subscriberId: anyId.nullish(),
 	subscriber: z
 		.looseObject({
-			_id: identifier.nullish(),
+			_id: anyId.nullish(),
 			firstName: z.string().nullish(),
 			lastName: z.string().nullish(),
 			email: z.string().nullish(),
@@ -1029,9 +1046,9 @@ const messageResponseDtoRecord = z.looseObject({
 			__v: z.union([z.number(), z.string()]).nullish(),
 			data: z.record(z.string(), z.json()).nullish(),
 			timezone: z.string().nullish(),
-			subscriberId: identifier.nullish(),
-			_organizationId: identifier.nullish(),
-			_environmentId: identifier.nullish(),
+			subscriberId: anyId.nullish(),
+			_organizationId: anyId.nullish(),
+			_environmentId: anyId.nullish(),
 			deleted: z.boolean().nullish(),
 			createdAt: z.string().nullish(),
 			updatedAt: z.string().nullish(),
@@ -1046,7 +1063,7 @@ const messageResponseDtoRecord = z.looseObject({
 		.nullish(),
 	template: z
 		.looseObject({
-			_id: identifier.nullish(),
+			_id: anyId.nullish(),
 			name: z.string().nullish(),
 			description: z.string().nullish(),
 			active: z.boolean().nullish(),
@@ -1055,12 +1072,12 @@ const messageResponseDtoRecord = z.looseObject({
 			critical: z.boolean().nullish(),
 			tags: z.array(z.string().nullable()).nullish(),
 			steps: z.array(notificationStepDtoRecord).nullish(),
-			_organizationId: identifier.nullish(),
-			_creatorId: identifier.nullish(),
-			_environmentId: identifier.nullish(),
+			_organizationId: anyId.nullish(),
+			_creatorId: anyId.nullish(),
+			_environmentId: anyId.nullish(),
 			triggers: z.array(notificationTriggerRecord).nullish(),
-			_notificationGroupId: identifier.nullish(),
-			_parentId: identifier.nullish(),
+			_notificationGroupId: anyId.nullish(),
+			_parentId: anyId.nullish(),
 			deleted: z.boolean().nullish(),
 			deletedAt: z.string().nullish(),
 			deletedBy: z.string().nullish(),
@@ -1075,7 +1092,7 @@ const messageResponseDtoRecord = z.looseObject({
 	lastSeenDate: z.string().nullish(),
 	lastReadDate: z.string().nullish(),
 	content: z.union([z.array(emailBlockRecord), z.string()]).nullish(),
-	transactionId: identifier.nullish(),
+	transactionId: anyId.nullish(),
 	subject: z.string().nullish(),
 	channel: z.string().nullish(),
 	read: z.boolean().nullish(),
@@ -1084,7 +1101,7 @@ const messageResponseDtoRecord = z.looseObject({
 	email: z.string().nullish(),
 	phone: z.string().nullish(),
 	directWebhookUrl: z.string().nullish(),
-	providerId: identifier.nullish(),
+	providerId: anyId.nullish(),
 	deviceTokens: z.array(z.string().nullable()).nullish(),
 	title: z.string().nullish(),
 	cta: z
@@ -1105,9 +1122,9 @@ const messageResponseDtoRecord = z.looseObject({
 				.nullish(),
 		})
 		.nullish(),
-	_feedId: identifier.nullish(),
+	_feedId: anyId.nullish(),
 	status: z.string().nullish(),
-	errorId: identifier.nullish(),
+	errorId: anyId.nullish(),
 	errorText: z.string().nullish(),
 	payload: z.record(z.string(), z.json()).nullish(),
 	overrides: z.record(z.string(), z.json()).nullish(),
@@ -1124,8 +1141,9 @@ const deleteMessageResponseDtoRecord = z.looseObject({
 	acknowledged: z.boolean().nullish(),
 	status: z.string().nullish(),
 });
+// Open JSON in data: the API leaves the shape to the customer or does not document it.
 const topicResponseDtoRecord = z.looseObject({
-	_id: identifier.nullish(),
+	_id: anyId.nullish(),
 	key: z.string().nullish(),
 	name: z.string().nullish(),
 	data: z.record(z.string(), z.json()).nullish(),
@@ -1136,25 +1154,26 @@ const deleteTopicResponseDtoRecord = z.looseObject({
 	acknowledged: z.boolean().nullish(),
 });
 const subscriptionDetailsResponseDtoRecord = z.looseObject({
-	id: identifier.nullish(),
+	id: anyId.nullish(),
 	identifier: z.string().nullish(),
 	name: z.string().nullish(),
 	preferences: z.array(subscriptionPreferenceDtoRecord).nullish(),
 	contextKeys: z.array(z.string().nullable()).nullish(),
 });
 const topicSubscriberDtoRecord = z.looseObject({
-	_organizationId: identifier.nullish(),
-	_environmentId: identifier.nullish(),
-	_subscriberId: identifier.nullish(),
-	_topicId: identifier.nullish(),
+	_organizationId: anyId.nullish(),
+	_environmentId: anyId.nullish(),
+	_subscriberId: anyId.nullish(),
+	_topicId: anyId.nullish(),
 	topicKey: z.string().nullish(),
-	externalSubscriberId: identifier.nullish(),
+	externalSubscriberId: anyId.nullish(),
 });
 const topicSubscriberIdentifierDtoInput = z.strictObject({
 	identifier: z.string().describe('Unique identifier for this subscription'),
 	subscriberId: identifier.describe('The subscriber ID'),
 	name: z.string().optional().describe('The name of the subscription'),
 });
+// Open JSON in condition: the API leaves the shape to the customer or does not document it.
 const workflowPreferenceRequestDtoInput = z.strictObject({
 	enabled: z
 		.boolean()
@@ -1170,6 +1189,7 @@ const workflowPreferenceRequestDtoInput = z.strictObject({
 		),
 	workflowId: identifier.describe('The workflow identifier'),
 });
+// Open JSON in condition: the API leaves the shape to the customer or does not document it.
 const groupPreferenceFilterDtoInput = z.strictObject({
 	enabled: z
 		.boolean()
@@ -1193,13 +1213,14 @@ const groupPreferenceFilterDtoInput = z.strictObject({
 		})
 		.describe('Filter criteria for workflow IDs and tags'),
 });
+// Open JSON in data: the API leaves the shape to the customer or does not document it.
 const subscriptionResponseDtoRecord = z.looseObject({
-	_id: identifier.nullish(),
+	_id: anyId.nullish(),
 	identifier: z.string().nullish(),
 	name: z.string().nullish(),
 	topic: z
 		.looseObject({
-			_id: identifier.nullish(),
+			_id: anyId.nullish(),
 			key: z.string().nullish(),
 			name: z.string().nullish(),
 			data: z.record(z.string(), z.json()).nullish(),
@@ -1207,8 +1228,8 @@ const subscriptionResponseDtoRecord = z.looseObject({
 		.nullish(),
 	subscriber: z
 		.looseObject({
-			_id: identifier.nullish(),
-			subscriberId: identifier.nullish(),
+			_id: anyId.nullish(),
+			subscriberId: anyId.nullish(),
 			avatar: z.string().nullish(),
 			firstName: z.string().nullish(),
 			lastName: z.string().nullish(),
@@ -1228,7 +1249,7 @@ const subscriptionResponseDtoRecord = z.looseObject({
 		.nullish(),
 });
 const subscriptionErrorDtoRecord = z.looseObject({
-	subscriberId: identifier.nullish(),
+	subscriberId: anyId.nullish(),
 	code: z.string().nullish(),
 	message: z.string().nullish(),
 });
@@ -1245,12 +1266,13 @@ const deleteTopicSubscriberIdentifierDtoInput = z.strictObject({
 			'The subscriber ID. If provided without identifier, deletes all subscriptions for this subscriber within the topic.',
 		),
 });
+// Open JSON in data: the API leaves the shape to the customer or does not document it.
 const subscriptionDtoRecord = z.looseObject({
-	_id: identifier.nullish(),
+	_id: anyId.nullish(),
 	identifier: z.string().nullish(),
 	topic: z
 		.looseObject({
-			_id: identifier.nullish(),
+			_id: anyId.nullish(),
 			key: z.string().nullish(),
 			name: z.string().nullish(),
 			data: z.record(z.string(), z.json()).nullish(),
@@ -1258,8 +1280,8 @@ const subscriptionDtoRecord = z.looseObject({
 		.nullish(),
 	subscriber: z
 		.looseObject({
-			_id: identifier.nullish(),
-			subscriberId: identifier.nullish(),
+			_id: anyId.nullish(),
+			subscriberId: anyId.nullish(),
 			avatar: z.string().nullish(),
 			firstName: z.string().nullish(),
 			lastName: z.string().nullish(),
@@ -1278,7 +1300,7 @@ const subscriptionDtoRecord = z.looseObject({
 		.nullish(),
 });
 const subscriptionsDeleteErrorDtoRecord = z.looseObject({
-	subscriberId: identifier.nullish(),
+	subscriberId: anyId.nullish(),
 	code: z.string().nullish(),
 	message: z.string().nullish(),
 });
@@ -1315,23 +1337,23 @@ const workflowListResponseDtoRecord = z.looseObject({
 	createdAt: z.string().nullish(),
 	updatedBy: z
 		.looseObject({
-			_id: identifier.nullish(),
+			_id: anyId.nullish(),
 			firstName: z.string().nullish(),
 			lastName: z.string().nullish(),
-			externalId: identifier.nullish(),
+			externalId: anyId.nullish(),
 		})
 		.nullish(),
 	lastPublishedAt: z.string().nullish(),
 	lastPublishedBy: z
 		.looseObject({
-			_id: identifier.nullish(),
+			_id: anyId.nullish(),
 			firstName: z.string().nullish(),
 			lastName: z.string().nullish(),
-			externalId: identifier.nullish(),
+			externalId: anyId.nullish(),
 		})
 		.nullish(),
-	_id: identifier.nullish(),
-	workflowId: identifier.nullish(),
+	_id: anyId.nullish(),
+	workflowId: anyId.nullish(),
 	slug: z.string().nullish(),
 	status: z.string().nullish(),
 	origin: z.string().nullish(),
@@ -1344,6 +1366,7 @@ const listWorkflowResponseRecord = z.looseObject({
 	workflows: z.array(workflowListResponseDtoRecord).nullish(),
 	totalCount: z.union([z.number(), z.string()]).nullish(),
 });
+// Open JSON in properties: the API leaves the shape to the customer or does not document it.
 const uiSchemaPropertyRecord = z.looseObject({
 	placeholder: z
 		.union([
@@ -1364,6 +1387,7 @@ const uiSchemaPropertyRecord = z.looseObject({
 	component: z.string().nullish(),
 	properties: z.record(z.string(), z.json()).nullish(),
 });
+// Open JSON in dataSchema, skip, data, variables: the API leaves the shape to the customer or does not document it.
 const inAppStepResponseDtoRecord = z.looseObject({
 	controls: z
 		.looseObject({
@@ -1459,14 +1483,14 @@ const inAppStepResponseDtoRecord = z.looseObject({
 		.record(z.string(), z.record(z.string(), z.record(z.string(), z.json())))
 		.nullish(),
 	variables: z.record(z.string(), z.json()).nullish(),
-	stepId: identifier.nullish(),
-	_id: identifier.nullish(),
+	stepId: anyId.nullish(),
+	_id: anyId.nullish(),
 	name: z.string().nullish(),
 	slug: z.string().nullish(),
 	type: z.string().nullish(),
 	origin: z.string().nullish(),
-	workflowId: identifier.nullish(),
-	workflowDatabaseId: identifier.nullish(),
+	workflowId: anyId.nullish(),
+	workflowDatabaseId: anyId.nullish(),
 	issues: z
 		.looseObject({
 			controls: z
@@ -1479,6 +1503,7 @@ const inAppStepResponseDtoRecord = z.looseObject({
 		.nullish(),
 	stepResolverHash: z.string().nullish(),
 });
+// Open JSON in dataSchema, skip, variables: the API leaves the shape to the customer or does not document it.
 const emailStepResponseDtoRecord = z.looseObject({
 	controls: z
 		.looseObject({
@@ -1496,7 +1521,7 @@ const emailStepResponseDtoRecord = z.looseObject({
 					body: z.string().nullish(),
 					editorType: z.string().nullish(),
 					disableOutputSanitization: z.boolean().nullish(),
-					layoutId: identifier.nullish(),
+					layoutId: anyId.nullish(),
 					from: z
 						.looseObject({
 							email: z.string().nullish(),
@@ -1517,7 +1542,7 @@ const emailStepResponseDtoRecord = z.looseObject({
 			body: z.string().nullish(),
 			editorType: z.string().nullish(),
 			disableOutputSanitization: z.boolean().nullish(),
-			layoutId: identifier.nullish(),
+			layoutId: anyId.nullish(),
 			from: z
 				.looseObject({
 					email: z.string().nullish(),
@@ -1536,14 +1561,14 @@ const emailStepResponseDtoRecord = z.looseObject({
 		.record(z.string(), z.record(z.string(), z.record(z.string(), z.json())))
 		.nullish(),
 	variables: z.record(z.string(), z.json()).nullish(),
-	stepId: identifier.nullish(),
-	_id: identifier.nullish(),
+	stepId: anyId.nullish(),
+	_id: anyId.nullish(),
 	name: z.string().nullish(),
 	slug: z.string().nullish(),
 	type: z.string().nullish(),
 	origin: z.string().nullish(),
-	workflowId: identifier.nullish(),
-	workflowDatabaseId: identifier.nullish(),
+	workflowId: anyId.nullish(),
+	workflowDatabaseId: anyId.nullish(),
 	issues: z
 		.looseObject({
 			controls: z
@@ -1556,6 +1581,7 @@ const emailStepResponseDtoRecord = z.looseObject({
 		.nullish(),
 	stepResolverHash: z.string().nullish(),
 });
+// Open JSON in dataSchema, skip, variables: the API leaves the shape to the customer or does not document it.
 const smsStepResponseDtoRecord = z.looseObject({
 	controls: z
 		.looseObject({
@@ -1587,14 +1613,14 @@ const smsStepResponseDtoRecord = z.looseObject({
 		.record(z.string(), z.record(z.string(), z.record(z.string(), z.json())))
 		.nullish(),
 	variables: z.record(z.string(), z.json()).nullish(),
-	stepId: identifier.nullish(),
-	_id: identifier.nullish(),
+	stepId: anyId.nullish(),
+	_id: anyId.nullish(),
 	name: z.string().nullish(),
 	slug: z.string().nullish(),
 	type: z.string().nullish(),
 	origin: z.string().nullish(),
-	workflowId: identifier.nullish(),
-	workflowDatabaseId: identifier.nullish(),
+	workflowId: anyId.nullish(),
+	workflowDatabaseId: anyId.nullish(),
 	issues: z
 		.looseObject({
 			controls: z
@@ -1607,6 +1633,7 @@ const smsStepResponseDtoRecord = z.looseObject({
 		.nullish(),
 	stepResolverHash: z.string().nullish(),
 });
+// Open JSON in dataSchema, skip, variables: the API leaves the shape to the customer or does not document it.
 const pushStepResponseDtoRecord = z.looseObject({
 	controls: z
 		.looseObject({
@@ -1640,14 +1667,14 @@ const pushStepResponseDtoRecord = z.looseObject({
 		.record(z.string(), z.record(z.string(), z.record(z.string(), z.json())))
 		.nullish(),
 	variables: z.record(z.string(), z.json()).nullish(),
-	stepId: identifier.nullish(),
-	_id: identifier.nullish(),
+	stepId: anyId.nullish(),
+	_id: anyId.nullish(),
 	name: z.string().nullish(),
 	slug: z.string().nullish(),
 	type: z.string().nullish(),
 	origin: z.string().nullish(),
-	workflowId: identifier.nullish(),
-	workflowDatabaseId: identifier.nullish(),
+	workflowId: anyId.nullish(),
+	workflowDatabaseId: anyId.nullish(),
 	issues: z
 		.looseObject({
 			controls: z
@@ -1660,6 +1687,7 @@ const pushStepResponseDtoRecord = z.looseObject({
 		.nullish(),
 	stepResolverHash: z.string().nullish(),
 });
+// Open JSON in dataSchema, skip, variables: the API leaves the shape to the customer or does not document it.
 const chatStepResponseDtoRecord = z.looseObject({
 	controls: z
 		.looseObject({
@@ -1693,14 +1721,14 @@ const chatStepResponseDtoRecord = z.looseObject({
 		.record(z.string(), z.record(z.string(), z.record(z.string(), z.json())))
 		.nullish(),
 	variables: z.record(z.string(), z.json()).nullish(),
-	stepId: identifier.nullish(),
-	_id: identifier.nullish(),
+	stepId: anyId.nullish(),
+	_id: anyId.nullish(),
 	name: z.string().nullish(),
 	slug: z.string().nullish(),
 	type: z.string().nullish(),
 	origin: z.string().nullish(),
-	workflowId: identifier.nullish(),
-	workflowDatabaseId: identifier.nullish(),
+	workflowId: anyId.nullish(),
+	workflowDatabaseId: anyId.nullish(),
 	issues: z
 		.looseObject({
 			controls: z
@@ -1713,6 +1741,7 @@ const chatStepResponseDtoRecord = z.looseObject({
 		.nullish(),
 	stepResolverHash: z.string().nullish(),
 });
+// Open JSON in dataSchema, skip, variables: the API leaves the shape to the customer or does not document it.
 const delayStepResponseDtoRecord = z.looseObject({
 	controls: z
 		.looseObject({
@@ -1750,14 +1779,14 @@ const delayStepResponseDtoRecord = z.looseObject({
 		.record(z.string(), z.record(z.string(), z.record(z.string(), z.json())))
 		.nullish(),
 	variables: z.record(z.string(), z.json()).nullish(),
-	stepId: identifier.nullish(),
-	_id: identifier.nullish(),
+	stepId: anyId.nullish(),
+	_id: anyId.nullish(),
 	name: z.string().nullish(),
 	slug: z.string().nullish(),
 	type: z.string().nullish(),
 	origin: z.string().nullish(),
-	workflowId: identifier.nullish(),
-	workflowDatabaseId: identifier.nullish(),
+	workflowId: anyId.nullish(),
+	workflowDatabaseId: anyId.nullish(),
 	issues: z
 		.looseObject({
 			controls: z
@@ -1770,6 +1799,7 @@ const delayStepResponseDtoRecord = z.looseObject({
 		.nullish(),
 	stepResolverHash: z.string().nullish(),
 });
+// Open JSON in dataSchema, skip, variables: the API leaves the shape to the customer or does not document it.
 const digestStepResponseDtoRecord = z.looseObject({
 	controls: z
 		.looseObject({
@@ -1821,14 +1851,14 @@ const digestStepResponseDtoRecord = z.looseObject({
 		.record(z.string(), z.record(z.string(), z.record(z.string(), z.json())))
 		.nullish(),
 	variables: z.record(z.string(), z.json()).nullish(),
-	stepId: identifier.nullish(),
-	_id: identifier.nullish(),
+	stepId: anyId.nullish(),
+	_id: anyId.nullish(),
 	name: z.string().nullish(),
 	slug: z.string().nullish(),
 	type: z.string().nullish(),
 	origin: z.string().nullish(),
-	workflowId: identifier.nullish(),
-	workflowDatabaseId: identifier.nullish(),
+	workflowId: anyId.nullish(),
+	workflowDatabaseId: anyId.nullish(),
 	issues: z
 		.looseObject({
 			controls: z
@@ -1841,6 +1871,7 @@ const digestStepResponseDtoRecord = z.looseObject({
 		.nullish(),
 	stepResolverHash: z.string().nullish(),
 });
+// Open JSON in dataSchema, custom, variables: the API leaves the shape to the customer or does not document it.
 const customStepResponseDtoRecord = z.looseObject({
 	controls: z
 		.looseObject({
@@ -1866,14 +1897,14 @@ const customStepResponseDtoRecord = z.looseObject({
 		.record(z.string(), z.record(z.string(), z.record(z.string(), z.json())))
 		.nullish(),
 	variables: z.record(z.string(), z.json()).nullish(),
-	stepId: identifier.nullish(),
-	_id: identifier.nullish(),
+	stepId: anyId.nullish(),
+	_id: anyId.nullish(),
 	name: z.string().nullish(),
 	slug: z.string().nullish(),
 	type: z.string().nullish(),
 	origin: z.string().nullish(),
-	workflowId: identifier.nullish(),
-	workflowDatabaseId: identifier.nullish(),
+	workflowId: anyId.nullish(),
+	workflowDatabaseId: anyId.nullish(),
 	issues: z
 		.looseObject({
 			controls: z
@@ -1886,6 +1917,7 @@ const customStepResponseDtoRecord = z.looseObject({
 		.nullish(),
 	stepResolverHash: z.string().nullish(),
 });
+// Open JSON in dataSchema, skip, variables: the API leaves the shape to the customer or does not document it.
 const throttleStepResponseDtoRecord = z.looseObject({
 	controls: z
 		.looseObject({
@@ -1927,14 +1959,14 @@ const throttleStepResponseDtoRecord = z.looseObject({
 		.record(z.string(), z.record(z.string(), z.record(z.string(), z.json())))
 		.nullish(),
 	variables: z.record(z.string(), z.json()).nullish(),
-	stepId: identifier.nullish(),
-	_id: identifier.nullish(),
+	stepId: anyId.nullish(),
+	_id: anyId.nullish(),
 	name: z.string().nullish(),
 	slug: z.string().nullish(),
 	type: z.string().nullish(),
 	origin: z.string().nullish(),
-	workflowId: identifier.nullish(),
-	workflowDatabaseId: identifier.nullish(),
+	workflowId: anyId.nullish(),
+	workflowDatabaseId: anyId.nullish(),
 	issues: z
 		.looseObject({
 			controls: z
@@ -1951,6 +1983,7 @@ const httpRequestKeyValuePairDtoRecord = z.looseObject({
 	key: z.string().nullish(),
 	value: z.string().nullish(),
 });
+// Open JSON in dataSchema, responseBodySchema, variables: the API leaves the shape to the customer or does not document it.
 const httpRequestStepResponseDtoRecord = z.looseObject({
 	controls: z
 		.looseObject({
@@ -1996,14 +2029,14 @@ const httpRequestStepResponseDtoRecord = z.looseObject({
 		.record(z.string(), z.record(z.string(), z.record(z.string(), z.json())))
 		.nullish(),
 	variables: z.record(z.string(), z.json()).nullish(),
-	stepId: identifier.nullish(),
-	_id: identifier.nullish(),
+	stepId: anyId.nullish(),
+	_id: anyId.nullish(),
 	name: z.string().nullish(),
 	slug: z.string().nullish(),
 	type: z.string().nullish(),
 	origin: z.string().nullish(),
-	workflowId: identifier.nullish(),
-	workflowDatabaseId: identifier.nullish(),
+	workflowId: anyId.nullish(),
+	workflowDatabaseId: anyId.nullish(),
 	issues: z
 		.looseObject({
 			controls: z
@@ -2016,6 +2049,7 @@ const httpRequestStepResponseDtoRecord = z.looseObject({
 		.nullish(),
 	stepResolverHash: z.string().nullish(),
 });
+// Open JSON in dataSchema, skip, variables: the API leaves the shape to the customer or does not document it.
 const toolStepResponseDtoRecord = z.looseObject({
 	controls: z
 		.looseObject({
@@ -2047,14 +2081,14 @@ const toolStepResponseDtoRecord = z.looseObject({
 		.record(z.string(), z.record(z.string(), z.record(z.string(), z.json())))
 		.nullish(),
 	variables: z.record(z.string(), z.json()).nullish(),
-	stepId: identifier.nullish(),
-	_id: identifier.nullish(),
+	stepId: anyId.nullish(),
+	_id: anyId.nullish(),
 	name: z.string().nullish(),
 	slug: z.string().nullish(),
 	type: z.string().nullish(),
 	origin: z.string().nullish(),
-	workflowId: identifier.nullish(),
-	workflowDatabaseId: identifier.nullish(),
+	workflowId: anyId.nullish(),
+	workflowDatabaseId: anyId.nullish(),
 	issues: z
 		.looseObject({
 			controls: z
@@ -2075,6 +2109,7 @@ const runtimeIssueDtoRecord = z.looseObject({
 	variableName: z.string().nullish(),
 	message: z.string().nullish(),
 });
+// Open JSON in payloadSchema, condition, payloadExample: the API leaves the shape to the customer or does not document it.
 const workflowResponseDtoRecord = z.looseObject({
 	name: z.string().nullish(),
 	description: z.string().nullish(),
@@ -2091,26 +2126,26 @@ const workflowResponseDtoRecord = z.looseObject({
 				.nullish(),
 		})
 		.nullish(),
-	_id: identifier.nullish(),
-	workflowId: identifier.nullish(),
+	_id: anyId.nullish(),
+	workflowId: anyId.nullish(),
 	slug: z.string().nullish(),
 	updatedAt: z.string().nullish(),
 	createdAt: z.string().nullish(),
 	updatedBy: z
 		.looseObject({
-			_id: identifier.nullish(),
+			_id: anyId.nullish(),
 			firstName: z.string().nullish(),
 			lastName: z.string().nullish(),
-			externalId: identifier.nullish(),
+			externalId: anyId.nullish(),
 		})
 		.nullish(),
 	lastPublishedAt: z.string().nullish(),
 	lastPublishedBy: z
 		.looseObject({
-			_id: identifier.nullish(),
+			_id: anyId.nullish(),
 			firstName: z.string().nullish(),
 			lastName: z.string().nullish(),
-			externalId: identifier.nullish(),
+			externalId: anyId.nullish(),
 		})
 		.nullish(),
 	steps: z
@@ -2165,6 +2200,7 @@ const workflowResponseDtoRecord = z.looseObject({
 	payloadExample: z.record(z.string(), z.json()).nullish(),
 	severity: z.string().nullish(),
 });
+// Open JSON in dataSchema, values, controlValues, variables: the API leaves the shape to the customer or does not document it.
 const stepResponseDtoRecord = z.looseObject({
 	controls: z
 		.looseObject({
@@ -2186,14 +2222,14 @@ const stepResponseDtoRecord = z.looseObject({
 		.record(z.string(), z.record(z.string(), z.record(z.string(), z.json())))
 		.nullish(),
 	variables: z.record(z.string(), z.json()).nullish(),
-	stepId: identifier.nullish(),
-	_id: identifier.nullish(),
+	stepId: anyId.nullish(),
+	_id: anyId.nullish(),
 	name: z.string().nullish(),
 	slug: z.string().nullish(),
 	type: z.string().nullish(),
 	origin: z.string().nullish(),
-	workflowId: identifier.nullish(),
-	workflowDatabaseId: identifier.nullish(),
+	workflowId: anyId.nullish(),
+	workflowDatabaseId: anyId.nullish(),
 	issues: z
 		.looseObject({
 			controls: z
@@ -2296,6 +2332,7 @@ const previewErrorDtoRecord = z.looseObject({
 	message: z.string().nullish(),
 	hint: z.string().nullish(),
 });
+// Open JSON in data: the API leaves the shape to the customer or does not document it.
 const inAppRenderOutputRecord = z.looseObject({
 	subject: z.string().nullish(),
 	body: z.string().nullish(),
@@ -2332,22 +2369,25 @@ const pushRenderOutputRecord = z.looseObject({
 	subject: z.string().nullish(),
 	body: z.string().nullish(),
 });
+// Open JSON in card: the API leaves the shape to the customer or does not document it.
 const chatRenderOutputRecord = z.looseObject({
 	body: z.string().nullish(),
 	card: z.record(z.string(), z.json()).nullish(),
 });
+// Open JSON in lookBackWindow: the API leaves the shape to the customer or does not document it.
 const digestRegularOutputRecord = z.looseObject({
 	amount: z.union([z.number(), z.string()]).nullish(),
 	unit: z.string().nullish(),
 	digestKey: z.string().nullish(),
 	lookBackWindow: z.record(z.string(), z.json()).nullish(),
 });
+// Open JSON in data, payload, steps, env, schema, result and others: the API leaves the shape to the customer or does not document it.
 const generatePreviewResponseDtoRecord = z.looseObject({
 	previewPayloadExample: z
 		.looseObject({
 			subscriber: z
 				.looseObject({
-					_id: identifier.nullish(),
+					_id: anyId.nullish(),
 					firstName: z.string().nullish(),
 					lastName: z.string().nullish(),
 					email: z.string().nullish(),
@@ -2365,7 +2405,7 @@ const generatePreviewResponseDtoRecord = z.looseObject({
 				.nullish(),
 			actor: z
 				.looseObject({
-					_id: identifier.nullish(),
+					_id: anyId.nullish(),
 					firstName: z.string().nullish(),
 					lastName: z.string().nullish(),
 					email: z.string().nullish(),
@@ -2389,7 +2429,7 @@ const generatePreviewResponseDtoRecord = z.looseObject({
 					z.union([
 						z.string(),
 						z.looseObject({
-							id: identifier.nullish(),
+							id: anyId.nullish(),
 							data: z.record(z.string(), z.json()).nullish(),
 						}),
 					]),
@@ -2440,6 +2480,7 @@ const generatePreviewResponseDtoRecord = z.looseObject({
 		])
 		.nullish(),
 });
+// Open JSON in skip, data: the API leaves the shape to the customer or does not document it.
 const inAppControlDtoInput = z.strictObject({
 	skip: z
 		.record(z.string(), z.json())
@@ -2518,6 +2559,7 @@ const inAppControlDtoInput = z.strictObject({
 		.optional()
 		.describe('Additional data payload for the step.'),
 });
+// Open JSON: the API leaves the shape to the customer or does not document it.
 const inAppStepUpsertDtoInput = z.strictObject({
 	_id: identifier
 		.optional()
@@ -2545,6 +2587,7 @@ const inAppStepUpsertDtoInput = z.strictObject({
 		.optional()
 		.describe('Control values for the In-App step.'),
 });
+// Open JSON in skip: the API leaves the shape to the customer or does not document it.
 const emailControlDtoInput = z.strictObject({
 	skip: z
 		.record(z.string(), z.json())
@@ -2602,6 +2645,7 @@ const emailControlDtoInput = z.strictObject({
 		.optional()
 		.describe('One-line inbox preview text shown next to the subject.'),
 });
+// Open JSON: the API leaves the shape to the customer or does not document it.
 const emailStepUpsertDtoInput = z.strictObject({
 	_id: identifier
 		.optional()
@@ -2629,6 +2673,7 @@ const emailStepUpsertDtoInput = z.strictObject({
 		.optional()
 		.describe('Control values for the Email step.'),
 });
+// Open JSON in skip: the API leaves the shape to the customer or does not document it.
 const smsControlDtoInput = z.strictObject({
 	skip: z
 		.record(z.string(), z.json())
@@ -2638,6 +2683,7 @@ const smsControlDtoInput = z.strictObject({
 		),
 	body: z.string().optional().describe('Content of the SMS message.'),
 });
+// Open JSON: the API leaves the shape to the customer or does not document it.
 const smsStepUpsertDtoInput = z.strictObject({
 	_id: identifier
 		.optional()
@@ -2665,6 +2711,7 @@ const smsStepUpsertDtoInput = z.strictObject({
 		.optional()
 		.describe('Control values for the SMS step.'),
 });
+// Open JSON in skip: the API leaves the shape to the customer or does not document it.
 const pushControlDtoInput = z.strictObject({
 	skip: z
 		.record(z.string(), z.json())
@@ -2681,6 +2728,7 @@ const pushControlDtoInput = z.strictObject({
 		.optional()
 		.describe('Body content of the push notification.'),
 });
+// Open JSON: the API leaves the shape to the customer or does not document it.
 const pushStepUpsertDtoInput = z.strictObject({
 	_id: identifier
 		.optional()
@@ -2708,6 +2756,7 @@ const pushStepUpsertDtoInput = z.strictObject({
 		.optional()
 		.describe('Control values for the Push step.'),
 });
+// Open JSON in skip: the API leaves the shape to the customer or does not document it.
 const chatControlDtoInput = z.strictObject({
 	skip: z
 		.record(z.string(), z.json())
@@ -2723,6 +2772,7 @@ const chatControlDtoInput = z.strictObject({
 			'Type of editor to use for the body. When omitted, inferred from the body: Maily JSON is "block", otherwise "text".',
 		),
 });
+// Open JSON: the API leaves the shape to the customer or does not document it.
 const chatStepUpsertDtoInput = z.strictObject({
 	_id: identifier
 		.optional()
@@ -2764,6 +2814,7 @@ const chatStepUpsertDtoInput = z.strictObject({
 			'Per-integration content overrides keyed by providerId, then by integration identifier. Each entry is merged over the matching providerOverrides entry, only for sends through that integration. Trigger-time overrides still take precedence. Entries whose integration does not exist in the environment are kept but not applied. Omit to leave unchanged; pass null to delete all integration overrides; pass an object to replace the full set.',
 		),
 });
+// Open JSON in skip: the API leaves the shape to the customer or does not document it.
 const delayControlDtoInput = z.strictObject({
 	skip: z
 		.record(z.string(), z.json())
@@ -2786,6 +2837,7 @@ const delayControlDtoInput = z.strictObject({
 		.optional()
 		.describe('Cron expression for the delay. Min length 1.'),
 });
+// Open JSON: the API leaves the shape to the customer or does not document it.
 const delayStepUpsertDtoInput = z.strictObject({
 	_id: identifier
 		.optional()
@@ -2813,6 +2865,7 @@ const delayStepUpsertDtoInput = z.strictObject({
 		.optional()
 		.describe('Control values for the Delay step.'),
 });
+// Open JSON in skip: the API leaves the shape to the customer or does not document it.
 const digestControlDtoInput = z.strictObject({
 	skip: z
 		.record(z.string(), z.json())
@@ -2860,6 +2913,7 @@ const digestControlDtoInput = z.strictObject({
 			'Specify a custom key for digesting events instead of the default event key.',
 		),
 });
+// Open JSON: the API leaves the shape to the customer or does not document it.
 const digestStepUpsertDtoInput = z.strictObject({
 	_id: identifier
 		.optional()
@@ -2887,6 +2941,7 @@ const digestStepUpsertDtoInput = z.strictObject({
 		.optional()
 		.describe('Control values for the Digest step.'),
 });
+// Open JSON in skip: the API leaves the shape to the customer or does not document it.
 const throttleControlDtoInput = z.strictObject({
 	skip: z
 		.record(z.string(), z.json())
@@ -2928,6 +2983,7 @@ const throttleControlDtoInput = z.strictObject({
 			'Optional key for grouping throttle rules. If not provided, defaults to workflow and subscriber combination.',
 		),
 });
+// Open JSON: the API leaves the shape to the customer or does not document it.
 const throttleStepUpsertDtoInput = z.strictObject({
 	_id: identifier
 		.optional()
@@ -2955,6 +3011,7 @@ const throttleStepUpsertDtoInput = z.strictObject({
 		.optional()
 		.describe('Control values for the Throttle step.'),
 });
+// Open JSON in skip: the API leaves the shape to the customer or does not document it.
 const toolControlDtoInput = z.strictObject({
 	skip: z
 		.record(z.string(), z.json())
@@ -2964,6 +3021,7 @@ const toolControlDtoInput = z.strictObject({
 		),
 	body: z.string().optional().describe('Content of the tool payload.'),
 });
+// Open JSON: the API leaves the shape to the customer or does not document it.
 const toolStepUpsertDtoInput = z.strictObject({
 	_id: identifier
 		.optional()
@@ -3005,12 +3063,14 @@ const toolStepUpsertDtoInput = z.strictObject({
 			'Per-integration content overrides keyed by providerId, then by integration identifier. Each entry is merged over the matching providerOverrides entry, only for sends through that integration. Trigger-time overrides still take precedence. Entries whose integration does not exist in the environment are kept but not applied. Omit to leave unchanged; pass null to delete all integration overrides; pass an object to replace the full set.',
 		),
 });
+// Open JSON in custom: the API leaves the shape to the customer or does not document it.
 const customControlDtoInput = z.strictObject({
 	custom: z
 		.record(z.string(), z.json())
 		.optional()
 		.describe('Custom control values for the step.'),
 });
+// Open JSON: the API leaves the shape to the customer or does not document it.
 const customStepUpsertDtoInput = z.strictObject({
 	_id: identifier
 		.optional()
@@ -3042,6 +3102,7 @@ const httpRequestKeyValuePairDtoInput = z.strictObject({
 	key: z.string().describe('Key of the key-value pair'),
 	value: z.string().describe('Value of the key-value pair'),
 });
+// Open JSON in responseBodySchema: the API leaves the shape to the customer or does not document it.
 const httpRequestControlDtoInput = z.strictObject({
 	method: z
 		.enum(['GET', 'POST', 'PUT', 'DELETE', 'PATCH'])
@@ -3070,6 +3131,7 @@ const httpRequestControlDtoInput = z.strictObject({
 		.optional()
 		.describe('Whether to continue workflow execution on failure'),
 });
+// Open JSON: the API leaves the shape to the customer or does not document it.
 const httpRequestStepUpsertDtoInput = z.strictObject({
 	_id: identifier
 		.optional()
@@ -3104,6 +3166,7 @@ const channelPreferenceDtoInput = z.strictObject({
 			'A flag specifying if notification delivery is enabled for the channel. If true, notification delivery is enabled.',
 		),
 });
+// Open JSON in condition: the API leaves the shape to the customer or does not document it.
 const workflowPreferencesDtoInput = z.strictObject({
 	all: z
 		.strictObject({
@@ -3131,9 +3194,10 @@ const workflowPreferencesDtoInput = z.strictObject({
 		.record(z.string(), channelPreferenceDtoInput)
 		.describe('Preferences for different communication channels'),
 });
+// Open JSON in variables, dataSchema, values: the API leaves the shape to the customer or does not document it.
 const layoutResponseDtoRecord = z.looseObject({
-	_id: identifier.nullish(),
-	layoutId: identifier.nullish(),
+	_id: anyId.nullish(),
+	layoutId: anyId.nullish(),
 	slug: z.string().nullish(),
 	name: z.string().nullish(),
 	isDefault: z.boolean().nullish(),
@@ -3141,10 +3205,10 @@ const layoutResponseDtoRecord = z.looseObject({
 	updatedAt: z.string().nullish(),
 	updatedBy: z
 		.looseObject({
-			_id: identifier.nullish(),
+			_id: anyId.nullish(),
 			firstName: z.string().nullish(),
 			lastName: z.string().nullish(),
-			externalId: identifier.nullish(),
+			externalId: anyId.nullish(),
 		})
 		.nullish(),
 	createdAt: z.string().nullish(),
@@ -3170,7 +3234,7 @@ const listLayoutResponseDtoRecord = z.looseObject({
 });
 const workflowInfoDtoRecord = z.looseObject({
 	name: z.string().nullish(),
-	workflowId: identifier.nullish(),
+	workflowId: anyId.nullish(),
 });
 const getLayoutUsageResponseDtoRecord = z.looseObject({
 	workflows: z.array(workflowInfoDtoRecord).nullish(),
@@ -3178,12 +3242,13 @@ const getLayoutUsageResponseDtoRecord = z.looseObject({
 const emailLayoutRenderOutputRecord = z.looseObject({
 	body: z.string().nullish(),
 });
+// Open JSON in data, schema, type: the API leaves the shape to the customer or does not document it.
 const generateLayoutPreviewResponseDtoRecord = z.looseObject({
 	previewPayloadExample: z
 		.looseObject({
 			subscriber: z
 				.looseObject({
-					_id: identifier.nullish(),
+					_id: anyId.nullish(),
 					firstName: z.string().nullish(),
 					lastName: z.string().nullish(),
 					email: z.string().nullish(),
@@ -3210,7 +3275,7 @@ const generateLayoutPreviewResponseDtoRecord = z.looseObject({
 		.nullish(),
 });
 const translationGroupDtoRecord = z.looseObject({
-	resourceId: identifier.nullish(),
+	resourceId: anyId.nullish(),
 	resourceType: z.string().nullish(),
 	resourceName: z.string().nullish(),
 	locales: z.array(z.string().nullable()).nullish(),
@@ -3218,14 +3283,16 @@ const translationGroupDtoRecord = z.looseObject({
 	createdAt: z.string().nullish(),
 	updatedAt: z.string().nullish(),
 });
+// Open JSON in content: the API leaves the shape to the customer or does not document it.
 const translationResponseDtoRecord = z.looseObject({
-	resourceId: identifier.nullish(),
+	resourceId: anyId.nullish(),
 	resourceType: z.string().nullish(),
 	locale: z.string().nullish(),
 	content: z.record(z.string(), z.json()).nullish(),
 	createdAt: z.string().nullish(),
 	updatedAt: z.string().nullish(),
 });
+// Open JSON in workflows, layouts: the API leaves the shape to the customer or does not document it.
 const getMasterJsonResponseDtoRecord = z.looseObject({
 	workflows: z.record(z.string(), z.json()).nullish(),
 	layouts: z.record(z.string(), z.json()).nullish(),
@@ -3236,13 +3303,14 @@ const importMasterJsonResponseDtoRecord = z.looseObject({
 	successful: z.array(z.string().nullable()).nullish(),
 	failed: z.array(z.string().nullable()).nullish(),
 });
+// Open JSON in tlsOptions, rules: the API leaves the shape to the customer or does not document it.
 const integrationResponseDtoRecord = z.looseObject({
-	_id: identifier.nullish(),
-	_environmentId: identifier.nullish(),
-	_organizationId: identifier.nullish(),
+	_id: anyId.nullish(),
+	_environmentId: anyId.nullish(),
+	_organizationId: anyId.nullish(),
 	name: z.string().nullish(),
 	identifier: z.string().nullish(),
-	providerId: identifier.nullish(),
+	providerId: anyId.nullish(),
 	channel: z.string().nullish(),
 	kind: z.string().nullish(),
 	credentials: z
@@ -3259,13 +3327,13 @@ const integrationResponseDtoRecord = z.looseObject({
 			secure: z.boolean().nullish(),
 			region: z.string().nullish(),
 			accountSid: z.string().nullish(),
-			messageProfileId: identifier.nullish(),
+			messageProfileId: anyId.nullish(),
 			token: z.string().nullish(),
 			from: z.string().nullish(),
 			senderName: z.string().nullish(),
 			projectName: z.string().nullish(),
-			applicationId: identifier.nullish(),
-			clientId: identifier.nullish(),
+			applicationId: anyId.nullish(),
+			clientId: anyId.nullish(),
 			requireTls: z.boolean().nullish(),
 			ignoreTls: z.boolean().nullish(),
 			tlsOptions: z.record(z.string(), z.json()).nullish(),
@@ -3283,29 +3351,29 @@ const integrationResponseDtoRecord = z.looseObject({
 			apiToken: z.string().nullish(),
 			authenticateByToken: z.boolean().nullish(),
 			authenticationTokenKey: z.string().nullish(),
-			instanceId: identifier.nullish(),
-			alertUid: identifier.nullish(),
+			instanceId: anyId.nullish(),
+			alertUid: anyId.nullish(),
 			title: z.string().nullish(),
 			imageUrl: z.string().nullish(),
 			state: z.string().nullish(),
 			externalLink: z.string().nullish(),
-			channelId: identifier.nullish(),
+			channelId: anyId.nullish(),
 			phoneNumberIdentification: z.string().nullish(),
 			accessKey: z.string().nullish(),
 			appSid: z.string().nullish(),
-			senderId: identifier.nullish(),
-			tenantId: identifier.nullish(),
+			senderId: anyId.nullish(),
+			tenantId: anyId.nullish(),
 			AppIOBaseUrl: z.string().nullish(),
 			signingSecret: z.string().nullish(),
-			outboundIntegrationId: identifier.nullish(),
+			outboundIntegrationId: anyId.nullish(),
 			outboundConnectedAt: z.string().nullish(),
 			whatsNextCompletedAt: z.string().nullish(),
 			useFromAddressOverride: z.boolean().nullish(),
 			fromAddressOverride: z.string().nullish(),
 			emailSlugPrefix: z.string().nullish(),
-			externalEnvironmentId: identifier.nullish(),
-			externalVaultId: identifier.nullish(),
-			externalWorkspaceId: identifier.nullish(),
+			externalEnvironmentId: anyId.nullish(),
+			externalVaultId: anyId.nullish(),
+			externalWorkspaceId: anyId.nullish(),
 		})
 		.nullish(),
 	configurations: z
@@ -3365,6 +3433,7 @@ const stepFilterDtoInput = z.strictObject({
 	value: z.enum(['AND', 'OR']),
 	children: z.array(fieldFilterPartDtoInput),
 });
+// Open JSON in tlsOptions: the API leaves the shape to the customer or does not document it.
 const credentialsDtoInput = z.strictObject({
 	apiKey: z.string().optional(),
 	user: z.string().optional(),
@@ -3458,6 +3527,7 @@ const credentialsDtoInput = z.strictObject({
 			"Claude Managed Agents: id of the Anthropic workspace used in console deep links. Defaults to `'default'` (the Default Workspace). Set this when the API key is scoped to a custom workspace (e.g. `wrkspc_…`).",
 		),
 });
+// Open JSON in integration: the API leaves the shape to the customer or does not document it.
 const autoConfigureIntegrationResponseDtoRecord = z.looseObject({
 	success: z.boolean().nullish(),
 	message: z.string().nullish(),
@@ -3466,17 +3536,17 @@ const autoConfigureIntegrationResponseDtoRecord = z.looseObject({
 });
 const apiKeyDtoRecord = z.looseObject({
 	key: z.string().nullish(),
-	_userId: identifier.nullish(),
+	_userId: anyId.nullish(),
 	hash: z.string().nullish(),
 });
 const environmentResponseDtoRecord = z.looseObject({
-	_id: identifier.nullish(),
+	_id: anyId.nullish(),
 	name: z.string().nullish(),
-	_organizationId: identifier.nullish(),
+	_organizationId: anyId.nullish(),
 	identifier: z.string().nullish(),
 	type: z.string().nullish(),
 	apiKeys: z.array(apiKeyDtoRecord).nullish(),
-	_parentId: identifier.nullish(),
+	_parentId: anyId.nullish(),
 	slug: z.string().nullish(),
 	subscriberTokens: z
 		.looseObject({
@@ -3494,17 +3564,18 @@ const inBoundParseDomainDtoInput = z.strictObject({
 const bridgeConfigurationDtoInput = z.strictObject({
 	url: z.string().optional(),
 });
+// Open JSON in previous, new: the API leaves the shape to the customer or does not document it.
 const resourceDiffDtoRecord = z.looseObject({
 	sourceResource: z
 		.looseObject({
-			id: identifier.nullish(),
+			id: anyId.nullish(),
 			name: z.string().nullish(),
 			updatedBy: z
 				.looseObject({
-					_id: identifier.nullish(),
+					_id: anyId.nullish(),
 					firstName: z.string().nullish(),
 					lastName: z.string().nullish(),
-					externalId: identifier.nullish(),
+					externalId: anyId.nullish(),
 					email: z.string().nullish(),
 				})
 				.nullish(),
@@ -3513,14 +3584,14 @@ const resourceDiffDtoRecord = z.looseObject({
 		.nullish(),
 	targetResource: z
 		.looseObject({
-			id: identifier.nullish(),
+			id: anyId.nullish(),
 			name: z.string().nullish(),
 			updatedBy: z
 				.looseObject({
-					_id: identifier.nullish(),
+					_id: anyId.nullish(),
 					firstName: z.string().nullish(),
 					lastName: z.string().nullish(),
-					externalId: identifier.nullish(),
+					externalId: anyId.nullish(),
 					email: z.string().nullish(),
 				})
 				.nullish(),
@@ -3541,7 +3612,7 @@ const resourceDiffDtoRecord = z.looseObject({
 });
 const resourceDependencyDtoRecord = z.looseObject({
 	resourceType: z.string().nullish(),
-	resourceId: identifier.nullish(),
+	resourceId: anyId.nullish(),
 	resourceName: z.string().nullish(),
 	isBlocking: z.boolean().nullish(),
 	reason: z.string().nullish(),
@@ -3550,14 +3621,14 @@ const resourceDiffResultDtoRecord = z.looseObject({
 	resourceType: z.string().nullish(),
 	sourceResource: z
 		.looseObject({
-			id: identifier.nullish(),
+			id: anyId.nullish(),
 			name: z.string().nullish(),
 			updatedBy: z
 				.looseObject({
-					_id: identifier.nullish(),
+					_id: anyId.nullish(),
 					firstName: z.string().nullish(),
 					lastName: z.string().nullish(),
-					externalId: identifier.nullish(),
+					externalId: anyId.nullish(),
 					email: z.string().nullish(),
 				})
 				.nullish(),
@@ -3566,14 +3637,14 @@ const resourceDiffResultDtoRecord = z.looseObject({
 		.nullish(),
 	targetResource: z
 		.looseObject({
-			id: identifier.nullish(),
+			id: anyId.nullish(),
 			name: z.string().nullish(),
 			updatedBy: z
 				.looseObject({
-					_id: identifier.nullish(),
+					_id: anyId.nullish(),
 					firstName: z.string().nullish(),
 					lastName: z.string().nullish(),
-					externalId: identifier.nullish(),
+					externalId: anyId.nullish(),
 					email: z.string().nullish(),
 				})
 				.nullish(),
@@ -3592,8 +3663,8 @@ const resourceDiffResultDtoRecord = z.looseObject({
 	dependencies: z.array(resourceDependencyDtoRecord).nullish(),
 });
 const diffEnvironmentResponseDtoRecord = z.looseObject({
-	sourceEnvironmentId: identifier.nullish(),
-	targetEnvironmentId: identifier.nullish(),
+	sourceEnvironmentId: anyId.nullish(),
+	targetEnvironmentId: anyId.nullish(),
 	resources: z.array(resourceDiffResultDtoRecord).nullish(),
 	summary: z
 		.looseObject({
@@ -3613,20 +3684,20 @@ const resourceToPublishDtoInput = z.strictObject({
 });
 const syncedWorkflowDtoRecord = z.looseObject({
 	resourceType: z.string().nullish(),
-	resourceId: identifier.nullish(),
+	resourceId: anyId.nullish(),
 	resourceName: z.string().nullish(),
 	action: z.string().nullish(),
 });
 const failedWorkflowDtoRecord = z.looseObject({
 	resourceType: z.string().nullish(),
-	resourceId: identifier.nullish(),
+	resourceId: anyId.nullish(),
 	resourceName: z.string().nullish(),
 	error: z.string().nullish(),
 	stack: z.string().nullish(),
 });
 const skippedWorkflowDtoRecord = z.looseObject({
 	resourceType: z.string().nullish(),
-	resourceId: identifier.nullish(),
+	resourceId: anyId.nullish(),
 	resourceName: z.string().nullish(),
 	reason: z.string().nullish(),
 });
@@ -3649,12 +3720,12 @@ const publishEnvironmentResponseDtoRecord = z.looseObject({
 		.nullish(),
 });
 const environmentVariableValueResponseDtoRecord = z.looseObject({
-	_environmentId: identifier.nullish(),
+	_environmentId: anyId.nullish(),
 	value: z.string().nullish(),
 });
 const environmentVariableResponseDtoRecord = z.looseObject({
-	_id: identifier.nullish(),
-	_organizationId: identifier.nullish(),
+	_id: anyId.nullish(),
+	_organizationId: anyId.nullish(),
 	key: z.string().nullish(),
 	type: z.string().nullish(),
 	isSecret: z.boolean().nullish(),
@@ -3664,7 +3735,7 @@ const environmentVariableResponseDtoRecord = z.looseObject({
 });
 const environmentVariableWorkflowInfoDtoRecord = z.looseObject({
 	name: z.string().nullish(),
-	workflowId: identifier.nullish(),
+	workflowId: anyId.nullish(),
 });
 const getEnvironmentVariableUsageResponseDtoRecord = z.looseObject({
 	workflows: z.array(environmentVariableWorkflowInfoDtoRecord).nullish(),
@@ -3673,18 +3744,19 @@ const environmentVariableValueDtoInput = z.strictObject({
 	_environmentId: identifier,
 	value: z.string(),
 });
+// Open JSON in data: the API leaves the shape to the customer or does not document it.
 const getContextResponseDtoRecord = z.looseObject({
 	type: z.string().nullish(),
-	id: identifier.nullish(),
+	id: anyId.nullish(),
 	data: z.record(z.string(), z.json()).nullish(),
 	bridgeUrl: z.string().nullish(),
 	createdAt: z.string().nullish(),
 	updatedAt: z.string().nullish(),
 });
 const workspaceDtoRecord = z.looseObject({
-	id: identifier.nullish(),
+	id: anyId.nullish(),
 	name: z.string().nullish(),
-	botUserId: identifier.nullish(),
+	botUserId: anyId.nullish(),
 });
 const authDtoRecord = z.looseObject({
 	accessToken: z.string().nullish(),
@@ -3695,9 +3767,9 @@ const authDtoRecord = z.looseObject({
 const getChannelConnectionResponseDtoRecord = z.looseObject({
 	identifier: z.string().nullish(),
 	channel: z.string().nullish(),
-	providerId: identifier.nullish(),
+	providerId: anyId.nullish(),
 	integrationIdentifier: z.string().nullish(),
-	subscriberId: identifier.nullish(),
+	subscriberId: anyId.nullish(),
 	contextKeys: z.array(z.string().nullable()).nullish(),
 	workspace: workspaceDtoRecord.nullish(),
 	auth: authDtoRecord.nullish(),
@@ -3723,11 +3795,9 @@ const authDtoInput = z.strictObject({
 	refreshTokenExpiresAt: z.string().optional(),
 });
 const slackChannelEndpointDtoRecord = z.looseObject({
-	channelId: identifier.nullish(),
+	channelId: anyId.nullish(),
 });
-const slackUserEndpointDtoRecord = z.looseObject({
-	userId: identifier.nullish(),
-});
+const slackUserEndpointDtoRecord = z.looseObject({ userId: anyId.nullish() });
 const webhookEndpointDtoRecord = z.looseObject({
 	url: z.string().nullish(),
 	channel: z.string().nullish(),
@@ -3736,26 +3806,22 @@ const phoneEndpointDtoRecord = z.looseObject({
 	phoneNumber: z.string().nullish(),
 });
 const msTeamsChannelEndpointDtoRecord = z.looseObject({
-	teamId: identifier.nullish(),
-	channelId: identifier.nullish(),
+	teamId: anyId.nullish(),
+	channelId: anyId.nullish(),
 });
-const msTeamsUserEndpointDtoRecord = z.looseObject({
-	userId: identifier.nullish(),
-});
+const msTeamsUserEndpointDtoRecord = z.looseObject({ userId: anyId.nullish() });
 const telegramChatEndpointDtoRecord = z.looseObject({
-	chatId: identifier.nullish(),
+	chatId: anyId.nullish(),
 });
 const webexRoomEndpointDtoRecord = z.looseObject({
-	roomId: identifier.nullish(),
-	parentId: identifier.nullish(),
+	roomId: anyId.nullish(),
+	parentId: anyId.nullish(),
 });
 const webexPersonEndpointDtoRecord = z.looseObject({
-	personId: identifier.nullish(),
+	personId: anyId.nullish(),
 	personEmail: z.string().nullish(),
 });
-const lineUserEndpointDtoRecord = z.looseObject({
-	userId: identifier.nullish(),
-});
+const lineUserEndpointDtoRecord = z.looseObject({ userId: anyId.nullish() });
 const pagerDutyServiceEndpointDtoRecord = z.looseObject({
 	routingKey: z.string().nullish(),
 	region: z.string().nullish(),
@@ -3776,10 +3842,10 @@ const toolWebhookEndpointDtoRecord = z.looseObject({
 const getChannelEndpointResponseDtoRecord = z.looseObject({
 	identifier: z.string().nullish(),
 	channel: z.string().nullish(),
-	providerId: identifier.nullish(),
+	providerId: anyId.nullish(),
 	integrationIdentifier: z.string().nullish(),
 	connectionIdentifier: z.string().nullish(),
-	subscriberId: identifier.nullish(),
+	subscriberId: anyId.nullish(),
 	contextKeys: z.array(z.string().nullable()).nullish(),
 	type: z.string().nullish(),
 	endpoint: z
@@ -3810,6 +3876,7 @@ const getChannelEndpointResponseDtoRecord = z.looseObject({
 		})
 		.nullish(),
 });
+// Open JSON in data: the API leaves the shape to the customer or does not document it.
 const createSlackChannelEndpointDtoInput = z.strictObject({
 	identifier: z
 		.string()
@@ -3857,6 +3924,7 @@ const createSlackChannelEndpointDtoInput = z.strictObject({
 		.strictObject({ channelId: identifier.describe('Slack channel ID') })
 		.describe('Slack channel endpoint data'),
 });
+// Open JSON in data: the API leaves the shape to the customer or does not document it.
 const createSlackUserEndpointDtoInput = z.strictObject({
 	identifier: z
 		.string()
@@ -3904,6 +3972,7 @@ const createSlackUserEndpointDtoInput = z.strictObject({
 		.strictObject({ userId: identifier.describe('Slack user ID') })
 		.describe('Slack user endpoint data'),
 });
+// Open JSON in data: the API leaves the shape to the customer or does not document it.
 const createWebhookEndpointDtoInput = z.strictObject({
 	identifier: z
 		.string()
@@ -3954,6 +4023,7 @@ const createWebhookEndpointDtoInput = z.strictObject({
 		})
 		.describe('Webhook endpoint data'),
 });
+// Open JSON in data: the API leaves the shape to the customer or does not document it.
 const createPhoneEndpointDtoInput = z.strictObject({
 	identifier: z
 		.string()
@@ -4003,6 +4073,7 @@ const createPhoneEndpointDtoInput = z.strictObject({
 		})
 		.describe('Phone endpoint data'),
 });
+// Open JSON in data: the API leaves the shape to the customer or does not document it.
 const createMsTeamsChannelEndpointDtoInput = z.strictObject({
 	identifier: z
 		.string()
@@ -4053,6 +4124,7 @@ const createMsTeamsChannelEndpointDtoInput = z.strictObject({
 		})
 		.describe('MS Teams channel endpoint data'),
 });
+// Open JSON in data: the API leaves the shape to the customer or does not document it.
 const createMsTeamsUserEndpointDtoInput = z.strictObject({
 	identifier: z
 		.string()
@@ -4100,6 +4172,7 @@ const createMsTeamsUserEndpointDtoInput = z.strictObject({
 		.strictObject({ userId: identifier.describe('MS Teams user ID') })
 		.describe('MS Teams user endpoint data'),
 });
+// Open JSON in data: the API leaves the shape to the customer or does not document it.
 const createTelegramChatEndpointDtoInput = z.strictObject({
 	identifier: z
 		.string()
@@ -4147,6 +4220,7 @@ const createTelegramChatEndpointDtoInput = z.strictObject({
 		.strictObject({ chatId: identifier.describe('Telegram chat ID') })
 		.describe('Telegram chat endpoint data'),
 });
+// Open JSON in data: the API leaves the shape to the customer or does not document it.
 const createWebexRoomEndpointDtoInput = z.strictObject({
 	identifier: z
 		.string()
@@ -4199,6 +4273,7 @@ const createWebexRoomEndpointDtoInput = z.strictObject({
 		})
 		.describe('Webex room endpoint data'),
 });
+// Open JSON in data: the API leaves the shape to the customer or does not document it.
 const createWebexPersonEndpointDtoInput = z.strictObject({
 	identifier: z
 		.string()
@@ -4260,6 +4335,7 @@ const createWebexPersonEndpointDtoInput = z.strictObject({
 			'Webex person endpoint data. Provide exactly one of personId or personEmail.',
 		),
 });
+// Open JSON in data: the API leaves the shape to the customer or does not document it.
 const createLineUserEndpointDtoInput = z.strictObject({
 	identifier: z
 		.string()
@@ -4307,6 +4383,7 @@ const createLineUserEndpointDtoInput = z.strictObject({
 		.strictObject({ userId: identifier.describe('LINE user ID') })
 		.describe('LINE user endpoint data'),
 });
+// Open JSON in data: the API leaves the shape to the customer or does not document it.
 const createPagerDutyServiceEndpointDtoInput = z.strictObject({
 	identifier: z
 		.string()
@@ -4367,6 +4444,7 @@ const createPagerDutyServiceEndpointDtoInput = z.strictObject({
 			'PagerDuty service endpoint data. `routingKey` is encrypted at rest on the channel endpoint (`endpoint` field); `region` remains plaintext. No linked channel connection.',
 		),
 });
+// Open JSON in data: the API leaves the shape to the customer or does not document it.
 const createOpsgenieIntegrationEndpointDtoInput = z.strictObject({
 	identifier: z
 		.string()
@@ -4427,6 +4505,7 @@ const createOpsgenieIntegrationEndpointDtoInput = z.strictObject({
 			'Opsgenie integration endpoint data. `apiKey` is encrypted at rest on the channel endpoint (`endpoint` field); `region` remains plaintext. No linked channel connection.',
 		),
 });
+// Open JSON in data: the API leaves the shape to the customer or does not document it.
 const createGrafanaOnCallIntegrationEndpointDtoInput = z.strictObject({
 	identifier: z
 		.string()
@@ -4490,6 +4569,7 @@ const createGrafanaOnCallIntegrationEndpointDtoInput = z.strictObject({
 			'Grafana OnCall integration endpoint data. `url` and `authToken` are encrypted at rest on the channel endpoint (`endpoint` field). No linked channel connection.',
 		),
 });
+// Open JSON in data: the API leaves the shape to the customer or does not document it.
 const createToolWebhookEndpointDtoInput = z.strictObject({
 	identifier: z
 		.string()
@@ -4616,13 +4696,13 @@ const expectedDnsRecordDtoRecord = z.looseObject({
 	priority: z.union([z.number(), z.string()]).nullish(),
 });
 const domainResponseDtoRecord = z.looseObject({
-	_id: identifier.nullish(),
+	_id: anyId.nullish(),
 	name: z.string().nullish(),
 	status: z.string().nullish(),
 	mxRecordConfigured: z.boolean().nullish(),
 	dnsProvider: z.string().nullish(),
-	_environmentId: identifier.nullish(),
-	_organizationId: identifier.nullish(),
+	_environmentId: anyId.nullish(),
+	_organizationId: anyId.nullish(),
 	createdAt: z.string().nullish(),
 	updatedAt: z.string().nullish(),
 	expectedDnsRecords: z.array(expectedDnsRecordDtoRecord).nullish(),
@@ -4631,7 +4711,7 @@ const domainResponseDtoRecord = z.looseObject({
 const domainConnectStatusResponseDtoRecord = z.looseObject({
 	available: z.boolean().nullish(),
 	providerName: z.string().nullish(),
-	providerId: identifier.nullish(),
+	providerId: anyId.nullish(),
 	reason: z.string().nullish(),
 	reasonCode: z.string().nullish(),
 	manualRecords: z.array(expectedDnsRecordDtoRecord).nullish(),
@@ -4654,13 +4734,13 @@ const diagnoseDomainResponseDtoRecord = z.looseObject({
 	issues: z.array(domainDiagnosticIssueDtoRecord).nullish(),
 });
 const domainRouteResponseDtoRecord = z.looseObject({
-	_id: identifier.nullish(),
-	_domainId: identifier.nullish(),
+	_id: anyId.nullish(),
+	_domainId: anyId.nullish(),
 	address: z.string().nullish(),
-	agentId: identifier.nullish(),
+	agentId: anyId.nullish(),
 	type: z.string().nullish(),
-	_environmentId: identifier.nullish(),
-	_organizationId: identifier.nullish(),
+	_environmentId: anyId.nullish(),
+	_organizationId: anyId.nullish(),
 	createdAt: z.string().nullish(),
 	updatedAt: z.string().nullish(),
 	data: z.record(z.string(), z.string()).nullish(),
@@ -4673,12 +4753,14 @@ const testDomainRouteWebhookResultDtoRecord = z.looseObject({
 	skipped: z.boolean().nullish(),
 	latencyMs: z.union([z.number(), z.string()]).nullish(),
 });
+// Open JSON in agentReply: the API leaves the shape to the customer or does not document it.
 const testDomainRouteAgentResultDtoRecord = z.looseObject({
-	agentId: identifier.nullish(),
+	agentId: anyId.nullish(),
 	httpStatus: z.union([z.number(), z.string()]).nullish(),
 	agentReply: z.record(z.string(), z.json()).nullish(),
 	latencyMs: z.union([z.number(), z.string()]).nullish(),
 });
+// Open JSON in payload: the API leaves the shape to the customer or does not document it.
 const testDomainRouteResponseDtoRecord = z.looseObject({
 	matched: z.boolean().nullish(),
 	dryRun: z.boolean().nullish(),
@@ -4690,6 +4772,7 @@ const testDomainRouteResponseDtoRecord = z.looseObject({
 	webhook: testDomainRouteWebhookResultDtoRecord.nullish(),
 	agent: testDomainRouteAgentResultDtoRecord.nullish(),
 });
+// Open JSON in accessRule: the API leaves the shape to the customer or does not document it.
 const agentBehaviorDtoRecord = z.looseObject({
 	acknowledgeOnReceived: z.boolean().nullish(),
 	reactionOnResolved: z.string().nullish(),
@@ -4699,26 +4782,26 @@ const agentBehaviorDtoRecord = z.looseObject({
 	welcomeMessage: z.string().nullish(),
 });
 const agentToolDtoRecord = z.looseObject({
-	externalId: identifier.nullish(),
+	externalId: anyId.nullish(),
 	name: z.string().nullish(),
 	type: z.string().nullish(),
 	description: z.string().nullish(),
 });
 const agentMcpServerDtoRecord = z.looseObject({
-	externalId: identifier.nullish(),
+	externalId: anyId.nullish(),
 	name: z.string().nullish(),
 	url: z.string().nullish(),
 });
 const agentIntegrationSummaryDtoRecord = z.looseObject({
-	integrationId: identifier.nullish(),
-	providerId: identifier.nullish(),
+	integrationId: anyId.nullish(),
+	providerId: anyId.nullish(),
 	name: z.string().nullish(),
 	identifier: z.string().nullish(),
 	channel: z.string().nullish(),
 	active: z.boolean().nullish(),
 });
 const agentResponseDtoRecord = z.looseObject({
-	_id: identifier.nullish(),
+	_id: anyId.nullish(),
 	name: z.string().nullish(),
 	identifier: z.string().nullish(),
 	description: z.string().nullish(),
@@ -4731,25 +4814,26 @@ const agentResponseDtoRecord = z.looseObject({
 	visibility: z.string().nullish(),
 	managedRuntime: z
 		.looseObject({
-			providerId: identifier.nullish(),
-			integrationId: identifier.nullish(),
-			externalAgentId: identifier.nullish(),
-			externalEnvironmentId: identifier.nullish(),
-			externalWorkspaceId: identifier.nullish(),
+			providerId: anyId.nullish(),
+			integrationId: anyId.nullish(),
+			externalAgentId: anyId.nullish(),
+			externalEnvironmentId: anyId.nullish(),
+			externalWorkspaceId: anyId.nullish(),
 			consoleUrl: z.string().nullish(),
 			tools: z.array(agentToolDtoRecord).nullish(),
 			mcpServers: z.array(agentMcpServerDtoRecord).nullish(),
 			systemPrompt: z.string().nullish(),
 		})
 		.nullish(),
-	_environmentId: identifier.nullish(),
-	_organizationId: identifier.nullish(),
+	_environmentId: anyId.nullish(),
+	_organizationId: anyId.nullish(),
 	createdBy: z.string().nullish(),
 	createdAt: z.string().nullish(),
 	updatedAt: z.string().nullish(),
 	integrations: z.array(agentIntegrationSummaryDtoRecord).nullish(),
 	exceedsPlanLimit: z.boolean().nullish(),
 });
+// Open JSON in version: the API leaves the shape to the customer or does not document it.
 const agentSkillInputDtoInput = z.strictObject({
 	type: z.enum(['anthropic', 'custom']),
 	skillId: identifier.describe(
@@ -4782,6 +4866,7 @@ const managedRuntimeDtoInput = z.strictObject({
 	mcpServers: z.array(z.string()).optional(),
 	skills: z.array(agentSkillInputDtoInput).optional(),
 });
+// Open JSON in accessRule: the API leaves the shape to the customer or does not document it.
 const agentBehaviorDtoInput = z.strictObject({
 	acknowledgeOnReceived: z
 		.boolean()
@@ -4823,22 +4908,23 @@ const agentBehaviorDtoInput = z.strictObject({
 		),
 });
 const agentIntegrationResponseIntegrationDtoRecord = z.looseObject({
-	_id: identifier.nullish(),
+	_id: anyId.nullish(),
 	identifier: z.string().nullish(),
 	name: z.string().nullish(),
-	providerId: identifier.nullish(),
+	providerId: anyId.nullish(),
 	channel: z.string().nullish(),
 	active: z.boolean().nullish(),
 	sharedInboundAddress: z.string().nullish(),
 	defaultSenderName: z.string().nullish(),
 	sharedInboxDisabled: z.boolean().nullish(),
 });
+// Open JSON in connectedAt: the API leaves the shape to the customer or does not document it.
 const agentIntegrationResponseDtoRecord = z.looseObject({
-	_id: identifier.nullish(),
-	_agentId: identifier.nullish(),
+	_id: anyId.nullish(),
+	_agentId: anyId.nullish(),
 	integration: agentIntegrationResponseIntegrationDtoRecord.nullish(),
-	_environmentId: identifier.nullish(),
-	_organizationId: identifier.nullish(),
+	_environmentId: anyId.nullish(),
+	_organizationId: anyId.nullish(),
 	connectedAt: z.record(z.string(), z.json()).nullish(),
 	platformEvents: z
 		.looseObject({ forward: z.array(z.string().nullable()).nullish() })
@@ -4848,12 +4934,14 @@ const agentIntegrationResponseDtoRecord = z.looseObject({
 	exceedsPlanLimit: z.boolean().nullish(),
 	hasChannelEndpoints: z.boolean().nullish(),
 });
+// Open JSON in headers, body: the API leaves the shape to the customer or does not document it.
 const platformApiProxyResponseDtoRecord = z.looseObject({
 	status: z.union([z.number(), z.string()]).nullish(),
 	headers: z.record(z.string(), z.json()).nullish(),
 	body: z.record(z.string(), z.json()).nullish(),
 });
 export const novuEndpointInputSchemas = {
+	// Open JSON in payload, email, push, sms, chat, data: the API leaves the shape to the customer or does not document it.
 	'events.trigger': z.strictObject({
 		body: z.strictObject({
 			name: z
@@ -4997,6 +5085,7 @@ export const novuEndpointInputSchemas = {
 			events: z.array(triggerEventRequestDtoInput).min(1),
 		}),
 	}),
+	// Open JSON in payload, email, push, sms, chat, data: the API leaves the shape to the customer or does not document it.
 	'events.broadcast': z.strictObject({
 		body: z.strictObject({
 			name: z
@@ -5279,6 +5368,7 @@ export const novuEndpointInputSchemas = {
 	'subscribers.get': z.strictObject({
 		subscriberId: segment.describe('The identifier of the subscriber'),
 	}),
+	// Open JSON in data: the API leaves the shape to the customer or does not document it.
 	'subscribers.create': z.strictObject({
 		body: z.strictObject({
 			firstName: z
@@ -5332,6 +5422,7 @@ export const novuEndpointInputSchemas = {
 				.describe('An array of subscribers to be created in bulk.'),
 		}),
 	}),
+	// Open JSON in data: the API leaves the shape to the customer or does not document it.
 	'subscribers.update': z.strictObject({
 		subscriberId: segment.describe('The identifier of the subscriber'),
 		body: z.strictObject({
@@ -5554,6 +5645,7 @@ export const novuEndpointInputSchemas = {
 		subscriberId: segment,
 		body: z.strictObject({ isOnline: z.boolean() }),
 	}),
+	// Open JSON in data: the API leaves the shape to the customer or does not document it.
 	'subscribers.createToken': z.strictObject({
 		subscriberId: segment.describe('The identifier of the subscriber'),
 		body: z.strictObject({
@@ -5652,6 +5744,7 @@ export const novuEndpointInputSchemas = {
 				'Context keys for filtering preferences (e.g., ["tenant:acme"])',
 			),
 	}),
+	// Open JSON in data: the API leaves the shape to the customer or does not document it.
 	'preferences.update': z.strictObject({
 		subscriberId: segment.describe('The identifier of the subscriber'),
 		body: z.strictObject({
@@ -5769,6 +5862,7 @@ export const novuEndpointInputSchemas = {
 				.optional(),
 		}),
 	}),
+	// Open JSON in data: the API leaves the shape to the customer or does not document it.
 	'preferences.updateMany': z.strictObject({
 		subscriberId: segment.describe('The identifier of the subscriber'),
 		body: z.strictObject({
@@ -6153,6 +6247,7 @@ export const novuEndpointInputSchemas = {
 	'topics.get': z.strictObject({
 		topicKey: segment.describe('The key identifier of the topic'),
 	}),
+	// Open JSON in data: the API leaves the shape to the customer or does not document it.
 	'topics.create': z.strictObject({
 		body: z.strictObject({
 			key: z
@@ -6170,6 +6265,7 @@ export const novuEndpointInputSchemas = {
 				),
 		}),
 	}),
+	// Open JSON in data: the API leaves the shape to the customer or does not document it.
 	'topics.update': z.strictObject({
 		topicKey: segment.describe('The key identifier of the topic'),
 		body: z.strictObject({
@@ -6230,6 +6326,7 @@ export const novuEndpointInputSchemas = {
 		externalSubscriberId: segment.describe('The external subscriber id'),
 		topicKey: segment.describe('The topic key'),
 	}),
+	// Open JSON in data: the API leaves the shape to the customer or does not document it.
 	'topics.subscribe': z.strictObject({
 		topicKey: segment.describe('The key identifier of the topic'),
 		body: z.strictObject({
@@ -6351,6 +6448,7 @@ export const novuEndpointInputSchemas = {
 		environmentId: identifier.optional(),
 	}),
 	'workflows.getStep': z.strictObject({ workflowId: segment, stepId: segment }),
+	// Open JSON in controlValues, data, payload, steps, env: the API leaves the shape to the customer or does not document it.
 	'workflows.previewStep': z.strictObject({
 		workflowId: segment,
 		stepId: segment,
@@ -6557,6 +6655,7 @@ export const novuEndpointInputSchemas = {
 				.describe('Optional payload for preview generation'),
 		}),
 	}),
+	// Open JSON in payloadSchema, condition: the API leaves the shape to the customer or does not document it.
 	'workflows.create': z.strictObject({
 		body: z.strictObject({
 			name: z.string().describe('Name of the workflow'),
@@ -6568,7 +6667,7 @@ export const novuEndpointInputSchemas = {
 				.array(z.string())
 				.optional()
 				.describe('Tags associated with the workflow'),
-			active: z.boolean().optional().describe('Whether the workflow is active'),
+			active: z.boolean().describe('Whether the workflow is active'),
 			validatePayload: z
 				.boolean()
 				.optional()
@@ -6684,6 +6783,7 @@ export const novuEndpointInputSchemas = {
 				.describe('Severity of the workflow'),
 		}),
 	}),
+	// Open JSON in payloadSchema: the API leaves the shape to the customer or does not document it.
 	'workflows.update': z.strictObject({
 		workflowId: segment,
 		body: z.strictObject({
@@ -6769,6 +6869,7 @@ export const novuEndpointInputSchemas = {
 	}),
 	'layouts.get': z.strictObject({ layoutId: segment }),
 	'layouts.getUsage': z.strictObject({ layoutId: segment }),
+	// Open JSON in controlValues, data: the API leaves the shape to the customer or does not document it.
 	'layouts.preview': z.strictObject({
 		layoutId: segment,
 		body: z.strictObject({
@@ -6941,6 +7042,7 @@ export const novuEndpointInputSchemas = {
 				'Locale to export. If not provided, exports organization default locale',
 			),
 	}),
+	// Open JSON in content: the API leaves the shape to the customer or does not document it.
 	'translations.save': z.strictObject({
 		body: z.strictObject({
 			resourceId: identifier.describe(
@@ -6955,6 +7057,7 @@ export const novuEndpointInputSchemas = {
 				.describe('Translation content as JSON object'),
 		}),
 	}),
+	// Open JSON in masterJson: the API leaves the shape to the customer or does not document it.
 	'translations.import': z.strictObject({
 		body: z.strictObject({
 			locale: z
@@ -6978,6 +7081,7 @@ export const novuEndpointInputSchemas = {
 	}),
 	'integrations.list': z.strictObject({}),
 	'integrations.listActive': z.strictObject({}),
+	// Open JSON in tlsOptions, rules: the API leaves the shape to the customer or does not document it.
 	'integrations.create': z.strictObject({
 		body: z.strictObject({
 			name: z.string().optional().describe('The name of the integration'),
@@ -7128,6 +7232,7 @@ export const novuEndpointInputSchemas = {
 				.describe('Configurations for the integration'),
 		}),
 	}),
+	// Open JSON in rules: the API leaves the shape to the customer or does not document it.
 	'integrations.update': z.strictObject({
 		integrationId: segment,
 		body: z.strictObject({
@@ -7217,7 +7322,6 @@ export const novuEndpointInputSchemas = {
 				),
 			dryRun: z
 				.boolean()
-				.optional()
 				.describe('Perform a dry run without making actual changes'),
 			resources: z
 				.array(resourceToPublishDtoInput)
@@ -7320,6 +7424,7 @@ export const novuEndpointInputSchemas = {
 		id: segment.describe('Context ID'),
 		type: segment.describe('Context type'),
 	}),
+	// Open JSON in data: the API leaves the shape to the customer or does not document it.
 	'contexts.create': z.strictObject({
 		body: z.strictObject({
 			type: z
@@ -7334,14 +7439,9 @@ export const novuEndpointInputSchemas = {
 				.record(z.string(), z.json())
 				.optional()
 				.describe('Optional custom data to associate with this context.'),
-			bridgeUrl: z
-				.string()
-				.optional()
-				.describe(
-					'Optional bridge URL override for agent connect. When an inbound agent turn resolves this context, its bridge call is routed here instead of the agent default bridge URL. Must be a publicly reachable URL.',
-				),
 		}),
 	}),
+	// Open JSON in data: the API leaves the shape to the customer or does not document it.
 	'contexts.update': z.strictObject({
 		id: segment.describe('Context ID'),
 		type: segment.describe('Context type'),
@@ -7350,13 +7450,6 @@ export const novuEndpointInputSchemas = {
 				.record(z.string(), z.json())
 				.describe(
 					'Custom data to associate with this context. Replaces existing data.',
-				),
-			bridgeUrl: z
-				.string()
-				.nullable()
-				.optional()
-				.describe(
-					'Optional bridge URL override for agent connect. When an inbound agent turn resolves this context, its bridge call is routed here instead of the agent default bridge URL. Must be a publicly reachable URL. Pass null to clear an existing override.',
 				),
 		}),
 	}),
@@ -7524,6 +7617,7 @@ export const novuEndpointInputSchemas = {
 			'The unique identifier of the channel connection',
 		),
 	}),
+	// Open JSON in data: the API leaves the shape to the customer or does not document it.
 	'connections.create': z.strictObject({
 		body: z.strictObject({
 			identifier: z
@@ -7913,7 +8007,6 @@ export const novuEndpointInputSchemas = {
 			html: z.string().optional(),
 			dryRun: z
 				.boolean()
-				.optional()
 				.describe(
 					'When true, returns the payload that would be delivered without invoking outbound webhooks or the agent HTTP endpoint.',
 				),
@@ -8076,6 +8169,7 @@ export const novuEndpointInputSchemas = {
 		identifier: segment,
 		agentIntegrationId: segment,
 	}),
+	// Open JSON in query, body: the API leaves the shape to the customer or does not document it.
 	'agents.callPlatform': z.strictObject({
 		identifier: segment.describe('Agent identifier.'),
 		integrationIdentifier: segment.describe('Integration identifier.'),
@@ -8184,6 +8278,7 @@ export const novuEndpointOutputSchemas = {
 		totalCount: z.union([z.number(), z.string()]).nullish(),
 		totalCountCapped: z.boolean().nullish(),
 	}),
+	// Open JSON in filter: the API leaves the shape to the customer or does not document it.
 	'inbox.list': z.looseObject({
 		data: z.array(inboxNotificationDtoRecord),
 		hasMore: z.boolean().nullish(),

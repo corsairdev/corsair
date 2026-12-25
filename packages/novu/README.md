@@ -62,7 +62,7 @@ pnpm add @corsair-dev/novu
 | `environments.update` | `novu.api.environments.update` | `destructive` | Change an environment's name, color, inbound domain or bridge address. |
 | `events.broadcast` | `novu.api.events.broadcast` | `destructive` | Send a workflow to every subscriber in the environment. This can reach everyone. |
 | `events.cancel` | `novu.api.events.cancel` | `destructive` | Cancel what a trigger still has waiting, such as delays and digests. Messages already sent stay sent. |
-| `events.trigger` | `novu.api.events.trigger` | `destructive` | Send a workflow to up to 100 subscribers or topics. It can email, text, push and chat to them. Send transactionId so a repeated call can't send twice. |
+| `events.trigger` | `novu.api.events.trigger` | `destructive` | Send a workflow to up to 100 subscribers or topics. It can email, text, push and chat to them. Send transactionId: Novu ignores a repeat of it for as long as the plan keeps it. |
 | `events.triggerMany` | `novu.api.events.triggerMany` | `destructive` | Send up to 100 workflow triggers in one call. Each one takes the fields of events.trigger. |
 | `inbox.archive` | `novu.api.inbox.archive` | `write` | Archive one inbox notification. |
 | `inbox.archiveAll` | `novu.api.inbox.archiveAll` | `write` | Archive every matching notification. Without a filter it covers the whole inbox. |
@@ -156,7 +156,7 @@ In the Novu dashboard, open API Keys in the environment you want and copy the se
 
 ## Webhooks
 
-No webhooks.
+Handles 17 webhook events. See the reference for payloads and `webhookHooks`.
 
 ## Reference
 

@@ -162,11 +162,68 @@ it.each([
 	).rejects.toThrow('Invalid Novu API address');
 	expect(mock).not.toHaveBeenCalled();
 });
+it('leaves nested credentials out of messages, previews, integrations and endpoints', async () => {
+	const channels = [
+		{ providerId: 'fcm', credentials: { deviceTokens: ['private'] } },
+	];
+	const mock = intercept();
+	mock
+		.mockResolvedValueOnce(
+			Response.json({
+				data: [{ _id: 'm1', subscriber: { subscriberId: 's1', channels } }],
+				page: 0,
+				pageSize: 10,
+				hasMore: false,
+			}),
+		)
+		.mockResolvedValueOnce(
+			Response.json({
+				data: [
+					{
+						_id: 'i1',
+						providerId: 'sendgrid',
+						credentials: { apiKey: 'private' },
+						configurations: { inboundWebhookSigningKey: 'private' },
+					},
+				],
+			}),
+		)
+		.mockResolvedValueOnce(
+			Response.json({
+				data: {
+					identifier: 'e1',
+					endpoint: {
+						url: 'private',
+						headers: { Authorization: 'private' },
+						routingKey: 'private',
+					},
+				},
+			}),
+		);
+	for (const [id, args] of [
+		['messages.list', {}],
+		['integrations.list', {}],
+		['channelEndpoints.get', { identifier: 'e1' }],
+	] as const)
+		expect(JSON.stringify(await call(id, args))).not.toContain('private');
+});
 it("refuses to send a workflow's data to another bridge", async () => {
 	const mock = intercept();
 	await expect(
 		call('events.trigger', {
 			body: { name: 'w', to: ['s'], bridgeUrl: 'https://example.org' },
+		}),
+	).rejects.toThrow('Invalid Novu');
+	await expect(
+		call('events.triggerMany', {
+			body: {
+				events: [{ name: 'w', to: ['s'], bridgeUrl: 'https://example.org' }],
+			},
+		}),
+	).rejects.toThrow('Invalid Novu');
+	await expect(
+		call('contexts.create', {
+			body: { type: 't', id: 'i', bridgeUrl: 'https://example.org' },
 		}),
 	).rejects.toThrow('Invalid Novu');
 	expect(mock).not.toHaveBeenCalled();
@@ -238,7 +295,7 @@ it('keeps a finished change apart from a failed one, whatever the reply looks li
 		await expect(reply(t, '[[]]')).rejects.toThrow(
 			/ accepted .+Check the outcome before retrying/,
 		);
-	// No documented reply: blank or any JSON is a finished change.
+	// No documented reply: an empty one or a record is a finished change. 0, false or a sentence is not.
 	for (const t of writes.filter((t) =>
 		[
 			'subscribers.removeCredentials',
@@ -263,9 +320,14 @@ it('keeps a finished change apart from a failed one, whatever the reply looks li
 			'agents.remove',
 			'agents.removeIntegration',
 		].includes(t.id),
-	))
+	)) {
 		for (const body of ['', '{}', 'true', '{"id":"1"}'])
 			expect(await reply(t, body)).toBeNull();
+		for (const body of ['0', 'false', '"Failed"'])
+			await expect(reply(t, body)).rejects.toThrow(
+				'Check the outcome before retrying',
+			);
+	}
 });
 
 it('does not take an error in a success reply for a finished change', async () => {

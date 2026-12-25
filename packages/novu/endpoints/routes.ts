@@ -4,7 +4,7 @@ export const routes = {
 		path: '/v1/events/trigger',
 		query: [],
 		description:
-			"Send a workflow to up to 100 subscribers or topics. It can email, text, push and chat to them. Send transactionId so a repeated call can't send twice.",
+			'Send a workflow to up to 100 subscribers or topics. It can email, text, push and chat to them. Send transactionId: Novu ignores a repeat of it for as long as the plan keeps it.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -426,7 +426,11 @@ export const routes = {
 			'List messages by channel, subscriber or transactionId, with their status and errors.',
 		riskLevel: 'read',
 		empty: false,
-		hide: ['data.directWebhookUrl', 'data.deviceTokens'],
+		hide: [
+			'data.directWebhookUrl',
+			'data.deviceTokens',
+			'data.subscriber.channels.credentials',
+		],
 	},
 	'messages.remove': {
 		method: 'DELETE',
@@ -600,6 +604,11 @@ export const routes = {
 			'Preview what a step would send, with sample data. Nothing is sent.',
 		riskLevel: 'read',
 		empty: false,
+		hide: [
+			'data.previewPayloadExample.subscriber.channels.credentials',
+			'data.previewPayloadExample.actor.channels.credentials',
+			'data.novuSignature',
+		],
 	},
 	'workflows.create': {
 		method: 'POST',
@@ -685,6 +694,7 @@ export const routes = {
 		description: 'Preview a layout with sample data. Nothing is sent.',
 		riskLevel: 'read',
 		empty: false,
+		hide: ['data.previewPayloadExample.subscriber.channels.credentials'],
 	},
 	'layouts.create': {
 		method: 'POST',
@@ -789,7 +799,7 @@ export const routes = {
 			'List the email, SMS, push, chat and in-app providers. Credentials are left out.',
 		riskLevel: 'read',
 		empty: false,
-		hide: ['data.credentials'],
+		hide: ['data.credentials', 'data.configurations.inboundWebhookSigningKey'],
 	},
 	'integrations.listActive': {
 		method: 'GET',
@@ -799,7 +809,7 @@ export const routes = {
 			'List the providers that are turned on. Credentials are left out.',
 		riskLevel: 'read',
 		empty: false,
-		hide: ['data.credentials'],
+		hide: ['data.credentials', 'data.configurations.inboundWebhookSigningKey'],
 	},
 	'integrations.create': {
 		method: 'POST',
@@ -809,7 +819,7 @@ export const routes = {
 			'Add a provider with its credentials. An active one can send right away.',
 		riskLevel: 'destructive',
 		empty: false,
-		hide: ['data.credentials'],
+		hide: ['data.credentials', 'data.configurations.inboundWebhookSigningKey'],
 	},
 	'integrations.update': {
 		method: 'PUT',
@@ -819,7 +829,7 @@ export const routes = {
 			"Change a provider's name, credentials, conditions or whether it is on. Credentials you send replace the old ones as a whole.",
 		riskLevel: 'destructive',
 		empty: false,
-		hide: ['data.credentials'],
+		hide: ['data.credentials', 'data.configurations.inboundWebhookSigningKey'],
 	},
 	'integrations.setPrimary': {
 		method: 'POST',
@@ -828,7 +838,7 @@ export const routes = {
 		description: 'Make a provider the one its channel uses first.',
 		riskLevel: 'destructive',
 		empty: false,
-		hide: ['data.credentials'],
+		hide: ['data.credentials', 'data.configurations.inboundWebhookSigningKey'],
 	},
 	'integrations.autoConfigure': {
 		method: 'POST',
@@ -847,6 +857,7 @@ export const routes = {
 			'Delete a provider. Its messages fail or go through another one.',
 		riskLevel: 'destructive',
 		empty: false,
+		hide: ['data.credentials', 'data.configurations.inboundWebhookSigningKey'],
 	},
 	'environments.list': {
 		method: 'GET',
@@ -1104,6 +1115,8 @@ export const routes = {
 			'data.endpoint.url',
 			'data.endpoint.apiKey',
 			'data.endpoint.authToken',
+			'data.endpoint.routingKey',
+			'data.endpoint.headers',
 		],
 	},
 	'channelEndpoints.get': {
@@ -1118,6 +1131,8 @@ export const routes = {
 			'data.endpoint.url',
 			'data.endpoint.apiKey',
 			'data.endpoint.authToken',
+			'data.endpoint.routingKey',
+			'data.endpoint.headers',
 		],
 	},
 	'channelEndpoints.create': {
@@ -1132,6 +1147,8 @@ export const routes = {
 			'data.endpoint.url',
 			'data.endpoint.apiKey',
 			'data.endpoint.authToken',
+			'data.endpoint.routingKey',
+			'data.endpoint.headers',
 		],
 	},
 	'channelEndpoints.update': {
@@ -1146,6 +1163,8 @@ export const routes = {
 			'data.endpoint.url',
 			'data.endpoint.apiKey',
 			'data.endpoint.authToken',
+			'data.endpoint.routingKey',
+			'data.endpoint.headers',
 		],
 	},
 	'channelEndpoints.remove': {
