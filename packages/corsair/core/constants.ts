@@ -783,10 +783,13 @@ export const BaseProviders = [
 	'heroku',
 	'hetzner',
 	'aiven',
+	'artic',
 	'bitrise',
 	'chembl',
 	'clinicaltrials',
 	'confluent',
+	'eia',
+	'ensembl',
 	'europepmc',
 	'gbif',
 	'hotmart',
@@ -1710,6 +1713,7 @@ export const BaseProviders = [
 	'textrazor',
 	'theirstack',
 	'theoddsapi',
+	'thesportsdb',
 	'thinkific',
 	'threads',
 	'threecx',
@@ -2718,10 +2722,13 @@ export const ProviderDisplayNames = {
 	heroku: 'Heroku',
 	hetzner: 'Hetzner Cloud',
 	aiven: 'Aiven',
+	artic: 'Art Institute of Chicago',
 	bitrise: 'Bitrise',
 	chembl: 'ChEMBL',
 	clinicaltrials: 'ClinicalTrials.gov',
 	confluent: 'Confluent Cloud',
+	eia: 'EIA Open Data',
+	ensembl: 'Ensembl',
 	europepmc: 'Europe PMC',
 	gbif: 'GBIF',
 	hotmart: 'Hotmart',
@@ -3645,6 +3652,7 @@ export const ProviderDisplayNames = {
 	theirstack: 'TheirStack',
 	theoddsapi: 'The Odds API',
 	textrazor: 'TextRazor',
+	thesportsdb: 'TheSportsDB',
 	thinkific: 'Thinkific',
 	threads: 'Threads',
 	threecx: '3CX',
@@ -4660,10 +4668,13 @@ export type AllProviders =
 	| 'heroku'
 	| 'hetzner'
 	| 'aiven'
+	| 'artic'
 	| 'bitrise'
 	| 'chembl'
 	| 'clinicaltrials'
 	| 'confluent'
+	| 'eia'
+	| 'ensembl'
 	| 'europepmc'
 	| 'gbif'
 	| 'hotmart'
@@ -5587,6 +5598,7 @@ export type AllProviders =
 	| 'textrazor'
 	| 'theirstack'
 	| 'theoddsapi'
+	| 'thesportsdb'
 	| 'thinkific'
 	| 'threads'
 	| 'threecx'
