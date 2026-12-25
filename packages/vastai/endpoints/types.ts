@@ -55,10 +55,9 @@ const period = () =>
 		.refine((one) => one.gte <= one.lte, 'gte is after lte');
 /** What the plugin shows in place of a secret is not a value to save. */
 const NOT_SHOWN = 'Give the real value, not [set]';
-const real = z
-	.string()
-	.min(1)
-	.refine((value) => !value.includes('[set]'), NOT_SHOWN);
+const shown = () =>
+	z.string().refine((value) => !value.includes('[set]'), NOT_SHOWN);
+const real = shown().min(1);
 const publicKey = z
 	.string()
 	.regex(/^(ssh-|ecdsa-|sk-)\S+ \S+/, 'Give a public key, from a .pub file')
@@ -184,10 +183,11 @@ export const vastaiEndpointInputSchemas = {
 				.describe(
 					'Which machines the workers may use, such as gpu_name=RTX_3090 rentable=true',
 				),
-			launch_args: z
-				.string()
+			launch_args: shown()
 				.optional()
-				.describe('Additional launch arguments for worker instances'),
+				.describe(
+					'More options for the workers, such as --env "-e MODEL=small -p 8000:8000"',
+				),
 			gpu_ram: z
 				.number()
 				.min(0)
@@ -506,9 +506,7 @@ export const vastaiEndpointInputSchemas = {
 			.describe(
 				'Docker image tag specifying version of the image. Defaults to latest. Can also be included in the image field instead.',
 			),
-		env: z
-			.string()
-			.min(1)
+		env: real
 			.optional()
 			.describe(
 				'Environment variables and ports as Docker options, such as -e MODEL=small -p 8000:8000. A public template shows them to everyone',
@@ -548,9 +546,7 @@ export const vastaiEndpointInputSchemas = {
 			.min(1)
 			.optional()
 			.describe('Username for private Docker repo'),
-		docker_login_pass: z
-			.string()
-			.min(1)
+		docker_login_pass: real
 			.optional()
 			.describe('Access token or password for private Docker repo.'),
 		extra_filters: filters()
@@ -637,10 +633,11 @@ export const vastaiEndpointInputSchemas = {
 				.describe(
 					'Which machines the workers may use, such as gpu_name=RTX_3090 rentable=true. Added to the filters that are there',
 				),
-			launch_args: z
-				.string()
+			launch_args: shown()
 				.optional()
-				.describe('Launch arguments for creating instances.'),
+				.describe(
+					'More options for the workers, such as --env "-e MODEL=small -p 8000:8000". A read shows only the names of variables, so give the values again',
+				),
 			gpu_ram: z
 				.number()
 				.min(0)
@@ -801,11 +798,10 @@ export const vastaiEndpointInputSchemas = {
 			.describe(
 				'Docker image tag. Can also be included in the image field instead.',
 			),
-		env: z
-			.string()
+		env: shown()
 			.optional()
 			.describe(
-				'Environment variables and ports as Docker options, such as -e MODEL=small -p 8000:8000. A public template shows them to everyone',
+				'Environment variables and ports as Docker options, such as -e MODEL=small -p 8000:8000. A public template shows them to everyone. A read here shows only the names, so give the values again',
 			),
 		onstart: z
 			.string()
@@ -840,8 +836,7 @@ export const vastaiEndpointInputSchemas = {
 			.string()
 			.optional()
 			.describe('User for a private image'),
-		docker_login_pass: z
-			.string()
+		docker_login_pass: shown()
 			.optional()
 			.describe(
 				'Password for a private image. The stars that a read shows keep the saved one, if the template is yours',

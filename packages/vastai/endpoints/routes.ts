@@ -333,7 +333,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			'Save a new version of a template. What you leave out is not in the new version, so give everything. The old version stays, and id and hash_id change.',
+			'Save a new version of a template. What you leave out is not in the new version, so give everything, the values in env too. The old version stays, and id and hash_id change.',
 	},
 	'instances.runCommand': {
 		method: 'PUT',
@@ -470,7 +470,7 @@ export const routes = {
 	'webhooks.sendTest': {
 		method: 'POST',
 		path: 'https://console.vast.ai/api/v0/webhooks/{id}/test/',
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description: 'Send a test event to the address of a webhook.',
 	},
 	'instances.prepay': {

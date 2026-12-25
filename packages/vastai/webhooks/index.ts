@@ -119,12 +119,16 @@ const marked = (headers: RawWebhookRequest['headers']) =>
 	Boolean(header(headers, 'x-vast-signature-256'));
 
 /** Vast.ai signs the time and the raw body with the secret of the webhook. */
-function verify({ headers, rawBody }: Delivery, secret: string) {
+function verify(
+	{ headers, rawBody }: Delivery,
+	secret: string,
+	at = Date.now(),
+) {
 	const time = header(headers, 'x-vast-timestamp') ?? '';
 	const signature = header(headers, 'x-vast-signature-256') ?? '';
 	if (!secret || !rawBody || !/^\d{1,12}$/.test(time)) return false;
 	// An old request can be a copy that someone sends again.
-	if (Math.abs(Date.now() / 1000 - Number(time)) > 300) return false;
+	if (Math.abs(at / 1000 - Number(time)) > 300) return false;
 	const expected = Buffer.from(
 		`sha256=${createHmac('sha256', secret).update(`${time}.${rawBody}`).digest('hex')}`,
 	);
@@ -135,7 +139,8 @@ function verify({ headers, rawBody }: Delivery, secret: string) {
 export const match = (request: RawWebhookRequest) =>
 	marked(request.headers) && parse(request.body) !== undefined;
 
-// What a caller's own hook made of a delivery, kept beside the request it belongs to.
+// When a delivery came in, and what a caller's own hook made of it, kept beside the request.
+const received = new WeakMap<WebhookRequest, number>();
 const changed = new WeakMap<WebhookRequest, Payload>();
 
 function receive(
@@ -144,7 +149,10 @@ function receive(
 	return {
 		match: (request) => match(request) && parse(request.body)?.event === event,
 		handler: async (ctx, request) => {
-			if (request.hubVerified !== true && !(await verify(request, ctx.key)))
+			if (
+				request.hubVerified !== true &&
+				!(await verify(request, ctx.key, received.get(request)))
+			)
 				return {
 					success: false,
 					statusCode: 401,
@@ -227,8 +235,10 @@ export function protectHooks(hooks: SafeHooks | undefined) {
 		return {
 			...hook,
 			async before(ctx: VastaiContext, request: WebhookRequest<Incoming>) {
+				// A slow hook must not make a delivery too old for the handler.
+				const at = Date.now();
 				const payload =
-					request.hubVerified === true || (await verify(request, ctx.key))
+					request.hubVerified === true || (await verify(request, ctx.key, at))
 						? parse(request.rawBody ?? request.payload)
 						: undefined;
 				if (!payload || events[payload.event] !== path)
@@ -239,6 +249,7 @@ export function protectHooks(hooks: SafeHooks | undefined) {
 					payload,
 				});
 				const args = { ...request };
+				received.set(args, at);
 				changed.set(args, normalized.parse(next.args.payload));
 				return { ...next, args };
 			},

@@ -144,18 +144,52 @@ it('runs a before hook only on a signed delivery, without the text', async () =>
 	expect(JSON.stringify(seen)).not.toMatch(/Warning|configured/);
 });
 
+it('does not turn a delivery away because a before hook was slow', async () => {
+	const start = Date.now();
+	const clock = jest.spyOn(Date, 'now').mockReturnValue(start);
+	const slow = vastai({
+		webhookHooks: {
+			credit: {
+				low: {
+					before: (ctx, args) => {
+						clock.mockReturnValue(start + 400_000);
+						return { ctx, args, continue: true };
+					},
+				},
+			},
+		},
+	});
+	const ctx = { key: secret } as never;
+	const args = { ...delivery(low), payload: low } as never;
+	const next = await slow.webhookHooks!.credit!.low!.before!(ctx, args);
+	const { handler } = slow.webhooks!.credit.low;
+	await expect(handler(ctx, next.args as never)).resolves.toMatchObject({
+		success: true,
+	});
+	// Without the hook the same delivery is too old by now.
+	await expect(handler(ctx, args)).resolves.toMatchObject({ statusCode: 401 });
+	clock.mockRestore();
+});
+
 describe('setup', () => {
 	const mock = jest.spyOn(globalThis, 'fetch');
 	const target = 'https://hooks.example.org/a';
 	const keys = ['client:low_credit', 'host:machine_offline'];
-	type Hook = { id: number; webhook_url: string; event_types: string[] };
+	type Hook = {
+		id: number;
+		name?: string;
+		webhook_url: string;
+		event_types: string[];
+	};
 	let there: Hook[];
 	let calls: string[];
 	let refuse: number | undefined;
+	let gone: boolean;
 	beforeEach(() => {
 		there = [];
 		calls = [];
 		refuse = undefined;
+		gone = false;
 		mock.mockImplementation(async (input, init) => {
 			const path = new URL(String(input)).pathname.replace('/api/v0', '');
 			const method = init?.method ?? 'GET';
@@ -179,6 +213,8 @@ describe('setup', () => {
 			const body = init?.body ? JSON.parse(String(init.body)) : {};
 			if (method === 'GET')
 				return Response.json({ success: true, webhooks: there });
+			if (method === 'DELETE' && gone)
+				return Response.json({ error: 'not_found' }, { status: 404 });
 			if (method === 'DELETE') there = there.filter((one) => one.id !== id);
 			if (method === 'PUT')
 				there = there.map((one) => (one.id === id ? { ...one, ...body } : one));
@@ -226,10 +262,28 @@ describe('setup', () => {
 	});
 
 	it('replaces one left by a failed try', async () => {
-		there = [other, { id: 9, webhook_url: target, event_types: keys }];
+		const left = {
+			id: 9,
+			name: 'Corsair',
+			webhook_url: target,
+			event_types: keys,
+		};
+		there = [other, left];
 		await subscribe();
 		expect(calls).toEqual(['DELETE /webhooks/9/', 'POST /webhooks/']);
 	});
+
+	it.each([
+		{ name: 'Billing', event_types: keys },
+		{ name: 'Corsair', event_types: [...keys, 'client:payment_receipt'] },
+	])(
+		'leaves a webhook at this address that it did not make: %j',
+		async (one) => {
+			there = [{ id: 9, webhook_url: target, ...one }];
+			await expect(subscribe()).rejects.toThrow('webhook 9 at this address');
+			expect(calls).toEqual([]);
+		},
+	);
 
 	it('says when there is no room, no permission or a wrong key', async () => {
 		there = [1, 2, 3, 4].map((id) => ({ ...other, id }));
@@ -249,5 +303,11 @@ describe('setup', () => {
 		expect(calls).toEqual([]);
 		await remove(`42 ${target}`);
 		expect(there).toEqual([other]);
+		// Someone else removes it between the list and the delete.
+		there = [{ id: 42, webhook_url: target, event_types: keys }];
+		gone = true;
+		await expect(remove(`42 ${target}`)).resolves.toBeUndefined();
+		refuse = 500;
+		await expect(remove(`42 ${target}`)).rejects.toThrow('500');
 	});
 });

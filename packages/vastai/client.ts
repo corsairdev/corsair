@@ -78,6 +78,33 @@ function noValue(one: unknown): unknown {
 	return /^-p /.test(String(one)) ? one : HIDDEN;
 }
 
+const PART = /(?:\\.|"(?:\\.|[^"\\])*"|'[^']*'|[^\s"'\\])+|["'\\][^]*/g;
+const SECRET = /^(--?[\w-]*(?:login|token|pass|secret|key)[\w-]*)(=|$)/i;
+/** Options as in a command line: names and ports stay, values and sign-ins go. */
+function options(text: string): string {
+	let hide = false;
+	return text.replace(PART, (part) => {
+		if (hide) {
+			hide = false;
+			return HIDDEN;
+		}
+		// A quote that never closes can hold anything.
+		if (/^["'\\]/.test(part) && !/^(["'])[^]*\1$/.test(part)) return HIDDEN;
+		const option = SECRET.exec(part);
+		if (option) {
+			hide = !option[2];
+			return hide ? part : `${option[1]}=${HIDDEN}`;
+		}
+		const named = /^((?:--env=|-e)?["']?[A-Za-z_][\w.-]*)=/.exec(part);
+		if (named) return `${named[1]!.replace(/["']/, '')}=${HIDDEN}`;
+		// The options of the container inside the options of the worker.
+		const inner = /^(--env=)?(["'])([^]*)\2$/.exec(part);
+		return inner
+			? `${inner[1] ?? ''}${inner[2]}${options(inner[3]!)}${inner[2]}`
+			: part;
+	});
+}
+
 /** Any reply: only the named fields change. */
 function shown(value: unknown): unknown {
 	if (Array.isArray(value)) return value.map(shown);
@@ -92,6 +119,11 @@ function shown(value: unknown): unknown {
 			// Names and ports stay readable; values are often tokens.
 			if (name === 'extra_env')
 				return [name, Array.isArray(inner) ? inner.map(noValue) : HIDDEN];
+			if (
+				(name === 'env' || name === 'launch_args') &&
+				typeof inner === 'string'
+			)
+				return [name, options(inner)];
 			// The path of such an address is often the only thing that protects it.
 			if (name === 'webhook_url')
 				return [

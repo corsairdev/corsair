@@ -14,6 +14,30 @@ test.each([
 		{ id: 1, template_hash_id: 'a', env: { A: '1', '-p 80:80': '1' } },
 	],
 	[
+		'templates.update',
+		{
+			id: 5,
+			hash_id: 'a',
+			name: 'a',
+			image: 'b',
+			private: true,
+			env: '',
+			docker_login_pass: '',
+		},
+	],
+	[
+		'templates.update',
+		{
+			id: 5,
+			hash_id: 'a',
+			name: 'a',
+			image: 'b',
+			private: true,
+			docker_login_pass: '********',
+		},
+	],
+	['workergroups.update', { id: 1, endpoint_id: 2, launch_args: '--env A=1' }],
+	[
 		'offers.search',
 		{ gpu_name: { in: ['RTX 4090'] }, order: [['dph_total', 'asc']] },
 	],
@@ -34,6 +58,40 @@ test.each([
 	['instances.create', { id: 1 }],
 	['instances.create', { id: 1, image: 'a', price: 0 }],
 	['instances.create', { id: 1, image: 'a', env: { HF_TOKEN: '[set]' } }],
+	[
+		'templates.create',
+		{ name: 'a', image: 'b', private: true, env: '-e A=[set]' },
+	],
+	[
+		'templates.create',
+		{ name: 'a', image: 'b', private: true, docker_login_pass: '[set]' },
+	],
+	[
+		'templates.update',
+		{
+			id: 5,
+			hash_id: 'a',
+			name: 'a',
+			image: 'b',
+			private: true,
+			env: '-e A=[set]',
+		},
+	],
+	[
+		'templates.update',
+		{
+			id: 5,
+			hash_id: 'a',
+			name: 'a',
+			image: 'b',
+			private: true,
+			docker_login_pass: '[set]',
+		},
+	],
+	[
+		'workergroups.update',
+		{ id: 1, endpoint_id: 2, launch_args: '--env A=[set]' },
+	],
 	[
 		'instances.create',
 		{

@@ -91,6 +91,33 @@ it('hides keys, notebook tokens and the values of variables', async () => {
 	});
 });
 
+it.each([
+	['-e A=s1 -p 80:80 --env B=s2', '-e A=[set] -p 80:80 --env B=[set]'],
+	['-eA=s1 --env=B=s2 --disk=50', '-eA=[set] --env=B=[set] --disk=50'],
+	[`-e A="s1 s2" -e 'B=s3 s4' -h box`, '-e A=[set] -e B=[set] -h box'],
+	['-e A=s1\\ s2 --ssh', '-e A=[set] --ssh'],
+	[`--env '-e A=s1 -p 80:80' --ssh`, `--env '-e A=[set] -p 80:80' --ssh`],
+	[`--login '-u sam -p s1 docker.io' --ssh`, '--login [set] --ssh'],
+	['--token=s1 --hf-token s2', '--token=[set] --hf-token [set]'],
+	['-p 80:80 "never closed s1', '-p 80:80 [set]'],
+])('shows the options %s without the values', async (given, shown) => {
+	answer({
+		success: true,
+		templates_found: 1,
+		templates: [{ id: 5, env: given }],
+	});
+	const { templates } = await app.templates.search({
+		select_filters: { id: { eq: 5 } },
+	});
+	expect(templates![0]).toMatchObject({ env: shown });
+	answer({ success: true, results: [{ id: 1, launch_args: given }] });
+	expect(await app.workergroups.list({})).toEqual({
+		success: true,
+		results: [{ id: 1, launch_args: shown }],
+	});
+	expect(shown).not.toMatch(/s\d/);
+});
+
 it('shows only the host of a webhook address', async () => {
 	answer({
 		success: true,
@@ -112,14 +139,14 @@ it('sends what a template read shows for a password back as it is', async () => 
 	answer({
 		success: true,
 		templates_found: 1,
-		templates: [{ id: 5, docker_login_pass: 'plain', env: '-e A=1' }],
+		templates: [{ id: 5, docker_login_pass: 'plain', env: '-p 80:80' }],
 	});
 	const { templates } = await app.templates.search({
 		select_filters: { id: { eq: 5 } },
 	});
 	expect(templates![0]).toMatchObject({
 		docker_login_pass: '********',
-		env: '-e A=1',
+		env: '-p 80:80',
 	});
 	answer({ success: true });
 	await app.templates.update({
