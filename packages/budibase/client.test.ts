@@ -119,6 +119,13 @@ const customers = {
 		},
 	},
 };
+const script = (code: string) =>
+	`{{ js "${Buffer.from(code).toString('base64')}" }}`;
+/** The table orders with another script in its column label. */
+const labelled = (code: string) => ({
+	...orders,
+	schema: { ...schema, label: { ...schema.label, formula: script(code) } },
+});
 const withFormula = (formula: string, formulaType = 'static') => ({
 	...customers,
 	schema: {
@@ -1089,6 +1096,13 @@ test.each<[string, Id, Args, unknown[], string]>([
 		'label (table orders)',
 	],
 	[
+		'a table whose rows a script could use',
+		'tables.update',
+		{ ...T, name: 'sales' },
+		[orders, [orders, withFormula(script('return $("ord" + "ers").length'))]],
+		'may use rows of this table',
+	],
+	[
 		'a column that a formula of another table names',
 		'tables.deleteColumns',
 		{ ...T, columns: ['amount'] },
@@ -1291,6 +1305,21 @@ test.each<[string, Id, Args, unknown[]]>([
 		],
 	],
 	[
+		'a script that names other columns plainly',
+		'tables.renameColumn',
+		{ ...T, column: 'state', new_name: 'kind' },
+		[
+			orders,
+			[
+				labelled(
+					'const a = $("city"), b = $( \'amount\' );\nreturn `${a} $${b}` + " costs $5 or $ " + $(`note`)',
+				),
+			],
+			[],
+			[],
+		],
+	],
+	[
 		'a column with the same name in another table',
 		'tables.renameColumn',
 		{ ...T, column: 'state', new_name: 'kind' },
@@ -1300,6 +1329,29 @@ test.each<[string, Id, Args, unknown[]]>([
 	replies = [...looks, orders].map(replyOf);
 	await send(options, id, args);
 	expect(last()).toBe(`PUT tables/${TA}`);
+});
+
+test.each([
+	String.raw`return $("ci\u0074y")`,
+	'return $("ci" + "ty")',
+	'const c = "ty"; return $(`ci${c}`)',
+	'const read = $; return read("ci" + "ty")',
+	'return ["ci" + "ty"].map($)[0]',
+	'return $.call(null, ["ci", "ty"].join(""))',
+	String.raw`return \u0024("ci" + "ty")`,
+	'const it = "it\'s"; return `it\'s ${$(["ci", "ty"].join(""))}`',
+])('keeps a column that a script could name: %s', async (code) => {
+	for (const [id, args] of [
+		['tables.deleteColumns', { ...T, columns: ['city'] }],
+		['tables.renameColumn', { ...T, column: 'city', new_name: 'town' }],
+	] as const) {
+		calls.length = 0;
+		replies = [orders, [labelled(code)], []].map(replyOf);
+		await expect(send(options, id, args)).rejects.toThrow(
+			'label (table orders, which puts the names of its columns together and may use it)',
+		);
+		expect(calls.some(({ method }) => method === 'PUT')).toBe(false);
+	}
 });
 
 // The secret of each is the same, so one look finds it.

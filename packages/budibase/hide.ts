@@ -71,6 +71,16 @@ const HOOK_HOST =
 const HOOK_PATH = /hook|\/services\/T|\/bot\d+:|\/triggers?\//i;
 const QUERY = /^(?:code|key|sig|sv|session|sid|pw|pass|x-amz-.*|x-goog-.*)$/i;
 
+/** A name can be written as %74oken. One that cannot be read counts as a secret. */
+function secretQuery(name: string) {
+	try {
+		const plain = decodeURIComponent(name);
+		return secretName(plain) || QUERY.test(plain);
+	} catch {
+		return true;
+	}
+}
+
 /** Hides the login of an address, the rest of a webhook address, and secrets in its query. */
 export function hideAddress(
 	address: string,
@@ -121,9 +131,7 @@ export function hideAddress(
 			.replace(
 				/([?&;#])([^=&;#\s]{1,200})=([^&;#\s]*)/g,
 				(all, sign: string, name: string, value: string) =>
-					value && (secretName(name) || QUERY.test(name))
-						? `${sign}${name}=${cover(value)}`
-						: all,
+					value && secretQuery(name) ? `${sign}${name}=${cover(value)}` : all,
 			)
 	);
 }
@@ -416,7 +424,8 @@ function named(text: string, take: Cover, code: boolean) {
 		if (code && !written(text, place, found.index)) continue;
 		if (
 			!value ||
-			EMPTY.test(value.replace(/[\s,;})\]]+$/, '')) ||
+			// Behind --password, none is a password like any other.
+			(!option && !found[1] && EMPTY.test(value.replace(/[\s,;})\]]+$/, ''))) ||
 			REFERENCE.test(value.replace(/[,;]+$/, '')) ||
 			isCount(name, /^\d+(?![\w.-])/.exec(value)?.[0]) ||
 			(/^pass$/i.test(name) && /^\d+ [a-z]/i.test(value)) ||
@@ -679,7 +688,7 @@ export function servers(value: unknown, name = ''): string[] {
 	const text = String(value);
 	const found = [...text.matchAll(ADDRESS)].map(([one]) => {
 		const [, start, rest] = /^([^/]*\/\/)([\s\S]*)$/.exec(one)!;
-		return `${start}${rest!.replace(/^[^/?#]*@/, '').split(/[/?#,;)\]}]/, 1)[0]}`.toLowerCase();
+		return `${start}${/^(?:\{\{[^{}]*\}\}|[^/?#,;)\]}])*/.exec(rest!.replace(/^[^/?#]*@/, ''))![0]}`.toLowerCase();
 	});
 	for (const [, key, item] of text.matchAll(
 		/(?:^|\n)[ \t-]*["']?([\w-]{1,80})["']?[ \t]*[:=][ \t]*([^\n#]{1,300})/g,

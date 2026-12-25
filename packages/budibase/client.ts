@@ -707,17 +707,35 @@ function columnsUsed(view: Loose) {
 const twice = (names: string[]) =>
 	names.find((name, at) => names.indexOf(name) !== at);
 
-/** Whether a formula uses a column. JavaScript stands in it encoded. */
-function uses(formula: unknown, column: unknown) {
-	const code = [...String(formula ?? '').matchAll(/\{\{([\s\S]*?)\}\}/g)].map(
-		([, inside = '']) =>
-			inside.replace(/^\s*js\s+["']([\w+/=]*)["']\s*$/, (_, text: string) =>
-				Buffer.from(text, 'base64').toString('utf8'),
-			),
+/** The parts of a formula that are worked out. JavaScript stands in it encoded. */
+const codeOf = (formula: unknown) =>
+	[...String(formula ?? '').matchAll(/\{\{([\s\S]*?)\}\}/g)].map(
+		([, inside = '']) => {
+			const script = /^\s*js\s+["']([\w+/=]*)["']\s*$/.exec(inside)?.[1];
+			return script === undefined
+				? { text: inside, js: false }
+				: { text: Buffer.from(script, 'base64').toString('utf8'), js: true };
+		},
 	);
+/** JavaScript reads a column with $("name"). */
+const READS = /(?<![\w$])\$\(\s*(?:"[^"\\\n]*"|'[^'\\\n]*'|`[^`\\$]*`)\s*\)/g;
+/** What is left of $ then: called with something else, or handed on under another name. */
+const OTHERWISE =
+	/\$\s*[(.`?]|[=(,[:?&|{]\s*\$\s*(?:[;,)\]}\n]|$)|\\u(?:0024|\{0*24\})/;
+/** Whether a script asks for columns by names that do not stand in it. */
+const unclear = (formula: unknown) =>
+	codeOf(formula).some(
+		({ text, js }) => js && OTHERWISE.test(text.replace(READS, ' ')),
+	);
+/** Whether a formula uses a column, or could. */
+function uses(formula: unknown, column: unknown) {
 	const name = String(column).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-	return new RegExp(`(?<![\\p{L}\\p{N}_])${name}(?![\\p{L}\\p{N}_])`, 'u').test(
-		code.join('\n'),
+	const named = new RegExp(
+		`(?<![\\p{L}\\p{N}_])${name}(?![\\p{L}\\p{N}_])`,
+		'u',
+	);
+	return (
+		unclear(formula) || codeOf(formula).some(({ text }) => named.test(text))
 	);
 }
 
@@ -835,7 +853,7 @@ export async function send(resolved: string, id: Id, args: Loose) {
 			);
 			if (stored)
 				throw new Error(
-					`The static formula ${stored.name} of the table ${one.name} uses rows of this table, and would no longer be kept up to date after a change through the API. Nothing was changed. Change this table in the builder.`,
+					`The static formula ${stored.name} of the table ${one.name} ${unclear(stored.formula) ? 'puts the names of its columns together, so it may use' : 'uses'} rows of this table, and would no longer be kept up to date after a change through the API. Nothing was changed. Change this table in the builder.`,
 				);
 		}
 		const views = await viewsOf(table_id);
@@ -918,7 +936,10 @@ export async function send(resolved: string, id: Id, args: Loose) {
 						);
 					}),
 				)
-				.map(({ name }) => `${name} (table ${one.name})`),
+				.map(
+					({ name, formula }) =>
+						`${name} (table ${one.name}${unclear(formula) ? ', which puts the names of its columns together and may use it' : ''})`,
+				),
 		);
 		if (formulas.length)
 			throw new Error(
