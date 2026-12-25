@@ -47,13 +47,19 @@ function call(id: string, args: Json, ctx: object = { key }): Promise<Value> {
 }
 const mock = () => jest.spyOn(globalThis, 'fetch');
 const byId: Record<string, Route> = routes;
+// The item record of the reference. Its link table adds fx:cart while the item is in
+// an open cart, and fx:transaction once it belongs to a paid order.
+const item = cases.find((c) => c.id === 'cartItems.update')!.response as {
+	_links: object;
+};
 const itemOf = (kind: string) => ({
+	...item,
 	_links: {
+		...item._links,
 		['fx:' + kind.slice(0, -1)]: {
 			href: 'https://api.foxycart.com/' + kind + '/77',
 		},
 	},
-	name: 'basic',
 });
 const byRisk = (risk: string) =>
 	cases.find((c) => byId[c.id]!.riskLevel === risk)!;
@@ -129,12 +135,27 @@ it('refuses a malformed token before a request and never repeats it', async () =
 });
 it('keeps path values inside their segment', async () => {
 	const spy = mock();
-	const c = cases.find((x) => /\{/.test(byId[x.id]!.path))!;
-	const field = /\{(\w+)\}/.exec(byId[c.id]!.path)![1]!;
-	for (const bad of ['..', 'a/b', 'a\\b', ''])
-		await expect(call(c.id, { ...c.args, [field]: bad })).rejects.toThrow(
-			field,
-		);
+	const bad = [
+		...['', '.', '..', '%2e%2e', '%252e%252e', '%2E.', 'a/b', '../a', 'a\\b'],
+		...['a%2Fb', 'a%252Fb', 'a%5Cb', 'a?b=1', 'a#b', ' ', 'a\tb', 'a\nb', ' a'],
+	];
+	const paths: [string, Json, string][] = [
+		...cases.map((c): [string, Json, string] => [
+			c.id,
+			c.args,
+			byId[c.id]!.path,
+		]),
+	];
+	let checked = 0;
+	for (const [id, args, path] of paths)
+		for (const [, field] of path.matchAll(/\{(\w+)\}/g))
+			for (const value of bad) {
+				checked++;
+				await expect(call(id, { ...args, [field!]: value })).rejects.toThrow(
+					'input at ' + field,
+				);
+			}
+	expect(checked).toBeGreaterThan(0);
 	expect(spy).not.toHaveBeenCalled();
 });
 it('names an unknown field without sending it', async () => {
@@ -242,6 +263,8 @@ it('does not return a refusal inside a 200 as a record', async () => {
 });
 // Each of these publishes, shares, or replaces or removes something saved.
 it.each([
+	'customerAttributes.update',
+	'storeAttributes.update',
 	'transactions.refund',
 	'carts.charge',
 	'carts.createLink',
@@ -345,6 +368,17 @@ it.each<[string, Json, string]>([
 	['cartItems.update', { item_id: 1, body: { quantity: 0 } }, 'body.quantity'],
 	['cartItems.update', { item_id: 1, body: { price: -1 } }, 'body.price'],
 	['taxes.update', { tax_id: 1, body: { rate: 0 } }, 'body.rate'],
+	[
+		'giftCardCodes.create',
+		{ gift_card_id: 1, body: { code: '***TSXQ', current_balance: 5 } },
+		'body.code',
+	],
+	[
+		'giftCardCodes.update',
+		{ gift_card_code_id: 1, body: { end_date: '2026-12-31T99:99:99+99:99' } },
+		'body.end_date',
+	],
+	['customers.update', { customer_id: 1, body: {} }, 'body'],
 ])('%s refuses %j', async (id, args, place) => {
 	const spy = mock();
 	await expect(call(id, args)).rejects.toThrow('input at ' + place + '.');
@@ -407,7 +441,7 @@ it.each([
 	async (id, args) => {
 		const spy = mock()
 			.mockResolvedValueOnce(Response.json(itemOf('transactions')))
-			.mockResolvedValueOnce(Response.json({ _links: {}, name: 'basic' }))
+			.mockResolvedValueOnce(Response.json(item))
 			.mockResolvedValueOnce(new Response(''))
 			.mockResolvedValueOnce(Response.json({}, { status: 500 }));
 		await expect(call(id, { item_id: 5, ...args })).rejects.toThrow(
@@ -456,6 +490,29 @@ it('shows the host of a webhook address only, also inside another record', async
 	expect(await call('stores.get', { store_id: 1 })).toEqual({
 		webhook_url: 'https://example.org/***',
 		webhooks: [{ id: 5, url: 'https://example.org/***' }],
+	});
+});
+it('shows only the end of a gift card code, also inside another record', async () => {
+	const code = {
+		_links: {},
+		code: '37373-8LX2VW9D-JTSXQ',
+		current_balance: 12,
+	};
+	mock().mockResolvedValueOnce(
+		Response.json({
+			_embedded: {
+				'fx:items': [{ ...item, _embedded: { 'fx:gift_card_codes': [code] } }],
+			},
+			total_items: 1,
+		}),
+	);
+	const shown = JSON.stringify(await call('cartItems.list', { cart_id: 1 }));
+	expect(shown).toContain('"***TSXQ"');
+	expect(shown).not.toContain('8LX2VW9D');
+	mock().mockResolvedValueOnce(Response.json(code));
+	expect(await call('giftCardCodes.get', { gift_card_code_id: 1 })).toEqual({
+		code: '***TSXQ',
+		current_balance: 12,
 	});
 });
 it('returns the link to a finished report', async () => {

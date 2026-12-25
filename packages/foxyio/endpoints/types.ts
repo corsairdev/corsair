@@ -7,10 +7,11 @@ import { z } from 'zod';
 const identifier = z.union([z.number(), z.string().min(1)]);
 // The same in replies, where an empty text means that there is none.
 const reference = z.union([z.number(), z.string()]);
-// One path segment. encodeURIComponent handles the rest.
+// One part of a path. Anything that could lead to another route is refused, also
+// when it is encoded already. The client encodes the rest once.
 const segment = identifier.refine(
 	(v) =>
-		!['.', '..'].includes(String(v)) && !/[\\/\x00-\x1f\x7f]/.test(String(v)),
+		!/^\.{1,2}$/.test(String(v)) && !/[\\/%?#\s\x00-\x1f\x7f]/.test(String(v)),
 );
 // Amounts and counts come back as numbers or as decimal text.
 const numeric = z.union([z.number(), z.string()]);
@@ -45,7 +46,9 @@ const categoryUri = z
 	);
 const expiry = z
 	.string()
-	.regex(/^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(Z|[+-]\d\d:?\d\d)$/)
+	.regex(
+		/^\d{4}-\d\d-\d\dT([01]\d|2[0-3]):[0-5]\d:[0-5]\d(Z|[+-]([01]\d|2[0-3]):?[0-5]\d)$/,
+	)
 	.refine(exists, 'Use a date that exists');
 const positive = z.union([
 	z.number().int().positive(),
@@ -694,7 +697,7 @@ const storeReportsReportRecord = z.looseObject({
 });
 const stamp = z
 	.string()
-	.regex(/^\d{4}-\d\d-\d\d \d\d:\d\d:\d\d$/)
+	.regex(/^\d{4}-\d\d-\d\d ([01]\d|2[0-3]):[0-5]\d:[0-5]\d$/)
 	.refine(exists, 'Use a date that exists')
 	.describe('Such as 2026-12-31 23:59:59, in the timezone of the store.');
 const storePaymentMethodsExpiringPaymentMethodExpiringRecord = z.looseObject({
@@ -788,7 +791,10 @@ export const foxyioEndpointInputSchemas = {
 					.optional()
 					.describe('A tax identification number for this customer.'),
 			})
-			.refine((v) => Object.keys(v).length > 0, 'Send at least one field'),
+			.refine(
+				(v) => Object.values(v).some((x) => x !== undefined),
+				'Send at least one field',
+			),
 	}),
 	'customers.changeEmail': z.strictObject({
 		customer_id: positive,
@@ -936,7 +942,10 @@ export const foxyioEndpointInputSchemas = {
 					.optional()
 					.describe('The phone of this address.'),
 			})
-			.refine((v) => Object.keys(v).length > 0, 'Send at least one field'),
+			.refine(
+				(v) => Object.values(v).some((x) => x !== undefined),
+				'Send at least one field',
+			),
 	}),
 	'customerAddresses.delete': z.strictObject({ address_id: positive }),
 	'storeAttributes.list': z.strictObject({
@@ -973,7 +982,10 @@ export const foxyioEndpointInputSchemas = {
 				name: z.string().min(1).max(500).optional(),
 				value: z.string().min(1).max(1000).optional(),
 			})
-			.refine((v) => Object.keys(v).length > 0, 'Send at least one field'),
+			.refine(
+				(v) => Object.values(v).some((x) => x !== undefined),
+				'Send at least one field',
+			),
 	}),
 	'storeAttributes.delete': z.strictObject({ attribute_id: positive }),
 	'customerAttributes.list': z.strictObject({
@@ -1010,7 +1022,10 @@ export const foxyioEndpointInputSchemas = {
 				name: z.string().min(1).max(500).optional(),
 				value: z.string().min(1).max(1000).optional(),
 			})
-			.refine((v) => Object.keys(v).length > 0, 'Send at least one field'),
+			.refine(
+				(v) => Object.values(v).some((x) => x !== undefined),
+				'Send at least one field',
+			),
 	}),
 	'customerAttributes.delete': z.strictObject({ attribute_id: positive }),
 	'transactionAttributes.list': z.strictObject({
@@ -1047,7 +1062,10 @@ export const foxyioEndpointInputSchemas = {
 				name: z.string().min(1).max(500).optional(),
 				value: z.string().min(1).max(1000).optional(),
 			})
-			.refine((v) => Object.keys(v).length > 0, 'Send at least one field'),
+			.refine(
+				(v) => Object.values(v).some((x) => x !== undefined),
+				'Send at least one field',
+			),
 	}),
 	'transactionAttributes.delete': z.strictObject({ attribute_id: positive }),
 	'subscriptionAttributes.list': z.strictObject({
@@ -1084,7 +1102,10 @@ export const foxyioEndpointInputSchemas = {
 				name: z.string().min(1).max(500).optional(),
 				value: z.string().min(1).max(1000).optional(),
 			})
-			.refine((v) => Object.keys(v).length > 0, 'Send at least one field'),
+			.refine(
+				(v) => Object.values(v).some((x) => x !== undefined),
+				'Send at least one field',
+			),
 	}),
 	'subscriptionAttributes.delete': z.strictObject({ attribute_id: positive }),
 	'transactions.list': z.strictObject({
@@ -1221,7 +1242,10 @@ export const foxyioEndpointInputSchemas = {
 						"If a subscription payment is missed, this amount will be increased by that payment. The next time the subscription runs, it will be charged automatically, depending on your store's subscription settings. In the store's currency, such as 19.95, not cents.",
 					),
 			})
-			.refine((v) => Object.keys(v).length > 0, 'Send at least one field'),
+			.refine(
+				(v) => Object.values(v).some((x) => x !== undefined),
+				'Send at least one field',
+			),
 	}),
 	'subscriptions.cancel': z.strictObject({
 		subscription_id: positive,
@@ -1510,7 +1534,10 @@ export const foxyioEndpointInputSchemas = {
 					.optional()
 					.describe('The phone of the shipping address.'),
 			})
-			.refine((v) => Object.keys(v).length > 0, 'Send at least one field'),
+			.refine(
+				(v) => Object.values(v).some((x) => x !== undefined),
+				'Send at least one field',
+			),
 	}),
 	'carts.charge': z.strictObject({ cart_id: positive }),
 	'carts.createLink': z.strictObject({ cart_id: positive }),
@@ -1724,7 +1751,10 @@ export const foxyioEndpointInputSchemas = {
 						'The full image url for the customer to view an image of this item online.',
 					),
 			})
-			.refine((v) => Object.keys(v).length > 0, 'Send at least one field'),
+			.refine(
+				(v) => Object.values(v).some((x) => x !== undefined),
+				'Send at least one field',
+			),
 	}),
 	'cartItems.delete': z.strictObject({ item_id: positive }),
 	'cartItems.listOptions': z.strictObject({
@@ -2057,7 +2087,10 @@ export const foxyioEndpointInputSchemas = {
 						'This parameter is used for coupon calculation amount in tax inclusive mode. Must be between 0 and 1.',
 					),
 			})
-			.refine((v) => Object.keys(v).length > 0, 'Send at least one field'),
+			.refine(
+				(v) => Object.values(v).some((x) => x !== undefined),
+				'Send at least one field',
+			),
 	}),
 	'coupons.delete': z.strictObject({ coupon_id: positive }),
 	'couponCodes.list': z.strictObject({
@@ -2145,7 +2178,7 @@ export const foxyioEndpointInputSchemas = {
 		body: z.strictObject({
 			code: z
 				.string()
-				.max(50)
+				.regex(/^[^*]+$/, 'Send the whole code')
 				.describe(
 					'The string value of this gift card code which your customer will add to their cart to use this gift card.',
 				),
@@ -2192,7 +2225,10 @@ export const foxyioEndpointInputSchemas = {
 						'PATCH-only field to link or unlink a gift card code to a customer.',
 					),
 			})
-			.refine((v) => Object.keys(v).length > 0, 'Send at least one field'),
+			.refine(
+				(v) => Object.values(v).some((x) => x !== undefined),
+				'Send at least one field',
+			),
 	}),
 	'giftCardCodes.sendEmail': z.strictObject({ gift_card_code_id: positive }),
 	'giftCardCodes.delete': z.strictObject({ gift_card_code_id: positive }),
@@ -2268,7 +2304,10 @@ export const foxyioEndpointInputSchemas = {
 						'The tax rate to be applied for this tax. For 10%, use 10. Greater than 0.',
 					),
 			})
-			.refine((v) => Object.keys(v).length > 0, 'Send at least one field'),
+			.refine(
+				(v) => Object.values(v).some((x) => x !== undefined),
+				'Send at least one field',
+			),
 	}),
 	'downloadables.list': z.strictObject({
 		store_id: positive,
@@ -2379,7 +2418,10 @@ export const foxyioEndpointInputSchemas = {
 					.optional()
 					.describe('Foxy shows 1 or 0 here.'),
 			})
-			.refine((v) => Object.keys(v).length > 0, 'Send at least one field'),
+			.refine(
+				(v) => Object.values(v).some((x) => x !== undefined),
+				'Send at least one field',
+			),
 	}),
 	'webhooks.delete': z.strictObject({ webhook_id: positive }),
 };

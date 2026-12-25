@@ -136,7 +136,7 @@ function maskUrl(value: Unchecked) {
 	try {
 		const url = new URL(value);
 		const bare = !url.username && !url.password && !url.search && !url.hash;
-		return bare && url.pathname === '/' ? value : url.origin + '/***';
+		return bare && url.pathname === '/' ? url.origin : url.origin + '/***';
 	} catch {
 		return '***';
 	}
@@ -168,6 +168,9 @@ function tidy(value: Unchecked, masked: boolean): Unchecked {
 			related[name.replace('fx:', '')] = Number(id[1]);
 	}
 	if (Object.keys(related).length) out.related = related;
+	// A gift card code is money for whoever has it.
+	if (typeof out.code === 'string' && 'current_balance' in out)
+		out.code = '***' + out.code.slice(-4);
 	if (links['fx:download_url'])
 		out.download_url = hrefOf(links['fx:download_url']);
 	if ('total_items' in fields)

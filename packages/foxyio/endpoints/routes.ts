@@ -189,9 +189,9 @@ export const routes = {
 		method: 'PATCH',
 		path: '/store_attributes/{attribute_id}',
 		query: [],
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			'Change the name or value of an attribute of a store. If it is public, anyone can see the new text.',
+			'Change the name or value of an attribute of a store. If it is public, anyone can see the new text at once.',
 	},
 	'storeAttributes.delete': {
 		method: 'DELETE',
@@ -230,9 +230,9 @@ export const routes = {
 		method: 'PATCH',
 		path: '/customer_attributes/{attribute_id}',
 		query: [],
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			'Change the name or value of an attribute of a customer. If it is public, anyone can see the new text.',
+			'Change the name or value of an attribute of a customer. If it is public, anyone can see the new text at once.',
 	},
 	'customerAttributes.delete': {
 		method: 'DELETE',
@@ -271,9 +271,9 @@ export const routes = {
 		method: 'PATCH',
 		path: '/transaction_attributes/{attribute_id}',
 		query: [],
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			'Change the name or value of an attribute of a transaction. If it is public, anyone can see the new text.',
+			'Change the name or value of an attribute of a transaction. If it is public, anyone can see the new text at once.',
 	},
 	'transactionAttributes.delete': {
 		method: 'DELETE',
@@ -312,9 +312,9 @@ export const routes = {
 		method: 'PATCH',
 		path: '/subscription_attributes/{attribute_id}',
 		query: [],
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			'Change the name or value of an attribute of a subscription. If it is public, anyone can see the new text.',
+			'Change the name or value of an attribute of a subscription. If it is public, anyone can see the new text at once.',
 	},
 	'subscriptionAttributes.delete': {
 		method: 'DELETE',
@@ -793,7 +793,7 @@ export const routes = {
 		query: ['limit', 'offset', 'order', 'filter', 'zoom'],
 		riskLevel: 'read',
 		description:
-			'List the gift card codes of a store with their balance. Anyone who has a code can spend it.',
+			'List the gift card codes of a store with their balance. Anyone who has a code can spend it, so only its last 4 characters show. Filter by code to look one up.',
 		spread: 'filter',
 	},
 	'giftCardCodes.get': {
@@ -801,7 +801,8 @@ export const routes = {
 		path: '/gift_card_codes/{gift_card_code_id}',
 		query: ['zoom'],
 		riskLevel: 'read',
-		description: 'Read one gift card code with its balance.',
+		description:
+			'Read one gift card code with its balance. Only the last 4 characters of the code show.',
 	},
 	'giftCardCodes.create': {
 		method: 'POST',
