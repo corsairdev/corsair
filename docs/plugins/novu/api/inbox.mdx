@@ -1,0 +1,1298 @@
+---
+title: "Novu API: Inbox"
+sidebarTitle: "Inbox"
+description: "Novu API reference for Inbox: 16 `novu.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Novu API reference](/plugins/novu/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## archive
+
+`inbox.archive`
+
+Archive one inbox notification.
+
+**Risk:** `write`
+
+```ts
+await corsair.novu.api.inbox.archive({ subscriberId: 'customer-123', notificationId: '507f1f77bcf86cd799439011' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subscriberId` | `string \| number` | Yes | The identifier of the subscriber |
+| `notificationId` | `string \| number` | Yes | The identifier of the notification |
+| `contextKeys` | `string[]` | No | Context keys for filtering |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  transactionId?: string | number | null,
+  subject?: string | null,
+  body?: string | null,
+  to?: {
+    id?: string | number | null,
+    firstName?: string | null,
+    lastName?: string | null,
+    avatar?: string | null,
+    subscriberId?: string | number | null
+  } | null,
+  isRead?: boolean | null,
+  isSeen?: boolean | null,
+  isArchived?: boolean | null,
+  isSnoozed?: boolean | null,
+  snoozedUntil?: string | null,
+  deliveredAt?: (string | null)[] | null,
+  createdAt?: string | null,
+  readAt?: string | null,
+  firstSeenAt?: string | null,
+  archivedAt?: string | null,
+  avatar?: string | null,
+  primaryAction?: {
+    label?: string | null,
+    isCompleted?: boolean | null,
+    redirect?: {
+      url?: string | null,
+      target?: string | null
+    } | null
+  } | null,
+  secondaryAction?: {
+    label?: string | null,
+    isCompleted?: boolean | null,
+    redirect?: {
+      url?: string | null,
+      target?: string | null
+    } | null
+  } | null,
+  channelType?: string | null,
+  tags?: (string | null)[] | null,
+  data?: Record<string, JsonValue> | null,
+  redirect?: {
+    url?: string | null,
+    target?: string | null
+  } | null,
+  workflow?: {
+    id?: string | number | null,
+    identifier?: string | null,
+    name?: string | null,
+    critical?: boolean | null,
+    tags?: (string | null)[] | null,
+    data?: Record<string, JsonValue> | null,
+    severity?: string | null
+  } | null,
+  severity?: string | null,
+  redaction?: {
+    hidden?: (string | null)[] | null,
+    wholeBlocks?: (string | null)[] | null,
+    filtered?: {
+      path?: string | null,
+      word?: string | null
+    }[] | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## archiveAll
+
+`inbox.archiveAll`
+
+Archive every matching notification. Without a filter it covers the whole inbox.
+
+**Risk:** `write`
+
+```ts
+await corsair.novu.api.inbox.archiveAll({
+	subscriberId: 'customer-123',
+	body: {
+		tags: ['orders'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subscriberId` | `string \| number` | Yes | The identifier of the subscriber |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  tags?: string[] | {
+    and: {
+      or: string[]
+    }[]
+  },
+  data?: string,
+  contextKeys?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+
+## archiveRead
+
+`inbox.archiveRead`
+
+Archive every matching notification that is already read.
+
+**Risk:** `write`
+
+```ts
+await corsair.novu.api.inbox.archiveRead({
+	subscriberId: 'customer-123',
+	body: {
+		tags: ['orders'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subscriberId` | `string \| number` | Yes | The identifier of the subscriber |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  tags?: string[] | {
+    and: {
+      or: string[]
+    }[]
+  },
+  data?: string,
+  contextKeys?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+
+## completeAction
+
+`inbox.completeAction`
+
+Mark the primary or secondary button of a notification as done.
+
+**Risk:** `write`
+
+```ts
+await corsair.novu.api.inbox.completeAction({ subscriberId: 'customer-123', notificationId: '507f1f77bcf86cd799439011', actionType: 'primary' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subscriberId` | `string \| number` | Yes | The identifier of the subscriber |
+| `notificationId` | `string \| number` | Yes | The identifier of the notification |
+| `actionType` | `primary \| secondary` | Yes | The type of action (primary or secondary) |
+| `contextKeys` | `string[]` | No | Context keys for filtering |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  transactionId?: string | number | null,
+  subject?: string | null,
+  body?: string | null,
+  to?: {
+    id?: string | number | null,
+    firstName?: string | null,
+    lastName?: string | null,
+    avatar?: string | null,
+    subscriberId?: string | number | null
+  } | null,
+  isRead?: boolean | null,
+  isSeen?: boolean | null,
+  isArchived?: boolean | null,
+  isSnoozed?: boolean | null,
+  snoozedUntil?: string | null,
+  deliveredAt?: (string | null)[] | null,
+  createdAt?: string | null,
+  readAt?: string | null,
+  firstSeenAt?: string | null,
+  archivedAt?: string | null,
+  avatar?: string | null,
+  primaryAction?: {
+    label?: string | null,
+    isCompleted?: boolean | null,
+    redirect?: {
+      url?: string | null,
+      target?: string | null
+    } | null
+  } | null,
+  secondaryAction?: {
+    label?: string | null,
+    isCompleted?: boolean | null,
+    redirect?: {
+      url?: string | null,
+      target?: string | null
+    } | null
+  } | null,
+  channelType?: string | null,
+  tags?: (string | null)[] | null,
+  data?: Record<string, JsonValue> | null,
+  redirect?: {
+    url?: string | null,
+    target?: string | null
+  } | null,
+  workflow?: {
+    id?: string | number | null,
+    identifier?: string | null,
+    name?: string | null,
+    critical?: boolean | null,
+    tags?: (string | null)[] | null,
+    data?: Record<string, JsonValue> | null,
+    severity?: string | null
+  } | null,
+  severity?: string | null,
+  redaction?: {
+    hidden?: (string | null)[] | null,
+    wholeBlocks?: (string | null)[] | null,
+    filtered?: {
+      path?: string | null,
+      word?: string | null
+    }[] | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## count
+
+`inbox.count`
+
+Count a subscriber's inbox notifications for up to 30 filters.
+
+**Risk:** `read`
+
+```ts
+await corsair.novu.api.inbox.count({ subscriberId: 'customer-123', filters: '[{"read":false}]' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subscriberId` | `string \| number` | Yes | The identifier of the subscriber |
+| `filters` | `string` | Yes | Array of filter objects (max 30) to count notifications by different criteria |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  count?: number | string | null,
+  filter?: Record<string, JsonValue> | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`inbox.list`
+
+List the notifications in a subscriber's inbox, newest first. Pass the last ID as after while hasMore is true.
+
+**Risk:** `read`
+
+```ts
+await corsair.novu.api.inbox.list({ subscriberId: 'customer-123', limit: 10, read: false });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subscriberId` | `string \| number` | Yes | The identifier of the subscriber |
+| `limit` | `number` | No | Default 10. |
+| `after` | `string` | No | — |
+| `offset` | `number` | No | — |
+| `tags` | `string[]` | No | Filter by workflow tags. Returns notifications that have any of the given tags. |
+| `read` | `boolean` | No | Filter by read/unread state |
+| `archived` | `boolean` | No | Filter by archived state |
+| `snoozed` | `boolean` | No | Filter by snoozed state |
+| `seen` | `boolean` | No | Filter by seen state |
+| `data` | `string` | No | Filter by data attributes (JSON string) |
+| `severity` | `(high \| medium \| low \| none)[]` | No | Filter by severity levels |
+| `createdGte` | `number` | No | Filter notifications created on or after this timestamp (Unix timestamp in milliseconds) |
+| `createdLte` | `number` | No | Filter notifications created on or before this timestamp (Unix timestamp in milliseconds) |
+| `contextKeys` | `string[]` | No | Context keys for filtering notifications in multi-context scenarios |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `hasMore` | `boolean \| null` | No | — |
+| `filter` | `Record<string, JsonValue> \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  transactionId?: string | number | null,
+  subject?: string | null,
+  body?: string | null,
+  to?: {
+    id?: string | number | null,
+    firstName?: string | null,
+    lastName?: string | null,
+    avatar?: string | null,
+    subscriberId?: string | number | null
+  } | null,
+  isRead?: boolean | null,
+  isSeen?: boolean | null,
+  isArchived?: boolean | null,
+  isSnoozed?: boolean | null,
+  snoozedUntil?: string | null,
+  deliveredAt?: (string | null)[] | null,
+  createdAt?: string | null,
+  readAt?: string | null,
+  firstSeenAt?: string | null,
+  archivedAt?: string | null,
+  avatar?: string | null,
+  primaryAction?: {
+    label?: string | null,
+    isCompleted?: boolean | null,
+    redirect?: {
+      url?: string | null,
+      target?: string | null
+    } | null
+  } | null,
+  secondaryAction?: {
+    label?: string | null,
+    isCompleted?: boolean | null,
+    redirect?: {
+      url?: string | null,
+      target?: string | null
+    } | null
+  } | null,
+  channelType?: string | null,
+  tags?: (string | null)[] | null,
+  data?: Record<string, JsonValue> | null,
+  redirect?: {
+    url?: string | null,
+    target?: string | null
+  } | null,
+  workflow?: {
+    id?: string | number | null,
+    identifier?: string | null,
+    name?: string | null,
+    critical?: boolean | null,
+    tags?: (string | null)[] | null,
+    data?: Record<string, JsonValue> | null,
+    severity?: string | null
+  } | null,
+  severity?: string | null,
+  redaction?: {
+    hidden?: (string | null)[] | null,
+    wholeBlocks?: (string | null)[] | null,
+    filtered?: {
+      path?: string | null,
+      word?: string | null
+    }[] | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## markAllRead
+
+`inbox.markAllRead`
+
+Mark every matching notification as read. Without a filter it covers the whole inbox.
+
+**Risk:** `write`
+
+```ts
+await corsair.novu.api.inbox.markAllRead({
+	subscriberId: 'customer-123',
+	body: {
+		tags: ['orders'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subscriberId` | `string \| number` | Yes | The identifier of the subscriber |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  tags?: string[] | {
+    and: {
+      or: string[]
+    }[]
+  },
+  data?: string,
+  contextKeys?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+
+## markRead
+
+`inbox.markRead`
+
+Mark one inbox notification as read.
+
+**Risk:** `write`
+
+```ts
+await corsair.novu.api.inbox.markRead({ subscriberId: 'customer-123', notificationId: '507f1f77bcf86cd799439011' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subscriberId` | `string \| number` | Yes | The identifier of the subscriber |
+| `notificationId` | `string \| number` | Yes | The identifier of the notification |
+| `contextKeys` | `string[]` | No | Context keys for filtering |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  transactionId?: string | number | null,
+  subject?: string | null,
+  body?: string | null,
+  to?: {
+    id?: string | number | null,
+    firstName?: string | null,
+    lastName?: string | null,
+    avatar?: string | null,
+    subscriberId?: string | number | null
+  } | null,
+  isRead?: boolean | null,
+  isSeen?: boolean | null,
+  isArchived?: boolean | null,
+  isSnoozed?: boolean | null,
+  snoozedUntil?: string | null,
+  deliveredAt?: (string | null)[] | null,
+  createdAt?: string | null,
+  readAt?: string | null,
+  firstSeenAt?: string | null,
+  archivedAt?: string | null,
+  avatar?: string | null,
+  primaryAction?: {
+    label?: string | null,
+    isCompleted?: boolean | null,
+    redirect?: {
+      url?: string | null,
+      target?: string | null
+    } | null
+  } | null,
+  secondaryAction?: {
+    label?: string | null,
+    isCompleted?: boolean | null,
+    redirect?: {
+      url?: string | null,
+      target?: string | null
+    } | null
+  } | null,
+  channelType?: string | null,
+  tags?: (string | null)[] | null,
+  data?: Record<string, JsonValue> | null,
+  redirect?: {
+    url?: string | null,
+    target?: string | null
+  } | null,
+  workflow?: {
+    id?: string | number | null,
+    identifier?: string | null,
+    name?: string | null,
+    critical?: boolean | null,
+    tags?: (string | null)[] | null,
+    data?: Record<string, JsonValue> | null,
+    severity?: string | null
+  } | null,
+  severity?: string | null,
+  redaction?: {
+    hidden?: (string | null)[] | null,
+    wholeBlocks?: (string | null)[] | null,
+    filtered?: {
+      path?: string | null,
+      word?: string | null
+    }[] | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## markSeen
+
+`inbox.markSeen`
+
+Mark notifications as seen, by ID or by filter. Without either it covers the whole inbox.
+
+**Risk:** `write`
+
+```ts
+await corsair.novu.api.inbox.markSeen({
+	subscriberId: 'customer-123',
+	body: {
+		notificationIds: ['507f1f77bcf86cd799439011'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subscriberId` | `string \| number` | Yes | The identifier of the subscriber |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  notificationIds?: string[],
+  tags?: string[] | {
+    and: {
+      or: string[]
+    }[]
+  },
+  data?: string,
+  contextKeys?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+
+## markUnread
+
+`inbox.markUnread`
+
+Mark one inbox notification as unread.
+
+**Risk:** `write`
+
+```ts
+await corsair.novu.api.inbox.markUnread({ subscriberId: 'customer-123', notificationId: '507f1f77bcf86cd799439011' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subscriberId` | `string \| number` | Yes | The identifier of the subscriber |
+| `notificationId` | `string \| number` | Yes | The identifier of the notification |
+| `contextKeys` | `string[]` | No | Context keys for filtering |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  transactionId?: string | number | null,
+  subject?: string | null,
+  body?: string | null,
+  to?: {
+    id?: string | number | null,
+    firstName?: string | null,
+    lastName?: string | null,
+    avatar?: string | null,
+    subscriberId?: string | number | null
+  } | null,
+  isRead?: boolean | null,
+  isSeen?: boolean | null,
+  isArchived?: boolean | null,
+  isSnoozed?: boolean | null,
+  snoozedUntil?: string | null,
+  deliveredAt?: (string | null)[] | null,
+  createdAt?: string | null,
+  readAt?: string | null,
+  firstSeenAt?: string | null,
+  archivedAt?: string | null,
+  avatar?: string | null,
+  primaryAction?: {
+    label?: string | null,
+    isCompleted?: boolean | null,
+    redirect?: {
+      url?: string | null,
+      target?: string | null
+    } | null
+  } | null,
+  secondaryAction?: {
+    label?: string | null,
+    isCompleted?: boolean | null,
+    redirect?: {
+      url?: string | null,
+      target?: string | null
+    } | null
+  } | null,
+  channelType?: string | null,
+  tags?: (string | null)[] | null,
+  data?: Record<string, JsonValue> | null,
+  redirect?: {
+    url?: string | null,
+    target?: string | null
+  } | null,
+  workflow?: {
+    id?: string | number | null,
+    identifier?: string | null,
+    name?: string | null,
+    critical?: boolean | null,
+    tags?: (string | null)[] | null,
+    data?: Record<string, JsonValue> | null,
+    severity?: string | null
+  } | null,
+  severity?: string | null,
+  redaction?: {
+    hidden?: (string | null)[] | null,
+    wholeBlocks?: (string | null)[] | null,
+    filtered?: {
+      path?: string | null,
+      word?: string | null
+    }[] | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## remove
+
+`inbox.remove`
+
+Delete one inbox notification. This can't be undone.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.novu.api.inbox.remove({ subscriberId: 'customer-123', notificationId: '507f1f77bcf86cd799439011' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subscriberId` | `string \| number` | Yes | The identifier of the subscriber |
+| `notificationId` | `string \| number` | Yes | The identifier of the notification |
+| `contextKeys` | `string[]` | No | Context keys for filtering |
+
+
+
+**Output:** `null`
+
+
+---
+
+## removeAll
+
+`inbox.removeAll`
+
+Delete every notification that matches all the filters you give. Without a filter it empties the whole inbox. This can't be undone.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.novu.api.inbox.removeAll({
+	subscriberId: 'customer-123',
+	body: {
+		tags: ['orders'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subscriberId` | `string \| number` | Yes | The identifier of the subscriber |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  tags?: string[] | {
+    and: {
+      or: string[]
+    }[]
+  },
+  data?: string,
+  contextKeys?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+
+## revertAction
+
+`inbox.revertAction`
+
+Set a notification's button back to not done.
+
+**Risk:** `write`
+
+```ts
+await corsair.novu.api.inbox.revertAction({ subscriberId: 'customer-123', notificationId: '507f1f77bcf86cd799439011', actionType: 'primary' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subscriberId` | `string \| number` | Yes | The identifier of the subscriber |
+| `notificationId` | `string \| number` | Yes | The identifier of the notification |
+| `actionType` | `primary \| secondary` | Yes | The type of action (primary or secondary) |
+| `contextKeys` | `string[]` | No | Context keys for filtering |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  transactionId?: string | number | null,
+  subject?: string | null,
+  body?: string | null,
+  to?: {
+    id?: string | number | null,
+    firstName?: string | null,
+    lastName?: string | null,
+    avatar?: string | null,
+    subscriberId?: string | number | null
+  } | null,
+  isRead?: boolean | null,
+  isSeen?: boolean | null,
+  isArchived?: boolean | null,
+  isSnoozed?: boolean | null,
+  snoozedUntil?: string | null,
+  deliveredAt?: (string | null)[] | null,
+  createdAt?: string | null,
+  readAt?: string | null,
+  firstSeenAt?: string | null,
+  archivedAt?: string | null,
+  avatar?: string | null,
+  primaryAction?: {
+    label?: string | null,
+    isCompleted?: boolean | null,
+    redirect?: {
+      url?: string | null,
+      target?: string | null
+    } | null
+  } | null,
+  secondaryAction?: {
+    label?: string | null,
+    isCompleted?: boolean | null,
+    redirect?: {
+      url?: string | null,
+      target?: string | null
+    } | null
+  } | null,
+  channelType?: string | null,
+  tags?: (string | null)[] | null,
+  data?: Record<string, JsonValue> | null,
+  redirect?: {
+    url?: string | null,
+    target?: string | null
+  } | null,
+  workflow?: {
+    id?: string | number | null,
+    identifier?: string | null,
+    name?: string | null,
+    critical?: boolean | null,
+    tags?: (string | null)[] | null,
+    data?: Record<string, JsonValue> | null,
+    severity?: string | null
+  } | null,
+  severity?: string | null,
+  redaction?: {
+    hidden?: (string | null)[] | null,
+    wholeBlocks?: (string | null)[] | null,
+    filtered?: {
+      path?: string | null,
+      word?: string | null
+    }[] | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## snooze
+
+`inbox.snooze`
+
+Hide one inbox notification until a time.
+
+**Risk:** `write`
+
+```ts
+await corsair.novu.api.inbox.snooze({
+	subscriberId: 'customer-123',
+	notificationId: '507f1f77bcf86cd799439011',
+	body: { snoozeUntil: '2027-01-10T09:00:00.000Z' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subscriberId` | `string \| number` | Yes | The identifier of the subscriber |
+| `notificationId` | `string \| number` | Yes | The identifier of the notification |
+| `contextKeys` | `string[]` | No | Context keys for filtering |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  snoozeUntil: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  transactionId?: string | number | null,
+  subject?: string | null,
+  body?: string | null,
+  to?: {
+    id?: string | number | null,
+    firstName?: string | null,
+    lastName?: string | null,
+    avatar?: string | null,
+    subscriberId?: string | number | null
+  } | null,
+  isRead?: boolean | null,
+  isSeen?: boolean | null,
+  isArchived?: boolean | null,
+  isSnoozed?: boolean | null,
+  snoozedUntil?: string | null,
+  deliveredAt?: (string | null)[] | null,
+  createdAt?: string | null,
+  readAt?: string | null,
+  firstSeenAt?: string | null,
+  archivedAt?: string | null,
+  avatar?: string | null,
+  primaryAction?: {
+    label?: string | null,
+    isCompleted?: boolean | null,
+    redirect?: {
+      url?: string | null,
+      target?: string | null
+    } | null
+  } | null,
+  secondaryAction?: {
+    label?: string | null,
+    isCompleted?: boolean | null,
+    redirect?: {
+      url?: string | null,
+      target?: string | null
+    } | null
+  } | null,
+  channelType?: string | null,
+  tags?: (string | null)[] | null,
+  data?: Record<string, JsonValue> | null,
+  redirect?: {
+    url?: string | null,
+    target?: string | null
+  } | null,
+  workflow?: {
+    id?: string | number | null,
+    identifier?: string | null,
+    name?: string | null,
+    critical?: boolean | null,
+    tags?: (string | null)[] | null,
+    data?: Record<string, JsonValue> | null,
+    severity?: string | null
+  } | null,
+  severity?: string | null,
+  redaction?: {
+    hidden?: (string | null)[] | null,
+    wholeBlocks?: (string | null)[] | null,
+    filtered?: {
+      path?: string | null,
+      word?: string | null
+    }[] | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## unarchive
+
+`inbox.unarchive`
+
+Bring one inbox notification back from the archive.
+
+**Risk:** `write`
+
+```ts
+await corsair.novu.api.inbox.unarchive({ subscriberId: 'customer-123', notificationId: '507f1f77bcf86cd799439011' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subscriberId` | `string \| number` | Yes | The identifier of the subscriber |
+| `notificationId` | `string \| number` | Yes | The identifier of the notification |
+| `contextKeys` | `string[]` | No | Context keys for filtering |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  transactionId?: string | number | null,
+  subject?: string | null,
+  body?: string | null,
+  to?: {
+    id?: string | number | null,
+    firstName?: string | null,
+    lastName?: string | null,
+    avatar?: string | null,
+    subscriberId?: string | number | null
+  } | null,
+  isRead?: boolean | null,
+  isSeen?: boolean | null,
+  isArchived?: boolean | null,
+  isSnoozed?: boolean | null,
+  snoozedUntil?: string | null,
+  deliveredAt?: (string | null)[] | null,
+  createdAt?: string | null,
+  readAt?: string | null,
+  firstSeenAt?: string | null,
+  archivedAt?: string | null,
+  avatar?: string | null,
+  primaryAction?: {
+    label?: string | null,
+    isCompleted?: boolean | null,
+    redirect?: {
+      url?: string | null,
+      target?: string | null
+    } | null
+  } | null,
+  secondaryAction?: {
+    label?: string | null,
+    isCompleted?: boolean | null,
+    redirect?: {
+      url?: string | null,
+      target?: string | null
+    } | null
+  } | null,
+  channelType?: string | null,
+  tags?: (string | null)[] | null,
+  data?: Record<string, JsonValue> | null,
+  redirect?: {
+    url?: string | null,
+    target?: string | null
+  } | null,
+  workflow?: {
+    id?: string | number | null,
+    identifier?: string | null,
+    name?: string | null,
+    critical?: boolean | null,
+    tags?: (string | null)[] | null,
+    data?: Record<string, JsonValue> | null,
+    severity?: string | null
+  } | null,
+  severity?: string | null,
+  redaction?: {
+    hidden?: (string | null)[] | null,
+    wholeBlocks?: (string | null)[] | null,
+    filtered?: {
+      path?: string | null,
+      word?: string | null
+    }[] | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## unsnooze
+
+`inbox.unsnooze`
+
+Show a snoozed inbox notification again.
+
+**Risk:** `write`
+
+```ts
+await corsair.novu.api.inbox.unsnooze({ subscriberId: 'customer-123', notificationId: '507f1f77bcf86cd799439011' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subscriberId` | `string \| number` | Yes | The identifier of the subscriber |
+| `notificationId` | `string \| number` | Yes | The identifier of the notification |
+| `contextKeys` | `string[]` | No | Context keys for filtering |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  transactionId?: string | number | null,
+  subject?: string | null,
+  body?: string | null,
+  to?: {
+    id?: string | number | null,
+    firstName?: string | null,
+    lastName?: string | null,
+    avatar?: string | null,
+    subscriberId?: string | number | null
+  } | null,
+  isRead?: boolean | null,
+  isSeen?: boolean | null,
+  isArchived?: boolean | null,
+  isSnoozed?: boolean | null,
+  snoozedUntil?: string | null,
+  deliveredAt?: (string | null)[] | null,
+  createdAt?: string | null,
+  readAt?: string | null,
+  firstSeenAt?: string | null,
+  archivedAt?: string | null,
+  avatar?: string | null,
+  primaryAction?: {
+    label?: string | null,
+    isCompleted?: boolean | null,
+    redirect?: {
+      url?: string | null,
+      target?: string | null
+    } | null
+  } | null,
+  secondaryAction?: {
+    label?: string | null,
+    isCompleted?: boolean | null,
+    redirect?: {
+      url?: string | null,
+      target?: string | null
+    } | null
+  } | null,
+  channelType?: string | null,
+  tags?: (string | null)[] | null,
+  data?: Record<string, JsonValue> | null,
+  redirect?: {
+    url?: string | null,
+    target?: string | null
+  } | null,
+  workflow?: {
+    id?: string | number | null,
+    identifier?: string | null,
+    name?: string | null,
+    critical?: boolean | null,
+    tags?: (string | null)[] | null,
+    data?: Record<string, JsonValue> | null,
+    severity?: string | null
+  } | null,
+  severity?: string | null,
+  redaction?: {
+    hidden?: (string | null)[] | null,
+    wholeBlocks?: (string | null)[] | null,
+    filtered?: {
+      path?: string | null,
+      word?: string | null
+    }[] | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

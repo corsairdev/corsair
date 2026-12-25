@@ -1,0 +1,241 @@
+---
+title: "Cin7 Core API: Discounts"
+sidebarTitle: "Discounts"
+description: "Cin7 Core API reference for Discounts: 3 `cin7.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Cin7 Core API reference](/plugins/cin7/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`discounts.create`
+
+Add a product discount. Sales in its period use it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cin7.api.discounts.create({
+	body: {
+		DiscountRules: [{
+			Name: 'The second one',
+			IsActive: false,
+			DiscountLines: [{
+				MinValue: 0,
+				MaxValue: 10,
+				DiscountType: 'MarkupPercent',
+				Amount: 50,
+			}],
+			Type: 'Simple',
+		}],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  DiscountRules: {
+    ID?: string | null,
+    Name?: string | null,
+    IsActive?: boolean | null,
+    Type?: string | null,
+    DiscountLines?: {
+      ID?: string | null,
+      MinValue?: number | null,
+      MaxValue?: number | null,
+      DiscountType?: string | null,
+      Amount?: number | null,
+      OrderExceeds?: number | null
+    }[]
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `DiscountRules` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="DiscountRules full type">
+
+```text
+{
+  ID?: string | null,
+  Name?: string | null,
+  IsActive?: boolean | null,
+  Type?: string | null,
+  DiscountLines?: {
+    ID?: string | null,
+    MinValue?: number | string | null,
+    MaxValue?: number | string | null,
+    DiscountType?: string | null,
+    Amount?: number | string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`discounts.list`
+
+List product discounts.
+
+**Risk:** `read`
+
+```ts
+await corsair.cin7.api.discounts.list({ page: 1, limit: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | No | Returns detailed info of a particular Discount Rule |
+| `page` | `number` | No | Page (Default: 1) |
+| `limit` | `number` | No | Specifies the page size for pagination. Default page size is 25 (Default: 25) |
+| `search` | `string` | No | Only return Discount Rules that have the provided text in Name (Default: not set) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `DiscountRules` | `object[] \| null` | No | — |
+| `Total` | `number \| string \| null` | No | — |
+| `Page` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="DiscountRules full type">
+
+```text
+{
+  ID?: string | null,
+  Name?: string | null,
+  IsActive?: boolean | null,
+  Type?: string | null,
+  DiscountLines?: {
+    ID?: string | null,
+    MinValue?: number | string | null,
+    MaxValue?: number | string | null,
+    DiscountType?: string | null,
+    Amount?: number | string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`discounts.update`
+
+Change a product discount. Sales in its period use it. Cin7 does not say whether fields you leave out stay, so read the record first.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cin7.api.discounts.update({
+	body: {
+		ID: 'c74ac47e-c5db-4b82-8fe0-ebdbd07a5920',
+		Name: 'The second one v2',
+		DiscountLines: [{
+			ID: 'b4724004-73c8-4700-9d94-20d718fec82e',
+			MinValue: 0,
+			MaxValue: 100,
+			DiscountType: 'MarkupPercent',
+			Amount: 30,
+		}],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  ID: string,
+  Name: string | null,
+  IsActive?: boolean | null,
+  Type?: string | null,
+  DiscountLines?: {
+    ID?: string | null,
+    MinValue?: number | null,
+    MaxValue?: number | null,
+    DiscountType?: string | null,
+    Amount?: number | null,
+    OrderExceeds?: number | null
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `DiscountRules` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="DiscountRules full type">
+
+```text
+{
+  ID?: string | null,
+  Name?: string | null,
+  IsActive?: boolean | null,
+  Type?: string | null,
+  DiscountLines?: {
+    ID?: string | null,
+    MinValue?: number | string | null,
+    MaxValue?: number | string | null,
+    DiscountType?: string | null,
+    Amount?: number | string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

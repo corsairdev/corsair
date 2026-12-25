@@ -1,0 +1,257 @@
+---
+title: "Cin7 Core API: Advanced Purchase Journals"
+sidebarTitle: "Advanced Purchase Journals"
+description: "Cin7 Core API reference for Advanced Purchase Journals: 4 `cin7.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Cin7 Core API reference](/plugins/cin7/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## delete
+
+`advancedPurchaseJournals.delete`
+
+Delete the manual journals of an advanced purchase.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cin7.api.advancedPurchaseJournals.delete({ TaskID: '0bd90aa9-72f9-4f9c-bb0d-9f7cc406b07a' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `TaskID` | `string` | Yes | ID of Purchase task to undo manual journals |
+
+
+
+**Output:** `JsonValue`
+
+
+---
+
+## get
+
+`advancedPurchaseJournals.get`
+
+Read the manual journals of an advanced purchase.
+
+**Risk:** `read`
+
+```ts
+await corsair.cin7.api.advancedPurchaseJournals.get({ PurchaseID: '0bd90aa9-72f9-4f9c-bb0d-9f7cc406b07a' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `PurchaseID` | `string` | Yes | Returns detailed info of a particular Purchase Manual Journals |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `PurchaseID` | `string \| null` | No | — |
+| `ManualJournals` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="ManualJournals full type">
+
+```text
+{
+  TaskID?: string | null,
+  Status?: string | null,
+  Lines?: {
+    Reference?: string | null,
+    Amount?: number | string | null,
+    Date?: string | null,
+    Debit?: string | null,
+    Credit?: string | null,
+    IsSystem?: boolean | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## save
+
+`advancedPurchaseJournals.save`
+
+Write the manual journals of an advanced purchase and authorise them if you like. Authorised ones are booked. It takes the place of the journals that are there, booked ones included. Lines you send replace the lines it has, so send all of them.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cin7.api.advancedPurchaseJournals.save({
+	body: {
+		PurchaseID: '5a7fb526-527a-4229-b331-90b6f5535aab',
+		TaskID: '807c3266-157b-4c0d-8131-a3b8e06c0d97',
+		Status: 'DRAFT',
+		Lines: [{
+			Reference: '',
+			Amount: 20,
+			Date: '2018-04-23T00:00:00',
+			Debit: '715',
+			Credit: '860',
+			IsSystem: false,
+		}],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  PurchaseID: string,
+  TaskID: string,
+  Status: NOT AVAILABLE | DRAFT | AUTHORISED,
+  Lines: {
+    Reference?: string | null,
+    Amount?: number | null,
+    Date?: string | null,
+    Debit?: string | null,
+    Credit?: string | null,
+    IsSystem?: boolean | null
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `PurchaseID` | `string \| null` | No | — |
+| `ManualJournals` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="ManualJournals full type">
+
+```text
+{
+  TaskID?: string | null,
+  Status?: string | null,
+  Lines?: {
+    Reference?: string | null,
+    Amount?: number | string | null,
+    Date?: string | null,
+    Debit?: string | null,
+    Credit?: string | null,
+    IsSystem?: boolean | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## saveDraft
+
+`advancedPurchaseJournals.saveDraft`
+
+Write the manual journals of an advanced purchase as a draft. It takes the place of the journals that are there, booked ones included. Lines you send replace the lines it has, so send all of them.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cin7.api.advancedPurchaseJournals.saveDraft({
+	body: {
+		PurchaseID: '5a7fb526-527a-4229-b331-90b6f5535aab',
+		TaskID: '807c3266-157b-4c0d-8131-a3b8e06c0d97',
+		Lines: [{
+			Reference: '',
+			Amount: 20,
+			Date: '2018-04-23T00:00:00',
+			Debit: '715',
+			Credit: '860',
+			IsSystem: false,
+		}],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  PurchaseID: string,
+  TaskID: string,
+  Lines: {
+    Reference?: string | null,
+    Amount?: number | null,
+    Date?: string | null,
+    Debit?: string | null,
+    Credit?: string | null,
+    IsSystem?: boolean | null
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `PurchaseID` | `string \| null` | No | — |
+| `ManualJournals` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="ManualJournals full type">
+
+```text
+{
+  TaskID?: string | null,
+  Status?: string | null,
+  Lines?: {
+    Reference?: string | null,
+    Amount?: number | string | null,
+    Date?: string | null,
+    Debit?: string | null,
+    Credit?: string | null,
+    IsSystem?: boolean | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

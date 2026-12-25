@@ -1,0 +1,99 @@
+---
+title: "Appcues API: Jobs"
+sidebarTitle: "Jobs"
+description: "Appcues API reference for Jobs: 2 `appcues.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Appcues API reference](/plugins/appcues/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`jobs.get`
+
+See whether a background job is IN_PROGRESS, COMPLETED or FAILED, and what it did. A finished export has its file here.
+
+**Risk:** `read`
+
+```ts
+await corsair.appcues.api.jobs.get({ job_id: '75d59048-7961-419b-95e2-018c708bdfe5' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job_id` | `string \| number` | Yes | Job ID, from the call that started it or from jobs.list. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `events` | `object[] \| null` | No | — |
+| `id` | `string \| number` | Yes | — |
+| `name` | `string \| null` | No | — |
+| `started_at` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `url` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="events full type">
+
+```text
+{
+  attributes?: Record<string, JsonValue> | null,
+  name?: string | null,
+  timestamp?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`jobs.list`
+
+List recent imports, exports and other background jobs with their status.
+
+**Risk:** `read`
+
+```ts
+await corsair.appcues.api.jobs.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  events?: {
+    attributes?: Record<string, JsonValue> | null,
+    name?: string | null,
+    timestamp?: string | null
+  }[] | null,
+  id: string | number,
+  name?: string | null,
+  started_at?: string | null,
+  status?: string | null,
+  url?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

@@ -1,0 +1,2216 @@
+---
+title: "Novu webhooks"
+sidebarTitle: "Webhooks"
+description: "Novu incoming webhooks in Corsair: the event paths to subscribe to, the payload each event carries, and the response data."
+robots: "noindex"
+---
+
+The Novu plugin handles incoming webhooks. Point your provider’s subscription URL at your Corsair HTTP handler (see [Overview](/plugins/novu/overview) for setup context and the exact URL shape).
+
+<Info>
+**New to Corsair?** See [webhooks](/concepts/webhooks) and [hooks](/concepts/hooks).
+</Info>
+
+## Webhook map
+
+- `emails`
+  - `received` (`emails.received`)
+- `messages`
+  - `archived` (`messages.archived`)
+  - `deleted` (`messages.deleted`)
+  - `delivered` (`messages.delivered`)
+  - `failed` (`messages.failed`)
+  - `read` (`messages.read`)
+  - `seen` (`messages.seen`)
+  - `sent` (`messages.sent`)
+  - `snoozed` (`messages.snoozed`)
+  - `unarchived` (`messages.unarchived`)
+  - `unread` (`messages.unread`)
+  - `unsnoozed` (`messages.unsnoozed`)
+- `preferences`
+  - `updated` (`preferences.updated`)
+- `workflows`
+  - `created` (`workflows.created`)
+  - `deleted` (`workflows.deleted`)
+  - `published` (`workflows.published`)
+  - `updated` (`workflows.updated`)
+
+## HTTP handler setup
+
+```ts app/api/webhook/route.ts
+import { processWebhook } from "corsair";
+import { corsair } from "@/server/corsair";
+
+export async function POST(request: Request) {
+    const headers = Object.fromEntries(request.headers);
+    // With multiTenancy, give each tenant its own URL (/api/webhook?tenantId=acme):
+    // the query says whose account, secret and hooks handle the delivery.
+    const query = Object.fromEntries(new URL(request.url).searchParams);
+    // The raw text, not request.json(): signatures are checked over the exact bytes sent.
+    const body = await request.text();
+    const result = await processWebhook(corsair, headers, body, query);
+    if (!result.plugin) {
+        return Response.json({ success: false }, { status: 404 });
+    }
+    // Preserve explicit refusals such as 401. A refusal without a status defaults to 400.
+    const status =
+        result.response?.success === false ? (result.response.statusCode ?? 400) : 200;
+    return Response.json(result.response ?? { success: true }, {
+        status,
+        headers: result.responseHeaders,
+    });
+}
+```
+
+## Events
+
+## Emails
+
+### Received
+
+`emails.received`
+
+An email arrived at an address with a webhook route. Holds the sender, subject, text and links to attachments.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `kind` | `email.received` | Yes | — |
+| `id` | `string` | Yes | — |
+| `occurredAt` | `string` | Yes | — |
+| `environment` | `string` | Yes | — |
+| `recordId` | `number \| string \| null` | No | — |
+| `notificationId` | `number \| string \| null` | No | — |
+| `subscriberId` | `string \| null` | Yes | — |
+| `workflowId` | `string \| null` | Yes | — |
+| `stepId` | `string \| null` | Yes | — |
+| `transactionId` | `string \| null` | Yes | — |
+| `channel` | `string \| null` | Yes | — |
+| `providerId` | `string \| null` | Yes | — |
+| `status` | `string \| null` | Yes | — |
+| `failure` | `string \| null` | Yes | — |
+| `level` | `string \| null` | Yes | — |
+| `enabled` | `boolean \| null` | No | — |
+| `address` | `string \| null` | Yes | — |
+| `mail` | `object \| null` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="mail full type">
+
+```text
+{
+  from?: {
+    address: string | null,
+    name: string | null
+  }[] | null,
+  to?: {
+    address: string | null,
+    name: string | null
+  }[] | null,
+  subject: string | null,
+  text: string | null,
+  messageId: string | null,
+  inReplyTo: string | null,
+  attachments?: {
+    filename: string | null,
+    contentType: string | null,
+    size?: number | null,
+    url: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  kind: message.sent | message.failed | message.delivered | message.seen | message.read | message.unread | message.archived | message.unarchived | message.snoozed | message.unsnoozed | message.deleted | workflow.created | workflow.updated | workflow.deleted | workflow.published | preference.updated | email.received,
+  id: string,
+  occurredAt: string,
+  environment: string,
+  recordId?: number | string | null,
+  notificationId?: number | string | null,
+  subscriberId: string | null,
+  workflowId: string | null,
+  stepId: string | null,
+  transactionId: string | null,
+  channel: string | null,
+  providerId: string | null,
+  status: string | null,
+  failure: string | null,
+  level: string | null,
+  enabled?: boolean | null,
+  address: string | null,
+  mail: {
+    from?: {
+      address: string | null,
+      name: string | null
+    }[] | null,
+    to?: {
+      address: string | null,
+      name: string | null
+    }[] | null,
+    subject: string | null,
+    text: string | null,
+    messageId: string | null,
+    inReplyTo: string | null,
+    attachments?: {
+      filename: string | null,
+      contentType: string | null,
+      size?: number | null,
+      url: string | null
+    }[] | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+novu({
+    webhookHooks: {
+        emails: {
+            received: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Messages
+
+### Archived
+
+`messages.archived`
+
+A person archived an inbox message.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `kind` | `message.archived` | Yes | — |
+| `id` | `string` | Yes | — |
+| `occurredAt` | `string` | Yes | — |
+| `environment` | `string` | Yes | — |
+| `recordId` | `number \| string \| null` | No | — |
+| `notificationId` | `number \| string \| null` | No | — |
+| `subscriberId` | `string \| null` | Yes | — |
+| `workflowId` | `string \| null` | Yes | — |
+| `stepId` | `string \| null` | Yes | — |
+| `transactionId` | `string \| null` | Yes | — |
+| `channel` | `string \| null` | Yes | — |
+| `providerId` | `string \| null` | Yes | — |
+| `status` | `string \| null` | Yes | — |
+| `failure` | `string \| null` | Yes | — |
+| `level` | `string \| null` | Yes | — |
+| `enabled` | `boolean \| null` | No | — |
+| `address` | `string \| null` | Yes | — |
+| `mail` | `object \| null` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="mail full type">
+
+```text
+{
+  from?: {
+    address: string | null,
+    name: string | null
+  }[] | null,
+  to?: {
+    address: string | null,
+    name: string | null
+  }[] | null,
+  subject: string | null,
+  text: string | null,
+  messageId: string | null,
+  inReplyTo: string | null,
+  attachments?: {
+    filename: string | null,
+    contentType: string | null,
+    size?: number | null,
+    url: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  kind: message.sent | message.failed | message.delivered | message.seen | message.read | message.unread | message.archived | message.unarchived | message.snoozed | message.unsnoozed | message.deleted | workflow.created | workflow.updated | workflow.deleted | workflow.published | preference.updated | email.received,
+  id: string,
+  occurredAt: string,
+  environment: string,
+  recordId?: number | string | null,
+  notificationId?: number | string | null,
+  subscriberId: string | null,
+  workflowId: string | null,
+  stepId: string | null,
+  transactionId: string | null,
+  channel: string | null,
+  providerId: string | null,
+  status: string | null,
+  failure: string | null,
+  level: string | null,
+  enabled?: boolean | null,
+  address: string | null,
+  mail: {
+    from?: {
+      address: string | null,
+      name: string | null
+    }[] | null,
+    to?: {
+      address: string | null,
+      name: string | null
+    }[] | null,
+    subject: string | null,
+    text: string | null,
+    messageId: string | null,
+    inReplyTo: string | null,
+    attachments?: {
+      filename: string | null,
+      contentType: string | null,
+      size?: number | null,
+      url: string | null
+    }[] | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+novu({
+    webhookHooks: {
+        messages: {
+            archived: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Deleted
+
+`messages.deleted`
+
+A message was deleted.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `kind` | `message.deleted` | Yes | — |
+| `id` | `string` | Yes | — |
+| `occurredAt` | `string` | Yes | — |
+| `environment` | `string` | Yes | — |
+| `recordId` | `number \| string \| null` | No | — |
+| `notificationId` | `number \| string \| null` | No | — |
+| `subscriberId` | `string \| null` | Yes | — |
+| `workflowId` | `string \| null` | Yes | — |
+| `stepId` | `string \| null` | Yes | — |
+| `transactionId` | `string \| null` | Yes | — |
+| `channel` | `string \| null` | Yes | — |
+| `providerId` | `string \| null` | Yes | — |
+| `status` | `string \| null` | Yes | — |
+| `failure` | `string \| null` | Yes | — |
+| `level` | `string \| null` | Yes | — |
+| `enabled` | `boolean \| null` | No | — |
+| `address` | `string \| null` | Yes | — |
+| `mail` | `object \| null` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="mail full type">
+
+```text
+{
+  from?: {
+    address: string | null,
+    name: string | null
+  }[] | null,
+  to?: {
+    address: string | null,
+    name: string | null
+  }[] | null,
+  subject: string | null,
+  text: string | null,
+  messageId: string | null,
+  inReplyTo: string | null,
+  attachments?: {
+    filename: string | null,
+    contentType: string | null,
+    size?: number | null,
+    url: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  kind: message.sent | message.failed | message.delivered | message.seen | message.read | message.unread | message.archived | message.unarchived | message.snoozed | message.unsnoozed | message.deleted | workflow.created | workflow.updated | workflow.deleted | workflow.published | preference.updated | email.received,
+  id: string,
+  occurredAt: string,
+  environment: string,
+  recordId?: number | string | null,
+  notificationId?: number | string | null,
+  subscriberId: string | null,
+  workflowId: string | null,
+  stepId: string | null,
+  transactionId: string | null,
+  channel: string | null,
+  providerId: string | null,
+  status: string | null,
+  failure: string | null,
+  level: string | null,
+  enabled?: boolean | null,
+  address: string | null,
+  mail: {
+    from?: {
+      address: string | null,
+      name: string | null
+    }[] | null,
+    to?: {
+      address: string | null,
+      name: string | null
+    }[] | null,
+    subject: string | null,
+    text: string | null,
+    messageId: string | null,
+    inReplyTo: string | null,
+    attachments?: {
+      filename: string | null,
+      contentType: string | null,
+      size?: number | null,
+      url: string | null
+    }[] | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+novu({
+    webhookHooks: {
+        messages: {
+            deleted: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Delivered
+
+`messages.delivered`
+
+The provider says the message arrived.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `kind` | `message.delivered` | Yes | — |
+| `id` | `string` | Yes | — |
+| `occurredAt` | `string` | Yes | — |
+| `environment` | `string` | Yes | — |
+| `recordId` | `number \| string \| null` | No | — |
+| `notificationId` | `number \| string \| null` | No | — |
+| `subscriberId` | `string \| null` | Yes | — |
+| `workflowId` | `string \| null` | Yes | — |
+| `stepId` | `string \| null` | Yes | — |
+| `transactionId` | `string \| null` | Yes | — |
+| `channel` | `string \| null` | Yes | — |
+| `providerId` | `string \| null` | Yes | — |
+| `status` | `string \| null` | Yes | — |
+| `failure` | `string \| null` | Yes | — |
+| `level` | `string \| null` | Yes | — |
+| `enabled` | `boolean \| null` | No | — |
+| `address` | `string \| null` | Yes | — |
+| `mail` | `object \| null` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="mail full type">
+
+```text
+{
+  from?: {
+    address: string | null,
+    name: string | null
+  }[] | null,
+  to?: {
+    address: string | null,
+    name: string | null
+  }[] | null,
+  subject: string | null,
+  text: string | null,
+  messageId: string | null,
+  inReplyTo: string | null,
+  attachments?: {
+    filename: string | null,
+    contentType: string | null,
+    size?: number | null,
+    url: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  kind: message.sent | message.failed | message.delivered | message.seen | message.read | message.unread | message.archived | message.unarchived | message.snoozed | message.unsnoozed | message.deleted | workflow.created | workflow.updated | workflow.deleted | workflow.published | preference.updated | email.received,
+  id: string,
+  occurredAt: string,
+  environment: string,
+  recordId?: number | string | null,
+  notificationId?: number | string | null,
+  subscriberId: string | null,
+  workflowId: string | null,
+  stepId: string | null,
+  transactionId: string | null,
+  channel: string | null,
+  providerId: string | null,
+  status: string | null,
+  failure: string | null,
+  level: string | null,
+  enabled?: boolean | null,
+  address: string | null,
+  mail: {
+    from?: {
+      address: string | null,
+      name: string | null
+    }[] | null,
+    to?: {
+      address: string | null,
+      name: string | null
+    }[] | null,
+    subject: string | null,
+    text: string | null,
+    messageId: string | null,
+    inReplyTo: string | null,
+    attachments?: {
+      filename: string | null,
+      contentType: string | null,
+      size?: number | null,
+      url: string | null
+    }[] | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+novu({
+    webhookHooks: {
+        messages: {
+            delivered: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Failed
+
+`messages.failed`
+
+A message could not be sent, or bounced. failure says why.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `kind` | `message.failed` | Yes | — |
+| `id` | `string` | Yes | — |
+| `occurredAt` | `string` | Yes | — |
+| `environment` | `string` | Yes | — |
+| `recordId` | `number \| string \| null` | No | — |
+| `notificationId` | `number \| string \| null` | No | — |
+| `subscriberId` | `string \| null` | Yes | — |
+| `workflowId` | `string \| null` | Yes | — |
+| `stepId` | `string \| null` | Yes | — |
+| `transactionId` | `string \| null` | Yes | — |
+| `channel` | `string \| null` | Yes | — |
+| `providerId` | `string \| null` | Yes | — |
+| `status` | `string \| null` | Yes | — |
+| `failure` | `string \| null` | Yes | — |
+| `level` | `string \| null` | Yes | — |
+| `enabled` | `boolean \| null` | No | — |
+| `address` | `string \| null` | Yes | — |
+| `mail` | `object \| null` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="mail full type">
+
+```text
+{
+  from?: {
+    address: string | null,
+    name: string | null
+  }[] | null,
+  to?: {
+    address: string | null,
+    name: string | null
+  }[] | null,
+  subject: string | null,
+  text: string | null,
+  messageId: string | null,
+  inReplyTo: string | null,
+  attachments?: {
+    filename: string | null,
+    contentType: string | null,
+    size?: number | null,
+    url: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  kind: message.sent | message.failed | message.delivered | message.seen | message.read | message.unread | message.archived | message.unarchived | message.snoozed | message.unsnoozed | message.deleted | workflow.created | workflow.updated | workflow.deleted | workflow.published | preference.updated | email.received,
+  id: string,
+  occurredAt: string,
+  environment: string,
+  recordId?: number | string | null,
+  notificationId?: number | string | null,
+  subscriberId: string | null,
+  workflowId: string | null,
+  stepId: string | null,
+  transactionId: string | null,
+  channel: string | null,
+  providerId: string | null,
+  status: string | null,
+  failure: string | null,
+  level: string | null,
+  enabled?: boolean | null,
+  address: string | null,
+  mail: {
+    from?: {
+      address: string | null,
+      name: string | null
+    }[] | null,
+    to?: {
+      address: string | null,
+      name: string | null
+    }[] | null,
+    subject: string | null,
+    text: string | null,
+    messageId: string | null,
+    inReplyTo: string | null,
+    attachments?: {
+      filename: string | null,
+      contentType: string | null,
+      size?: number | null,
+      url: string | null
+    }[] | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+novu({
+    webhookHooks: {
+        messages: {
+            failed: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Read
+
+`messages.read`
+
+A person read a message.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `kind` | `message.read` | Yes | — |
+| `id` | `string` | Yes | — |
+| `occurredAt` | `string` | Yes | — |
+| `environment` | `string` | Yes | — |
+| `recordId` | `number \| string \| null` | No | — |
+| `notificationId` | `number \| string \| null` | No | — |
+| `subscriberId` | `string \| null` | Yes | — |
+| `workflowId` | `string \| null` | Yes | — |
+| `stepId` | `string \| null` | Yes | — |
+| `transactionId` | `string \| null` | Yes | — |
+| `channel` | `string \| null` | Yes | — |
+| `providerId` | `string \| null` | Yes | — |
+| `status` | `string \| null` | Yes | — |
+| `failure` | `string \| null` | Yes | — |
+| `level` | `string \| null` | Yes | — |
+| `enabled` | `boolean \| null` | No | — |
+| `address` | `string \| null` | Yes | — |
+| `mail` | `object \| null` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="mail full type">
+
+```text
+{
+  from?: {
+    address: string | null,
+    name: string | null
+  }[] | null,
+  to?: {
+    address: string | null,
+    name: string | null
+  }[] | null,
+  subject: string | null,
+  text: string | null,
+  messageId: string | null,
+  inReplyTo: string | null,
+  attachments?: {
+    filename: string | null,
+    contentType: string | null,
+    size?: number | null,
+    url: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  kind: message.sent | message.failed | message.delivered | message.seen | message.read | message.unread | message.archived | message.unarchived | message.snoozed | message.unsnoozed | message.deleted | workflow.created | workflow.updated | workflow.deleted | workflow.published | preference.updated | email.received,
+  id: string,
+  occurredAt: string,
+  environment: string,
+  recordId?: number | string | null,
+  notificationId?: number | string | null,
+  subscriberId: string | null,
+  workflowId: string | null,
+  stepId: string | null,
+  transactionId: string | null,
+  channel: string | null,
+  providerId: string | null,
+  status: string | null,
+  failure: string | null,
+  level: string | null,
+  enabled?: boolean | null,
+  address: string | null,
+  mail: {
+    from?: {
+      address: string | null,
+      name: string | null
+    }[] | null,
+    to?: {
+      address: string | null,
+      name: string | null
+    }[] | null,
+    subject: string | null,
+    text: string | null,
+    messageId: string | null,
+    inReplyTo: string | null,
+    attachments?: {
+      filename: string | null,
+      contentType: string | null,
+      size?: number | null,
+      url: string | null
+    }[] | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+novu({
+    webhookHooks: {
+        messages: {
+            read: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Seen
+
+`messages.seen`
+
+A person opened a message.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `kind` | `message.seen` | Yes | — |
+| `id` | `string` | Yes | — |
+| `occurredAt` | `string` | Yes | — |
+| `environment` | `string` | Yes | — |
+| `recordId` | `number \| string \| null` | No | — |
+| `notificationId` | `number \| string \| null` | No | — |
+| `subscriberId` | `string \| null` | Yes | — |
+| `workflowId` | `string \| null` | Yes | — |
+| `stepId` | `string \| null` | Yes | — |
+| `transactionId` | `string \| null` | Yes | — |
+| `channel` | `string \| null` | Yes | — |
+| `providerId` | `string \| null` | Yes | — |
+| `status` | `string \| null` | Yes | — |
+| `failure` | `string \| null` | Yes | — |
+| `level` | `string \| null` | Yes | — |
+| `enabled` | `boolean \| null` | No | — |
+| `address` | `string \| null` | Yes | — |
+| `mail` | `object \| null` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="mail full type">
+
+```text
+{
+  from?: {
+    address: string | null,
+    name: string | null
+  }[] | null,
+  to?: {
+    address: string | null,
+    name: string | null
+  }[] | null,
+  subject: string | null,
+  text: string | null,
+  messageId: string | null,
+  inReplyTo: string | null,
+  attachments?: {
+    filename: string | null,
+    contentType: string | null,
+    size?: number | null,
+    url: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  kind: message.sent | message.failed | message.delivered | message.seen | message.read | message.unread | message.archived | message.unarchived | message.snoozed | message.unsnoozed | message.deleted | workflow.created | workflow.updated | workflow.deleted | workflow.published | preference.updated | email.received,
+  id: string,
+  occurredAt: string,
+  environment: string,
+  recordId?: number | string | null,
+  notificationId?: number | string | null,
+  subscriberId: string | null,
+  workflowId: string | null,
+  stepId: string | null,
+  transactionId: string | null,
+  channel: string | null,
+  providerId: string | null,
+  status: string | null,
+  failure: string | null,
+  level: string | null,
+  enabled?: boolean | null,
+  address: string | null,
+  mail: {
+    from?: {
+      address: string | null,
+      name: string | null
+    }[] | null,
+    to?: {
+      address: string | null,
+      name: string | null
+    }[] | null,
+    subject: string | null,
+    text: string | null,
+    messageId: string | null,
+    inReplyTo: string | null,
+    attachments?: {
+      filename: string | null,
+      contentType: string | null,
+      size?: number | null,
+      url: string | null
+    }[] | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+novu({
+    webhookHooks: {
+        messages: {
+            seen: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Sent
+
+`messages.sent`
+
+Novu handed a message to its provider. Chat providers report a failed send here too: failure says why.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `kind` | `message.sent` | Yes | — |
+| `id` | `string` | Yes | — |
+| `occurredAt` | `string` | Yes | — |
+| `environment` | `string` | Yes | — |
+| `recordId` | `number \| string \| null` | No | — |
+| `notificationId` | `number \| string \| null` | No | — |
+| `subscriberId` | `string \| null` | Yes | — |
+| `workflowId` | `string \| null` | Yes | — |
+| `stepId` | `string \| null` | Yes | — |
+| `transactionId` | `string \| null` | Yes | — |
+| `channel` | `string \| null` | Yes | — |
+| `providerId` | `string \| null` | Yes | — |
+| `status` | `string \| null` | Yes | — |
+| `failure` | `string \| null` | Yes | — |
+| `level` | `string \| null` | Yes | — |
+| `enabled` | `boolean \| null` | No | — |
+| `address` | `string \| null` | Yes | — |
+| `mail` | `object \| null` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="mail full type">
+
+```text
+{
+  from?: {
+    address: string | null,
+    name: string | null
+  }[] | null,
+  to?: {
+    address: string | null,
+    name: string | null
+  }[] | null,
+  subject: string | null,
+  text: string | null,
+  messageId: string | null,
+  inReplyTo: string | null,
+  attachments?: {
+    filename: string | null,
+    contentType: string | null,
+    size?: number | null,
+    url: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  kind: message.sent | message.failed | message.delivered | message.seen | message.read | message.unread | message.archived | message.unarchived | message.snoozed | message.unsnoozed | message.deleted | workflow.created | workflow.updated | workflow.deleted | workflow.published | preference.updated | email.received,
+  id: string,
+  occurredAt: string,
+  environment: string,
+  recordId?: number | string | null,
+  notificationId?: number | string | null,
+  subscriberId: string | null,
+  workflowId: string | null,
+  stepId: string | null,
+  transactionId: string | null,
+  channel: string | null,
+  providerId: string | null,
+  status: string | null,
+  failure: string | null,
+  level: string | null,
+  enabled?: boolean | null,
+  address: string | null,
+  mail: {
+    from?: {
+      address: string | null,
+      name: string | null
+    }[] | null,
+    to?: {
+      address: string | null,
+      name: string | null
+    }[] | null,
+    subject: string | null,
+    text: string | null,
+    messageId: string | null,
+    inReplyTo: string | null,
+    attachments?: {
+      filename: string | null,
+      contentType: string | null,
+      size?: number | null,
+      url: string | null
+    }[] | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+novu({
+    webhookHooks: {
+        messages: {
+            sent: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Snoozed
+
+`messages.snoozed`
+
+A person snoozed an inbox message.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `kind` | `message.snoozed` | Yes | — |
+| `id` | `string` | Yes | — |
+| `occurredAt` | `string` | Yes | — |
+| `environment` | `string` | Yes | — |
+| `recordId` | `number \| string \| null` | No | — |
+| `notificationId` | `number \| string \| null` | No | — |
+| `subscriberId` | `string \| null` | Yes | — |
+| `workflowId` | `string \| null` | Yes | — |
+| `stepId` | `string \| null` | Yes | — |
+| `transactionId` | `string \| null` | Yes | — |
+| `channel` | `string \| null` | Yes | — |
+| `providerId` | `string \| null` | Yes | — |
+| `status` | `string \| null` | Yes | — |
+| `failure` | `string \| null` | Yes | — |
+| `level` | `string \| null` | Yes | — |
+| `enabled` | `boolean \| null` | No | — |
+| `address` | `string \| null` | Yes | — |
+| `mail` | `object \| null` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="mail full type">
+
+```text
+{
+  from?: {
+    address: string | null,
+    name: string | null
+  }[] | null,
+  to?: {
+    address: string | null,
+    name: string | null
+  }[] | null,
+  subject: string | null,
+  text: string | null,
+  messageId: string | null,
+  inReplyTo: string | null,
+  attachments?: {
+    filename: string | null,
+    contentType: string | null,
+    size?: number | null,
+    url: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  kind: message.sent | message.failed | message.delivered | message.seen | message.read | message.unread | message.archived | message.unarchived | message.snoozed | message.unsnoozed | message.deleted | workflow.created | workflow.updated | workflow.deleted | workflow.published | preference.updated | email.received,
+  id: string,
+  occurredAt: string,
+  environment: string,
+  recordId?: number | string | null,
+  notificationId?: number | string | null,
+  subscriberId: string | null,
+  workflowId: string | null,
+  stepId: string | null,
+  transactionId: string | null,
+  channel: string | null,
+  providerId: string | null,
+  status: string | null,
+  failure: string | null,
+  level: string | null,
+  enabled?: boolean | null,
+  address: string | null,
+  mail: {
+    from?: {
+      address: string | null,
+      name: string | null
+    }[] | null,
+    to?: {
+      address: string | null,
+      name: string | null
+    }[] | null,
+    subject: string | null,
+    text: string | null,
+    messageId: string | null,
+    inReplyTo: string | null,
+    attachments?: {
+      filename: string | null,
+      contentType: string | null,
+      size?: number | null,
+      url: string | null
+    }[] | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+novu({
+    webhookHooks: {
+        messages: {
+            snoozed: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Unarchived
+
+`messages.unarchived`
+
+A person brought an inbox message back.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `kind` | `message.unarchived` | Yes | — |
+| `id` | `string` | Yes | — |
+| `occurredAt` | `string` | Yes | — |
+| `environment` | `string` | Yes | — |
+| `recordId` | `number \| string \| null` | No | — |
+| `notificationId` | `number \| string \| null` | No | — |
+| `subscriberId` | `string \| null` | Yes | — |
+| `workflowId` | `string \| null` | Yes | — |
+| `stepId` | `string \| null` | Yes | — |
+| `transactionId` | `string \| null` | Yes | — |
+| `channel` | `string \| null` | Yes | — |
+| `providerId` | `string \| null` | Yes | — |
+| `status` | `string \| null` | Yes | — |
+| `failure` | `string \| null` | Yes | — |
+| `level` | `string \| null` | Yes | — |
+| `enabled` | `boolean \| null` | No | — |
+| `address` | `string \| null` | Yes | — |
+| `mail` | `object \| null` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="mail full type">
+
+```text
+{
+  from?: {
+    address: string | null,
+    name: string | null
+  }[] | null,
+  to?: {
+    address: string | null,
+    name: string | null
+  }[] | null,
+  subject: string | null,
+  text: string | null,
+  messageId: string | null,
+  inReplyTo: string | null,
+  attachments?: {
+    filename: string | null,
+    contentType: string | null,
+    size?: number | null,
+    url: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  kind: message.sent | message.failed | message.delivered | message.seen | message.read | message.unread | message.archived | message.unarchived | message.snoozed | message.unsnoozed | message.deleted | workflow.created | workflow.updated | workflow.deleted | workflow.published | preference.updated | email.received,
+  id: string,
+  occurredAt: string,
+  environment: string,
+  recordId?: number | string | null,
+  notificationId?: number | string | null,
+  subscriberId: string | null,
+  workflowId: string | null,
+  stepId: string | null,
+  transactionId: string | null,
+  channel: string | null,
+  providerId: string | null,
+  status: string | null,
+  failure: string | null,
+  level: string | null,
+  enabled?: boolean | null,
+  address: string | null,
+  mail: {
+    from?: {
+      address: string | null,
+      name: string | null
+    }[] | null,
+    to?: {
+      address: string | null,
+      name: string | null
+    }[] | null,
+    subject: string | null,
+    text: string | null,
+    messageId: string | null,
+    inReplyTo: string | null,
+    attachments?: {
+      filename: string | null,
+      contentType: string | null,
+      size?: number | null,
+      url: string | null
+    }[] | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+novu({
+    webhookHooks: {
+        messages: {
+            unarchived: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Unread
+
+`messages.unread`
+
+A message was marked as unread.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `kind` | `message.unread` | Yes | — |
+| `id` | `string` | Yes | — |
+| `occurredAt` | `string` | Yes | — |
+| `environment` | `string` | Yes | — |
+| `recordId` | `number \| string \| null` | No | — |
+| `notificationId` | `number \| string \| null` | No | — |
+| `subscriberId` | `string \| null` | Yes | — |
+| `workflowId` | `string \| null` | Yes | — |
+| `stepId` | `string \| null` | Yes | — |
+| `transactionId` | `string \| null` | Yes | — |
+| `channel` | `string \| null` | Yes | — |
+| `providerId` | `string \| null` | Yes | — |
+| `status` | `string \| null` | Yes | — |
+| `failure` | `string \| null` | Yes | — |
+| `level` | `string \| null` | Yes | — |
+| `enabled` | `boolean \| null` | No | — |
+| `address` | `string \| null` | Yes | — |
+| `mail` | `object \| null` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="mail full type">
+
+```text
+{
+  from?: {
+    address: string | null,
+    name: string | null
+  }[] | null,
+  to?: {
+    address: string | null,
+    name: string | null
+  }[] | null,
+  subject: string | null,
+  text: string | null,
+  messageId: string | null,
+  inReplyTo: string | null,
+  attachments?: {
+    filename: string | null,
+    contentType: string | null,
+    size?: number | null,
+    url: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  kind: message.sent | message.failed | message.delivered | message.seen | message.read | message.unread | message.archived | message.unarchived | message.snoozed | message.unsnoozed | message.deleted | workflow.created | workflow.updated | workflow.deleted | workflow.published | preference.updated | email.received,
+  id: string,
+  occurredAt: string,
+  environment: string,
+  recordId?: number | string | null,
+  notificationId?: number | string | null,
+  subscriberId: string | null,
+  workflowId: string | null,
+  stepId: string | null,
+  transactionId: string | null,
+  channel: string | null,
+  providerId: string | null,
+  status: string | null,
+  failure: string | null,
+  level: string | null,
+  enabled?: boolean | null,
+  address: string | null,
+  mail: {
+    from?: {
+      address: string | null,
+      name: string | null
+    }[] | null,
+    to?: {
+      address: string | null,
+      name: string | null
+    }[] | null,
+    subject: string | null,
+    text: string | null,
+    messageId: string | null,
+    inReplyTo: string | null,
+    attachments?: {
+      filename: string | null,
+      contentType: string | null,
+      size?: number | null,
+      url: string | null
+    }[] | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+novu({
+    webhookHooks: {
+        messages: {
+            unread: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Unsnoozed
+
+`messages.unsnoozed`
+
+A snoozed inbox message is back.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `kind` | `message.unsnoozed` | Yes | — |
+| `id` | `string` | Yes | — |
+| `occurredAt` | `string` | Yes | — |
+| `environment` | `string` | Yes | — |
+| `recordId` | `number \| string \| null` | No | — |
+| `notificationId` | `number \| string \| null` | No | — |
+| `subscriberId` | `string \| null` | Yes | — |
+| `workflowId` | `string \| null` | Yes | — |
+| `stepId` | `string \| null` | Yes | — |
+| `transactionId` | `string \| null` | Yes | — |
+| `channel` | `string \| null` | Yes | — |
+| `providerId` | `string \| null` | Yes | — |
+| `status` | `string \| null` | Yes | — |
+| `failure` | `string \| null` | Yes | — |
+| `level` | `string \| null` | Yes | — |
+| `enabled` | `boolean \| null` | No | — |
+| `address` | `string \| null` | Yes | — |
+| `mail` | `object \| null` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="mail full type">
+
+```text
+{
+  from?: {
+    address: string | null,
+    name: string | null
+  }[] | null,
+  to?: {
+    address: string | null,
+    name: string | null
+  }[] | null,
+  subject: string | null,
+  text: string | null,
+  messageId: string | null,
+  inReplyTo: string | null,
+  attachments?: {
+    filename: string | null,
+    contentType: string | null,
+    size?: number | null,
+    url: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  kind: message.sent | message.failed | message.delivered | message.seen | message.read | message.unread | message.archived | message.unarchived | message.snoozed | message.unsnoozed | message.deleted | workflow.created | workflow.updated | workflow.deleted | workflow.published | preference.updated | email.received,
+  id: string,
+  occurredAt: string,
+  environment: string,
+  recordId?: number | string | null,
+  notificationId?: number | string | null,
+  subscriberId: string | null,
+  workflowId: string | null,
+  stepId: string | null,
+  transactionId: string | null,
+  channel: string | null,
+  providerId: string | null,
+  status: string | null,
+  failure: string | null,
+  level: string | null,
+  enabled?: boolean | null,
+  address: string | null,
+  mail: {
+    from?: {
+      address: string | null,
+      name: string | null
+    }[] | null,
+    to?: {
+      address: string | null,
+      name: string | null
+    }[] | null,
+    subject: string | null,
+    text: string | null,
+    messageId: string | null,
+    inReplyTo: string | null,
+    attachments?: {
+      filename: string | null,
+      contentType: string | null,
+      size?: number | null,
+      url: string | null
+    }[] | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+novu({
+    webhookHooks: {
+        messages: {
+            unsnoozed: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Preferences
+
+### Updated
+
+`preferences.updated`
+
+A person changed which messages they want.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `kind` | `preference.updated` | Yes | — |
+| `id` | `string` | Yes | — |
+| `occurredAt` | `string` | Yes | — |
+| `environment` | `string` | Yes | — |
+| `recordId` | `number \| string \| null` | No | — |
+| `notificationId` | `number \| string \| null` | No | — |
+| `subscriberId` | `string \| null` | Yes | — |
+| `workflowId` | `string \| null` | Yes | — |
+| `stepId` | `string \| null` | Yes | — |
+| `transactionId` | `string \| null` | Yes | — |
+| `channel` | `string \| null` | Yes | — |
+| `providerId` | `string \| null` | Yes | — |
+| `status` | `string \| null` | Yes | — |
+| `failure` | `string \| null` | Yes | — |
+| `level` | `string \| null` | Yes | — |
+| `enabled` | `boolean \| null` | No | — |
+| `address` | `string \| null` | Yes | — |
+| `mail` | `object \| null` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="mail full type">
+
+```text
+{
+  from?: {
+    address: string | null,
+    name: string | null
+  }[] | null,
+  to?: {
+    address: string | null,
+    name: string | null
+  }[] | null,
+  subject: string | null,
+  text: string | null,
+  messageId: string | null,
+  inReplyTo: string | null,
+  attachments?: {
+    filename: string | null,
+    contentType: string | null,
+    size?: number | null,
+    url: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  kind: message.sent | message.failed | message.delivered | message.seen | message.read | message.unread | message.archived | message.unarchived | message.snoozed | message.unsnoozed | message.deleted | workflow.created | workflow.updated | workflow.deleted | workflow.published | preference.updated | email.received,
+  id: string,
+  occurredAt: string,
+  environment: string,
+  recordId?: number | string | null,
+  notificationId?: number | string | null,
+  subscriberId: string | null,
+  workflowId: string | null,
+  stepId: string | null,
+  transactionId: string | null,
+  channel: string | null,
+  providerId: string | null,
+  status: string | null,
+  failure: string | null,
+  level: string | null,
+  enabled?: boolean | null,
+  address: string | null,
+  mail: {
+    from?: {
+      address: string | null,
+      name: string | null
+    }[] | null,
+    to?: {
+      address: string | null,
+      name: string | null
+    }[] | null,
+    subject: string | null,
+    text: string | null,
+    messageId: string | null,
+    inReplyTo: string | null,
+    attachments?: {
+      filename: string | null,
+      contentType: string | null,
+      size?: number | null,
+      url: string | null
+    }[] | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+novu({
+    webhookHooks: {
+        preferences: {
+            updated: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+## Workflows
+
+### Created
+
+`workflows.created`
+
+A workflow was created.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `kind` | `workflow.created` | Yes | — |
+| `id` | `string` | Yes | — |
+| `occurredAt` | `string` | Yes | — |
+| `environment` | `string` | Yes | — |
+| `recordId` | `number \| string \| null` | No | — |
+| `notificationId` | `number \| string \| null` | No | — |
+| `subscriberId` | `string \| null` | Yes | — |
+| `workflowId` | `string \| null` | Yes | — |
+| `stepId` | `string \| null` | Yes | — |
+| `transactionId` | `string \| null` | Yes | — |
+| `channel` | `string \| null` | Yes | — |
+| `providerId` | `string \| null` | Yes | — |
+| `status` | `string \| null` | Yes | — |
+| `failure` | `string \| null` | Yes | — |
+| `level` | `string \| null` | Yes | — |
+| `enabled` | `boolean \| null` | No | — |
+| `address` | `string \| null` | Yes | — |
+| `mail` | `object \| null` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="mail full type">
+
+```text
+{
+  from?: {
+    address: string | null,
+    name: string | null
+  }[] | null,
+  to?: {
+    address: string | null,
+    name: string | null
+  }[] | null,
+  subject: string | null,
+  text: string | null,
+  messageId: string | null,
+  inReplyTo: string | null,
+  attachments?: {
+    filename: string | null,
+    contentType: string | null,
+    size?: number | null,
+    url: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  kind: message.sent | message.failed | message.delivered | message.seen | message.read | message.unread | message.archived | message.unarchived | message.snoozed | message.unsnoozed | message.deleted | workflow.created | workflow.updated | workflow.deleted | workflow.published | preference.updated | email.received,
+  id: string,
+  occurredAt: string,
+  environment: string,
+  recordId?: number | string | null,
+  notificationId?: number | string | null,
+  subscriberId: string | null,
+  workflowId: string | null,
+  stepId: string | null,
+  transactionId: string | null,
+  channel: string | null,
+  providerId: string | null,
+  status: string | null,
+  failure: string | null,
+  level: string | null,
+  enabled?: boolean | null,
+  address: string | null,
+  mail: {
+    from?: {
+      address: string | null,
+      name: string | null
+    }[] | null,
+    to?: {
+      address: string | null,
+      name: string | null
+    }[] | null,
+    subject: string | null,
+    text: string | null,
+    messageId: string | null,
+    inReplyTo: string | null,
+    attachments?: {
+      filename: string | null,
+      contentType: string | null,
+      size?: number | null,
+      url: string | null
+    }[] | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+novu({
+    webhookHooks: {
+        workflows: {
+            created: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Deleted
+
+`workflows.deleted`
+
+A workflow was deleted.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `kind` | `workflow.deleted` | Yes | — |
+| `id` | `string` | Yes | — |
+| `occurredAt` | `string` | Yes | — |
+| `environment` | `string` | Yes | — |
+| `recordId` | `number \| string \| null` | No | — |
+| `notificationId` | `number \| string \| null` | No | — |
+| `subscriberId` | `string \| null` | Yes | — |
+| `workflowId` | `string \| null` | Yes | — |
+| `stepId` | `string \| null` | Yes | — |
+| `transactionId` | `string \| null` | Yes | — |
+| `channel` | `string \| null` | Yes | — |
+| `providerId` | `string \| null` | Yes | — |
+| `status` | `string \| null` | Yes | — |
+| `failure` | `string \| null` | Yes | — |
+| `level` | `string \| null` | Yes | — |
+| `enabled` | `boolean \| null` | No | — |
+| `address` | `string \| null` | Yes | — |
+| `mail` | `object \| null` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="mail full type">
+
+```text
+{
+  from?: {
+    address: string | null,
+    name: string | null
+  }[] | null,
+  to?: {
+    address: string | null,
+    name: string | null
+  }[] | null,
+  subject: string | null,
+  text: string | null,
+  messageId: string | null,
+  inReplyTo: string | null,
+  attachments?: {
+    filename: string | null,
+    contentType: string | null,
+    size?: number | null,
+    url: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  kind: message.sent | message.failed | message.delivered | message.seen | message.read | message.unread | message.archived | message.unarchived | message.snoozed | message.unsnoozed | message.deleted | workflow.created | workflow.updated | workflow.deleted | workflow.published | preference.updated | email.received,
+  id: string,
+  occurredAt: string,
+  environment: string,
+  recordId?: number | string | null,
+  notificationId?: number | string | null,
+  subscriberId: string | null,
+  workflowId: string | null,
+  stepId: string | null,
+  transactionId: string | null,
+  channel: string | null,
+  providerId: string | null,
+  status: string | null,
+  failure: string | null,
+  level: string | null,
+  enabled?: boolean | null,
+  address: string | null,
+  mail: {
+    from?: {
+      address: string | null,
+      name: string | null
+    }[] | null,
+    to?: {
+      address: string | null,
+      name: string | null
+    }[] | null,
+    subject: string | null,
+    text: string | null,
+    messageId: string | null,
+    inReplyTo: string | null,
+    attachments?: {
+      filename: string | null,
+      contentType: string | null,
+      size?: number | null,
+      url: string | null
+    }[] | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+novu({
+    webhookHooks: {
+        workflows: {
+            deleted: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Published
+
+`workflows.published`
+
+A workflow was published to another environment.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `kind` | `workflow.published` | Yes | — |
+| `id` | `string` | Yes | — |
+| `occurredAt` | `string` | Yes | — |
+| `environment` | `string` | Yes | — |
+| `recordId` | `number \| string \| null` | No | — |
+| `notificationId` | `number \| string \| null` | No | — |
+| `subscriberId` | `string \| null` | Yes | — |
+| `workflowId` | `string \| null` | Yes | — |
+| `stepId` | `string \| null` | Yes | — |
+| `transactionId` | `string \| null` | Yes | — |
+| `channel` | `string \| null` | Yes | — |
+| `providerId` | `string \| null` | Yes | — |
+| `status` | `string \| null` | Yes | — |
+| `failure` | `string \| null` | Yes | — |
+| `level` | `string \| null` | Yes | — |
+| `enabled` | `boolean \| null` | No | — |
+| `address` | `string \| null` | Yes | — |
+| `mail` | `object \| null` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="mail full type">
+
+```text
+{
+  from?: {
+    address: string | null,
+    name: string | null
+  }[] | null,
+  to?: {
+    address: string | null,
+    name: string | null
+  }[] | null,
+  subject: string | null,
+  text: string | null,
+  messageId: string | null,
+  inReplyTo: string | null,
+  attachments?: {
+    filename: string | null,
+    contentType: string | null,
+    size?: number | null,
+    url: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  kind: message.sent | message.failed | message.delivered | message.seen | message.read | message.unread | message.archived | message.unarchived | message.snoozed | message.unsnoozed | message.deleted | workflow.created | workflow.updated | workflow.deleted | workflow.published | preference.updated | email.received,
+  id: string,
+  occurredAt: string,
+  environment: string,
+  recordId?: number | string | null,
+  notificationId?: number | string | null,
+  subscriberId: string | null,
+  workflowId: string | null,
+  stepId: string | null,
+  transactionId: string | null,
+  channel: string | null,
+  providerId: string | null,
+  status: string | null,
+  failure: string | null,
+  level: string | null,
+  enabled?: boolean | null,
+  address: string | null,
+  mail: {
+    from?: {
+      address: string | null,
+      name: string | null
+    }[] | null,
+    to?: {
+      address: string | null,
+      name: string | null
+    }[] | null,
+    subject: string | null,
+    text: string | null,
+    messageId: string | null,
+    inReplyTo: string | null,
+    attachments?: {
+      filename: string | null,
+      contentType: string | null,
+      size?: number | null,
+      url: string | null
+    }[] | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+novu({
+    webhookHooks: {
+        workflows: {
+            published: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+
+### Updated
+
+`workflows.updated`
+
+A workflow was changed.
+
+**Payload**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `kind` | `workflow.updated` | Yes | — |
+| `id` | `string` | Yes | — |
+| `occurredAt` | `string` | Yes | — |
+| `environment` | `string` | Yes | — |
+| `recordId` | `number \| string \| null` | No | — |
+| `notificationId` | `number \| string \| null` | No | — |
+| `subscriberId` | `string \| null` | Yes | — |
+| `workflowId` | `string \| null` | Yes | — |
+| `stepId` | `string \| null` | Yes | — |
+| `transactionId` | `string \| null` | Yes | — |
+| `channel` | `string \| null` | Yes | — |
+| `providerId` | `string \| null` | Yes | — |
+| `status` | `string \| null` | Yes | — |
+| `failure` | `string \| null` | Yes | — |
+| `level` | `string \| null` | Yes | — |
+| `enabled` | `boolean \| null` | No | — |
+| `address` | `string \| null` | Yes | — |
+| `mail` | `object \| null` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="mail full type">
+
+```text
+{
+  from?: {
+    address: string | null,
+    name: string | null
+  }[] | null,
+  to?: {
+    address: string | null,
+    name: string | null
+  }[] | null,
+  subject: string | null,
+  text: string | null,
+  messageId: string | null,
+  inReplyTo: string | null,
+  attachments?: {
+    filename: string | null,
+    contentType: string | null,
+    size?: number | null,
+    url: string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+<AccordionGroup>
+<Accordion title="Response data full type">
+
+```text
+{
+  kind: message.sent | message.failed | message.delivered | message.seen | message.read | message.unread | message.archived | message.unarchived | message.snoozed | message.unsnoozed | message.deleted | workflow.created | workflow.updated | workflow.deleted | workflow.published | preference.updated | email.received,
+  id: string,
+  occurredAt: string,
+  environment: string,
+  recordId?: number | string | null,
+  notificationId?: number | string | null,
+  subscriberId: string | null,
+  workflowId: string | null,
+  stepId: string | null,
+  transactionId: string | null,
+  channel: string | null,
+  providerId: string | null,
+  status: string | null,
+  failure: string | null,
+  level: string | null,
+  enabled?: boolean | null,
+  address: string | null,
+  mail: {
+    from?: {
+      address: string | null,
+      name: string | null
+    }[] | null,
+    to?: {
+      address: string | null,
+      name: string | null
+    }[] | null,
+    subject: string | null,
+    text: string | null,
+    messageId: string | null,
+    inReplyTo: string | null,
+    attachments?: {
+      filename: string | null,
+      contentType: string | null,
+      size?: number | null,
+      url: string | null
+    }[] | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+**`webhookHooks` example**
+
+```ts
+novu({
+    webhookHooks: {
+        workflows: {
+            updated: {
+                before(ctx, args) {
+                    return { ctx, args };
+                },
+                after(ctx, response) {
+                },
+            },
+        },
+    },
+})
+```
+
+---
+

@@ -1,0 +1,270 @@
+---
+title: "Foxy API: Gift Card Codes"
+sidebarTitle: "Gift Card Codes"
+description: "Foxy API reference for Gift Card Codes: 6 `foxyio.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Foxy API reference](/plugins/foxyio/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`giftCardCodes.create`
+
+Make a gift card code with a balance. It is worth money in the store at once.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.foxyio.api.giftCardCodes.create({
+	gift_card_id: 123,
+	body: { code: 'THANKS-SAM-50', current_balance: 50, end_date: '2027-12-31' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `gift_card_id` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  code: string,
+  current_balance: number,
+  end_date?: string | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## delete
+
+`giftCardCodes.delete`
+
+Delete a gift card code. The customer can no longer spend its balance.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.foxyio.api.giftCardCodes.delete({ gift_card_code_id: 123 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `gift_card_code_id` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## get
+
+`giftCardCodes.get`
+
+Read one gift card code with its balance. Only the last 4 characters of the code show.
+
+**Risk:** `read`
+
+```ts
+await corsair.foxyio.api.giftCardCodes.get({ gift_card_code_id: 123 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `gift_card_code_id` | `number \| string` | Yes | — |
+| `zoom` | `string` | No | Related records to include, such as items,payments. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `code` | `string \| null` | No | — |
+| `current_balance` | `number \| string \| null` | No | — |
+| `end_date` | `string \| null` | No | — |
+| `customer_id` | `number \| string \| null` | No | — |
+| `date_created` | `string \| null` | No | — |
+| `date_modified` | `string \| null` | No | — |
+| `related` | `Record<string, number> \| null` | No | IDs of the records this one belongs to or points at. |
+
+
+
+---
+
+## list
+
+`giftCardCodes.list`
+
+List the gift card codes of a store with their balance. Anyone who has a code can spend it, so only its last 4 characters show. Filter by code to look one up.
+
+**Risk:** `read`
+
+```ts
+await corsair.foxyio.api.giftCardCodes.list({ store_id: 123, limit: 20 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `store_id` | `number \| string` | Yes | — |
+| `limit` | `number` | No | How many to return. The default is 20. |
+| `offset` | `number` | No | How many to skip. |
+| `order` | `string` | No | Such as date_created desc. |
+| `filter` | `Record<string, string>` | No | Fields with the value to match, such as &#123;"email":"sam@example.org"&#125;, &#123;"total_order:greaterthan":"50"&#125;, &#123;"date_created":"2026-12-01..2026-12-31"&#125; or &#123;"first_name":"Jo*"&#125;. |
+| `zoom` | `string` | No | Related records to include, such as items,payments. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `total_items` | `number \| string \| null` | No | — |
+| `returned_items` | `number \| string \| null` | No | — |
+| `limit` | `number \| string \| null` | No | — |
+| `offset` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: number | null,
+  code?: string | null,
+  current_balance?: number | string | null,
+  end_date?: string | null,
+  customer_id?: number | string | null,
+  date_created?: string | null,
+  date_modified?: string | null,
+  related?: Record<string, number> | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## sendEmail
+
+`giftCardCodes.sendEmail`
+
+Send the gift card email to its recipient again. It works only for codes a customer bought. Without a gift email template on the item category, Foxy answers with success but sends nothing.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.foxyio.api.giftCardCodes.sendEmail({ gift_card_code_id: 123 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `gift_card_code_id` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## update
+
+`giftCardCodes.update`
+
+Change the balance, end date or owner of a gift card code. The new balance replaces the old one.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.foxyio.api.giftCardCodes.update({
+	gift_card_code_id: 123,
+	body: { current_balance: 75 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `gift_card_code_id` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  current_balance?: number,
+  end_date?: string | string | null,
+  customer_id?: number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| null` | No | — |
+| `code` | `string \| null` | No | — |
+| `current_balance` | `number \| string \| null` | No | — |
+| `end_date` | `string \| null` | No | — |
+| `customer_id` | `number \| string \| null` | No | — |
+| `date_created` | `string \| null` | No | — |
+| `date_modified` | `string \| null` | No | — |
+| `related` | `Record<string, number> \| null` | No | IDs of the records this one belongs to or points at. |
+
+
+
+---
+
