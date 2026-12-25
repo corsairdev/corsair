@@ -1,0 +1,132 @@
+---
+title: "PropertyRadar API: Webhooks"
+sidebarTitle: "Webhooks"
+description: "PropertyRadar API reference for Webhooks: 3 `propertyradar.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [PropertyRadar API reference](/plugins/propertyradar/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`webhooks.create`
+
+Create a webhook. It gets data once the automation of a list names it in ExportToWebhookIDs.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.propertyradar.api.webhooks.create({ HookUrl: 'https://example.org/hooks/radar', WebhookName: 'My CRM', Secret: 'choose-a-long-secret' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `HookUrl` | `string` | Yes | Address that gets the data. |
+| `WebhookName` | `string` | Yes | Webhook name |
+| `Secret` | `string` | Yes | Sent with every delivery as a bearer token in the Authorization header, so that the receiver knows it is PropertyRadar. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  WebhookID?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`webhooks.delete`
+
+Delete a webhook. Automations no longer send to it.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.propertyradar.api.webhooks.delete({ WebhookID: 123 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `WebhookID` | `string \| number` | Yes | Unique identifier for the webhook. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deleteCount` | `number \| string` | Yes | — |
+
+
+
+---
+
+## list
+
+`webhooks.list`
+
+List webhooks. Of each address only the server is shown, and secrets are left out.
+
+**Risk:** `read`
+
+```ts
+await corsair.propertyradar.api.webhooks.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Fields` | `string[]` | No | Fields or fieldsets to return. A minus in front of one leaves it out. |
+| `Limit` | `number` | No | Maximum number of records to return. |
+| `Sort` | `string` | No | Fields to sort by, with commas between them. |
+| `Dir` | `string` | No | asc or desc, one for each field in Sort. |
+| `Start` | `number` | No | Offset from which to begin returning records. Used for paging. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  WebhookID?: string | number | null,
+  HookUrl?: string | number | null,
+  WebhookName?: string | number | null,
+  ClientName?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

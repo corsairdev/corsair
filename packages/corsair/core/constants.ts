@@ -782,6 +782,7 @@ export const BaseProviders = [
 	'pipefy',
 	'plugandpay',
 	'productive',
+	'propertyradar',
 	'rezdy',
 	'rocketchat',
 	'saleor',
@@ -2635,6 +2636,7 @@ export const ProviderDisplayNames = {
 	pipefy: 'Pipefy',
 	plugandpay: 'Plug&Pay',
 	productive: 'Productive',
+	propertyradar: 'PropertyRadar',
 	rezdy: 'Rezdy',
 	rocketchat: 'Rocket.Chat',
 	saleor: 'Saleor',
@@ -4495,6 +4497,7 @@ export type AllProviders =
 	| 'pipefy'
 	| 'plugandpay'
 	| 'productive'
+	| 'propertyradar'
 	| 'rezdy'
 	| 'rocketchat'
 	| 'saleor'

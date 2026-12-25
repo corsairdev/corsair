@@ -1,0 +1,172 @@
+---
+title: "PropertyRadar plugin"
+sidebarTitle: "Overview"
+description: "Search property records in PropertyRadar: owners, loans, transfers, foreclosures, liens and comparable sales in the United States, with lists, automations, phone numbers and emails."
+---
+
+Use **PropertyRadar** through Corsair: one client, typed API calls, and incoming webhooks.
+
+In PropertyRadar, open Account Settings and copy your API key at the bottom, under Integrations. API access is part of the paid plans.
+
+Records cost money. Each record a call returns counts against the exports of your plan, and more than that is charged. PropertyRadar gives no refunds. With Purchase 0 a call only tells what it would cost: totalCost, resultCount and quantityFreeRemaining. With Purchase 1 it returns the records. properties.findIds is free, because PropertyRadar does not charge for RadarIDs alone.
+
+A search is a list of criteria, such as State, City, ZipFive, PropertyType or AvailableEquity. fields.listCriteria lists them all, and the suggestions operations turn an address, city or county into a criterion.
+
+PropertyRadar's agreement lets an AI assistant fetch data for a request of yours. It forbids training models on the data and keeping it in a knowledge base or index, and it forbids using data that comes from a multiple listing service (MLS) with AI. Comparable listings are left out here for that reason; leave listing fields out of Fields as well.
+
+Webhooks get data once the automation of a list uses them: set ExportToWebhookIDs with automations.replace.
+
+[PropertyRadar API reference](https://developers.propertyradar.com)
+
+**What you get:**
+
+- 45 typed API operations
+- 4 incoming webhook event types
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/propertyradar better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/propertyradar better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/propertyradar better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/propertyradar better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { propertyradar } from '@corsair-dev/propertyradar';
+
+export const corsair = createCorsair({
+	plugins: [
+		propertyradar({
+			authType: 'api_key',
+		}),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="API Key (Recommended)">
+
+Before the first authenticated call, store the PropertyRadar credentials for the selected tenant and account. Supply `api_key`. With Hub, enter the values together on the connect page. Keep secrets out of shell arguments. See [API key auth](/concepts/api-key).
+
+```ts
+propertyradar({
+	authType: 'api_key',
+})
+```
+
+More: [API Key](/concepts/api-key)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'propertyradar',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**Find homes with a pool**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.propertyradar.api.properties.findIds({
+	Criteria: [{
+		name: 'ZipFive',
+		value: [97202],
+	}, {
+		name: 'Pool',
+		value: [1],
+	}],
+	Limit: 25,
+});
+```
+
+
+**Create a list that fills itself**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.propertyradar.api.lists.create({
+	ListName: 'Homes with a pool',
+	ListType: 'dynamic',
+	Criteria: [{
+		name: 'ZipFive',
+		value: [97202],
+	}, {
+		name: 'Pool',
+		value: [1],
+	}],
+});
+```
+
+
+See the full list on the [API](/plugins/propertyradar/api) page.
+
+## Webhooks
+
+This plugin registers **4** webhook event types. Configure the provider to POST to your Corsair HTTP handler, then use `webhookHooks` on the plugin factory.
+
+See [Webhooks](/plugins/propertyradar/webhooks) for every event path and payload shape, and [Webhooks concept](/concepts/webhooks) for routing.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/propertyradar/api">
+    Every `propertyradar.api.*` operation with input and output types.
+  </Card>
+  <Card title="Webhooks" href="/plugins/propertyradar/webhooks">
+    Event paths, payloads, and `webhookHooks` examples.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>

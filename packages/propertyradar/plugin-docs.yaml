@@ -1,0 +1,310 @@
+displayName: PropertyRadar
+domain: propertyradar.com
+description: 'Search property records in PropertyRadar: owners, loans, transfers, foreclosures, liens and comparable
+  sales in the United States, with lists, automations, phone numbers and emails.'
+category: data
+readmeAuthLine: In PropertyRadar, open Account Settings and copy your API key at the bottom, under Integrations.
+  API access is part of the paid plans.
+recommendedAuth: api_key
+connect:
+  fields:
+    api_key:
+      required: true
+      label: API key
+      placeholder: abc123
+  check:
+    op: account.listStatusLevels
+overviewNote: 'In PropertyRadar, open Account Settings and copy your API key at the bottom, under Integrations.
+  API access is part of the paid plans.
+
+
+  Records cost money. Each record a call returns counts against the exports of your plan, and more than that is
+  charged. PropertyRadar gives no refunds. With Purchase 0 a call only tells what it would cost: totalCost, resultCount
+  and quantityFreeRemaining. With Purchase 1 it returns the records. properties.findIds is free, because PropertyRadar
+  does not charge for RadarIDs alone.
+
+
+  A search is a list of criteria, such as State, City, ZipFive, PropertyType or AvailableEquity. fields.listCriteria
+  lists them all, and the suggestions operations turn an address, city or county into a criterion.
+
+
+  PropertyRadar''s agreement lets an AI assistant fetch data for a request of yours. It forbids training models
+  on the data and keeping it in a knowledge base or index, and it forbids using data that comes from a multiple
+  listing service (MLS) with AI. Comparable listings are left out here for that reason; leave listing fields out
+  of Fields as well.
+
+
+  Webhooks get data once the automation of a list uses them: set ExportToWebhookIDs with automations.replace.
+
+
+  [PropertyRadar API reference](https://developers.propertyradar.com)'
+examples:
+  read:
+    path: properties.findIds
+    title: Find homes with a pool
+    args:
+      Criteria:
+      - name: ZipFive
+        value:
+        - 97202
+      - name: Pool
+        value:
+        - 1
+      Limit: 25
+  write:
+    path: lists.create
+    title: Create a list that fills itself
+    args:
+      ListName: Homes with a pool
+      ListType: dynamic
+      Criteria:
+      - name: ZipFive
+        value:
+        - 97202
+      - name: Pool
+        value:
+        - 1
+apiExamples:
+  documents.get:
+    args:
+      DocumentID: d654160296
+      Purchase: 1
+  properties.listEvictions:
+    args:
+      RadarID: P81BA0E2
+      Purchase: 1
+  automations.get:
+    args:
+      ListID: 353795
+  automations.replace:
+    args:
+      ListID: 353795
+      isEnabled: 1
+      Triggers: New Matches
+      ImmediateEmailMemberIDs: '38225'
+  lists.list:
+    args: {}
+  lists.create:
+    args:
+      ListName: Homes with a pool
+      ListType: dynamic
+      Criteria:
+      - name: ZipFive
+        value:
+        - 97202
+        - 97212
+      - name: Pool
+        value:
+        - 1
+  properties.listOwners:
+    args:
+      RadarID: P81BA0E2
+      Purchase: 1
+  persons.listBankruptcies:
+    args:
+      PersonKey: p12345
+      Purchase: 1
+  persons.listDivorces:
+    args:
+      PersonKey: p12345
+      Purchase: 1
+  persons.listLiens:
+    args:
+      PersonKey: p12345
+      Purchase: 1
+  persons.listProbates:
+    args:
+      PersonKey: p12345
+      Purchase: 1
+  properties.get:
+    args:
+      RadarID: P81BA0E2
+      Purchase: 1
+  lists.get:
+    args:
+      ListID: 353795
+  lists.update:
+    args:
+      ListID: 353795
+      ListName: Homes with a pool
+  lists.setMonitoring:
+    args:
+      ListID: 353795
+      isMonitored: 1
+  lists.setImportOptions:
+    args:
+      ListID: 353795
+      ImportMatchThreshold: 80
+  lists.delete:
+    args:
+      ListID: 353795
+  properties.findIds:
+    args:
+      Criteria:
+      - name: ZipFive
+        value:
+        - 97202
+        - 97212
+      - name: Pool
+        value:
+        - 1
+      - name: AvailableEquity
+        value:
+        - - 100000
+          - null
+      - name: PropertyType
+        value:
+        - name: PType
+          value:
+          - SFR
+      Limit: 25
+  properties.previewSearch:
+    args:
+      Criteria:
+      - name: ZipFive
+        value:
+        - 97202
+        - 97212
+      - name: Pool
+        value:
+        - 1
+      - name: AvailableEquity
+        value:
+        - - 100000
+          - null
+      - name: PropertyType
+        value:
+        - name: PType
+          value:
+          - SFR
+  properties.search:
+    args:
+      Limit: 25
+      Criteria:
+      - name: ZipFive
+        value:
+        - 97202
+        - 97212
+      - name: Pool
+        value:
+        - 1
+      - name: AvailableEquity
+        value:
+        - - 100000
+          - null
+      - name: PropertyType
+        value:
+        - name: PType
+          value:
+          - SFR
+      Fields:
+      - Overview
+      - Persons
+  fields.listCriteria:
+    args: {}
+  properties.listComparableSales:
+    args:
+      RadarID: P81BA0E2
+      Purchase: 1
+  fields.listPropertyFields:
+    args: {}
+  fields.listPersonFields:
+    args: {}
+  account.listMembers:
+    args: {}
+  lists.listImportedItems:
+    args:
+      ListID: 353795
+  lists.importItems:
+    args:
+      ListID: 353795
+      Purchase: 1
+      body:
+      - FirstName: Ana
+        LastName: Ruiz
+        Address: 12 Example Street
+        City: Portland
+        State: OR
+        ZipFive: '97202'
+  lists.updateImportMatch:
+    args:
+      ListID: 353795
+      ListImportItemID: 123456
+      RadarID: P81BA0E2
+  lists.removeImportMatch:
+    args:
+      ListID: 353795
+      ListImportItemID: 123456
+  lists.listProperties:
+    args:
+      ListID: 353795
+  lists.addProperties:
+    args:
+      ListID: 353795
+      Criteria:
+      - name: RadarID
+        value:
+        - P81BA0E2
+  lists.removeProperty:
+    args:
+      ListID: 353795
+      RadarID: P81BA0E2
+  account.listStatusLevels:
+    args: {}
+  properties.getParcels:
+    args:
+      RadarID: P81BA0E2
+      Purchase: 1
+  persons.buyPhones:
+    args:
+      PersonKey: p12345
+      Purchase: 1
+  persons.buyEmails:
+    args:
+      PersonKey: p12345
+      Purchase: 1
+  suggestions.findAddress:
+    args:
+      SuggestionInput: Port
+      Criteria:
+      - name: State
+        value:
+        - OR
+  suggestions.findCounty:
+    args:
+      SuggestionInput: Port
+      Criteria:
+      - name: State
+        value:
+        - OR
+  suggestions.findCity:
+    args:
+      SuggestionInput: Port
+      Criteria:
+      - name: State
+        value:
+        - OR
+  suggestions.findSubdivision:
+    args:
+      SuggestionInput: Port
+      Criteria:
+      - name: State
+        value:
+        - OR
+  properties.listTransactions:
+    args:
+      RadarID: P81BA0E2
+      Purchase: 1
+  webhooks.list:
+    args: {}
+  webhooks.create:
+    args:
+      HookUrl: https://example.org/hooks/radar
+      WebhookName: My CRM
+      Secret: choose-a-long-secret
+  webhooks.delete:
+    args:
+      WebhookID: 123
+  persons.listRelatives:
+    args:
+      PersonKey: p12345

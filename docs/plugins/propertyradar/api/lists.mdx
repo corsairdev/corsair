@@ -1,0 +1,727 @@
+---
+title: "PropertyRadar API: Lists"
+sidebarTitle: "Lists"
+description: "PropertyRadar API reference for Lists: 14 `propertyradar.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [PropertyRadar API reference](/plugins/propertyradar/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addProperties
+
+`lists.addProperties`
+
+Add every property that fits the criteria to a static list. To add some, give the RadarID criterion. An automation of the list runs for each: it can email people, buy phone numbers and send mail.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.propertyradar.api.lists.addProperties({
+	ListID: 353795,
+	Criteria: [{
+		name: 'RadarID',
+		value: ['P81BA0E2'],
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ListID` | `string \| number` | Yes | Unique identifier for the list |
+| `Criteria` | `object[]` | Yes | What to search by: a list of name and value, such as &#123;"name":"ZipFive","value":[97202]&#125;. All of them have to fit. |
+
+<AccordionGroup>
+<Accordion title="Criteria full type">
+
+```text
+{
+  name: string,
+  value: JsonValue[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `updateCount` | `number \| string` | Yes | — |
+
+
+
+---
+
+## create
+
+`lists.create`
+
+Create a list. A dynamic list fills itself from Criteria, a static list gets properties with lists.addProperties, and an import list with lists.importItems.
+
+**Risk:** `write`
+
+```ts
+await corsair.propertyradar.api.lists.create({
+	ListName: 'Homes with a pool',
+	ListType: 'dynamic',
+	Criteria: [{
+		name: 'ZipFive',
+		value: [97202, 97212],
+	}, {
+		name: 'Pool',
+		value: [1],
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Criteria` | `object[]` | No | What to search by: a list of name and value, such as &#123;"name":"ZipFive","value":[97202]&#125;. All of them have to fit. |
+| `ListName` | `string` | Yes | Name of the list, at most 50 characters. |
+| `ListType` | `dynamic \| static \| import` | Yes | Type of list between dynamic, static and import. |
+| `isMonitored` | `0 \| 1` | No | Whether monitoring, insights & automations are turned on or off. |
+| `ImportSource` | `file \| zapier \| api` | No | For an import list: api when lists.importItems fills it. |
+| `ImportMatchThreshold` | `number` | No | For Import lists indicates the threshold to match against a property. |
+| `ImportType` | `property \| person` | No | For Import lists indicates if the list is focused on matching by property or by person. |
+| `GroupName` | `string` | No | Name of the list group. |
+
+<AccordionGroup>
+<Accordion title="Criteria full type">
+
+```text
+{
+  name: string,
+  value: JsonValue[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  ListID?: string | number | null,
+  TotalCount?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`lists.delete`
+
+Delete a list.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.propertyradar.api.lists.delete({ ListID: 353795 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ListID` | `string \| number` | Yes | Unique identifier for the list. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deleteCount` | `number \| string` | Yes | — |
+
+
+
+---
+
+## get
+
+`lists.get`
+
+Get one list with its type and counts.
+
+**Risk:** `read`
+
+```ts
+await corsair.propertyradar.api.lists.get({ ListID: 353795 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ListID` | `string \| number` | Yes | Unique identifier for the list. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  Criteria?: {
+    name?: string | number | null,
+    value?: JsonValue[] | string | number | {
+      type?: JsonValue | null,
+      coordinates?: JsonValue | null,
+      radius?: JsonValue | null,
+      radius_units?: JsonValue | null
+    } | {
+      type?: JsonValue | null,
+      coordinates?: JsonValue | null
+    } | null,
+    menuLabels?: (string | number)[] | null,
+    chipLabel?: string | number | null
+  }[] | null,
+  ListID?: string | number | null,
+  ListName?: string | number | null,
+  ListType?: string | number | null,
+  TotalCount?: string | number | null,
+  LastViewedRaw?: string | number | null,
+  LastViewed?: string | number | null,
+  isMonitored?: boolean | number | string | null,
+  NewSinceLastViewedCount?: string | number | null,
+  MonitoringStartedOn?: string | number | null,
+  ImportSource?: string | number | null,
+  ImportMatchThreshold?: number | string | null,
+  ImportType?: string | number | null,
+  ImportContactOptions?: {
+    add_as_primary_contact?: boolean | number | string | null,
+    set_as_primary_contact?: boolean | number | string | null
+  } | null,
+  TotalImportItems?: string | number | null,
+  TotalProcessedImportItems?: string | number | null,
+  MonitoringLockedUntil?: string | number | null,
+  isMonitoringLocked?: boolean | number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## importItems
+
+`lists.importItems`
+
+Match people or addresses with properties and put them in an import list. With Purchase 1 it is charged and cannot be refunded. With Purchase 0 it only tells the cost.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.propertyradar.api.lists.importItems({
+	ListID: 353795,
+	Purchase: 1,
+	body: [{
+		FirstName: 'Ana',
+		LastName: 'Ruiz',
+		Address: '12 Example Street',
+		City: 'Portland',
+		State: 'OR',
+		ZipFive: '97202',
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ListID` | `string \| number` | Yes | Unique identifier for the list. |
+| `Fields` | `string[]` | No | Fields or fieldsets to return. A minus in front of one leaves it out. |
+| `Purchase` | `0 \| 1` | Yes | 0 only tells the cost. 1 charges the account for every record returned, without refund. |
+| `body` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  FirstName?: string,
+  LastName?: string,
+  FullName?: string,
+  Email?: string,
+  EmailStatus?: string,
+  Phone?: string,
+  PhoneType?: string,
+  PhoneStatus?: string,
+  Address?: string,
+  City?: string,
+  State?: string,
+  ZipFive?: string,
+  County?: string,
+  APN?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object[] \| null` | No | — |
+| `totalCost` | `string \| number \| null` | No | — |
+| `quantityFreeRemaining` | `number \| string \| null` | No | — |
+| `resultCount` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  ListImportItemID?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`lists.list`
+
+List the lists of properties.
+
+**Risk:** `read`
+
+```ts
+await corsair.propertyradar.api.lists.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Fields` | `string[]` | No | Fields or fieldsets to return. A minus in front of one leaves it out. |
+| `ListType` | `dynamic \| static \| import` | No | Type of list between dynamic, static and import. |
+| `isMonitored` | `0 \| 1` | No | Whether monitoring, insights & automations are turned on or off. |
+| `ImportType` | `property \| person` | No | For Import lists indicates if the list is focused on matching by property or by person. |
+| `GroupName` | `string` | No | Name of the list group. |
+| `DisplayOrder` | `number` | No | Display order of the list within its group. |
+| `Limit` | `number` | No | Maximum number of records to return. |
+| `Sort` | `string` | No | Fields to sort by, with commas between them. Sortable fields are ListName, TotalCount, and DisplayOrder. |
+| `Dir` | `string` | No | asc or desc, one for each field in Sort. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  ListID?: string | number | null,
+  ListName?: string | number | null,
+  ListType?: string | number | null,
+  TotalCount?: string | number | null,
+  LastViewed?: string | number | null,
+  isMonitored?: boolean | number | string | null,
+  NewSinceLastViewedCount?: string | number | null,
+  GroupName?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listImportedItems
+
+`lists.listImportedItems`
+
+List what was imported to a list and what it matched.
+
+**Risk:** `read`
+
+```ts
+await corsair.propertyradar.api.lists.listImportedItems({ ListID: 353795 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ListID` | `string \| number` | Yes | Unique identifier for the list. |
+| `Fields` | `string[]` | No | Fields or fieldsets to return. A minus in front of one leaves it out. |
+| `Limit` | `number` | No | Maximum number of records to return. |
+| `Sort` | `string` | No | Fields to sort by, with commas between them. |
+| `Dir` | `string` | No | asc or desc, one for each field in Sort. |
+| `Start` | `number` | No | Offset from which to begin returning records. Used for paging. |
+| `MatchScore` | `number` | No | Matching score between 0 and 100. |
+| `PropertyStatus` | `Selected \| Matched \| Pending \| Not Found` | No | Property import status between Selected, Matched, Pending, Not Found. |
+| `PersonStatus` | `Matched Primary \| Matched Set as Primary \| Added as Primary \| Matched \| Selected as Primary \| Selected \| Not Found \| No Longer at Property` | No | Person import status between Matched Primary, Matched Set as Primary, Added as Primary, Matched, Selected as Primary, Selected, Not Found, No Longer at Property. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  ListID?: string | number | null,
+  ListImportItemID?: string | number | null,
+  FullName?: string | number | null,
+  Email?: string | number | null,
+  EmailStatus?: string | number | null,
+  Phone?: string | number | null,
+  PhoneType?: string | number | null,
+  PhoneStatus?: string | number | null,
+  Address?: string | number | null,
+  City?: string | number | null,
+  State?: string | number | null,
+  ZipFive?: string | number | null,
+  County?: string | number | null,
+  APN?: string | number | null,
+  PropertyStatus?: string | number | null,
+  PersonStatus?: string | number | null,
+  MatchScore?: number | string | null,
+  RadarID?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listProperties
+
+`lists.listProperties`
+
+List the RadarIDs in a list, or those with notes, a status or a recent call.
+
+**Risk:** `read`
+
+```ts
+await corsair.propertyradar.api.lists.listProperties({ ListID: 353795 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ListID` | `string \| number` | Yes | Unique identifier for the list |
+| `Start` | `number` | No | Offset from which to begin returning records. Used for paging. |
+| `Limit` | `number` | No | Maximum number of records to return. |
+| `InterestLevel` | `(0 \| 1 \| 2 \| 3 \| 4 \| 5)[]` | No | Zero can be used to filter to properties that are not starred, but have other saved data. The level of interest you selected for the property, from 1 to 5 stars. |
+| `StatusLevel` | `number` | No | The enumerated list below shows the default statuses, which you may have adjusted. Use the View status level labels endpoint to see the labels for your statuses. Status values begin with 1, not 0. The status you assigned to the property. You can define possible values for status by selecting Edit Status Settings. |
+| `hasPhotos` | `0 \| 1` | No | Whether or not you have added any photos of the property. |
+| `hasNotes` | `0 \| 1` | No | Whether or not you have added any notes to the property. |
+| `hasAnalysis` | `0 \| 1` | No | Whether or not you have edited the investment analysis of a property. |
+| `hasDocs` | `0 \| 1` | No | Whether or not you have added or edited any documents in the transaction history of a property. |
+| `PType` | `(SFR \| CND \| MFR \| APT \| RES \| COM \| IND \| AGR \| LND \| GOV \| REC \| TRA \| UTL \| OTH \| UNK)[]` | No | — |
+| `LastTransferRecDate` | `string[]` | No | The date the most recent change of ownership was recorded at the county recorder's office. If you select Before a specific date, this search will also return any properties for which we do not have a purchase date, as those properties would all have been purchased before we started getting data for that county. Give phrases such as Last 30 Days, or a range such as from: 1/1/2027 to: 1/31/2027. |
+| `AddedSince` | `string` | No | Filter properties based on whether they were added to the list after a specific date and/or time. |
+| `MostRecentCall` | `string[]` | No | Filter properties based on when the most recent call was made, or None for properties that have not been called. Give phrases such as Last 30 Days, or a range such as from: 1/1/2027 to: 1/31/2027. |
+| `MostRecentText` | `string[]` | No | Filter properties based on when the most recent text was sent, or None for properties that have not been texted. Give phrases such as Last 30 Days, or a range such as from: 1/1/2027 to: 1/31/2027. |
+| `MostRecentVoicemail` | `string[]` | No | Filter properties based on when the most recent voicemail was sent, or None for properties for which no voicemail has been sent. Give phrases such as Last 30 Days, or a range such as from: 1/1/2027 to: 1/31/2027. |
+| `MostRecentDirectMail` | `string[]` | No | Filter properties based on when the most recent direct mail was sent, or None for properties for which no direct mail has been sent. Give phrases such as Last 30 Days, or a range such as from: 1/1/2027 to: 1/31/2027. |
+| `MostRecentEmail` | `string[]` | No | Filter properties based on when the most recent email was sent, or None for properties for which the contacts no email has been sent. Give phrases such as Last 30 Days, or a range such as from: 1/1/2027 to: 1/31/2027. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  RadarID?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## removeImportMatch
+
+`lists.removeImportMatch`
+
+Remove an imported item and undo what it changed, such as the main contact it set.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.propertyradar.api.lists.removeImportMatch({ ListID: 353795, ListImportItemID: 123456 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ListID` | `string \| number` | Yes | Unique identifier for the list. |
+| `ListImportItemID` | `string \| number` | Yes | Unique identifier for the import list item. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deleteCount` | `number \| string` | Yes | — |
+
+
+
+---
+
+## removeProperty
+
+`lists.removeProperty`
+
+Remove a property from a list.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.propertyradar.api.lists.removeProperty({ ListID: 353795, RadarID: 'P81BA0E2' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ListID` | `string \| number` | Yes | Unique identifier for the list |
+| `RadarID` | `string \| number` | Yes | Unique ID for locating properties within PropertyRadar. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deleteCount` | `number \| string` | Yes | — |
+
+
+
+---
+
+## setImportOptions
+
+`lists.setImportOptions`
+
+Change how an import list matches people. add_as_primary_contact and set_as_primary_contact change who is the main contact of a property.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.propertyradar.api.lists.setImportOptions({ ListID: 353795, ImportMatchThreshold: 80 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ListID` | `string \| number` | Yes | Unique identifier for the list. |
+| `ImportMatchThreshold` | `number` | No | For Import lists indicates the threshold to match against a property. |
+| `ImportType` | `property \| person` | No | For Import lists indicates if the list is focused on matching by property or by person. |
+| `ImportContactOptions` | `object` | No | For Import lists indicates custom options which affect the match process when the import data includes person or company names. |
+
+<AccordionGroup>
+<Accordion title="ImportContactOptions full type">
+
+```text
+{
+  add_as_primary_contact?: boolean,
+  set_as_primary_contact?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `updateCount` | `number \| string` | Yes | — |
+
+
+
+---
+
+## setMonitoring
+
+`lists.setMonitoring`
+
+Turn the monitoring of a list on or off. While it is on, the automations of the list run: those can email people, buy phone numbers and send mail.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.propertyradar.api.lists.setMonitoring({ ListID: 353795, isMonitored: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ListID` | `string \| number` | Yes | Unique identifier for the list. |
+| `isMonitored` | `0 \| 1` | Yes | Whether monitoring, insights & automations are turned on or off. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `updateCount` | `number \| string` | Yes | — |
+
+
+
+---
+
+## update
+
+`lists.update`
+
+Rename a list or change its place. Its criteria stay as they are.
+
+**Risk:** `write`
+
+```ts
+await corsair.propertyradar.api.lists.update({ ListID: 353795, ListName: 'Homes with a pool' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ListID` | `string \| number` | Yes | Unique identifier for the list. |
+| `ListName` | `string` | No | Name displayed and identifier for the list. Will be truncated to 50 chars |
+| `DisplayOrder` | `number` | No | Display order of the list within its group. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `updateCount` | `number \| string` | Yes | — |
+
+
+
+---
+
+## updateImportMatch
+
+`lists.updateImportMatch`
+
+Choose the property or person that an imported item belongs to.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.propertyradar.api.lists.updateImportMatch({ ListID: 353795, ListImportItemID: 123456, RadarID: 'P81BA0E2' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ListID` | `string \| number` | Yes | Unique identifier for the list. |
+| `ListImportItemID` | `string \| number` | Yes | Unique identifier for the import list item. |
+| `PersonKey` | `string \| number` | No | A unique identifier for the person, either p-prefixed or not. |
+| `RadarID` | `string \| number` | No | Unique ID for locating properties within PropertyRadar. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  ListID?: string | number | null,
+  ListImportItemID?: string | number | null,
+  FullName?: string | number | null,
+  Email?: string | number | null,
+  EmailStatus?: string | number | null,
+  Phone?: string | number | null,
+  PhoneType?: string | number | null,
+  PhoneStatus?: string | number | null,
+  Address?: string | number | null,
+  City?: string | number | null,
+  State?: string | number | null,
+  ZipFive?: string | number | null,
+  County?: string | number | null,
+  APN?: string | number | null,
+  PropertyStatus?: string | number | null,
+  PersonStatus?: string | number | null,
+  MatchScore?: number | string | null,
+  RadarID?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
