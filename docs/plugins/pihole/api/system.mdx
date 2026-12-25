@@ -1,0 +1,444 @@
+---
+title: "Pi-hole API: System"
+sidebarTitle: "System"
+description: "Pi-hole API reference for System: 7 `pihole.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Pi-hole API reference](/plugins/pihole/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## getDatabase
+
+`system.getDatabase`
+
+Reads the size of the long-term query database and how far back it goes.
+
+**Risk:** `read`
+
+```ts
+await corsair.pihole.api.system.getDatabase({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `size` | `number \| string \| null` | No | — |
+| `atime` | `string \| number \| null` | No | — |
+| `mtime` | `string \| number \| null` | No | — |
+| `ctime` | `string \| number \| null` | No | — |
+| `queries` | `number \| string \| null` | No | — |
+| `earliest_timestamp` | `string \| number \| null` | No | — |
+| `queries_disk` | `number \| string \| null` | No | — |
+| `earliest_timestamp_disk` | `string \| number \| null` | No | — |
+| `sqlite_version` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## getHost
+
+`system.getHost`
+
+Reads the name, model and operating system of the server.
+
+**Risk:** `read`
+
+```ts
+await corsair.pihole.api.system.getHost({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `nodename` | `string \| number \| null` | No | — |
+| `sysname` | `string \| number \| null` | No | — |
+| `release` | `string \| number \| null` | No | — |
+| `machine` | `string \| number \| null` | No | — |
+| `model` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## getLoad
+
+`system.getLoad`
+
+Reads uptime, memory, processor load and processes of the server.
+
+**Risk:** `read`
+
+```ts
+await corsair.pihole.api.system.getLoad({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uptime` | `number \| string \| null` | No | — |
+| `memory` | `object \| null` | No | — |
+| `procs` | `number \| string \| null` | No | — |
+| `cpu` | `object \| null` | No | — |
+| `ftl` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="memory full type">
+
+```text
+{
+  ram?: {
+    total?: number | string | null,
+    free?: number | string | null,
+    used?: number | string | null,
+    available?: number | string | null,
+    %used?: number | string | null
+  } | null,
+  swap?: {
+    total?: number | string | null,
+    free?: number | string | null,
+    used?: number | string | null,
+    %used?: number | string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="cpu full type">
+
+```text
+{
+  nprocs?: number | string | null,
+  %cpu?: number | string | null,
+  load?: {
+    raw?: (number | string)[] | null,
+    percent?: (number | string)[] | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="ftl full type">
+
+```text
+{
+  %mem?: number | string | null,
+  %cpu?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getMetrics
+
+`system.getMetrics`
+
+Reads counters of the DNS cache, of the replies and of the DHCP server.
+
+**Risk:** `read`
+
+```ts
+await corsair.pihole.api.system.getMetrics({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dns` | `object \| null` | No | — |
+| `dhcp` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="dns full type">
+
+```text
+{
+  cache?: {
+    size?: number | string | null,
+    inserted?: number | string | null,
+    evicted?: number | string | null,
+    expired?: number | string | null,
+    immortal?: number | string | null,
+    content?: {
+      type?: number | string | null,
+      name?: string | number | null,
+      count?: {
+        valid?: number | string | null,
+        stale?: number | string | null
+      } | null
+    }[] | null
+  } | null,
+  replies?: Record<string, JsonValue> | null
+} | null
+```
+</Accordion>
+
+<Accordion title="dhcp full type">
+
+```text
+{
+  ack?: number | string | null,
+  decline?: number | string | null,
+  discover?: number | string | null,
+  inform?: number | string | null,
+  nak?: number | string | null,
+  offer?: number | string | null,
+  release?: number | string | null,
+  request?: number | string | null,
+  noanswer?: number | string | null,
+  bootp?: number | string | null,
+  pxe?: number | string | null,
+  leases?: {
+    allocated_4?: number | string | null,
+    pruned_4?: number | string | null,
+    allocated_6?: number | string | null,
+    pruned_6?: number | string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getStatus
+
+`system.getStatus`
+
+Reads the state of the Pi-hole engine: lists, groups, privacy level, uptime and load.
+
+**Risk:** `read`
+
+```ts
+await corsair.pihole.api.system.getStatus({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `database` | `object \| null` | No | — |
+| `privacy_level` | `number \| string \| null` | No | — |
+| `query_frequency` | `number \| string \| null` | No | — |
+| `clients` | `object \| null` | No | — |
+| `pid` | `number \| string \| null` | No | — |
+| `uptime` | `number \| string \| null` | No | — |
+| `%mem` | `number \| string \| null` | No | — |
+| `%cpu` | `number \| string \| null` | No | — |
+| `allow_destructive` | `boolean \| number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="database full type">
+
+```text
+{
+  gravity?: number | string | null,
+  antigravity?: number | string | null,
+  groups?: number | string | null,
+  lists?: number | string | null,
+  clients?: number | string | null,
+  domains?: {
+    allowed?: {
+      total?: number | string | null,
+      enabled?: number | string | null
+    } | null,
+    denied?: {
+      total?: number | string | null,
+      enabled?: number | string | null
+    } | null
+  } | null,
+  regex?: {
+    allowed?: {
+      total?: number | string | null,
+      enabled?: number | string | null
+    } | null,
+    denied?: {
+      total?: number | string | null,
+      enabled?: number | string | null
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="clients full type">
+
+```text
+{
+  total?: number | string | null,
+  active?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getTemperature
+
+`system.getTemperature`
+
+Reads the temperature sensors of the server.
+
+**Risk:** `read`
+
+```ts
+await corsair.pihole.api.system.getTemperature({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `list` | `object[] \| null` | No | — |
+| `cpu_temp` | `number \| string \| null` | No | — |
+| `hot_limit` | `number \| string \| null` | No | — |
+| `unit` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="list full type">
+
+```text
+{
+  name?: string | number | null,
+  path?: string | number | null,
+  source?: string | number | null,
+  temps?: {
+    name?: string | number | null,
+    value?: number | string | null,
+    sensor?: string | number | null,
+    max?: number | string | null,
+    crit?: number | string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getVersion
+
+`system.getVersion`
+
+Reads the installed versions of Pi-hole and the newest ones.
+
+**Risk:** `read`
+
+```ts
+await corsair.pihole.api.system.getVersion({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `core` | `object \| null` | No | — |
+| `web` | `object \| null` | No | — |
+| `ftl` | `object \| null` | No | — |
+| `docker` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="core full type">
+
+```text
+{
+  local?: {
+    version?: string | number | null,
+    branch?: string | number | null,
+    hash?: string | number | null
+  } | null,
+  remote?: {
+    version?: string | number | null,
+    hash?: string | number | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="web full type">
+
+```text
+{
+  local?: {
+    version?: string | number | null,
+    branch?: string | number | null,
+    hash?: string | number | null
+  } | null,
+  remote?: {
+    version?: string | number | null,
+    hash?: string | number | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="ftl full type">
+
+```text
+{
+  local?: {
+    hash?: string | number | null,
+    branch?: string | number | null,
+    version?: string | number | null,
+    date?: string | number | null
+  } | null,
+  remote?: {
+    version?: string | number | null,
+    hash?: string | number | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="docker full type">
+
+```text
+{
+  local?: string | number | null,
+  remote?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

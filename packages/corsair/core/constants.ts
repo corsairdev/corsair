@@ -834,6 +834,7 @@ export const BaseProviders = [
 	'ownerrez',
 	'paperlessngx',
 	'partnerstack',
+	'pihole',
 	'pipefy',
 	'planday',
 	'plugandpay',
@@ -2789,6 +2790,7 @@ export const ProviderDisplayNames = {
 	ownerrez: 'OwnerRez',
 	paperlessngx: 'Paperless-ngx',
 	partnerstack: 'PartnerStack',
+	pihole: 'Pi-hole',
 	pipefy: 'Pipefy',
 	planday: 'Planday',
 	plugandpay: 'Plug&Pay',
@@ -4751,6 +4753,7 @@ export type AllProviders =
 	| 'ownerrez'
 	| 'paperlessngx'
 	| 'partnerstack'
+	| 'pihole'
 	| 'pipefy'
 	| 'planday'
 	| 'plugandpay'

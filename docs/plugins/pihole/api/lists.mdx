@@ -1,0 +1,171 @@
+---
+title: "Pi-hole API: Lists"
+sidebarTitle: "Lists"
+description: "Pi-hole API reference for Lists: 4 `pihole.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Pi-hole API reference](/plugins/pihole/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## add
+
+`lists.add`
+
+Subscribes to blocklists or allowlists. They work after gravity.update has read them.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pihole.api.lists.add({
+	type: 'block',
+	addresses: ['https://example.org/hosts.txt'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `block \| allow` | Yes | block for a blocklist. The domains of an allow list are never blocked by a list |
+| `addresses` | `string[]` | Yes | Addresses of the lists. The server of Pi-hole reads them itself |
+| `comment` | `string` | No | Your own note |
+| `groups` | `number[]` | No | Ids of the groups it is for. If left out, only Default. An empty list means nobody. groups.list shows them, 0 is Default |
+| `enabled` | `boolean` | No | false saves it switched off |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `added` | `(string \| number)[]` | Yes | — |
+| `failed` | `JsonValue[]` | Yes | — |
+
+
+
+---
+
+## delete
+
+`lists.delete`
+
+Unsubscribes from a list. Within a second its domains are no longer blocked or allowed. An address that is gone has to be added again with lists.add and read by gravity.update. lists.update with enabled false only switches it off.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.pihole.api.lists.delete({ listId: 900741 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `listId` | `number` | Yes | Id of the list, from lists.list |
+
+
+
+**Output:** `null`
+
+
+---
+
+## list
+
+`lists.list`
+
+Lists the subscribed blocklists and allowlists, with how many domains each has and when it was last read. Passwords and tokens in an address are hidden, but not a secret in its path.
+
+**Risk:** `read`
+
+```ts
+await corsair.pihole.api.lists.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `block \| allow` | No | Only blocklists or only allowlists |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `lists` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="lists full type">
+
+```text
+{
+  address?: string | number | null,
+  comment?: string | number | null,
+  groups?: (number | string)[] | null,
+  enabled?: boolean | number | string | null,
+  id?: number | string | null,
+  date_added?: string | number | null,
+  date_modified?: string | number | null,
+  type?: string | number | null,
+  date_updated?: string | number | null,
+  number?: number | string | null,
+  invalid_domains?: number | string | null,
+  abp_entries?: number | string | null,
+  status?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`lists.update`
+
+Switches a list on or off, or changes its comment or groups. Fields left out stay. The address cannot be changed.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pihole.api.lists.update({ listId: 900741, comment: 'Asked for by the kids' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `listId` | `number` | Yes | Id of the list, from lists.list |
+| `enabled` | `boolean` | No | false switches it off and keeps it |
+| `comment` | `string \| null` | No | Your own note. null takes it away |
+| `groups` | `number[]` | No | Ids of the groups it is for from now on, in the place of the present ones. An empty list means nobody. groups.list shows them, 0 is Default |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `address` | `string \| number \| null` | No | — |
+| `comment` | `string \| number \| null` | No | — |
+| `groups` | `(number \| string)[] \| null` | No | — |
+| `enabled` | `boolean \| number \| string \| null` | No | — |
+| `id` | `number \| string` | Yes | — |
+| `date_added` | `string \| number \| null` | No | — |
+| `date_modified` | `string \| number \| null` | No | — |
+| `type` | `string \| number \| null` | No | — |
+| `number` | `number \| string \| null` | No | — |
+| `invalid_domains` | `number \| string \| null` | No | — |
+| `abp_entries` | `number \| string \| null` | No | — |
+| `status` | `string \| number \| null` | No | — |
+
+
+
+---
+

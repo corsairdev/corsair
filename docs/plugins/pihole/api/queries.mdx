@@ -1,0 +1,131 @@
+---
+title: "Pi-hole API: Queries"
+sidebarTitle: "Queries"
+description: "Pi-hole API reference for Queries: 2 `pihole.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Pi-hole API reference](/plugins/pihole/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## list
+
+`queries.list`
+
+Lists DNS queries, newest first: who asked for which domain, when, and what Pi-hole did. It shows which sites each person on the network visits, so treat it as personal data.
+
+**Risk:** `read`
+
+```ts
+await corsair.pihole.api.queries.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `from` | `string` | No | Only queries from then on |
+| `until` | `string` | No | Only queries before that |
+| `domain` | `string` | No | Only this domain. An asterisk stands for any text |
+| `client_ip` | `string` | No | Only this address of a client. An asterisk stands for any text |
+| `client_name` | `string` | No | Only this name of a client. An asterisk stands for any text |
+| `upstream` | `string` | No | Only this upstream, cache, blocklist or permitted. An asterisk stands for any text |
+| `type` | `string` | No | Only this type of record |
+| `status` | `string` | No | Only this status, such as GRAVITY, DENYLIST, REGEX, FORWARDED or CACHE, from queries.listSuggestions |
+| `reply` | `string` | No | Only this kind of answer, such as IP, NXDOMAIN or NODATA |
+| `dnssec` | `string` | No | Only this result of the DNSSEC check, such as SECURE or BOGUS |
+| `disk` | `boolean` | No | true reads the long-term database, for queries older than 24 hours. That can be slow |
+| `length` | `number` | No | Queries per page. 100 if left out |
+| `start` | `number` | No | How many to skip. Send the cursor of the first page with it, or new queries shift the pages |
+| `cursor` | `number` | No | Newest query to begin at, the cursor of the first page |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `queries` | `object[]` | Yes | — |
+| `cursor` | `number \| string \| null` | No | — |
+| `recordsTotal` | `number \| string \| null` | No | — |
+| `recordsFiltered` | `number \| string \| null` | No | — |
+| `earliest_timestamp` | `string \| number \| null` | No | — |
+| `earliest_timestamp_disk` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="queries full type">
+
+```text
+{
+  id?: number | string | null,
+  time?: string | number | null,
+  type?: string | number | null,
+  status?: string | number | null,
+  dnssec?: string | number | null,
+  domain?: string | number | null,
+  reply?: {
+    type?: string | number | null,
+    time?: number | string | null
+  } | null,
+  client?: {
+    ip?: string | number | null,
+    name?: string | number | null
+  } | null,
+  ede?: {
+    code?: number | string | null
+  } | null,
+  upstream?: string | number | null,
+  list_id?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listSuggestions
+
+`queries.listSuggestions`
+
+Lists the domains, clients, upstreams, types and statuses to filter queries by.
+
+**Risk:** `read`
+
+```ts
+await corsair.pihole.api.queries.listSuggestions({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `suggestions` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="suggestions full type">
+
+```text
+{
+  domain?: (string | number)[] | null,
+  client_ip?: (string | number)[] | null,
+  client_name?: (string | number)[] | null,
+  upstream?: (string | number)[] | null,
+  type?: (string | number)[] | null,
+  status?: (string | number)[] | null,
+  reply?: (string | number)[] | null,
+  dnssec?: (string | number)[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
