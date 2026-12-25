@@ -82,6 +82,71 @@ function scrub(value: unknown): unknown {
 			.map(([k, v]) => [k, userMap.test(k) ? v : scrub(v)]),
 	);
 }
+const ADDRESS_HELP =
+	"Use the address of the site's front page, with its folder if it has one";
+// Our own words for the codes people meet most. Moodle's message can repeat private data, so it stays out.
+const REASONS: Record<string, { status: number; says: string }> = {
+	invalidtoken: { status: 401, says: 'the token is not valid on this site' },
+	accessexception: {
+		status: 403,
+		says: "this token is not allowed to use this function. The site's admin chooses the functions of each web service",
+	},
+	nopermissions: {
+		status: 403,
+		says: "this Moodle user doesn't have permission for this",
+	},
+	requireloginerror: {
+		status: 403,
+		says: "this Moodle user doesn't have access to this course or activity",
+	},
+	servicenotavailable: {
+		status: 403,
+		says: "the token's web service is turned off on this site",
+	},
+	sitemaintenance: { status: 503, says: 'the site is in maintenance mode' },
+	invalidparameter: {
+		status: 400,
+		says: 'a value in the request is not valid',
+	},
+	invalidrecord: { status: 404, says: 'nothing has that ID' },
+	invalidrecordunknown: { status: 404, says: 'nothing has that ID' },
+};
+// Hub shows people `body.message`, and only for a status of 400 or more.
+function refused(
+	id: string,
+	method: 'GET' | 'POST',
+	status: number,
+	says: string,
+	message: string,
+	after?: number,
+) {
+	return new ApiError(
+		{ method, url: id },
+		{
+			status,
+			ok: false,
+			statusText: 'Request failed',
+			url: id,
+			body: { message: says },
+		},
+		message,
+		{ retryAfter: after },
+	);
+}
+// A redirect names where the site really is. Only a plain host name is repeated.
+function redirectReason(response: Response, from: URL) {
+	const location = response.headers.get('location');
+	let host = '';
+	try {
+		host = location ? new URL(location, from).host : '';
+	} catch {
+		/* Not an address */
+	}
+	return /^[a-z0-9.-]+$/.test(host) && host !== from.host
+		? 'this address sends visitors to ' + host + '. Save that address instead'
+		: 'this is not the address of the Moodle site. ' + ADDRESS_HELP;
+}
+
 // The transport decodes untrusted data. Only the endpoint parser knows the expected response shape.
 export async function send(
 	resolved: string,
@@ -125,13 +190,19 @@ export async function send(
 				['localhost', '127.0.0.1', '[::1]'].includes(server.hostname))
 		)
 	)
-		throw new Error('Invalid site URL. Use HTTPS or loopback HTTP.');
+		throw refused(
+			id,
+			method,
+			400,
+			'the site address must start with https. ' + ADDRESS_HELP,
+			'Invalid site URL. Use HTTPS or loopback HTTP.',
+		);
 	const root =
 		server.origin +
 		server.pathname
 			.replace(/\/+$/, '')
 			.replace(
-				/\/(?:webservice\/rest\/server\.php|course\/view\.php|index\.php|(?:login|my)(?:\/(?:index|courses)\.php)?|admin(?:\/.*)?)$/i,
+				/\/(?:webservice\/rest\/server\.php|index\.php|(?:login|my)(?:\/(?:index|courses)\.php)?|(?:user|course|calendar|message|grade|mod\/[a-z]+)\/(?:[a-z_-]+\/)*[a-z_-]+\.php|admin(?:\/.*)?)$/i,
 				'',
 			);
 	const url = new URL(root + target);
@@ -175,6 +246,22 @@ export async function send(
 	const body = method === 'GET' ? undefined : form.toString();
 	const isDownload = new Set<string>(['files.download']).has(id);
 	if (isDownload) headers.set('Accept', '*/*');
+	const unsure =
+		route.riskLevel === 'read' ? '' : ' Check the outcome before retrying.';
+	const parse = (text: string): unknown => {
+		if (/^\s*</.test(text))
+			throw refused(
+				id,
+				method,
+				404,
+				'this address opens a web page, not the Moodle web service. ' +
+					ADDRESS_HELP +
+					'.' +
+					unsure,
+				'Invalid or empty Moodle ' + id + ' response: a web page.' + unsure,
+			);
+		return JSON.parse(text);
+	};
 	let response: Response;
 	try {
 		response = await fetch(url.toString(), {
@@ -186,24 +273,28 @@ export async function send(
 			signal: AbortSignal.timeout(60000),
 		});
 	} catch {
-		throw new Error(
-			'Moodle connection failed.' +
-				(route.riskLevel === 'read'
-					? ''
-					: ' Check the outcome before retrying.'),
+		throw refused(
+			id,
+			method,
+			// Hub tells agents to repeat a call that failed with 5xx. A write may have gone through.
+			route.riskLevel === 'read' ? 503 : 408,
+			"the site didn't answer. Check its address." + unsure,
+			'Moodle connection failed.' + unsure,
 		);
 	}
 	if (!response.ok) {
 		const code = await errorCode(response);
-		throw new ApiError(
-			{ method, url: id },
-			{
-				status: response.status,
-				ok: false,
-				statusText: 'Request failed',
-				url: id,
-				body: undefined,
-			},
+		const redirect = response.status < 400;
+		throw refused(
+			id,
+			method,
+			redirect ? 404 : response.status,
+			redirect
+				? redirectReason(response, url)
+				: (REASONS[code]?.says ??
+						(response.status === 403
+							? 'the site refused the call. Its admin may need to turn on web services and the REST protocol'
+							: 'the site refused the call')) + (code ? ' (' + code + ')' : ''),
 			'Moodle ' +
 				id +
 				' failed (' +
@@ -213,7 +304,7 @@ export async function send(
 				(route.riskLevel !== 'read' && response.status >= 500
 					? '. Check the outcome before retrying.'
 					: ''),
-			{ retryAfter: retryAfter(response) },
+			retryAfter(response),
 		);
 	}
 	try {
@@ -243,12 +334,12 @@ export async function send(
 		if (route.empty) {
 			const data = await read(response);
 			if (!data.trim()) return null;
-			const result = JSON.parse(data);
+			const result = parse(data);
 			checkMoodle(result, id, method);
 			return scrub(result);
 		}
 		const text = await read(response);
-		const payload = JSON.parse(text);
+		const payload = parse(text);
 		checkMoodle(payload, id, method);
 		if (id === 'grades.update' && typeof payload === 'number' && payload !== 0)
 			throw new GradeError('Moodle grade update failed with status ' + payload);
@@ -307,16 +398,12 @@ function checkMoodle(payload: unknown, id: string, method: 'GET' | 'POST') {
 	)
 		return;
 	const code = details(payload) || 'request_failed';
-	const status = code === 'invalidtoken' ? 401 : 200;
-	throw new ApiError(
-		{ method, url: id },
-		{
-			status,
-			ok: false,
-			statusText: 'Moodle request failed',
-			url: id,
-			body: undefined,
-		},
+	const reason = REASONS[code];
+	throw refused(
+		id,
+		method,
+		reason?.status ?? 400,
+		(reason?.says ?? 'Moodle refused the call') + ' (' + code + ')',
 		'Moodle ' + id + ' failed (200) ' + code,
 	);
 }

@@ -145,7 +145,7 @@ it('limits each credential fallback to an implicit default account', async () =>
 
 	expect(mock).not.toHaveBeenCalled();
 });
-it.each([301, 401, 403, 429, 500])(
+it.each([401, 403, 429, 500])(
 	'preserves HTTP %i, hides echoed credentials and never repeats a mutation',
 	async (status) => {
 		const c = (cases.find((x) => x.risk === 'destructive') ?? cases[0])!;
@@ -159,6 +159,61 @@ it.each([301, 401, 403, 429, 500])(
 		expect(mock).toHaveBeenCalledTimes(1);
 	},
 );
+it.each([
+	[
+		'a web page',
+		() => new Response('<!DOCTYPE html><title>Log in</title>'),
+		{ status: 404, says: 'opens a web page' },
+	],
+	[
+		'a redirect to another host',
+		() =>
+			new Response(null, {
+				status: 303,
+				headers: { Location: 'https://campus.example.org/login?token=private' },
+			}),
+		{ status: 404, says: 'sends visitors to campus.example.org.' },
+	],
+	[
+		'a redirect on the same host',
+		() => new Response(null, { status: 303, headers: { Location: '/login/' } }),
+		{ status: 404, says: 'not the address of the Moodle site' },
+	],
+	[
+		'web services turned off',
+		() => new Response('', { status: 403 }),
+		{ status: 403, says: 'turn on web services' },
+	],
+	[
+		'a function the service leaves out',
+		() => reply({ errorcode: 'accessexception', message: 'private' }, 200),
+		{ status: 403, says: 'not allowed to use this function' },
+	],
+	[
+		'a code without its own words',
+		() => reply({ errorcode: 'wsusercannotassign', message: 'private' }, 200),
+		{ status: 400, says: 'Moodle refused the call (wsusercannotassign)' },
+	],
+] as const)(
+	'says what is wrong for %s',
+	async (_, response, { status, says }) => {
+		mock.mockResolvedValueOnce(response());
+		const error = await call('site.info', {}).catch((e: unknown) => e);
+		expect(error).toBeInstanceOf(ApiError);
+		expect(error).toMatchObject({
+			status,
+			body: { message: expect.stringContaining(says) },
+		});
+		expect(JSON.stringify(error)).not.toMatch(/private|<title>/);
+	},
+);
+it('says a site that does not answer may have the wrong address', async () => {
+	mock.mockRejectedValueOnce(new Error('getaddrinfo ENOTFOUND'));
+	await expect(call('site.info', {})).rejects.toMatchObject({
+		status: 503,
+		body: { message: expect.stringContaining('Check its address') },
+	});
+});
 it('rejects empty success bodies', async () => {
 	const c = cases[0]!;
 	mock.mockResolvedValueOnce(new Response(''));
@@ -238,9 +293,12 @@ it('rejects missing response objects unless the API documents an empty success',
 it('warns after a write loses its connection', async () => {
 	const c = cases.find((x) => x.risk !== 'read' && x.method !== 'GET')!;
 	mock.mockRejectedValueOnce(new Error('connection reset'));
-	await expect(call(c.id, c.args)).rejects.toThrow(
-		'Check the outcome before retrying',
-	);
+	const error = await call(c.id, c.args).catch((e: unknown) => e);
+	expect(String(error)).toContain('Check the outcome before retrying');
+	expect(error).toMatchObject({
+		status: 408,
+		body: { message: expect.stringContaining('Check the outcome') },
+	});
 });
 it('keeps vendor content and customer map keys while removing credential fields', async () => {
 	const c = cases.find((x) => x.id === 'site.info')!;
@@ -271,21 +329,24 @@ it('encodes punctuation in a single resource ID', async () => {
 	await call(c.id, { ...c.args, component: 'part%?#' });
 	expect(String(mock.mock.calls[0]?.[0])).toContain('part%25%3F%23');
 });
-it.each(['/shop', '/shop/course/view.php?tab=1#section'])(
-	'preserves the context of a pasted browser address',
-	async (path) => {
-		const c = cases[0]!;
-		mock.mockResolvedValueOnce(reply(c.response, 200));
-		const account = createCorsair({
-			plugins: [moodle({ key, baseUrl: 'https://shop.example.org' + path })],
-		}).moodle;
-		await account.api.site.info({});
-		expect(String(mock.mock.calls[0]?.[0])).toContain(
-			'https://shop.example.org/shop/',
-		);
-		expect(String(mock.mock.calls[0]?.[0])).not.toMatch(/tab=|#section/);
-	},
-);
+it.each([
+	'/shop',
+	'/shop/course/view.php?tab=1#section',
+	'/shop/user/managetoken.php?lang=en',
+	'/shop/user/profile.php?id=4',
+	'/shop/mod/assign/view.php?id=9',
+])('preserves the context of a pasted browser address', async (path) => {
+	const c = cases[0]!;
+	mock.mockResolvedValueOnce(reply(c.response, 200));
+	const account = createCorsair({
+		plugins: [moodle({ key, baseUrl: 'https://shop.example.org' + path })],
+	}).moodle;
+	await account.api.site.info({});
+	expect(String(mock.mock.calls[0]?.[0])).toBe(
+		'https://shop.example.org/shop/webservice/rest/server.php',
+	);
+	expect(String(mock.mock.calls[0]?.[0])).not.toMatch(/tab=|#section/);
+});
 it('runs the Connect read with a temporary stored account', async () => {
 	const { db, cleanup } = createTestDatabase();
 	try {
