@@ -8,6 +8,7 @@ import type {
 	WebhookResponse,
 } from 'corsair/core';
 import { z } from 'zod';
+import type { Unchecked } from '../client';
 import type { TidioContext, TidioPlugin, TidioPluginOptions } from '../index';
 
 // https://developers.tidio.com/reference/events
@@ -160,7 +161,7 @@ function header(headers: RawWebhookRequest['headers'], key: string) {
 
 // A delivery is untrusted input until this schema accepts it.
 function parse(
-	body: unknown,
+	body: Unchecked,
 	headers: RawWebhookRequest['headers'] = {},
 ): Payload | undefined {
 	try {

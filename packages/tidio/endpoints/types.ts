@@ -2,6 +2,8 @@ import { z } from 'zod';
 
 // Ids come back as text or numbers, depending on the call. Both are taken as input.
 const id = z.union([z.string().min(1), z.number()]);
+// A day with a time and its zone.
+const time = z.iso.datetime({ offset: true });
 
 const contactPropertyRecord = z.looseObject({
 	name: z.string().nullish(),
@@ -829,7 +831,7 @@ export const tidioEndpointInputSchemas = {
 		recipient_email: z.string().describe('Email of the recipient'),
 		messages: z.array(
 			z.strictObject({
-				created_at: z.string().describe('Creation date of the message'),
+				created_at: time.describe('Creation date of the message'),
 				message_id: z.string().min(1).describe('ID of the message'),
 				author_type: z
 					.literal('contact')
@@ -892,9 +894,7 @@ export const tidioEndpointInputSchemas = {
 					.describe(
 						'Key-value dictionary for product features and configurable options.',
 					),
-				updated_at: z
-					.string()
-					.describe('Last update timestamp in ISO 8601 format'),
+				updated_at: time.describe('Last update timestamp in ISO 8601 format'),
 			}),
 		),
 	}),

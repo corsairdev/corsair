@@ -2,21 +2,24 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { createCorsair } from 'corsair/core';
 import type { ZodType } from 'zod';
+import type { Unchecked } from './client';
 import { endpointMeta } from './endpoints';
 import { tidio, tidioEndpointSchemas } from './index';
 
 type Id = keyof typeof tidioEndpointSchemas;
 // Requests and replies copied from the vendor's API reference, independent of routes.ts.
-// Arguments, bodies and replies differ per operation, so they stay unknown here.
+// Arguments, bodies and replies differ per operation, so only the schemas can type them.
 const wire: {
 	id: Id;
-	args: Record<string, unknown>;
+	args: Record<string, Unchecked>;
 	method: string;
 	host?: string;
 	path: string;
 	query: string[][];
-	body: unknown;
-	response: unknown;
+	body: Unchecked;
+	response: Unchecked;
+	/** What the caller gets, where that differs from the reply. */
+	reply?: Unchecked;
 	status: number;
 	risk: string;
 	accept: string;
@@ -27,9 +30,9 @@ const options = { clientId: 'ci_fixture', key: 'cs_fixture' };
 const plugin = tidio({ ...options, permissions: { mode: 'open' } });
 const app = createCorsair({ plugins: [plugin] });
 // Operations are called by name, so their argument and reply types are open here.
-const api = app.tidio.api as unknown as Record<
+const api = app.tidio.api as Unchecked as Record<
 	string,
-	Record<string, (args: object) => Promise<unknown>>
+	Record<string, (args: object) => Promise<Unchecked>>
 >;
 const call = (id: string, args: object) => {
 	const [group, verb] = id.split('.');
@@ -52,7 +55,7 @@ it.each(wire)('$id $method $path', async (c) => {
 		}),
 	);
 	const reply = await call(c.id, c.args);
-	expect(reply).toBeDefined();
+	expect(reply).toEqual('reply' in c ? c.reply : c.response);
 	expect(mock).toHaveBeenCalledTimes(1);
 	const [target, init] = mock.mock.calls[0]!;
 	const url = new URL(String(target));
@@ -81,9 +84,8 @@ it('covers every operation', () => {
 });
 
 it('accepts the other request and reply examples in the vendor reference', () => {
-	const examples: { id: Id; input?: unknown; output?: unknown }[] = JSON.parse(
-		readFileSync(join(__dirname, 'examples.json'), 'utf8'),
-	);
+	const examples: { id: Id; input?: Unchecked; output?: Unchecked }[] =
+		JSON.parse(readFileSync(join(__dirname, 'examples.json'), 'utf8'));
 	// With this many operations the union of all schemas is too large for TypeScript.
 	const schemas: Record<
 		string,

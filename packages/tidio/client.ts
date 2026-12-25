@@ -1,6 +1,9 @@
 import { ApiError } from 'corsair/http';
 import { routes } from './endpoints/routes';
 
+/** A value nobody has checked yet. Its type depends on the operation, and only that operation's schema can tell. */
+export type Unchecked = unknown;
+
 export type Route = {
 	method: 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
 	path: string;
@@ -19,13 +22,13 @@ export type Route = {
 	/** The whole request body is the input field "body". */
 	whole?: true;
 	/** Body values this operation always sends. */
-	fixed?: Readonly<Record<string, unknown>>;
+	fixed?: Readonly<Record<string, Unchecked>>;
 	/** The reports live on a second Tidio address. */
 	host?: string;
 };
 
 // Each operation has its own input type, checked before it reaches this client.
-export type Args = Record<string, unknown>;
+export type Args = Record<string, Unchecked>;
 
 type Auth = { clientId: string; key: string };
 
@@ -76,7 +79,7 @@ async function read(response: Response) {
 }
 
 // Vendor replies are untyped until the operation's output schema checks them.
-function parse(text: string): unknown {
+function parse(text: string): Unchecked {
 	try {
 		return JSON.parse(exact(text));
 	} catch {
@@ -84,11 +87,11 @@ function parse(text: string): unknown {
 	}
 }
 
-const isRecord = (value: unknown): value is Args =>
+const isRecord = (value: Unchecked): value is Args =>
 	typeof value === 'object' && value !== null && !Array.isArray(value);
 
 // Only a short machine code reaches the caller. Vendor sentences can quote customer data.
-const word = (value: unknown) =>
+const word = (value: Unchecked) =>
 	(typeof value === 'string' || typeof value === 'number') &&
 	/^[A-Za-z0-9_.:-]{1,96}$/.test(String(value))
 		? String(value)
@@ -100,7 +103,7 @@ const exact = (text: string) =>
 		/^-?\d{16,}$/.test(part) ? '"' + part + '"' : part,
 	);
 
-function errorCode(data: unknown) {
+function errorCode(data: Unchecked) {
 	if (!isRecord(data)) return undefined;
 	if (isRecord(data.detail)) return word(data.detail.code);
 	const first = Array.isArray(data.errors) ? data.errors[0] : undefined;
@@ -108,7 +111,7 @@ function errorCode(data: unknown) {
 }
 
 // A refusal can come with HTTP 200.
-const failed = (data: unknown) =>
+const failed = (data: Unchecked) =>
 	isRecord(data) &&
 	(data.success === false ||
 		[data.error, data.errors].some((value) =>
@@ -117,7 +120,7 @@ const failed = (data: unknown) =>
 				: Boolean(value),
 		));
 
-function segment(name: string, value: unknown) {
+function segment(name: string, value: Unchecked) {
 	const text =
 		typeof value === 'string' || typeof value === 'number' ? String(value) : '';
 	if (!text || /^\.{1,2}$|[\\/\u0000-\u001f\u007f]/.test(text))
@@ -125,7 +128,7 @@ function segment(name: string, value: unknown) {
 	return encodeURIComponent(text);
 }
 
-function addQuery(url: URL, name: string, value: unknown) {
+function addQuery(url: URL, name: string, value: Unchecked) {
 	if (value === undefined || value === null) return;
 	// kind takes a comma list. A report column is repeated, once for each filter.
 	const items =
@@ -137,7 +140,7 @@ export async function send(
 	resolved: string,
 	id: keyof typeof routes,
 	args: Args,
-): Promise<unknown> {
+): Promise<Unchecked> {
 	const route: Route = routes[id];
 	const auth = JSON.parse(resolved) as Auth;
 	const rest: Args = { ...args };
@@ -176,7 +179,7 @@ export async function deliver(
 		headers: Record<string, string>;
 		body?: RequestInit['body'];
 	},
-): Promise<unknown> {
+): Promise<Unchecked> {
 	const route: Route = routes[id];
 	const label = 'Tidio ' + id;
 	// A change can go through even when its answer is lost.
