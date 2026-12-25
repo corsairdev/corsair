@@ -8,6 +8,8 @@ type Wire = {
 	args: object;
 	url: string;
 	accept?: string;
+	/** Sent as JSON. Such a call is a POST that only reads. */
+	body?: object;
 	headers?: Record<string, string>;
 	reply: unknown;
 	/** Only where the plugin adds to the reply. */
@@ -54,7 +56,12 @@ describe.each(operations)('%s', (id) => {
 		expect(sent).toHaveBeenCalledTimes(1);
 		const [url, init] = sent.mock.calls[0] ?? [];
 		expect(String(url)).toBe(wire[id].url);
-		expect(init).toMatchObject({ method: 'GET', redirect: 'manual' });
+		const { body } = wire[id];
+		expect(init).toMatchObject({
+			method: body ? 'POST' : 'GET',
+			redirect: 'manual',
+		});
+		expect(init?.body && JSON.parse(String(init.body))).toEqual(body);
 		const headers = new Headers(init?.headers);
 		expect(headers.get('accept')).toBe(wire[id].accept ?? 'application/json');
 		expect(headers.get('user-agent')).toBe(
@@ -67,6 +74,7 @@ describe.each(operations)('%s', (id) => {
 		expect(input.safeParse({ ...wire[id].args, nope: 1 }).success).toBe(false);
 	});
 	it('refuses a reply of the wrong shape', async () => {
+		if (wire[id].accept === '*/*') return; // Any bytes are a file.
 		reply(wire[id].accept ? '' : 'null');
 		await expect(call(id, wire[id].args)).rejects.toThrow('unexpected reply');
 	});

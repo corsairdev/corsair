@@ -200,8 +200,8 @@ export const PokemonSpecies = z.looseObject({
 });
 const PokemonFormTriggerCondition = z.looseObject({
 	trigger: z.string().nullish(),
-	name: z.string(),
-	url: z.string(),
+	name: z.string().nullish(),
+	url: z.string().nullish(),
 	base_form: NamedLink.nullish(),
 });
 export const PokemonForm = z.looseObject({
