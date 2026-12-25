@@ -1,0 +1,70 @@
+---
+title: "GLPI API: Trash"
+sidebarTitle: "Trash"
+description: "GLPI API reference for Trash: 2 `glpi.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [GLPI API reference](/plugins/glpi/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## purge
+
+`trash.purge`
+
+Deletes a record that is in the trash for good. What belongs to it goes too: a person disappears from every ticket and project, a project loses its tasks, a software title its versions and installations, a document its file. Rules of GLPI that use a person are switched off.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.glpi.api.trash.purge({ itemtype: 'Computer', id: 999000007 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `itemtype` | `Ticket \| Change \| Problem \| User \| Computer \| Monitor \| NetworkEquipment \| Peripheral \| Phone \| Printer \| Appliance \| Software \| License \| Certificate \| Contract \| Supplier \| Budget \| Domain \| Document \| Project \| ProjectTask` | Yes | What it is |
+| `id` | `number \| string` | Yes | Id of the record |
+
+
+
+**Output:** `null`
+
+
+---
+
+## restore
+
+`trash.restore`
+
+Takes a record out of the trash. An account can sign in again. For a ticket, change, problem or project GLPI can send emails.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.glpi.api.trash.restore({ itemtype: 'Computer', id: 999000007 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `itemtype` | `Ticket \| Change \| Problem \| User \| Computer \| Monitor \| NetworkEquipment \| Peripheral \| Phone \| Printer \| Appliance \| Software \| License \| Certificate \| Contract \| Supplier \| Budget \| Domain \| Document \| Project \| ProjectTask` | Yes | What it is |
+| `id` | `number \| string` | Yes | Id of the record |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `name` | `string \| number \| null` | No | — |
+| `is_deleted` | `boolean \| number \| string \| null` | No | — |
+
+
+
+---
+

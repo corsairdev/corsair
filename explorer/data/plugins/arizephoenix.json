@@ -1,0 +1,4650 @@
+{
+  "id": "arizephoenix",
+  "displayName": "Arize Phoenix",
+  "description": "Work with your own Phoenix server: read the traces, spans and chats of your AI apps, annotate them, keep prompts with versions and tags, build datasets, record experiments, and set up evaluators.",
+  "npmPackageName": "@corsair-dev/arizephoenix",
+  "authTypes": ["api_key"],
+  "recommendedAuth": "api_key",
+  "counts": {
+    "api": 109,
+    "webhooks": 0,
+    "db": 0
+  },
+  "category": "ai",
+  "auth": [
+    {
+      "authType": "api_key",
+      "integrationFields": [],
+      "accountFields": ["api_key", "webhook_signature", "base_url"]
+    }
+  ],
+  "connect": {
+    "fields": {
+      "base_url": {
+        "required": true,
+        "label": "Server address",
+        "placeholder": "https://phoenix.example.org"
+      },
+      "api_key": {
+        "required": true,
+        "label": "API key",
+        "placeholder": "From Settings > API Keys"
+      }
+    },
+    "check": {
+      "op": "account.get"
+    }
+  },
+  "api": [
+    {
+      "path": "arizephoenix.api.account.get",
+      "shortPath": "account.get",
+      "description": "Shows whose key this is and which role they have.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": []
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | number | null, created_at?: string | number | null, updated_at?: string | number | null, email?: string | number | null, username?: string | number | null, role?: string | number | null, auth_method?: string | number | null, password_needs_reset?: boolean | number | string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "arizephoenix.api.annotationConfigs.addToProject",
+      "shortPath": "annotationConfigs.addToProject",
+      "description": "Lets a project use a kind of verdict.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "project",
+            "optional": false,
+            "type": "string | number",
+            "description": "Project, by id or name. Use the id when there is a / in the name"
+          },
+          {
+            "key": "config",
+            "optional": false,
+            "type": "string | number",
+            "description": "Kind of verdict, by id or name. Use the id when there is a / in the name"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ name?: string | number | null, type?: string | number | null, description?: string | number | null, optimization_direction?: string | number | null, values?: { label?: string | number | null, score?: number | string | null }[] | null, id?: string | number | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "arizephoenix.api.annotationConfigs.create",
+      "shortPath": "annotationConfigs.create",
+      "description": "Makes a kind of verdict that people can give in Phoenix. A name that is taken is refused.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string",
+            "description": "Name that verdicts use"
+          },
+          {
+            "key": "type",
+            "optional": false,
+            "type": "CATEGORICAL | CONTINUOUS | FREEFORM",
+            "description": "CATEGORICAL: one of your labels, CONTINUOUS: a score, FREEFORM: free text"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string",
+            "description": "What it is for"
+          },
+          {
+            "key": "optimization_direction",
+            "optional": false,
+            "type": "MAXIMIZE | MINIMIZE | NONE",
+            "description": "MAXIMIZE: higher is better, MINIMIZE: lower is better, NONE: neither"
+          },
+          {
+            "key": "values",
+            "optional": true,
+            "type": "{ label: string, score?: number }[]",
+            "description": "Only for CATEGORICAL: labels to choose from, each with a score if you like"
+          },
+          {
+            "key": "lower_bound",
+            "optional": true,
+            "type": "number",
+            "description": "Lowest score"
+          },
+          {
+            "key": "upper_bound",
+            "optional": true,
+            "type": "number",
+            "description": "Highest score"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ name?: string | number | null, type?: string | number | null, description?: string | number | null, optimization_direction?: string | number | null, values?: { label?: string | number | null, score?: number | string | null }[] | null, id?: string | number | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "arizephoenix.api.annotationConfigs.delete",
+      "shortPath": "annotationConfigs.delete",
+      "description": "Deletes a kind of verdict from all projects. Verdicts given already stay.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "config",
+            "optional": false,
+            "type": "string | number",
+            "description": "Kind of verdict, by id from annotationConfigs.list"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ name?: string | number | null, type?: string | number | null, description?: string | number | null, optimization_direction?: string | number | null, values?: { label?: string | number | null, score?: number | string | null }[] | null, id?: string | number | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "arizephoenix.api.annotationConfigs.get",
+      "shortPath": "annotationConfigs.get",
+      "description": "Gives one kind of verdict.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "config",
+            "optional": false,
+            "type": "string | number",
+            "description": "Kind of verdict, by id or name. Use the id when there is a / in the name"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ name?: string | number | null, type?: string | number | null, description?: string | number | null, optimization_direction?: string | number | null, values?: { label?: string | number | null, score?: number | string | null }[] | null, id?: string | number | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "arizephoenix.api.annotationConfigs.list",
+      "shortPath": "annotationConfigs.list",
+      "description": "Lists the kinds of verdict people can give, with their labels or scores.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string",
+            "description": "next_cursor of the page before"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Records to give. Left out, up to 100. next_cursor in the answer leads to the next ones"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ name?: string | number | null, type?: string | number | null, optimization_direction?: string | number | null, id?: string | number | null, lower_bound?: number | string | null, upper_bound?: number | string | null, description?: string | number | null, values?: { label?: string | number | null, score?: number | string | null }[] | null }[]"
+          },
+          {
+            "key": "next_cursor",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "arizephoenix.api.annotationConfigs.listOfProject",
+      "shortPath": "annotationConfigs.listOfProject",
+      "description": "Lists the kinds of verdict a project uses.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "project",
+            "optional": false,
+            "type": "string | number",
+            "description": "Project, by id or name. Use the id when there is a / in the name"
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string",
+            "description": "next_cursor of the page before"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Records to give. Left out, up to 100. next_cursor in the answer leads to the next ones"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ name?: string | number | null, type?: string | number | null, description?: string | number | null, optimization_direction?: string | number | null, values?: { label?: string | number | null, score?: number | string | null }[] | null, id?: string | number | null }[]"
+          },
+          {
+            "key": "next_cursor",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "arizephoenix.api.annotationConfigs.removeFromProject",
+      "shortPath": "annotationConfigs.removeFromProject",
+      "description": "Takes a kind of verdict out of a project. It stays for the others.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "project",
+            "optional": false,
+            "type": "string | number",
+            "description": "Project, by id or name. Use the id when there is a / in the name"
+          },
+          {
+            "key": "config",
+            "optional": false,
+            "type": "string | number",
+            "description": "Kind of verdict, by id or name. Use the id when there is a / in the name"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "arizephoenix.api.annotationConfigs.update",
+      "shortPath": "annotationConfigs.update",
+      "description": "Changes a kind of verdict in every project that uses it. Fields left out stay, and so do verdicts given already.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "config",
+            "optional": false,
+            "type": "string | number",
+            "description": "Kind of verdict, by id or name. Use the id when there is a / in the name"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string",
+            "description": "New name"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string",
+            "description": "What it is for"
+          },
+          {
+            "key": "optimization_direction",
+            "optional": true,
+            "type": "MAXIMIZE | MINIMIZE | NONE",
+            "description": "MAXIMIZE: higher is better, MINIMIZE: lower is better, NONE: neither"
+          },
+          {
+            "key": "values",
+            "optional": true,
+            "type": "{ label: string, score?: number }[]",
+            "description": "Only for CATEGORICAL: the new list of labels, in place of the old one"
+          },
+          {
+            "key": "lower_bound",
+            "optional": true,
+            "type": "number",
+            "description": "Lowest score"
+          },
+          {
+            "key": "upper_bound",
+            "optional": true,
+            "type": "number",
+            "description": "Highest score"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ name?: string | number | null, type?: string | number | null, description?: string | number | null, optimization_direction?: string | number | null, values?: { label?: string | number | null, score?: number | string | null }[] | null, id?: string | number | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "arizephoenix.api.annotations.addToDocuments",
+      "shortPath": "annotations.addToDocuments",
+      "description": "Saves verdicts on documents a span found. One on the same document with the same name is replaced.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "annotations",
+            "optional": false,
+            "type": "{ span_id: string, document_position: number, name: string, annotator_kind: AGENT | HUMAN | LLM | CODE, result: { label?: string, score?: number, explanation?: string }, metadata?: Record<string, JsonValue> }[]",
+            "description": "Verdicts to save, up to 1000. When one id is unknown, nothing is saved"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | number | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "arizephoenix.api.annotations.addToSessions",
+      "shortPath": "annotations.addToSessions",
+      "description": "Saves verdicts on chats. A verdict on the same chat with the same name and identifier is replaced.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "annotations",
+            "optional": false,
+            "type": "{ session_id: string, name: string, annotator_kind: AGENT | HUMAN | LLM | CODE, result: { label?: string, score?: number, explanation?: string }, identifier?: string, metadata?: Record<string, JsonValue> }[]",
+            "description": "Verdicts to save, up to 1000. When one id is unknown, nothing is saved"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | number | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "arizephoenix.api.annotations.addToSpans",
+      "shortPath": "annotations.addToSpans",
+      "description": "Saves verdicts on spans. A verdict on the same span with the same name and identifier is replaced.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "annotations",
+            "optional": false,
+            "type": "{ span_id: string, name: string, annotator_kind: AGENT | HUMAN | LLM | CODE, result: { label?: string, score?: number, explanation?: string }, identifier?: string, metadata?: Record<string, JsonValue> }[]",
+            "description": "Verdicts to save, up to 1000. When one id is unknown, nothing is saved"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | number | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "arizephoenix.api.annotations.addToTraces",
+      "shortPath": "annotations.addToTraces",
+      "description": "Saves verdicts on traces. A verdict on the same trace with the same name and identifier is replaced.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "annotations",
+            "optional": false,
+            "type": "{ trace_id: string, name: string, annotator_kind: AGENT | HUMAN | LLM | CODE, result: { label?: string, score?: number, explanation?: string }, identifier?: string, metadata?: Record<string, JsonValue> }[]",
+            "description": "Verdicts to save, up to 1000. When one id is unknown, nothing is saved"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | number | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "arizephoenix.api.annotations.deleteOfSessions",
+      "shortPath": "annotations.deleteOfSessions",
+      "description": "Deletes all verdicts with one name on chats of a project that were saved in a time range. Without the key of an administrator only your own go, and the answer is the same.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "project",
+            "optional": false,
+            "type": "string | number",
+            "description": "Project, by id or name. Use the id when there is a / in the name"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string",
+            "description": "Name of the verdicts"
+          },
+          {
+            "key": "identifier",
+            "optional": true,
+            "type": "string",
+            "description": "Only those with your own mark"
+          },
+          {
+            "key": "annotator_kind",
+            "optional": true,
+            "type": "HUMAN | LLM | CODE | AGENT | DECISION",
+            "description": "Only verdicts by people, models, programs, agents or saved decisions"
+          },
+          {
+            "key": "start_time",
+            "optional": false,
+            "type": "string",
+            "description": "Only those saved at this time or later"
+          },
+          {
+            "key": "end_time",
+            "optional": false,
+            "type": "string",
+            "description": "Only those saved before this time"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "arizephoenix.api.annotations.deleteOfSpans",
+      "shortPath": "annotations.deleteOfSpans",
+      "description": "Deletes all verdicts with one name on spans of a project that were saved in a time range. Without the key of an administrator only your own go, and the answer is the same.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "project",
+            "optional": false,
+            "type": "string | number",
+            "description": "Project, by id or name. Use the id when there is a / in the name"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string",
+            "description": "Name of the verdicts"
+          },
+          {
+            "key": "identifier",
+            "optional": true,
+            "type": "string",
+            "description": "Only those with your own mark"
+          },
+          {
+            "key": "annotator_kind",
+            "optional": true,
+            "type": "HUMAN | LLM | CODE | AGENT | DECISION",
+            "description": "Only verdicts by people, models, programs, agents or saved decisions"
+          },
+          {
+            "key": "start_time",
+            "optional": false,
+            "type": "string",
+            "description": "Only those saved at this time or later"
+          },
+          {
+            "key": "end_time",
+            "optional": false,
+            "type": "string",
+            "description": "Only those saved before this time"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "arizephoenix.api.annotations.deleteOfTraces",
+      "shortPath": "annotations.deleteOfTraces",
+      "description": "Deletes all verdicts with one name on traces of a project that were saved in a time range. Without the key of an administrator only your own go, and the answer is the same.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "project",
+            "optional": false,
+            "type": "string | number",
+            "description": "Project, by id or name. Use the id when there is a / in the name"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string",
+            "description": "Name of the verdicts"
+          },
+          {
+            "key": "identifier",
+            "optional": true,
+            "type": "string",
+            "description": "Only those with your own mark"
+          },
+          {
+            "key": "annotator_kind",
+            "optional": true,
+            "type": "HUMAN | LLM | CODE | AGENT | DECISION",
+            "description": "Only verdicts by people, models, programs, agents or saved decisions"
+          },
+          {
+            "key": "start_time",
+            "optional": false,
+            "type": "string",
+            "description": "Only those saved at this time or later"
+          },
+          {
+            "key": "end_time",
+            "optional": false,
+            "type": "string",
+            "description": "Only those saved before this time"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "arizephoenix.api.annotations.listOfSessions",
+      "shortPath": "annotations.listOfSessions",
+      "description": "Lists verdicts and notes on chats. Give session_ids or identifier.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "project",
+            "optional": false,
+            "type": "string | number",
+            "description": "Project, by id or name. Use the id when there is a / in the name"
+          },
+          {
+            "key": "session_ids",
+            "optional": true,
+            "type": "string[]",
+            "description": "Chats, by session_id"
+          },
+          {
+            "key": "identifier",
+            "optional": true,
+            "type": "string[]",
+            "description": "Only those with your own mark"
+          },
+          {
+            "key": "include_annotation_names",
+            "optional": true,
+            "type": "string[]",
+            "description": "Only verdicts with these names"
+          },
+          {
+            "key": "exclude_annotation_names",
+            "optional": true,
+            "type": "string[]",
+            "description": "Leaves out verdicts with these names. note leaves out the notes"
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string",
+            "description": "next_cursor of the page before"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Records to give. Left out, up to 100. next_cursor in the answer leads to the next ones"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | number | null, created_at?: string | number | null, updated_at?: string | number | null, source?: string | number | null, user_id?: string | number | null, name?: string | number | null, annotator_kind?: string | number | null, result?: { explanation?: string | number | null, label?: string | number | null, score?: number | string | null } | null, metadata?: Record<string, JsonValue> | null, identifier?: string | number | null, session_id?: string | number | null }[]"
+          },
+          {
+            "key": "next_cursor",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "arizephoenix.api.annotations.listOfSpans",
+      "shortPath": "annotations.listOfSpans",
+      "description": "Lists verdicts and notes on spans. Give span_ids or identifier.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "project",
+            "optional": false,
+            "type": "string | number",
+            "description": "Project, by id or name. Use the id when there is a / in the name"
+          },
+          {
+            "key": "span_ids",
+            "optional": true,
+            "type": "string[]",
+            "description": "Spans, by span_id"
+          },
+          {
+            "key": "identifier",
+            "optional": true,
+            "type": "string[]",
+            "description": "Only those with your own mark"
+          },
+          {
+            "key": "include_annotation_names",
+            "optional": true,
+            "type": "string[]",
+            "description": "Only verdicts with these names"
+          },
+          {
+            "key": "exclude_annotation_names",
+            "optional": true,
+            "type": "string[]",
+            "description": "Leaves out verdicts with these names. note leaves out the notes"
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string",
+            "description": "next_cursor of the page before"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Records to give. Left out, up to 100. next_cursor in the answer leads to the next ones"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | number | null, created_at?: string | number | null, updated_at?: string | number | null, source?: string | number | null, user_id?: string | number | null, name?: string | number | null, annotator_kind?: string | number | null, result?: { score?: number | string | null, label?: string | number | null, explanation?: string | number | null } | null, metadata?: Record<string, JsonValue> | null, identifier?: string | number | null, span_id?: string | number | null }[]"
+          },
+          {
+            "key": "next_cursor",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "arizephoenix.api.annotations.listOfTraces",
+      "shortPath": "annotations.listOfTraces",
+      "description": "Lists verdicts and notes on traces. Give trace_ids or identifier.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "project",
+            "optional": false,
+            "type": "string | number",
+            "description": "Project, by id or name. Use the id when there is a / in the name"
+          },
+          {
+            "key": "trace_ids",
+            "optional": true,
+            "type": "string[]",
+            "description": "Traces, by trace_id"
+          },
+          {
+            "key": "identifier",
+            "optional": true,
+            "type": "string[]",
+            "description": "Only those with your own mark"
+          },
+          {
+            "key": "include_annotation_names",
+            "optional": true,
+            "type": "string[]",
+            "description": "Only verdicts with these names"
+          },
+          {
+            "key": "exclude_annotation_names",
+            "optional": true,
+            "type": "string[]",
+            "description": "Leaves out verdicts with these names. note leaves out the notes"
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string",
+            "description": "next_cursor of the page before"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Records to give. Left out, up to 100. next_cursor in the answer leads to the next ones"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | number | null, created_at?: string | number | null, updated_at?: string | number | null, source?: string | number | null, user_id?: string | number | null, name?: string | number | null, annotator_kind?: string | number | null, result?: { explanation?: string | number | null, label?: string | number | null, score?: number | string | null } | null, metadata?: Record<string, JsonValue> | null, identifier?: string | number | null, trace_id?: string | number | null }[]"
+          },
+          {
+            "key": "next_cursor",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "arizephoenix.api.datasetEvaluators.create",
+      "shortPath": "datasetEvaluators.create",
+      "description": "Lets an evaluator judge experiments that people start on this dataset in Phoenix. Nothing runs now.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "dataset_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Dataset, from datasets.list"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string",
+            "description": "Name that no other evaluator of the dataset has"
+          },
+          {
+            "key": "evaluator_id",
+            "optional": false,
+            "type": "string",
+            "description": "Evaluator, from evaluators.list"
+          },
+          {
+            "key": "input_mapping",
+            "optional": false,
+            "type": "{ path_mapping?: Record<string, string | number>, literal_mapping?: Record<string, JsonValue> }",
+            "description": "What the evaluator gets. input_schema in evaluators.get shows what it takes"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string",
+            "description": "What it judges here"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | number | null, dataset_id?: string | number | null, evaluator_id?: string | number | null, evaluator_type?: string | number | null, trace_project_id?: string | number | null, name?: string | number | null, input_mapping?: { literal_mapping?: Record<string, JsonValue> | null, path_mapping?: Record<string, JsonValue> | null } | null, description?: string | number | null, output_configs?: JsonValue[] | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "arizephoenix.api.datasetEvaluators.delete",
+      "shortPath": "datasetEvaluators.delete",
+      "description": "Takes an evaluator off a dataset and deletes the traces of its own work. An unknown one is skipped without a word.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "dataset_evaluator_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Evaluator of the dataset, from datasetEvaluators.list"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "arizephoenix.api.datasetEvaluators.get",
+      "shortPath": "datasetEvaluators.get",
+      "description": "Gives one evaluator of a dataset.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "dataset_evaluator_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Evaluator of the dataset, from datasetEvaluators.list"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | number | null, dataset_id?: string | number | null, evaluator_id?: string | number | null, evaluator_type?: string | number | null, trace_project_id?: string | number | null, name?: string | number | null, input_mapping?: { literal_mapping?: Record<string, JsonValue> | null, path_mapping?: Record<string, JsonValue> | null } | null, description?: string | number | null, output_configs?: JsonValue[] | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "arizephoenix.api.datasetEvaluators.list",
+      "shortPath": "datasetEvaluators.list",
+      "description": "Lists the evaluators of a dataset.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "dataset_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Dataset, from datasets.list"
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string",
+            "description": "next_cursor of the page before"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Records to give. Left out, up to 100. next_cursor in the answer leads to the next ones"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | number | null, dataset_id?: string | number | null, evaluator_id?: string | number | null, evaluator_type?: string | number | null, trace_project_id?: string | number | null, name?: string | number | null, input_mapping?: { literal_mapping?: Record<string, JsonValue> | null, path_mapping?: Record<string, JsonValue> | null } | null, description?: string | number | null, output_configs?: JsonValue[] | null }[]"
+          },
+          {
+            "key": "next_cursor",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "arizephoenix.api.datasetEvaluators.update",
+      "shortPath": "datasetEvaluators.update",
+      "description": "Changes an evaluator of a dataset. Fields left out stay.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "dataset_evaluator_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Evaluator of the dataset, from datasetEvaluators.list"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string",
+            "description": "New name"
+          },
+          {
+            "key": "input_mapping",
+            "optional": true,
+            "type": "{ path_mapping?: Record<string, string | number>, literal_mapping?: Record<string, JsonValue> }",
+            "description": "New mapping, in place of the old one"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string",
+            "description": "New description. An empty text clears it"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | number | null, dataset_id?: string | number | null, evaluator_id?: string | number | null, evaluator_type?: string | number | null, trace_project_id?: string | number | null, name?: string | number | null, input_mapping?: { literal_mapping?: Record<string, JsonValue> | null, path_mapping?: Record<string, JsonValue> | null } | null, description?: string | number | null, output_configs?: JsonValue[] | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "arizephoenix.api.datasetLabels.addToDataset",
+      "shortPath": "datasetLabels.addToDataset",
+      "description": "Puts a label on a dataset.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "dataset_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Dataset, from datasets.list"
+          },
+          {
+            "key": "label_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Label, from datasetLabels.list"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | number | null, name?: string | number | null, description?: string | number | null, color?: string | number | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "arizephoenix.api.datasetLabels.create",
+      "shortPath": "datasetLabels.create",
+      "description": "Makes a label for datasets. A name that is taken is refused.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string",
+            "description": "Name that no label has yet"
+          },
+          {
+            "key": "color",
+            "optional": false,
+            "type": "string",
+            "description": "Color, such as #ff0000"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string",
+            "description": "What it means"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | number | null, name?: string | number | null, description?: string | number | null, color?: string | number | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "arizephoenix.api.datasetLabels.delete",
+      "shortPath": "datasetLabels.delete",
+      "description": "Deletes a label and takes it off every dataset.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "label_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Label, from datasetLabels.list"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "arizephoenix.api.datasetLabels.list",
+      "shortPath": "datasetLabels.list",
+      "description": "Lists the labels for datasets.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string",
+            "description": "next_cursor of the page before"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Records to give. Left out, up to 100. next_cursor in the answer leads to the next ones"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | number | null, name?: string | number | null, description?: string | number | null, color?: string | number | null }[]"
+          },
+          {
+            "key": "next_cursor",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "arizephoenix.api.datasetLabels.listOfDataset",
+      "shortPath": "datasetLabels.listOfDataset",
+      "description": "Lists the labels of one dataset.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "dataset_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Dataset, from datasets.list"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | number | null, name?: string | number | null, description?: string | number | null, color?: string | number | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "arizephoenix.api.datasetLabels.removeFromDataset",
+      "shortPath": "datasetLabels.removeFromDataset",
+      "description": "Takes a label off a dataset. The label stays.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "dataset_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Dataset, from datasets.list"
+          },
+          {
+            "key": "label_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Label, from datasetLabels.list"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "arizephoenix.api.datasetLabels.update",
+      "shortPath": "datasetLabels.update",
+      "description": "Changes a label on every dataset that has it. Fields left out stay.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "label_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Label, from datasetLabels.list"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string",
+            "description": "New name"
+          },
+          {
+            "key": "color",
+            "optional": true,
+            "type": "string",
+            "description": "New color, such as #ff0000"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string",
+            "description": "New description. An empty text clears it"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | number | null, name?: string | number | null, description?: string | number | null, color?: string | number | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "arizephoenix.api.datasets.addExamples",
+      "shortPath": "datasets.addExamples",
+      "description": "Adds examples to a dataset, as a new version. Those that are in it already stay as they are.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "dataset_id",
+            "optional": false,
+            "type": "string",
+            "description": "Dataset, from datasets.list"
+          },
+          {
+            "key": "examples",
+            "optional": false,
+            "type": "{ input: Record<string, JsonValue>, output?: Record<string, JsonValue>, metadata?: Record<string, JsonValue>, span_id?: string }[]",
+            "description": "Examples to add, up to 1000. One that is in the dataset already is skipped and stays in its splits. Put new ones in a split with datasetSplits.update"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ dataset_id?: string | number | null, version_id?: string | number | null, num_created_examples?: number | string | null, num_updated_examples?: number | string | null, num_deleted_examples?: number | string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "arizephoenix.api.datasets.create",
+      "shortPath": "datasets.create",
+      "description": "Makes a dataset with its first examples. A name that is taken is refused.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string",
+            "description": "Name that no dataset has yet"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string",
+            "description": "What it is for"
+          },
+          {
+            "key": "examples",
+            "optional": false,
+            "type": "{ input: Record<string, JsonValue>, output?: Record<string, JsonValue>, metadata?: Record<string, JsonValue>, splits?: string[], span_id?: string }[]",
+            "description": "Its examples, up to 1000. datasets.addExamples adds more"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ dataset_id?: string | number | null, version_id?: string | number | null, num_created_examples?: number | string | null, num_updated_examples?: number | string | null, num_deleted_examples?: number | string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "arizephoenix.api.datasets.delete",
+      "shortPath": "datasets.delete",
+      "description": "Deletes a dataset for good, with its versions and experiments, the projects of these experiments with every trace in them, and the evaluators of the dataset with their traces. Only a project that an experiment of another dataset uses stays.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "dataset_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Dataset, from datasets.list"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "arizephoenix.api.datasets.deleteExamples",
+      "shortPath": "datasets.deleteExamples",
+      "description": "Deletes examples for good from every version of a dataset, with all experiment runs on them and the traces of these runs. Unknown ones are skipped without a word.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "dataset_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Dataset, from datasets.list"
+          },
+          {
+            "key": "example_ids",
+            "optional": false,
+            "type": "string[]",
+            "description": "Up to 100 examples, by id or node_id from datasets.listExamples"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "arizephoenix.api.datasets.exportCsv",
+      "shortPath": "datasets.exportCsv",
+      "description": "Gives the examples of a dataset as a CSV file.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "dataset_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Dataset, from datasets.list"
+          },
+          {
+            "key": "version_id",
+            "optional": true,
+            "type": "string",
+            "description": "Version of the dataset, from datasets.listVersions. Left out, the newest"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "contentBase64",
+            "optional": true,
+            "type": "string",
+            "description": "The file, base64-encoded. Missing when the file came back as text or contentOmitted is set."
+          },
+          {
+            "key": "text",
+            "optional": true,
+            "type": "string",
+            "description": "The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8."
+          },
+          {
+            "key": "contentType",
+            "optional": false,
+            "type": "string",
+            "description": "Media type of the file, for example application/pdf."
+          },
+          {
+            "key": "byteLength",
+            "optional": false,
+            "type": "number",
+            "description": "Size of the file in bytes."
+          },
+          {
+            "key": "filename",
+            "optional": true,
+            "type": "string",
+            "description": "The file name, when known."
+          },
+          {
+            "key": "contentOmitted",
+            "optional": true,
+            "type": "not_requested | over_limit",
+            "description": "Set when the content was left out: the caller did not ask for it, or the file was over the limit."
+          },
+          {
+            "key": "fileId",
+            "optional": true,
+            "type": "string",
+            "description": "Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a file id (fil_…): pass it to another app wherever that app takes a file URL, or read its text a page at a time with corsair.files.api files.text."
+          },
+          {
+            "key": "sourceUrl",
+            "optional": true,
+            "type": "string",
+            "description": "The app's own short-lived link to this file, when it gives one. Anyone holding it can download the file until sourceUrlExpiresAt."
+          },
+          {
+            "key": "sourceUrlExpiresAt",
+            "optional": true,
+            "type": "string",
+            "description": "When sourceUrl stops working (ISO 8601), when the app says. Missing when the app gives no time."
+          }
+        ]
+      }
+    },
+    {
+      "path": "arizephoenix.api.datasets.exportFineTuning",
+      "shortPath": "datasets.exportFineTuning",
+      "description": "Gives the examples of a dataset as a JSONL file for fine-tuning at OpenAI.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "dataset_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Dataset, from datasets.list"
+          },
+          {
+            "key": "version_id",
+            "optional": true,
+            "type": "string",
+            "description": "Version of the dataset, from datasets.listVersions. Left out, the newest"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "contentBase64",
+            "optional": true,
+            "type": "string",
+            "description": "The file, base64-encoded. Missing when the file came back as text or contentOmitted is set."
+          },
+          {
+            "key": "text",
+            "optional": true,
+            "type": "string",
+            "description": "The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8."
+          },
+          {
+            "key": "contentType",
+            "optional": false,
+            "type": "string",
+            "description": "Media type of the file, for example application/pdf."
+          },
+          {
+            "key": "byteLength",
+            "optional": false,
+            "type": "number",
+            "description": "Size of the file in bytes."
+          },
+          {
+            "key": "filename",
+            "optional": true,
+            "type": "string",
+            "description": "The file name, when known."
+          },
+          {
+            "key": "contentOmitted",
+            "optional": true,
+            "type": "not_requested | over_limit",
+            "description": "Set when the content was left out: the caller did not ask for it, or the file was over the limit."
+          },
+          {
+            "key": "fileId",
+            "optional": true,
+            "type": "string",
+            "description": "Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a file id (fil_…): pass it to another app wherever that app takes a file URL, or read its text a page at a time with corsair.files.api files.text."
+          },
+          {
+            "key": "sourceUrl",
+            "optional": true,
+            "type": "string",
+            "description": "The app's own short-lived link to this file, when it gives one. Anyone holding it can download the file until sourceUrlExpiresAt."
+          },
+          {
+            "key": "sourceUrlExpiresAt",
+            "optional": true,
+            "type": "string",
+            "description": "When sourceUrl stops working (ISO 8601), when the app says. Missing when the app gives no time."
+          }
+        ]
+      }
+    },
+    {
+      "path": "arizephoenix.api.datasets.exportJsonl",
+      "shortPath": "datasets.exportJsonl",
+      "description": "Gives the examples of a dataset as a JSONL file.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "dataset_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Dataset, from datasets.list"
+          },
+          {
+            "key": "version_id",
+            "optional": true,
+            "type": "string",
+            "description": "Version of the dataset, from datasets.listVersions. Left out, the newest"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "contentBase64",
+            "optional": true,
+            "type": "string",
+            "description": "The file, base64-encoded. Missing when the file came back as text or contentOmitted is set."
+          },
+          {
+            "key": "text",
+            "optional": true,
+            "type": "string",
+            "description": "The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8."
+          },
+          {
+            "key": "contentType",
+            "optional": false,
+            "type": "string",
+            "description": "Media type of the file, for example application/pdf."
+          },
+          {
+            "key": "byteLength",
+            "optional": false,
+            "type": "number",
+            "description": "Size of the file in bytes."
+          },
+          {
+            "key": "filename",
+            "optional": true,
+            "type": "string",
+            "description": "The file name, when known."
+          },
+          {
+            "key": "contentOmitted",
+            "optional": true,
+            "type": "not_requested | over_limit",
+            "description": "Set when the content was left out: the caller did not ask for it, or the file was over the limit."
+          },
+          {
+            "key": "fileId",
+            "optional": true,
+            "type": "string",
+            "description": "Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a file id (fil_…): pass it to another app wherever that app takes a file URL, or read its text a page at a time with corsair.files.api files.text."
+          },
+          {
+            "key": "sourceUrl",
+            "optional": true,
+            "type": "string",
+            "description": "The app's own short-lived link to this file, when it gives one. Anyone holding it can download the file until sourceUrlExpiresAt."
+          },
+          {
+            "key": "sourceUrlExpiresAt",
+            "optional": true,
+            "type": "string",
+            "description": "When sourceUrl stops working (ISO 8601), when the app says. Missing when the app gives no time."
+          }
+        ]
+      }
+    },
+    {
+      "path": "arizephoenix.api.datasets.get",
+      "shortPath": "datasets.get",
+      "description": "Gives one dataset with the number of its examples.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "dataset_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Dataset, from datasets.list"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | number | null, name?: string | number | null, description?: string | number | null, metadata?: Record<string, JsonValue> | null, created_at?: string | number | null, updated_at?: string | number | null, example_count?: number | string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "arizephoenix.api.datasets.list",
+      "shortPath": "datasets.list",
+      "description": "Lists datasets: examples with good answers to test an AI app with.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string",
+            "description": "next_cursor of the page before"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string",
+            "description": "Only the dataset with this name"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Records to give. Left out, up to 100. next_cursor in the answer leads to the next ones"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | number | null, name?: string | number | null, description?: string | number | null, metadata?: Record<string, JsonValue> | null, created_at?: string | number | null, updated_at?: string | number | null, example_count?: number | string | null }[]"
+          },
+          {
+            "key": "next_cursor",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "arizephoenix.api.datasets.listExamples",
+      "shortPath": "datasets.listExamples",
+      "description": "Gives all examples of a dataset at once.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "dataset_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Dataset, from datasets.list"
+          },
+          {
+            "key": "version_id",
+            "optional": true,
+            "type": "string",
+            "description": "Version of the dataset, from datasets.listVersions. Left out, the newest"
+          },
+          {
+            "key": "split",
+            "optional": true,
+            "type": "string[]",
+            "description": "Only examples of these splits, by name"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ dataset_id?: string | number | null, version_id?: string | number | null, filtered_splits?: JsonValue[] | null, examples?: { id?: string | number | null, node_id?: string | number | null, input?: Record<string, JsonValue> | null, output?: Record<string, JsonValue> | null, metadata?: Record<string, JsonValue> | null, updated_at?: string | number | null, source?: { span_id?: string | number | null, span_node_id?: string | number | null } | null }[] | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "arizephoenix.api.datasets.listVersions",
+      "shortPath": "datasets.listVersions",
+      "description": "Lists the versions of a dataset, newest first. Every change makes one.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "dataset_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Dataset, from datasets.list"
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string",
+            "description": "next_cursor of the page before"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Records to give. Left out, up to 100. next_cursor in the answer leads to the next ones"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ version_id?: string | number | null, metadata?: Record<string, JsonValue> | null, created_at?: string | number | null, description?: string | number | null }[]"
+          },
+          {
+            "key": "next_cursor",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "arizephoenix.api.datasetSplits.create",
+      "shortPath": "datasetSplits.create",
+      "description": "Makes a split. All datasets share the splits, so a name that another dataset uses is refused: find that split with datasetSplits.list.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "dataset_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Dataset, from datasets.list"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string",
+            "description": "Name that no split of any dataset has yet"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string",
+            "description": "What it is for"
+          },
+          {
+            "key": "color",
+            "optional": true,
+            "type": "string",
+            "description": "Color, such as #ff0000"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "Record<string, JsonValue>",
+            "description": "More facts about it, by your own names"
+          },
+          {
+            "key": "example_ids",
+            "optional": true,
+            "type": "string[]",
+            "description": "Examples to put in, by id or node_id from datasets.listExamples"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | number | null, name?: string | number | null, color?: string | number | null, metadata?: Record<string, JsonValue> | null, example_count?: number | string | null, created_at?: string | number | null, updated_at?: string | number | null, description?: string | number | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "arizephoenix.api.datasetSplits.delete",
+      "shortPath": "datasetSplits.delete",
+      "description": "Deletes a split for every dataset that uses it. The examples stay.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "dataset_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Dataset, from datasets.list"
+          },
+          {
+            "key": "split_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Split, from datasetSplits.list"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "arizephoenix.api.datasetSplits.list",
+      "shortPath": "datasetSplits.list",
+      "description": "Lists the splits, such as train and test, that have examples of a dataset. All datasets share the same splits.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "dataset_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Dataset, from datasets.list"
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string",
+            "description": "next_cursor of the page before"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Records to give. Left out, up to 100. next_cursor in the answer leads to the next ones"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | number | null, name?: string | number | null, description?: string | number | null, color?: string | number | null, metadata?: Record<string, JsonValue> | null, example_count?: number | string | null, created_at?: string | number | null, updated_at?: string | number | null }[]"
+          },
+          {
+            "key": "next_cursor",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "arizephoenix.api.datasetSplits.update",
+      "shortPath": "datasetSplits.update",
+      "description": "Changes which examples of this dataset are in a split, or its name, color and facts, which all datasets share. Fields left out stay.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "dataset_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Dataset, from datasets.list"
+          },
+          {
+            "key": "split_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Split, from datasetSplits.list"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string",
+            "description": "New name"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string",
+            "description": "New description. An empty text clears it"
+          },
+          {
+            "key": "color",
+            "optional": true,
+            "type": "string",
+            "description": "New color, such as #ff0000"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "Record<string, JsonValue>",
+            "description": "New facts, in place of all old ones"
+          },
+          {
+            "key": "add_example_ids",
+            "optional": true,
+            "type": "string[]",
+            "description": "Examples to put in, by id or node_id from datasets.listExamples"
+          },
+          {
+            "key": "remove_example_ids",
+            "optional": true,
+            "type": "string[]",
+            "description": "Examples to take out. They stay in the dataset"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | number | null, name?: string | number | null, description?: string | number | null, color?: string | number | null, metadata?: Record<string, JsonValue> | null, example_count?: number | string | null, created_at?: string | number | null, updated_at?: string | number | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "arizephoenix.api.evaluators.createLlm",
+      "shortPath": "evaluators.createLlm",
+      "description": "Makes an evaluator that lets a model judge with one of your prompts. It judges nothing until it is added to a project or dataset.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string",
+            "description": "Name that no evaluator has yet"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string",
+            "description": "What it judges"
+          },
+          {
+            "key": "prompt_version_id",
+            "optional": false,
+            "type": "string",
+            "description": "Version of the prompt that judges, from prompts.listVersions. It needs a tool for each verdict, see tools in prompts.create"
+          },
+          {
+            "key": "outputs",
+            "optional": false,
+            "type": "{ name: string, optimization_direction: MAXIMIZE | MINIMIZE | NONE, values: { label: string, score?: number }[] }[]",
+            "description": "The verdicts it gives"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ type?: string | number | null, id?: string | number | null, name?: string | number | null, output_configs?: { name?: string | number | null, type?: string | number | null, optimization_direction?: string | number | null, values?: { label?: JsonValue | null, score?: JsonValue | null }[] | null }[] | null, input_schema?: Record<string, JsonValue> | null, prompt?: { prompt_id?: string | number | null, selector?: { type?: string | number | null, prompt_version_id?: string | number | null } | null, resolved_prompt_version_id?: string | number | null } | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "arizephoenix.api.evaluators.delete",
+      "shortPath": "evaluators.delete",
+      "description": "Deletes an evaluator. One that a project or dataset still has is refused, an unknown one is skipped without a word.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "evaluator_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Evaluator, from evaluators.list"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "arizephoenix.api.evaluators.get",
+      "shortPath": "evaluators.get",
+      "description": "Gives one evaluator with what it takes and which verdicts it gives.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "evaluator_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Evaluator, from evaluators.list"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ type?: string | number | null, id?: string | number | null, name?: string | number | null, description?: string | number | null, output_configs?: { name?: string | number | null, type?: string | number | null, optimization_direction?: string | number | null, values?: { label?: JsonValue | null, score?: JsonValue | null }[] | null }[] | null, input_schema?: Record<string, JsonValue> | null, prompt?: { prompt_id?: string | number | null, selector?: { type?: string | number | null, prompt_version_id?: string | number | null } | null, resolved_prompt_version_id?: string | number | null } | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "arizephoenix.api.evaluators.list",
+      "shortPath": "evaluators.list",
+      "description": "Lists evaluators: what judges answers, by a model, by code or built in.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "type",
+            "optional": true,
+            "type": "llm | code | builtin | decision",
+            "description": "Only evaluators of this kind"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string",
+            "description": "Only evaluators with this name"
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string",
+            "description": "next_cursor of the page before"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Records to give. Left out, up to 100. next_cursor in the answer leads to the next ones"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ type?: string | number | null, id?: string | number | null, name?: string | number | null, output_configs?: { name?: string | number | null, type?: string | number | null, optimization_direction?: string | number | null, values?: JsonValue[] | null, lower_bound?: number | string | null }[] | null, input_schema?: Record<string, JsonValue> | null, language?: string | number | null, sandbox_config_id?: string | number | null, input_mapping?: { literal_mapping?: Record<string, JsonValue> | null, path_mapping?: Record<string, JsonValue> | null } | null, current_version_id?: string | number | null, source_code?: string | number | null, description?: string | number | null, prompt?: { prompt_id?: string | number | null, selector?: { type?: string | number | null, prompt_version_id?: string | number | null } | null, resolved_prompt_version_id?: string | number | null } | null, key?: string | number | null }[]"
+          },
+          {
+            "key": "next_cursor",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "arizephoenix.api.evaluators.listVersions",
+      "shortPath": "evaluators.listVersions",
+      "description": "Lists the versions of an evaluator that is code.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "evaluator_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Evaluator of type code, from evaluators.list"
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string",
+            "description": "next_cursor of the page before"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Records to give. Left out, up to 100. next_cursor in the answer leads to the next ones"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | number | null, evaluator_id?: string | number | null, source_code?: string | number | null, created_at?: string | number | null }[]"
+          },
+          {
+            "key": "next_cursor",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "arizephoenix.api.evaluators.updateLlm",
+      "shortPath": "evaluators.updateLlm",
+      "description": "Changes an evaluator that uses a model, in every project and dataset that has it. Fields left out stay.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "evaluator_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Evaluator, from evaluators.list"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string",
+            "description": "New name"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string",
+            "description": "New description. An empty text clears it"
+          },
+          {
+            "key": "prompt_version_id",
+            "optional": true,
+            "type": "string",
+            "description": "Other version of the prompt, from prompts.listVersions"
+          },
+          {
+            "key": "outputs",
+            "optional": true,
+            "type": "{ name: string, optimization_direction: MAXIMIZE | MINIMIZE | NONE, values: { label: string, score?: number }[] }[]",
+            "description": "New verdicts, in place of all old ones"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ type?: string | number | null, id?: string | number | null, name?: string | number | null, description?: string | number | null, output_configs?: { name?: string | number | null, type?: string | number | null, optimization_direction?: string | number | null, values?: { label?: JsonValue | null, score?: JsonValue | null }[] | null }[] | null, input_schema?: Record<string, JsonValue> | null, prompt?: { prompt_id?: string | number | null, selector?: { type?: string | number | null, prompt_version_id?: string | number | null } | null, resolved_prompt_version_id?: string | number | null } | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "arizephoenix.api.experimentRuns.create",
+      "shortPath": "experimentRuns.create",
+      "description": "Records what came out for one example. A run that worked cannot be replaced. One that failed can, and then the verdicts on it that people did not give are deleted.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "experiment_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Experiment, from experiments.list"
+          },
+          {
+            "key": "example_id",
+            "optional": false,
+            "type": "string",
+            "description": "Example that was run, by node_id from datasets.listExamples"
+          },
+          {
+            "key": "repetition_number",
+            "optional": false,
+            "type": "number",
+            "description": "Which repetition this was, from 1"
+          },
+          {
+            "key": "output",
+            "optional": false,
+            "type": "string | number | boolean | null | JsonValue[] | Record<string, JsonValue>",
+            "description": "What came out: a text, a number, an object or a list. null when it failed"
+          },
+          {
+            "key": "start_time",
+            "optional": false,
+            "type": "string",
+            "description": "When it began"
+          },
+          {
+            "key": "end_time",
+            "optional": false,
+            "type": "string",
+            "description": "When it ended"
+          },
+          {
+            "key": "error",
+            "optional": true,
+            "type": "string",
+            "description": "Why it failed. Left out, it worked"
+          },
+          {
+            "key": "trace_id",
+            "optional": true,
+            "type": "string",
+            "description": "Its trace, by trace_id. It is deleted when the example is deleted"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | number | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "arizephoenix.api.experimentRuns.evaluate",
+      "shortPath": "experimentRuns.evaluate",
+      "description": "Saves a verdict on a run. One with the same name on the same run is replaced.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "run_id",
+            "optional": false,
+            "type": "string",
+            "description": "Run, from experimentRuns.list"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string",
+            "description": "What is judged"
+          },
+          {
+            "key": "annotator_kind",
+            "optional": false,
+            "type": "AGENT | HUMAN | LLM | CODE",
+            "description": "Who judged: AGENT an AI agent, such as you, HUMAN a person, LLM a model as a judge, CODE a program"
+          },
+          {
+            "key": "result",
+            "optional": true,
+            "type": "{ label?: string, score?: number, explanation?: string }",
+            "description": "The verdict. Give at least one of label, score and explanation"
+          },
+          {
+            "key": "error",
+            "optional": true,
+            "type": "string",
+            "description": "Why it could not be judged. Give result or error"
+          },
+          {
+            "key": "start_time",
+            "optional": false,
+            "type": "string",
+            "description": "When judging began"
+          },
+          {
+            "key": "end_time",
+            "optional": false,
+            "type": "string",
+            "description": "When it ended"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "Record<string, JsonValue>",
+            "description": "More facts about it, by your own names"
+          },
+          {
+            "key": "trace_id",
+            "optional": true,
+            "type": "string",
+            "description": "Trace of the judging, by trace_id"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | number | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "arizephoenix.api.experimentRuns.list",
+      "shortPath": "experimentRuns.list",
+      "description": "Lists the runs of an experiment with their output.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "experiment_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Experiment, from experiments.list"
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string",
+            "description": "next_cursor of the page before"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Records to give. Left out, up to 100. next_cursor in the answer leads to the next ones"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ dataset_example_id?: string | number | null, repetition_number?: number | string | null, start_time?: string | number | null, end_time?: string | number | null, error?: string | number | null, id?: string | number | null, experiment_id?: string | number | null, output?: JsonValue | null, trace_id?: string | number | null }[]"
+          },
+          {
+            "key": "next_cursor",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "arizephoenix.api.experimentRuns.listMissing",
+      "shortPath": "experimentRuns.listMissing",
+      "description": "Lists the examples of an experiment that have no run yet or whose run failed.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "experiment_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Experiment, from experiments.list"
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string",
+            "description": "next_cursor of the page before"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Records to give. Left out, up to 100. next_cursor in the answer leads to the next ones"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ dataset_example?: { id?: string | number | null, node_id?: string | number | null, input?: Record<string, JsonValue> | null, output?: Record<string, JsonValue> | null, metadata?: Record<string, JsonValue> | null, updated_at?: string | number | null, source?: JsonValue | null } | null, repetition_numbers?: (number | string)[] | null }[]"
+          },
+          {
+            "key": "next_cursor",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "arizephoenix.api.experimentRuns.listUnjudged",
+      "shortPath": "experimentRuns.listUnjudged",
+      "description": "Lists the runs of an experiment that lack one of the verdicts you name.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "experiment_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Experiment, from experiments.list"
+          },
+          {
+            "key": "evaluation_name",
+            "optional": true,
+            "type": "string[]",
+            "description": "Names of the verdicts to look for"
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string",
+            "description": "next_cursor of the page before"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Records to give. Left out, up to 100. next_cursor in the answer leads to the next ones"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ experiment_run?: { dataset_example_id?: string | number | null, output?: JsonValue | null, repetition_number?: number | string | null, start_time?: string | number | null, end_time?: string | number | null, id?: string | number | null, experiment_id?: string | number | null, trace_id?: string | number | null, error?: JsonValue | null } | null, dataset_example?: { id?: string | number | null, node_id?: string | number | null, input?: Record<string, JsonValue> | null, output?: Record<string, JsonValue> | null, metadata?: Record<string, JsonValue> | null, updated_at?: string | number | null, source?: JsonValue | null } | null, evaluation_names?: (string | number)[] | null }[]"
+          },
+          {
+            "key": "next_cursor",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "arizephoenix.api.experiments.create",
+      "shortPath": "experiments.create",
+      "description": "Makes an experiment to record runs in. Phoenix does not run anything itself: save each result with experimentRuns.create.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "dataset_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Dataset, from datasets.list"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string",
+            "description": "Name"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string",
+            "description": "What you try out"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "Record<string, JsonValue>",
+            "description": "More facts about it, by your own names"
+          },
+          {
+            "key": "version_id",
+            "optional": true,
+            "type": "string",
+            "description": "Version of the dataset, from datasets.listVersions. Left out, the newest"
+          },
+          {
+            "key": "splits",
+            "optional": true,
+            "type": "string[]",
+            "description": "Only the examples of these splits, by name"
+          },
+          {
+            "key": "repetitions",
+            "optional": true,
+            "type": "number",
+            "description": "How often each example runs. Left out, once"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | number | null, dataset_id?: string | number | null, dataset_version_id?: string | number | null, name?: string | number | null, repetitions?: number | string | null, metadata?: Record<string, JsonValue> | null, project_name?: string | number | null, created_at?: string | number | null, updated_at?: string | number | null, example_count?: number | string | null, successful_run_count?: number | string | null, failed_run_count?: number | string | null, missing_run_count?: number | string | null, description?: string | number | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "arizephoenix.api.experiments.delete",
+      "shortPath": "experiments.delete",
+      "description": "Deletes an experiment for good, with its runs and verdicts.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "experiment_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Experiment, from experiments.list"
+          },
+          {
+            "key": "delete_project",
+            "optional": true,
+            "type": "boolean",
+            "description": "true also deletes the project with the traces of its runs"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "arizephoenix.api.experiments.exportCsv",
+      "shortPath": "experiments.exportCsv",
+      "description": "Gives the results of an experiment as a CSV file.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "experiment_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Experiment, from experiments.list"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "contentBase64",
+            "optional": true,
+            "type": "string",
+            "description": "The file, base64-encoded. Missing when the file came back as text or contentOmitted is set."
+          },
+          {
+            "key": "text",
+            "optional": true,
+            "type": "string",
+            "description": "The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8."
+          },
+          {
+            "key": "contentType",
+            "optional": false,
+            "type": "string",
+            "description": "Media type of the file, for example application/pdf."
+          },
+          {
+            "key": "byteLength",
+            "optional": false,
+            "type": "number",
+            "description": "Size of the file in bytes."
+          },
+          {
+            "key": "filename",
+            "optional": true,
+            "type": "string",
+            "description": "The file name, when known."
+          },
+          {
+            "key": "contentOmitted",
+            "optional": true,
+            "type": "not_requested | over_limit",
+            "description": "Set when the content was left out: the caller did not ask for it, or the file was over the limit."
+          },
+          {
+            "key": "fileId",
+            "optional": true,
+            "type": "string",
+            "description": "Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a file id (fil_…): pass it to another app wherever that app takes a file URL, or read its text a page at a time with corsair.files.api files.text."
+          },
+          {
+            "key": "sourceUrl",
+            "optional": true,
+            "type": "string",
+            "description": "The app's own short-lived link to this file, when it gives one. Anyone holding it can download the file until sourceUrlExpiresAt."
+          },
+          {
+            "key": "sourceUrlExpiresAt",
+            "optional": true,
+            "type": "string",
+            "description": "When sourceUrl stops working (ISO 8601), when the app says. Missing when the app gives no time."
+          }
+        ]
+      }
+    },
+    {
+      "path": "arizephoenix.api.experiments.get",
+      "shortPath": "experiments.get",
+      "description": "Gives one experiment with how many runs worked, failed and are missing.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "experiment_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Experiment, from experiments.list"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | number | null, dataset_id?: string | number | null, dataset_version_id?: string | number | null, name?: string | number | null, description?: string | number | null, repetitions?: number | string | null, metadata?: Record<string, JsonValue> | null, project_name?: string | number | null, created_at?: string | number | null, updated_at?: string | number | null, example_count?: number | string | null, successful_run_count?: number | string | null, failed_run_count?: number | string | null, missing_run_count?: number | string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "arizephoenix.api.experiments.getResults",
+      "shortPath": "experiments.getResults",
+      "description": "Gives all runs of an experiment at once, with input, good answer, output, time, tokens and verdicts.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "experiment_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Experiment, from experiments.list"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "{ example_id?: string | number | null, repetition_number?: number | string | null, input?: Record<string, JsonValue> | null, reference_output?: Record<string, JsonValue> | null, output?: JsonValue | null, latency_ms?: number | string | null, start_time?: string | number | null, end_time?: string | number | null, trace_id?: string | number | null, annotations?: { name?: string | number | null, annotator_kind?: string | number | null, label?: string | number | null, metadata?: Record<string, JsonValue> | null, start_time?: string | number | null, end_time?: string | number | null, error?: JsonValue | null }[] | null, error?: JsonValue | null }[]"
+      }
+    },
+    {
+      "path": "arizephoenix.api.experiments.list",
+      "shortPath": "experiments.list",
+      "description": "Lists the experiments of a dataset with how many runs worked and failed.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "dataset_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Dataset, from datasets.list"
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string",
+            "description": "next_cursor of the page before"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Records to give. Left out, up to 100. next_cursor in the answer leads to the next ones"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | number | null, dataset_id?: string | number | null, dataset_version_id?: string | number | null, name?: string | number | null, repetitions?: number | string | null, metadata?: Record<string, JsonValue> | null, project_name?: string | number | null, created_at?: string | number | null, updated_at?: string | number | null, example_count?: number | string | null, successful_run_count?: number | string | null, failed_run_count?: number | string | null, missing_run_count?: number | string | null, description?: string | number | null }[]"
+          },
+          {
+            "key": "next_cursor",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "arizephoenix.api.experiments.listTags",
+      "shortPath": "experiments.listTags",
+      "description": "Lists the tags of an experiment.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "experiment_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Experiment, from experiments.list"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | number | null, name?: string | number | null, description?: string | number | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "arizephoenix.api.experiments.removeTag",
+      "shortPath": "experiments.removeTag",
+      "description": "Takes a tag off an experiment. A tag it does not have is skipped without a word.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "experiment_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Experiment, from experiments.list"
+          },
+          {
+            "key": "tag",
+            "optional": false,
+            "type": "string | number",
+            "description": "Tag, by name"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "arizephoenix.api.experiments.setTag",
+      "shortPath": "experiments.setTag",
+      "description": "Puts a tag on an experiment, and takes it off the one of the same dataset that had it.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "experiment_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Experiment, from experiments.list"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string",
+            "description": "Tag. When another experiment of the dataset has it, it moves here. baseline is the one that Phoenix compares all others with"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string",
+            "description": "What it means. Left out, a description it had is cleared"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | number | null, name?: string | number | null, description?: string | number | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "arizephoenix.api.experiments.update",
+      "shortPath": "experiments.update",
+      "description": "Changes the name, description or facts of an experiment. Fields left out stay.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "experiment_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Experiment, from experiments.list"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string",
+            "description": "New name"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string",
+            "description": "New description. An empty text clears it"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "Record<string, JsonValue>",
+            "description": "New facts, in place of all old ones"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | number | null, dataset_id?: string | number | null, dataset_version_id?: string | number | null, name?: string | number | null, description?: string | number | null, repetitions?: number | string | null, metadata?: Record<string, JsonValue> | null, project_name?: string | number | null, created_at?: string | number | null, updated_at?: string | number | null, example_count?: number | string | null, successful_run_count?: number | string | null, failed_run_count?: number | string | null, missing_run_count?: number | string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "arizephoenix.api.modelProviders.list",
+      "shortPath": "modelProviders.list",
+      "description": "Lists the providers of models this server knows.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "model_type",
+            "optional": true,
+            "type": "CHAT | DECISION",
+            "description": "CHAT gives those with models that chat, DECISION those for saved decisions. Left out, CHAT"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ provider?: string | number | null, name?: string | number | null }[]"
+          }
+        ]
+      }
+    },
+    {
+      "path": "arizephoenix.api.modelProviders.listCustom",
+      "shortPath": "modelProviders.listCustom",
+      "description": "Lists the providers of models your team added, without their keys.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string",
+            "description": "next_cursor of the page before"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Records to give. Left out, up to 100. next_cursor in the answer leads to the next ones"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "JsonValue[]"
+          },
+          {
+            "key": "next_cursor",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "arizephoenix.api.notes.addToSession",
+      "shortPath": "notes.addToSession",
+      "description": "Writes a note on a chat. A note with the same identifier is replaced.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "session_id",
+            "optional": false,
+            "type": "string",
+            "description": "Chat, by session_id from sessions.list"
+          },
+          {
+            "key": "note",
+            "optional": false,
+            "type": "string",
+            "description": "What to write"
+          },
+          {
+            "key": "identifier",
+            "optional": true,
+            "type": "string",
+            "description": "Your own mark. A note with the same mark is replaced. Left out, a new note is added"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | number | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "arizephoenix.api.notes.addToSpan",
+      "shortPath": "notes.addToSpan",
+      "description": "Writes a note on a span. A note with the same identifier is replaced.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "span_id",
+            "optional": false,
+            "type": "string",
+            "description": "Span, from spans.list: span_id in its context"
+          },
+          {
+            "key": "note",
+            "optional": false,
+            "type": "string",
+            "description": "What to write"
+          },
+          {
+            "key": "identifier",
+            "optional": true,
+            "type": "string",
+            "description": "Your own mark. A note with the same mark is replaced. Left out, a new note is added"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | number | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "arizephoenix.api.notes.addToTrace",
+      "shortPath": "notes.addToTrace",
+      "description": "Writes a note on a trace. A note with the same identifier is replaced.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "trace_id",
+            "optional": false,
+            "type": "string",
+            "description": "Trace, by trace_id from traces.list"
+          },
+          {
+            "key": "note",
+            "optional": false,
+            "type": "string",
+            "description": "What to write"
+          },
+          {
+            "key": "identifier",
+            "optional": true,
+            "type": "string",
+            "description": "Your own mark. A note with the same mark is replaced. Left out, a new note is added"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | number | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "arizephoenix.api.projectEvaluators.create",
+      "shortPath": "projectEvaluators.create",
+      "description": "Lets an evaluator judge new traces of a project from now on. Every verdict of a model costs money at your provider. Phoenix saves the judgements, with the texts it judged, as traces in a project of their own.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "project",
+            "optional": false,
+            "type": "string | number",
+            "description": "Project, by id or name. Use the id when there is a / in the name"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string",
+            "description": "Name that no other evaluator of the project has"
+          },
+          {
+            "key": "evaluator_id",
+            "optional": false,
+            "type": "string",
+            "description": "Evaluator, from evaluators.list. Those of type builtin only work on datasets"
+          },
+          {
+            "key": "evaluation_target",
+            "optional": false,
+            "type": "SPAN | TRACE | SESSION",
+            "description": "What it judges: single spans, whole traces or whole chats"
+          },
+          {
+            "key": "sampling_rate",
+            "optional": false,
+            "type": "number",
+            "description": "Share of new traces, spans or chats to judge, from 0 to 1. Each one is a model call"
+          },
+          {
+            "key": "filter_condition",
+            "optional": true,
+            "type": "string",
+            "description": "Only those that fit, such as span_kind == 'LLM'. Empty means all"
+          },
+          {
+            "key": "enabled",
+            "optional": false,
+            "type": "boolean",
+            "description": "true starts judging right away"
+          },
+          {
+            "key": "input_mapping",
+            "optional": true,
+            "type": "{ path_mapping?: Record<string, string | number>, literal_mapping?: Record<string, JsonValue> }",
+            "description": "What the evaluator gets. input_schema in evaluators.get shows what it takes"
+          },
+          {
+            "key": "evaluation_delay_seconds",
+            "optional": true,
+            "type": "number",
+            "description": "Only for TRACE and SESSION: quiet time to wait before it judges"
+          },
+          {
+            "key": "tracing_enabled",
+            "optional": true,
+            "type": "boolean",
+            "description": "Left out, Phoenix also saves each judgement, with the texts it judged, as a trace in a project of its own. false saves none"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | number | null, project_id?: string | number | null, evaluator_id?: string | number | null, evaluator_type?: string | number | null, trace_project_id?: string | number | null, name?: string | number | null, evaluation_target?: string | number | null, sampling_rate?: number | string | null, filter_condition?: string | number | null, enabled?: boolean | number | string | null, tracing_enabled?: boolean | number | string | null, input_mapping?: { literal_mapping?: Record<string, JsonValue> | null, path_mapping?: Record<string, JsonValue> | null } | null, evaluation_delay_seconds?: number | string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "arizephoenix.api.projectEvaluators.delete",
+      "shortPath": "projectEvaluators.delete",
+      "description": "Takes an evaluator out of a project and deletes the traces of its own work. An unknown one is skipped without a word.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "project_evaluator_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Evaluator of the project, from projectEvaluators.list"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "arizephoenix.api.projectEvaluators.get",
+      "shortPath": "projectEvaluators.get",
+      "description": "Gives one evaluator of a project.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "project_evaluator_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Evaluator of the project, from projectEvaluators.list"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | number | null, project_id?: string | number | null, evaluator_id?: string | number | null, evaluator_type?: string | number | null, trace_project_id?: string | number | null, name?: string | number | null, evaluation_target?: string | number | null, sampling_rate?: number | string | null, filter_condition?: string | number | null, enabled?: boolean | number | string | null, tracing_enabled?: boolean | number | string | null, input_mapping?: { literal_mapping?: Record<string, JsonValue> | null, path_mapping?: Record<string, JsonValue> | null } | null, evaluation_delay_seconds?: number | string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "arizephoenix.api.projectEvaluators.list",
+      "shortPath": "projectEvaluators.list",
+      "description": "Lists the evaluators of a project.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "project",
+            "optional": false,
+            "type": "string | number",
+            "description": "Project, by id or name. Use the id when there is a / in the name"
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string",
+            "description": "next_cursor of the page before"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Records to give. Left out, up to 100. next_cursor in the answer leads to the next ones"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | number | null, project_id?: string | number | null, evaluator_id?: string | number | null, evaluator_type?: string | number | null, trace_project_id?: string | number | null, name?: string | number | null, evaluation_target?: string | number | null, sampling_rate?: number | string | null, filter_condition?: string | number | null, enabled?: boolean | number | string | null, tracing_enabled?: boolean | number | string | null, input_mapping?: { literal_mapping?: Record<string, JsonValue> | null, path_mapping?: Record<string, JsonValue> | null } | null, evaluation_delay_seconds?: number | string | null }[]"
+          },
+          {
+            "key": "next_cursor",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "arizephoenix.api.projectEvaluators.update",
+      "shortPath": "projectEvaluators.update",
+      "description": "Changes an evaluator of a project or turns it on or off. Judging more costs more money at your provider. Fields left out stay.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "project_evaluator_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Evaluator of the project, from projectEvaluators.list"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string",
+            "description": "New name"
+          },
+          {
+            "key": "sampling_rate",
+            "optional": true,
+            "type": "number",
+            "description": "Share of new traces, spans or chats to judge, from 0 to 1. Each one is a model call"
+          },
+          {
+            "key": "filter_condition",
+            "optional": true,
+            "type": "string",
+            "description": "Only those that fit, such as span_kind == 'LLM'. Empty means all"
+          },
+          {
+            "key": "enabled",
+            "optional": true,
+            "type": "boolean",
+            "description": "true turns it on, false off"
+          },
+          {
+            "key": "input_mapping",
+            "optional": true,
+            "type": "{ path_mapping?: Record<string, string | number>, literal_mapping?: Record<string, JsonValue> }",
+            "description": "New mapping, in place of the old one"
+          },
+          {
+            "key": "evaluation_delay_seconds",
+            "optional": true,
+            "type": "number",
+            "description": "Only for TRACE and SESSION: quiet time to wait before it judges"
+          },
+          {
+            "key": "tracing_enabled",
+            "optional": true,
+            "type": "boolean",
+            "description": "true also saves each judgement, with the texts it judged, as a trace in a project of its own. false saves none. Left out, it stays as it is"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | number | null, project_id?: string | number | null, evaluator_id?: string | number | null, evaluator_type?: string | number | null, trace_project_id?: string | number | null, name?: string | number | null, evaluation_target?: string | number | null, sampling_rate?: number | string | null, filter_condition?: string | number | null, enabled?: boolean | number | string | null, tracing_enabled?: boolean | number | string | null, input_mapping?: { literal_mapping?: Record<string, JsonValue> | null, path_mapping?: Record<string, JsonValue> | null } | null, evaluation_delay_seconds?: number | string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "arizephoenix.api.projects.create",
+      "shortPath": "projects.create",
+      "description": "Makes an empty project. A name that is taken is refused.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string",
+            "description": "Name, without / ? and #"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string",
+            "description": "What is in it"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ name?: string | number | null, id?: string | number | null, description?: string | number | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "arizephoenix.api.projects.delete",
+      "shortPath": "projects.delete",
+      "description": "Deletes a project for good, with all its traces, chats, annotations and evaluators. Needs the key of an administrator. One that holds the traces of an evaluator is refused: projectEvaluators.delete takes that away.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "project",
+            "optional": false,
+            "type": "string | number",
+            "description": "Project, by id or name. Use the id when there is a / in the name"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "arizephoenix.api.projects.get",
+      "shortPath": "projects.get",
+      "description": "Gives one project.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "project",
+            "optional": false,
+            "type": "string | number",
+            "description": "Project, by id or name. Use the id when there is a / in the name"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ name?: string | number | null, description?: string | number | null, id?: string | number | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "arizephoenix.api.projects.list",
+      "shortPath": "projects.list",
+      "description": "Lists projects.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string",
+            "description": "next_cursor of the page before"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Records to give. Left out, up to 100. next_cursor in the answer leads to the next ones"
+          },
+          {
+            "key": "include_experiment_projects",
+            "optional": true,
+            "type": "boolean",
+            "description": "true also shows the projects that Phoenix made for experiments"
+          },
+          {
+            "key": "name_contains",
+            "optional": true,
+            "type": "string",
+            "description": "Only projects with this text in the name"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ name?: string | number | null, id?: string | number | null, description?: string | number | null }[]"
+          },
+          {
+            "key": "next_cursor",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "arizephoenix.api.projects.update",
+      "shortPath": "projects.update",
+      "description": "Changes the description of a project. Its name cannot be changed. Needs the key of an administrator.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "project",
+            "optional": false,
+            "type": "string | number",
+            "description": "Project, by id or name. Use the id when there is a / in the name"
+          },
+          {
+            "key": "description",
+            "optional": false,
+            "type": "string",
+            "description": "New description. An empty text clears it"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ name?: string | number | null, description?: string | number | null, id?: string | number | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "arizephoenix.api.prompts.clone",
+      "shortPath": "prompts.clone",
+      "description": "Copies a prompt with all versions, without tags. A name that is taken is refused.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "prompt",
+            "optional": false,
+            "type": "string | number",
+            "description": "Prompt, by name or id"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string",
+            "description": "Name of the copy, which no prompt has yet"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string",
+            "description": "Description of the copy. Left out, the one of the original"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "Record<string, JsonValue>",
+            "description": "Facts of the copy. Left out, those of the original"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ name?: string | number | null, description?: string | number | null, source_prompt_id?: string | number | null, metadata?: Record<string, JsonValue> | null, id?: string | number | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "arizephoenix.api.prompts.create",
+      "shortPath": "prompts.create",
+      "description": "Makes a prompt with its first version. A name that is taken is refused.",
+      "riskLevel": "write",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string",
+            "description": "Name that no prompt has yet"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string",
+            "description": "What it is for"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "Record<string, JsonValue>",
+            "description": "More facts about it, by your own names"
+          },
+          {
+            "key": "model_provider",
+            "optional": false,
+            "type": "OPENAI | AZURE_OPENAI | ANTHROPIC | GOOGLE | DEEPSEEK | XAI | OLLAMA | AWS | CEREBRAS | FIREWORKS | GROQ | MOONSHOT | MINIMAX | PERPLEXITY | TOGETHER | ZAI | META",
+            "description": "Who runs the model"
+          },
+          {
+            "key": "model_name",
+            "optional": false,
+            "type": "string",
+            "description": "Model, as the provider names it"
+          },
+          {
+            "key": "messages",
+            "optional": false,
+            "type": "{ role: system | user | assistant, content: string }[]",
+            "description": "What the model gets. One message of the user is enough"
+          },
+          {
+            "key": "template_format",
+            "optional": false,
+            "type": "MUSTACHE | F_STRING | NONE",
+            "description": "How variables are written. MUSTACHE: {{question}}, F_STRING: {question}, NONE: there are none"
+          },
+          {
+            "key": "settings",
+            "optional": true,
+            "type": "{ temperature?: number, top_p?: number, top_k?: number, max_tokens?: number, max_completion_tokens?: number, max_output_tokens?: number, seed?: number, frequency_penalty?: number, presence_penalty?: number, stop?: string[], stop_sequences?: string[], reasoning_effort?: none | minimal | low | medium | high | xhigh }",
+            "description": "Settings of the model. Which ones it takes depends on the provider, and Phoenix refuses the others"
+          },
+          {
+            "key": "tools",
+            "optional": true,
+            "type": "{ name: string, description?: string, parameters?: Record<string, JsonValue> }[]",
+            "description": "Tools the model may call. A prompt for an evaluator needs one for each verdict: it has the name of the verdict and a label parameter that lists the labels"
+          },
+          {
+            "key": "tool_choice",
+            "optional": true,
+            "type": "one_or_more | zero_or_more | none",
+            "description": "one_or_more: the model has to call a tool, zero_or_more: it may, none: it may not. Left out, the provider decides"
+          },
+          {
+            "key": "response_schema",
+            "optional": true,
+            "type": "{ name: string, schema: Record<string, JsonValue> }",
+            "description": "Form that the answer has to have"
+          },
+          {
+            "key": "version_description",
+            "optional": true,
+            "type": "string",
+            "description": "What is different in this version"
+          },
+          {
+            "key": "custom_provider_id",
+            "optional": true,
+            "type": "string",
+            "description": "Own provider, from modelProviders.listCustom"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ description?: string | number | null, model_provider?: string | number | null, model_name?: string | number | null, template?: JsonValue | null, template_type?: string | number | null, template_format?: string | number | null, invocation_parameters?: JsonValue | null, id?: string | number | null, prompt_id?: string | number | null, prompt_name?: string | number | null, version_number?: number | string | null, tag_names?: JsonValue[] | null, created_at?: string | number | null, metadata?: Record<string, JsonValue> | null, tools?: JsonValue | null, response_format?: JsonValue | null, custom_provider_id?: string | number | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "arizephoenix.api.prompts.createVersion",
+      "shortPath": "prompts.createVersion",
+      "description": "Adds a version to a prompt. Apps that read the newest version use it at once, and so do evaluators whose selector in evaluators.get is latest. Those that read a tag do not.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "prompt",
+            "optional": false,
+            "type": "string | number",
+            "description": "Prompt, by name or id"
+          },
+          {
+            "key": "model_provider",
+            "optional": false,
+            "type": "OPENAI | AZURE_OPENAI | ANTHROPIC | GOOGLE | DEEPSEEK | XAI | OLLAMA | AWS | CEREBRAS | FIREWORKS | GROQ | MOONSHOT | MINIMAX | PERPLEXITY | TOGETHER | ZAI | META",
+            "description": "Who runs the model"
+          },
+          {
+            "key": "model_name",
+            "optional": false,
+            "type": "string",
+            "description": "Model, as the provider names it"
+          },
+          {
+            "key": "messages",
+            "optional": false,
+            "type": "{ role: system | user | assistant, content: string }[]",
+            "description": "What the model gets. One message of the user is enough"
+          },
+          {
+            "key": "template_format",
+            "optional": false,
+            "type": "MUSTACHE | F_STRING | NONE",
+            "description": "How variables are written. MUSTACHE: {{question}}, F_STRING: {question}, NONE: there are none"
+          },
+          {
+            "key": "settings",
+            "optional": true,
+            "type": "{ temperature?: number, top_p?: number, top_k?: number, max_tokens?: number, max_completion_tokens?: number, max_output_tokens?: number, seed?: number, frequency_penalty?: number, presence_penalty?: number, stop?: string[], stop_sequences?: string[], reasoning_effort?: none | minimal | low | medium | high | xhigh }",
+            "description": "Settings of the model. Which ones it takes depends on the provider, and Phoenix refuses the others"
+          },
+          {
+            "key": "tools",
+            "optional": true,
+            "type": "{ name: string, description?: string, parameters?: Record<string, JsonValue> }[]",
+            "description": "Tools the model may call. A prompt for an evaluator needs one for each verdict: it has the name of the verdict and a label parameter that lists the labels"
+          },
+          {
+            "key": "tool_choice",
+            "optional": true,
+            "type": "one_or_more | zero_or_more | none",
+            "description": "one_or_more: the model has to call a tool, zero_or_more: it may, none: it may not. Left out, the provider decides"
+          },
+          {
+            "key": "response_schema",
+            "optional": true,
+            "type": "{ name: string, schema: Record<string, JsonValue> }",
+            "description": "Form that the answer has to have"
+          },
+          {
+            "key": "version_description",
+            "optional": true,
+            "type": "string",
+            "description": "What is different in this version"
+          },
+          {
+            "key": "custom_provider_id",
+            "optional": true,
+            "type": "string",
+            "description": "Own provider, from modelProviders.listCustom"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ description?: string | number | null, model_provider?: string | number | null, model_name?: string | number | null, template?: JsonValue | null, template_type?: string | number | null, template_format?: string | number | null, invocation_parameters?: JsonValue | null, tools?: { type?: string | number | null, tools?: JsonValue | null, tool_choice?: JsonValue | null, disable_parallel_tool_calls?: boolean | number | string | null } | null, response_format?: { type?: string | number | null, json_schema?: { name?: string | number | null, description?: string | number | null, schema?: Record<string, JsonValue> | null, strict?: boolean | number | string | null } | null } | null, id?: string | number | null, prompt_id?: string | number | null, prompt_name?: string | number | null, version_number?: number | string | null, tag_names?: JsonValue[] | null, created_at?: string | number | null, metadata?: Record<string, JsonValue> | null, custom_provider_id?: string | number | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "arizephoenix.api.prompts.delete",
+      "shortPath": "prompts.delete",
+      "description": "Deletes a prompt for good, with all versions and tags. Apps that read it fail. One that an evaluator uses is refused.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "prompt",
+            "optional": false,
+            "type": "string | number",
+            "description": "Prompt, by name or id"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "arizephoenix.api.prompts.getByTag",
+      "shortPath": "prompts.getByTag",
+      "description": "Gives the version of a prompt that has a tag, such as production.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "prompt",
+            "optional": false,
+            "type": "string | number",
+            "description": "Prompt, by name or id"
+          },
+          {
+            "key": "tag",
+            "optional": false,
+            "type": "string | number",
+            "description": "Tag, by name"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ description?: string | number | null, model_provider?: string | number | null, model_name?: string | number | null, template?: JsonValue | null, template_type?: string | number | null, template_format?: string | number | null, invocation_parameters?: JsonValue | null, tools?: { type?: string | number | null, tools?: JsonValue | null, tool_choice?: JsonValue | null, disable_parallel_tool_calls?: boolean | number | string | null } | null, response_format?: { type?: string | number | null, json_schema?: { name?: string | number | null, description?: string | number | null, schema?: Record<string, JsonValue> | null, strict?: boolean | number | string | null } | null } | null, id?: string | number | null, prompt_id?: string | number | null, prompt_name?: string | number | null, version_number?: number | string | null, tag_names?: (string | number)[] | null, created_at?: string | number | null, metadata?: Record<string, JsonValue> | null, custom_provider_id?: string | number | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "arizephoenix.api.prompts.getLatest",
+      "shortPath": "prompts.getLatest",
+      "description": "Gives the newest version of a prompt.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "prompt",
+            "optional": false,
+            "type": "string | number",
+            "description": "Prompt, by name or id"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ description?: string | number | null, model_provider?: string | number | null, model_name?: string | number | null, template?: JsonValue | null, template_type?: string | number | null, template_format?: string | number | null, invocation_parameters?: JsonValue | null, id?: string | number | null, prompt_id?: string | number | null, prompt_name?: string | number | null, version_number?: number | string | null, tag_names?: JsonValue[] | null, created_at?: string | number | null, metadata?: Record<string, JsonValue> | null, tools?: JsonValue | null, response_format?: JsonValue | null, custom_provider_id?: string | number | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "arizephoenix.api.prompts.getVersion",
+      "shortPath": "prompts.getVersion",
+      "description": "Gives one version of a prompt.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "version_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Version, from prompts.listVersions"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ description?: string | number | null, model_provider?: string | number | null, model_name?: string | number | null, template?: JsonValue | null, template_type?: string | number | null, template_format?: string | number | null, invocation_parameters?: JsonValue | null, id?: string | number | null, prompt_id?: string | number | null, prompt_name?: string | number | null, version_number?: number | string | null, tag_names?: JsonValue[] | null, created_at?: string | number | null, metadata?: Record<string, JsonValue> | null, tools?: JsonValue | null, response_format?: JsonValue | null, custom_provider_id?: string | number | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "arizephoenix.api.prompts.list",
+      "shortPath": "prompts.list",
+      "description": "Lists prompts.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string",
+            "description": "next_cursor of the page before"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Records to give. Left out, up to 100. next_cursor in the answer leads to the next ones"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ name?: string | number | null, description?: string | number | null, source_prompt_id?: string | number | null, metadata?: Record<string, JsonValue> | null, id?: string | number | null }[]"
+          },
+          {
+            "key": "next_cursor",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "arizephoenix.api.prompts.listTags",
+      "shortPath": "prompts.listTags",
+      "description": "Lists the tags of one version.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "version_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Version, from prompts.listVersions"
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string",
+            "description": "next_cursor of the page before"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Records to give. Left out, up to 100. next_cursor in the answer leads to the next ones"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ name?: string | number | null, id?: string | number | null, prompt_version_id?: string | number | null, description?: string | number | null }[]"
+          },
+          {
+            "key": "next_cursor",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "arizephoenix.api.prompts.listVersions",
+      "shortPath": "prompts.listVersions",
+      "description": "Lists the versions of a prompt with their text, newest first. An unknown prompt gives an empty list.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "prompt",
+            "optional": false,
+            "type": "string | number",
+            "description": "Prompt, by name or id"
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string",
+            "description": "next_cursor of the page before"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Records to give. Left out, up to 100. next_cursor in the answer leads to the next ones"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ description?: string | number | null, model_provider?: string | number | null, model_name?: string | number | null, template?: JsonValue | null, template_type?: string | number | null, template_format?: string | number | null, invocation_parameters?: JsonValue | null, id?: string | number | null, prompt_id?: string | number | null, prompt_name?: string | number | null, version_number?: number | string | null, tag_names?: JsonValue[] | null, created_at?: string | number | null, tools?: { type?: string | number | null, tools?: JsonValue | null, tool_choice?: JsonValue | null, disable_parallel_tool_calls?: boolean | number | string | null } | null, response_format?: { type?: string | number | null, json_schema?: { name?: string | number | null, description?: string | number | null, schema?: Record<string, JsonValue> | null, strict?: boolean | number | string | null } | null } | null, metadata?: Record<string, JsonValue> | null, custom_provider_id?: string | number | null }[]"
+          },
+          {
+            "key": "next_cursor",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "arizephoenix.api.prompts.removeTag",
+      "shortPath": "prompts.removeTag",
+      "description": "Takes a tag off a prompt. Apps that read this tag find nothing then. A tag that Phoenix made for an evaluator is refused, because without it the evaluator follows the newest version of the prompt.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "version_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Version, from prompts.listVersions"
+          },
+          {
+            "key": "tag",
+            "optional": false,
+            "type": "string | number",
+            "description": "Tag, by name"
+          },
+          {
+            "key": "change_evaluator",
+            "optional": true,
+            "type": "boolean",
+            "description": "true also takes off a tag that Phoenix made for an evaluator, with a name that ends in -evaluator- and 8 letters or digits. The evaluator then follows the newest version of the prompt"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "arizephoenix.api.prompts.setTag",
+      "shortPath": "prompts.setTag",
+      "description": "Puts a tag on a version, and takes it off the version that had it. Apps that read this tag use the new version at once. A tag that Phoenix made for an evaluator is refused: evaluators.updateLlm changes what an evaluator asks and checks the prompt first.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "version_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Version, from prompts.listVersions"
+          },
+          {
+            "key": "name",
+            "optional": false,
+            "type": "string",
+            "description": "Tag, such as production. When another version of the prompt has it, it moves here"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string",
+            "description": "What it means. Left out, a description it had is cleared"
+          },
+          {
+            "key": "change_evaluator",
+            "optional": true,
+            "type": "boolean",
+            "description": "true also takes a tag that Phoenix made for an evaluator, with a name that ends in -evaluator- and 8 letters or digits. What this evaluator asks changes at once"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ name?: string | number | null, id?: string | number | null, prompt_version_id?: string | number | null, description?: string | number | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "arizephoenix.api.prompts.update",
+      "shortPath": "prompts.update",
+      "description": "Changes the description or facts of a prompt. Fields left out stay.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "prompt",
+            "optional": false,
+            "type": "string | number",
+            "description": "Prompt, by name or id"
+          },
+          {
+            "key": "description",
+            "optional": true,
+            "type": "string",
+            "description": "New description. An empty text clears it"
+          },
+          {
+            "key": "metadata",
+            "optional": true,
+            "type": "Record<string, JsonValue>",
+            "description": "New facts, in place of all old ones"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ name?: string | number | null, description?: string | number | null, metadata?: Record<string, JsonValue> | null, id?: string | number | null, source_prompt_id?: string | number | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "arizephoenix.api.sessions.delete",
+      "shortPath": "sessions.delete",
+      "description": "Deletes a chat for good, with its traces, spans and annotations.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "session_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Chat, by session_id or id from sessions.list"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "arizephoenix.api.sessions.deleteMany",
+      "shortPath": "sessions.deleteMany",
+      "description": "Deletes chats for good, with their traces, spans and annotations. Unknown ones are skipped without a word.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "session_ids",
+            "optional": false,
+            "type": "string[]",
+            "description": "Chats, either all by session_id or all by id"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "arizephoenix.api.sessions.get",
+      "shortPath": "sessions.get",
+      "description": "Gives one chat with its traces and tokens.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "session_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Chat, by session_id or id from sessions.list"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | number | null, session_id?: string | number | null, project_id?: string | number | null, start_time?: string | number | null, end_time?: string | number | null, traces?: { id?: string | number | null, trace_id?: string | number | null, start_time?: string | number | null, end_time?: string | number | null }[] | null, token_count_prompt?: number | string | null, token_count_completion?: number | string | null, token_count_total?: number | string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "arizephoenix.api.sessions.list",
+      "shortPath": "sessions.list",
+      "description": "Lists chats of a project with their traces and tokens.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "project",
+            "optional": false,
+            "type": "string | number",
+            "description": "Project, by id or name. Use the id when there is a / in the name"
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string",
+            "description": "next_cursor of the page before"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Records to give. Left out, up to 100. next_cursor in the answer leads to the next ones"
+          },
+          {
+            "key": "order",
+            "optional": true,
+            "type": "asc | desc",
+            "description": "Left out, asc"
+          },
+          {
+            "key": "filter",
+            "optional": true,
+            "type": "string",
+            "description": "Only those that fit, as in the filter bar of Phoenix, such as num_traces > 3"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | number | null, session_id?: string | number | null, project_id?: string | number | null, start_time?: string | number | null, end_time?: string | number | null, traces?: { id?: string | number | null, trace_id?: string | number | null, start_time?: string | number | null, end_time?: string | number | null }[] | null, token_count_prompt?: number | string | null, token_count_completion?: number | string | null, token_count_total?: number | string | null }[]"
+          },
+          {
+            "key": "next_cursor",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "arizephoenix.api.spans.delete",
+      "shortPath": "spans.delete",
+      "description": "Deletes one span for good. The spans under it stay in the trace without a parent. The last span takes the trace with it.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "span_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Span, by span_id or id from spans.list"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "arizephoenix.api.spans.get",
+      "shortPath": "spans.get",
+      "description": "Gives one span with everything it recorded.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "span_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Span, by span_id or id from spans.list"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | number | null, name?: string | number | null, context?: { trace_id?: string | number | null, span_id?: string | number | null } | null, span_kind?: string | number | null, start_time?: string | number | null, end_time?: string | number | null, status_code?: string | number | null, status_message?: string | number | null, attributes?: Record<string, JsonValue> | null, events?: JsonValue[] | null, parent_id?: string | number | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "arizephoenix.api.spans.list",
+      "shortPath": "spans.list",
+      "description": "Lists spans of a project with everything they recorded: model, texts, tokens and errors.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "project",
+            "optional": false,
+            "type": "string | number",
+            "description": "Project, by id or name. Use the id when there is a / in the name"
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string",
+            "description": "next_cursor of the page before"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Records to give. Left out, up to 100. next_cursor in the answer leads to the next ones"
+          },
+          {
+            "key": "sort",
+            "optional": true,
+            "type": "id | start_time | end_time | latency_ms | name | cumulative_llm_token_count_total | status_code",
+            "description": "What to sort by. Left out, the order they came in"
+          },
+          {
+            "key": "order",
+            "optional": true,
+            "type": "asc | desc",
+            "description": "Left out, desc"
+          },
+          {
+            "key": "start_time",
+            "optional": true,
+            "type": "string",
+            "description": "Only those that began at this time or later"
+          },
+          {
+            "key": "end_time",
+            "optional": true,
+            "type": "string",
+            "description": "Only those that began before this time"
+          },
+          {
+            "key": "trace_id",
+            "optional": true,
+            "type": "string[]",
+            "description": "Only spans of these traces, by trace_id"
+          },
+          {
+            "key": "span_id",
+            "optional": true,
+            "type": "string[]",
+            "description": "Only these spans, by span_id"
+          },
+          {
+            "key": "name",
+            "optional": true,
+            "type": "string[]",
+            "description": "Only spans with these names"
+          },
+          {
+            "key": "span_kind",
+            "optional": true,
+            "type": "(LLM | CHAIN | TOOL | RETRIEVER | EMBEDDING | AGENT | RERANKER | GUARDRAIL | EVALUATOR | DECISION | UNKNOWN)[]",
+            "description": "Only spans of these kinds"
+          },
+          {
+            "key": "status_code",
+            "optional": true,
+            "type": "(OK | ERROR | UNSET)[]",
+            "description": "Only spans that ended this way"
+          },
+          {
+            "key": "attribute",
+            "optional": true,
+            "type": "string[]",
+            "description": "Only spans with these recorded values, each as key:value, such as user.id:sam"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | number | null, name?: string | number | null, context?: { trace_id?: string | number | null, span_id?: string | number | null } | null, span_kind?: string | number | null, parent_id?: string | number | null, start_time?: string | number | null, end_time?: string | number | null, status_code?: string | number | null, status_message?: string | number | null, attributes?: Record<string, JsonValue> | null, events?: JsonValue[] | null }[]"
+          },
+          {
+            "key": "next_cursor",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "arizephoenix.api.traces.delete",
+      "shortPath": "traces.delete",
+      "description": "Deletes a trace for good, with its spans and annotations.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "trace_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Trace, by trace_id or id from traces.list"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "arizephoenix.api.traces.deleteRange",
+      "shortPath": "traces.deleteRange",
+      "description": "Deletes all traces of a project that began in a time range, with their spans, annotations and chats that are empty then. It works in steps: after an error a part can be gone, and the same call deletes the rest.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "project",
+            "optional": false,
+            "type": "string | number",
+            "description": "Project, by id or name. Use the id when there is a / in the name"
+          },
+          {
+            "key": "start_time",
+            "optional": false,
+            "type": "string",
+            "description": "Only those that began at this time or later"
+          },
+          {
+            "key": "end_time",
+            "optional": false,
+            "type": "string",
+            "description": "Only those that began before this time"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "arizephoenix.api.traces.list",
+      "shortPath": "traces.list",
+      "description": "Lists traces of a project, newest first.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "project",
+            "optional": false,
+            "type": "string | number",
+            "description": "Project, by id or name. Use the id when there is a / in the name"
+          },
+          {
+            "key": "start_time",
+            "optional": true,
+            "type": "string",
+            "description": "Only those that began at this time or later"
+          },
+          {
+            "key": "end_time",
+            "optional": true,
+            "type": "string",
+            "description": "Only those that began before this time"
+          },
+          {
+            "key": "sort",
+            "optional": true,
+            "type": "start_time | latency_ms",
+            "description": "What to sort by. Left out, the time"
+          },
+          {
+            "key": "order",
+            "optional": true,
+            "type": "asc | desc",
+            "description": "Left out, desc"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Records to give. Left out, up to 100. next_cursor in the answer leads to the next ones"
+          },
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string",
+            "description": "next_cursor of the page before"
+          },
+          {
+            "key": "include_spans",
+            "optional": true,
+            "type": "boolean",
+            "description": "true adds the spans of each trace, without their texts. Much bigger"
+          },
+          {
+            "key": "session_identifier",
+            "optional": true,
+            "type": "string[]",
+            "description": "Only traces of these chats, by session_id"
+          },
+          {
+            "key": "filter",
+            "optional": true,
+            "type": "string",
+            "description": "Only those that fit, as in the filter bar of Phoenix, such as latency_ms >= 2000 or error_count > 0"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | number | null, trace_id?: string | number | null, project_id?: string | number | null, start_time?: string | number | null, end_time?: string | number | null, token_count_prompt?: number | string | null, token_count_completion?: number | string | null, token_count_total?: number | string | null, spans?: { id?: string | number | null, span_id?: string | number | null, name?: string | number | null, span_kind?: string | number | null, status_code?: string | number | null, start_time?: string | number | null, end_time?: string | number | null, parent_id?: string | number | null }[] | null }[]"
+          },
+          {
+            "key": "next_cursor",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    },
+    {
+      "path": "arizephoenix.api.traces.transfer",
+      "shortPath": "traces.transfer",
+      "description": "Moves traces into another project. They are no longer in the old one. Traces that belong to a chat are refused. The retention of the new project counts from the time a trace began, so old ones can be deleted soon after. No operation shows it: look at Settings, Data Retention in Phoenix first.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "trace_ids",
+            "optional": false,
+            "type": "string[]",
+            "description": "Traces, all from the same project"
+          },
+          {
+            "key": "to_project",
+            "optional": false,
+            "type": "string",
+            "description": "Project to move them to, by id or name"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ transferred_trace_count?: number | string | null, destination_project_id?: string | number | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "arizephoenix.api.users.create",
+      "shortPath": "users.create",
+      "description": "Adds a person who can sign in with a password you choose. Needs the key of an administrator.",
+      "riskLevel": "destructive",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "email",
+            "optional": false,
+            "type": "string",
+            "description": "Address to sign in with"
+          },
+          {
+            "key": "username",
+            "optional": false,
+            "type": "string",
+            "description": "Name that nobody else has"
+          },
+          {
+            "key": "role",
+            "optional": false,
+            "type": "MEMBER | VIEWER | ADMIN",
+            "description": "ADMIN may do everything. MEMBER works with all projects but manages no people. VIEWER only reads"
+          },
+          {
+            "key": "password",
+            "optional": false,
+            "type": "string",
+            "description": "First password, 12 characters or more. Phoenix asks for a new one at the first sign-in"
+          },
+          {
+            "key": "send_welcome_email",
+            "optional": false,
+            "type": "boolean",
+            "description": "true sends the person an email, where the server can send any"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | number | null, created_at?: string | number | null, updated_at?: string | number | null, email?: string | number | null, username?: string | number | null, role?: string | number | null, auth_method?: string | number | null, password_needs_reset?: boolean | number | string | null }"
+          }
+        ]
+      }
+    },
+    {
+      "path": "arizephoenix.api.users.delete",
+      "shortPath": "users.delete",
+      "description": "Deletes a person for good. Their keys stop working. Needs the key of an administrator.",
+      "riskLevel": "destructive",
+      "irreversible": true,
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "user_id",
+            "optional": false,
+            "type": "string | number",
+            "description": "Person, from users.list"
+          }
+        ]
+      },
+      "output": {
+        "kind": "inline",
+        "type": "null"
+      }
+    },
+    {
+      "path": "arizephoenix.api.users.list",
+      "shortPath": "users.list",
+      "description": "Lists the people on the server. Needs the key of an administrator.",
+      "riskLevel": "read",
+      "input": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "cursor",
+            "optional": true,
+            "type": "string",
+            "description": "next_cursor of the page before"
+          },
+          {
+            "key": "limit",
+            "optional": true,
+            "type": "number",
+            "description": "Records to give. Left out, up to 100. next_cursor in the answer leads to the next ones"
+          }
+        ]
+      },
+      "output": {
+        "kind": "object",
+        "fields": [
+          {
+            "key": "data",
+            "optional": false,
+            "type": "{ id?: string | number | null, created_at?: string | number | null, updated_at?: string | number | null, email?: string | number | null, username?: string | number | null, role?: string | number | null, auth_method?: string | number | null, password_needs_reset?: boolean | number | string | null }[]"
+          },
+          {
+            "key": "next_cursor",
+            "optional": true,
+            "type": "string | number | null"
+          }
+        ]
+      }
+    }
+  ],
+  "webhooks": [],
+  "db": []
+}
