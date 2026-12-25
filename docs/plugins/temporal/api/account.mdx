@@ -158,7 +158,7 @@ await corsair.temporal.api.account.listAuditLogs({ pageSize: 50, startTimeInclus
 
 `account.update`
 
-Change the account's settings. A changed certificate can cut off metrics clients, and restricted sessions sign people out sooner. Follow it with operations.get.
+Change the account's settings. The spec replaces the old one, so send all of it. Without metrics, the metrics endpoint is turned off. A changed certificate can cut off metrics clients, and restricted sessions sign people out sooner. Follow it with operations.get.
 
 **Risk:** `destructive`
 
@@ -166,6 +166,7 @@ Change the account's settings. A changed certificate can cut off metrics clients
 await corsair.temporal.api.account.update({
 	body: {
 		spec: {
+			metrics: { acceptedClientCa: 'LS0tLS1CRUdJTiBDRVJUSUZJQ0FURS0tLS0tCg==' },
 			authenticationSettings: { restrictSessionLifetimes: true },
 		},
 		resourceVersion: '3f9a',
@@ -186,13 +187,13 @@ await corsair.temporal.api.account.update({
 {
   asyncOperationId?: string | number,
   resourceVersion: string,
-  spec?: {
-    authenticationSettings?: {
+  spec: {
+    authenticationSettings: {
       restrictSessionLifetimes?: boolean
-    },
-    metrics?: {
+    } | null,
+    metrics: {
       acceptedClientCa?: string
-    }
+    } | null
   }
 }
 ```

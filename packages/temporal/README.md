@@ -1,6 +1,6 @@
 # @corsair-dev/temporal
 
-Administer Temporal Cloud: namespaces, regions, users, roles, API keys, Nexus endpoints, history exports and audit logs.
+Administer Temporal Cloud: namespaces, regions, users, roles, API keys, Nexus endpoints, history exports and audit logs. It can't start or query workflows.
 
 ## Install
 
@@ -15,17 +15,17 @@ pnpm add @corsair-dev/temporal
 | `account.get` | `temporal.api.account.get` | `read` | Get the account with its settings and metrics endpoint. |
 | `account.getIdentity` | `temporal.api.account.getIdentity` | `read` | See which user or service account the key belongs to, and its access. |
 | `account.listAuditLogs` | `temporal.api.account.listAuditLogs` | `read` | List audit log events in a time range: who changed what. |
-| `account.update` | `temporal.api.account.update` | `destructive` | Change the account's settings. A changed certificate can cut off metrics clients, and restricted sessions sign people out sooner. Follow it with operations.get. |
+| `account.update` | `temporal.api.account.update` | `destructive` | Change the account's settings. The spec replaces the old one, so send all of it. Without metrics, the metrics endpoint is turned off. A changed certificate can cut off metrics clients, and restricted sessions sign people out sooner. Follow it with operations.get. |
 | `apiKeys.create` | `temporal.api.apiKeys.create` | `destructive` | Create an API key for a user or service account. The reply holds the token once. Follow it with operations.get. |
 | `apiKeys.get` | `temporal.api.apiKeys.get` | `read` | Get one API key's settings. The key itself is never shown. |
 | `apiKeys.list` | `temporal.api.apiKeys.list` | `read` | List API keys with their owner and expiry. The keys themselves are never shown. |
 | `apiKeys.remove` | `temporal.api.apiKeys.remove` | `destructive` | Delete an API key. Everything that uses it stops working. Follow it with operations.get. |
-| `apiKeys.update` | `temporal.api.apiKeys.update` | `destructive` | Rename, turn off or change the description of an API key. A key that is off stops working. Follow it with operations.get. |
+| `apiKeys.update` | `temporal.api.apiKeys.update` | `destructive` | Rename, turn off or change the description of an API key. The spec replaces the old one, so send all of it. A key that is off stops working. Follow it with operations.get. |
 | `auditSinks.create` | `temporal.api.auditSinks.create` | `destructive` | Start sending the account's audit logs to a Kinesis stream or Pub/Sub topic. Follow it with operations.get. |
 | `auditSinks.get` | `temporal.api.auditSinks.get` | `read` | Get one audit log destination with its health. |
 | `auditSinks.list` | `temporal.api.auditSinks.list` | `read` | List where audit logs are sent. |
 | `auditSinks.remove` | `temporal.api.auditSinks.remove` | `destructive` | Stop sending audit logs to a destination. Follow it with operations.get. |
-| `auditSinks.update` | `temporal.api.auditSinks.update` | `destructive` | Change an audit log destination or turn it off. Follow it with operations.get. |
+| `auditSinks.update` | `temporal.api.auditSinks.update` | `destructive` | Change an audit log destination or turn it off. The spec replaces the old one, so send all of it. Follow it with operations.get. |
 | `auditSinks.validate` | `temporal.api.auditSinks.validate` | `destructive` | Test an audit log destination before you create it. It delivers an empty file there. |
 | `billingReports.create` | `temporal.api.billingReports.create` | `write` | Ask for a billing report over a period. billingReports.get has the download link when it is ready. Follow it with operations.get. |
 | `billingReports.get` | `temporal.api.billingReports.get` | `read` | Get a billing report's state and, when it is ready, its short-lived download link. |
@@ -37,12 +37,12 @@ pnpm add @corsair-dev/temporal
 | `customRoles.get` | `temporal.api.customRoles.get` | `read` | Get one custom role. |
 | `customRoles.list` | `temporal.api.customRoles.list` | `read` | List custom roles with their permissions. |
 | `customRoles.remove` | `temporal.api.customRoles.remove` | `destructive` | Delete a custom role. Follow it with operations.get. |
-| `customRoles.update` | `temporal.api.customRoles.update` | `destructive` | Change a custom role. Everyone who has it gains or loses those permissions. Follow it with operations.get. |
+| `customRoles.update` | `temporal.api.customRoles.update` | `destructive` | Change a custom role. The spec replaces the old one, so send all of it. Everyone who has it gains or loses those permissions. Follow it with operations.get. |
 | `exportSinks.create` | `temporal.api.exportSinks.create` | `destructive` | Start exporting closed workflow histories to a storage bucket. Export is billed. Follow it with operations.get. |
 | `exportSinks.get` | `temporal.api.exportSinks.get` | `read` | Get one history export destination with its health. |
 | `exportSinks.list` | `temporal.api.exportSinks.list` | `read` | List where a namespace's workflow history is exported. |
 | `exportSinks.remove` | `temporal.api.exportSinks.remove` | `destructive` | Stop exporting workflow histories to a destination. Follow it with operations.get. |
-| `exportSinks.update` | `temporal.api.exportSinks.update` | `destructive` | Change a history export destination or turn it off. Follow it with operations.get. |
+| `exportSinks.update` | `temporal.api.exportSinks.update` | `destructive` | Change a history export destination or turn it off. The spec replaces the old one, so send all of it. Follow it with operations.get. |
 | `exportSinks.validate` | `temporal.api.exportSinks.validate` | `destructive` | Test a history export destination before you create it. It delivers a test file there. |
 | `groups.addMember` | `temporal.api.groups.addMember` | `destructive` | Add a person to a Cloud group, which gives them its access. Follow it with operations.get. |
 | `groups.create` | `temporal.api.groups.create` | `destructive` | Create a user group with access for everyone in it. Follow it with operations.get. |
@@ -61,7 +61,7 @@ pnpm add @corsair-dev/temporal
 | `namespaces.listGroups` | `temporal.api.namespaces.listGroups` | `read` | List user groups that can reach a namespace. |
 | `namespaces.listServiceAccounts` | `temporal.api.namespaces.listServiceAccounts` | `read` | List service accounts that can reach a namespace. |
 | `namespaces.listUsers` | `temporal.api.namespaces.listUsers` | `read` | List people who can reach a namespace. |
-| `namespaces.move` | `temporal.api.namespaces.move` | `destructive` | Move a namespace to another project. Follow it with operations.get. |
+| `namespaces.move` | `temporal.api.namespaces.move` | `destructive` | Move a namespace to another project. Say which connectivity rules it keeps, or the move can open it to every network. Follow it with operations.get. |
 | `namespaces.remove` | `temporal.api.namespaces.remove` | `destructive` | Delete a namespace with all its workflows and history. This can't be undone. Follow it with operations.get. |
 | `namespaces.removeRegion` | `temporal.api.namespaces.removeRegion` | `destructive` | Remove a namespace's replica from a region. Follow it with operations.get. |
 | `namespaces.renameSearchAttribute` | `temporal.api.namespaces.renameSearchAttribute` | `destructive` | Rename a custom search attribute. Code and queries that use the old name stop working. Follow it with operations.get. |
@@ -85,15 +85,15 @@ pnpm add @corsair-dev/temporal
 | `projects.listServiceAccounts` | `temporal.api.projects.listServiceAccounts` | `read` | List service accounts that belong to a project. |
 | `projects.listUsers` | `temporal.api.projects.listUsers` | `read` | List people who can reach a project. |
 | `projects.remove` | `temporal.api.projects.remove` | `destructive` | Delete a project. Follow it with operations.get. |
-| `projects.setGroupAccess` | `temporal.api.projects.setGroupAccess` | `destructive` | Set what a user group can do in a project. Leaving access out takes it away. resourceVersion is the one of the user group, from groups.get. Follow it with operations.get. |
-| `projects.setServiceAccountAccess` | `temporal.api.projects.setServiceAccountAccess` | `destructive` | Set what a service account can do in a project. Leaving access out takes it away. resourceVersion is the one of the service account, from serviceAccounts.get. Follow it with operations.get. |
-| `projects.setUserAccess` | `temporal.api.projects.setUserAccess` | `destructive` | Set what a person can do in a project. Leaving access out takes it away. resourceVersion is the one of the person, from users.get. Follow it with operations.get. |
+| `projects.setGroupAccess` | `temporal.api.projects.setGroupAccess` | `destructive` | Set what a user group can do in a project. access null takes it away. resourceVersion is the one of the user group, from groups.get. Follow it with operations.get. |
+| `projects.setServiceAccountAccess` | `temporal.api.projects.setServiceAccountAccess` | `destructive` | Set what a service account can do in a project. access null takes it away. resourceVersion is the one of the service account, from serviceAccounts.get. Follow it with operations.get. |
+| `projects.setUserAccess` | `temporal.api.projects.setUserAccess` | `destructive` | Set what a person can do in a project. access null takes it away. resourceVersion is the one of the person, from users.get. Follow it with operations.get. |
 | `projects.update` | `temporal.api.projects.update` | `destructive` | Change a project's name, description or delete protection. The spec replaces the old one, so send all of it. Follow it with operations.get. |
 | `rateLimits.create` | `temporal.api.rateLimits.create` | `destructive` | Limit how fast a caller can use a namespace. 0 blocks the caller. Follow it with operations.get. |
 | `rateLimits.get` | `temporal.api.rateLimits.get` | `read` | Get one caller rate limit. |
 | `rateLimits.list` | `temporal.api.rateLimits.list` | `read` | List the limits on how fast callers can use a namespace. |
 | `rateLimits.remove` | `temporal.api.rateLimits.remove` | `destructive` | Delete a caller rate limit. Follow it with operations.get. |
-| `rateLimits.update` | `temporal.api.rateLimits.update` | `destructive` | Change a caller rate limit. 0 blocks the caller. Follow it with operations.get. |
+| `rateLimits.update` | `temporal.api.rateLimits.update` | `destructive` | Change a caller rate limit. The spec replaces the old one, so send all of it. 0 blocks the caller. Follow it with operations.get. |
 | `regions.get` | `temporal.api.regions.get` | `read` | Get one region. |
 | `regions.list` | `temporal.api.regions.list` | `read` | List the regions a namespace can run in. |
 | `serviceAccounts.create` | `temporal.api.serviceAccounts.create` | `destructive` | Create a service account with its access. Then make its key with apiKeys.create. Follow it with operations.get. |

@@ -37,7 +37,7 @@ await corsair.temporal.api.projects.create({
 ```text
 {
   asyncOperationId?: string | number,
-  spec?: {
+  spec: {
     description?: string,
     displayName?: string,
     lifecycle?: {
@@ -482,7 +482,7 @@ await corsair.temporal.api.projects.remove({ projectId: '9f8b7c6d-5e4f-4a2b-9c0d
 
 `projects.setGroupAccess`
 
-Set what a user group can do in a project. Leaving access out takes it away. resourceVersion is the one of the user group, from groups.get. Follow it with operations.get.
+Set what a user group can do in a project. access null takes it away. resourceVersion is the one of the user group, from groups.get. Follow it with operations.get.
 
 **Risk:** `destructive`
 
@@ -510,10 +510,10 @@ await corsair.temporal.api.projects.setGroupAccess({
 
 ```text
 {
-  access?: {
+  access: {
     customRoles?: string[],
-    role?: PROJECT_ROLE_UNSPECIFIED | PROJECT_ROLE_ADMIN | PROJECT_ROLE_WRITE | PROJECT_ROLE_READ | PROJECT_ROLE_LIST | PROJECT_ROLE_CONTRIBUTE | PROJECT_ROLE_MEMBER | PROJECT_ROLE_DEVELOPER
-  },
+    role?: PROJECT_ROLE_ADMIN | PROJECT_ROLE_WRITE | PROJECT_ROLE_READ | PROJECT_ROLE_LIST | PROJECT_ROLE_CONTRIBUTE | PROJECT_ROLE_MEMBER | PROJECT_ROLE_DEVELOPER
+  } | null,
   asyncOperationId?: string | number,
   resourceVersion: string
 }
@@ -557,7 +557,7 @@ await corsair.temporal.api.projects.setGroupAccess({
 
 `projects.setServiceAccountAccess`
 
-Set what a service account can do in a project. Leaving access out takes it away. resourceVersion is the one of the service account, from serviceAccounts.get. Follow it with operations.get.
+Set what a service account can do in a project. access null takes it away. resourceVersion is the one of the service account, from serviceAccounts.get. Follow it with operations.get.
 
 **Risk:** `destructive`
 
@@ -585,10 +585,10 @@ await corsair.temporal.api.projects.setServiceAccountAccess({
 
 ```text
 {
-  access?: {
+  access: {
     customRoles?: string[],
-    role?: PROJECT_ROLE_UNSPECIFIED | PROJECT_ROLE_ADMIN | PROJECT_ROLE_WRITE | PROJECT_ROLE_READ | PROJECT_ROLE_LIST | PROJECT_ROLE_CONTRIBUTE | PROJECT_ROLE_MEMBER | PROJECT_ROLE_DEVELOPER
-  },
+    role?: PROJECT_ROLE_ADMIN | PROJECT_ROLE_WRITE | PROJECT_ROLE_READ | PROJECT_ROLE_LIST | PROJECT_ROLE_CONTRIBUTE | PROJECT_ROLE_MEMBER | PROJECT_ROLE_DEVELOPER
+  } | null,
   asyncOperationId?: string | number,
   resourceVersion: string
 }
@@ -632,7 +632,7 @@ await corsair.temporal.api.projects.setServiceAccountAccess({
 
 `projects.setUserAccess`
 
-Set what a person can do in a project. Leaving access out takes it away. resourceVersion is the one of the person, from users.get. Follow it with operations.get.
+Set what a person can do in a project. access null takes it away. resourceVersion is the one of the person, from users.get. Follow it with operations.get.
 
 **Risk:** `destructive`
 
@@ -660,10 +660,10 @@ await corsair.temporal.api.projects.setUserAccess({
 
 ```text
 {
-  access?: {
+  access: {
     customRoles?: string[],
-    role?: PROJECT_ROLE_UNSPECIFIED | PROJECT_ROLE_ADMIN | PROJECT_ROLE_WRITE | PROJECT_ROLE_READ | PROJECT_ROLE_LIST | PROJECT_ROLE_CONTRIBUTE | PROJECT_ROLE_MEMBER | PROJECT_ROLE_DEVELOPER
-  },
+    role?: PROJECT_ROLE_ADMIN | PROJECT_ROLE_WRITE | PROJECT_ROLE_READ | PROJECT_ROLE_LIST | PROJECT_ROLE_CONTRIBUTE | PROJECT_ROLE_MEMBER | PROJECT_ROLE_DEVELOPER
+  } | null,
   asyncOperationId?: string | number,
   resourceVersion: string
 }
@@ -715,7 +715,11 @@ Change a project's name, description or delete protection. The spec replaces the
 await corsair.temporal.api.projects.update({
 	projectId: '9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d',
 	body: {
-		spec: { displayName: 'Shop', description: 'Everything the shop runs' },
+		spec: {
+			displayName: 'Shop',
+			description: 'Everything the shop runs',
+			lifecycle: { enableDeleteProtection: true },
+		},
 		resourceVersion: '3f9a',
 	},
 });
@@ -735,12 +739,12 @@ await corsair.temporal.api.projects.update({
 {
   asyncOperationId?: string | number,
   resourceVersion: string,
-  spec?: {
+  spec: {
     description?: string,
-    displayName?: string,
-    lifecycle?: {
+    displayName: string,
+    lifecycle: {
       enableDeleteProtection?: boolean
-    }
+    } | null
   }
 }
 ```

@@ -1,7 +1,7 @@
 ---
 title: "Temporal plugin"
 sidebarTitle: "Overview"
-description: "Administer Temporal Cloud: namespaces, regions, users, roles, API keys, Nexus endpoints, history exports and audit logs."
+description: "Administer Temporal Cloud: namespaces, regions, users, roles, API keys, Nexus endpoints, history exports and audit logs. It can't start or query workflows."
 ---
 
 Use **Temporal** through Corsair: one client, typed API calls.
@@ -10,9 +10,9 @@ In Temporal Cloud, open your profile, then API Keys, and create one. A service a
 
 This connects the Temporal Cloud Ops API, which manages the account. Temporal Cloud has no HTTP API for workflows, so this plugin can't start, signal, query or list workflows. Use a Temporal SDK or the CLI for those.
 
-Changes finish later. Each one returns an `asyncOperation`: call operations.get with its `id` until `state` is `STATE_FULFILLED`, `STATE_FAILED`, `STATE_REJECTED` or `STATE_CANCELLED`.
+Changes finish later. Send your own `asyncOperationId` with a change, so you can look it up even if the reply gets lost. Each one returns an `asyncOperation`: call operations.get with its `id` until `state` is `STATE_FULFILLED`, `STATE_FAILED`, `STATE_REJECTED` or `STATE_CANCELLED`.
 
-To change something, read it first. Send its whole `spec` back with your edits and its `resourceVersion`, which stops you from overwriting a newer change.
+To change something, read it first. Send its whole `spec` back with your edits, because what is missing is cleared or switched off, and its `resourceVersion`, which stops you from overwriting a newer change.
 
 A namespace is named with its account, like `orders.a1b2c`. Lists return `nextPageToken`: pass it as `pageToken` for the next page.
 
@@ -125,6 +125,7 @@ const tenant = corsair.withTenant('acme');
 await tenant.temporal.api.account.update({
 	body: {
 		spec: {
+			metrics: { acceptedClientCa: 'LS0tLS1CRUdJTiBDRVJUSUZJQ0FURS0tLS0tCg==' },
 			authenticationSettings: { restrictSessionLifetimes: true },
 		},
 		resourceVersion: '3f9a',

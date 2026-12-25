@@ -145,6 +145,11 @@ it('sends a whole spec back, with fields this plugin does not know', async () =>
 		name: 'orders',
 		retentionDays: 30,
 		regions: ['aws-us-west-2'],
+		mtlsAuth: { enabled: true },
+		apiKeyAuth: null,
+		connectivityRuleIds: [],
+		capacitySpec: null,
+		lifecycle: null,
 		addedLater: { x: 1 },
 	};
 	const mock = intercept();
@@ -175,10 +180,11 @@ it('sends a whole spec back, with fields this plugin does not know', async () =>
 });
 it('takes a sink spec back with its name', async () => {
 	const spec = {
-		name: 'archive',
-		enabled: false,
-		s3: { bucketName: 'histories' },
-	};
+			name: 'archive',
+			enabled: false,
+			s3: { bucketName: 'histories' },
+		},
+		audit = { name: 'archive', enabled: false, kinesisSink: { roleName: 'r' } };
 	const mock = intercept();
 	mock.mockImplementation(async () =>
 		Response.json({ asyncOperation: { id: 'op1', state: 'STATE_PENDING' } }),
@@ -190,9 +196,119 @@ it('takes a sink spec back with its name', async () => {
 	});
 	await call('auditSinks.update', {
 		name: 'archive',
-		body: { spec: { name: 'archive', enabled: false }, resourceVersion: 'v1' },
+		body: { spec: audit, resourceVersion: 'v1' },
 	});
 	expect(JSON.parse(String(mock.mock.calls[0]![1]?.body)).spec).toEqual(spec);
+	expect(JSON.parse(String(mock.mock.calls[1]![1]?.body)).spec).toEqual(audit);
+});
+it('refuses half a spec, which would switch off what is missing', async () => {
+	const mock = intercept();
+	const updates = wire.filter(
+		(t) =>
+			/update$/i.test(t.id) && Object.hasOwn(t.args.body as object, 'spec'),
+	);
+	expect(updates).toHaveLength(12);
+	for (const t of updates)
+		for (const body of [
+			{ resourceVersion: 'v1' },
+			{ resourceVersion: 'v1', spec: {} },
+		])
+			await expect(call(t.id, { ...t.args, body })).rejects.toThrow(
+				'Invalid Temporal ' + t.id,
+			);
+	const ns = wire.find((t) => t.id === 'namespaces.update')!,
+		whole = (ns.args.body as { spec: Record<string, object> }).spec;
+	for (const part of [
+		'mtlsAuth',
+		'apiKeyAuth',
+		'connectivityRuleIds',
+		'capacitySpec',
+		'lifecycle',
+	]) {
+		const { [part]: _, ...spec } = whole;
+		await expect(
+			call('namespaces.update', {
+				...ns.args,
+				body: { resourceVersion: 'v1', spec },
+			}),
+		).rejects.toThrow(part);
+	}
+	await expect(
+		call('namespaces.update', {
+			...ns.args,
+			body: {
+				resourceVersion: 'v1',
+				spec: { ...whole, mtlsAuth: null, apiKeyAuth: null },
+			},
+		}),
+	).rejects.toThrow('nothing can sign in');
+	await expect(
+		call('apiKeys.update', {
+			keyId: 'k1',
+			body: { resourceVersion: 'v1', spec: { displayName: 'x' } },
+		}),
+	).rejects.toThrow('disabled');
+	expect(mock).not.toHaveBeenCalled();
+});
+it('refuses a limit without a number, an unclear access and a move with two answers', async () => {
+	const mock = intercept();
+	const n = { namespace: 'orders.a1b2c' },
+		v = { resourceVersion: 'v1' };
+	for (const spec of [
+		undefined,
+		{},
+		{ namespaceDefault: {} },
+		{ namespaceLimit: { namespaceId: 'a' } },
+		{
+			namespaceDefault: { rps: 1 },
+			namespaceLimit: { namespaceId: 'a', rps: 1 },
+		},
+	])
+		await expect(
+			call('rateLimits.create', { ...n, body: { spec } }),
+		).rejects.toThrow('Invalid Temporal');
+	for (const access of [
+		undefined,
+		{},
+		{ permission: 'PERMISSION_UNSPECIFIED' },
+	])
+		await expect(
+			call('namespaces.setUserAccess', {
+				...n,
+				userId: 'u1',
+				body: { ...v, access },
+			}),
+		).rejects.toThrow('Invalid Temporal');
+	await expect(
+		call('projects.setUserAccess', { projectId: 'p1', userId: 'u1', body: v }),
+	).rejects.toThrow('access');
+	await expect(call('namespaces.failover', { ...n, body: {} })).rejects.toThrow(
+		'region',
+	);
+	await expect(
+		call('namespaces.move', {
+			...n,
+			body: {
+				...v,
+				destinationProjectId: 'p2',
+				ruleIds: { ids: ['r1'] },
+				unrestricted: {},
+			},
+		}),
+	).rejects.toThrow('not both');
+	expect(mock).not.toHaveBeenCalled();
+	mock.mockResolvedValueOnce(
+		Response.json({ asyncOperation: { id: 'op1', state: 'STATE_PENDING' } }),
+	);
+	await call('projects.setUserAccess', {
+		projectId: 'p1',
+		userId: 'u1',
+		body: { ...v, access: null },
+	});
+	expect(JSON.parse(String(mock.mock.calls[0]![1]?.body))).toEqual({
+		...v,
+		access: null,
+	});
 });
 it('says what to do when the resource changed meanwhile', async () => {
 	const mock = intercept();
@@ -202,7 +318,10 @@ it('says what to do when the resource changed meanwhile', async () => {
 	await expect(
 		call('projects.update', {
 			projectId: 'p1',
-			body: { spec: { displayName: 'x' }, resourceVersion: 'old' },
+			body: {
+				spec: { displayName: 'x', lifecycle: null },
+				resourceVersion: 'old',
+			},
 		}),
 	).rejects.toThrow(/ABORTED.*new resourceVersion/);
 });

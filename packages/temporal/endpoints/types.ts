@@ -9,7 +9,7 @@ const segment = identifier.refine(
 );
 // Vendors send an empty ID where there is none.
 const anyId = z.union([z.string(), z.number()]);
-const dateTime = z.iso.datetime({ offset: true, local: true });
+const dateTime = z.iso.datetime({ offset: true });
 // A spec is read, edited and sent back whole, so the parts of it accept fields Temporal adds later.
 const v1ApiKeySpecRecord = z.looseObject({
 	description: z.string().nullish(),
@@ -127,9 +127,17 @@ const v1MetricsSpecInput = z.looseObject({
 			'The ca cert(s) in PEM format that clients connecting to the metrics endpoint can use for authentication. This must only be one value, but the CA can have a chain.',
 		),
 });
-const v1AccountSpecInput = z.looseObject({
-	authenticationSettings: v1AuthenticationSettingsInput.optional(),
-	metrics: v1MetricsSpecInput.optional(),
+const changedCloudAccountInput = z.looseObject({
+	authenticationSettings: v1AuthenticationSettingsInput
+		.nullable()
+		.describe(
+			'How people sign in and how long they stay signed in. Send null when account.get shows none.',
+		),
+	metrics: v1MetricsSpecInput
+		.nullable()
+		.describe(
+			'The metrics endpoint. Without it, the endpoint is turned off. Send null when account.get shows none.',
+		),
 });
 const protobufAnyRecord = z.looseObject({ '@type': z.string().nullish() });
 const v1AsyncOperationRecord = z.looseObject({
@@ -205,6 +213,15 @@ const v1AuditLogSinkSpecInput = z.looseObject({
 		.describe('Enabled indicates whether the sink is enabled or not.'),
 	kinesisSink: v1KinesisSpecInput.optional(),
 	name: z.string().optional(),
+	pubSubSink: v1PubSubSpecInput.optional(),
+});
+const changedCloudAuditLogSinksNameInput = z.looseObject({
+	enabled: z
+		.boolean()
+		.describe(
+			'Whether it sends. Give the value from the read, or it can stop.',
+		),
+	kinesisSink: v1KinesisSpecInput.optional(),
 	pubSubSink: v1PubSubSpecInput.optional(),
 });
 const v1CapacitySpecProvisionedRecord = z.looseObject({
@@ -547,6 +564,81 @@ const v1NamespaceSpecInput = z.looseObject({
 		)
 		.optional(),
 });
+const changedCloudNamespacesNamespaceInput = z.looseObject({
+	apiKeyAuth: v1ApiKeyAuthSpecInput
+		.nullable()
+		.describe(
+			'Sign-in with API keys. Without it, API keys stop working. Send null when namespaces.get shows none.',
+		),
+	capacitySpec: v1CapacitySpecInput
+		.nullable()
+		.describe(
+			'On-demand or provisioned capacity, which changes the bill. Send null when namespaces.get shows none.',
+		),
+	codecServer: v1CodecServerSpecInput
+		.optional()
+		.describe('The server that decodes payloads in the UI.'),
+	connectivityRuleIds: z
+		.array(z.string())
+		.nullable()
+		.describe(
+			'The rules that limit from where the namespace can be reached. Without them, none apply. Send null when namespaces.get shows none.',
+		),
+	description: z.string().optional(),
+	encryptionValidation: v1EncryptionValidationSpecInput
+		.optional()
+		.describe(
+			'Without it, the check that payloads are encrypted is turned off.',
+		),
+	fairness: v1FairnessSpecInput
+		.optional()
+		.describe('Without it, fairness is turned off.'),
+	highAvailability: v1HighAvailabilitySpecInput
+		.optional()
+		.describe('Failover settings and the preferred region.'),
+	lifecycle: cloudnamespacev1LifecycleSpecInput
+		.nullable()
+		.describe('Delete protection. Send null when namespaces.get shows none.'),
+	mtlsAuth: v1MtlsAuthSpecInput
+		.nullable()
+		.describe(
+			'Sign-in with certificates. Without it, certificates stop working. Send null when namespaces.get shows none.',
+		),
+	name: z
+		.string()
+		.describe(
+			"The name to use for the namespace. This will create a namespace that's available at '<name>.<account>.tmprl.cloud:7233'. The name is immutable. Once set, it cannot be changed.",
+		),
+	regions: z.array(z.string()).optional(),
+	replicas: z
+		.array(v1ReplicaSpecInput)
+		.optional()
+		.describe('The regions the namespace runs in. At least one.'),
+	retentionDays: z
+		.number()
+		.int()
+		.describe(
+			'The number of days the workflows data will be retained for. Changes to the retention period may impact your storage costs. Any changes to the retention period will be applied to all new running workflows.',
+		),
+	searchAttributes: z
+		.record(
+			z.string(),
+			z.enum([
+				'SEARCH_ATTRIBUTE_TYPE_UNSPECIFIED',
+				'SEARCH_ATTRIBUTE_TYPE_TEXT',
+				'SEARCH_ATTRIBUTE_TYPE_KEYWORD',
+				'SEARCH_ATTRIBUTE_TYPE_INT',
+				'SEARCH_ATTRIBUTE_TYPE_DOUBLE',
+				'SEARCH_ATTRIBUTE_TYPE_BOOL',
+				'SEARCH_ATTRIBUTE_TYPE_DATETIME',
+				'SEARCH_ATTRIBUTE_TYPE_KEYWORD_LIST',
+			]),
+		)
+		.optional()
+		.describe(
+			'Custom search attributes with their types. One that exists cannot be deleted.',
+		),
+});
 const namespaceCapacityInfoCapacityModeOptionsOnDemandRecord = z.looseObject({
 	apsLimit: z.union([z.number(), z.string()]).nullish(),
 });
@@ -605,19 +697,6 @@ const v1UserGroupNamespaceAssignmentRecord = z.looseObject({
 	namespaceAccess: v1NamespaceAccessRecord.nullish(),
 	resourceVersion: z.string().nullish(),
 });
-const v1NamespaceAccessInput = z.looseObject({
-	permission: z
-		.enum([
-			'PERMISSION_UNSPECIFIED',
-			'PERMISSION_ADMIN',
-			'PERMISSION_WRITE',
-			'PERMISSION_READ',
-		])
-		.optional()
-		.describe(
-			'- PERMISSION_ADMIN: Gives full access to the namespace, including assigning namespace access to other users. - PERMISSION_WRITE: Gives write access to the namespace configuration and workflows within the namespace. - PERMISSION_READ: Gives read only access to the namespace configuration and workflows within the namespace.',
-		),
-});
 const v1NamespaceDefaultCallerRateLimitRecord = z.looseObject({
 	rps: z.union([z.number(), z.string()]).nullish(),
 });
@@ -640,23 +719,13 @@ const v1CallerRateLimitRecord = z.looseObject({
 	state: z.string().nullish(),
 });
 const v1NamespaceDefaultCallerRateLimitInput = z.looseObject({
-	rps: z
-		.number()
-		.optional()
-		.describe(
-			'The number of requests per second that are allowed. Must be non-negative and finite. A value of 0 denies all traffic.',
-		),
+	rps: z.number().min(0).describe('Requests per second. 0 blocks the caller.'),
 });
 const v1NamespaceCallerRateLimitInput = z.looseObject({
-	namespaceId: identifier
-		.optional()
-		.describe('The calling namespace to match exactly. Required. Immutable.'),
-	rps: z
-		.number()
-		.optional()
-		.describe(
-			'The number of requests per second that are allowed. Must be non-negative and finite. A value of 0 denies all traffic from this caller.',
-		),
+	namespaceId: identifier.describe(
+		'The calling namespace to match exactly. Required. Immutable.',
+	),
+	rps: z.number().min(0).describe('Requests per second. 0 blocks the caller.'),
 });
 const v1CallerRateLimitSpecInput = z.looseObject({
 	namespaceDefault: v1NamespaceDefaultCallerRateLimitInput
@@ -666,6 +735,15 @@ const v1CallerRateLimitSpecInput = z.looseObject({
 		.optional()
 		.describe('The limit for a specific calling namespace.'),
 });
+const changedCloudNamespacesNamespaceCallerRatelimitsCallerratelimitidInput =
+	z.looseObject({
+		namespaceDefault: v1NamespaceDefaultCallerRateLimitInput
+			.optional()
+			.describe('The default limit for calling namespaces.'),
+		namespaceLimit: v1NamespaceCallerRateLimitInput
+			.optional()
+			.describe('The limit for a specific calling namespace.'),
+	});
 const v1AzureBlobSpecRecord = z.looseObject({
 	containerName: z.string().nullish(),
 	region: z.string().nullish(),
@@ -806,6 +884,17 @@ const v1ExportSinkSpecInput = z.looseObject({
 		),
 	s3: v1S3SpecInput.optional(),
 });
+const changedCloudNamespacesNamespaceExportSinksNameInput = z.looseObject({
+	azureBlob: v1AzureBlobSpecInput.optional(),
+	enabled: z
+		.boolean()
+		.describe(
+			'Whether it sends. Give the value from the read, or it can stop.',
+		),
+	filter: exportSinkSpecSinkFilterInput.optional(),
+	gcs: v1GCSSpecInput.optional(),
+	s3: v1S3SpecInput.optional(),
+});
 const v1PrivateConnectivityRuleInput = z.looseObject({
 	azurePeResourceId: identifier.optional(),
 	connectionId: identifier
@@ -920,6 +1009,24 @@ const v1EndpointSpecInput = z.looseObject({
 		),
 	targetSpec: v1EndpointTargetSpecInput.optional(),
 });
+const changedCloudNexusEndpointsEndpointidInput = z.looseObject({
+	description: v1PayloadInput
+		.optional()
+		.describe(
+			'Represents some binary (byte array) data (ex: activity input parameters or workflow result) with metadata which describes this binary data (format, encoding, encryption, etc). Serialization of the data may be user-defined.',
+		),
+	name: z
+		.string()
+		.describe(
+			'The name of the endpoint. Must be unique within an account. The name must match `^[a-zA-Z][a-zA-Z0-9\\-]*[a-zA-Z0-9]$`. This field is mutable.',
+		),
+	policySpecs: z
+		.array(v1EndpointPolicySpecInput)
+		.describe(
+			"The set of policies (e.g. authorization) for the endpoint. Each request's caller must match with at least one of the specs to be accepted by the endpoint. This field is mutable.",
+		),
+	targetSpec: v1EndpointTargetSpecInput,
+});
 const v1AccountAccessInput = z.looseObject({
 	customRoles: z.array(z.string()).optional(),
 	role: z
@@ -935,6 +1042,19 @@ const v1AccountAccessInput = z.looseObject({
 		.optional()
 		.describe(
 			'- ROLE_OWNER: Gives full access to the account, including users, namespaces, and billing. - ROLE_ADMIN: Gives full access to the account, including users and namespaces. - ROLE_DEVELOPER: Gives access to create namespaces on the account. - ROLE_FINANCE_ADMIN: Gives read only access and write access for billing. - ROLE_READ: Gives read only access to the account. - ROLE_METRICS_READ: Gives read only access to the account metrics.',
+		),
+});
+const v1NamespaceAccessInput = z.looseObject({
+	permission: z
+		.enum([
+			'PERMISSION_UNSPECIFIED',
+			'PERMISSION_ADMIN',
+			'PERMISSION_WRITE',
+			'PERMISSION_READ',
+		])
+		.optional()
+		.describe(
+			'- PERMISSION_ADMIN: Gives full access to the namespace, including assigning namespace access to other users. - PERMISSION_WRITE: Gives write access to the namespace configuration and workflows within the namespace. - PERMISSION_READ: Gives read only access to the namespace configuration and workflows within the namespace.',
 		),
 });
 const v1ProjectAccessInput = z.looseObject({
@@ -963,6 +1083,10 @@ const v1AccessInput = z.looseObject({
 const v1UserSpecInput = z.looseObject({
 	access: v1AccessInput.optional(),
 	email: z.string().optional(),
+});
+const changedCloudUsersUseridInput = z.looseObject({
+	access: v1AccessInput,
+	email: z.string(),
 });
 const v1GoogleGroupSpecRecord = z.looseObject({
 	emailAddress: z.string().nullish(),
@@ -1011,6 +1135,14 @@ const v1UserGroupSpecInput = z.looseObject({
 	googleGroup: v1GoogleGroupSpecInput.optional(),
 	scimGroup: v1SCIMGroupSpecInput.optional(),
 });
+// Open JSON in cloudGroup: the API leaves the shape to the customer or does not document it.
+const changedCloudUserGroupsGroupidInput = z.looseObject({
+	access: v1AccessInput,
+	cloudGroup: z.record(z.string(), z.json()).optional(),
+	displayName: z.string().describe('The display name of the group.'),
+	googleGroup: v1GoogleGroupSpecInput.optional(),
+	scimGroup: v1SCIMGroupSpecInput.optional(),
+});
 const v1UserGroupMemberIdInput = z.looseObject({
 	userId: identifier.optional(),
 });
@@ -1052,6 +1184,22 @@ const v1ServiceAccountSpecInput = z.looseObject({
 	namespaceScopedAccess: v1NamespaceScopedAccessInput.optional(),
 	projectScopedAccess: v1ProjectScopedAccessInput.optional(),
 });
+const changedCloudServiceAccountsServiceaccountidInput = z.looseObject({
+	access: v1AccessInput.optional(),
+	description: z
+		.string()
+		.optional()
+		.describe(
+			'The description associated with the service account - optional. The description is mutable.',
+		),
+	name: z
+		.string()
+		.describe(
+			'The name associated with the service account. The name is mutable, but must be unique across all your active service accounts.',
+		),
+	namespaceScopedAccess: v1NamespaceScopedAccessInput.optional(),
+	projectScopedAccess: v1ProjectScopedAccessInput.optional(),
+});
 const v1ApiKeySpecInput = z.looseObject({
 	description: z
 		.string()
@@ -1062,6 +1210,34 @@ const v1ApiKeySpecInput = z.looseObject({
 		.string()
 		.optional()
 		.describe('The display name of the API key.'),
+	expiryTime: dateTime.optional().describe('The expiry time of the API key.'),
+	ownerId: identifier
+		.optional()
+		.describe(
+			'The id of the owner to create the API key for. The owner id is immutable. Once set during creation, it cannot be changed. The owner id is the id of the user when the owner type is user. The owner id is the id of the service account when the owner type is service account.',
+		),
+	ownerType: z
+		.enum([
+			'OWNER_TYPE_UNSPECIFIED',
+			'OWNER_TYPE_USER',
+			'OWNER_TYPE_SERVICE_ACCOUNT',
+		])
+		.optional()
+		.describe(
+			'- OWNER_TYPE_USER: The owner is a user. - OWNER_TYPE_SERVICE_ACCOUNT: The owner is a service account.',
+		),
+});
+const changedCloudApiKeysKeyidInput = z.looseObject({
+	description: z
+		.string()
+		.optional()
+		.describe('The description of the API key.'),
+	disabled: z
+		.boolean()
+		.describe(
+			'true turns the key off. Send false to keep it on. Send true for a key that is off, or it could work again.',
+		),
+	displayName: z.string().describe('The display name of the API key.'),
 	expiryTime: dateTime.optional().describe('The expiry time of the API key.'),
 	ownerId: identifier
 		.optional()
@@ -1140,6 +1316,17 @@ const v1CustomRoleSpecInput = z.looseObject({
 		.describe('The permissions assigned to the custom role.'),
 	projectId: identifier.optional(),
 });
+const changedCloudCustomRolesRoleidInput = z.looseObject({
+	description: z
+		.string()
+		.optional()
+		.describe('The description of the custom role.'),
+	name: z.string().describe('The name of the custom role.'),
+	permissions: z
+		.array(v1CustomRoleSpecPermissionInput)
+		.describe('The permissions assigned to the custom role.'),
+	projectId: identifier.optional(),
+});
 const cloudprojectv1LifecycleSpecRecord = z.looseObject({
 	enableDeleteProtection: z.boolean().nullish(),
 });
@@ -1170,6 +1357,13 @@ const v1ProjectSpecInput = z.looseObject({
 		.optional()
 		.describe('The display name of the project.'),
 	lifecycle: cloudprojectv1LifecycleSpecInput.optional(),
+});
+const changedCloudProjectsProjectidInput = z.looseObject({
+	description: z.string().optional().describe('A description of the project.'),
+	displayName: z.string().describe('The display name of the project.'),
+	lifecycle: cloudprojectv1LifecycleSpecInput
+		.nullable()
+		.describe('Delete protection. Send null when projects.get shows none.'),
 });
 const v1UserProjectAssignmentRecord = z.looseObject({
 	email: z.string().nullish(),
@@ -1263,7 +1457,9 @@ export const temporalEndpointInputSchemas = {
 				.describe(
 					'The version of the account for which this update is intended for. The latest version can be found in the GetAccount operation response.',
 				),
-			spec: v1AccountSpecInput.optional(),
+			spec: changedCloudAccountInput.describe(
+				'All of it, as the read shows it, with your edits. It replaces the old one.',
+			),
 		}),
 	}),
 	'account.listAuditLogs': z.strictObject({
@@ -1306,36 +1502,38 @@ export const temporalEndpointInputSchemas = {
 		name: segment.describe('The name of the sink to retrieve.'),
 	}),
 	'auditSinks.create': z.strictObject({
-		body: z.strictObject({
-			asyncOperationId: identifier
-				.optional()
-				.describe('Optional. The ID to use for this async operation.'),
-			spec: v1AuditLogSinkSpecInput.optional(),
-		}),
+		body: z
+			.strictObject({
+				asyncOperationId: identifier
+					.optional()
+					.describe('Optional. The ID to use for this async operation.'),
+				spec: v1AuditLogSinkSpecInput,
+			})
+			.refine(
+				(body) => Boolean(body.spec.kinesisSink || body.spec.pubSubSink),
+				'Give the destination: kinesisSink or pubSubSink.',
+			),
 	}),
 	'auditSinks.update': z.strictObject({
 		name: segment.describe('Name of the sink e.g. "audit_log_01"'),
-		body: z.strictObject({
-			asyncOperationId: identifier
-				.optional()
-				.describe('The ID to use for this async operation - optional.'),
-			resourceVersion: z
-				.string()
-				.describe(
-					'The version of the audit log sink to update. The latest version can be retrieved using the GetAuditLogSink call.',
+		body: z
+			.strictObject({
+				asyncOperationId: identifier
+					.optional()
+					.describe('The ID to use for this async operation - optional.'),
+				resourceVersion: z
+					.string()
+					.describe(
+						'The version of the audit log sink to update. The latest version can be retrieved using the GetAuditLogSink call.',
+					),
+				spec: changedCloudAuditLogSinksNameInput.describe(
+					'All of it, as the read shows it, with your edits. It replaces the old one.',
 				),
-			spec: z
-				.looseObject({
-					enabled: z
-						.boolean()
-						.optional()
-						.describe('Enabled indicates whether the sink is enabled or not.'),
-					kinesisSink: v1KinesisSpecInput.optional(),
-					pubSubSink: v1PubSubSpecInput.optional(),
-				})
-				.optional()
-				.describe('The updated audit log sink specification.'),
-		}),
+			})
+			.refine(
+				(body) => Boolean(body.spec.kinesisSink || body.spec.pubSubSink),
+				'Give the destination: kinesisSink or pubSubSink.',
+			),
 	}),
 	'auditSinks.remove': z.strictObject({
 		name: segment.describe('The name of the sink to delete.'),
@@ -1349,7 +1547,7 @@ export const temporalEndpointInputSchemas = {
 			.describe('The ID to use for this async operation - optional.'),
 	}),
 	'auditSinks.validate': z.strictObject({
-		body: z.strictObject({ spec: v1AuditLogSinkSpecInput.optional() }),
+		body: z.strictObject({ spec: v1AuditLogSinkSpecInput }),
 	}),
 	'namespaces.list': z.strictObject({
 		pageSize: z
@@ -1390,7 +1588,7 @@ export const temporalEndpointInputSchemas = {
 				.describe(
 					"The id of the project to create the namespace in - optional. If not set, the namespace will be created in the account's default project.",
 				),
-			spec: v1NamespaceSpecInput.optional(),
+			spec: v1NamespaceSpecInput,
 			tags: z
 				.record(z.string(), z.string())
 				.optional()
@@ -1401,19 +1599,26 @@ export const temporalEndpointInputSchemas = {
 	}),
 	'namespaces.update': z.strictObject({
 		namespace: segment.describe('The namespace to update.'),
-		body: z.strictObject({
-			asyncOperationId: identifier
-				.optional()
-				.describe(
-					'The id to use for this async operation. Optional, if not provided a random id will be generated.',
+		body: z
+			.strictObject({
+				asyncOperationId: identifier
+					.optional()
+					.describe(
+						'The id to use for this async operation. Optional, if not provided a random id will be generated.',
+					),
+				resourceVersion: z
+					.string()
+					.describe(
+						'The version of the namespace for which this update is intended for. The latest version can be found in the namespace status.',
+					),
+				spec: changedCloudNamespacesNamespaceInput.describe(
+					'All of it, as the read shows it, with your edits. It replaces the old one.',
 				),
-			resourceVersion: z
-				.string()
-				.describe(
-					'The version of the namespace for which this update is intended for. The latest version can be found in the namespace status.',
-				),
-			spec: v1NamespaceSpecInput.optional(),
-		}),
+			})
+			.refine(
+				(body) => Boolean(body.spec.mtlsAuth || body.spec.apiKeyAuth),
+				'Without mtlsAuth and apiKeyAuth, nothing can sign in to the namespace. Send the whole spec from namespaces.get.',
+			),
 	}),
 	'namespaces.remove': z.strictObject({
 		namespace: segment.describe('The namespace to delete.'),
@@ -1433,23 +1638,28 @@ export const temporalEndpointInputSchemas = {
 	}),
 	'namespaces.updateTags': z.strictObject({
 		namespace: segment.describe('The namespace to set tags for.'),
-		body: z.strictObject({
-			asyncOperationId: identifier
-				.optional()
-				.describe('The id to use for this async operation - optional.'),
-			tagsToRemove: z
-				.array(z.string())
-				.optional()
-				.describe(
-					"A list of tag keys to remove. If a tag key doesn't exist, it is silently ignored. At least one of tags_to_upsert or tags_to_remove must be specified.",
-				),
-			tagsToUpsert: z
-				.record(z.string(), z.string())
-				.optional()
-				.describe(
-					"A list of tags to add or update. If a key of an existing tag is added, the tag's value is updated. At least one of tags_to_upsert or tags_to_remove must be specified.",
-				),
-		}),
+		body: z
+			.strictObject({
+				asyncOperationId: identifier
+					.optional()
+					.describe('The id to use for this async operation - optional.'),
+				tagsToRemove: z
+					.array(z.string())
+					.optional()
+					.describe(
+						"A list of tag keys to remove. If a tag key doesn't exist, it is silently ignored. At least one of tags_to_upsert or tags_to_remove must be specified.",
+					),
+				tagsToUpsert: z
+					.record(z.string(), z.string())
+					.optional()
+					.describe(
+						"A list of tags to add or update. If a key of an existing tag is added, the tag's value is updated. At least one of tags_to_upsert or tags_to_remove must be specified.",
+					),
+			})
+			.refine(
+				(body) => Object.values(body).some((value) => value !== undefined),
+				'Give at least one field to change.',
+			),
 	}),
 	'namespaces.renameSearchAttribute': z.strictObject({
 		namespace: segment.describe(
@@ -1463,13 +1673,11 @@ export const temporalEndpointInputSchemas = {
 				),
 			existingCustomSearchAttributeName: z
 				.string()
-				.optional()
 				.describe(
 					'The existing name of the custom search attribute to be renamed.',
 				),
 			newCustomSearchAttributeName: z
 				.string()
-				.optional()
 				.describe('The new name of the custom search attribute.'),
 			resourceVersion: z
 				.string()
@@ -1486,7 +1694,6 @@ export const temporalEndpointInputSchemas = {
 				.describe('The id to use for this async operation - optional.'),
 			region: z
 				.string()
-				.optional()
 				.describe(
 					'The id of the standby region to add to the namespace. The GetRegions API can be used to get the list of valid region ids. Example: "aws-us-west-2".',
 				),
@@ -1519,7 +1726,6 @@ export const temporalEndpointInputSchemas = {
 				.describe('The id to use for this async operation - optional.'),
 			region: z
 				.string()
-				.optional()
 				.describe(
 					'The id of the region to failover to. Must be a region that the namespace is currently available in.',
 				),
@@ -1528,32 +1734,42 @@ export const temporalEndpointInputSchemas = {
 	// Open JSON in unrestricted: the API leaves the shape to the customer or does not document it.
 	'namespaces.move': z.strictObject({
 		namespace: segment.describe('The namespace to move.'),
-		body: z.strictObject({
-			asyncOperationId: identifier
-				.optional()
-				.describe(
-					'The id to use for this async operation. Optional, if not provided a random id will be generated.',
+		body: z
+			.strictObject({
+				asyncOperationId: identifier
+					.optional()
+					.describe(
+						'The id to use for this async operation. Optional, if not provided a random id will be generated.',
+					),
+				destinationProjectId: identifier.describe(
+					'The project to move the namespace to.',
 				),
-			destinationProjectId: identifier
-				.optional()
-				.describe('The project to move the namespace to.'),
-			expectedSourceProjectId: identifier
-				.optional()
-				.describe(
-					'The project the caller expects the namespace to currently belong to.',
-				),
-			resourceVersion: z
-				.string()
-				.describe(
-					'The version of the namespace for which this move is intended for. The latest version can be found in the GetNamespace operation response.',
-				),
-			ruleIds: v1ConnectivityRuleIDsInput
-				.optional()
-				.describe(
-					'The full set of connectivity rules a namespace should carry after a move.',
-				),
-			unrestricted: z.record(z.string(), z.json()).optional(),
-		}),
+				expectedSourceProjectId: identifier
+					.optional()
+					.describe(
+						'The project the caller expects the namespace to currently belong to.',
+					),
+				resourceVersion: z
+					.string()
+					.describe(
+						'The version of the namespace for which this move is intended for. The latest version can be found in the GetNamespace operation response.',
+					),
+				ruleIds: v1ConnectivityRuleIDsInput
+					.optional()
+					.describe(
+						'The connectivity rules the namespace has after the move. Leave out both this and unrestricted only when it has no rules today.',
+					),
+				unrestricted: z
+					.record(z.string(), z.json())
+					.optional()
+					.describe(
+						'{} removes all connectivity rules: the namespace can then be reached from anywhere its sign-in allows.',
+					),
+			})
+			.refine(
+				(body) => !(body.ruleIds && body.unrestricted),
+				'Give ruleIds or unrestricted, not both.',
+			),
 	}),
 	'namespaces.listUsers': z.strictObject({
 		namespace: segment.describe('The namespace to get users for.'),
@@ -1607,7 +1823,13 @@ export const temporalEndpointInputSchemas = {
 		namespace: segment.describe('The namespace to set permissions for'),
 		userId: segment.describe('The id of the user to set permissions for'),
 		body: z.strictObject({
-			access: v1NamespaceAccessInput,
+			access: z.strictObject({
+				permission: z
+					.enum(['PERMISSION_ADMIN', 'PERMISSION_WRITE', 'PERMISSION_READ'])
+					.describe(
+						'- PERMISSION_ADMIN: Gives full access to the namespace, including assigning namespace access to other users. - PERMISSION_WRITE: Gives write access to the namespace configuration and workflows within the namespace. - PERMISSION_READ: Gives read only access to the namespace configuration and workflows within the namespace.',
+					),
+			}),
 			asyncOperationId: identifier.optional(),
 			resourceVersion: z.string(),
 		}),
@@ -1618,7 +1840,13 @@ export const temporalEndpointInputSchemas = {
 			'The ID of the service account to update.',
 		),
 		body: z.strictObject({
-			access: v1NamespaceAccessInput,
+			access: z.strictObject({
+				permission: z
+					.enum(['PERMISSION_ADMIN', 'PERMISSION_WRITE', 'PERMISSION_READ'])
+					.describe(
+						'- PERMISSION_ADMIN: Gives full access to the namespace, including assigning namespace access to other users. - PERMISSION_WRITE: Gives write access to the namespace configuration and workflows within the namespace. - PERMISSION_READ: Gives read only access to the namespace configuration and workflows within the namespace.',
+					),
+			}),
 			asyncOperationId: identifier
 				.optional()
 				.describe('The ID to use for this async operation - optional.'),
@@ -1633,7 +1861,13 @@ export const temporalEndpointInputSchemas = {
 		namespace: segment.describe('The namespace to set permissions for.'),
 		groupId: segment.describe('The id of the group to set permissions for.'),
 		body: z.strictObject({
-			access: v1NamespaceAccessInput,
+			access: z.strictObject({
+				permission: z
+					.enum(['PERMISSION_ADMIN', 'PERMISSION_WRITE', 'PERMISSION_READ'])
+					.describe(
+						'- PERMISSION_ADMIN: Gives full access to the namespace, including assigning namespace access to other users. - PERMISSION_WRITE: Gives write access to the namespace configuration and workflows within the namespace. - PERMISSION_READ: Gives read only access to the namespace configuration and workflows within the namespace.',
+					),
+			}),
 			asyncOperationId: identifier
 				.optional()
 				.describe('The id to use for this async operation - optional.'),
@@ -1688,16 +1922,23 @@ export const temporalEndpointInputSchemas = {
 		namespace: segment.describe(
 			'The target namespace for this caller rate limit. Required.',
 		),
-		body: z.strictObject({
-			asyncOperationId: identifier
-				.optional()
-				.describe(
-					'The id to use for this async operation. Optional, if not provided a random id will be generated.',
+		body: z
+			.strictObject({
+				asyncOperationId: identifier
+					.optional()
+					.describe(
+						'The id to use for this async operation. Optional, if not provided a random id will be generated.',
+					),
+				spec: v1CallerRateLimitSpecInput.describe(
+					'The specification for a caller rate limit.',
 				),
-			spec: v1CallerRateLimitSpecInput
-				.optional()
-				.describe('The specification for a caller rate limit.'),
-		}),
+			})
+			.refine(
+				(body) =>
+					Boolean(body.spec.namespaceDefault) !==
+					Boolean(body.spec.namespaceLimit),
+				'Give namespaceLimit for one caller, or namespaceDefault for all others.',
+			),
 	}),
 	'rateLimits.update': z.strictObject({
 		namespace: segment.describe(
@@ -1706,21 +1947,28 @@ export const temporalEndpointInputSchemas = {
 		callerRateLimitId: segment.describe(
 			'The id of the caller rate limit. Required.',
 		),
-		body: z.strictObject({
-			asyncOperationId: identifier
-				.optional()
-				.describe(
-					'The id to use for this async operation. Optional, if not provided a random id will be generated.',
+		body: z
+			.strictObject({
+				asyncOperationId: identifier
+					.optional()
+					.describe(
+						'The id to use for this async operation. Optional, if not provided a random id will be generated.',
+					),
+				resourceVersion: z
+					.string()
+					.describe(
+						'The version of the caller rate limit spec being updated. The latest version can be found in the GetCallerRateLimit operation response. Required.',
+					),
+				spec: changedCloudNamespacesNamespaceCallerRatelimitsCallerratelimitidInput.describe(
+					'All of it, as the read shows it, with your edits. It replaces the old one.',
 				),
-			resourceVersion: z
-				.string()
-				.describe(
-					'The version of the caller rate limit spec being updated. The latest version can be found in the GetCallerRateLimit operation response. Required.',
-				),
-			spec: v1CallerRateLimitSpecInput
-				.optional()
-				.describe('The specification for a caller rate limit.'),
-		}),
+			})
+			.refine(
+				(body) =>
+					Boolean(body.spec.namespaceDefault) !==
+					Boolean(body.spec.namespaceLimit),
+				'Give namespaceLimit for one caller, or namespaceDefault for all others.',
+			),
 	}),
 	'rateLimits.remove': z.strictObject({
 		namespace: segment.describe(
@@ -1764,43 +2012,41 @@ export const temporalEndpointInputSchemas = {
 		namespace: segment.describe(
 			'The namespace under which the sink is configured.',
 		),
-		body: z.strictObject({
-			asyncOperationId: identifier
-				.optional()
-				.describe('Optional. The ID to use for this async operation.'),
-			spec: v1ExportSinkSpecInput.optional(),
-		}),
+		body: z
+			.strictObject({
+				asyncOperationId: identifier
+					.optional()
+					.describe('Optional. The ID to use for this async operation.'),
+				spec: v1ExportSinkSpecInput,
+			})
+			.refine(
+				(body) => Boolean(body.spec.s3 || body.spec.gcs || body.spec.azureBlob),
+				'Give the destination: s3 or gcs or azureBlob.',
+			),
 	}),
 	'exportSinks.update': z.strictObject({
 		namespace: segment.describe('The namespace to which the sink belongs.'),
 		name: segment.describe(
 			"The unique name of the export sink, it can't be changed once set.",
 		),
-		body: z.strictObject({
-			asyncOperationId: identifier
-				.optional()
-				.describe('The ID to use for this async operation - optional.'),
-			resourceVersion: z
-				.string()
-				.describe(
-					'The version of the sink to update. The latest version can be retrieved using the GetNamespaceExportSink call.',
+		body: z
+			.strictObject({
+				asyncOperationId: identifier
+					.optional()
+					.describe('The ID to use for this async operation - optional.'),
+				resourceVersion: z
+					.string()
+					.describe(
+						'The version of the sink to update. The latest version can be retrieved using the GetNamespaceExportSink call.',
+					),
+				spec: changedCloudNamespacesNamespaceExportSinksNameInput.describe(
+					'All of it, as the read shows it, with your edits. It replaces the old one.',
 				),
-			spec: z
-				.looseObject({
-					azureBlob: v1AzureBlobSpecInput.optional(),
-					enabled: z
-						.boolean()
-						.optional()
-						.describe(
-							'A flag indicating whether the export sink is enabled or not.',
-						),
-					filter: exportSinkSpecSinkFilterInput.optional(),
-					gcs: v1GCSSpecInput.optional(),
-					s3: v1S3SpecInput.optional(),
-				})
-				.optional()
-				.describe('The updated export sink specification.'),
-		}),
+			})
+			.refine(
+				(body) => Boolean(body.spec.s3 || body.spec.gcs || body.spec.azureBlob),
+				'Give the destination: s3 or gcs or azureBlob.',
+			),
 	}),
 	'exportSinks.remove': z.strictObject({
 		namespace: segment.describe('The namespace to which the sink belongs.'),
@@ -1816,7 +2062,7 @@ export const temporalEndpointInputSchemas = {
 	}),
 	'exportSinks.validate': z.strictObject({
 		namespace: segment.describe('The namespace to which the sink belongs.'),
-		body: z.strictObject({ spec: v1ExportSinkSpecInput.optional() }),
+		body: z.strictObject({ spec: v1ExportSinkSpecInput }),
 	}),
 	'connectivityRules.list': z.strictObject({
 		pageSize: z
@@ -1857,11 +2103,9 @@ export const temporalEndpointInputSchemas = {
 				.describe(
 					"The ID of the project this connectivity rule belongs to - optional. If not set, the connectivity rule will be created in the account's default project.",
 				),
-			spec: v1ConnectivityRuleSpecInput
-				.optional()
-				.describe(
-					'The connectivity rule specification passed in on create/update operations.',
-				),
+			spec: v1ConnectivityRuleSpecInput.describe(
+				'The connectivity rule specification passed in on create/update operations.',
+			),
 		}),
 	}),
 	'connectivityRules.remove': z.strictObject({
@@ -1923,7 +2167,7 @@ export const temporalEndpointInputSchemas = {
 				.describe(
 					"The id of the project to associate this endpoint with - optional. If not set, the endpoint will be created in the account's default project.",
 				),
-			spec: v1EndpointSpecInput.optional(),
+			spec: v1EndpointSpecInput,
 		}),
 	}),
 	'nexusEndpoints.update': z.strictObject({
@@ -1937,7 +2181,9 @@ export const temporalEndpointInputSchemas = {
 				.describe(
 					'The version of the nexus endpoint for which this update is intended for. The latest version can be found in the GetNexusEndpoint operation response.',
 				),
-			spec: v1EndpointSpecInput.optional(),
+			spec: changedCloudNexusEndpointsEndpointidInput.describe(
+				'All of it, as the read shows it, with your edits. It replaces the old one.',
+			),
 		}),
 	}),
 	'nexusEndpoints.remove': z.strictObject({
@@ -1957,9 +2203,9 @@ export const temporalEndpointInputSchemas = {
 			asyncOperationId: identifier
 				.optional()
 				.describe('The id to use for this async operation - optional.'),
-			destinationProjectId: identifier
-				.optional()
-				.describe('The id of the project to move the endpoint to.'),
+			destinationProjectId: identifier.describe(
+				'The id of the project to move the endpoint to.',
+			),
 			expectedSourceProjectId: identifier
 				.optional()
 				.describe(
@@ -2015,7 +2261,7 @@ export const temporalEndpointInputSchemas = {
 	'users.create': z.strictObject({
 		body: z.strictObject({
 			asyncOperationId: identifier.optional(),
-			spec: v1UserSpecInput.optional(),
+			spec: v1UserSpecInput,
 		}),
 	}),
 	'users.update': z.strictObject({
@@ -2023,7 +2269,9 @@ export const temporalEndpointInputSchemas = {
 		body: z.strictObject({
 			asyncOperationId: identifier.optional(),
 			resourceVersion: z.string(),
-			spec: v1UserSpecInput.optional(),
+			spec: changedCloudUsersUseridInput.describe(
+				'All of it, as the read shows it, with your edits. It replaces the old one.',
+			),
 		}),
 	}),
 	'users.remove': z.strictObject({
@@ -2095,7 +2343,7 @@ export const temporalEndpointInputSchemas = {
 				.describe(
 					'The id to use for this async operation. Optional, if not provided a random id will be generated.',
 				),
-			spec: v1UserGroupSpecInput.optional(),
+			spec: v1UserGroupSpecInput,
 		}),
 	}),
 	'groups.update': z.strictObject({
@@ -2111,7 +2359,9 @@ export const temporalEndpointInputSchemas = {
 				.describe(
 					'The version of the group for which this update is intended for. The latest version can be found in the GetGroup operation response.',
 				),
-			spec: v1UserGroupSpecInput.optional(),
+			spec: changedCloudUserGroupsGroupidInput.describe(
+				'All of it, as the read shows it, with your edits. It replaces the old one.',
+			),
 		}),
 	}),
 	'groups.remove': z.strictObject({
@@ -2135,7 +2385,7 @@ export const temporalEndpointInputSchemas = {
 				.describe(
 					'The id to use for this async operation. Optional, if not provided a random id will be generated.',
 				),
-			memberId: v1UserGroupMemberIdInput.optional(),
+			memberId: v1UserGroupMemberIdInput,
 		}),
 	}),
 	'groups.removeMember': z.strictObject({
@@ -2146,7 +2396,7 @@ export const temporalEndpointInputSchemas = {
 				.describe(
 					'The id to use for this async operation. Optional, if not provided a random id will be generated.',
 				),
-			memberId: v1UserGroupMemberIdInput.optional(),
+			memberId: v1UserGroupMemberIdInput,
 		}),
 	}),
 	'serviceAccounts.list': z.strictObject({
@@ -2174,24 +2424,36 @@ export const temporalEndpointInputSchemas = {
 			asyncOperationId: identifier
 				.optional()
 				.describe('The ID to use for this async operation - optional.'),
-			spec: v1ServiceAccountSpecInput.optional(),
+			spec: v1ServiceAccountSpecInput,
 		}),
 	}),
 	'serviceAccounts.update': z.strictObject({
 		serviceAccountId: segment.describe(
 			'The ID of the service account to update.',
 		),
-		body: z.strictObject({
-			asyncOperationId: identifier
-				.optional()
-				.describe('The ID to use for this async operation - optional.'),
-			resourceVersion: z
-				.string()
-				.describe(
-					'The version of the service account for which this update is intended for. The latest version can be found in the GetServiceAccount response.',
+		body: z
+			.strictObject({
+				asyncOperationId: identifier
+					.optional()
+					.describe('The ID to use for this async operation - optional.'),
+				resourceVersion: z
+					.string()
+					.describe(
+						'The version of the service account for which this update is intended for. The latest version can be found in the GetServiceAccount response.',
+					),
+				spec: changedCloudServiceAccountsServiceaccountidInput.describe(
+					'All of it, as the read shows it, with your edits. It replaces the old one.',
 				),
-			spec: v1ServiceAccountSpecInput.optional(),
-		}),
+			})
+			.refine(
+				(body) =>
+					Boolean(
+						body.spec.access ||
+							body.spec.namespaceScopedAccess ||
+							body.spec.projectScopedAccess,
+					),
+				'Without access, the service account loses everything. Send the whole spec from serviceAccounts.get.',
+			),
 	}),
 	'serviceAccounts.remove': z.strictObject({
 		serviceAccountId: segment.describe(
@@ -2242,7 +2504,7 @@ export const temporalEndpointInputSchemas = {
 			asyncOperationId: identifier
 				.optional()
 				.describe('The id to use for this async operation - optional.'),
-			spec: v1ApiKeySpecInput.optional(),
+			spec: v1ApiKeySpecInput,
 		}),
 	}),
 	'apiKeys.update': z.strictObject({
@@ -2256,7 +2518,9 @@ export const temporalEndpointInputSchemas = {
 				.describe(
 					'The version of the api key for which this update is intended for. The latest version can be found in the GetApiKey operation response.',
 				),
-			spec: v1ApiKeySpecInput.optional(),
+			spec: changedCloudApiKeysKeyidInput.describe(
+				'All of it, as the read shows it, with your edits. It replaces the old one.',
+			),
 		}),
 	}),
 	'apiKeys.remove': z.strictObject({
@@ -2298,7 +2562,7 @@ export const temporalEndpointInputSchemas = {
 				.describe(
 					'The ID to use for this async operation. Optional, if not provided a random ID will be generated.',
 				),
-			spec: v1CustomRoleSpecInput.optional(),
+			spec: v1CustomRoleSpecInput,
 		}),
 	}),
 	'customRoles.update': z.strictObject({
@@ -2314,7 +2578,9 @@ export const temporalEndpointInputSchemas = {
 				.describe(
 					'The version of the custom role for which this update is intended. The latest version can be found in the GetCustomRole operation response.',
 				),
-			spec: v1CustomRoleSpecInput.optional(),
+			spec: changedCloudCustomRolesRoleidInput.describe(
+				'All of it, as the read shows it, with your edits. It replaces the old one.',
+			),
 		}),
 	}),
 	'customRoles.remove': z.strictObject({
@@ -2359,7 +2625,7 @@ export const temporalEndpointInputSchemas = {
 				.describe(
 					'The id to use for this async operation. Optional, if not provided a random id will be generated.',
 				),
-			spec: v1ProjectSpecInput.optional(),
+			spec: v1ProjectSpecInput,
 		}),
 	}),
 	'projects.update': z.strictObject({
@@ -2375,7 +2641,9 @@ export const temporalEndpointInputSchemas = {
 				.describe(
 					'The version of the project for which this update is intended for. The latest version can be found in the GetProject operation response.',
 				),
-			spec: v1ProjectSpecInput.optional(),
+			spec: changedCloudProjectsProjectidInput.describe(
+				'All of it, as the read shows it, with your edits. It replaces the old one.',
+			),
 		}),
 	}),
 	'projects.remove': z.strictObject({
@@ -2464,49 +2732,127 @@ export const temporalEndpointInputSchemas = {
 	'projects.setUserAccess': z.strictObject({
 		projectId: segment.describe('The project to set permissions for.'),
 		userId: segment.describe('The id of the user to set permissions for.'),
-		body: z.strictObject({
-			access: v1ProjectAccessInput.optional(),
-			asyncOperationId: identifier
-				.optional()
-				.describe('The id to use for this async operation - optional.'),
-			resourceVersion: z
-				.string()
-				.describe(
-					'The version of the user for which this update is intended for. The latest version can be found in the GetUser operation response.',
-				),
-		}),
+		body: z
+			.strictObject({
+				access: z
+					.strictObject({
+						customRoles: z.array(z.string()).optional(),
+						role: z
+							.enum([
+								'PROJECT_ROLE_ADMIN',
+								'PROJECT_ROLE_WRITE',
+								'PROJECT_ROLE_READ',
+								'PROJECT_ROLE_LIST',
+								'PROJECT_ROLE_CONTRIBUTE',
+								'PROJECT_ROLE_MEMBER',
+								'PROJECT_ROLE_DEVELOPER',
+							])
+							.optional()
+							.describe(
+								'- PROJECT_ROLE_ADMIN: Full access to the project, including managing project membership. - PROJECT_ROLE_WRITE: Write access to project resources. - PROJECT_ROLE_READ: Read-only access to project resources. - PROJECT_ROLE_LIST: Access to list resources within the project. - PROJECT_ROLE_CONTRIBUTE: Access to contribute to workflows within the project. - PROJECT_ROLE_MEMBER: Basic membership; grants read-only access to the project.',
+							),
+					})
+					.nullable()
+					.describe('null takes the access to this project away.'),
+				asyncOperationId: identifier
+					.optional()
+					.describe('The id to use for this async operation - optional.'),
+				resourceVersion: z
+					.string()
+					.describe(
+						'The version of the user for which this update is intended for. The latest version can be found in the GetUser operation response.',
+					),
+			})
+			.refine(
+				(body) =>
+					body.access === null ||
+					Boolean(body.access.role || body.access.customRoles?.length),
+				'Give a role or customRoles. To take the access away, send access null.',
+			),
 	}),
 	'projects.setServiceAccountAccess': z.strictObject({
 		projectId: segment.describe('The project to set permissions for.'),
 		serviceAccountId: segment.describe(
 			'The id of the service account to set permissions for.',
 		),
-		body: z.strictObject({
-			access: v1ProjectAccessInput.optional(),
-			asyncOperationId: identifier
-				.optional()
-				.describe('The id to use for this async operation - optional.'),
-			resourceVersion: z
-				.string()
-				.describe(
-					'The version of the service account for which this update is intended for. The latest version can be found in the GetServiceAccount operation response.',
-				),
-		}),
+		body: z
+			.strictObject({
+				access: z
+					.strictObject({
+						customRoles: z.array(z.string()).optional(),
+						role: z
+							.enum([
+								'PROJECT_ROLE_ADMIN',
+								'PROJECT_ROLE_WRITE',
+								'PROJECT_ROLE_READ',
+								'PROJECT_ROLE_LIST',
+								'PROJECT_ROLE_CONTRIBUTE',
+								'PROJECT_ROLE_MEMBER',
+								'PROJECT_ROLE_DEVELOPER',
+							])
+							.optional()
+							.describe(
+								'- PROJECT_ROLE_ADMIN: Full access to the project, including managing project membership. - PROJECT_ROLE_WRITE: Write access to project resources. - PROJECT_ROLE_READ: Read-only access to project resources. - PROJECT_ROLE_LIST: Access to list resources within the project. - PROJECT_ROLE_CONTRIBUTE: Access to contribute to workflows within the project. - PROJECT_ROLE_MEMBER: Basic membership; grants read-only access to the project.',
+							),
+					})
+					.nullable()
+					.describe('null takes the access to this project away.'),
+				asyncOperationId: identifier
+					.optional()
+					.describe('The id to use for this async operation - optional.'),
+				resourceVersion: z
+					.string()
+					.describe(
+						'The version of the service account for which this update is intended for. The latest version can be found in the GetServiceAccount operation response.',
+					),
+			})
+			.refine(
+				(body) =>
+					body.access === null ||
+					Boolean(body.access.role || body.access.customRoles?.length),
+				'Give a role or customRoles. To take the access away, send access null.',
+			),
 	}),
 	'projects.setGroupAccess': z.strictObject({
 		projectId: segment.describe('The project to set permissions for.'),
 		groupId: segment.describe('The id of the group to set permissions for.'),
-		body: z.strictObject({
-			access: v1ProjectAccessInput.optional(),
-			asyncOperationId: identifier
-				.optional()
-				.describe('The id to use for this async operation - optional.'),
-			resourceVersion: z
-				.string()
-				.describe(
-					'The version of the group for which this update is intended for. The latest version can be found in the GetGroup operation response.',
-				),
-		}),
+		body: z
+			.strictObject({
+				access: z
+					.strictObject({
+						customRoles: z.array(z.string()).optional(),
+						role: z
+							.enum([
+								'PROJECT_ROLE_ADMIN',
+								'PROJECT_ROLE_WRITE',
+								'PROJECT_ROLE_READ',
+								'PROJECT_ROLE_LIST',
+								'PROJECT_ROLE_CONTRIBUTE',
+								'PROJECT_ROLE_MEMBER',
+								'PROJECT_ROLE_DEVELOPER',
+							])
+							.optional()
+							.describe(
+								'- PROJECT_ROLE_ADMIN: Full access to the project, including managing project membership. - PROJECT_ROLE_WRITE: Write access to project resources. - PROJECT_ROLE_READ: Read-only access to project resources. - PROJECT_ROLE_LIST: Access to list resources within the project. - PROJECT_ROLE_CONTRIBUTE: Access to contribute to workflows within the project. - PROJECT_ROLE_MEMBER: Basic membership; grants read-only access to the project.',
+							),
+					})
+					.nullable()
+					.describe('null takes the access to this project away.'),
+				asyncOperationId: identifier
+					.optional()
+					.describe('The id to use for this async operation - optional.'),
+				resourceVersion: z
+					.string()
+					.describe(
+						'The version of the group for which this update is intended for. The latest version can be found in the GetGroup operation response.',
+					),
+			})
+			.refine(
+				(body) =>
+					body.access === null ||
+					Boolean(body.access.role || body.access.customRoles?.length),
+				'Give a role or customRoles. To take the access away, send access null.',
+			),
 	}),
 	'regions.list': z.strictObject({}),
 	'regions.get': z.strictObject({
@@ -2520,7 +2866,7 @@ export const temporalEndpointInputSchemas = {
 			asyncOperationId: identifier
 				.optional()
 				.describe('Optional, if not provided a random id will be generated.'),
-			spec: v1BillingReportSpecInput.optional(),
+			spec: v1BillingReportSpecInput,
 		}),
 	}),
 	'billingReports.get': z.strictObject({

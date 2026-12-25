@@ -21,7 +21,7 @@ export const routes = {
 		path: '/cloud/account',
 		query: [],
 		description:
-			"Change the account's settings. A changed certificate can cut off metrics clients, and restricted sessions sign people out sooner. Follow it with operations.get.",
+			"Change the account's settings. The spec replaces the old one, so send all of it. Without metrics, the metrics endpoint is turned off. A changed certificate can cut off metrics clients, and restricted sessions sign people out sooner. Follow it with operations.get.",
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -65,7 +65,7 @@ export const routes = {
 		path: '/cloud/audit-log-sinks/{name}',
 		query: [],
 		description:
-			'Change an audit log destination or turn it off. Follow it with operations.get.',
+			'Change an audit log destination or turn it off. The spec replaces the old one, so send all of it. Follow it with operations.get.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -191,7 +191,7 @@ export const routes = {
 		path: '/cloud/namespaces/{namespace}/move-to-project',
 		query: [],
 		description:
-			'Move a namespace to another project. Follow it with operations.get.',
+			'Move a namespace to another project. Say which connectivity rules it keeps, or the move can open it to every network. Follow it with operations.get.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -286,7 +286,7 @@ export const routes = {
 		path: '/cloud/namespaces/{namespace}/caller-ratelimits/{callerRateLimitId}',
 		query: [],
 		description:
-			'Change a caller rate limit. 0 blocks the caller. Follow it with operations.get.',
+			'Change a caller rate limit. The spec replaces the old one, so send all of it. 0 blocks the caller. Follow it with operations.get.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -329,7 +329,7 @@ export const routes = {
 		path: '/cloud/namespaces/{namespace}/export-sinks/{name}',
 		query: [],
 		description:
-			'Change a history export destination or turn it off. Follow it with operations.get.',
+			'Change a history export destination or turn it off. The spec replaces the old one, so send all of it. Follow it with operations.get.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -649,7 +649,7 @@ export const routes = {
 		path: '/cloud/api-keys/{keyId}',
 		query: [],
 		description:
-			'Rename, turn off or change the description of an API key. A key that is off stops working. Follow it with operations.get.',
+			'Rename, turn off or change the description of an API key. The spec replaces the old one, so send all of it. A key that is off stops working. Follow it with operations.get.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -693,7 +693,7 @@ export const routes = {
 		path: '/cloud/custom-roles/{roleId}',
 		query: [],
 		description:
-			'Change a custom role. Everyone who has it gains or loses those permissions. Follow it with operations.get.',
+			'Change a custom role. The spec replaces the old one, so send all of it. Everyone who has it gains or loses those permissions. Follow it with operations.get.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -788,7 +788,7 @@ export const routes = {
 		path: '/cloud/projects/{projectId}/users/{userId}/access',
 		query: [],
 		description:
-			'Set what a person can do in a project. Leaving access out takes it away. resourceVersion is the one of the person, from users.get. Follow it with operations.get.',
+			'Set what a person can do in a project. access null takes it away. resourceVersion is the one of the person, from users.get. Follow it with operations.get.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -797,7 +797,7 @@ export const routes = {
 		path: '/cloud/projects/{projectId}/service-accounts/{serviceAccountId}/access',
 		query: [],
 		description:
-			'Set what a service account can do in a project. Leaving access out takes it away. resourceVersion is the one of the service account, from serviceAccounts.get. Follow it with operations.get.',
+			'Set what a service account can do in a project. access null takes it away. resourceVersion is the one of the service account, from serviceAccounts.get. Follow it with operations.get.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -806,7 +806,7 @@ export const routes = {
 		path: '/cloud/projects/{projectId}/user-groups/{groupId}/access',
 		query: [],
 		description:
-			'Set what a user group can do in a project. Leaving access out takes it away. resourceVersion is the one of the user group, from groups.get. Follow it with operations.get.',
+			'Set what a user group can do in a project. access null takes it away. resourceVersion is the one of the user group, from groups.get. Follow it with operations.get.',
 		riskLevel: 'destructive',
 		empty: false,
 	},

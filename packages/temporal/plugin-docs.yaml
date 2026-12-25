@@ -1,7 +1,7 @@
 displayName: Temporal
 domain: temporal.io
 description: 'Administer Temporal Cloud: namespaces, regions, users, roles, API keys, Nexus endpoints, history exports and
-  audit logs.'
+  audit logs. It can''t start or query workflows.'
 category: cloud
 readmeAuthLine: In Temporal Cloud, open your profile, then API Keys, and create one. A service account key works too. What
   it can do follows from the role of its owner.
@@ -21,12 +21,13 @@ overviewNote: 'In Temporal Cloud, open your profile, then API Keys, and create o
   plugin can''t start, signal, query or list workflows. Use a Temporal SDK or the CLI for those.
 
 
-  Changes finish later. Each one returns an `asyncOperation`: call operations.get with its `id` until `state` is `STATE_FULFILLED`,
-  `STATE_FAILED`, `STATE_REJECTED` or `STATE_CANCELLED`.
+  Changes finish later. Send your own `asyncOperationId` with a change, so you can look it up even if the reply gets lost.
+  Each one returns an `asyncOperation`: call operations.get with its `id` until `state` is `STATE_FULFILLED`, `STATE_FAILED`,
+  `STATE_REJECTED` or `STATE_CANCELLED`.
 
 
-  To change something, read it first. Send its whole `spec` back with your edits and its `resourceVersion`, which stops you
-  from overwriting a newer change.
+  To change something, read it first. Send its whole `spec` back with your edits, because what is missing is cleared or switched
+  off, and its `resourceVersion`, which stops you from overwriting a newer change.
 
 
   A namespace is named with its account, like `orders.a1b2c`. Lists return `nextPageToken`: pass it as `pageToken` for the
@@ -48,6 +49,8 @@ apiExamples:
     args:
       body:
         spec:
+          metrics:
+            acceptedClientCa: LS0tLS1CRUdJTiBDRVJUSUZJQ0FURS0tLS0tCg==
           authenticationSettings:
             restrictSessionLifetimes: true
         resourceVersion: 3f9a
@@ -129,6 +132,13 @@ apiExamples:
             enabled: true
           lifecycle:
             enableDeleteProtection: true
+          mtlsAuth:
+            enabled: true
+            acceptedClientCa: LS0tLS1CRUdJTiBDRVJUSUZJQ0FURS0tLS0tCg==
+          connectivityRuleIds:
+          - 9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d
+          capacitySpec:
+            onDemand: {}
         resourceVersion: 3f9a
   namespaces.remove:
     args:
@@ -174,7 +184,9 @@ apiExamples:
       body:
         destinationProjectId: 9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d
         expectedSourceProjectId: 9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d
-        unrestricted: {}
+        ruleIds:
+          ids:
+          - 9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d
         resourceVersion: 3f9a
   namespaces.listUsers:
     args:
@@ -484,9 +496,9 @@ apiExamples:
         spec:
           ownerId: 9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d
           ownerType: OWNER_TYPE_SERVICE_ACCOUNT
-          displayName: pipeline
+          displayName: orders pipeline
           expiryTime: '2027-06-01T00:00:00Z'
-          disabled: true
+          disabled: false
         resourceVersion: 3f9a
   apiKeys.remove:
     args:
@@ -543,6 +555,8 @@ apiExamples:
         spec:
           displayName: Shop
           description: Everything the shop runs
+          lifecycle:
+            enableDeleteProtection: true
         resourceVersion: 3f9a
   projects.remove:
     args:

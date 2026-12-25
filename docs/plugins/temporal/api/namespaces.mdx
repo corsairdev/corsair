@@ -37,7 +37,7 @@ await corsair.temporal.api.namespaces.addRegion({
 ```text
 {
   asyncOperationId?: string | number,
-  region?: string,
+  region: string,
   resourceVersion: string
 }
 ```
@@ -112,7 +112,7 @@ await corsair.temporal.api.namespaces.create({
 {
   asyncOperationId?: string | number,
   projectId?: string | number,
-  spec?: {
+  spec: {
     apiKeyAuth?: {
       enabled?: boolean
     },
@@ -237,7 +237,7 @@ await corsair.temporal.api.namespaces.failover({
 ```text
 {
   asyncOperationId?: string | number,
-  region?: string
+  region: string
 }
 ```
 </Accordion>
@@ -847,7 +847,7 @@ await corsair.temporal.api.namespaces.listUsers({ namespace: 'orders.a1b2c' });
 
 `namespaces.move`
 
-Move a namespace to another project. Follow it with operations.get.
+Move a namespace to another project. Say which connectivity rules it keeps, or the move can open it to every network. Follow it with operations.get.
 
 **Risk:** `destructive`
 
@@ -857,7 +857,9 @@ await corsair.temporal.api.namespaces.move({
 	body: {
 		destinationProjectId: '9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d',
 		expectedSourceProjectId: '9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d',
-		unrestricted: {},
+		ruleIds: {
+			ids: ['9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d'],
+		},
 		resourceVersion: '3f9a',
 	},
 });
@@ -876,7 +878,7 @@ await corsair.temporal.api.namespaces.move({
 ```text
 {
   asyncOperationId?: string | number,
-  destinationProjectId?: string | number,
+  destinationProjectId: string | number,
   expectedSourceProjectId?: string | number,
   resourceVersion: string,
   ruleIds?: {
@@ -1053,8 +1055,8 @@ await corsair.temporal.api.namespaces.renameSearchAttribute({
 ```text
 {
   asyncOperationId?: string | number,
-  existingCustomSearchAttributeName?: string,
-  newCustomSearchAttributeName?: string,
+  existingCustomSearchAttributeName: string,
+  newCustomSearchAttributeName: string,
   resourceVersion: string
 }
 ```
@@ -1126,7 +1128,7 @@ await corsair.temporal.api.namespaces.setGroupAccess({
 ```text
 {
   access: {
-    permission?: PERMISSION_UNSPECIFIED | PERMISSION_ADMIN | PERMISSION_WRITE | PERMISSION_READ
+    permission: PERMISSION_ADMIN | PERMISSION_WRITE | PERMISSION_READ
   },
   asyncOperationId?: string | number,
   resourceVersion: string
@@ -1200,7 +1202,7 @@ await corsair.temporal.api.namespaces.setServiceAccountAccess({
 ```text
 {
   access: {
-    permission?: PERMISSION_UNSPECIFIED | PERMISSION_ADMIN | PERMISSION_WRITE | PERMISSION_READ
+    permission: PERMISSION_ADMIN | PERMISSION_WRITE | PERMISSION_READ
   },
   asyncOperationId?: string | number,
   resourceVersion: string
@@ -1274,7 +1276,7 @@ await corsair.temporal.api.namespaces.setUserAccess({
 ```text
 {
   access: {
-    permission?: PERMISSION_UNSPECIFIED | PERMISSION_ADMIN | PERMISSION_WRITE | PERMISSION_READ
+    permission: PERMISSION_ADMIN | PERMISSION_WRITE | PERMISSION_READ
   },
   asyncOperationId?: string | number,
   resourceVersion: string
@@ -1333,6 +1335,11 @@ await corsair.temporal.api.namespaces.update({
 			retentionDays: 60,
 			apiKeyAuth: { enabled: true },
 			lifecycle: { enableDeleteProtection: true },
+			mtlsAuth: { enabled: true, acceptedClientCa: 'LS0tLS1CRUdJTiBDRVJUSUZJQ0FURS0tLS0tCg==' },
+			connectivityRuleIds: ['9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d'],
+			capacitySpec: {
+				onDemand: {},
+			},
 		},
 		resourceVersion: '3f9a',
 	},
@@ -1353,16 +1360,16 @@ await corsair.temporal.api.namespaces.update({
 {
   asyncOperationId?: string | number,
   resourceVersion: string,
-  spec?: {
-    apiKeyAuth?: {
+  spec: {
+    apiKeyAuth: {
       enabled?: boolean
-    },
-    capacitySpec?: {
+    } | null,
+    capacitySpec: {
       onDemand?: Record<string, JsonValue>,
       provisioned?: {
         value?: number
       }
-    },
+    } | null,
     codecServer?: {
       customErrorMessage?: {
         default?: {
@@ -1374,7 +1381,7 @@ await corsair.temporal.api.namespaces.update({
       includeCrossOriginCredentials?: boolean,
       passAccessToken?: boolean
     },
-    connectivityRuleIds?: string[],
+    connectivityRuleIds: string[] | null,
     description?: string,
     encryptionValidation?: {
       inspectFailure?: boolean,
@@ -1390,10 +1397,10 @@ await corsair.temporal.api.namespaces.update({
       disableManagedFailover?: boolean,
       disablePassivePollerForwarding?: boolean
     },
-    lifecycle?: {
+    lifecycle: {
       enableDeleteProtection?: boolean
-    },
-    mtlsAuth?: {
+    } | null,
+    mtlsAuth: {
       acceptedClientCa?: string,
       certificateFilters?: {
         commonName?: string,
@@ -1402,13 +1409,13 @@ await corsair.temporal.api.namespaces.update({
         subjectAlternativeName?: string
       }[],
       enabled?: boolean
-    },
-    name?: string,
+    } | null,
+    name: string,
     regions?: string[],
     replicas?: {
       region?: string
     }[],
-    retentionDays?: number,
+    retentionDays: number,
     searchAttributes?: Record<string, SEARCH_ATTRIBUTE_TYPE_UNSPECIFIED | SEARCH_ATTRIBUTE_TYPE_TEXT | SEARCH_ATTRIBUTE_TYPE_KEYWORD | SEARCH_ATTRIBUTE_TYPE_INT | SEARCH_ATTRIBUTE_TYPE_DOUBLE | SEARCH_ATTRIBUTE_TYPE_BOOL | SEARCH_ATTRIBUTE_TYPE_DATETIME | SEARCH_ATTRIBUTE_TYPE_KEYWORD_LIST>
   }
 }
