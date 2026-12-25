@@ -186,7 +186,8 @@ function maskedText(text: string): string {
 		.replace(/(:\/\/[^\s/:@]*:)[^\s/@]+@/g, `$1${HIDDEN}@`)
 		.replace(/\b(bearer|basic)\s+[\w.~+/=-]{6,}/gi, `$1 ${HIDDEN}`)
 		.replace(
-			/([\w-]+)(["'`]?\s*(?:=|:)\s*)("(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*'|[^\s&,;"'(){}]+)/g,
+			// A quote is written twice inside a text in SQL, and with \ elsewhere. The end can be cut off.
+			/(?<![\w-])([\w-]{1,200})(["'`]?\s{0,9}(?:=|:)\s{0,9})("(?:[^"\\]|\\.|"")*"?|'(?:[^'\\]|\\.|'')*'?|[^\s&,;"'(){}]+)/g,
 			(all, name: string, sign: string) =>
 				SECRET.test(name) ? `${name}${sign}${HIDDEN}` : all,
 		);
@@ -722,18 +723,16 @@ const twice = (names: string[]) =>
 
 /** Words in SQL that change something. */
 const CHANGES =
-	/\b(insert|update|delete|drop|alter|truncate|create|grant|revoke|merge|call|exec|execute|replace|into|set)\b/i;
+	/\b(insert|update|delete|drop|alter|truncate|create|grant|revoke|merge|call|exec|execute|replace|into|set|do|copy|lock|refresh|vacuum|analyze|kill|shutdown|notify|nextval|setval|set_config|dblink\w*|lo_\w+|pg_\w+|xp_\w+|sp_\w+)\b/i;
 
 /** Whether a query only reads, as far as its text shows it. */
 // A query has passed no schema yet.
 function onlyReads(query: Loose) {
 	const { sql, extra } = Object(query.fields);
-	const words = String(sql ?? '')
-		.replace(/--.*$|\/\*[\s\S]*?\*\//gm, ' ')
-		.replace(/'(?:[^']|'')*'|"[^"]*"|`[^`]*`|\[[^\]]*\]/g, ' ');
 	return (
 		query.queryVerb === 'read' &&
-		!CHANGES.test(words) &&
+		// Also inside a text or comment: each database ends those in its own way.
+		!CHANGES.test(String(sql ?? '')) &&
 		!/insert|update|replace|delete|write/i.test(
 			String(Object(extra).actionType ?? ''),
 		)

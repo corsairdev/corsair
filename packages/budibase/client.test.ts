@@ -1132,6 +1132,22 @@ test.each([
 			fields: { json: '{}', extra: { actionType: 'findOneAndUpdate' } },
 		},
 	],
+	[
+		'SQL that hides a change behind a comment in a text',
+		{ ...other, fields: { sql: "select '--'; delete from orders" } },
+	],
+	[
+		'SQL that hides a change behind an escaped quote',
+		{ ...other, fields: { sql: "select '\\'; delete from orders --'" } },
+	],
+	[
+		'a comment that MySQL runs',
+		{ ...other, fields: { sql: 'select 1 /*! into outfile "x" */' } },
+	],
+	[
+		'a function that changes something',
+		{ ...other, fields: { sql: "select setval('orders_id', 1)" } },
+	],
 	['a query without a kind', { ...other, queryVerb: undefined }],
 ])('does not run %s as a read', async (_, found) => {
 	replies = [replyOf([found])];
@@ -1142,8 +1158,8 @@ test.each([
 });
 
 test.each([
-	'select \'update\' as word, "delete" from orders -- drop it\nwhere created_at > now()',
-	'SELECT [set] FROM orders',
+	'select id, updated_at from orders where created_at > now()',
+	"SELECT * FROM orders WHERE city = 'Lyon' -- the shop in Lyon",
 ])('runs %j as a read', async (sql) => {
 	replies = [
 		replyOf([{ ...other, fields: { sql } }]),
@@ -1174,6 +1190,8 @@ test('hides what is called a password or token in a saved query', async () => {
 					requestBody:
 						'{"password":"secret4","city":"Lyon","list":[{"name":"client_secret","value":"secret5"}]}',
 					sql: "select * from login('x') where password = 'secret 6' and city = 'Lyon'",
+					doubled: `where password = 'my''secret 10' and token = "my""secret 11" and note = 'x'`,
+					cut: "where password = 'secret 12",
 					json: '{ "token": "secret7", "city": {{ city }} }',
 					authorization: 'secret8',
 					note: 'Bearer secret9.abc',

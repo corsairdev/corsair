@@ -17,7 +17,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'read',
 		description:
-			'Runs a saved query that only reads, and gives its rows. Queries that add, change or delete are refused, see queries.execute.',
+			'Runs a saved query that is marked as a read and has no word in its SQL that changes something, and gives its rows. Others are refused, see queries.execute.',
 	},
 	'queries.execute': {
 		method: 'POST',
@@ -50,7 +50,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			'Takes a role, or the builder or admin rights, from users. Without global_builder they cannot build single workspaces either. Needs a paid licence of Budibase.',
+			'Takes a role, or the builder or admin rights, from users. Without global_builder they cannot build single workspaces either. Leave out the user of this API key: without its rights the connection stops working. Needs a paid licence of Budibase.',
 	},
 	'rows.create': {
 		method: 'POST',
@@ -112,7 +112,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'write',
 		description:
-			'Changes the name or main column of a table, or adds columns. Other columns, rows and views stay. On every change of a table, Budibase also lets views without a main column of their own show the main column of the table.',
+			'Changes the name or main column of a table, or adds columns. Other columns, rows and views stay, but a view that someone adds at the same moment can be lost. On every change of a table, Budibase also lets views without a main column of their own show the main column of the table.',
 	},
 	'tables.updateColumn': {
 		method: 'PUT',
