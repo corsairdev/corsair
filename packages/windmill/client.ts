@@ -91,12 +91,13 @@ const redact = (text: string) =>
 		.replace(/\b([a-z][a-z0-9+.-]{0,30}:\/\/)[^\s/@]+@/gi, `$1${HIDDEN}@`)
 		.replace(/(\bBearer\s+)\S+/gi, `$1${HIDDEN}`)
 		// A name is read once from its start, so that a long log takes no longer than its length.
+		// A quoted value can go over several lines.
 		.replace(
-			/(?<![\w-])([\w-]{0,200}?(?:pass(?:word|wd|phrase)?|secret|token|(?:api|access|private)[-_]?key)[\w-]{0,200}(?:\\?["'])?\s{0,9}[=:]\s{0,9})(\\["'].*?\\["']|"(?:\\.|[^"\\\n])*"?|'(?:\\.|[^'\\\n])*'?|[^\s"',}]+)/gi,
+			/(?<![\w-])([\w-]{0,200}?(?:pass(?:word|wd|phrase)?|secret|token|(?:api|access|private)[-_]?key)[\w-]{0,200}(?:\\?["'])?\s*[=:]\s*)(\\["'].*?\\["']|"(?:\\[\s\S]|[^"\\]){0,4000}"|'(?:\\[\s\S]|[^'\\]){0,4000}'|"(?:\\.|[^"\\\n])*|'(?:\\.|[^'\\\n])*|[^\s"',}]+)/gi,
 			covered,
 		)
 		.replace(
-			/(--[\w-]{0,200}?(?:pass(?:word|wd|phrase)?|secret|token|key)[\w-]{0,200}\s+)(\\["'].*?\\["']|"(?:\\.|[^"\\\n])*"?|'(?:\\.|[^'\\\n])*'?|\S+)/gi,
+			/(--[\w-]{0,200}?(?:pass(?:word|wd|phrase)?|secret|token|key)[\w-]{0,200}\s+)(\\["'].*?\\["']|"(?:\\[\s\S]|[^"\\]){0,4000}"|'(?:\\[\s\S]|[^'\\]){0,4000}'|"(?:\\.|[^"\\\n])*|'(?:\\.|[^'\\\n])*|\S+)/gi,
 			covered,
 		);
 

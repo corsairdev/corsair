@@ -978,6 +978,8 @@ test.each([
 	'{\\"password\\":\\"made up secret\\"} ok',
 	'"api_key": "made \\" up secret" ok',
 	'login --token "made up secret" ok',
+	'PASSWORD="made\nup" ok',
+	"--token 'made\nup' ok",
 	'-----BEGIN RSA PRIVATE KEY-----\nmade\nup\nsecret\n-----END RSA PRIVATE KEY----- ok',
 ])('hides the whole secret in the log %s', async (log) => {
 	replies = [text(log)];
