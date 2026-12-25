@@ -782,6 +782,7 @@ export const BaseProviders = [
 	'sendblue',
 	'sierrainteractive',
 	'signoz',
+	'simplybook',
 	'strapi',
 	'systemeio',
 	'tawkto',
@@ -2622,6 +2623,7 @@ export const ProviderDisplayNames = {
 	sendblue: 'Sendblue',
 	sierrainteractive: 'Sierra Interactive',
 	signoz: 'SigNoz',
+	simplybook: 'SimplyBook.me',
 	strapi: 'Strapi',
 	systemeio: 'systeme.io',
 	tawkto: 'tawk.to',
@@ -4469,6 +4471,7 @@ export type AllProviders =
 	| 'sendblue'
 	| 'sierrainteractive'
 	| 'signoz'
+	| 'simplybook'
 	| 'strapi'
 	| 'systemeio'
 	| 'tawkto'
