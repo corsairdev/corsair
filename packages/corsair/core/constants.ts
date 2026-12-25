@@ -1045,6 +1045,7 @@ export const BaseProviders = [
 	'mem',
 	'mem0',
 	'memberstack',
+	'memberspace',
 	'memberspot',
 	'membervault',
 	'mendeley',
@@ -2880,6 +2881,7 @@ export const ProviderDisplayNames = {
 	mem: 'Mem',
 	mem0: 'Mem0',
 	memberstack: 'Memberstack',
+	memberspace: 'MemberSpace',
 	memberspot: 'MemberSpot',
 	membervault: 'MemberVault',
 	mendeley: 'Mendeley',
@@ -4722,6 +4724,7 @@ export type AllProviders =
 	| 'mem'
 	| 'mem0'
 	| 'memberstack'
+	| 'memberspace'
 	| 'memberspot'
 	| 'membervault'
 	| 'mendeley'
