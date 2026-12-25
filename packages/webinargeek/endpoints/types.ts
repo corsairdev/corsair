@@ -1160,6 +1160,10 @@ export const webinargeekEndpointOutputSchemas = {
 	'broadcasts.list': z.looseObject({
 		broadcasts: z.array(
 			z.looseObject({
+				id: id.nullish(),
+				date: count.nullish(),
+				has_ended: flag.nullish(),
+				cancelled: flag.nullish(),
 				episode: episodeWebinarReply.nullish(),
 				webinar: z
 					.looseObject({ registration_page: registrationPageReply.nullish() })
@@ -1551,6 +1555,9 @@ export const webinargeekEndpointOutputSchemas = {
 	'webinars.list': z.looseObject({
 		webinars: z.array(
 			z.looseObject({
+				id: id.nullish(),
+				title: text.nullish(),
+				url: text.nullish(),
 				published: flag.nullish(),
 				episodes: z.array(episodeWebinarReply).nullish(),
 				registration_page: registrationPageReply.nullish(),
@@ -1894,11 +1901,29 @@ export const webinargeekEndpointOutputSchemas = {
 			})
 			.nullish(),
 	}),
-	'broadcasts.subscribe': z.looseObject({ episode: episodeWebinarReply }),
+	'broadcasts.subscribe': z.looseObject({
+		id: id,
+		email: text.nullish(),
+		watch_link: text.nullish(),
+		confirmation_link: text.nullish(),
+		episode: episodeWebinarReply.nullish(),
+	}),
 	'webinars.subscribe': z.looseObject({
 		subscriptions: z.array(
-			z.looseObject({ episode: episodeWebinarReply.nullish() }),
+			z.looseObject({
+				id: id.nullish(),
+				email: text.nullish(),
+				watch_link: text.nullish(),
+				confirmation_link: text.nullish(),
+				episode: episodeWebinarReply.nullish(),
+			}),
 		),
 	}),
-	'subscriptions.unsubscribe': z.looseObject({ episode: episodeWebinarReply }),
+	'subscriptions.unsubscribe': z.looseObject({
+		id: id,
+		email: text.nullish(),
+		watch_link: text.nullish(),
+		confirmation_link: text.nullish(),
+		episode: episodeWebinarReply.nullish(),
+	}),
 };

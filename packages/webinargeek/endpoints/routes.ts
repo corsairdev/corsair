@@ -256,7 +256,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			'Move a planned broadcast to another time. Registered people get no notice of the change, and reminder emails follow the new date. Works only outside a recurring schedule and before the start.',
+			'Move a planned broadcast to another time. Registered people get no notice of the change, and reminder emails follow the new date. The change can add or remove other broadcasts, as the episode refills its recurring schedule. Works only for a broadcast outside a recurring schedule and before the start.',
 	},
 	'broadcasts.get': {
 		method: 'GET',

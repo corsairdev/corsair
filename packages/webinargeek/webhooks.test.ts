@@ -70,6 +70,14 @@ it.each([
 	).toBe(true);
 });
 
+it('accepts signed words it cannot read, and gives them no name', async () => {
+	const rawBody = '"Hello World!"';
+	const request = { ...delivery({}), rawBody };
+	request.headers.signature = sign(rawBody);
+	expect(await contract.verify(request, secret)).toBe(true);
+	expect(contract.eventName(request)).toBeNull();
+});
+
 it('refuses a changed body, another secret, a missing or doubled signature', async () => {
 	const good = delivery(registration);
 	for (const [request, by] of [
@@ -88,7 +96,7 @@ it('refuses a changed body, another secret, a missing or doubled signature', asy
 		expect(await contract.verify(request, by)).toBe(false);
 });
 
-it('hands over ids and the question, not the person', async () => {
+it('hands over ids, not the person or the question', async () => {
 	const handle = async (value: object, group: string, name: string) => {
 		const request = delivery(value);
 		// The tree is read by name here.
@@ -110,9 +118,9 @@ it('hands over ids and the question, not the person', async () => {
 			subscriptionId: 9,
 		},
 	});
-	expect(
-		(await handle(question, 'questionRequest', 'created')).data,
-	).toMatchObject({ question: 'Is there a replay?', subscriptionId: 9 });
+	const asked = (await handle(question, 'questionRequest', 'created')).data;
+	expect(asked).toMatchObject({ entityId: 3, subscriptionId: 9 });
+	expect(JSON.stringify(asked)).not.toMatch(/replay|sam@/);
 	expect(await handle(question, 'registration', 'created')).toMatchObject({
 		success: false,
 		statusCode: 400,

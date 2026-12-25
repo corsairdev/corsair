@@ -21,7 +21,7 @@ type Event = keyof typeof events;
 const descriptions: Record<(typeof events)[Event], string> = {
 	'registration.created': 'Someone registered for a broadcast.',
 	'questionRequest.created':
-		'Someone asked a Q&A question, during a webinar or while registering. Needs the trigger "New Q&A question (before moderation)".',
+		'Someone asked a Q&A question, during a webinar or while registering. Needs the trigger "New Q&A question (before moderation)". questionRequests.list has the text.',
 	'activity.received':
 		'Any other trigger, such as an unsubscribe, a payment, a viewer, a no-show or a webinar that ended. eventName says which.',
 };
@@ -47,9 +47,9 @@ const incoming = z.looseObject({
 		episode: linked,
 		broadcast: linked,
 		subscription: linked,
-		question: z.string().nullish().catch(undefined),
 	}),
 });
+// Names, email addresses and questions stay out: the API returns them by these ids.
 const normalized = z.object({
 	event: z.enum(Object.keys(events) as [Event, ...Event[]]),
 	/** The name WebinarGeek gave the event. */
@@ -62,7 +62,6 @@ const normalized = z.object({
 	episodeId: id,
 	broadcastId: id,
 	subscriptionId: id,
-	question: z.string().nullish(),
 });
 
 function read(value: z.output<typeof incoming>): Payload {
@@ -88,7 +87,6 @@ function read(value: z.output<typeof incoming>): Payload {
 			entity.subscription_id ??
 			subscription?.id ??
 			(entity_type === 'Subscription' ? entity.id : undefined),
-		...(event === 'webinar_question_request' && { question: entity.question }),
 	};
 }
 type Incoming = z.input<typeof incoming>;
@@ -133,8 +131,7 @@ function verify({ headers, rawBody }: Delivery, secret: string) {
 			timingSafeEqual(
 				Buffer.from(digest, 'hex'),
 				createHmac('sha256', secret).update(rawBody).digest(),
-			) &&
-			parse(rawBody),
+			),
 	);
 }
 
