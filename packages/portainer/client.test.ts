@@ -4,18 +4,19 @@ import {
 	portainerEndpointInputSchemas as inputs,
 	portainerEndpointOutputSchemas as outputs,
 } from './index';
+import type { Raw } from './transport';
 
 const ORIGIN = 'https://portainer.example.org';
 const options = JSON.stringify({ baseUrl: ORIGIN, key: 'fixture' });
 type Id = keyof typeof routes;
 // Each test checks its own body.
-let calls: { method?: string; url: string; body: unknown }[];
+let calls: { method?: string; url: string; body: Raw }[];
 let replies: Response[];
 // Some replies are broken on purpose.
-const json = (body: unknown, status = 200) =>
+const json = (body: Raw, status = 200) =>
 	new Response(JSON.stringify(body), { status });
 const done = () => new Response(null, { status: 204 });
-const failure = async (call: Promise<unknown>): Promise<Error> =>
+const failure = async (call: Promise<Raw>): Promise<Error> =>
 	call.then(
 		() => {
 			throw new Error('The call was expected to fail');
@@ -29,7 +30,7 @@ beforeEach(() => {
 	replies = [];
 	jest.spyOn(globalThis, 'fetch').mockImplementation(async (url, init) => {
 		const { body } = init ?? {};
-		let read: unknown = body;
+		let read: Raw = body;
 		if (typeof body === 'string')
 			try {
 				read = JSON.parse(body);
@@ -82,7 +83,7 @@ test.each([
 });
 
 // One call each: what the agent gives, and what the server gets.
-const plain: [Id, object, string, object, unknown][] = [
+const plain: [Id, object, string, object, Raw][] = [
 	[
 		'containers.list',
 		{ environmentId: 1, all: true, name: 'web', stack: 'shop' },
@@ -271,7 +272,7 @@ const plain: [Id, object, string, object, unknown][] = [
 	],
 ];
 // Replies as the server gives them. The rest are lists.
-const REPLIES: Partial<Record<Id, unknown>> = {
+const REPLIES: Partial<Record<Id, Raw>> = {
 	'containers.list': [
 		{
 			Id: 'c1',
@@ -655,6 +656,8 @@ test.each<[Id, object, string]>([
 	['containers.kill', {}, 'POST /containers/web/kill'],
 	['containers.pause', {}, 'POST /containers/web/pause'],
 	['containers.restart', {}, 'POST /containers/web/restart'],
+	['containers.rename', { name: 'shop' }, 'POST /containers/web/rename'],
+	['containers.setLimits', { Memory: 16777216 }, 'POST /containers/web/update'],
 	['containers.delete', { force: true }, 'DELETE /containers/web'],
 	['containers.runCommand', { command: ['ls'] }, 'POST /containers/web/exec'],
 	['containers.recreate', { PullImage: false }, 'POST recreate'],
@@ -689,7 +692,7 @@ test.each<[Id, object, string]>([
 		),
 	).toBe(true);
 	calls = [];
-	const nothing = /kill|pause|restart|delete|disconnect/.test(id);
+	const nothing = /kill|pause|restart|rename|delete|disconnect/.test(id);
 	replies = [json(web), nothing ? done() : json({ message: 'stop here' }, 500)];
 	if (nothing) expect(await run(id, args)).toBeNull();
 	else await failure(run(id, args));
@@ -787,7 +790,7 @@ test('a network that a container needs stays, also when that container is stoppe
 	});
 });
 
-test.each<[string, number, string, string, unknown, unknown]>([
+test.each<[string, number, string, string, Raw, Raw]>([
 	[
 		'container',
 		1,
@@ -1205,7 +1208,7 @@ const service = {
 	},
 };
 test('scaling a service sends the rest of it back', async () => {
-	replies = [json(service), json({ Warnings: null })];
+	replies = [json(service), json([web]), json({ Warnings: null })];
 	expect(
 		await run('services.scale', {
 			environmentId: 1,
@@ -1213,7 +1216,7 @@ test('scaling a service sends the rest of it back', async () => {
 			Replicas: 0,
 		}),
 	).toBeNull();
-	expect(calls[1]).toEqual({
+	expect(calls[2]).toEqual({
 		method: 'POST',
 		url: `${HOME}/services/abc/update?version=7`,
 		body: { ...service.Spec, Mode: { Replicated: { Replicas: 0 } } },
@@ -1242,6 +1245,43 @@ test('scaling a service sends the rest of it back', async () => {
 	}
 });
 
+test('limits and services of others are changed', async () => {
+	replies = [json(web), json({ Warnings: null })];
+	expect(
+		await run('containers.setLimits', {
+			environmentId: 1,
+			containerId: 'web',
+			Memory: 33554432,
+		}),
+	).toEqual({ Warnings: null });
+	expect(calls[1]).toEqual({
+		method: 'POST',
+		url: `${HOME}/containers/web/update`,
+		body: { Memory: 33554432 },
+	});
+	replies = [json(service), json([web]), json({ Warnings: null })];
+	expect(
+		await run('services.redeploy', {
+			environmentId: 1,
+			ServiceID: 'api',
+			PullImage: true,
+		}),
+	).toEqual({ Warnings: null });
+	expect(calls[4]).toEqual({
+		method: 'PUT',
+		url: '/api/endpoints/1/forceupdateservice',
+		body: { ServiceID: 'api', PullImage: true },
+	});
+	replies = [json(service), json([web]), done()];
+	expect(
+		await run('services.delete', { environmentId: 1, serviceId: 'api' }),
+	).toBeNull();
+	expect(calls[7]).toMatchObject({
+		method: 'DELETE',
+		url: `${HOME}/services/api`,
+	});
+});
+
 const FILE =
 	'services:\n  web:\n    image: nginx:1\n    environment:\n      TOKEN: fixture-token\n';
 const stack = {
@@ -1249,16 +1289,110 @@ const stack = {
 	Name: 'shop',
 	Type: 2,
 	EndpointId: 9,
+	Status: 1,
 	Env: [
 		{ name: 'A', value: 'one' },
 		{ name: 'B', value: 'two' },
 	],
 	Option: { Prune: true },
 };
+const around = (label: string, value: string) => [
+	web,
+	{ ...itself, Id: 'c2', Labels: { [label]: value } },
+];
+test.each<[Id, object, string, string, Raw[]]>([
+	[
+		'services.scale',
+		{ serviceId: 'abc', Replicas: 0 },
+		'com.docker.swarm.service.id',
+		'abc',
+		[service],
+	],
+	[
+		'services.redeploy',
+		{ ServiceID: 'api', PullImage: false },
+		'com.docker.swarm.service.id',
+		'abc',
+		[service],
+	],
+	[
+		'services.delete',
+		{ serviceId: 'api' },
+		'com.docker.swarm.service.id',
+		'abc',
+		[service],
+	],
+	...(
+		['com.docker.compose.project', 'com.docker.stack.namespace'] as const
+	).flatMap((label) => [
+		[
+			'stacks.update',
+			{ stackId: 4, set: { A: 'x' } },
+			label,
+			'shop',
+			[stack, { StackFileContent: FILE }],
+		] as [Id, object, string, string, Raw[]],
+		[
+			'stacks.redeployFromGit',
+			{ stackId: 4 },
+			label,
+			'shop',
+			[{ ...stack, GitConfig: {} }],
+		] as [Id, object, string, string, Raw[]],
+		['stacks.stop', { stackId: 4 }, label, 'shop', [stack]] as [
+			Id,
+			object,
+			string,
+			string,
+			Raw[],
+		],
+		['stacks.delete', { stackId: 4 }, label, 'shop', [stack]] as [
+			Id,
+			object,
+			string,
+			string,
+			Raw[],
+		],
+	]),
+])(
+	'%s with %j leaves the one alone that Portainer runs in: %s',
+	async (id, more, label, value, reads) => {
+		const args = {
+			...(id.startsWith('services.') && { environmentId: 1 }),
+			...more,
+		};
+		expect(inputs[id].safeParse(args).error).toBeUndefined();
+		const sent = async (containers: Raw) => {
+			calls = [];
+			replies = [...reads, containers].map((body) => json(body));
+			const { message } = await failure(run(id, args));
+			return { message, methods: calls.map(({ method }) => method).join() };
+		};
+		const only = [...reads, 0].map(() => 'GET').join();
+		const own = await sent(around(label, value));
+		expect(own.message).toContain('Portainer itself runs in it');
+		expect(own.message).toContain('Nothing was changed');
+		expect(own.methods).toBe(only);
+		for (const odd of [null, {}])
+			expect(await sent(odd)).toMatchObject({
+				message: expect.stringContaining('Nothing was changed'),
+				methods: only,
+			});
+		// Another one is changed, also when Portainer runs next to it.
+		for (const other of [
+			[],
+			around(label, 'other'),
+			[{ ...web, Labels: { [label]: value } }],
+		])
+			expect((await sent(other)).methods).toMatch(/^(GET,)+(POST|PUT|DELETE)$/);
+	},
+);
+
 test('a stack keeps the variables and hidden values nobody names', async () => {
 	replies = [
 		json(stack),
 		json({ StackFileContent: FILE }),
+		json([web]),
 		json({ ...stack, Status: 3 }),
 	];
 	const reply = await run('stacks.update', {
@@ -1270,7 +1404,10 @@ test('a stack keeps the variables and hidden values nobody names', async () => {
 		set: { B: 'new', C: 'three' },
 		remove: ['A'],
 	});
-	expect(calls[2]).toEqual({
+	expect(calls[2]!.url).toBe(
+		'/api/endpoints/9/docker/containers/json?all=true',
+	);
+	expect(calls[3]).toEqual({
 		method: 'PUT',
 		// The environment the stack is on, not one the caller names.
 		url: '/api/stacks/4?endpointId=9',
@@ -1296,9 +1433,14 @@ test('a stack keeps the variables and hidden values nobody names', async () => {
 		variableNames: ['A', 'B'],
 	});
 	calls = [];
-	replies = [json(stack), json({ StackFileContent: FILE }), json(stack)];
+	replies = [
+		json(stack),
+		json({ StackFileContent: FILE }),
+		json([]),
+		json(stack),
+	];
 	await run('stacks.update', { stackId: 4, set: { A: 'x' }, Prune: false });
-	expect(calls[2]!.body).toMatchObject({
+	expect(calls[3]!.body).toMatchObject({
 		StackFileContent: FILE,
 		Prune: false,
 		Env: [
@@ -1323,23 +1465,25 @@ test('a stopped stack starts only on request, and Swarm keeps a value of several
 	replies = [
 		json({ ...stack, Status: 2 }),
 		json({ StackFileContent: FILE }),
+		json([]),
 		json(stack),
 	];
 	await run('stacks.update', { stackId: 4, set: { A: 1 }, startStopped: true });
-	expect(calls[2]!.body).toMatchObject({
+	expect(calls[3]!.body).toMatchObject({
 		Env: [
 			{ name: 'B', value: 'two' },
 			{ name: 'A', value: '1' },
 		],
 	});
-	expect(calls[2]!.body).not.toHaveProperty('startStopped');
+	expect(calls[3]!.body).not.toHaveProperty('startStopped');
 	replies = [
 		json({ ...stack, Type: 1 }),
 		json({ StackFileContent: FILE }),
+		json([]),
 		json(stack),
 	];
 	await run('stacks.update', { stackId: 4, set: { A: 'x\ny' } });
-	expect(calls[5]!.body).toMatchObject({
+	expect(calls[7]!.body).toMatchObject({
 		Env: [
 			{ name: 'B', value: 'two' },
 			{ name: 'A', value: 'x\ny' },
@@ -1372,12 +1516,12 @@ test('a stack from Git keeps its repository', async () => {
 		GitConfig: { URL: 'https://sam:private@example.org/a' },
 		AutoUpdate: { Interval: '5m', Webhook: 'private' },
 	};
-	replies = [json(git), json(git)];
+	replies = [json(git), json([web]), json(git)];
 	const reply = await run('stacks.redeployFromGit', {
 		stackId: 4,
 		set: { A: 'x' },
 	});
-	expect(calls[1]).toEqual({
+	expect(calls[2]).toEqual({
 		method: 'PUT',
 		url: '/api/stacks/4/git/redeploy?endpointId=9',
 		body: {
@@ -1393,7 +1537,7 @@ test('a stack from Git keeps its repository', async () => {
 	expect(JSON.stringify(reply)).not.toContain('private');
 });
 
-test.each<[string, Id, object, unknown[]]>([
+test.each<[string, Id, object, Raw[]]>([
 	[
 		'a stack from Git through its file',
 		'stacks.update',
@@ -1446,6 +1590,48 @@ test.each<[string, Id, object, unknown[]]>([
 		{ remove: ['A'] },
 		[{ ...stack, Type: 3, GitConfig: {} }],
 	],
+	...(['stacks.update', 'stacks.redeployFromGit'] as const).flatMap((id) => {
+		const read = {
+			...stack,
+			...(id === 'stacks.redeployFromGit' && { GitConfig: {} }),
+		};
+		const kinds: [string, object][] = [
+			['no state', { Status: undefined }],
+			['an odd state', { Status: 'stopped' }],
+			['no list of variables', { Env: undefined }],
+			['a variable without a value', { Env: [{ name: 'A' }] }],
+			[
+				'a variable with a value of null',
+				{ Env: [{ name: 'A', value: null }] },
+			],
+			['a variable without a name', { Env: [{ value: 'fixture' }] }],
+		];
+		// Also when the caller allows a start or names other variables.
+		return kinds.map(([what, odd]): [string, Id, object, Raw[]] => [
+			`a stack read with ${what}, by ${id}`,
+			id,
+			{ set: { C: 'x' }, startStopped: true },
+			[{ ...read, ...odd }],
+		]);
+	}),
+	[
+		'a stack without a kind',
+		'stacks.delete',
+		{},
+		[{ ...stack, Type: undefined }],
+	],
+	[
+		'a stack in a namespace of the cluster',
+		'stacks.delete',
+		{},
+		[{ ...stack, Type: 3, Namespace: 'kube-system' }],
+	],
+	[
+		'a stack in the namespace of Portainer',
+		'stacks.update',
+		{ content: FILE },
+		[{ ...stack, Type: 3, Namespace: 'portainer' }],
+	],
 	[
 		'a stopped stack',
 		'stacks.update',
@@ -1479,9 +1665,15 @@ test('stopping, starting and deleting go to the environment of the stack', async
 		['stacks.delete', 'DELETE /api/stacks/4'],
 	] as const) {
 		calls = [];
-		replies = [json(stack), id === 'stacks.delete' ? done() : json(stack)];
+		replies = [
+			json(stack),
+			...(id === 'stacks.start' ? [] : [json([web])]),
+			id === 'stacks.delete' ? done() : json(stack),
+		];
 		await run(id, { stackId: 4 });
-		expect(`${calls[1]!.method} ${calls[1]!.url}`).toBe(`${call}?endpointId=9`);
+		expect(`${calls.at(-1)!.method} ${calls.at(-1)!.url}`).toBe(
+			`${call}?endpointId=9`,
+		);
 	}
 });
 
@@ -1558,7 +1750,7 @@ test('shows names, and not the values that can be passwords', async () => {
 		},
 		status: {},
 	};
-	const cases: [Id, object, unknown][] = [
+	const cases: [Id, object, Raw][] = [
 		[
 			'containers.get',
 			{ environmentId: 1, containerId: 'web' },
@@ -1784,9 +1976,11 @@ test('two changes of one stack wait for each other', async () => {
 	replies = [
 		json(stack),
 		file.clone(),
+		json([]),
 		json(stack),
 		json(stack),
 		file,
+		json([]),
 		json(stack),
 	];
 	await Promise.all(
@@ -1797,7 +1991,9 @@ test('two changes of one stack wait for each other', async () => {
 	expect(calls.map(({ method }) => method)).toEqual([
 		'GET',
 		'GET',
+		'GET',
 		'PUT',
+		'GET',
 		'GET',
 		'GET',
 		'PUT',
@@ -1819,7 +2015,7 @@ test('nothing to remove and no charts are answers, and an odd list of charts is 
 		expect(await run(id, args)).toEqual({ [name]: [] });
 		expect(outputs[id].safeParse(await run(id, args)).success).toBe(false);
 	}
-	const search = async (body: unknown) => {
+	const search = async (body: Raw) => {
 		replies = [json(body)];
 		return outputs['helm.searchCharts'].safeParse(
 			await run('helm.searchCharts', { repo: 'https://example.org/charts' }),

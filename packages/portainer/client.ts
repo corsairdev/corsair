@@ -2,7 +2,7 @@ import { ApiError } from 'corsair/http';
 import { routes } from './endpoints/routes';
 import { HIDDEN, restore } from './hidden';
 import { items, record, shape } from './shapes';
-import type { Problem, Route, Target } from './transport';
+import type { Problem, Raw, Route, Target } from './transport';
 import { run } from './transport';
 import { inTurn } from './turns';
 
@@ -32,7 +32,7 @@ export function server(raw: string) {
 
 type Id = keyof typeof routes;
 // Arguments and replies differ per operation; both are checked by its schemas.
-type Loose = Record<string, unknown>;
+type Loose = Record<string, Raw>;
 
 // What the server says in words, and what it means here.
 const SAYS: readonly [says: RegExp, meaning: string][] = [
@@ -93,7 +93,7 @@ const SAYS: readonly [says: RegExp, meaning: string][] = [
 ];
 
 // The body of a failed reply can be anything.
-function problem(status: number, body: unknown, id: string): Problem {
+function problem(status: number, body: Raw, id: string): Problem {
 	const { message, details, error, errorDetail } = Object(body);
 	const texts = [message, details, error, Object(errorDetail).message].filter(
 		(value) => typeof value === 'string',
@@ -116,7 +116,7 @@ const given = (args: Loose) =>
 		Object.entries(args).filter(([, value]) => value !== undefined),
 	);
 /** Docker takes its filters as one JSON value. */
-const filters = (all: Record<string, unknown[]>) => {
+const filters = (all: Record<string, Raw[]>) => {
 	const used = Object.entries(all).filter(
 		([, values]) => values[0] !== undefined,
 	);
@@ -130,18 +130,18 @@ const filters = (all: Record<string, unknown[]>) => {
 			}
 		: {};
 };
-const seconds = (value: unknown) =>
+const seconds = (value: Raw) =>
 	value === undefined
 		? undefined
 		: Math.floor(Date.parse(String(value)) / 1000);
-const pairs = (value: unknown) =>
+const pairs = (value: Raw) =>
 	Object.entries(record(value)).map(([name, one]) => ({
 		name,
 		value: String(one),
 	}));
-const lines = (value: unknown) =>
+const lines = (value: Raw) =>
 	Object.entries(record(value)).map(([name, one]) => `${name}=${one}`);
-const policies = (ids: unknown, old: unknown) =>
+const policies = (ids: Raw, old: Raw) =>
 	Object.fromEntries(
 		(ids as number[]).map((id) => [id, record(old)[id] ?? { RoleId: 0 }]),
 	);
@@ -235,7 +235,7 @@ export async function send(resolved: string, id: Id, args: Loose) {
 		throw new Error(`Portainer ${id}: ${why}. Nothing was changed.`);
 	};
 	/** Reads a record that a change depends on, and makes sure that it is the right one. */
-	const before = async (from: Id, sent: Loose, name: string, want: unknown) => {
+	const before = async (from: Id, sent: Loose, name: string, want: Raw) => {
 		const found = record(await read(from, sent));
 		if (found[name] !== want) stop('the current values could not be read');
 		return found;
@@ -263,20 +263,15 @@ type Tools = {
 		sent: Loose,
 		route?: Partial<Route>,
 		headers?: Record<string, string>,
-	) => Promise<unknown>;
-	before: (
-		from: Id,
-		sent: Loose,
-		name: string,
-		want: unknown,
-	) => Promise<Loose>;
+	) => Promise<Raw>;
+	before: (from: Id, sent: Loose, name: string, want: Raw) => Promise<Loose>;
 	// As above.
-	read: (from: Id, sent: Loose) => Promise<unknown>;
+	read: (from: Id, sent: Loose) => Promise<Raw>;
 	stop: (why: string) => never;
 };
 
 /** Puts <hidden> values back from the file the server has. */
-function whole(content: unknown, old: unknown, stop: Tools['stop']) {
+function whole(content: Raw, old: Raw, stop: Tools['stop']) {
 	if (typeof old !== 'string')
 		return stop('the current file could not be read');
 	try {
@@ -289,7 +284,7 @@ function whole(content: unknown, old: unknown, stop: Tools['stop']) {
 }
 
 /** Docker and Portainer say nothing when a state is reached. Other words could be a refusal. */
-function silent(id: Id, reply: unknown) {
+function silent(id: Id, reply: Raw) {
 	if (typeof reply !== 'object' || Object.keys(reply ?? {}).length)
 		throw new Error(
 			`Portainer ${id}: the server gave an answer that is not known. Check the outcome before retrying.`,
@@ -312,7 +307,43 @@ async function notItself(
 	return found;
 }
 
-async function perform(id: Id, args: Loose, tools: Tools): Promise<unknown> {
+const SERVICE = 'com.docker.swarm.service.id';
+/** A stack or service can hold that container too. Docker marks what belongs to one with these labels. */
+async function notAround(
+	environmentId: Raw,
+	labels: Record<string, Raw>,
+	{ read, stop }: Tools,
+) {
+	const containers = await read('containers.list', {
+		environmentId,
+		all: true,
+	});
+	if (!Array.isArray(containers))
+		return stop('its containers could not be read');
+	const own = containers
+		.map(record)
+		.filter(({ IsPortainer }) => IsPortainer === true);
+	if (
+		own.some(({ Labels }) =>
+			Object.entries(labels).some(
+				([name, value]) => record(Labels)[name] === value,
+			),
+		)
+	)
+		stop(
+			'Portainer itself runs in it, and nothing here could bring it back. Do this on the machine',
+		);
+}
+async function notItsService(environmentId: Raw, serviceId: Raw, tools: Tools) {
+	// Docker takes a name or the start of an id as well.
+	const { ID } = record(
+		await tools.read('services.get', { environmentId, serviceId }),
+	);
+	if (typeof ID !== 'string') tools.stop('the service could not be read');
+	await notAround(environmentId, { [SERVICE]: ID }, tools);
+}
+
+async function perform(id: Id, args: Loose, tools: Tools): Promise<Raw> {
 	const { call, before, read, stop } = tools;
 	const { environmentId } = args;
 	if (TAKES_AWAY.test(id) && SYSTEM.has(String(args.namespace)))
@@ -412,6 +443,8 @@ async function perform(id: Id, args: Loose, tools: Tools): Promise<unknown> {
 		case 'containers.kill':
 		case 'containers.pause':
 		case 'containers.restart':
+		case 'containers.rename':
+		case 'containers.setLimits':
 		case 'containers.delete':
 			await notItself(args, tools);
 			return call(args);
@@ -567,6 +600,14 @@ async function perform(id: Id, args: Loose, tools: Tools): Promise<unknown> {
 				...(subnet !== undefined && { IPAM: { Config: [{ Subnet: subnet }] } }),
 			});
 		}
+		case 'services.redeploy':
+		case 'services.delete':
+			await notItsService(
+				environmentId,
+				args.serviceId ?? args.ServiceID,
+				tools,
+			);
+			return call(args);
 		case 'services.scale': {
 			const { serviceId, Replicas } = args;
 			const found = await before(
@@ -584,6 +625,7 @@ async function perform(id: Id, args: Loose, tools: Tools): Promise<unknown> {
 				);
 			if (typeof version !== 'number')
 				stop('the current values could not be read');
+			await notAround(environmentId, { [SERVICE]: serviceId }, tools);
 			const reply = await call(
 				{
 					environmentId,
@@ -777,7 +819,7 @@ async function remove(
 	const jobs = id === 'kubernetes.deleteJobs' ? found.map(({ Id }) => Id) : [];
 	if (jobs.some((job) => typeof job !== 'string'))
 		stop('the jobs could not be read');
-	let reply: unknown;
+	let reply: Raw;
 	try {
 		reply = await call({ environmentId, body }, { whole: true });
 		if (jobs.length) silent(id, reply);
@@ -812,7 +854,7 @@ async function remove(
 		// The server repeats the names it took.
 		if (
 			!Array.isArray(reply) ||
-			names.some((name) => !(reply as unknown[]).includes(name))
+			names.some((name) => !(reply as Raw[]).includes(name))
 		)
 			throw new Error(
 				`Portainer ${id}: the server did not name all of them in its answer. Check the outcome with ${LISTS[id]} before retrying.`,
@@ -833,7 +875,7 @@ async function endPods(
 	{ call, read }: Pick<Tools, 'call' | 'read'>,
 ) {
 	try {
-		const labelSelector = `controller-uid in (${(jobs as unknown[]).join(',')})`;
+		const labelSelector = `controller-uid in (${(jobs as Raw[]).join(',')})`;
 		const { items: pods } = record(
 			await read('kubernetes.listPods', {
 				environmentId,
@@ -1024,11 +1066,8 @@ async function command(args: Loose, call: Tools['call']) {
 }
 
 /** Changes of a stack go to the environment the stack is on: with another one the server would act on whatever has its name there. */
-async function change(
-	id: Id,
-	args: Loose,
-	{ call, before, read, stop }: Tools,
-) {
+async function change(id: Id, args: Loose, tools: Tools) {
+	const { call, before, read, stop } = tools;
 	const {
 		stackId,
 		content,
@@ -1039,20 +1078,49 @@ async function change(
 		startStopped,
 	} = args;
 	const found = await before('stacks.get', { stackId }, 'Id', stackId);
-	const { EndpointId: endpointId, Type, Name, WorkflowID } = found;
+	const {
+		EndpointId: endpointId,
+		Type,
+		Name,
+		Namespace,
+		Status,
+		WorkflowID,
+	} = found;
 	if (typeof endpointId !== 'number')
 		stop('the environment of the stack could not be read');
 	const git = Boolean(found.GitConfig || WorkflowID);
 	const to = { query: ['endpointId'] };
-	if (id !== 'stacks.update' && id !== 'stacks.redeployFromGit')
+	if (typeof Name !== 'string' || typeof Type !== 'number')
+		stop('the stack could not be read');
+	if (id !== 'stacks.start' && Type === 3 && SYSTEM.has(String(Namespace)))
+		stop(
+			'this stack is in a namespace that belongs to the cluster or to Portainer',
+		);
+	const notMine = async () => {
+		if (Type !== 3)
+			await notAround(
+				endpointId,
+				{
+					'com.docker.compose.project': Name,
+					'com.docker.stack.namespace': Name,
+				},
+				tools,
+			);
+	};
+	if (id !== 'stacks.update' && id !== 'stacks.redeployFromGit') {
+		// Only a stopped stack can be started, and nothing runs in that one.
+		if (id !== 'stacks.start') await notMine();
 		return call({ stackId, endpointId }, to);
+	}
 	if (id === 'stacks.update' && git)
 		stop(
 			'this stack comes from Git, and this would cut it off from its repository. Use stacks.redeployFromGit',
 		);
 	if (id === 'stacks.redeployFromGit' && !git)
 		stop('this stack does not come from Git. Use stacks.update');
-	if (found.Status === 2 && startStopped !== true)
+	if (typeof Status !== 'number')
+		stop('the state of the stack could not be read');
+	if (Status === 2 && startStopped !== true)
 		stop(
 			'this stack is stopped, and a change would start it. Give startStopped true if it may run',
 		);
@@ -1065,9 +1133,15 @@ async function change(
 	)
 		stop('a variable of a Compose stack cannot hold a line break');
 	// A stack without variables has null here.
-	const variables = found.Env ?? [];
+	const variables = found.Env === null ? [] : found.Env;
 	const old = Array.isArray(variables) ? variables.map(record) : [{}];
-	if (old.some(({ name }) => typeof name !== 'string'))
+	// Sent back without its value, a variable would lose it.
+	if (
+		old.some(
+			({ name, value }) =>
+				typeof name !== 'string' || typeof value !== 'string',
+		)
+	)
 		stop('the current variables could not be read');
 	const gone = new Set([
 		...((remove ?? []) as string[]),
@@ -1081,17 +1155,20 @@ async function change(
 		...old.filter(({ name }) => !gone.has(String(name))),
 		...pairs(set),
 	];
-	if (id === 'stacks.redeployFromGit')
+	if (id === 'stacks.redeployFromGit') {
+		await notMine();
 		return call(
 			{ stackId, endpointId, Env, ...given({ Prune, RepullImageAndRedeploy }) },
 			to,
 		);
+	}
 	const { StackFileContent: file } = record(
 		await read('stacks.getFile', { stackId }),
 	);
 	const StackFileContent = whole(content, file, stop);
 	if (Type === 3)
 		return call({ stackId, endpointId, StackFileContent, StackName: Name }, to);
+	await notMine();
 	return call(
 		{
 			stackId,

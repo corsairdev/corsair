@@ -165,7 +165,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			'Starts every copy of a swarm service anew, with a fresh download of the image if PullImage is true.',
+			'Starts every copy of a swarm service anew, with a fresh download of the image if PullImage is true. The one Portainer itself runs in is refused.',
 	},
 	'helm.listReleases': {
 		method: 'GET',
@@ -538,7 +538,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			"Changes the file or the environment variables of a stack and deploys it again. Its containers are replaced where something changed. Values shown as <hidden> stay as they are, and so do variables you don't name. A stopped stack would be started by this, so it is refused without startStopped. A Docker stack answers before the deployment is done: see Status of stacks.get. If that fails, the old file comes back, but the new variables stay. On Kubernetes, what you take out of the file stays in the cluster. A change someone else makes at the same moment can be undone. A stack from Git is refused, because this would cut it off from its repository.",
+			"Changes the file or the environment variables of a stack and deploys it again. Its containers are replaced where something changed. Values shown as <hidden> stay as they are, and so do variables you don't name. A stopped stack would be started by this, so it is refused without startStopped. A Docker stack answers before the deployment is done: see Status of stacks.get. If that fails, the old file comes back, but the new variables stay. On Kubernetes, what you take out of the file stays in the cluster. A change someone else makes at the same moment can be undone. A stack from Git is refused, because this would cut it off from its repository. So is the one Portainer itself runs in.",
 	},
 	'stacks.delete': {
 		method: 'DELETE',
@@ -547,7 +547,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			'Deletes a stack with its containers, networks and file. Volumes of Docker stacks stay. For a Kubernetes stack everything in its manifest is deleted, and that can include volumes with their data. If the manifest holds a Namespace, EVERYTHING in that namespace goes, also what other stacks put there.',
+			'Deletes a stack with its containers, networks and file. Volumes of Docker stacks stay. For a Kubernetes stack everything in its manifest is deleted, and that can include volumes with their data. If the manifest holds a Namespace, EVERYTHING in that namespace goes, also what other stacks put there. The one Portainer itself runs in is refused.',
 	},
 	'stacks.getFile': {
 		method: 'GET',
@@ -562,7 +562,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			"Fetches the file of a stack from its Git repository again and deploys it. EVERY container of a Docker stack is replaced, changed or not. Variables you don't name stay as they are. A stopped stack would be started by this, so it is refused without startStopped. A Docker stack answers before the deployment is done: see Status of stacks.get. A change someone else makes to the variables at the same moment can be undone.",
+			"Fetches the file of a stack from its Git repository again and deploys it. EVERY container of a Docker stack is replaced, changed or not. Variables you don't name stay as they are. A stopped stack would be started by this, so it is refused without startStopped. A Docker stack answers before the deployment is done: see Status of stacks.get. A change someone else makes to the variables at the same moment can be undone. The one Portainer itself runs in is refused.",
 	},
 	'stacks.start': {
 		method: 'POST',
@@ -576,7 +576,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			'Stops a stack by removing its containers and networks. Files the containers wrote outside their volumes are lost. Volumes with a name and the file of the stack stay. Data in volumes without a name stays behind there, and the stack starts with EMPTY ones again.',
+			'Stops a stack by removing its containers and networks. Files the containers wrote outside their volumes are lost. Volumes with a name and the file of the stack stay. Data in volumes without a name stays behind there, and the stack starts with EMPTY ones again. The one Portainer itself runs in is refused.',
 	},
 	'stacks.createOnKubernetes': {
 		method: 'POST',
@@ -861,7 +861,7 @@ export const routes = {
 		empty: true,
 		riskLevel: 'destructive',
 		description:
-			'Changes the name of a container. Other containers that reach it by the old name no longer find it.',
+			'Changes the name of a container. Other containers that reach it by the old name no longer find it. The container Portainer itself runs in is refused.',
 	},
 	'containers.setLimits': {
 		method: 'POST',
@@ -869,7 +869,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			'Changes the memory limit, processor limit or restart policy of a container while it runs. Too little memory gets it killed. Only what you give is changed.',
+			'Changes the memory limit, processor limit or restart policy of a container while it runs. Too little memory gets it killed. Only what you give is changed. The container Portainer itself runs in is refused.',
 	},
 	'containers.runCommand': {
 		method: 'POST',
@@ -1033,7 +1033,8 @@ export const routes = {
 		empty: true,
 		riskLevel: 'destructive',
 		irreversible: true,
-		description: 'Deletes a swarm service and stops its copies. Volumes stay.',
+		description:
+			'Deletes a swarm service and stops its copies. Volumes stay. The one Portainer itself runs in is refused.',
 	},
 	'services.getLogs': {
 		method: 'GET',
@@ -1050,7 +1051,7 @@ export const routes = {
 		empty: true,
 		riskLevel: 'destructive',
 		description:
-			'Changes how many copies of a swarm service run. 0 takes it offline.',
+			'Changes how many copies of a swarm service run. 0 takes it offline. The one Portainer itself runs in is refused.',
 	},
 	'services.listTasks': {
 		method: 'GET',

@@ -8,6 +8,7 @@ import {
 	parseAllDocuments,
 	visit,
 } from 'yaml';
+import type { Raw } from './transport';
 
 /** Stands in the place of a value that can be a password. */
 export const HIDDEN = '<hidden>';
@@ -54,7 +55,7 @@ const HOLDS = new Set(
 export class Unreadable extends Error {}
 
 // A number is taken as it is written: 1.10 and a very long one would change otherwise.
-const text = (node: unknown) =>
+const text = (node: Raw) =>
 	isScalar(node) && node.value !== null && node.value !== undefined
 		? typeof node.value === 'string'
 			? node.value
@@ -131,7 +132,7 @@ function spots(file: string): { found: Spot[]; sure: boolean } {
 			});
 			continue;
 		}
-		const real = (node: unknown) => {
+		const real = (node: Raw) => {
 			if (!isAlias(node)) return node;
 			if (++aliases > MOST.aliases) throw new Unreadable();
 			return node.resolve(document);
@@ -139,7 +140,7 @@ function spots(file: string): { found: Spot[]; sure: boolean } {
 		const field = (map: YAMLMap, name: string) =>
 			text(real(map.get(name, true)));
 		/** What a map in a list, or a whole document, is called. */
-		const called = (node: unknown) => {
+		const called = (node: Raw) => {
 			if (!isMap(node)) return undefined;
 			const kind = compose ? undefined : field(node, 'kind');
 			if (!kind) return field(node, 'name');
@@ -161,7 +162,7 @@ function spots(file: string): { found: Spot[]; sure: boolean } {
 			else found.set(spot.from, { ...spot, paths: [path] });
 		};
 		const add = (
-			entry: unknown,
+			entry: Raw,
 			path: string | undefined,
 			name: string,
 			line = false,
@@ -188,7 +189,7 @@ function spots(file: string): { found: Spot[]; sure: boolean } {
 				keep({ from, to, value: rest, name: label }, join(path, label));
 		};
 		// Everything below a node that holds variables, whatever form it has.
-		const all = (entry: unknown, path: string | undefined, depth = 0): void => {
+		const all = (entry: Raw, path: string | undefined, depth = 0): void => {
 			step();
 			const node = real(entry);
 			if (depth > 20) throw new Unreadable();
@@ -208,7 +209,7 @@ function spots(file: string): { found: Spot[]; sure: boolean } {
 				}
 		};
 		// Kubernetes: a list of { name, value }.
-		const named = (node: unknown, path: string | undefined) => {
+		const named = (node: Raw, path: string | undefined) => {
 			const list = real(node);
 			if (!isSeq(list)) return all(list, path);
 			for (const entry of list.items) {

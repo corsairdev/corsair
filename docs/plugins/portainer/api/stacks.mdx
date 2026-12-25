@@ -295,7 +295,7 @@ await corsair.portainer.api.stacks.createOnSwarm({
 
 `stacks.delete`
 
-Deletes a stack with its containers, networks and file. Volumes of Docker stacks stay. For a Kubernetes stack everything in its manifest is deleted, and that can include volumes with their data. If the manifest holds a Namespace, EVERYTHING in that namespace goes, also what other stacks put there.
+Deletes a stack with its containers, networks and file. Volumes of Docker stacks stay. For a Kubernetes stack everything in its manifest is deleted, and that can include volumes with their data. If the manifest holds a Namespace, EVERYTHING in that namespace goes, also what other stacks put there. The one Portainer itself runs in is refused.
 
 **Risk:** `destructive` · **Irreversible**
 
@@ -495,7 +495,7 @@ await corsair.portainer.api.stacks.list({});
 
 `stacks.redeployFromGit`
 
-Fetches the file of a stack from its Git repository again and deploys it. EVERY container of a Docker stack is replaced, changed or not. Variables you don't name stay as they are. A stopped stack would be started by this, so it is refused without startStopped. A Docker stack answers before the deployment is done: see Status of stacks.get. A change someone else makes to the variables at the same moment can be undone.
+Fetches the file of a stack from its Git repository again and deploys it. EVERY container of a Docker stack is replaced, changed or not. Variables you don't name stay as they are. A stopped stack would be started by this, so it is refused without startStopped. A Docker stack answers before the deployment is done: see Status of stacks.get. A change someone else makes to the variables at the same moment can be undone. The one Portainer itself runs in is refused.
 
 **Risk:** `destructive`
 
@@ -653,7 +653,7 @@ await corsair.portainer.api.stacks.start({ stackId: 900004 });
 
 `stacks.stop`
 
-Stops a stack by removing its containers and networks. Files the containers wrote outside their volumes are lost. Volumes with a name and the file of the stack stay. Data in volumes without a name stays behind there, and the stack starts with EMPTY ones again.
+Stops a stack by removing its containers and networks. Files the containers wrote outside their volumes are lost. Volumes with a name and the file of the stack stay. Data in volumes without a name stays behind there, and the stack starts with EMPTY ones again. The one Portainer itself runs in is refused.
 
 **Risk:** `destructive` · **Irreversible**
 
@@ -737,7 +737,7 @@ await corsair.portainer.api.stacks.stop({ stackId: 900004 });
 
 `stacks.update`
 
-Changes the file or the environment variables of a stack and deploys it again. Its containers are replaced where something changed. Values shown as &lt;hidden&gt; stay as they are, and so do variables you don't name. A stopped stack would be started by this, so it is refused without startStopped. A Docker stack answers before the deployment is done: see Status of stacks.get. If that fails, the old file comes back, but the new variables stay. On Kubernetes, what you take out of the file stays in the cluster. A change someone else makes at the same moment can be undone. A stack from Git is refused, because this would cut it off from its repository.
+Changes the file or the environment variables of a stack and deploys it again. Its containers are replaced where something changed. Values shown as &lt;hidden&gt; stay as they are, and so do variables you don't name. A stopped stack would be started by this, so it is refused without startStopped. A Docker stack answers before the deployment is done: see Status of stacks.get. If that fails, the old file comes back, but the new variables stay. On Kubernetes, what you take out of the file stays in the cluster. A change someone else makes at the same moment can be undone. A stack from Git is refused, because this would cut it off from its repository. So is the one Portainer itself runs in.
 
 **Risk:** `destructive`
 

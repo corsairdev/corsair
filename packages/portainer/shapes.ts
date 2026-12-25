@@ -1,19 +1,19 @@
 import { hide } from './hidden';
+import type { Raw } from './transport';
 
 // What the server sends has passed no schema yet, and it holds more than an agent may see:
 // variables, commands, labels and options can hold passwords. Only named parts go on.
-type Loose = Record<string, unknown>;
-export const record = (value: unknown): Loose =>
+type Loose = Record<string, Raw>;
+export const record = (value: Raw): Loose =>
 	value && typeof value === 'object' && !Array.isArray(value)
 		? (value as Loose)
 		: {};
-export const items = (value: unknown) =>
+export const items = (value: Raw) =>
 	Array.isArray(value) ? value.map(record) : [];
-const keys = (value: unknown) => Object.keys(record(value)).sort();
-const text = (value: unknown) =>
-	typeof value === 'string' ? value : undefined;
+const keys = (value: Raw) => Object.keys(record(value)).sort();
+const text = (value: Raw) => (typeof value === 'string' ? value : undefined);
 /** The named fields that have a value. */
-const take = (value: unknown, names: string): Loose =>
+const take = (value: Raw, names: string): Loose =>
 	Object.fromEntries(
 		names
 			.split(' ')
@@ -21,7 +21,7 @@ const take = (value: unknown, names: string): Loose =>
 			.filter(([, found]) => found !== undefined && found !== null),
 	);
 /** The server writes an empty list as null. What is no list goes on to the schema, which refuses it. */
-const each = (value: unknown, shape: (item: Loose) => Loose) =>
+const each = (value: Raw, shape: (item: Loose) => Loose) =>
 	Array.isArray(value)
 		? value.map((item) => shape(record(item)))
 		: value === null
@@ -29,17 +29,16 @@ const each = (value: unknown, shape: (item: Loose) => Loose) =>
 			: value;
 
 /** Names of variables, from NAME=value lines or { name, value } pairs. */
-const variables = (value: unknown) =>
+const variables = (value: Raw) =>
 	(Array.isArray(value) ? value : [])
 		.map((item) =>
 			typeof item === 'string' ? item.split('=')[0] : text(record(item).name),
 		)
 		.filter((name) => name);
 /** An address without the sign-in some people put in it. */
-const address = (value: unknown) =>
-	text(value)?.replace(/\/\/[^/?#@\s]*@/, '//');
+const address = (value: Raw) => text(value)?.replace(/\/\/[^/?#@\s]*@/, '//');
 
-const belongs = (labels: unknown) => {
+const belongs = (labels: Raw) => {
 	const {
 		[`com.docker.compose.project`]: project,
 		[`com.docker.stack.namespace`]: swarm,
@@ -51,7 +50,7 @@ const belongs = (labels: unknown) => {
 		labelNames: keys(labels),
 	};
 };
-const access = (value: unknown) => {
+const access = (value: Raw) => {
 	const control = record(record(value).ResourceControl ?? value);
 	return control.Id === undefined
 		? undefined
@@ -61,11 +60,11 @@ const access = (value: unknown) => {
 				teamIds: items(control.TeamAccesses).map(({ TeamId }) => TeamId),
 			};
 };
-const controlled = (value: unknown) => {
+const controlled = (value: Raw) => {
 	const control = access(value);
 	return control ? { access: control } : {};
 };
-const ids = (value: unknown) => keys(value).map(Number);
+const ids = (value: Raw) => keys(value).map(Number);
 
 /** Portainer marks the container it runs in. */
 const itself = (item: Loose) =>
@@ -144,10 +143,10 @@ const usage = (item: Loose): Loose => {
 		blkio_stats,
 		pids_stats,
 	} = item;
-	const number = (value: unknown) => (typeof value === 'number' ? value : 0);
-	const total = (stats: unknown) =>
+	const number = (value: Raw) => (typeof value === 'number' ? value : 0);
+	const total = (stats: Raw) =>
 		number(record(record(stats).cpu_usage).total_usage);
-	const system = (stats: unknown) => number(record(stats).system_cpu_usage);
+	const system = (stats: Raw) => number(record(stats).system_cpu_usage);
 	const spent = total(cpu_stats) - total(precpu_stats);
 	const passed = system(cpu_stats) - system(precpu_stats);
 	const cached = number(record(record(memory_stats).stats).inactive_file);
@@ -295,7 +294,7 @@ const stack = (item: Loose): Loose => {
 		...controlled(item.ResourceControl),
 	};
 };
-const file = (value: unknown, name: string) => {
+const file = (value: Raw, name: string) => {
 	const content = record(value)[name];
 	if (typeof content !== 'string') return value;
 	try {
@@ -347,7 +346,7 @@ const user = (item: Loose): Loose => take(item, 'Id Username Role');
 
 const at = (item: Loose) =>
 	take(item.metadata, 'name namespace creationTimestamp');
-const conditions = (value: unknown) =>
+const conditions = (value: Raw) =>
 	items(record(value).conditions).map((condition) =>
 		take(condition, 'type status reason message lastTransitionTime'),
 	);
@@ -369,7 +368,7 @@ const deployment = (item: Loose): Loose => ({
 	})),
 	conditions: conditions(item.status),
 });
-const phase = (value: unknown) =>
+const phase = (value: Raw) =>
 	Object.fromEntries(
 		Object.entries(record(value)).map(([name, details]) => [
 			name,
@@ -496,7 +495,7 @@ const happened = (item: Loose): Loose => ({
 });
 
 /** Docker writes null when it removed none. Without the list nothing shows what happened. */
-const removed = (reply: unknown, name: string) => {
+const removed = (reply: Raw, name: string) => {
 	const { [name]: list, SpaceReclaimed } = record(reply);
 	return {
 		[name]: list === null ? [] : list,
@@ -504,7 +503,7 @@ const removed = (reply: unknown, name: string) => {
 	};
 };
 
-const shapes: Record<string, (reply: unknown) => unknown> = {
+const shapes: Record<string, (reply: Raw) => Raw> = {
 	'environments.list': (reply) => each(reply, environment),
 	'environmentGroups.list': (reply) => each(reply, group),
 	'docker.listEvents': (reply) => each(reply, happened),
@@ -609,10 +608,10 @@ const ONE: readonly [ids: RegExp, shape: (item: Loose) => Loose][] = [
 ];
 
 /** The same without the fields that have no value: some schemas take only what JSON can say. */
-const whole = (value: unknown): unknown => JSON.parse(JSON.stringify(value));
+const whole = (value: Raw): Raw => JSON.parse(JSON.stringify(value));
 
 /** Keeps the parts of a reply that an agent may see. */
-export function shape(id: string, reply: unknown) {
+export function shape(id: string, reply: Raw) {
 	const one = ONE.find(([ids]) => ids.test(id))?.[1] ?? shapes[id];
 	// Only a list may be null. Text, numbers and nothing stay as they are, and the schema refuses them.
 	if (!one || (typeof reply !== 'object' && reply !== null)) return reply;
