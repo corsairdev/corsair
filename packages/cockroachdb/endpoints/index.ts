@@ -14,6 +14,7 @@ type Output<K extends Id> = z.output<(typeof outputs)[K]>;
 
 // Below these fields the keys are the customer's own words, so an error stops at the field.
 const ownKeys = new Set<PropertyKey>([
+	'otlp_headers',
 	'labels',
 	'region_nodes',
 	'region_machine_specs',

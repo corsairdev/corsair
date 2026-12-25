@@ -176,6 +176,7 @@ const codes: Record<number, string> = {
 	14: 'UNAVAILABLE',
 	16: 'UNAUTHENTICATED',
 };
+// The body of an error can be anything until it is read here.
 function errorInfo(data: unknown): {
 	failed: boolean;
 	code?: string;

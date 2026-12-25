@@ -206,6 +206,43 @@ it('leaves saved secrets out of log export and Migration Assistant replies', asy
 		),
 	).not.toContain('private');
 });
+it('takes an empty resource for an organization role and an empty folder for the top level', async () => {
+	const mock = intercept();
+	mock.mockImplementation(async () =>
+		Response.json({ roles: [], id: 'f1', name: 'x', parent_id: '' }),
+	);
+	await call('roles.add', {
+		user_id: 'u1',
+		resource_type: 'ORGANIZATION',
+		resource_id: '',
+		role_name: 'ORG_MEMBER',
+	}).catch(() => {});
+	await call('folders.move', { folder_id: 'f1', body: { parent_id: '' } });
+	expect(mock.mock.calls.map(([url]) => String(url))).toEqual([
+		'https://cockroachlabs.cloud/api/v1/roles/u1/ORGANIZATION//ORG_MEMBER',
+		'https://cockroachlabs.cloud/api/v1/folders/f1',
+	]);
+	await expect(
+		call('roles.add', {
+			user_id: '',
+			resource_type: 'ORGANIZATION',
+			resource_id: '',
+			role_name: 'ORG_MEMBER',
+		}),
+	).rejects.toThrow('Invalid CockroachDB');
+});
+it('does not repeat a log header name in an error', async () => {
+	await expect(
+		call('logExport.enable', {
+			cluster_id: 'c1',
+			body: {
+				type: 'OTLP_HTTP',
+				log_name: 'x',
+				otlp_headers: { 'x-private': 1 },
+			},
+		}),
+	).rejects.toThrow(/input at body\.otlp_headers$/);
+});
 it('passes next_page back as the page', async () => {
 	const mock = intercept();
 	mock

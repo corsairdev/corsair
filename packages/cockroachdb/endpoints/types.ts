@@ -389,7 +389,7 @@ const createClusterSpecificationInput = z.strictObject({
 		.describe(
 			'labels are key-value pairs used to organize and categorize resources.',
 		),
-	parent_id: identifier
+	parent_id: anyId
 		.optional()
 		.describe(
 			'Preview: The parent ID is a folder ID. An empty string or "root" will create a cluster at the root level.',
@@ -1132,7 +1132,7 @@ export const cockroachdbEndpointInputSchemas = {
 				.describe(
 					'HostClusterUpdateSpecification updates a cluster that holds virtual clusters.',
 				),
-			parent_id: identifier
+			parent_id: anyId
 				.optional()
 				.describe(
 					'Preview: The parent ID is a folder ID. An empty string or "root" represents the root level.',
@@ -2071,7 +2071,7 @@ export const cockroachdbEndpointInputSchemas = {
 					'labels are key-value pairs used to organize and categorize resources.',
 				),
 			name: z.string(),
-			parent_id: identifier
+			parent_id: anyId
 				.optional()
 				.describe(
 					'The parent ID is a folder ID. An empty string or "root" will create a folder at the root level.',
@@ -2092,7 +2092,13 @@ export const cockroachdbEndpointInputSchemas = {
 	}),
 	'folders.move': z.strictObject({
 		folder_id: segment,
-		body: z.strictObject({ parent_id: identifier.optional() }),
+		body: z.strictObject({
+			parent_id: anyId
+				.optional()
+				.describe(
+					'The folder to move into. An empty string or "root" moves it to the top level.',
+				),
+		}),
 	}),
 	'folders.remove': z.strictObject({ folder_id: segment }),
 	'invoices.list': z.strictObject({
@@ -2167,9 +2173,11 @@ export const cockroachdbEndpointInputSchemas = {
 		resource_type: segment.describe(
 			'resource_type is the type of resource the role applies to.',
 		),
-		resource_id: segment.describe(
-			'resource_id is the ID of the resource the role applies to. Pass an empty string for organization-scoped roles.',
-		),
+		resource_id: z
+			.union([z.literal(''), segment])
+			.describe(
+				'The cluster or folder. Pass an empty string for a role on the whole organization.',
+			),
 		role_name: segment.describe('role_name is the role to grant.'),
 	}),
 	'roles.remove': z.strictObject({
@@ -2179,9 +2187,11 @@ export const cockroachdbEndpointInputSchemas = {
 		resource_type: segment.describe(
 			'resource_type is the type of resource the role applies to.',
 		),
-		resource_id: segment.describe(
-			'resource_id is the ID of the resource the role applies to. Pass an empty string for organization-scoped roles.',
-		),
+		resource_id: z
+			.union([z.literal(''), segment])
+			.describe(
+				'The cluster or folder. Pass an empty string for a role on the whole organization.',
+			),
 		role_name: segment.describe('role_name is the role to revoke.'),
 	}),
 	'roles.findPerson': z.strictObject({
@@ -2554,7 +2564,7 @@ export const cockroachdbEndpointInputSchemas = {
 					'labels are key-value pairs used to organize and categorize resources.',
 				),
 			name: z.string().describe('The name of the cluster.'),
-			parent_id: identifier
+			parent_id: anyId
 				.optional()
 				.describe(
 					'The parent ID is a folder ID. An empty string or "root" will create a cluster at the root level.',
@@ -2593,7 +2603,7 @@ export const cockroachdbEndpointInputSchemas = {
 				.describe(
 					'labels are key-value pairs used to organize and categorize resources. If the labels field is included in the request, any existing labels on the cluster that are not included are removed, and any new labels specified are added. If the labels field is omitted from the request entirely, all existing labels remain unchanged.',
 				),
-			parent_id: identifier
+			parent_id: anyId
 				.optional()
 				.describe(
 					'The parent ID is a folder ID. An empty string or "root" moves the cluster to the root level. Omit to leave the cluster where it is.',
