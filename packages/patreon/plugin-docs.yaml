@@ -14,7 +14,7 @@ overviewNote: |
 
   - **`managed`**: creators sign in with Patreon through Corsair Hub. There is no client to register, and Hub renews the token. It has no early access to Live.
   - **`api_key`** (the default): the **Creator’s Access Token** of a v2 client from [Patreon’s Clients & API Keys page](https://www.patreon.com/portal/registration/register-clients). It reads your own campaign. Replace it when it expires.
-  - **`oauth_2`**: creators sign in through your own client. Set its redirect URI to `https://auth.corsair.dev/oauth/callback`. Corsair renews the token.
+  - **`oauth_2`**: creators sign in through your own client. Set its redirect URI to `https://auth.corsair.dev/oauth/callback`, or to your `manual.redirectUri` if you run sign-in without Hub. Corsair renews the token.
 
   Patreon requires a verified email for sign-in.
 
@@ -22,7 +22,7 @@ overviewNote: |
 
   Patreon returns only the fields you request. Each read has a default selection. Supply `fields` to replace it with a mapping from resource type to attribute names, or `fields: {}` for IDs and types alone. Use `include` for relationships such as `currently_entitled_tiers` and request their attributes under `fields.tier`. Related resources appear in `included`. See [the v2 resource reference](https://docs.patreon.com/#apiv2-resources) for field names. Members can hide their identity, so names and contact information can be null.
 
-  The default OAuth scopes cover identity, memberships, campaigns, member details, posts and webhook management. Set the plugin’s `scopes` option to request a smaller set. For the three [early-access Live calls](https://docs.patreon.com/#post-api-oauth2-v2-lives), eligible clients can add `campaigns.lives` and `w:campaigns.lives`. Use `pre_live` with a scheduled time or `live` to start immediately. The plugin omits stream keys and RTMP URLs from results.
+  The default OAuth scopes cover identity, memberships, campaigns, member details, posts and webhook management. With your own client, set the plugin’s `scopes` option to request a smaller set. Hub sets the scopes for `managed`. For the three [early-access Live calls](https://docs.patreon.com/#post-api-oauth2-v2-lives), eligible clients can add `campaigns.lives` and `w:campaigns.lives`. Use `pre_live` with a scheduled time or `live` to start immediately. The plugin omits stream keys and RTMP URLs from results.
 
   When automatic subscriptions are enabled, Corsair registers all nine v2 triggers for an account with one campaign. A user token needs `campaigns` and `w:campaigns.webhook`, plus `campaigns.members` and `campaigns.posts` for the corresponding data. To configure delivery manually, use [the webhook portal](https://www.patreon.com/portal/registration/register-webhooks) or `webhooks.create`. Store the signing secret as `webhook_signature` on the account. Only creation can return this secret. Receiver URLs are omitted from results. For multiple tenants, give each tenant a separate URL with `?tenantId=` and a separate secret.
 
