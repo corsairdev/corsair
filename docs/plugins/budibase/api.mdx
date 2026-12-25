@@ -14,7 +14,7 @@ description: "API reference for the Budibase plugin in Corsair: every `budibase.
 
 `queries.execute`
 
-Runs any saved query, also one that adds, changes or deletes data in the connected database or service. For SQL that changes rows, Budibase says it worked also when no row fitted.
+Runs a saved query, with everything its maker put into it. Budibase cannot say whether it only reads, also when it is marked as a read. For SQL that changes rows, Budibase says it worked also when no row fitted. For a web service, a refusal comes back as data: read it before you call this done. Budibase sends a failed request twice.
 
 **Risk:** `destructive` · **Irreversible**
 
@@ -29,42 +29,7 @@ await corsair.budibase.api.queries.execute({ query_id: 'query_datasource_plus_61
 | `query_id` | `string` | Yes | Query, from queries.search |
 | `workspace_id` | `string` | Yes | Workspace, from workspaces.search: app_dev_... for development, app_... for live data |
 | `parameters` | `Record<string, string \| number \| boolean>` | No | Values for the parameters of the query. Those left out take their default |
-| `page` | `string \| number` | No | For queries on web services with pages: page to give |
-| `limit` | `number` | No | For queries on web services with pages: rows per page |
-
-
-
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `data` | `JsonValue[] \| null` | No | — |
-| `pagination` | `JsonValue \| null` | No | — |
-
-
-
----
-
-### read
-
-`queries.read`
-
-Runs a saved query that is marked as a read and has no word in its SQL that changes something, and gives its rows. Others are refused, see queries.execute.
-
-**Risk:** `read`
-
-```ts
-await corsair.budibase.api.queries.read({ query_id: 'query_datasource_plus_61fbe8c1e2a34c0fb94b3b7c9f7d5d6b_a92bb0e7c1d24f6c8d3f5e6a7b8c9d0e', workspace_id: 'app_44da2db79516495483bab8e48f0ff536' });
-```
-
-**Input**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `query_id` | `string` | Yes | Query, from queries.search |
-| `workspace_id` | `string` | Yes | Workspace, from workspaces.search: app_dev_... for development, app_... for live data |
-| `parameters` | `Record<string, string \| number \| boolean>` | No | Values for the parameters of the query. Those left out take their default |
-| `page` | `string \| number` | No | For queries on web services with pages: page to give |
+| `page` | `string \| number` | No | For queries on web services with pages: page to give, a number or the cursor of the last reply |
 | `limit` | `number` | No | For queries on web services with pages: rows per page |
 
 
@@ -84,7 +49,7 @@ await corsair.budibase.api.queries.read({ query_id: 'query_datasource_plus_61fbe
 
 `queries.search`
 
-Lists the saved queries of a workspace, with their text and parameters.
+Lists the saved queries of a workspace with their kind and parameters. SQL is shown up to its first quoted text or comment, and of a web address only the server, because the rest can hold secrets.
 
 **Risk:** `read`
 
@@ -109,14 +74,15 @@ await corsair.budibase.api.queries.search({ workspace_id: 'app_44da2db7951649548
 ```text
 {
   _id?: string | number | null,
+  name?: string | number | null,
   datasourceId?: string | number | null,
   queryVerb?: string | number | null,
-  name?: string | number | null,
   parameters?: {
     name?: string | number | null,
     default?: JsonValue | null
   }[] | null,
-  fields?: JsonValue | null
+  sql?: string | number | null,
+  server?: string | number | null
 }[]
 ```
 </Accordion>
@@ -218,7 +184,7 @@ Adds a row. In a live workspace the automations for new rows run.
 ```ts
 await corsair.budibase.api.rows.create({
 	table_id: 'ta_17125e42c0474b45b9ef5cf2b4d7df05',
-	workspace_id: 'app_44da2db79516495483bab8e48f0ff536',
+	workspace_id: 'app_dev_44da2db79516495483bab8e48f0ff536',
 	values: { city: 'Lyon', amount: 12 },
 });
 ```
@@ -247,12 +213,12 @@ await corsair.budibase.api.rows.create({
 
 `rows.delete`
 
-Deletes a row. In a live workspace the automations for deleted rows run.
+Deletes a row, with its files and its links in other rows. In a live workspace the automations for deleted rows run.
 
 **Risk:** `destructive` · **Irreversible**
 
 ```ts
-await corsair.budibase.api.rows.delete({ table_id: 'ta_17125e42c0474b45b9ef5cf2b4d7df05', row_id: 'ro_ta_17125e42c0474b45b9ef5cf2b4d7df05_4a331f7526174c4d8f5a0cfe446ef804', workspace_id: 'app_44da2db79516495483bab8e48f0ff536' });
+await corsair.budibase.api.rows.delete({ table_id: 'ta_17125e42c0474b45b9ef5cf2b4d7df05', row_id: 'ro_ta_17125e42c0474b45b9ef5cf2b4d7df05_4a331f7526174c4d8f5a0cfe446ef804', workspace_id: 'app_dev_44da2db79516495483bab8e48f0ff536' });
 ```
 
 **Input**
@@ -279,7 +245,7 @@ await corsair.budibase.api.rows.delete({ table_id: 'ta_17125e42c0474b45b9ef5cf2b
 
 `rows.get`
 
-Gives one row, with the rows it refers to.
+Gives one row, with the rows it refers to. In a connected database, at most 500 of each relation are shown.
 
 **Risk:** `read`
 
@@ -311,7 +277,7 @@ await corsair.budibase.api.rows.get({ table_id: 'ta_17125e42c0474b45b9ef5cf2b4d7
 
 `rows.search`
 
-Finds rows of a table with filters, in pages.
+Finds rows of a table with filters, in pages. Of a relation, at most 500 rows are shown: rows.get gives more, if the table is one of Budibase itself.
 
 **Risk:** `read`
 
@@ -419,7 +385,7 @@ await corsair.budibase.api.rows.searchView({ view_id: 'view_ta_17125e42c0474b45b
 
 `rows.update`
 
-Changes the given columns of a row, the others stay. In a live workspace the automations for changed rows run.
+Changes the given columns of a row, the others stay. A relation is replaced by the list given, and rows.search shows only 500 of its rows, so sending back what it showed can cut the rest. In a connected database, a row with a relation of 500 or more is refused unless that relation is given: Budibase would cut it with any change. In a live workspace the automations for changed rows run.
 
 **Risk:** `write`
 
@@ -427,7 +393,7 @@ Changes the given columns of a row, the others stay. In a live workspace the aut
 await corsair.budibase.api.rows.update({
 	table_id: 'ta_17125e42c0474b45b9ef5cf2b4d7df05',
 	row_id: 'ro_ta_17125e42c0474b45b9ef5cf2b4d7df05_4a331f7526174c4d8f5a0cfe446ef804',
-	workspace_id: 'app_44da2db79516495483bab8e48f0ff536',
+	workspace_id: 'app_dev_44da2db79516495483bab8e48f0ff536',
 	values: { city: 'Lyon', amount: 12 },
 });
 ```
@@ -439,7 +405,7 @@ await corsair.budibase.api.rows.update({
 | `table_id` | `string` | Yes | Table, from tables.search |
 | `row_id` | `string` | Yes | Row, from rows.search |
 | `workspace_id` | `string` | Yes | Workspace, from workspaces.search: app_dev_... for development, app_... for live data |
-| `values` | `Record<string, JsonValue>` | Yes | New values by column. null empties one. A relation is replaced by the list given |
+| `values` | `Record<string, JsonValue>` | Yes | New values by column. null empties one, and deletes the stored file of an attachment for good. A relation is replaced by the list given |
 
 
 
@@ -581,7 +547,7 @@ await corsair.budibase.api.tables.create({
 
 `tables.delete`
 
-Deletes a table with its rows and views, and the columns of other tables that refer to it. Refused while a view of another table filters, sorts or calculates with such a column.
+Deletes a table with its rows and views, and the columns of other tables that refer to it. Refused while a view or formula of another table uses such a column. Its row actions are deleted too. With the next publish the live table goes with all its rows. In Budibase 4.6.0 it stays when a column was renamed after the first publish, in it or in a table it is related to.
 
 **Risk:** `destructive` · **Irreversible**
 
@@ -612,7 +578,7 @@ await corsair.budibase.api.tables.delete({ table_id: 'ta_17125e42c0474b45b9ef5cf
 
 `tables.deleteColumns`
 
-Deletes columns with everything in them. Refused while a view filters, sorts or calculates with one. With the next publish they go from the live workspace too.
+Deletes columns with everything in them. Refused while a view filters, sorts or calculates with one, a formula names one, or a static formula of another table uses rows of this one. With the next publish they go from the live workspace too.
 
 **Risk:** `destructive` · **Irreversible**
 
@@ -729,7 +695,7 @@ await corsair.budibase.api.tables.get({ table_id: 'ta_17125e42c0474b45b9ef5cf2b4
 
 `tables.renameColumn`
 
-Renames a column, with its values and where views show it. Refused while a view filters, sorts or calculates with it. Screens and automations that use the old name have to be changed by hand. Do not take a rename back before the next publish: Budibase then makes another column the main one.
+Renames a column, with its values and where views show it. Refused while a view filters, sorts or calculates with it, a formula names it, or a static formula of another table uses rows of this one. Screens and automations that use the old name have to be changed by hand. Do not take a rename back before the next publish: Budibase then makes another column the main one.
 
 **Risk:** `destructive`
 
@@ -845,7 +811,7 @@ await corsair.budibase.api.tables.search({ workspace_id: 'app_44da2db79516495483
 
 `tables.update`
 
-Changes the name or main column of a table, or adds columns. Other columns, rows and views stay, but a view or column, with its data, that someone else adds at the same moment can be lost: Budibase has no version check for this. On every change of a table, Budibase also lets views without a main column of their own show the main column of the table.
+Changes the name or main column of a table, or adds columns. Refused while a static formula of another table uses rows of this one, because Budibase would stop keeping it up to date. Other columns, rows and views stay, but views from old versions of Budibase, which views.search does not list, are lost, and so can be a view or column, with its data, that someone else adds at the same moment: Budibase has no version check for this. On every change of a table, Budibase also lets views without a main column of their own show the main column of the table.
 
 **Risk:** `write`
 
@@ -923,7 +889,7 @@ await corsair.budibase.api.tables.update({ table_id: 'ta_17125e42c0474b45b9ef5cf
 
 `tables.updateColumn`
 
-Changes whether a column is required, or replaces its list of options. Rows stay as they are, also those with an option that is gone.
+Changes whether a column is required, or replaces its list of options. Rows stay as they are, also those with an option that is gone. Refused while a static formula of another table uses rows of this one.
 
 **Risk:** `destructive`
 
@@ -989,7 +955,7 @@ await corsair.budibase.api.tables.updateColumn({
 
 `users.create`
 
-Creates a user who can sign in with this email and password. No email is sent, and there is no role in any workspace yet.
+Creates a user who can sign in with this email and password. No email is sent. Where the server has a default group, the user joins it and gets its roles: check userGroups in the reply.
 
 **Risk:** `destructive`
 
@@ -1324,7 +1290,7 @@ await corsair.budibase.api.users.update({ user_id: 'us_27136d41b0b642fab35831064
 
 `views.create`
 
-Creates a view of a table in the development workspace, with chosen columns and rows, or with calculations such as sums.
+Creates a view of a table in the development workspace, with chosen columns and rows, or with calculations such as sums. A name in use is refused, but a view with this name that someone else makes at the same moment is replaced.
 
 **Risk:** `write`
 
@@ -1875,7 +1841,7 @@ await corsair.budibase.api.workspaces.listGroups({ workspace_id: 'app_dev_44da2d
 
 `workspaces.publish`
 
-Publishes everything in the development workspace to the live one: screens, tables, automations. Live rows stay as they are, rows made in development are not copied.
+Copies the design in development to the live workspace: screens, tables, automations. Apps and automations that are switched off stay off, on the first publish also those never switched on: that is done in the builder, so do not call a workspace live before checking it. Rows made in development are not copied. Live rows stay, but columns renamed or deleted in development change there too, and tables deleted there disappear with their rows (for an exception see tables.delete).
 
 **Risk:** `destructive`
 
@@ -1945,7 +1911,7 @@ await corsair.budibase.api.workspaces.search({});
 
 `workspaces.unpublish`
 
-Takes the live workspace offline, and its automations stop. The live rows are kept for the next publish.
+Takes the live workspace offline. Unpublishing switches every app and automation off. Publishing does not switch them on again: that is done in the builder. The live rows are kept for the next publish.
 
 **Risk:** `destructive`
 

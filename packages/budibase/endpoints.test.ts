@@ -335,7 +335,6 @@ it('uses options only for the default account and refuses a broken key', async (
 });
 
 const PATHS: Partial<Record<Id, readonly string[]>> = {
-	'queries.read': ['query_id'],
 	'queries.execute': ['query_id'],
 	'rows.create': ['table_id'],
 	'rows.get': ['table_id', 'row_id'],

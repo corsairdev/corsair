@@ -11,14 +11,6 @@ export const routes = {
 		description:
 			'Gives counts of users, workspaces, rows and queries, the limits of the licence, and the load of the server.',
 	},
-	'queries.read': {
-		method: 'POST',
-		path: '/queries/{query_id}',
-		body: 'json',
-		riskLevel: 'read',
-		description:
-			'Runs a saved query that is marked as a read and has no word in its SQL that changes something, and gives its rows. Others are refused, see queries.execute.',
-	},
 	'queries.execute': {
 		method: 'POST',
 		path: '/queries/{query_id}',
@@ -26,7 +18,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			'Runs any saved query, also one that adds, changes or deletes data in the connected database or service. For SQL that changes rows, Budibase says it worked also when no row fitted.',
+			'Runs a saved query, with everything its maker put into it. Budibase cannot say whether it only reads, also when it is marked as a read. For SQL that changes rows, Budibase says it worked also when no row fitted. For a web service, a refusal comes back as data: read it before you call this done. Budibase sends a failed request twice.',
 	},
 	'queries.search': {
 		method: 'POST',
@@ -34,7 +26,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'read',
 		description:
-			'Lists the saved queries of a workspace, with their text and parameters.',
+			'Lists the saved queries of a workspace with their kind and parameters. SQL is shown up to its first quoted text or comment, and of a web address only the server, because the rest can hold secrets.',
 	},
 	'roles.assign': {
 		method: 'POST',
@@ -65,7 +57,8 @@ export const routes = {
 		path: '/tables/{table_id}/rows/{row_id}',
 		query: ['workspace_id'],
 		riskLevel: 'read',
-		description: 'Gives one row, with the rows it refers to.',
+		description:
+			'Gives one row, with the rows it refers to. In a connected database, at most 500 of each relation are shown.',
 	},
 	'rows.update': {
 		method: 'PUT',
@@ -73,7 +66,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'write',
 		description:
-			'Changes the given columns of a row, the others stay. In a live workspace the automations for changed rows run.',
+			'Changes the given columns of a row, the others stay. A relation is replaced by the list given, and rows.search shows only 500 of its rows, so sending back what it showed can cut the rest. In a connected database, a row with a relation of 500 or more is refused unless that relation is given: Budibase would cut it with any change. In a live workspace the automations for changed rows run.',
 	},
 	'rows.delete': {
 		method: 'DELETE',
@@ -82,14 +75,15 @@ export const routes = {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			'Deletes a row. In a live workspace the automations for deleted rows run.',
+			'Deletes a row, with its files and its links in other rows. In a live workspace the automations for deleted rows run.',
 	},
 	'rows.search': {
 		method: 'POST',
 		path: '/tables/{table_id}/rows/search',
 		body: 'json',
 		riskLevel: 'read',
-		description: 'Finds rows of a table with filters, in pages.',
+		description:
+			'Finds rows of a table with filters, in pages. Of a relation, at most 500 rows are shown: rows.get gives more, if the table is one of Budibase itself.',
 	},
 	'tables.create': {
 		method: 'POST',
@@ -112,7 +106,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'write',
 		description:
-			'Changes the name or main column of a table, or adds columns. Other columns, rows and views stay, but a view or column, with its data, that someone else adds at the same moment can be lost: Budibase has no version check for this. On every change of a table, Budibase also lets views without a main column of their own show the main column of the table.',
+			'Changes the name or main column of a table, or adds columns. Refused while a static formula of another table uses rows of this one, because Budibase would stop keeping it up to date. Other columns, rows and views stay, but views from old versions of Budibase, which views.search does not list, are lost, and so can be a view or column, with its data, that someone else adds at the same moment: Budibase has no version check for this. On every change of a table, Budibase also lets views without a main column of their own show the main column of the table.',
 	},
 	'tables.updateColumn': {
 		method: 'PUT',
@@ -120,7 +114,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			'Changes whether a column is required, or replaces its list of options. Rows stay as they are, also those with an option that is gone.',
+			'Changes whether a column is required, or replaces its list of options. Rows stay as they are, also those with an option that is gone. Refused while a static formula of another table uses rows of this one.',
 	},
 	'tables.renameColumn': {
 		method: 'PUT',
@@ -128,7 +122,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			'Renames a column, with its values and where views show it. Refused while a view filters, sorts or calculates with it. Screens and automations that use the old name have to be changed by hand. Do not take a rename back before the next publish: Budibase then makes another column the main one.',
+			'Renames a column, with its values and where views show it. Refused while a view filters, sorts or calculates with it, a formula names it, or a static formula of another table uses rows of this one. Screens and automations that use the old name have to be changed by hand. Do not take a rename back before the next publish: Budibase then makes another column the main one.',
 	},
 	'tables.deleteColumns': {
 		method: 'PUT',
@@ -137,7 +131,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			'Deletes columns with everything in them. Refused while a view filters, sorts or calculates with one. With the next publish they go from the live workspace too.',
+			'Deletes columns with everything in them. Refused while a view filters, sorts or calculates with one, a formula names one, or a static formula of another table uses rows of this one. With the next publish they go from the live workspace too.',
 	},
 	'tables.delete': {
 		method: 'DELETE',
@@ -146,7 +140,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			'Deletes a table with its rows and views, and the columns of other tables that refer to it. Refused while a view of another table filters, sorts or calculates with such a column.',
+			'Deletes a table with its rows and views, and the columns of other tables that refer to it. Refused while a view or formula of another table uses such a column. Its row actions are deleted too. With the next publish the live table goes with all its rows. In Budibase 4.6.0 it stays when a column was renamed after the first publish, in it or in a table it is related to.',
 	},
 	'tables.search': {
 		method: 'POST',
@@ -162,7 +156,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			'Creates a user who can sign in with this email and password. No email is sent, and there is no role in any workspace yet.',
+			'Creates a user who can sign in with this email and password. No email is sent. Where the server has a default group, the user joins it and gets its roles: check userGroups in the reply.',
 	},
 	'users.get': {
 		method: 'GET',
@@ -207,7 +201,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'write',
 		description:
-			'Creates a view of a table in the development workspace, with chosen columns and rows, or with calculations such as sums.',
+			'Creates a view of a table in the development workspace, with chosen columns and rows, or with calculations such as sums. A name in use is refused, but a view with this name that someone else makes at the same moment is replaced.',
 	},
 	'views.get': {
 		method: 'GET',
@@ -285,7 +279,7 @@ export const routes = {
 		path: '/workspaces/{workspace_id}/publish',
 		riskLevel: 'destructive',
 		description:
-			'Publishes everything in the development workspace to the live one: screens, tables, automations. Live rows stay as they are, rows made in development are not copied.',
+			'Copies the design in development to the live workspace: screens, tables, automations. Apps and automations that are switched off stay off, on the first publish also those never switched on: that is done in the builder, so do not call a workspace live before checking it. Rows made in development are not copied. Live rows stay, but columns renamed or deleted in development change there too, and tables deleted there disappear with their rows (for an exception see tables.delete).',
 	},
 	'workspaces.unpublish': {
 		method: 'POST',
@@ -293,7 +287,7 @@ export const routes = {
 		empty: true,
 		riskLevel: 'destructive',
 		description:
-			'Takes the live workspace offline, and its automations stop. The live rows are kept for the next publish.',
+			'Takes the live workspace offline. Unpublishing switches every app and automation off. Publishing does not switch them on again: that is done in the builder. The live rows are kept for the next publish.',
 	},
 	'workspaces.listGroups': {
 		method: 'GET',

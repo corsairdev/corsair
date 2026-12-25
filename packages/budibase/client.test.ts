@@ -53,6 +53,8 @@ afterEach(() => {
 	expect(replies).toHaveLength(0);
 	jest.restoreAllMocks();
 });
+/** The request that does it. After a change of rights, the users are read again. */
+const lastChange = (id: Id) => calls.at(id.startsWith('roles.') ? -2 : -1);
 const last = () => `${calls.at(-1)?.method} ${calls.at(-1)?.url}`;
 
 const HEX = '44da2db79516495483bab8e48f0ff536';
@@ -101,6 +103,29 @@ const schema = {
 	},
 };
 const orders = { _id: TA, name: 'orders', primaryDisplay: 'city', schema };
+const bare = { ...orders, schema: { city: schema.city } };
+/** The other side of the relation. */
+const customers = {
+	_id: 'ta_customers',
+	name: 'customers',
+	schema: {
+		name: { type: 'string', name: 'name' },
+		orders: {
+			type: 'link',
+			name: 'orders',
+			tableId: TA,
+			fieldName: 'customer',
+			relationshipType: 'many-to-one',
+		},
+	},
+};
+const withFormula = (formula: string, formulaType = 'static') => ({
+	...customers,
+	schema: {
+		...customers.schema,
+		total: { type: 'formula', name: 'total', formula, formulaType },
+	},
+});
 const row = { _id: RO, city: 'Lyon', amount: 12 };
 const view = {
 	id: VI,
@@ -362,14 +387,14 @@ const wants: [Id, Args, unknown[], string, unknown?][] = [
 	[
 		'tables.update',
 		{ ...T, name: 'sales' },
-		[orders, [view, { ...view, id: `view_ta_other_${HEX}` }], orders],
+		[orders, [orders], [view, { ...view, id: `view_ta_other_${HEX}` }], orders],
 		`PUT tables/${TA}`,
 		{ name: 'sales', primaryDisplay: 'city', schema, views },
 	],
 	[
 		'tables.update',
 		{ ...T, add_columns: [{ name: 'note', type: 'longform' }] },
-		[orders, [], orders],
+		[orders, [orders], [], orders],
 		`PUT tables/${TA}`,
 		{
 			name: 'orders',
@@ -388,7 +413,7 @@ const wants: [Id, Args, unknown[], string, unknown?][] = [
 	[
 		'tables.updateColumn',
 		{ ...T, column: 'state', options: ['new'], required: true },
-		[orders, [view], orders],
+		[orders, [orders], [view], orders],
 		`PUT tables/${TA}`,
 		{
 			name: 'orders',
@@ -410,7 +435,7 @@ const wants: [Id, Args, unknown[], string, unknown?][] = [
 	[
 		'tables.updateColumn',
 		{ ...T, column: 'city', required: false },
-		[orders, [], orders],
+		[orders, [orders], [], orders],
 		`PUT tables/${TA}`,
 		{
 			name: 'orders',
@@ -427,40 +452,64 @@ const wants: [Id, Args, unknown[], string, unknown?][] = [
 	],
 	[
 		'tables.renameColumn',
-		{ ...T, column: 'city', new_name: 'town' },
-		[orders, [plain], [plain], orders],
+		{ ...T, column: 'state', new_name: 'kind' },
+		[orders, [orders], [plain], [plain], orders],
 		`PUT tables/${TA}`,
 		{
 			name: 'orders',
-			primaryDisplay: 'town',
-			schema: {
-				town: { ...schema.city, name: 'town' },
-				...Object.fromEntries(
-					Object.entries(schema).filter(([name]) => name !== 'city'),
+			primaryDisplay: 'city',
+			schema: Object.fromEntries(
+				Object.entries(schema).map(([name, column]) =>
+					name === 'state'
+						? ['kind', { ...column, name: 'kind' }]
+						: [name, column],
 				),
-			},
-			views: {
-				Big: {
-					...views.Big,
-					sort: undefined,
-					schema: {
-						...views.Big.schema,
-						city: { visible: true, order: 1 },
-						town: { visible: true },
-					},
-				},
-			},
-			_rename: { old: 'city', updated: 'town' },
+			),
+			views: { Big: { ...views.Big, sort: undefined } },
+			_rename: { old: 'state', updated: 'kind' },
 		},
 	],
 	[
 		'tables.deleteColumns',
 		{ ...T, columns: ['nr'] },
-		[orders, [view], [view], orders],
+		[orders, [orders], [view], [view], orders],
 		`PUT tables/${TA}`,
 		{ name: 'orders', primaryDisplay: 'city', schema: noNumber, views },
 	],
-	['tables.delete', T, [orders, [view], orders], `DELETE tables/${TA}`],
+	[
+		'tables.renameColumn',
+		{ ...T, column: 'city', new_name: 'town' },
+		[bare, [bare], [], [], bare],
+		`PUT tables/${TA}`,
+		{
+			name: 'orders',
+			primaryDisplay: 'town',
+			schema: { town: { ...schema.city, name: 'town' } },
+			views: {},
+			_rename: { old: 'city', updated: 'town' },
+		},
+	],
+	[
+		'tables.deleteColumns',
+		{ ...T, columns: ['city', 'label'] },
+		[orders, [orders], [], [], orders],
+		`PUT tables/${TA}`,
+		{
+			name: 'orders',
+			schema: Object.fromEntries(
+				Object.entries(schema).filter(
+					([name]) => name !== 'city' && name !== 'label',
+				),
+			),
+			views: {},
+		},
+	],
+	[
+		'tables.delete',
+		T,
+		[orders, [orders, customers], [view], orders],
+		`DELETE tables/${TA}`,
+	],
 	[
 		'rows.search',
 		T,
@@ -672,7 +721,7 @@ const wants: [Id, Args, unknown[], string, unknown?][] = [
 	['views.delete', V, [view, null], `DELETE views/${VI}`],
 	['queries.search', W, [[query]], 'POST queries/search', {}],
 	[
-		'queries.read',
+		'queries.execute',
 		{ ...Q, parameters: { city: 'Nice' }, page: 2, limit: 10 },
 		[[query], [row]],
 		`POST queries/${QU}`,
@@ -737,6 +786,7 @@ const wants: [Id, Args, unknown[], string, unknown?][] = [
 		[
 			[user, { ...user, _id: 'us_2', roles: { [LIVE.workspace_id]: 'POWER' } }],
 			{ userIds: [US] },
+			[{ ...user, roles: { [LIVE.workspace_id]: 'POWER' } }],
 		],
 		'POST roles/assign',
 		{ userIds: [US], role: { appId: W.workspace_id, roleId: 'POWER' } },
@@ -744,28 +794,28 @@ const wants: [Id, Args, unknown[], string, unknown?][] = [
 	[
 		'roles.assign',
 		{ user_ids: [US], access: 'global_admin' },
-		[[user], { userIds: [US] }],
+		[[user], { userIds: [US] }, [{ ...user, admin: { global: true } }]],
 		'POST roles/assign',
 		{ userIds: [US], admin: true },
 	],
 	[
 		'roles.unassign',
 		{ user_ids: [US], access: 'workspace_builder', ...W },
-		[[user], { userIds: [US] }],
+		[[user], { userIds: [US] }, [{ ...user, builder: {} }]],
 		'POST roles/unassign',
 		{ userIds: [US], appBuilder: { appId: W.workspace_id } },
 	],
 	[
 		'roles.unassign',
 		{ user_ids: [US], access: 'role', role_id: 'BASIC', ...W },
-		[[user], { userIds: [US] }],
+		[[user], { userIds: [US] }, [{ ...user, roles: {} }]],
 		'POST roles/unassign',
 		{ userIds: [US], role: { appId: W.workspace_id, roleId: 'BASIC' } },
 	],
 	[
 		'roles.assign',
 		{ user_ids: [US], access: 'global_builder' },
-		[[user], { userIds: [US] }],
+		[[user], { userIds: [US] }, [{ ...user, builder: { global: true } }]],
 		'POST roles/assign',
 		{ userIds: [US], builder: true },
 	],
@@ -782,8 +832,9 @@ test.each(wants)(
 		expect(inputs[id].safeParse(args)).toMatchObject({ success: true });
 		replies = looks.map(replyOf);
 		await send(options, id, args);
-		expect(last()).toBe(request);
-		expect([calls.at(-1)?.body]).toEqual(body.length ? body : [undefined]);
+		const sent = lastChange(id);
+		expect(`${sent?.method} ${sent?.url}`).toBe(request);
+		expect([sent?.body]).toEqual(body.length ? body : [undefined]);
 		// The header names the workspace of rows and tables, and must not come where the path names one.
 		const inHeader = !/^(workspaces|users|roles)/.test(id);
 		for (const { headers, url } of calls) {
@@ -829,7 +880,6 @@ test.each(CHANGES)(
 	},
 );
 
-const other = { ...query, queryVerb: 'read', parameters: [] };
 test.each<[string, Id, Args, unknown[], string]>([
 	[
 		'a column that is not there',
@@ -865,6 +915,21 @@ test.each<[string, Id, Args, unknown[], string]>([
 		{ ...T, values: { photo: { url: 'x' } } },
 		[orders],
 		'takes no files',
+	],
+	[
+		'a row of a connected database whose relation would be cut',
+		'rows.update',
+		{ ...X, row_id: '%5B7%5D', values: { amount: 1 } },
+		[
+			{ ...orders, _id: X.table_id },
+			{
+				_id: '%5B7%5D',
+				customer: Array.from({ length: 500 }, (_, n) => ({
+					_id: `%5B${n}%5D`,
+				})),
+			},
+		],
+		'500 or more rows in customer',
 	],
 	[
 		'a row of another table',
@@ -933,21 +998,21 @@ test.each<[string, Id, Args, unknown[], string]>([
 		'a column a view filters by',
 		'tables.renameColumn',
 		{ ...T, column: 'city', new_name: 'town' },
-		[orders, [view]],
+		[bare, [bare], [view]],
 		'Big (view_',
 	],
 	[
 		'a column a view sorts by',
 		'tables.deleteColumns',
 		{ ...T, columns: ['amount'] },
-		[orders, [view]],
+		[orders, [orders], [view]],
 		'Big (view_',
 	],
 	[
 		'a column a view calculates with',
 		'tables.deleteColumns',
 		{ ...T, columns: ['amount'] },
-		[orders, [sums]],
+		[orders, [orders], [sums]],
 		'Big (view_',
 	],
 	[
@@ -956,6 +1021,7 @@ test.each<[string, Id, Args, unknown[], string]>([
 		{ ...T, columns: ['customer'] },
 		[
 			orders,
+			[orders],
 			[
 				{
 					id: `view_ta_customers_${HEX}`,
@@ -973,6 +1039,7 @@ test.each<[string, Id, Args, unknown[], string]>([
 		T,
 		[
 			orders,
+			[orders, customers],
 			[
 				view,
 				{
@@ -984,6 +1051,70 @@ test.each<[string, Id, Args, unknown[], string]>([
 			],
 		],
 		'calculate with it: Buyers (view_',
+	],
+	[
+		'a table whose rows a stored formula of another table uses',
+		'tables.update',
+		{ ...T, name: 'sales' },
+		[orders, [orders, withFormula('{{ orders.length }}')]],
+		'static formula total of the table customers',
+	],
+	[
+		'a list of options in such a table',
+		'tables.updateColumn',
+		{ ...T, column: 'state', options: ['new'] },
+		[
+			orders,
+			[
+				orders,
+				withFormula(
+					`{{ js "${Buffer.from('return $("orders").length').toString('base64')}" }}`,
+				),
+			],
+		],
+		'static formula total of the table customers',
+	],
+	[
+		'a new name for a column that a formula names',
+		'tables.renameColumn',
+		{ ...T, column: 'city', new_name: 'town' },
+		[orders, [orders], []],
+		'These formulas use it: label (table orders)',
+	],
+	[
+		'a column that a formula names',
+		'tables.deleteColumns',
+		{ ...T, columns: ['city'] },
+		[orders, [orders], []],
+		'label (table orders)',
+	],
+	[
+		'a column that a formula of another table names',
+		'tables.deleteColumns',
+		{ ...T, columns: ['amount'] },
+		[orders, [orders, withFormula('{{ sum orders.0.amount }}', 'dynamic')], []],
+		'total (table customers)',
+	],
+	[
+		'a relation that a formula on its other side names',
+		'tables.deleteColumns',
+		{ ...T, columns: ['customer'] },
+		[orders, [orders, withFormula('{{ orders.length }}', 'dynamic')], []],
+		'total (table customers)',
+	],
+	[
+		'a table that a formula of another table uses',
+		'tables.delete',
+		T,
+		[orders, [orders, withFormula('{{ orders.length }}', 'dynamic')], []],
+		'total (table customers)',
+	],
+	[
+		'a table that is not in the list of tables',
+		'tables.update',
+		{ ...T, name: 'sales' },
+		[orders, [customers]],
+		'could not be read',
 	],
 	[
 		'a view in the place of another',
@@ -1103,6 +1234,16 @@ test.each<[string, Id, Args, unknown[], string]>([
 		[],
 		'does not show',
 	],
+	[
+		'a hidden value in a filter',
+		'rows.search',
+		{
+			...T,
+			filters: [{ column: 'city', operator: 'equal', value: 'x [hidden]' }],
+		},
+		[],
+		'does not show',
+	],
 ])('changes nothing for %s', async (_, id, args, looks, words) => {
 	replies = looks.map(replyOf);
 	await expect(send(options, id, args)).rejects.toThrow(words);
@@ -1114,97 +1255,209 @@ test.each<[string, Id, Args, unknown[], string]>([
 	).toHaveLength(0);
 });
 
-test.each([
-	['a query that changes data', { ...other, queryVerb: 'update' }],
+test.each<[string, Id, Args, unknown[]]>([
 	[
-		'SQL that changes data behind a query that says it reads',
-		{
-			...other,
-			fields: {
-				sql: 'WITH x AS (DELETE FROM orders RETURNING *) SELECT * FROM x',
-			},
-		},
+		'a formula that is worked out when it is read',
+		'tables.update',
+		{ ...T, name: 'sales' },
+		[orders, [orders, withFormula('{{ orders.length }}', 'dynamic')], []],
 	],
 	[
-		'an update of documents behind a query that says it reads',
-		{
-			...other,
-			fields: { json: '{}', extra: { actionType: 'findOneAndUpdate' } },
-		},
+		'a stored formula about its own table',
+		'tables.update',
+		{ ...T, name: 'sales' },
+		[orders, [orders, withFormula('{{ name }} orders')], []],
 	],
 	[
-		'SQL that hides a change behind a comment in a text',
-		{ ...other, fields: { sql: "select '--'; delete from orders" } },
+		'a formula with a longer name in it',
+		'tables.renameColumn',
+		{ ...T, column: 'state', new_name: 'kind' },
+		[
+			orders,
+			[
+				{
+					...orders,
+					schema: {
+						...schema,
+						label: {
+							...schema.label,
+							formula: '{{ estate }} {{ state2 }} state',
+						},
+					},
+				},
+			],
+			[],
+			[],
+		],
 	],
 	[
-		'SQL that hides a change behind an escaped quote',
-		{ ...other, fields: { sql: "select '\\'; delete from orders --'" } },
+		'a column with the same name in another table',
+		'tables.renameColumn',
+		{ ...T, column: 'state', new_name: 'kind' },
+		[orders, [orders, withFormula('{{ state }}', 'dynamic')], [], []],
 	],
-	[
-		'a comment that MySQL runs',
-		{ ...other, fields: { sql: 'select 1 /*! into outfile "x" */' } },
-	],
-	[
-		'a function that changes something',
-		{ ...other, fields: { sql: "select setval('orders_id', 1)" } },
-	],
-	['a query without a kind', { ...other, queryVerb: undefined }],
-])('does not run %s as a read', async (_, found) => {
-	replies = [replyOf([found])];
-	await expect(send(options, 'queries.read', Q)).rejects.toThrow(
-		'may change something',
-	);
-	expect(calls).toHaveLength(1);
+])('changes a table next to %s', async (_, id, args, looks) => {
+	replies = [...looks, orders].map(replyOf);
+	await send(options, id, args);
+	expect(last()).toBe(`PUT tables/${TA}`);
 });
 
-test.each([
-	'select id, updated_at from orders where created_at > now()',
-	"SELECT * FROM orders WHERE city = 'Lyon' -- the shop in Lyon",
-])('runs %j as a read', async (sql) => {
+// The secret of each is the same, so one look finds it.
+const S = 'S3CRETx9';
+test.each<[string, Args]>([
+	['text', { sql: `select * from orders where a = '${S}'` }],
+	['text of MySQL', { sql: `select * from orders where a = "${S}"` }],
+	['a doubled quote', { sql: `select 'it''s', '${S}'` }],
+	['a quote behind a backslash', { sql: `select 'it\\'s', '${S}'` }],
+	['a quote in a comment', { sql: `select 1 -- don't\nwhere a = '${S}'` }],
+	['a comment', { sql: `select 1 /* ${S} */` }],
+	['a comment of MySQL', { sql: `select 1 # ${S}` }],
+	['a prefixed text', { sql: `select * from a where [password] = N'${S}'` }],
+	['dollar quotes', { sql: `select $tag$${S}$tag$, $$${S}$$` }],
+	['a text of Oracle', { sql: `select q'[it's ${S}]' from dual` }],
+	['a text that is cut off', { sql: `select '${S}` }],
+	[
+		'a value without quotes',
+		{ sql: `alter user kim identified by password = ${S}` },
+	],
+	[
+		'an address of a hook',
+		{ path: `https://hooks.slack.com/services/T0AAA/B0BBB/${S}` },
+	],
+	['a login', { path: `https://${S}@api.example.org/v1` }],
+	['a name and a password', { path: `https://kim:${S}@api.example.org/v1` }],
+	['a query', { path: `https://x.org/run?code=${S}`, queryString: `key=${S}` }],
+	[
+		'a body',
+		{
+			requestBody: `{"city":"${S}"}`,
+			json: `{"city":"${S}"}`,
+			extra: { x: S },
+			authConfigId: S,
+		},
+	],
+])('shows no secret of a saved query: %s', async (_, fields) => {
+	replies = [replyOf([{ ...query, fields }])];
+	const [found] = (await send(options, 'queries.search', W)) as Args[];
+	expect(found).toMatchObject({
+		name: 'By city',
+		queryVerb: 'read',
+		parameters: [{ name: 'city', default: 'Lyon' }],
+	});
+	expect(JSON.stringify(found)).not.toContain(S);
+	expect(JSON.stringify(found)).not.toMatch(/services|run\?|v1/);
+});
+
+test('shows what a saved query is for', async () => {
+	const one = { ...query, schema: { x: 1 }, transformer: `return '${S}'` };
 	replies = [
-		replyOf([{ ...other, fields: { sql } }]),
+		replyOf([
+			{
+				...one,
+				parameters: [
+					{ name: 'api_token', default: S },
+					{ name: 'auth', default: `Bearer ${S}` },
+					{ name: 'link', default: `https://x.org/${S}` },
+					{ name: 'none' },
+				],
+			},
+			{
+				...one,
+				fields: {
+					sql: "update orders set state = {{ state }} where city = 'Lyon'",
+				},
+			},
+			{
+				...one,
+				fields: { path: 'https://api.example.org:8443/orders/5/cancel?x=1' },
+			},
+			{ ...one, fields: { path: 'orders/5' } },
+		]),
+	];
+	const { _id, name, datasourceId, queryVerb, parameters } = query;
+	const base = { _id, name, datasourceId, queryVerb, parameters };
+	expect(await send(options, 'queries.search', W)).toEqual([
+		{
+			...base,
+			sql: 'select * from orders where city = {{ city }}',
+			parameters: [
+				{ name: 'api_token', default: '[hidden]' },
+				{ name: 'auth', default: '[hidden]' },
+				{ name: 'link', default: '[hidden]' },
+				{ name: 'none' },
+			],
+		},
+		{
+			...base,
+			sql: 'update orders set state = {{ state }} where city = [hidden]',
+		},
+		{ ...base, server: 'https://api.example.org:8443' },
+		base,
+	]);
+});
+
+test('hides in rows only what a column calls a secret', async () => {
+	const stored = {
+		_id: RO,
+		key: 'A-1',
+		api_key: S,
+		city: 'password: x',
+		tokens: 5,
+		photo: { key: 'app/x.png', url: '/files/x.png?X-Amz-Signature=abc' },
+		customer: [{ _id: 'ro_1', password: S, primaryDisplay: 'Ana' }],
+		pin_code: null,
+	};
+	const shown = {
+		...stored,
+		api_key: '[hidden]',
+		customer: [{ _id: 'ro_1', password: '[hidden]', primaryDisplay: 'Ana' }],
+	};
+	replies = [
+		replyOf([stored]),
+		replyOf(stored),
+		replyOf([query]),
 		json({
-			data: [row],
+			data: [stored],
 			pagination: { cursor: 'x' },
-			extra: { headers: { cookie: 'x' } },
+			extra: { headers: { cookie: S } },
 		}),
 	];
-	expect(await send(options, 'queries.read', Q)).toEqual({
-		data: [row],
+	expect(await send(options, 'rows.search', T)).toEqual({ rows: [shown] });
+	expect(await send(options, 'rows.get', R)).toEqual({ row: shown });
+	expect(await send(options, 'queries.execute', Q)).toEqual({
+		data: [shown],
 		pagination: { cursor: 'x' },
 	});
 });
 
-test('hides what is called a password or token in a saved query', async () => {
-	replies = [
-		replyOf([
-			{
-				...query,
-				parameters: [
-					{ name: 'api_token', default: 'secret1' },
-					{ name: 'city', default: 'Lyon' },
-				],
-				fields: {
-					path: 'https://kim:secret2@example.org/orders',
-					queryString: 'api_key=secret3&city=Lyon&token={{ x }}',
-					requestBody:
-						'{"password":"secret4","city":"Lyon","list":[{"name":"client_secret","value":"secret5"}]}',
-					sql: "select * from login('x') where password = 'secret 6' and city = 'Lyon'",
-					doubled: `where password = 'my''secret 10' and token = "my""secret 11" and note = 'x'`,
-					cut: "where password = 'secret 12",
-					wide: `where password =${' '.repeat(40)}'secret 13'`,
-					json: '{ "token": "secret7", "city": {{ city }} }',
-					authorization: 'secret8',
-					note: 'Bearer secret9.abc',
-				},
-			},
-		]),
-	];
-	const found = JSON.stringify(await send(options, 'queries.search', W));
-	expect(found).not.toMatch(/secret ?\d/);
-	expect(found.match(/Lyon/g)).toHaveLength(4);
-	expect(found.match(/\[hidden\]/g)?.length).toBeGreaterThanOrEqual(10);
-});
+test.each<[string, Id, Args, unknown]>([
+	[
+		'another role than the one asked for',
+		'roles.assign',
+		{ user_ids: [US], access: 'role', role_id: 'POWER', ...W },
+		{ ...user, roles: { [LIVE.workspace_id]: 'ADMIN' } },
+	],
+	[
+		'no change',
+		'roles.assign',
+		{ user_ids: [US], access: 'global_admin' },
+		user,
+	],
+	[
+		'a right that is still there',
+		'roles.unassign',
+		{ user_ids: [US], access: 'workspace_builder', ...W },
+		user,
+	],
+])(
+	'says when Budibase says yes to a change of rights and the users show %s',
+	async (_, id, args, after) => {
+		replies = [[user], { userIds: [US] }, [after]].map(replyOf);
+		await expect(send(options, id, args)).rejects.toThrow(
+			'Check the outcome before retrying.',
+		);
+	},
+);
 
 test.each<[string, Args, unknown]>([
 	['equal', { value: 'Lyon' }, { equal: { c: 'Lyon' } }],
@@ -1339,28 +1592,50 @@ test('there are changes whose reply is checked', () => {
 test.each(WRITES)(
 	'%s %j takes no odd reply as done',
 	async (id, args, looks) => {
+		// These two answer with nothing when they are done.
+		const blank = id === 'views.delete' || id === 'workspaces.unpublish';
 		for (const odd of [
 			false,
 			0,
 			true,
 			'Failed',
 			[],
+			...(blank ? [] : [{}]),
 			{ status: 'rejected' },
 			{ message: 'Not saved' },
 			{ data: false },
-			...(id === 'queries.execute'
-				? []
-				: [
-						{ data: { status: 'FAILURE' } },
-						{ data: { message: 'Not saved' } },
-					]),
+			{ data: null },
+			{ data: {} },
+			{ data: { _id: 'other', id: 'other', userIds: [] } },
+			{ data: { status: 'FAILURE' } },
+			{ data: { message: 'Not saved' } },
 		]) {
-			// What a query gives is up to the connected database or service.
-			replies = [...looks.slice(0, -1).map(replyOf), json(odd)];
+			// A new record has an id that nobody knows before.
+			if (/\.create$/.test(id) && Object(odd).data?._id) continue;
+			replies = [
+				...looks.slice(0, id.startsWith('roles.') ? 1 : -1).map(replyOf),
+				json(odd),
+			];
 			await expect(send(options, id, args)).rejects.toThrow(
 				'Check the outcome before retrying.',
 			);
 		}
+	},
+);
+
+test.each<[string, Args, number]>([
+	['a shorter relation', { amount: 1 }, 499],
+	['a new list for a long relation', { customer: ['%5B1%5D'] }, 500],
+])(
+	'changes a row of a connected database with %s',
+	async (_, values, length) => {
+		const now = {
+			_id: '%5B7%5D',
+			customer: Array.from({ length }, (_, n) => ({ _id: `%5B${n}%5D` })),
+		};
+		replies = [{ ...orders, _id: X.table_id }, now, now].map(replyOf);
+		await send(options, 'rows.update', { ...X, row_id: '%5B7%5D', values });
+		expect(calls.at(-1)?.body).toEqual(values);
 	},
 );
 
@@ -1388,7 +1663,12 @@ test('gives a right only to users who do not have it', async () => {
 
 test('says when a change went through but its reply cannot be read', async () => {
 	for (const body of ['<html></html>', '{"data":']) {
-		replies = [replyOf(orders), replyOf([]), new Response(body)];
+		replies = [
+			replyOf(orders),
+			replyOf([orders]),
+			replyOf([]),
+			new Response(body),
+		];
 		await expect(send(options, 'tables.delete', T)).rejects.toThrow(
 			'Check the outcome before retrying.',
 		);
@@ -1579,7 +1859,7 @@ const examples: [Id, Args, unknown[], string, unknown?][] = [
 	[
 		'tables.update',
 		{ ...W, table_id: PEOPLE, name: 'new name' },
-		[people, [], people],
+		[people, [people], [], people],
 		`PUT tables/${PEOPLE}`,
 		{ name: 'new name', schema: people.schema, views: {} },
 	],

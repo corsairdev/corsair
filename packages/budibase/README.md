@@ -26,6 +26,6 @@ const result = await corsair.budibase.api.rows.search({"workspace_id": "app_44da
 
 ## Good to know
 
-Tested with Budibase 4.6.0, self-hosted without a licence. It needs version 3.20 or newer. The server takes 10 requests a second. A workspace id that starts with app_dev_ is the one people build in, the same id without dev_ is the live one with the live data. Tables and views are changed in development and go live with workspaces.publish. Tables of connected databases can be read and their rows changed, but the tables themselves are not changed here.
+Tested with Budibase 4.6.0, self-hosted without a licence. It needs version 3.20 or newer. The server takes 10 requests a second. A workspace id that starts with app_dev_ is the one people build in, the same id without dev_ is the live one with the live data. Tables and views are changed in development and go live with workspaces.publish. Tables of connected databases can be read and their rows changed, but the tables themselves are not changed here. In rows and query results, the values of columns called password, token or the like come back as [hidden], everything else as it is.
 
 [Budibase API reference](https://docs.budibase.com/reference)

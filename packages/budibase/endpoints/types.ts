@@ -239,28 +239,6 @@ const calculation = z
 
 export const budibaseEndpointInputSchemas = {
 	'server.getMetrics': z.strictObject({}),
-	'queries.read': z.strictObject({
-		query_id: queryId.describe('Query, from queries.search'),
-		workspace_id: workspaceId.describe(
-			'Workspace, from workspaces.search: app_dev_... for development, app_... for live data',
-		),
-		parameters: parameters
-			.optional()
-			.describe(
-				'Values for the parameters of the query. Those left out take their default',
-			),
-		page: z
-			.union([z.string().min(1), z.number()])
-			.optional()
-			.describe('For queries on web services with pages: page to give'),
-		limit: z
-			.number()
-			.int()
-			.min(1)
-			.max(1000)
-			.optional()
-			.describe('For queries on web services with pages: rows per page'),
-	}),
 	'queries.execute': z.strictObject({
 		query_id: queryId.describe('Query, from queries.search'),
 		workspace_id: workspaceId.describe(
@@ -274,7 +252,9 @@ export const budibaseEndpointInputSchemas = {
 		page: z
 			.union([z.string().min(1), z.number()])
 			.optional()
-			.describe('For queries on web services with pages: page to give'),
+			.describe(
+				'For queries on web services with pages: page to give, a number or the cursor of the last reply',
+			),
 		limit: z
 			.number()
 			.int()
@@ -374,7 +354,7 @@ export const budibaseEndpointInputSchemas = {
 			'Workspace, from workspaces.search: app_dev_... for development, app_... for live data',
 		),
 		values: values.describe(
-			'New values by column. null empties one. A relation is replaced by the list given',
+			'New values by column. null empties one, and deletes the stored file of an attachment for good. A relation is replaced by the list given',
 		),
 	}),
 	'rows.delete': z.strictObject({
@@ -835,10 +815,6 @@ export const budibaseEndpointOutputSchemas = {
 			}),
 		),
 	}),
-	'queries.read': z.looseObject({
-		data: z.array(open).nullish(),
-		pagination: open.nullish(),
-	}),
 	'queries.execute': z.looseObject({
 		data: z.array(open).nullish(),
 		pagination: open.nullish(),
@@ -846,13 +822,14 @@ export const budibaseEndpointOutputSchemas = {
 	'queries.search': z.array(
 		z.looseObject({
 			_id: text.nullish(),
+			name: text.nullish(),
 			datasourceId: text.nullish(),
 			queryVerb: text.nullish(),
-			name: text.nullish(),
 			parameters: z
 				.array(z.looseObject({ name: text.nullish(), default: open.nullish() }))
 				.nullish(),
-			fields: open.nullish(),
+			sql: text.nullish(),
+			server: text.nullish(),
 		}),
 	),
 	'roles.assign': z.looseObject({

@@ -58,7 +58,6 @@ export const endpointSchemas = Object.fromEntries(
 export const endpoints = {
 	server: { getMetrics: operation('server.getMetrics') },
 	queries: {
-		read: operation('queries.read'),
 		execute: operation('queries.execute'),
 		search: operation('queries.search'),
 	},

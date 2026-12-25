@@ -1,6 +1,7 @@
 import { ApiError } from 'corsair/http';
 import type { routes } from './endpoints/routes';
 import { routes as table } from './endpoints/routes';
+import { HIDDEN, hide, hideText, refuseMarks, secretName } from './hide';
 import type { Problem, Route } from './transport';
 import { run } from './transport';
 
@@ -167,62 +168,45 @@ function problem(_status: number, body: unknown): Problem {
 	};
 }
 
-const HIDDEN = '[hidden]';
-/** What a value is called when it is a secret. */
-const SECRET =
-	/(password|passphrase|passwd|pwd|secret|token|api[_-]?key|private[_-]?key|access[_-]?key|authorization|signature|^sig|^auth|^key)$/i;
-
-/** Hides what is called a password or token in a text: JSON, a query string, or name = 'value'. */
-function maskedText(text: string): string {
-	if (/^\s*[[{]/.test(text))
-		try {
-			const parsed = JSON.parse(text);
-			const safe = JSON.stringify(masked(parsed));
-			return safe === JSON.stringify(parsed) ? text : safe;
-		} catch {
-			// With parameters inside it is no JSON yet; the names are found below.
-		}
-	return text
-		.replace(/(:\/\/[^\s/:@]*:)[^\s/@]+@/g, `$1${HIDDEN}@`)
-		.replace(/\b(bearer|basic)\s+[\w.~+/=-]{6,}/gi, `$1 ${HIDDEN}`)
-		.replace(
-			// A quote is written twice inside a text in SQL, and with \ elsewhere. The end can be cut off.
-			/(?<![\w-])([\w-]{1,200})(["'`]?\s*(?:=|:)\s*)("(?:[^"\\]|\\.|"")*"?|'(?:[^'\\]|\\.|'')*'?|[^\s&,;"'(){}]+)/g,
-			(all, name: string, sign: string) =>
-				SECRET.test(name) ? `${name}${sign}${HIDDEN}` : all,
-		);
-}
-
-/** Hides values by what they are called. */
-// What a saved query holds depends on the database or service.
-function masked(value: unknown): unknown {
-	if (typeof value === 'string') return maskedText(value);
-	if (Array.isArray(value))
-		// Lists of pairs, such as { name: 'token', value: '...' }.
-		return value.map((item) => {
-			const { name, key } = Object(item);
-			return masked(
-				SECRET.test(String(name ?? key ?? '')) ? hidePair(item) : item,
-			);
-		});
+/** Rows are what was asked for. Only what a column calls a password, token or the like is hidden. */
+// Rows have passed no schema: their columns are up to the customer.
+function shownRow(value: unknown, name = ''): unknown {
+	// A column called key names a thing, and in a file it is the place in the storage.
+	if (secretName(name) && !/^keys?$/i.test(name)) return hide(value, name);
+	if (Array.isArray(value)) return value.map((item) => shownRow(item));
 	if (!value || typeof value !== 'object') return value;
 	return Object.fromEntries(
-		Object.entries(value).map(([name, item]) => [
-			name,
-			SECRET.test(name) &&
-			['string', 'number'].includes(typeof item) &&
-			item !== ''
-				? HIDDEN
-				: masked(item),
-		]),
+		Object.entries(value).map(([key, item]) => [key, shownRow(item, key)]),
 	);
 }
 
-const hidePair = (item: Loose): Loose => ({
-	...item,
-	...(item.value !== undefined && item.value !== '' && { value: HIDDEN }),
-	...(item.default !== undefined && item.default !== '' && { default: HIDDEN }),
-});
+/**
+ * What a saved query is for, without the texts in it. Every database ends a quoted text or a comment in
+ * its own way, so SQL is shown up to the first one. Of an address, only the server is shown.
+ */
+// A query has passed no schema yet.
+function savedQuery(query: Loose): Loose {
+	const { sql, path } = Object(query.fields);
+	const end =
+		typeof sql === 'string' ? sql.search(/["'#]|--|\/\*|\$\w*\$/) : -1;
+	const host = /^(https?:\/\/)([\w.-]+(?::\d+)?)(?=[/?#]|$)/i.exec(
+		String(path ?? ''),
+	);
+	return {
+		...pick(query, ['_id', 'name', 'datasourceId', 'queryVerb']),
+		parameters: list(query.parameters ?? [], 'parameters').map((item) => {
+			const shown = pick(item, ['name', 'default']);
+			return String(shown.default ?? '').includes('://')
+				? { ...shown, default: HIDDEN }
+				: hide(shown);
+		}),
+		...(typeof sql === 'string' && {
+			sql:
+				hideText(end < 0 ? sql : sql.slice(0, end)) + (end < 0 ? '' : HIDDEN),
+		}),
+		...(host && { server: `${host[1]}${host[2]}` }),
+	};
+}
 
 /** Only the named fields of a record. */
 // Replies have passed no schema yet, so anything can come in.
@@ -347,6 +331,9 @@ const USER = [
 ];
 const WORKSPACE = ['_id', 'name', 'url', 'status', 'version', 'lockedBy'];
 
+/** Budibase shows no more related rows than this. */
+const MOST_RELATED = 500;
+
 // Budibase says so when nothing limits a number.
 const NO_LIMIT = Number.MAX_SAFE_INTEGER;
 
@@ -373,7 +360,7 @@ function metricsOf(text: unknown) {
 
 /** The record that comes back is what says that a change was made. It has no id when a connected database kept a row. */
 // The reply has passed no schema yet.
-function confirm(id: Id, reply: unknown, record: unknown) {
+function confirm(id: Id, reply: unknown, record: unknown, users: unknown) {
 	const { _id, id: viewId, status, userIds } = data(reply);
 	const made = /\.create$/.test(id);
 	const done =
@@ -382,10 +369,12 @@ function confirm(id: Id, reply: unknown, record: unknown) {
 			: id === 'workspaces.unpublish' || id === 'views.delete'
 				? reply === null || JSON.stringify(reply) === '{}'
 				: id === 'queries.execute'
-					? Object(reply).data !== undefined &&
-						typeof Object(reply).data !== 'boolean'
+					? // Budibase makes a list of whatever a query gives.
+						Array.isArray(Object(reply).data)
 					: id.startsWith('roles.')
-						? Array.isArray(userIds)
+						? Array.isArray(userIds) &&
+							userIds.length > 0 &&
+							JSON.stringify([...userIds].sort()) === JSON.stringify(users)
 						: id.startsWith('views.')
 							? typeof viewId === 'string' && (made || viewId === record)
 							: typeof _id === 'string' &&
@@ -398,6 +387,11 @@ function confirm(id: Id, reply: unknown, record: unknown) {
 
 // The reply has passed no schema yet.
 function show(id: Id, reply: unknown): unknown {
+	if (/^(rows|server)\.|^queries\.execute$/.test(id)) return shape(id, reply);
+	return hide(shape(id, reply));
+}
+
+function shape(id: Id, reply: unknown): unknown {
 	switch (id) {
 		case 'workspaces.search':
 			return list(Object(reply).data, 'workspaces').map((item) =>
@@ -433,13 +427,13 @@ function show(id: Id, reply: unknown): unknown {
 		case 'rows.search':
 		case 'rows.searchView':
 			return {
-				rows: list(Object(reply).data, 'rows'),
+				rows: shownRow(list(Object(reply).data, 'rows')),
 				...pick(reply, ['hasNextPage', 'bookmark']),
 			};
 		case 'rows.get':
 		case 'rows.create':
 		case 'rows.update':
-			return { row: data(reply) };
+			return { row: shownRow(data(reply)) };
 		case 'views.search':
 			return list(Object(reply).data, 'views').map(viewOf);
 		case 'views.get':
@@ -447,18 +441,10 @@ function show(id: Id, reply: unknown): unknown {
 		case 'views.update':
 			return viewOf(data(reply));
 		case 'queries.search':
-			return list(Object(reply).data, 'queries').map((query) => ({
-				...pick(query, ['_id', 'name', 'datasourceId', 'queryVerb']),
-				parameters: masked(query.parameters ?? []),
-				fields: masked(query.fields ?? {}),
-			}));
-		case 'queries.read':
+			return list(Object(reply).data, 'queries').map(savedQuery);
 		case 'queries.execute': {
 			const { data: found, pagination } = Object(reply);
-			return {
-				data: Array.isArray(found) ? found : [found],
-				...(pagination && { pagination }),
-			};
+			return { data: shownRow(found), ...(pagination && { pagination }) };
 		}
 		case 'users.search':
 			return list(Object(reply).data, 'users').map((user) => pick(user, USER));
@@ -721,30 +707,23 @@ function columnsUsed(view: Loose) {
 const twice = (names: string[]) =>
 	names.find((name, at) => names.indexOf(name) !== at);
 
-/** Words in SQL that change something. */
-const CHANGES =
-	/\b(insert|update|delete|drop|alter|truncate|create|grant|revoke|merge|call|exec|execute|replace|into|set|do|copy|lock|refresh|vacuum|analyze|kill|shutdown|notify|nextval|setval|set_config|dblink\w*|lo_\w+|pg_\w+|xp_\w+|sp_\w+)\b/i;
-
-/** Whether a query only reads, as far as its text shows it. */
-// A query has passed no schema yet.
-function onlyReads(query: Loose) {
-	const { sql, extra } = Object(query.fields);
-	return (
-		query.queryVerb === 'read' &&
-		// Also inside a text or comment: each database ends those in its own way.
-		!CHANGES.test(String(sql ?? '')) &&
-		!/insert|update|replace|delete|write/i.test(
-			String(Object(extra).actionType ?? ''),
-		)
+/** Whether a formula uses a column. JavaScript stands in it encoded. */
+function uses(formula: unknown, column: unknown) {
+	const code = [...String(formula ?? '').matchAll(/\{\{([\s\S]*?)\}\}/g)].map(
+		([, inside = '']) =>
+			inside.replace(/^\s*js\s+["']([\w+/=]*)["']\s*$/, (_, text: string) =>
+				Buffer.from(text, 'base64').toString('utf8'),
+			),
+	);
+	const name = String(column).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+	return new RegExp(`(?<![\\p{L}\\p{N}_])${name}(?![\\p{L}\\p{N}_])`, 'u').test(
+		code.join('\n'),
 	);
 }
 
 export async function send(resolved: string, id: Id, args: Loose) {
 	const { baseUrl, key } = JSON.parse(resolved);
-	if (JSON.stringify(args).includes(HIDDEN))
-		throw new Error(
-			`${HIDDEN} stands for a value this plugin does not show, so it cannot be used.`,
-		);
+	refuseMarks(args);
 	const { workspace_id, table_id, row_id, view_id, query_id, user_id } = args;
 	const target = {
 		base: `${server(baseUrl)}/api/public/v1`,
@@ -784,12 +763,15 @@ export async function send(resolved: string, id: Id, args: Loose) {
 	};
 	const finish = async (inPath?: Loose, body?: unknown) => {
 		const reply = await call(id, inPath, body);
-		if (table[id].riskLevel !== 'read')
-			confirm(
-				id,
-				reply,
-				row_id ?? user_id ?? view_id ?? (query_id ? undefined : table_id),
-			);
+		if (table[id].riskLevel !== 'read') {
+			const record =
+				row_id ??
+				user_id ??
+				view_id ??
+				(id.startsWith('workspaces.') ? workspace_id : table_id);
+			const { userIds } = Object(body);
+			confirm(id, reply, record, Array.isArray(userIds) && [...userIds].sort());
+		}
 		return show(id, reply);
 	};
 
@@ -813,6 +795,18 @@ export async function send(resolved: string, id: Id, args: Loose) {
 				`There is no column ${missing.slice(0, 5).join(', ')} in this table, so nothing was changed. See tables.get.`,
 			);
 	};
+	/** All tables with their formulas, read once. */
+	let known: Loose[] | undefined;
+	const tablesNow = async () => {
+		known ??= list(Object(await call('tables.search', {}, {})).data, 'tables');
+		if (!known.some((one) => one._id === table_id))
+			throw new Error('The tables could not be read, so nothing was changed.');
+		return known;
+	};
+	const columnsOf = (one: Loose) =>
+		Object.values(Object(one.schema)).map((column) => Object(column) as Loose);
+	const formulasOf = (one: Loose) =>
+		columnsOf(one).filter(({ type }) => type === 'formula');
 	const viewsOf = async (wanted: unknown) =>
 		list(Object(await call('views.search', {}, {})).data, 'views').filter(
 			(view) => tableOfView(view.id) === wanted,
@@ -827,6 +821,23 @@ export async function send(resolved: string, id: Id, args: Loose) {
 			_rename?: Loose;
 		},
 	) => {
+		// Budibase notes in a table which other tables work out stored formulas from it. The API does not
+		// show that note, and a save without it ends those updates without a word.
+		for (const one of await tablesNow()) {
+			if (one._id === table_id) continue;
+			const links = columnsOf(one).filter(
+				({ type, tableId }) => type === 'link' && tableId === table_id,
+			);
+			const stored = formulasOf(one).find(
+				({ formula, formulaType }) =>
+					formulaType === 'static' &&
+					links.some(({ name }) => uses(formula, name)),
+			);
+			if (stored)
+				throw new Error(
+					`The static formula ${stored.name} of the table ${one.name} uses rows of this table, and would no longer be kept up to date after a change through the API. Nothing was changed. Change this table in the builder.`,
+				);
+		}
 		const views = await viewsOf(table_id);
 		// The server keeps its own copy of these views. It only refuses a table when a view that
 		// comes along hides a required column, also when it has been like that for long.
@@ -865,11 +876,12 @@ export async function send(resolved: string, id: Id, args: Loose) {
 			},
 		);
 	};
-	/** A filter on a column that is gone means nothing or everything, so it is never left behind. */
+	/** A filter on a column that is gone means nothing or everything, and a formula loses its value, so neither is left behind. */
 	const nobodyUses = async (
 		now: Awaited<ReturnType<typeof tableNow>>,
 		names: string[],
 	) => {
+		const tables = await tablesNow();
 		const views = list(
 			Object(await call('views.search', {}, {})).data,
 			'views',
@@ -884,6 +896,34 @@ export async function send(resolved: string, id: Id, args: Loose) {
 				)
 				.map((column) => [column.tableId, column.fieldName]),
 		];
+		const formulas = tables.flatMap((one) =>
+			formulasOf(one)
+				.filter(({ name, formula }) =>
+					gone.some(([owner, column]) => {
+						// The formulas of a table go with it, and one can be deleted along with its column.
+						if (
+							one._id === table_id &&
+							(id === 'tables.delete' ||
+								(id === 'tables.deleteColumns' && names.includes(String(name))))
+						)
+							return false;
+						if (one._id === owner) return uses(formula, column);
+						// A formula of another table comes here over its relation.
+						return columnsOf(one).some(
+							(link) =>
+								link.type === 'link' &&
+								link.tableId === owner &&
+								uses(formula, link.name) &&
+								uses(formula, column),
+						);
+					}),
+				)
+				.map(({ name }) => `${name} (table ${one.name})`),
+		);
+		if (formulas.length)
+			throw new Error(
+				`These formulas use it: ${formulas.slice(0, 5).join(', ')}. Nothing was changed. Change them in the builder first, or they would lose their values.`,
+			);
 		const users = views.filter((view) => {
 			const used = columnsUsed(view);
 			return gone.some(
@@ -937,7 +977,7 @@ export async function send(resolved: string, id: Id, args: Loose) {
 					`The API of Budibase takes no files, so ${name} can only be emptied with null. Nothing was changed.`,
 				);
 		}
-		return values;
+		return { values, columns };
 	};
 	const viewNow = async () => {
 		const now = data(await call('views.get', { view_id }));
@@ -1162,12 +1202,25 @@ export async function send(resolved: string, id: Id, args: Loose) {
 		case 'rows.searchView':
 			return finish({ view_id }, search());
 		case 'rows.get':
-			return { row: await rowNow() };
+			return { row: shownRow(await rowNow()) };
 		case 'rows.create':
-			return finish({ table_id }, await checkValues());
+			return finish({ table_id }, (await checkValues()).values);
 		case 'rows.update': {
-			const values = await checkValues();
-			await rowNow();
+			const { values, columns } = await checkValues();
+			const now = await rowNow();
+			// Of a connected database, Budibase reads 500 related rows and saves them as all there are.
+			const long = Object.keys(columns).find(
+				(name) =>
+					String(table_id).startsWith('datasource_') &&
+					!has(values, name) &&
+					columns[name]?.type === 'link' &&
+					Array.isArray(now[name]) &&
+					now[name].length >= MOST_RELATED,
+			);
+			if (long)
+				throw new Error(
+					`This row has ${MOST_RELATED} or more rows in ${long}, and Budibase would cut the relation to ${MOST_RELATED} with any change. Nothing was changed. Change the row in the database itself.`,
+				);
 			return finish({ table_id, row_id }, values);
 		}
 		case 'rows.delete':
@@ -1291,7 +1344,6 @@ export async function send(resolved: string, id: Id, args: Loose) {
 		case 'views.delete':
 			await viewNow();
 			return finish({ view_id });
-		case 'queries.read':
 		case 'queries.execute': {
 			const query = list(
 				Object(await call('queries.search', {}, {})).data,
@@ -1301,21 +1353,17 @@ export async function send(resolved: string, id: Id, args: Loose) {
 				throw new Error(
 					'There is no such query in this workspace, so nothing was run. See queries.search.',
 				);
-			if (id === 'queries.read' && !onlyReads(query))
-				throw new Error(
-					'This query may change something, so it was not run. See queries.execute.',
-				);
-			const known = list(query.parameters ?? [], 'parameters').map(
+			const names = list(query.parameters ?? [], 'parameters').map(
 				({ name }) => name,
 			);
 			const parameters = (args.parameters ?? {}) as Loose;
 			const wrong = Object.keys(parameters).filter(
-				(name) => !known.includes(name),
+				(name) => !names.includes(name),
 			);
 			if (wrong.length)
 				// Budibase would take the default without a word.
 				throw new Error(
-					`The query has no parameter ${wrong.slice(0, 5).join(', ')}, so it was not run. It has: ${known.join(', ') || 'none'}.`,
+					`The query has no parameter ${wrong.slice(0, 5).join(', ')}, so it was not run. It has: ${names.join(', ') || 'none'}.`,
 				);
 			return finish(
 				{ query_id },
@@ -1377,10 +1425,9 @@ export async function send(resolved: string, id: Id, args: Loose) {
 				...(access === 'global_builder' && { builder: true }),
 				...(access === 'global_admin' && { admin: true }),
 			};
-			const users = list(
-				Object(await call('users.search', {}, {})).data,
-				'users',
-			);
+			const usersNow = async () =>
+				list(Object(await call('users.search', {}, {})).data, 'users');
+			const users = await usersNow();
 			const missing = userIds.filter(
 				(one) => !users.some((user) => user._id === one),
 			);
@@ -1401,13 +1448,28 @@ export async function send(resolved: string, id: Id, args: Loose) {
 			const without = users.filter(
 				(user) => userIds.includes(String(user._id)) && !holds(user),
 			);
+			const change = async (ids: unknown[]) => {
+				const reply = await finish({}, { ...rights, userIds: ids });
+				// Budibase can say yes to something else, so the users are read again.
+				const read = await usersNow().catch(() => {
+					throw new Error(
+						`Budibase said yes to ${id}, but the users could not be read again. Check the outcome before retrying. See users.get.`,
+					);
+				});
+				const after = read.filter(
+					(user) =>
+						ids.includes(user._id) && holds(user) === (id === 'roles.assign'),
+				);
+				if (after.length !== ids.length)
+					throw new Error(
+						`Budibase said yes to ${id}, but not every one of these users has the result. Check the outcome before retrying. See users.get.`,
+					);
+				return reply;
+			};
 			if (id === 'roles.assign') {
 				// Who has it already is left as they are: Budibase would note some rights twice.
 				if (!without.length) return { user_ids: [], changed: false };
-				return finish(
-					{},
-					{ ...rights, userIds: without.map((user) => user._id) },
-				);
+				return change(without.map((user) => user._id));
 			}
 			if (without.length)
 				throw new Error(
@@ -1418,7 +1480,7 @@ export async function send(resolved: string, id: Id, args: Loose) {
 							', ',
 						)} does not have this, so nothing was changed. See users.get.`,
 				);
-			return finish({}, { ...rights, userIds });
+			return change(userIds);
 		}
 	}
 	return finish(args);
