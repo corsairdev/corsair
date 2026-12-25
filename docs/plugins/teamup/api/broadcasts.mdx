@@ -1,0 +1,536 @@
+---
+title: "TeamUp API: Broadcasts"
+sidebarTitle: "Broadcasts"
+description: "TeamUp API reference for Broadcasts: 8 `teamup.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [TeamUp API reference](/plugins/teamup/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`broadcasts.create`
+
+Save a text or email to many customers without sending it. Check who gets it with broadcasts.previewRecipients, then use broadcasts.send.
+
+**Risk:** `write`
+
+```ts
+await corsair.teamup.api.broadcasts.create({
+	body: {
+		message: 'We are closed on Monday.',
+		use_case: 'general',
+		target_recipients: {
+			query: {},
+			query_type: 'attendance',
+		},
+		channel: 'sms',
+		defer_sending: true,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `provider_id` | `number \| string` | No | — |
+| `expand` | `string[]` | No | — |
+| `fields` | `string[]` | No | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  message: string,
+  subject?: string | null,
+  channel?: sms | email,
+  use_case: marketing | general,
+  target_recipients: {
+    query: Record<string, JsonValue>,
+    query_type: attendance
+  } | {
+    query: Record<string, JsonValue>,
+    query_type: customer
+  },
+  defer_sending: true
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `subject` | `string \| null` | No | — |
+| `channel` | `string \| null` | No | — |
+| `use_case` | `string \| null` | No | — |
+| `sent_by` | `number \| string \| null` | No | — |
+| `is_sent` | `boolean \| null` | No | — |
+| `sent_at` | `string \| null` | No | — |
+| `scheduled_at` | `string \| null` | No | — |
+| `recipient_counts` | `string \| null` | No | — |
+| `content_check` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="content_check full type">
+
+```text
+{
+  status?: string | null,
+  reason?: string | null,
+  spam_score?: number | string | null,
+  acknowledged?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createAndSend
+
+`broadcasts.createAndSend`
+
+Send a text or email to many customers right away.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.teamup.api.broadcasts.createAndSend({
+	body: {
+		message: 'We are closed on Monday.',
+		use_case: 'general',
+		target_recipients: {
+			query: {},
+			query_type: 'attendance',
+		},
+		channel: 'sms',
+		defer_sending: false,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `provider_id` | `number \| string` | No | — |
+| `expand` | `string[]` | No | — |
+| `fields` | `string[]` | No | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  message: string,
+  subject?: string | null,
+  channel?: sms | email,
+  use_case: marketing | general,
+  target_recipients: {
+    query: Record<string, JsonValue>,
+    query_type: attendance
+  } | {
+    query: Record<string, JsonValue>,
+    query_type: customer
+  },
+  defer_sending: false
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `subject` | `string \| null` | No | — |
+| `channel` | `string \| null` | No | — |
+| `use_case` | `string \| null` | No | — |
+| `sent_by` | `number \| string \| null` | No | — |
+| `is_sent` | `boolean \| null` | No | — |
+| `sent_at` | `string \| null` | No | — |
+| `scheduled_at` | `string \| null` | No | — |
+| `recipient_counts` | `string \| null` | No | — |
+| `content_check` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="content_check full type">
+
+```text
+{
+  status?: string | null,
+  reason?: string | null,
+  spam_score?: number | string | null,
+  acknowledged?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`broadcasts.get`
+
+Read one message to many customers, with whether it was sent.
+
+**Risk:** `read`
+
+```ts
+await corsair.teamup.api.broadcasts.get({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `provider_id` | `number \| string` | No | — |
+| `expand` | `string[]` | No | — |
+| `fields` | `string[]` | No | — |
+| `id` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `subject` | `string \| null` | No | — |
+| `channel` | `string \| null` | No | — |
+| `use_case` | `string \| null` | No | — |
+| `sent_by` | `number \| string \| null` | No | — |
+| `is_sent` | `boolean \| null` | No | — |
+| `sent_at` | `string \| null` | No | — |
+| `scheduled_at` | `string \| null` | No | — |
+| `recipient_counts` | `string \| null` | No | — |
+| `content_check` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="content_check full type">
+
+```text
+{
+  status?: string | null,
+  reason?: string | null,
+  spam_score?: number | string | null,
+  acknowledged?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getEmailQuota
+
+`broadcasts.getEmailQuota`
+
+Read how many emails the business can still send this billing period.
+
+**Risk:** `read`
+
+```ts
+await corsair.teamup.api.broadcasts.getEmailQuota({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `provider_id` | `number \| string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number \| string \| null` | No | — |
+| `used` | `number \| string \| null` | No | — |
+| `remaining` | `number \| string \| null` | No | — |
+| `billing_period_start` | `string \| null` | No | — |
+| `billing_period_end` | `string \| null` | No | — |
+| `resets_at` | `string \| null` | No | — |
+
+
+
+---
+
+## previewRecipients
+
+`broadcasts.previewRecipients`
+
+Count who would get a message, by channel. Nothing is sent.
+
+**Risk:** `read`
+
+```ts
+await corsair.teamup.api.broadcasts.previewRecipients({
+	body: {
+		channel: 'sms',
+		target_recipients: {
+			query: {},
+			query_type: 'attendance',
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `provider_id` | `number \| string` | No | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  channel: sms | email,
+  use_case?: marketing | general,
+  target_recipients: {
+    query: Record<string, JsonValue>,
+    query_type: attendance
+  } | {
+    query: Record<string, JsonValue>,
+    query_type: customer
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `channel` | `string \| null` | No | — |
+| `recipient_counts` | `object \| null` | No | — |
+| `sms_enabled` | `boolean \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="recipient_counts full type">
+
+```text
+{
+  total?: number | string | null,
+  recipients?: number | string | null,
+  no_sms_account?: number | string | null,
+  opted_out_of_broadcast_messages?: number | string | null,
+  opted_out_of_sms_marketing?: number | string | null,
+  unclaimed_account?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## send
+
+`broadcasts.send`
+
+Send a message to its customers by email, text or push. It cannot be taken back. Check who gets it with broadcasts.previewRecipients.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.teamup.api.broadcasts.send({ id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `provider_id` | `number \| string` | No | — |
+| `expand` | `string[]` | No | — |
+| `fields` | `string[]` | No | — |
+| `id` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `subject` | `string \| null` | No | — |
+| `channel` | `string \| null` | No | — |
+| `use_case` | `string \| null` | No | — |
+| `sent_by` | `number \| string \| null` | No | — |
+| `is_sent` | `boolean \| null` | No | — |
+| `sent_at` | `string \| null` | No | — |
+| `scheduled_at` | `string \| null` | No | — |
+| `recipient_counts` | `string \| null` | No | — |
+| `content_check` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="content_check full type">
+
+```text
+{
+  status?: string | null,
+  reason?: string | null,
+  spam_score?: number | string | null,
+  acknowledged?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## sendTest
+
+`broadcasts.sendTest`
+
+Send a test of a message to your own email address.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.teamup.api.broadcasts.sendTest({
+	body: { subject: 'Subject', body_html: 'Body html' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `provider_id` | `number \| string` | No | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  subject: string,
+  body_html: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `subject` | `string \| null` | No | — |
+| `body_html` | `string \| null` | No | — |
+
+
+
+---
+
+## update
+
+`broadcasts.update`
+
+Edit a message to many customers before it is sent.
+
+**Risk:** `write`
+
+```ts
+await corsair.teamup.api.broadcasts.update({
+	id: 1,
+	body: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `provider_id` | `number \| string` | No | — |
+| `expand` | `string[]` | No | — |
+| `fields` | `string[]` | No | — |
+| `id` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  message?: string,
+  subject?: string | null,
+  use_case?: marketing | general
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `message` | `string \| null` | No | — |
+| `subject` | `string \| null` | No | — |
+| `channel` | `string \| null` | No | — |
+| `use_case` | `string \| null` | No | — |
+| `sent_by` | `number \| string \| null` | No | — |
+| `is_sent` | `boolean \| null` | No | — |
+| `sent_at` | `string \| null` | No | — |
+| `scheduled_at` | `string \| null` | No | — |
+| `recipient_counts` | `string \| null` | No | — |
+| `content_check` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="content_check full type">
+
+```text
+{
+  status?: string | null,
+  reason?: string | null,
+  spam_score?: number | string | null,
+  acknowledged?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

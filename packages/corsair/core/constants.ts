@@ -1567,6 +1567,7 @@ export const BaseProviders = [
 	'teamcity',
 	'teamleader',
 	'teamtailor',
+	'teamup',
 	'teamviewer',
 	'telnyx',
 	'teltel',
@@ -3366,6 +3367,7 @@ export const ProviderDisplayNames = {
 	teamcity: 'TeamCity',
 	teamleader: 'Teamleader Focus',
 	teamtailor: 'Teamtailor',
+	teamup: 'TeamUp',
 	teamviewer: 'TeamViewer',
 	telnyx: 'Telnyx',
 	teltel: 'TelTEL',
@@ -5172,6 +5174,7 @@ export type AllProviders =
 	| 'teamcity'
 	| 'teamleader'
 	| 'teamtailor'
+	| 'teamup'
 	| 'teamviewer'
 	| 'telnyx'
 	| 'teltel'
