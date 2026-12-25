@@ -730,6 +730,12 @@ const timeOffUpdateInput = z.strictObject({
 	body: z
 		.strictObject({
 			edit_reason: z.string().min(1),
+			cancel_reason: z
+				.string()
+				.min(1)
+				.describe(
+					'Remote asks for it on every change. It cancels nothing here, so repeat why the time off changes.',
+				),
 			start_date: day.optional(),
 			end_date: day.optional(),
 			timeoff_days: z
