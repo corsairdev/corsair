@@ -166,18 +166,17 @@ test('writes lists and nested values as Snov.io reads them', async () => {
 		listId: 1,
 		email: 'ann@example.com',
 		phones: ['+1'],
-		updateContact: false,
 		customFields: { 'Project name': 'A & B' },
 	});
-	expect([
-		...new URLSearchParams(String(mock.mock.calls[2]![1]!.body)),
-	]).toEqual([
-		['listId', '1'],
-		['email', 'ann@example.com'],
-		['phones[]', '+1'],
-		['updateContact', 'false'],
-		['customFields[Project name]', 'A & B'],
-	]);
+	// JSON, so false is false and not a text that a server can read as true. Both choices always go out.
+	expect(JSON.parse(String(mock.mock.calls[2]![1]!.body))).toEqual({
+		listId: 1,
+		email: 'ann@example.com',
+		phones: ['+1'],
+		updateContact: false,
+		createDuplicates: false,
+		customFields: { 'Project name': 'A & B' },
+	});
 	reply({ total_contacted: 1 });
 	await api.campaigns.getAnalytics({
 		campaign_id: [1, 2],
@@ -227,7 +226,13 @@ test('a plain create never starts a campaign, and steps can be read and sent bac
 		api.campaigns.createScheduled({
 			...campaign,
 			start_campaign_at: '2027-02-30 09:00:00',
+			timezone: 'Europe/Kyiv',
 		}),
+		// A start time without its time zone.
+		api.campaigns.createScheduled({
+			...campaign,
+			start_campaign_at: at,
+		} as never),
 		api.campaigns.create({
 			...campaign,
 			sequence: { ...campaign.sequence, entry: 'y' },
@@ -271,12 +276,21 @@ test('a plain create never starts a campaign, and steps can be read and sent bac
 	};
 	reply({ success: true, data: { id: 7, sequence } });
 	const read = await api.campaigns.get({ campaign_id: 7 });
+	reply({ data: {} });
+	await api.recipients.moveToStep({
+		campaign_id: 7,
+		step_ref: Object(read).data.sequence.steps[0]._ref,
+		emails: ['ann@example.com'],
+	});
+	expect(
+		new URLSearchParams(String(mock.mock.calls[2]![1]!.body)).get('step_ref'),
+	).toBe('1773996379996');
 	reply({ success: true, data: { id: 7, sequence } });
 	await api.campaigns.update({
 		campaign_id: 7,
 		sequence: Object(read).data.sequence,
 	});
-	expect(JSON.parse(String(mock.mock.calls[2]![1]!.body))).toEqual({
+	expect(JSON.parse(String(mock.mock.calls[3]![1]!.body))).toEqual({
 		sequence,
 	});
 });

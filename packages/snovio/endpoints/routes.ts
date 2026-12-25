@@ -396,7 +396,7 @@ export const routes = {
 		body: 'form',
 		riskLevel: 'destructive',
 		description:
-			'Set one recipient of a campaign to active, paused or unsubscribed. An active recipient gets the next emails.',
+			'Set one recipient of a campaign to active, paused or unsubscribed. An active recipient gets the next emails. Active also brings back someone who unsubscribed: only do that when they asked for it. Snov.io refuses the change for people who finished or moved.',
 	},
 	'recipients.moveToStep': {
 		method: 'POST',
@@ -528,7 +528,7 @@ export const routes = {
 	'prospects.add': {
 		method: 'POST',
 		path: '/v1/add-prospect-to-list',
-		body: 'form',
+		body: 'json',
 		riskLevel: 'destructive',
 		description:
 			'Add a person to a list. If a running campaign uses the list, the campaign starts for this person and writes to them.',

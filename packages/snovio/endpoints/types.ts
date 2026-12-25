@@ -1,10 +1,10 @@
 import { z } from 'zod';
 
-/** One part of a path: refuses what would leave the part, such as a slash or "..". */
+/** One part of a path: refuses what would leave the part, such as a slash, "..", or either of them encoded. */
 const segment = z
 	.union([z.string().min(1), z.number()])
 	.refine(
-		(value) => !/^\.{1,2}$|[\\/\u0000-\u001f\u007f]/.test(String(value)),
+		(value) => !/^\.{1,2}$|[\\/%?#\s\u0000-\u001f\u007f]/.test(String(value)),
 		'Not a valid id',
 	);
 /** Ids are accepted as text or as a number, so one read from a reply works as it is. */
@@ -19,6 +19,8 @@ const open = z.json();
 const map = z.record(z.string(), z.json());
 
 const day = z.iso.date();
+/** The number of a step. campaigns.get returns it as text. */
+const step = z.union([z.string().regex(/^\d+$/), z.number().int()]);
 /** A day and a time as Snov.io writes them: 2027-03-25 09:00:00. */
 const stamp = z
 	.string()
@@ -243,8 +245,8 @@ export const snovioEndpointInputSchemas = {
 								exclude: z.array(z.string().min(1)).min(1).optional(),
 							})
 							.optional(),
-						first_name: z.string().min(1).optional(),
-						last_name: z.string().min(1).optional(),
+						first_name: z.string().min(1).optional().describe('First name.'),
+						last_name: z.string().min(1).optional().describe('Last name.'),
 					})
 					.optional()
 					.describe('Filters on the person.'),
@@ -343,7 +345,8 @@ export const snovioEndpointInputSchemas = {
 									)
 									.min(1),
 							])
-							.optional(),
+							.optional()
+							.describe('Number of employees.'),
 						revenue: z
 							.strictObject({
 								min: z
@@ -360,7 +363,11 @@ export const snovioEndpointInputSchemas = {
 									.optional(),
 							})
 							.optional(),
-						specialities: z.array(z.string().min(1)).min(1).optional(),
+						specialities: z
+							.array(z.string().min(1))
+							.min(1)
+							.optional()
+							.describe('What the company does.'),
 						founded: z
 							.strictObject({
 								from: z.number().int().optional(),
@@ -425,7 +432,8 @@ export const snovioEndpointInputSchemas = {
 									)
 									.min(1),
 							])
-							.optional(),
+							.optional()
+							.describe('Number of employees.'),
 						revenue: z
 							.strictObject({
 								min: z
@@ -442,7 +450,11 @@ export const snovioEndpointInputSchemas = {
 									.optional(),
 							})
 							.optional(),
-						specialities: z.array(z.string().min(1)).min(1).optional(),
+						specialities: z
+							.array(z.string().min(1))
+							.min(1)
+							.optional()
+							.describe('What the company does.'),
 						founded: z
 							.strictObject({
 								from: z.number().int().optional(),
@@ -479,7 +491,8 @@ export const snovioEndpointInputSchemas = {
 									)
 									.min(1),
 							])
-							.optional(),
+							.optional()
+							.describe('Places to include.'),
 						exclude: z
 							.union([
 								z.strictObject({
@@ -505,7 +518,8 @@ export const snovioEndpointInputSchemas = {
 									)
 									.min(1),
 							])
-							.optional(),
+							.optional()
+							.describe('Places to leave out.'),
 					})
 					.optional(),
 			})
@@ -531,9 +545,12 @@ export const snovioEndpointInputSchemas = {
 		rows: z
 			.array(
 				z.strictObject({
-					first_name: z.string().min(1),
-					last_name: z.string().min(1),
-					domain: z.string().min(1),
+					first_name: z.string().min(1).describe('First name.'),
+					last_name: z.string().min(1).describe('Last name.'),
+					domain: z
+						.string()
+						.min(1)
+						.describe('Domain of the company the person works for.'),
 				}),
 			)
 			.min(1)
@@ -1179,13 +1196,48 @@ export const snovioEndpointInputSchemas = {
 						.boolean()
 						.optional()
 						.describe('Add the header for unsubscribing with one click.'),
+					delay_type: z
+						.enum(['fixed', 'random'])
+						.optional()
+						.describe('How the time between two emails is chosen.'),
+					delay_fixed: z
+						.number()
+						.int()
+						.min(5)
+						.max(3600)
+						.optional()
+						.describe(
+							'For delay_type fixed. In seconds, as in senders.create.',
+						),
+					delay_from: z
+						.number()
+						.int()
+						.min(5)
+						.max(3600)
+						.optional()
+						.describe(
+							'Shortest time, for delay_type random. In seconds, as in senders.create.',
+						),
+					delay_to: z
+						.number()
+						.int()
+						.min(5)
+						.max(3600)
+						.optional()
+						.describe(
+							'Longest time, for delay_type random. In seconds, as in senders.create.',
+						),
 				})
 				.optional()
 				.describe('How emails go out, and who is skipped.'),
 			recipients: z
 				.strictObject({
 					list_id: id.describe('ID from lists.list.'),
-					black_list_id: id.optional().describe('ID from blocklists.list.'),
+					black_list_id: id
+						.optional()
+						.describe(
+							'Do-not-email list whose people are skipped, from blocklists.list. Without it the campaign uses no such list.',
+						),
 				})
 				.describe('Who gets the campaign.'),
 			schedule_id: id.optional().describe('ID from campaigns.listSchedules.'),
@@ -1196,7 +1248,9 @@ export const snovioEndpointInputSchemas = {
 				.string()
 				.min(1)
 				.optional()
-				.describe('Time zone, such as America/New_York.'),
+				.describe(
+					'Time zone of the dates here, such as America/New_York. Snov.io uses it only for a campaign with a start time.',
+				),
 			complete_campaign_after_last_step: z
 				.boolean()
 				.describe('Stop once everyone passed the last step.'),
@@ -1394,13 +1448,48 @@ export const snovioEndpointInputSchemas = {
 						.boolean()
 						.optional()
 						.describe('Add the header for unsubscribing with one click.'),
+					delay_type: z
+						.enum(['fixed', 'random'])
+						.optional()
+						.describe('How the time between two emails is chosen.'),
+					delay_fixed: z
+						.number()
+						.int()
+						.min(5)
+						.max(3600)
+						.optional()
+						.describe(
+							'For delay_type fixed. In seconds, as in senders.create.',
+						),
+					delay_from: z
+						.number()
+						.int()
+						.min(5)
+						.max(3600)
+						.optional()
+						.describe(
+							'Shortest time, for delay_type random. In seconds, as in senders.create.',
+						),
+					delay_to: z
+						.number()
+						.int()
+						.min(5)
+						.max(3600)
+						.optional()
+						.describe(
+							'Longest time, for delay_type random. In seconds, as in senders.create.',
+						),
 				})
 				.optional()
 				.describe('How emails go out, and who is skipped.'),
 			recipients: z
 				.strictObject({
 					list_id: id.describe('ID from lists.list.'),
-					black_list_id: id.optional().describe('ID from blocklists.list.'),
+					black_list_id: id
+						.optional()
+						.describe(
+							'Do-not-email list whose people are skipped, from blocklists.list. Without it the campaign uses no such list.',
+						),
 				})
 				.describe('Who gets the campaign.'),
 			schedule_id: id.optional().describe('ID from campaigns.listSchedules.'),
@@ -1411,8 +1500,9 @@ export const snovioEndpointInputSchemas = {
 			timezone: z
 				.string()
 				.min(1)
-				.optional()
-				.describe('Time zone, such as America/New_York.'),
+				.describe(
+					'Time zone of the dates here, such as America/New_York. Snov.io uses it only for a campaign with a start time.',
+				),
 			complete_campaign_after_last_step: z
 				.boolean()
 				.describe('Stop once everyone passed the last step.'),
@@ -1615,6 +1705,37 @@ export const snovioEndpointInputSchemas = {
 						.boolean()
 						.optional()
 						.describe('Add the header for unsubscribing with one click.'),
+					delay_type: z
+						.enum(['fixed', 'random'])
+						.optional()
+						.describe('How the time between two emails is chosen.'),
+					delay_fixed: z
+						.number()
+						.int()
+						.min(5)
+						.max(3600)
+						.optional()
+						.describe(
+							'For delay_type fixed. In seconds, as in senders.create.',
+						),
+					delay_from: z
+						.number()
+						.int()
+						.min(5)
+						.max(3600)
+						.optional()
+						.describe(
+							'Shortest time, for delay_type random. In seconds, as in senders.create.',
+						),
+					delay_to: z
+						.number()
+						.int()
+						.min(5)
+						.max(3600)
+						.optional()
+						.describe(
+							'Longest time, for delay_type random. In seconds, as in senders.create.',
+						),
 				})
 				.optional()
 				.describe('How emails go out, and who is skipped.'),
@@ -1624,7 +1745,9 @@ export const snovioEndpointInputSchemas = {
 					black_list_id: id
 						.nullable()
 						.optional()
-						.describe('ID from blocklists.list.'),
+						.describe(
+							'Do-not-email list whose people are skipped, from blocklists.list. null takes the list away: the people on it can get the emails then.',
+						),
 				})
 				.optional()
 				.describe('Who gets the campaign. Only for a draft.'),
@@ -1633,18 +1756,23 @@ export const snovioEndpointInputSchemas = {
 				.optional()
 				.describe('ID from campaigns.listSchedules.'),
 			start_campaign_at: stamp
+				.nullable()
 				.optional()
 				.describe(
-					'When the campaign starts by itself. It cannot be added when the campaign was created without one.',
+					'When the campaign starts by itself. It cannot be added when the campaign was created without one. null changes nothing.',
 				),
 			complete_campaign_at: stamp
+				.nullable()
 				.optional()
-				.describe('When the campaign stops by itself.'),
+				.describe('When the campaign stops by itself. null changes nothing.'),
 			timezone: z
 				.string()
 				.min(1)
+				.nullable()
 				.optional()
-				.describe('Time zone, such as America/New_York.'),
+				.describe(
+					'Time zone of the dates here, such as America/New_York. Snov.io uses it only for a campaign with a start time.',
+				),
 			complete_campaign_after_last_step: z
 				.boolean()
 				.optional()
@@ -1853,12 +1981,9 @@ export const snovioEndpointInputSchemas = {
 	'recipients.moveToStep': z
 		.strictObject({
 			campaign_id: segment.describe('ID of the campaign.'),
-			step_ref: z
-				.number()
-				.int()
-				.describe(
-					'ID of the step: its _ref in campaigns.get. sequence.entry starts from the beginning.',
-				),
+			step_ref: step.describe(
+				'The step: its _ref in campaigns.get, as it comes. sequence.entry starts from the beginning.',
+			),
 			emails: z
 				.array(z.string().min(1))
 				.min(1)
@@ -2065,14 +2190,16 @@ export const snovioEndpointInputSchemas = {
 				.describe('Website of the company, such as http://example.com.'),
 			updateContact: z
 				.boolean()
-				.optional()
+				.default(false)
 				.describe(
-					'true changes a person who is there with this email. Not together with createDuplicates.',
+					'true overwrites a person who is there with this email. false leaves them as they are, and is sent when you leave it out. Not together with createDuplicates.',
 				),
 			createDuplicates: z
 				.boolean()
-				.optional()
-				.describe('true adds the person a second time.'),
+				.default(false)
+				.describe(
+					'true adds a person who is there with this email a second time. false is sent when you leave it out.',
+				),
 			customFields: z
 				.record(z.string(), z.string())
 				.optional()

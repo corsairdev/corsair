@@ -85,7 +85,7 @@ await corsair.snovio.api.campaigns.create({
 | `recipients` | `object` | Yes | Who gets the campaign. |
 | `schedule_id` | `string \| number` | No | ID from campaigns.listSchedules. |
 | `complete_campaign_at` | `string` | No | When the campaign stops by itself. |
-| `timezone` | `string` | No | Time zone, such as America/New_York. |
+| `timezone` | `string` | No | Time zone of the dates here, such as America/New_York. Snov.io uses it only for a campaign with a start time. |
 | `complete_campaign_after_last_step` | `boolean` | Yes | Stop once everyone passed the last step. |
 | `archive_in_months` | `1 \| 2 \| 3 \| 6` | Yes | Archive after this many months. |
 | `provider_matching` | `boolean` | No | Send from the same mail provider as the recipient where possible. Needed for campaigns with an email step; true needs two email accounts. |
@@ -118,7 +118,11 @@ await corsair.snovio.api.campaigns.create({
   skip_other_recipients_email_addresses?: boolean,
   skip_recipients_added_to_my_another_campaign?: boolean,
   skip_recipients_added_to_team_another_campaign?: boolean,
-  one_click_unsubscribe?: boolean
+  one_click_unsubscribe?: boolean,
+  delay_type?: fixed | random,
+  delay_fixed?: number,
+  delay_from?: number,
+  delay_to?: number
 }
 ```
 </Accordion>
@@ -265,6 +269,7 @@ await corsair.snovio.api.campaigns.createScheduled({
 	priority: 'medium',
 	recipients: { list_id: 32 },
 	start_campaign_at: '2027-03-25 09:00:00',
+	timezone: 'America/New_York',
 	complete_campaign_after_last_step: true,
 	archive_in_months: 3,
 	sequence: {
@@ -281,7 +286,6 @@ await corsair.snovio.api.campaigns.createScheduled({
 	tracking: { open: true, link_click: true },
 	sending_settings: { sending_priority: 'first_email', skip_who_replied: true, one_click_unsubscribe: true },
 	provider_matching: false,
-	timezone: 'America/New_York',
 });
 ```
 
@@ -299,7 +303,7 @@ await corsair.snovio.api.campaigns.createScheduled({
 | `schedule_id` | `string \| number` | No | ID from campaigns.listSchedules. |
 | `start_campaign_at` | `string` | Yes | When the campaign starts by itself. |
 | `complete_campaign_at` | `string` | No | When the campaign stops by itself. |
-| `timezone` | `string` | No | Time zone, such as America/New_York. |
+| `timezone` | `string` | Yes | Time zone of the dates here, such as America/New_York. Snov.io uses it only for a campaign with a start time. |
 | `complete_campaign_after_last_step` | `boolean` | Yes | Stop once everyone passed the last step. |
 | `archive_in_months` | `1 \| 2 \| 3 \| 6` | Yes | Archive after this many months. |
 | `provider_matching` | `boolean` | No | Send from the same mail provider as the recipient where possible. Needed for campaigns with an email step; true needs two email accounts. |
@@ -332,7 +336,11 @@ await corsair.snovio.api.campaigns.createScheduled({
   skip_other_recipients_email_addresses?: boolean,
   skip_recipients_added_to_my_another_campaign?: boolean,
   skip_recipients_added_to_team_another_campaign?: boolean,
-  one_click_unsubscribe?: boolean
+  one_click_unsubscribe?: boolean,
+  delay_type?: fixed | random,
+  delay_fixed?: number,
+  delay_from?: number,
+  delay_to?: number
 }
 ```
 </Accordion>
@@ -1083,9 +1091,9 @@ await corsair.snovio.api.campaigns.update({ campaign_id: 25, title: 'Autumn outr
 | `sending_settings` | `object` | No | How emails go out, and who is skipped. |
 | `recipients` | `object` | No | Who gets the campaign. Only for a draft. |
 | `schedule_id` | `string \| number \| null` | No | ID from campaigns.listSchedules. |
-| `start_campaign_at` | `string` | No | When the campaign starts by itself. It cannot be added when the campaign was created without one. |
-| `complete_campaign_at` | `string` | No | When the campaign stops by itself. |
-| `timezone` | `string` | No | Time zone, such as America/New_York. |
+| `start_campaign_at` | `string \| null` | No | When the campaign starts by itself. It cannot be added when the campaign was created without one. null changes nothing. |
+| `complete_campaign_at` | `string \| null` | No | When the campaign stops by itself. null changes nothing. |
+| `timezone` | `string \| null` | No | Time zone of the dates here, such as America/New_York. Snov.io uses it only for a campaign with a start time. |
 | `complete_campaign_after_last_step` | `boolean` | No | Stop once everyone passed the last step. |
 | `archive_in_months` | `1 \| 2 \| 3 \| 6` | No | Archive after this many months. |
 | `provider_matching` | `boolean` | No | Send from the same mail provider as the recipient where possible. Needed for campaigns with an email step; true needs two email accounts. |
@@ -1118,7 +1126,11 @@ await corsair.snovio.api.campaigns.update({ campaign_id: 25, title: 'Autumn outr
   skip_other_recipients_email_addresses?: boolean,
   skip_recipients_added_to_my_another_campaign?: boolean,
   skip_recipients_added_to_team_another_campaign?: boolean,
-  one_click_unsubscribe?: boolean
+  one_click_unsubscribe?: boolean,
+  delay_type?: fixed | random,
+  delay_fixed?: number,
+  delay_from?: number,
+  delay_to?: number
 }
 ```
 </Accordion>

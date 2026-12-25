@@ -75,7 +75,7 @@ pnpm add @corsair-dev/snovio
 | `recipients.listActivity` | `snovio.api.recipients.listActivity` | `read` | List what happened in a campaign: sent, opened, clicked, replied, bounced and unsubscribed. Give a period, or one person. |
 | `recipients.listFinished` | `snovio.api.recipients.listFinished` | `read` | List the people who finished a campaign. |
 | `recipients.moveToStep` | `snovio.api.recipients.moveToStep` | `destructive` | Move recipients of a paused campaign to a step. When the campaign goes on, they get that step, also if they had it before, and finished recipients become active again. |
-| `recipients.setStatus` | `snovio.api.recipients.setStatus` | `destructive` | Set one recipient of a campaign to active, paused or unsubscribed. An active recipient gets the next emails. |
+| `recipients.setStatus` | `snovio.api.recipients.setStatus` | `destructive` | Set one recipient of a campaign to active, paused or unsubscribed. An active recipient gets the next emails. Active also brings back someone who unsubscribed: only do that when they asked for it. Snov.io refuses the change for people who finished or moved. |
 | `senders.checkConnection` | `snovio.api.senders.checkConnection` | `read` | Check whether the SMTP and IMAP connections of an email account work. |
 | `senders.create` | `snovio.api.senders.create` | `destructive` | Connect a mailbox by SMTP and IMAP so that campaigns can send from it. The connection check goes on afterwards: see senders.checkConnection. |
 | `senders.delete` | `snovio.api.senders.delete` | `destructive` | Delete an email account. Its emails leave the shared inbox, and its warm-up stops. |
