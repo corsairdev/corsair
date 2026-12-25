@@ -1020,6 +1020,7 @@ export const routes = {
 	'reactions.list': {
 		method: 'GET',
 		path: '/{entitykind}/{entityid}/reactions',
+		mixed: true,
 		riskLevel: 'read',
 		description:
 			'Lists the reactions to a task or comment, with who gave them.',

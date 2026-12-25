@@ -360,3 +360,19 @@ test('a public link is given once, when it is made', async () => {
 		await send(options, 'shares.create', { project: 3, permission: 2 }),
 	).toEqual(link);
 });
+
+test('keeps every reaction under its own name', async () => {
+	const all = Object.fromEntries(
+		['👍', '$schema', 'error', 'errors', 'target_url', 'hash', 'success'].map(
+			(name) => [name, [{ id: 1, username: 'sam' }]],
+		),
+	);
+	replies = [json(all), json({ $schema: 'https://x', id: 5, reactions: all })];
+	expect(
+		await send(options, 'reactions.list', { entitykind: 'tasks', entityid: 5 }),
+	).toEqual(all);
+	expect(await send(options, 'tasks.get', { task: 5 })).toEqual({
+		id: 5,
+		reactions: all,
+	});
+});

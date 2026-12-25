@@ -294,10 +294,11 @@ function finish(value: unknown, link = false): unknown {
 	if (!value || typeof value !== 'object') return value;
 	return Object.fromEntries(
 		Object.entries(value)
-			.filter(([name]) => name !== '$schema')
+			// People can react with any text, so a name with a list is a reaction.
+			.filter(([name, item]) => name !== '$schema' || Array.isArray(item))
 			.map(([name, item]) => [
 				name,
-				name === 'target_url'
+				name === 'target_url' && !Array.isArray(item)
 					? hidden(item)
 					: link && name === 'hash' && item
 						? '[set]'
