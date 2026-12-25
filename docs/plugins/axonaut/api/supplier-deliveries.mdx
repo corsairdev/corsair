@@ -1,0 +1,256 @@
+---
+title: "Axonaut API: Supplier Deliveries"
+sidebarTitle: "Supplier Deliveries"
+description: "Axonaut API reference for Supplier Deliveries: 4 `axonaut.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Axonaut API reference](/plugins/axonaut/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`supplierDeliveries.get`
+
+Get one delivery from a supplier.
+
+**Risk:** `read`
+
+```ts
+await corsair.axonaut.api.supplierDeliveries.get({ supplierDeliveryId: 55 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `supplierDeliveryId` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `supplier` | `object \| null` | No | — |
+| `expense_id` | `string \| number \| null` | No | — |
+| `supplier_contract_id` | `string \| number \| null` | No | — |
+| `supplier_delivery_receipts` | `object[] \| null` | No | — |
+| `products_remaining_to_receive` | `object[] \| null` | No | — |
+| `order_date` | `string \| null` | No | — |
+| `actual_delivery_date` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="supplier full type">
+
+```text
+{
+  id?: string | number | null,
+  company_id?: string | number | null,
+  name?: string | null,
+  prefered_tax_rate?: string | null,
+  thirdparty_code?: number | string | null,
+  custom_fields?: Record<string, JsonValue> | JsonValue[] | null,
+  categories?: (string | null)[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="supplier_delivery_receipts full type">
+
+```text
+{
+  receipt_id?: string | number | null,
+  receipt_date?: string | null,
+  received_products?: {
+    product_id?: string | number | null,
+    quantity_received?: number | string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="products_remaining_to_receive full type">
+
+```text
+{
+  product_id?: string | number | null,
+  remaining_quantity?: number | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`supplierDeliveries.list`
+
+List deliveries from suppliers.
+
+**Risk:** `read`
+
+```ts
+await corsair.axonaut.api.supplierDeliveries.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | Page number, from 1. An empty page means the last one was before it. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  supplier?: {
+    id?: string | number | null,
+    company_id?: string | number | null,
+    name?: string | null,
+    prefered_tax_rate?: string | null,
+    thirdparty_code?: number | string | null,
+    custom_fields?: Record<string, JsonValue> | JsonValue[] | null,
+    categories?: (string | null)[] | null
+  } | null,
+  expense_id?: string | number | null,
+  supplier_contract_id?: string | number | null,
+  supplier_delivery_receipts?: {
+    receipt_id?: string | number | null,
+    receipt_date?: string | null,
+    received_products?: {
+      product_id?: string | number | null,
+      quantity_received?: number | string | null
+    }[] | null
+  }[] | null,
+  products_remaining_to_receive?: {
+    product_id?: string | number | null,
+    remaining_quantity?: number | string | null
+  }[] | null,
+  order_date?: string | null,
+  actual_delivery_date?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## receive
+
+`supplierDeliveries.receive`
+
+Record goods that arrived in a delivery. It counts towards your stock.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.axonaut.api.supplierDeliveries.receive({
+	supplierDeliveryId: 55,
+	body: { receipt_date: '2022-05-28T18:05:35+02:00' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `supplierDeliveryId` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  receipt_date?: string,
+  products?: {
+    product_id?: string | number,
+    quantity?: number
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[] \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  supplier?: {
+    id?: string | number | null,
+    company_id?: string | number | null,
+    name?: string | null,
+    prefered_tax_rate?: string | null,
+    thirdparty_code?: number | string | null,
+    custom_fields?: Record<string, JsonValue> | JsonValue[] | null,
+    categories?: (string | null)[] | null
+  } | null,
+  expense_id?: string | number | null,
+  supplier_contract_id?: string | number | null,
+  supplier_delivery_receipts?: {
+    receipt_id?: string | number | null,
+    receipt_date?: string | null,
+    received_products?: {
+      product_id?: string | number | null,
+      quantity_received?: number | string | null
+    }[] | null
+  }[] | null,
+  products_remaining_to_receive?: {
+    product_id?: string | number | null,
+    remaining_quantity?: number | string | null
+  }[] | null,
+  order_date?: string | null,
+  actual_delivery_date?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## removeReceipt
+
+`supplierDeliveries.removeReceipt`
+
+Delete a receipt of goods from a delivery.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.axonaut.api.supplierDeliveries.removeReceipt({ supplierDeliveryId: 55, supplierDeliveryReceiptId: 55 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `supplierDeliveryId` | `string \| number` | Yes | — |
+| `supplierDeliveryReceiptId` | `string \| number` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
