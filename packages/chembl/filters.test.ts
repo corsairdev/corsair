@@ -102,6 +102,7 @@ it('refuses a page that is not a picture', async () => {
 		'<html><svg></svg></html>',
 		'<!DOCTYPE html><html><svg></svg></html>',
 		'<!-- <svg> --><html></html>',
+		'<svg[broken',
 	]) {
 		reply(page);
 		await expect(
