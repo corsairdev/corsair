@@ -137,6 +137,7 @@ export async function send(resolved: string, id: Id, args: Loose) {
 		if ((await all(kind)).some((one) => one.name === name))
 			refuse(`the name is in use, see ${kind}.list.`);
 	};
+	// An id from the arguments or from a reply.
 	const segment = async (wanted: unknown) => {
 		const one = await find('segments', wanted);
 		if (one.subscriptionGroupId)
@@ -149,6 +150,7 @@ export async function send(resolved: string, id: Id, args: Loose) {
 		if (Object(Object(definition).entryNode).type !== 'Manual')
 			refuse('the segment is not a Manual one.');
 	};
+	// Ids from the arguments or from a reply.
 	const groups = async (wanted: unknown[]) => {
 		const known = new Set(
 			(await all('subscriptionGroups')).map((one) => one.id),
@@ -407,7 +409,8 @@ export async function send(resolved: string, id: Id, args: Loose) {
 			// Until the status changes, nothing can tell that this one is on its way, and
 			// a delete of its segment would send it to everyone.
 			// An odd answer goes on as it is, for the reply schema to refuse.
-			if (typeof Object(answer).message !== 'string') return answer;
+			if (!['string', 'number'].includes(typeof Object(answer).message))
+				return answer;
 			const until = Date.now() + 10_000;
 			while (Date.now() < until) {
 				let timer: ReturnType<typeof setTimeout> | undefined;
@@ -419,7 +422,8 @@ export async function send(resolved: string, id: Id, args: Loose) {
 				]);
 				clearTimeout(timer);
 				if (now && now.status !== 'Draft') return answer;
-				await new Promise((done) => setTimeout(done, 1000));
+				const pause = Math.min(1000, until - Date.now());
+				if (pause > 0) await new Promise((done) => setTimeout(done, pause));
 			}
 			return {
 				message:
@@ -493,6 +497,7 @@ export async function send(resolved: string, id: Id, args: Loose) {
 	}
 }
 
+// A time from the arguments or from a reply.
 const minute = (time: unknown) => String(time).replace('T', ' ').slice(0, 16);
 /** The time in a zone now, such as 2027-01-15 09:00. Nothing when there is no such zone. */
 export function clock(timeZone: unknown) {
@@ -580,6 +585,7 @@ function sent(one: Loose) {
 	}
 }
 
+// Headers as a stored message has them.
 const names = (headers: unknown) =>
 	Object.fromEntries(
 		Object.keys(Object(headers)).map((name) => [name, HIDDEN]),

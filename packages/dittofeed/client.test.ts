@@ -18,6 +18,7 @@ const none = () => new Response(null, { status: 204 });
 let replies: Record<string, Response | (() => Response)> = {};
 let calls: { at: string; init: RequestInit }[] = [];
 const mock = jest.spyOn(globalThis, 'fetch');
+// Whatever fetch was given.
 const at = (url: unknown, init?: RequestInit) =>
 	`${init?.method} ${decodeURIComponent(String(url)).replace(origin, '')}`;
 const plain = () =>
@@ -42,6 +43,7 @@ const seen = () => calls.map(({ at }) => at);
 const body = () => JSON.parse(String(calls.at(-1)?.init.body));
 const header = (name: string) =>
 	new Headers(calls.at(-1)?.init.headers).get(name);
+// A reply of any operation.
 const refused = (call: Promise<unknown>, words: string) =>
 	expect(call).rejects.toThrow(`${words} Nothing was changed.`);
 
@@ -390,6 +392,13 @@ test('waits until a started broadcast shows it, and says when it does not', asyn
 			message: expect.stringContaining('does not show it yet'),
 		});
 		expect(seen().filter((at) => at === START)).toHaveLength(1);
+		// A number is no proof either.
+		const odd = start({}, {}, {});
+		replies[START] = json({ message: 1 });
+		await jest.advanceTimersByTimeAsync(20_000);
+		await expect(odd).resolves.toEqual({
+			message: expect.stringContaining('does not show it yet'),
+		});
 		// One look that hangs does not hold the answer up.
 		const hangs = start({});
 		mock.mockImplementation(async (url, init) => {
@@ -399,7 +408,7 @@ test('waits until a started broadcast shows it, and says when it does not', asyn
 			const reply = replies[at(url, init)]!;
 			return typeof reply === 'function' ? reply() : reply;
 		});
-		await jest.advanceTimersByTimeAsync(12_000);
+		await jest.advanceTimersByTimeAsync(10_000);
 		await expect(hangs).resolves.toEqual({
 			message: expect.stringContaining('does not show it yet'),
 		});
@@ -976,4 +985,297 @@ test('refuses unclear input before any call', async () => {
 		cast({ rateLimit: 0.5, defaultTimezone: 'Europe/Paris' }),
 	])
 		await expect(call()).rejects.toThrow('no answer from the server');
+});
+
+// What each of these sends once it has looked, and that its reply passes the output schema.
+const list = (path: string, rows: object[], name?: string) => ({
+	[get(path)]: () => json(name ? { [name]: rows } : rows),
+});
+const plan = { type: 'Trait', path: 'plan' };
+const trait = {
+	entryNode: {
+		type: 'Trait',
+		id: '1',
+		path: 'plan',
+		operator: { type: 'Equals', value: 'pro' },
+	},
+	nodes: [],
+};
+const steps = {
+	entryNode: { type: 'EventEntryNode', event: 'Order placed', child: 'thanks' },
+	exitNode: { type: 'ExitNode' },
+	nodes: [
+		{
+			id: 'thanks',
+			type: 'MessageNode',
+			name: 'Thanks',
+			variant: { type: 'Email', templateId: other },
+			subscriptionGroupId: other,
+			child: 'ExitNode',
+		},
+	],
+};
+const letter1 = {
+	type: 'Email',
+	from: 'team@example.org',
+	subject: 'Hi',
+	body: 'Hi',
+};
+const times = { updatedAt: 1, createdAt: 1 };
+const property = { id, workspaceId, name: 'plan', definition: plan, ...times };
+const pro = { id, workspaceId, name: 'Pro', definition: trait, ...times };
+const thanks = {
+	id,
+	workspaceId,
+	name: 'Thanks',
+	status: 'NotStarted',
+	definition: steps,
+	...times,
+};
+const welcome = {
+	id,
+	workspaceId,
+	name: 'Welcome',
+	type: 'Email',
+	definition: letter1,
+	updatedAt: 1,
+};
+const news = {
+	id: other,
+	workspaceId,
+	name: 'News',
+	type: 'OptOut',
+	channel: 'Email',
+	...times,
+};
+const v2 = { type: 'V2', message: { type: 'Email' } };
+const sale = {
+	id,
+	workspaceId,
+	name: 'Sale',
+	status: 'Draft',
+	version: 'V2',
+	config: v2,
+	segmentId: id,
+	messageTemplateId: id,
+	subscriptionGroupId: other,
+	...times,
+};
+const props = (...rows: object[]) =>
+	list('/user-properties/', rows, 'userProperties');
+const parts = (...rows: object[]) => list('/segments/', rows, 'segments');
+const trips = (...rows: object[]) => list('/journeys/', rows, 'journeys');
+const texts = (...rows: object[]) =>
+	list('/content/templates', rows, 'templates');
+const teams = list('/subscription-groups/', [news]);
+const casts = (...rows: object[]) => list('/broadcasts/', rows);
+const letterOf = {
+	broadcastName: 'Now',
+	subscriptionGroupId: other,
+	segmentDefinition: trait,
+	messageTemplateDefinition: letter1,
+};
+// Arguments and replies differ per operation. No reply means 204.
+const REQUESTS: [
+	string,
+	object,
+	Record<string, () => Response>,
+	string,
+	object | null,
+	object?,
+][] = [
+	[
+		'userProperties.create',
+		{ name: 'plan', definition: plan },
+		props(),
+		'PUT /api/admin/user-properties/',
+		{ name: 'plan', definition: plan },
+		property,
+	],
+	[
+		'userProperties.update',
+		{ id, name: 'tier' },
+		props(property),
+		'PUT /api/admin/user-properties/',
+		{ id, name: 'tier', definition: plan },
+		property,
+	],
+	[
+		'userProperties.setStatus',
+		{ id, status: 'Paused' },
+		props(property),
+		'PATCH /api/admin/user-properties/status',
+		{ id, status: 'Paused' },
+		property,
+	],
+	[
+		'segments.setStatus',
+		{ id, status: 'Paused' },
+		parts(pro),
+		'PATCH /api/admin/segments/status',
+		{ id, status: 'Paused' },
+		pro,
+	],
+	[
+		'segments.clear',
+		{ segmentId: id },
+		parts({ ...pro, definition: manual }),
+		'POST /api/admin/segments/manual-segment/clear',
+		{ segmentId: id },
+	],
+	[
+		'journeys.create',
+		{ name: 'Thanks', definition: steps },
+		{ ...trips(), ...teams },
+		'PUT /api/admin/journeys/',
+		{ name: 'Thanks', definition: steps, status: 'NotStarted' },
+		thanks,
+	],
+	[
+		'journeys.delete',
+		{ id },
+		trips(thanks),
+		`DELETE /api/admin/journeys/v2?${W}&id=${id}`,
+		null,
+	],
+	[
+		'templates.create',
+		{ name: 'Welcome', definition: letter1 },
+		texts(),
+		'PUT /api/admin/content/templates',
+		{ name: 'Welcome', definition: letter1 },
+		welcome,
+	],
+	[
+		'templates.update',
+		{ id, definition: letter1 },
+		texts(welcome),
+		'PUT /api/admin/content/templates',
+		{ id, name: 'Welcome', definition: letter1 },
+		welcome,
+	],
+	[
+		'templates.delete',
+		{ id, type: 'Email' },
+		texts(welcome),
+		`DELETE /api/admin/content/templates/v2?${W}&id=${id}&type=Email`,
+		null,
+	],
+	[
+		'subscriptionGroups.create',
+		{ name: 'New', type: 'OptOut', channel: 'Email' },
+		teams,
+		'PUT /api/admin/subscription-groups/',
+		{ name: 'New', type: 'OptOut', channel: 'Email' },
+		news,
+	],
+	[
+		'subscriptionGroups.update',
+		{ id: other, name: 'New' },
+		teams,
+		'PUT /api/admin/subscription-groups/',
+		{ id: other, name: 'New', type: 'OptOut', channel: 'Email' },
+		news,
+	],
+	[
+		'subscriptionGroups.setSubscriptions',
+		{ userUpdates: [{ userId: 'u1', changes: { [other]: false } }] },
+		teams,
+		'PUT /api/admin/subscription-groups/assignments',
+		{ userUpdates: [{ userId: 'u1', changes: { [other]: false } }] },
+	],
+	[
+		'broadcasts.create',
+		{
+			name: 'Sale',
+			segmentId: id,
+			messageTemplateId: id,
+			subscriptionGroupId: other,
+			config: v2,
+		},
+		casts(),
+		'PUT /api/admin/broadcasts/v2',
+		{
+			name: 'Sale',
+			segmentId: id,
+			messageTemplateId: id,
+			subscriptionGroupId: other,
+			config: v2,
+		},
+		sale,
+	],
+	[
+		'broadcasts.recomputeSegment',
+		{ broadcastId: id },
+		casts(sale),
+		'PUT /api/admin/broadcasts/recompute-segment',
+		{ broadcastId: id },
+	],
+	[
+		'broadcasts.execute',
+		letterOf,
+		{ ...casts(), ...teams },
+		'POST /api/admin/broadcasts/execute',
+		letterOf,
+		{ broadcastName: 'Now', broadcastId: id },
+	],
+	[
+		'computedProperties.recompute',
+		{},
+		{},
+		'POST /api/admin/computed-properties/trigger-recompute',
+		{},
+	],
+	[
+		'writeKeys.create',
+		{ writeKeyName: 'corsair' },
+		{},
+		'PUT /api/admin/settings/write-keys',
+		{ writeKeyName: 'corsair' },
+	],
+];
+// The table names operations as text, so the typed tree is read by name.
+const byName = () =>
+	createCorsair({
+		plugins: [
+			dittofeed({
+				baseUrl: origin,
+				workspaceId,
+				key: 'long-key',
+				permissions: { mode: 'open' },
+			}),
+		],
+	}).dittofeed.api as unknown as Record<
+		string,
+		Record<string, (args: object) => Promise<unknown>>
+	>;
+test.each(REQUESTS)('%s sends its request', async (...row) => {
+	const [name, args, looks, request, wanted, reply] = row;
+	const [group, verb] = name.split('.') as [string, string];
+	replies = { ...looks, [request]: () => (reply ? json(reply) : none()) };
+	await expect(byName()[group]![verb]!(args)).resolves.toEqual(reply ?? null);
+	expect(
+		seen()
+			.slice(0, -1)
+			.filter((one) => !one.startsWith('GET ')),
+	).toEqual([]);
+	expect(seen().at(-1)).toBe(request);
+	if (wanted) expect(body()).toEqual({ ...wanted, workspaceId });
+	else expect(calls.at(-1)?.init.body).toBeUndefined();
+	expect(header('Authorization')).toBe('Bearer long-key');
+});
+test('sends a group event and gets the file of segments', async () => {
+	replies = { [KEYS]: json([key]), 'POST /api/public/apps/group': none() };
+	await expect(
+		byName().events!.group!({ userId: 'u1', groupId: 'acme', messageId: 'm' }),
+	).resolves.toBeNull();
+	expect(body()).toEqual({ userId: 'u1', groupId: 'acme', messageId: 'm' });
+	replies = {
+		[get('/segments/download')]: () =>
+			new Response('id,name', { headers: { 'Content-Type': 'text/csv' } }),
+	};
+	await expect(byName().segments!.export!({})).resolves.toMatchObject({
+		byteLength: 7,
+		text: 'id,name',
+	});
 });

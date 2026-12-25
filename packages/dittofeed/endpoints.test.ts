@@ -147,9 +147,11 @@ it.each(wire)('$id sends $method $path', async (c) => {
 it('covers every operation', () => {
 	expect(wire.map((c) => c.id).sort()).toEqual(
 		Object.keys(dittofeedEndpointSchemas)
-			.filter((id) => !UNSENT.includes(id))
+			.filter((id) => !(id in OWN_TEST))
 			.sort(),
 	);
+	const tests = readFileSync(join(__dirname, 'client.test.ts'), 'utf8');
+	for (const name of Object.values(OWN_TEST)) expect(tests).toContain(name);
 });
 
 it('accepts every example in the API reference', () => {
@@ -368,49 +370,55 @@ const LISTS: readonly Id[] = [
 	'groups.listUsers',
 	'groups.listByUser',
 ];
-// Checked in their own test file.
-const UNSENT: readonly string[] = [
-	'events.identify',
-	'events.track',
-	'events.group',
-	'events.batch',
-	'userProperties.create',
-	'userProperties.update',
-	'userProperties.setStatus',
-	'segments.create',
-	'segments.update',
-	'segments.setStatus',
-	'segments.addUsers',
-	'segments.replaceUsers',
-	'segments.importUsers',
-	'segments.clear',
-	'segments.export',
-	'segments.delete',
-	'journeys.create',
-	'journeys.update',
-	'journeys.setStatus',
-	'journeys.delete',
-	'templates.create',
-	'templates.update',
-	'templates.delete',
-	'templates.sendTest',
-	'templates.send',
-	'subscriptionGroups.create',
-	'subscriptionGroups.update',
-	'subscriptionGroups.setSubscriptions',
-	'subscriptionGroups.importUsers',
-	'subscriptionGroups.delete',
-	'broadcasts.create',
-	'broadcasts.update',
-	'broadcasts.start',
-	'broadcasts.pause',
-	'broadcasts.resume',
-	'broadcasts.cancel',
-	'broadcasts.recomputeSegment',
-	'broadcasts.execute',
-	'deliveries.export',
-	'computedProperties.recompute',
-	'writeKeys.list',
-	'writeKeys.create',
-	'writeKeys.delete',
-];
+// These send more than one request, or change what they send. The test of each in client.test.ts:
+const OWN_TEST: Partial<Record<Id, string>> = {
+	'events.identify': 'sends events with a write key and an id of their own',
+	'events.track': 'sends events with a write key and an id of their own',
+	'events.group': 'sends a group event and gets the file of segments',
+	'events.batch': 'sends events with a write key and an id of their own',
+	'userProperties.create': '%s sends its request',
+	'userProperties.update': '%s sends its request',
+	'userProperties.setStatus': '%s sends its request',
+	'segments.create': 'refuses to add a record under a name that exists',
+	'segments.update': 'changes only records that exist, and keeps their name',
+	'segments.setStatus': '%s sends its request',
+	'segments.addUsers': 'puts users only in Manual segments',
+	'segments.replaceUsers': 'puts users only in Manual segments',
+	'segments.importUsers': 'uploads a file with its settings in the headers',
+	'segments.clear': '%s sends its request',
+	'segments.export': 'sends a group event and gets the file of segments',
+	'segments.delete': 'deletes no segment a waiting broadcast would do without',
+	'journeys.create': '%s sends its request',
+	'journeys.update':
+		'starts a journey that writes past the subscriptions only when that is said',
+	'journeys.setStatus':
+		'starts a journey that writes past the subscriptions only when that is said',
+	'journeys.delete': '%s sends its request',
+	'templates.create': '%s sends its request',
+	'templates.update': '%s sends its request',
+	'templates.delete': '%s sends its request',
+	'templates.sendTest': 'hides what a webhook was called with',
+	'templates.send': 'checks subscription groups before it writes to anyone',
+	'subscriptionGroups.create': '%s sends its request',
+	'subscriptionGroups.update': '%s sends its request',
+	'subscriptionGroups.setSubscriptions': '%s sends its request',
+	'subscriptionGroups.importUsers':
+		'uploads a file with its settings in the headers',
+	'subscriptionGroups.delete':
+		'deletes no subscription group a live journey or a waiting broadcast needs',
+	'broadcasts.create': '%s sends its request',
+	'broadcasts.update': '%s: not while %s, but while %s',
+	'broadcasts.start': 'starts a broadcast that is ready',
+	'broadcasts.pause': '%s: not while %s, but while %s',
+	'broadcasts.resume': '%s: not while %s, but while %s',
+	'broadcasts.cancel': '%s: not while %s, but while %s',
+	'broadcasts.recomputeSegment': '%s sends its request',
+	'broadcasts.execute': '%s sends its request',
+	'deliveries.export': 'keeps webhooks out of the file of messages',
+	'computedProperties.recompute': '%s sends its request',
+	'writeKeys.list':
+		'never shows a write key, and deletes nothing else by its name',
+	'writeKeys.create': '%s sends its request',
+	'writeKeys.delete':
+		'never shows a write key, and deletes nothing else by its name',
+};
