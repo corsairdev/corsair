@@ -19,6 +19,10 @@ const named = (keys: readonly PropertyKey[]) =>
 		.map((key) => (/^[A-Za-z0-9_]{1,40}$/.test(String(key)) ? key : '[name]'))
 		.join('.');
 
+/** Nothing, or an object or a list with nothing in it. */
+const done = (raw: unknown) =>
+	typeof raw === 'object' && Object.keys(raw ?? {}).length === 0;
+
 function operation<K extends Id>(
 	id: K,
 ): CorsairEndpoint<FireflyIIIContext, Input<K>, Output<K>> {
@@ -38,14 +42,9 @@ function operation<K extends Id>(
 		const raw = await send(ctx.key, id, input.data as Record<string, unknown>);
 		const output = outputs[id].safeParse(raw);
 		const { empty, riskLevel }: Route = routes[id];
-		// Nothing has to come back from this change, and the transport has already
-		// refused an error, so "true", an object or a list means that it is done.
-		if (
-			!output.success &&
-			empty &&
-			riskLevel !== 'read' &&
-			(raw === true || typeof raw === 'object')
-		)
+		// Nothing has to come back from this change. Anything but nothing or the
+		// reply that is known to mean "done" could be a refusal.
+		if (!output.success && empty && riskLevel !== 'read' && done(raw))
 			return null as Output<K>;
 		if (!output.success) {
 			const place =

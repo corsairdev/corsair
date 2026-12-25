@@ -48,34 +48,51 @@ const rate = z
 const when = z.union([z.iso.date(), z.iso.datetime({ offset: true })]);
 /** The server reads an amount that is no number as none at all, and then every transaction matches. */
 const oddAmount = (query: string) => {
-	// As the server reads it: signs and brackets, a field with a colon, and a value that may be in quotes.
-	const parts =
-		/[-(]*(?:([^ :"(-][^ :]*): *(?:"((?:\\"|[^"])*)"?|([^ )]*))|"(?:\\"|[^"])*"?|[^ ]+)/g;
-	for (const {
-		0: whole,
-		1: field,
-		2: quoted,
-		3: plain,
-		index,
-	} of query.matchAll(parts)) {
-		if (!field?.toLowerCase().includes('amount')) continue;
-		// Outside brackets a closing one belongs to the value.
-		const closes = query[index + whole.length] === ')';
-		if (
-			!/^-?\d+(\.\d+)?$/.test(quoted ?? plain ?? '') ||
-			(quoted === undefined &&
-				(plain!.startsWith('-') || (closes && !query.includes('('))))
-		)
-			return true;
+	// Read sign by sign as the server does it.
+	let [field, value, depth] = ['', '', 0];
+	let [quoted, turned] = [false, false];
+	/** Ends one part of the query, and says whether it is an amount without a number. */
+	const odd = () => {
+		const is =
+			/amount/i.test(field) && (turned || !/^-?\d+(\.\d+)?$/.test(value));
+		[field, value, quoted, turned] = ['', '', false, false];
+		return is;
+	};
+	for (let at = 0; at < query.length; at++) {
+		const sign = query[at]!;
+		let ends = false;
+		if (quoted) {
+			if (sign === '\\' && query[at + 1] === '"' && query[at - 1] !== '\\') {
+				value += '\\"';
+				at++;
+			} else if (sign === '"') ends = true;
+			else value += sign;
+		} else if (sign === ')' && depth) {
+			// Outside brackets a closing one belongs to the value.
+			depth--;
+			ends = true;
+		} else if (value) {
+			if (sign === ' ') ends = true;
+			else if (sign === ':') {
+				if (/amount/i.test(field)) return true;
+				[field, value] = [value, ''];
+			} else value += sign;
+		} else if (sign === '(') {
+			depth++;
+			ends = true;
+		} else if (sign === '-') turned = field !== '';
+		else if (sign === '"') quoted = true;
+		else if (sign !== ' ') value = sign;
+		if (ends && odd()) return true;
 	}
-	return false;
+	return odd();
 };
 const search = z
 	.string()
 	.min(1)
 	.max(2000)
 	.refine(
-		(value) => !oddAmount(value),
+		(value) => value.length > 2000 || !oddAmount(value),
 		'Give a number after an amount operator, such as amount_more:50',
 	);
 
@@ -1729,7 +1746,7 @@ export const fireflyiiiEndpointInputSchemas = {
 				.boolean()
 				.optional()
 				.describe('false keeps your rules from running on what it records'),
-			active: z.boolean().optional().describe('false pauses it'),
+			active: z.boolean().describe('false pauses it'),
 			notes: z
 				.string()
 				.max(32768)
@@ -2193,7 +2210,7 @@ export const fireflyiiiEndpointInputSchemas = {
 							.boolean()
 							.optional()
 							.describe(
-								'true turns it around: the transaction must not match it',
+								'true turns it around: the transaction must not match it. The server ignores one that names a category or tag that does not exist, so look the name up first',
 							),
 						active: z.boolean().optional().describe('false skips it'),
 						stop_processing: z
@@ -2275,6 +2292,10 @@ export const fireflyiiiEndpointInputSchemas = {
 			'This trigger needs a value',
 		)
 		.refine(
+			(v) => !v.triggers || v.triggers.some((one) => one.active !== false),
+			'Give at least one trigger that is active',
+		)
+		.refine(
 			(v) =>
 				(v.actions ?? []).every(
 					(one) =>
@@ -2350,7 +2371,7 @@ export const fireflyiiiEndpointInputSchemas = {
 							.boolean()
 							.optional()
 							.describe(
-								'true turns it around: the transaction must not match it',
+								'true turns it around: the transaction must not match it. The server ignores one that names a category or tag that does not exist, so look the name up first',
 							),
 						active: z.boolean().optional().describe('false skips it'),
 						stop_processing: z
@@ -2387,6 +2408,10 @@ export const fireflyiiiEndpointInputSchemas = {
 						/^(reconciled|exists|(has|any|no)_\w+|\w+_is_cash)$/.test(one.type),
 				),
 			'This trigger needs a value',
+		)
+		.refine(
+			(v) => !v.triggers || v.triggers.some((one) => one.active !== false),
+			'Give at least one trigger that is active',
 		),
 	'rules.setActions': z
 		.strictObject({
@@ -6398,7 +6423,7 @@ export const fireflyiiiEndpointOutputSchemas = {
 		current_page: count.nullish(),
 		total_pages: count.nullish(),
 	}),
-	'webhooks.submit': z.null(),
+	'webhooks.submit': z.looseObject({ sending: flag }),
 	'webhooks.list': z.looseObject({
 		data: z.array(
 			z.looseObject({

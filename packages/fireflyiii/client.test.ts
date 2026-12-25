@@ -475,6 +475,10 @@ test.each<[Id, object]>([
 		'amount_more:-5',
 		'amount_more: tag_is:5',
 		'amount_more:50)',
+		'amount_more:50)(x',
+		'amount_more:(50)',
+		'amount_more:50:2',
+		'(food (amount_more:x))',
 		'(tag_is:a)amount_more:x',
 		'tag_is:"a" amount_more:pending',
 		`amount_more:${'1'.repeat(2000)}`,
@@ -488,7 +492,27 @@ test.each<[Id, object]>([
 		'rules.setTriggers',
 		{ ruleId: '1', triggers: [{ type: '-category_is', value: 'x' }] },
 	],
+	[
+		'rules.setTriggers',
+		{ ruleId: '1', triggers: [{ type: 'tag_is', value: 'x', active: false }] },
+	],
 	['rules.setActions', { ruleId: '1', actions: [{ type: 'set_category' }] }],
+	[
+		'recurrences.create',
+		{
+			type: 'withdrawal',
+			title: 'Rent',
+			first_date: '2027-02-01',
+			nr_of_repetitions: 12,
+			repetition: { type: 'monthly', moment: '1' },
+			transaction: {
+				description: 'Rent',
+				amount: '950.00',
+				source_id: '1',
+				destination_id: '7',
+			},
+		},
+	],
 	['rules.trigger', { ruleId: '1' }],
 	['recurrences.setSchedule', { recurrenceId: '1', type: 'monthly' }],
 	['exports.get', { kind: 'transactions' }],
@@ -509,6 +533,9 @@ test.each<[Id, object]>([
 		'amount_more: 50',
 		'amount_less:"-5.50"',
 		'-amount_is:12.50',
+		'((amount_more:50) food)',
+		'food (amount_more:50) (amount_less:90)',
+		'tag_is:"a"amount_more:50',
 	].map((query): [Id, object] => ['transactions.search', { query }]),
 	[
 		'rules.setTriggers',
@@ -595,3 +622,481 @@ test('an answer that is no webhook is not made into one', async () => {
 		expect(outputs['webhooks.list'].safeParse(shown).success).toBe(false);
 	}
 });
+
+describe('rules that leave a category or tag out', () => {
+	const trigger = (type: string, value: string, more: object = {}) => ({
+		type,
+		value,
+		prohibited: false,
+		active: true,
+		...more,
+	});
+	const page = (triggers: object[], more: object = {}, total_pages = 1) =>
+		json({
+			data: [
+				{
+					id: '6',
+					attributes: {
+						title: 'Not food',
+						active: true,
+						triggers,
+						actions: [],
+						...more,
+					},
+				},
+			],
+			meta: { pagination: { total_pages } },
+		});
+	const category = record('3', { name: 'Food' });
+	const tag = record('9', { tag: 'Food' });
+	const changes: [Id, object, Response, string, object][] = [
+		[
+			'categories.delete',
+			{ categoryId: '3' },
+			category,
+			'categories/3',
+			trigger('category_is', 'food', { prohibited: true }),
+		],
+		[
+			'categories.update',
+			{ categoryId: '3', name: 'Meals' },
+			category,
+			'categories/3',
+			trigger('category_is', 'Food', { prohibited: true }),
+		],
+		[
+			'tags.delete',
+			{ tagId: '9' },
+			tag,
+			'tags/9',
+			trigger('tag_is', 'Food', { prohibited: true }),
+		],
+		[
+			'tags.update',
+			{ tagId: '9', tag: 'meals' },
+			tag,
+			'tags/9',
+			trigger('tag_is_not', 'Food'),
+		],
+	];
+
+	it.each(changes)('stop %s', async (id, args, now, path, out) => {
+		const other = trigger('description_contains', 'Food', { prohibited: true });
+		replies = [now.clone(), page([other], {}, 2), page([other, out], {}, 2)];
+		const error = await failure(run(id, args));
+		expect(error.message).toContain('the rule 6 (Not food) leaves out');
+		expect(error.message).toContain('Nothing was changed');
+		expect(sent()).toEqual([
+			`GET /${path}`,
+			'GET /rules?page=1&limit=100',
+			'GET /rules?page=2&limit=100',
+		]);
+	});
+
+	it.each(changes)(
+		'do not stop %s when they are off, take it in or name another',
+		async (id, args, now, path, out) => {
+			for (const rules of [
+				page([out], { active: false }),
+				page([{ ...out, active: false }]),
+				page([
+					{ ...out, prohibited: !(out as { prohibited: boolean }).prohibited },
+				]),
+				page([{ ...out, value: 'Foods' }]),
+			]) {
+				calls = [];
+				replies = [
+					now.clone(),
+					rules,
+					id.endsWith('delete') ? done() : now.clone(),
+				];
+				await run(id, args);
+				expect(sent().at(-1)).toBe(
+					`${id.endsWith('delete') ? 'DELETE' : 'PUT'} /${path}`,
+				);
+			}
+		},
+	);
+
+	it('are not read when the name stays', async () => {
+		replies = [category.clone(), category.clone(), category.clone()];
+		await run('categories.update', { categoryId: '3', notes: 'Eat' });
+		await run('categories.update', { categoryId: '3', name: 'Food' });
+		expect(sent()).toEqual([
+			'PUT /categories/3',
+			'GET /categories/3',
+			'PUT /categories/3',
+		]);
+	});
+
+	it('stop everything when they cannot be read', async () => {
+		for (const body of [
+			{},
+			{ data: [] },
+			{ data: null, meta: { pagination: { total_pages: 1 } } },
+		]) {
+			calls = [];
+			replies = [category.clone(), json(body)];
+			expect(
+				(await failure(run('categories.delete', { categoryId: '3' }))).message,
+			).toContain('Nothing was changed');
+			expect(calls).toHaveLength(2);
+		}
+	});
+});
+
+it('runs only a rule that is switched on', async () => {
+	const args = { ruleId: '6', start: '2027-01-01', end: '2027-01-31' };
+	replies = [record('6', { active: true }), done()];
+	expect(await run('rules.trigger', args)).toBeNull();
+	expect(sent()).toEqual([
+		'GET /rules/6',
+		'POST /rules/6/trigger?start=2027-01-01&end=2027-01-31',
+	]);
+	for (const attributes of [{ active: false }, {}]) {
+		calls = [];
+		replies = [record('6', attributes), done()];
+		expect((await failure(run('rules.trigger', args))).message).toContain(
+			'switched off',
+		);
+		expect(calls).toHaveLength(1);
+	}
+});
+
+it('says whether a webhook had something to send', async () => {
+	replies = [json([]), done(), json({ message: 'Not saved' }), json(false)];
+	expect(await run('webhooks.submit', { webhookId: '3' })).toEqual({
+		sending: true,
+	});
+	expect(await run('webhooks.submit', { webhookId: '3' })).toEqual({
+		sending: false,
+	});
+	for (let n = 0; n < 2; n++)
+		expect(
+			(await failure(run('webhooks.submit', { webhookId: '3' }))).message,
+		).toContain('retrying');
+});
+
+const paged = (...data: object[]) =>
+	json({
+		data,
+		meta: {
+			pagination: {
+				total: data.length,
+				count: data.length,
+				per_page: 50,
+				current_page: 1,
+				total_pages: 1,
+			},
+		},
+	});
+const steady = {
+	name: 'Bike',
+	accounts: [
+		{ account_id: '1', current_amount: '20.00' },
+		{ account_id: '3', current_amount: '5.00' },
+	],
+};
+const hooked = {
+	title: 'Books',
+	url: 'https://example.org/hooks/firefly',
+	triggers: ['STORE_TRANSACTION'],
+	responses: ['TRANSACTIONS'],
+	deliveries: ['JSON'],
+	active: true,
+};
+const euro = () =>
+	record('1', { name: 'Checking', type: 'asset', currency_code: 'EUR' });
+test.each<[Id, object, Response[], string[], unknown]>([
+	[
+		'accounts.create',
+		{
+			name: 'Checking',
+			type: 'asset',
+			account_role: 'defaultAsset',
+			currency_code: 'EUR',
+		},
+		[euro()],
+		['POST /accounts'],
+		{
+			name: 'Checking',
+			type: 'asset',
+			account_role: 'defaultAsset',
+			currency_code: 'EUR',
+		},
+	],
+	[
+		'accounts.update',
+		{ accountId: '1', name: 'Checking 2' },
+		[euro()],
+		['PUT /accounts/1'],
+		{ name: 'Checking 2' },
+	],
+	[
+		'bills.create',
+		{
+			name: 'Rent',
+			amount_min: '950.00',
+			amount_max: '975.00',
+			date: '2027-01-01',
+			repeat_freq: 'monthly',
+			currency_code: 'EUR',
+		},
+		[record('1', { name: 'Rent', active: true })],
+		['POST /bills'],
+		{
+			active: true,
+			name: 'Rent',
+			amount_min: '950.00',
+			amount_max: '975.00',
+			date: '2027-01-01',
+			repeat_freq: 'monthly',
+			currency_code: 'EUR',
+		},
+	],
+	[
+		'budgets.create',
+		{
+			name: 'Food',
+			auto_budget_type: 'reset',
+			auto_budget_amount: '400.00',
+			auto_budget_period: 'monthly',
+		},
+		[record('1', { name: 'Food', active: true })],
+		['POST /budgets'],
+		{
+			name: 'Food',
+			auto_budget_type: 'reset',
+			auto_budget_amount: '400.00',
+			auto_budget_period: 'monthly',
+		},
+	],
+	[
+		'exchangeRates.setForDate',
+		{
+			date: '2027-01-10',
+			from: 'EUR',
+			rates: [
+				{ to: 'USD', rate: '1.1' },
+				{ to: 'GBP', rate: '0.85' },
+			],
+		},
+		[paged({ type: 'exchange-rates', id: '4', attributes: { rate: '1.1' } })],
+		['POST /exchange-rates/by-date/2027-01-10'],
+		{ from: 'EUR', rates: { USD: '1.1', GBP: '0.85' } },
+	],
+	[
+		'exchangeRates.setForPair',
+		{ from: 'EUR', to: 'USD', rates: [{ date: '2027-01-08', rate: '1.085' }] },
+		[paged({ type: 'exchange-rates', id: '4', attributes: { rate: '1.085' } })],
+		['POST /exchange-rates/by-currencies/EUR/USD'],
+		{ '2027-01-08': '1.085' },
+	],
+	[
+		'piggyBanks.create',
+		{
+			name: 'Bike',
+			target_amount: '900.00',
+			start_date: '2027-01-01',
+			accounts: [{ account_id: '1' }],
+		},
+		[record('1', { code: 'EUR' }), record('5', steady)],
+		['GET /currencies/primary', 'POST /piggy-banks'],
+		{
+			name: 'Bike',
+			target_amount: '900.00',
+			start_date: '2027-01-01',
+			accounts: [{ account_id: '1' }],
+			transaction_currency_code: 'EUR',
+		},
+	],
+	[
+		'piggyBanks.removeAccount',
+		{ piggyBankId: '5', accountId: '3' },
+		[record('5', steady), record('5', steady)],
+		['GET /piggy-banks/5', 'PUT /piggy-banks/5'],
+		{ accounts: [{ account_id: '1', current_amount: '20.00' }] },
+	],
+	[
+		'recurrences.create',
+		{
+			type: 'withdrawal',
+			title: 'Rent',
+			first_date: '2027-02-01',
+			active: true,
+			nr_of_repetitions: 12,
+			repetition: { type: 'monthly', moment: '1' },
+			transaction: {
+				description: 'Rent',
+				amount: '950.00',
+				source_id: '1',
+				destination_id: '9',
+			},
+		},
+		[euro(), record('3', { title: 'Rent', active: true })],
+		['GET /accounts/1', 'POST /recurrences'],
+		{
+			type: 'withdrawal',
+			title: 'Rent',
+			first_date: '2027-02-01',
+			active: true,
+			nr_of_repetitions: 12,
+			repetitions: [{ type: 'monthly', moment: '1', skip: 0, weekend: 1 }],
+			transactions: [
+				{
+					description: 'Rent',
+					amount: '950.00',
+					source_id: '1',
+					destination_id: '9',
+					currency_code: 'EUR',
+				},
+			],
+		},
+	],
+	[
+		'rules.create',
+		{
+			title: 'Shop',
+			rule_group_id: '1',
+			trigger: 'store-journal',
+			active: false,
+			triggers: [
+				{ type: 'description_contains', value: 'shop' },
+				{ type: 'has_no_category', prohibited: true },
+			],
+			actions: [{ type: 'clear_budget' }],
+		},
+		[record('6', { title: 'Shop', active: false })],
+		['POST /rules'],
+		{
+			strict: true,
+			title: 'Shop',
+			rule_group_id: '1',
+			trigger: 'store-journal',
+			active: false,
+			triggers: [
+				{ type: 'description_contains', value: 'shop' },
+				{ type: 'has_no_category', value: 'true', prohibited: true },
+			],
+			actions: [{ type: 'clear_budget', value: null }],
+		},
+	],
+	[
+		'rules.setTriggers',
+		{ ruleId: '6', triggers: [{ type: 'amount_more', value: '5' }] },
+		[record('6', { title: 'Shop' })],
+		['PUT /rules/6'],
+		{ triggers: [{ type: 'amount_more', value: '5' }] },
+	],
+	[
+		'rules.setActions',
+		{ ruleId: '6', actions: [{ type: 'set_notes', value: 'By rule' }] },
+		[record('6', { title: 'Shop' })],
+		['PUT /rules/6'],
+		{ actions: [{ type: 'set_notes', value: 'By rule' }] },
+	],
+	[
+		'tags.get',
+		{ tagId: '9' },
+		[record('9', { tag: 'food' }), record('9', { tag: 'food' })],
+		['GET /tags/9', 'GET /tags/9'],
+		undefined,
+	],
+	[
+		'tags.listTransactions',
+		{ tagId: '9' },
+		[record('9', { tag: 'food' }), paged()],
+		['GET /tags/9', 'GET /tags/9/transactions'],
+		undefined,
+	],
+	[
+		'currencies.update',
+		{ code: 'EUR', name: 'Euros' },
+		[record('1', { code: 'EUR', name: 'Euros' })],
+		['PUT /currencies/EUR'],
+		{ name: 'Euros' },
+	],
+	[
+		'transactions.addSplit',
+		{
+			transactionId: '5',
+			split: {
+				date: '2027-01-09',
+				amount: '2.20',
+				description: 'Bread',
+				source_id: '1',
+				destination_name: 'Shop',
+			},
+		},
+		[
+			record('5', { group_title: 'Shop', transactions: [split('41')] }),
+			record('5', {
+				group_title: 'Shop',
+				transactions: [split('41'), split('42')],
+			}),
+		],
+		['GET /transactions/5', 'PUT /transactions/5'],
+		{
+			group_title: 'Shop',
+			transactions: [
+				{ transaction_journal_id: '41' },
+				{
+					type: 'withdrawal',
+					date: '2027-01-09',
+					amount: '2.20',
+					description: 'Bread',
+					source_id: '1',
+					destination_name: 'Shop',
+				},
+			],
+		},
+	],
+	[
+		'webhooks.create',
+		{
+			title: 'Books',
+			url: hooked.url,
+			triggers: hooked.triggers,
+			response: 'TRANSACTIONS',
+			active: true,
+		},
+		[record('3', hooked)],
+		['POST /webhooks'],
+		hooked,
+	],
+	[
+		'webhooks.update',
+		{ webhookId: '3', active: false },
+		[record('3', hooked), record('3', { ...hooked, active: false })],
+		['GET /webhooks/3', 'PUT /webhooks/3'],
+		{
+			triggers: ['STORE_TRANSACTION'],
+			responses: ['TRANSACTIONS'],
+			deliveries: ['JSON'],
+			active: false,
+		},
+	],
+	[
+		'exports.get',
+		{ kind: 'accounts' },
+		[
+			new Response('id,name\n1,Checking\n', {
+				headers: {
+					'Content-Type': 'text/csv',
+					'Content-Disposition': 'attachment; filename=accounts.csv',
+				},
+			}),
+		],
+		['GET /data/export/accounts'],
+		undefined,
+	],
+])(
+	'%s sends what its schema takes',
+	async (id, args, answers, requests, body) => {
+		expect(inputs[id].safeParse(args).error).toBeUndefined();
+		replies = answers;
+		expect(outputs[id].safeParse(await run(id, args)).error).toBeUndefined();
+		expect(sent()).toEqual(requests);
+		expect(calls.at(-1)!.body).toEqual(body);
+	},
+);

@@ -4,7 +4,7 @@ Work with the money you keep track of in your own Firefly III: record and correc
 
 ## Connect
 
-In Firefly III, open Options > Profile > OAuth and create a personal access token for Corsair. The server address is the one you open Firefly III at, such as https://firefly.example.org. Corsair has to reach your own server over HTTPS, with a certificate it can check. For Corsair Cloud, that means from the internet.
+In Firefly III, open Options > Profile > OAuth and create a personal access token for Corsair. The server address is the one you open Firefly III at, such as https://firefly.example.org. Corsair has to reach your own server over HTTPS, with a certificate it can check. For Corsair Cloud, that means from the internet, so a server at home or inside a company network needs a tunnel or an HTTPS proxy.
 
 Install `@corsair-dev/fireflyiii` next to `corsair`. Keep credentials on your server.
 

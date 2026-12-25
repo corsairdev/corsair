@@ -56,13 +56,16 @@ function problem(status: number, body: unknown, id: string): Problem {
 	return {
 		text:
 			SAYS.find(([says]) => texts.some((value) => says.test(value)))?.[1] ??
-			(status === 401
-				? 'the credentials were refused. Check the personal access token'
-				: status === 409 && id.startsWith('currencies.')
-					? 'the currency is in use, or it is the last one'
-					: status === 404 && id.startsWith('webhooks.')
-						? 'there is no such webhook, or webhooks are switched off in this server (ALLOW_WEBHOOKS)'
-						: undefined),
+			(status === 401 && /^webhooks\.(?!list$|create$)/.test(id)
+				? // The server answers the same for a webhook that is not there.
+					'there is no such webhook, or the credentials were refused. See webhooks.list'
+				: status === 401
+					? 'the credentials were refused. Check the personal access token'
+					: status === 409 && id.startsWith('currencies.')
+						? 'the currency is in use, or it is the last one'
+						: status === 404 && id.startsWith('webhooks.')
+							? 'there is no such webhook, or webhooks are switched off in this server (ALLOW_WEBHOOKS)'
+							: undefined),
 		fields: Object.keys(record(errors)),
 	};
 }
@@ -101,15 +104,26 @@ function connect(resolved: string, id: Id): Tools {
 			stop(`the current ${from.split('.')[0]} record could not be read`);
 		return attributes(reply);
 	};
-	return { call, before, stop };
+	const rules = async (page: number) =>
+		record(
+			await run(
+				id,
+				routes['rules.list'],
+				target,
+				{ page, limit: 100 },
+				problem,
+			),
+		);
+	return { call, before, stop, rules };
 }
 
 export async function send(resolved: string, id: Id, args: Loose) {
 	const address = server(JSON.parse(resolved).baseUrl);
-	const reply = await inTurn(address, id, routes[id], args, () =>
+	const route: Route = routes[id];
+	const reply = await inTurn(address, id, route, args, () =>
 		perform(id, args, connect(resolved, id)),
 	);
-	return shape(id, reply);
+	return route.empty ? reply : shape(id, reply);
 }
 
 /** The reply as the server sent it. Only the webhook setup needs it: it holds the signing secret. */
@@ -121,7 +135,45 @@ type Tools = {
 	call: (sent: Loose, route?: Partial<Route>) => Promise<unknown>;
 	before: (from: Id, sent: Loose) => Promise<Loose>;
 	stop: (why: string) => never;
+	rules: (page: number) => Promise<Loose>;
 };
+
+/** The server skips "not this category" or "not this tag" once that name is gone, so the rule would match far more. */
+async function leftOut(
+	kind: 'category' | 'tag',
+	name: unknown,
+	{ rules, stop }: Tools,
+) {
+	const same = (value: unknown) =>
+		String(value).toLowerCase() === String(name).toLowerCase();
+	for (let page = 1, pages = 1; page <= pages; page++) {
+		const { data, meta } = await rules(page);
+		pages = Number(record(record(meta).pagination).total_pages);
+		if (
+			typeof name !== 'string' ||
+			!Array.isArray(data) ||
+			!Number.isInteger(pages)
+		)
+			stop('the rules could not be read');
+		for (const one of list(data)) {
+			const { active, title, triggers } = record(one.attributes);
+			if (
+				active !== false &&
+				list(triggers).some(
+					({ type, value, prohibited, active: on }) =>
+						on !== false &&
+						same(value) &&
+						(type === `${kind}_is`
+							? prohibited === true
+							: type === `${kind}_is_not` && prohibited !== true),
+				)
+			)
+				stop(
+					`the rule ${one.id} (${title}) leaves out what has this ${kind}, and would then take it in. Change that rule with rules.setTriggers or switch it off first`,
+				);
+		}
+	}
+}
 
 /** Reads the splits of a transaction. The server deletes every split that an update does not name. */
 async function splitsOf({ transactionId }: Loose, { before, stop }: Tools) {
@@ -490,10 +542,43 @@ async function perform(id: Id, args: Loose, tools: Tools): Promise<unknown> {
 		case 'tags.get':
 		case 'tags.update':
 		case 'tags.delete':
-		case 'tags.listTransactions':
+		case 'tags.listTransactions': {
 			// The server looks for a tag with this name first, so a tag called 9 hides the tag with the id 9.
-			await before('tags.get', { tagId: args.tagId });
+			const { tag } = await before('tags.get', { tagId: args.tagId });
+			if (
+				id === 'tags.delete' ||
+				(id === 'tags.update' && args.tag !== undefined && args.tag !== tag)
+			)
+				await leftOut('tag', tag, tools);
 			return call(args);
+		}
+		case 'categories.update':
+		case 'categories.delete': {
+			if (id === 'categories.update' && args.name === undefined)
+				return call(args);
+			const { name } = await before('categories.get', {
+				categoryId: args.categoryId,
+			});
+			if (args.name !== name) await leftOut('category', name, tools);
+			return call(args);
+		}
+		case 'rules.trigger':
+			// The server says done for a rule that is switched off, and does nothing.
+			if ((await before('rules.get', { ruleId: args.ruleId })).active !== true)
+				stop('this rule is switched off. Switch it on with rules.update first');
+			return call(args);
+		case 'webhooks.submit': {
+			// Empty when no message was waiting.
+			const reply = await call(args, { empty: true });
+			if (
+				reply !== null &&
+				(typeof reply !== 'object' || Object.keys(reply).length)
+			)
+				throw new Error(
+					'Firefly III webhooks.submit: the server gave an answer that is not known. Check webhooks.listMessages before retrying.',
+				);
+			return { sending: reply !== null };
+		}
 		default:
 			return call(args);
 	}

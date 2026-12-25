@@ -14,12 +14,20 @@ export async function inTurn<T>(
 	// Arguments are typed per operation; here they are looked up by name.
 	args: Record<string, unknown>,
 	work: () => Promise<T>,
+	/** Set when calls on different records change the same thing. */
+	together?: string,
 ) {
 	const record = [...path.matchAll(/\{(\w+)\}/g)].map(([, name]) =>
-		String(args[name!]).toLowerCase(),
+		// One id can be written with and without capitals and dashes.
+		String(args[name!])
+			.toLowerCase()
+			.replaceAll('-', ''),
 	);
-	if (riskLevel === 'read' || !record.length) return work();
-	const name = JSON.stringify([server, id.split('.')[0], ...record]);
+	if (riskLevel === 'read' || !(together || record.length)) return work();
+	const name = JSON.stringify([
+		server,
+		...(together ? [together] : [id.split('.')[0], ...record]),
+	]);
 	const mine = (turns.get(name) ?? Promise.resolve()).then(work);
 	// The next one waits for the end, good or bad.
 	const over = mine.then(

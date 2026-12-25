@@ -288,7 +288,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			'Changes a budget. Fields left out stay. Rules that name the budget follow a new name.',
+			'Changes a budget. Fields left out stay. Rules that name the budget follow a new name, but one that leaves it out with prohibited then matches nothing.',
 	},
 	'budgets.delete': {
 		method: 'DELETE',
@@ -297,7 +297,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			'Deletes a budget with all its limits, notes and attachments. Its transactions stay, without a budget.',
+			'Deletes a budget with all its limits, notes and attachments. Its transactions stay, without a budget. Rules that name it stay and match nothing, and their set_budget does nothing.',
 	},
 	'categories.listTransactions': {
 		method: 'GET',
@@ -334,7 +334,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			'Changes a category. Fields left out stay. Rules and recurring transactions that name it follow a new name.',
+			'Changes a category. Fields left out stay. Rules and recurring transactions that name it follow a new name. A new name is refused while an active rule leaves the category out, because that rule would then take it in.',
 	},
 	'categories.delete': {
 		method: 'DELETE',
@@ -343,7 +343,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			'Deletes a category with its notes and attachments. Its transactions stay, without a category.',
+			'Deletes a category with its notes and attachments. Its transactions stay, without a category. A rule that sets it makes it again. Refused while an active rule leaves the category out, because that rule would then match far more.',
 	},
 	'exchangeRates.list': {
 		method: 'GET',
@@ -727,7 +727,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			'Runs a rule on the transactions of a period. It changes them right away, and with delete_transaction it deletes them. See them first with rules.test.',
+			'Runs a rule on the transactions of a period. It changes them right away, and with delete_transaction it deletes them. See them first with rules.test. A rule that is switched off is refused, as the server would do nothing.',
 	},
 	'rules.list': {
 		method: 'GET',
@@ -815,7 +815,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			'Changes a tag. Fields left out stay. A new name shows on every transaction that has it.',
+			'Changes a tag. Fields left out stay. A new name shows on every transaction that has it, but rules keep the old one, and a rule that adds the tag makes the old one again. A new name is refused while an active rule leaves the tag out, because that rule would then take it in.',
 	},
 	'tags.delete': {
 		method: 'DELETE',
@@ -824,7 +824,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			'Deletes a tag, and takes it off every transaction. The transactions stay.',
+			'Deletes a tag, and takes it off every transaction. The transactions stay. A rule that adds it makes it again. Refused while an active rule leaves the tag out, because that rule would then match far more.',
 	},
 	'currencies.list': {
 		method: 'GET',
@@ -1037,9 +1037,9 @@ export const routes = {
 	'webhooks.submit': {
 		method: 'POST',
 		path: '/webhooks/{webhookId}/submit',
-		empty: true,
 		riskLevel: 'destructive',
-		description: 'Sends the waiting messages of a webhook now.',
+		description:
+			'Sends up to three waiting messages of a webhook. One that failed is not sent again. sending is false when none was waiting. With true they go out right after the reply: webhooks.listMessages shows whether they arrived.',
 	},
 	'webhooks.list': {
 		method: 'GET',

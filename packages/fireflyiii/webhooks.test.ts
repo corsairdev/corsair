@@ -181,9 +181,11 @@ describe('setting up a webhook', () => {
 	let there: ReturnType<typeof hook>[];
 	let calls: string[];
 	let off: boolean;
+	let refused: boolean;
+	let gone: boolean;
 	beforeEach(() => {
 		calls = [];
-		off = false;
+		off = gone = refused = false;
 		jest
 			.spyOn(globalThis, 'fetch')
 			.mockImplementation(async (address, init) => {
@@ -203,8 +205,13 @@ describe('setting up a webhook', () => {
 						},
 					});
 				}
-				if (init?.method === 'DELETE')
-					return new Response(null, { status: 204 });
+				if (init?.method === 'DELETE') {
+					if (gone) there = [];
+					// The server's own words for a webhook that is not there.
+					return gone || refused
+						? answer({ message: 'Unauthenticated.' }, 401)
+						: new Response(null, { status: 204 });
+				}
 				const body = JSON.parse(String(init?.body));
 				expect(body).toMatchObject({
 					triggers: ['ANY'],
@@ -271,6 +278,25 @@ describe('setting up a webhook', () => {
 			status: 404,
 			message: expect.stringContaining('could not be removed'),
 		});
+	});
+
+	it('counts one that is gone already as removed', async () => {
+		there = [hook('7')];
+		gone = true;
+		await contract.unsubscribe!(ctx, { vendorId: saved('7'), resource: '' });
+		expect(calls).toEqual([
+			'GET webhooks',
+			'DELETE webhooks/7',
+			'GET webhooks',
+		]);
+	});
+
+	it('does not count one that is still there as removed', async () => {
+		there = [hook('7')];
+		refused = true;
+		await expect(
+			contract.unsubscribe!(ctx, { vendorId: saved('7'), resource: '' }),
+		).rejects.toMatchObject({ status: 401 });
 	});
 
 	it('removes only its own', async () => {

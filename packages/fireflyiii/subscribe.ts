@@ -100,15 +100,25 @@ export async function unsubscribe(
 	ctx: { key: string },
 	{ vendorId }: { vendorId: string },
 ): Promise<void> {
+	const find = async () => {
+		try {
+			return (await all(ctx.key)).find((one) => save(one) === vendorId);
+		} catch (error) {
+			// It sends nothing now, but would again once webhooks are switched on.
+			if (error instanceof ApiError && error.status === 404)
+				error.message =
+					'Webhooks are switched off in this Firefly III, so the webhook of Corsair could not be removed. Remove it there, or try again when they are on';
+			throw error;
+		}
+	};
+	const ours = await find();
+	if (!ours) return;
 	try {
-		const ours = (await all(ctx.key)).find((one) => save(one) === vendorId);
-		if (ours)
-			await unshaped(ctx.key, 'webhooks.delete', { webhookId: ours.id });
+		await unshaped(ctx.key, 'webhooks.delete', { webhookId: ours.id });
 	} catch (error) {
-		// It sends nothing now, but would again once webhooks are switched on.
-		if (error instanceof ApiError && error.status === 404)
-			error.message =
-				'Webhooks are switched off in this Firefly III, so the webhook of Corsair could not be removed. Remove it there, or try again when they are on';
-		throw error;
+		// One that someone else removed in the meantime gets a 401 here, so the list decides.
+		const unsure =
+			error instanceof ApiError && [401, 404].includes(error.status);
+		if (!unsure || (await find())) throw error;
 	}
 }
