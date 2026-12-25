@@ -527,7 +527,6 @@ const tasks = {
 	create: operation('tasks.create'),
 	createWithExpenses: operation('tasks.createWithExpenses'),
 	update: operation('tasks.update'),
-	updateWithExpenses: operation('tasks.updateWithExpenses'),
 	delete: operation('tasks.delete'),
 };
 const taxes = {

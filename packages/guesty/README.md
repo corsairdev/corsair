@@ -151,7 +151,7 @@ pnpm add @corsair-dev/guesty
 | `guests.create` | `guesty.api.guests.create` | `write` | Add a guest. |
 | `guests.get` | `guesty.api.guests.get` | `read` | Read one guest. fields names what to return, separated by spaces. |
 | `guests.list` | `guesty.api.guests.list` | `read` | List or search guests. columns names the fields to return, separated by spaces. |
-| `guests.update` | `guesty.api.guests.update` | `write` | Change a guest. A list you send replaces the old one, and tags has to be sent each time. |
+| `guests.update` | `guesty.api.guests.update` | `destructive` | Change a guest. Guesty does not say whether fields you leave out stay, so read the guest first. A list you send replaces the old one, and tags has to be sent each time. |
 | `houseRules.get` | `guesty.api.houseRules.get` | `read` | Read the house rules of a property. |
 | `houseRules.list` | `guesty.api.houseRules.list` | `read` | List the house rules of several properties. |
 | `houseRules.update` | `guesty.api.houseRules.update` | `destructive` | Change the house rules of a property: children, pets, smoking, events, quiet hours and minimum age. Guests book under these rules. |
@@ -179,9 +179,9 @@ pnpm add @corsair-dev/guesty
 | `listings.list` | `guesty.api.listings.list` | `read` | Retrieve the listings on your account as a paginated result set carrying results, fields and limit. Combine the filter parameters to narrow the set, or pass viewId to apply the filters, fields and sort order saved in a view. |
 | `listings.listCities` | `guesty.api.listings.listCities` | `read` | List the cities your listings are located in. Returns a flat array of unique city names sorted alphabetically, so you can build a city filter without pulling every listing. |
 | `listings.listTags` | `guesty.api.listings.listTags` | `read` | List the tags used across your listings. Returns a flat array of unique tag names sorted alphabetically, so you can build a tag filter without pulling every listing. |
-| `listings.update` | `guesty.api.listings.update` | `destructive` | Change any setting of a listing, including its prices, terms, channels, photos and whether guests can find and book it. Only the fields you send change, and a list you send replaces the old one. |
+| `listings.update` | `guesty.api.listings.update` | `destructive` | Change the set-up of a listing: size, type, address, check-in times, sub-units, and whether it is active. Prices are in financials.update, texts in descriptions.update. Only the fields you send change, and a list you send replaces the old one. |
 | `listings.updateAvailabilitySettings` | `guesty.api.listings.updateAvailabilitySettings` | `destructive` | Update how a listing's calendar behaves: whether dates are open or blocked by default, the minimum nights required at different times of year, and how much preparation time to leave between reservations. |
-| `listings.updateDetails` | `guesty.api.listings.updateDetails` | `write` | Change what a listing says about itself: title, nickname, rooms, times, tags, notes and descriptions. Only the fields you send change, and a list you send replaces the old one. |
+| `listings.updateDetails` | `guesty.api.listings.updateDetails` | `write` | Change the nickname, tags, descriptions, house manual, parking, Wi-Fi and cleaning notes of a listing. descriptions.update changes its title. Only the fields you send change, and a list you send replaces the old one. Send publicDescription whole. |
 | `ownerCapital.get` | `guesty.api.ownerCapital.get` | `read` | Returns an owner's working capital in the account currency. Working capital is the reserve balance held for the owner and used in owner accounting (for example owner statements and balances). Needs a paid Guesty add-on. |
 | `ownerCapital.set` | `guesty.api.ownerCapital.set` | `destructive` | Sets the working capital amount of an owner in the account currency, replacing the current value. If the value is unchanged, nothing is recorded. Otherwise the change is saved with an audit entry. workingCapital is required. This operation is idempotent. Needs a paid Guesty add-on. |
 | `ownerDocuments.create` | `guesty.api.ownerDocuments.create` | `write` | Save a PDF with an owner, such as a contract. The owner does not see it. |
@@ -227,15 +227,15 @@ pnpm add @corsair-dev/guesty
 | `payments.get` | `guesty.api.payments.get` | `read` | Returns a single payment by ID. |
 | `payments.list` | `guesty.api.payments.list` | `read` | Returns every payment on the given reservation, including authorization holds and their capture payments, plus reservation payment summary fields. |
 | `payments.recordChargeback` | `guesty.api.payments.recordChargeback` | `destructive` | Records a chargeback on a succeeded processor payment and returns that payment. Pending payments on the same reservation that used this payment method are detached. Recorded payments are not supported. |
-| `payments.refund` | `guesty.api.payments.refund` | `destructive` | Refunds a succeeded processor payment in full or in part. Returns the payment with the refund included in refunds. The refund can still be PROCESSING until the provider settles it. |
+| `payments.refund` | `guesty.api.payments.refund` | `destructive` | Refund a payment that went through. Without an amount, all of it is refunded. The refund can stay PROCESSING for a while: payments.get shows how it ends. |
 | `payments.update` | `guesty.api.payments.update` | `destructive` | Updates amount, paymentMethodId, shouldBePaidAt, or note on a processor payment. Recorded payments must use PATCH /payments/{paymentId}/record. |
-| `photos.addByUrl` | `guesty.api.photos.addByUrl` | `write` | Add photos to a property from public links. Guests see them on the booking channels. |
+| `photos.addByUrl` | `guesty.api.photos.addByUrl` | `destructive` | Add photos to a property from public links. Guests see them on the booking channels. |
 | `photos.delete` | `guesty.api.photos.delete` | `destructive` | Delete a photo of a property. |
 | `photos.list` | `guesty.api.photos.list` | `read` | List the photos of a property. |
 | `photos.reorder` | `guesty.api.photos.reorder` | `write` | Alter the order of the existing property photos. All listed photos will be placed first, and the rest will be placed at the end. |
 | `photos.replace` | `guesty.api.photos.replace` | `destructive` | Replace a photo with another one from a public link. Its place and room stay. |
 | `photos.updateCaption` | `guesty.api.photos.updateCaption` | `write` | Change the caption of a photo. |
-| `photos.upload` | `guesty.api.photos.upload` | `write` | Upload a photo to a property. Guests see it on the booking channels. |
+| `photos.upload` | `guesty.api.photos.upload` | `destructive` | Upload a photo to a property. Guests see it on the booking channels. |
 | `priceAdjustments.create` | `guesty.api.priceAdjustments.create` | `destructive` | Use to create a manual price adjustments (increase or decrease) for a reservation. Amounts are in the reservation currency: a positive amount increases the price and a negative amount decreases it. |
 | `priceAdjustments.list` | `guesty.api.priceAdjustments.list` | `read` | List the manual price changes of a reservation. |
 | `priceAdjustments.listAdjustableItems` | `guesty.api.priceAdjustments.listAdjustableItems` | `read` | Returns the line items of a reservation that can be adjusted: base line items (such as accommodation fare, cleaning fee and additional fees) and tax line items. Use the returned invoiceItemId as parentInvoiceItemId when creating a price adjustment. |
@@ -256,7 +256,7 @@ pnpm add @corsair-dev/guesty
 | `ratePlans.list` | `guesty.api.ratePlans.list` | `read` | Retrieves all rate plans by channel. Pilot feature: these plans do not show in the Guesty dashboard. This API is available exclusively for Booking.com and direct reservations. |
 | `ratePlans.listForListing` | `guesty.api.ratePlans.listForListing` | `read` | Retrieve rate plans by the listing ID. Pilot feature: these plans do not show in the Guesty dashboard. This API is available exclusively for Booking.com and direct reservations. |
 | `ratePlans.unassignListings` | `guesty.api.ratePlans.unassignListings` | `destructive` | Removes listings from a rate plan. Pilot feature: these plans do not show in the Guesty dashboard. This API is available exclusively for Booking.com and direct reservations. Guesty finishes this in the background. |
-| `ratePlans.update` | `guesty.api.ratePlans.update` | `destructive` | Updates an existing rate plan. Pilot feature: these plans do not show in the Guesty dashboard. This API is available exclusively for Booking.com and direct reservations. |
+| `ratePlans.update` | `guesty.api.ratePlans.update` | `destructive` | Change a rate plan. Send it whole: a plan without channelSync syncs to no channel, and one without active is active. Pilot feature: these plans do not show in the Guesty dashboard, and work for Booking.com and direct reservations only. |
 | `ratePlans.updateCalendar` | `guesty.api.ratePlans.updateCalendar` | `destructive` | Set rate plan calendar availability, rates and inventory. |
 | `rateStrategies.getForListing` | `guesty.api.rateStrategies.getForListing` | `read` | Read the rate strategy of a listing. |
 | `rateStrategies.list` | `guesty.api.rateStrategies.list` | `read` | List the rate strategies of the account. |
@@ -298,10 +298,10 @@ pnpm add @corsair-dev/guesty
 | `reservations.updateDates` | `guesty.api.reservations.updateDates` | `destructive` | Change the check-in or check-out date and time for a specific reservation. Modifying the date will automatically trigger a financial recalculation, regardless of the applyRecalculation flag. |
 | `reservations.updateGuestCount` | `guesty.api.reservations.updateGuestCount` | `destructive` | Update the reservation guest count, including the guest breakdown object (adults, children, infants, pets, etc.). Financial recalculation is automatically applied. |
 | `reservations.updateGuestStay` | `guesty.api.reservations.updateGuestStay` | `write` | Mark the guests as checked in, checked out or not shown up. The account's automations may message the guest. |
-| `reservations.updateNotes` | `guesty.api.reservations.updateNotes` | `write` | Update reservation notes, including the key code and special requests fields. |
+| `reservations.updateNotes` | `guesty.api.reservations.updateNotes` | `destructive` | Change the notes of a reservation, with the key code and special requests. Send all notes: Guesty does not say whether the ones you leave out stay. |
 | `reservations.updateSource` | `guesty.api.reservations.updateSource` | `destructive` | Change a reservation's source and point of sale parameters and choose whether to recalculate financials. |
 | `reservations.updateStatus` | `guesty.api.reservations.updateStatus` | `destructive` | Change the status of a reservation, such as confirm or cancel it. The account's automations may message the guest. |
-| `reservations.updateTravelInformation` | `guesty.api.reservations.updateTravelInformation` | `write` | Update travel information for a reservation, including transportation details, reason for visit, and whether it was booked on behalf of someone else. |
+| `reservations.updateTravelInformation` | `guesty.api.reservations.updateTravelInformation` | `write` | Change how the guests travel, why they come, and whether someone else booked for them. Send all of it: Guesty does not say whether parts you leave out stay. |
 | `reviews.createCustomChannel` | `guesty.api.reviews.createCustomChannel` | `write` | Create a review channel of your own. |
 | `reviews.get` | `guesty.api.reviews.get` | `read` | Read one guest review. |
 | `reviews.getAverages` | `guesty.api.reviews.getAverages` | `read` | Read the average score of listings. |
@@ -322,7 +322,7 @@ pnpm add @corsair-dev/guesty
 | `rooms.updateBeds` | `guesty.api.rooms.updateBeds` | `write` | Change the beds of a room. |
 | `rooms.updateDetails` | `guesty.api.rooms.updateDetails` | `write` | Change the name or type of a room. |
 | `savedReplies.create` | `guesty.api.savedReplies.create` | `write` | Create a saved reply for your account. question and answer are required. Leave listingsIds empty to make the reply account-wide, or list the listings it should apply to. Returns the created saved reply. |
-| `savedReplies.delete` | `guesty.api.savedReplies.delete` | `destructive` | Delete a saved reply, returning the plain-text body ok. If the reply also applies to listings outside the ones you manage, it is not deleted — instead it is detached from your listings and kept for the others, and the response is the updated saved reply rather than ok. |
+| `savedReplies.delete` | `guesty.api.savedReplies.delete` | `destructive` | Delete a saved reply. If other listings that you don't manage use it too, it only comes off yours. The result is empty either way. |
 | `savedReplies.get` | `guesty.api.savedReplies.get` | `read` | Retrieve a single saved reply by its ID. When fields is supplied, _id and accountId are always included in the response alongside the fields you request. |
 | `savedReplies.list` | `guesty.api.savedReplies.list` | `read` | Retrieve your account's saved replies as a paginated result set with results, count, limit and skip. Saved replies are account-wide unless you pass listingId, which returns the ones applying to that listing. limit defaults to 25 and is capped at 100. |
 | `savedReplies.listForListing` | `guesty.api.savedReplies.listForListing` | `read` | Returns saved replies filtered by the listing id. By default only ids are returned. |
@@ -332,8 +332,7 @@ pnpm add @corsair-dev/guesty
 | `tasks.delete` | `guesty.api.tasks.delete` | `destructive` | Delete a task. |
 | `tasks.get` | `guesty.api.tasks.get` | `read` | Read one task. |
 | `tasks.list` | `guesty.api.tasks.list` | `read` | List tasks, such as cleanings and repairs. columns names the fields to return, separated by spaces. |
-| `tasks.update` | `guesty.api.tasks.update` | `write` | Change a task. A list you send replaces the old one. |
-| `tasks.updateWithExpenses` | `guesty.api.tasks.updateWithExpenses` | `destructive` | Change a task and the expenses it books. A list you send replaces the old one. |
+| `tasks.update` | `guesty.api.tasks.update` | `destructive` | Change a task, with the expenses it books. A list you send replaces the old one, and Guesty does not say whether fields you leave out stay, so read the task first. |
 | `taxes.create` | `guesty.api.taxes.create` | `destructive` | Create tax configuration with the provided settings. |
 | `taxes.delete` | `guesty.api.taxes.delete` | `destructive` | Soft-deletes the tax: it is flagged as deleted and no longer returned by the tax list endpoints or used when taxes are resolved for new quotes and reservations. The document is kept and the delete cannot be undone through the API. Existing reservations are not modified: the delete does not touch their money documents, invoice items or settings snapshots, and does not trigger a recalculation. The tax is not deleted when it is synced to Airbnb (400). |
 | `taxes.getLevel` | `guesty.api.taxes.getLevel` | `read` | Read whether a listing uses the taxes of the account or its own. |

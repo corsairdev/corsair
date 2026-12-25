@@ -120,6 +120,7 @@ it('gives the text of a message, so someone can answer it', async () => {
 	});
 });
 
+// Setup reads the key alone from the bound context.
 const ctx = { key: credential() } as never;
 const wanted = cases.map(([, body]) => body.event);
 const target = 'https://hub.example.org/in/1';
@@ -178,6 +179,16 @@ it('says when the application may not manage webhooks', async () => {
 	await expect(webhookContract.subscribe(ctx, request)).rejects.toMatchObject({
 		code: 'missing_scope',
 	});
+});
+it('takes a webhook that is already gone for removed, and nothing else', async () => {
+	const spy = jest
+		.spyOn(globalThis, 'fetch')
+		.mockImplementationOnce(async () => Response.json({}, { status: 404 }))
+		.mockImplementationOnce(async () => Response.json({}, { status: 500 }));
+	const gone = { vendorId: 'x', resource: '' };
+	await webhookContract.unsubscribe(ctx, gone);
+	await expect(webhookContract.unsubscribe(ctx, gone)).rejects.toThrow('500');
+	expect(spy).toHaveBeenCalledTimes(2);
 });
 it('removes its own webhook', async () => {
 	const asked = vendor([]);

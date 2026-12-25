@@ -13,6 +13,7 @@ export type TokenStore = {
 	key: string;
 	keys?: {
 		get_refresh_token?: () => Promise<string | null | undefined>;
+		// What it resolves with depends on the database, and is not used.
 		set_refresh_token?: (value: string) => Promise<unknown>;
 	};
 };
@@ -104,6 +105,10 @@ async function issue(app: string, credential: Credential): Promise<Grant> {
 	};
 }
 
+// A call can go on when the save fails. The next one tries to save it again.
+const keep = (ctx: TokenStore, grant: Grant) =>
+	ctx.keys?.set_refresh_token?.(JSON.stringify(grant)).catch(() => undefined);
+
 /** The token to use now. `refused` is one that Guesty has just turned down. */
 export async function accessToken(
 	ctx: TokenStore,
@@ -121,7 +126,11 @@ export async function accessToken(
 		grant && grant.until > Date.now() + 5 * MINUTE && grant.token !== refused;
 	const running = grants.get(app);
 	const known = await running?.catch(() => undefined);
-	if (known && usable(known)) return known.token;
+	if (known && usable(known)) {
+		// An earlier save failed if the account has none that works.
+		if (!refused && !usable(readSaved(saved, app))) await keep(ctx, known);
+		return known.token;
+	}
 	// Another process may have stored a newer one since this call began.
 	const stored = readSaved(
 		refused
@@ -144,10 +153,7 @@ export async function accessToken(
 	grants.set(app, next);
 	try {
 		const grant = await next;
-		// The call can go on without it. The next process then makes its own.
-		await ctx.keys
-			?.set_refresh_token?.(JSON.stringify(grant))
-			.catch(() => undefined);
+		await keep(ctx, grant);
 		return grant.token;
 	} catch (error) {
 		if (grants.get(app) === next) grants.delete(app);

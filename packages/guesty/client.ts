@@ -277,14 +277,27 @@ export async function sendAuthorized(
 	}
 }
 
+// The path and the query of a saved address can hold a key, so replies show only
+// its host. Every input refuses that form.
+function hideAddress(record: object, field: string) {
+	const address: Unchecked = Reflect.get(record, field);
+	if (typeof address !== 'string' || !address) return;
+	const host = /^\w+:\/\/[^/?#@]+/.exec(address)?.[0] ?? '';
+	Reflect.set(record, field, host + '/***');
+}
+
 // Guesty returns the tokens of connected channels, such as Airbnb, inside each
 // integration of a listing or account. They never leave the plugin.
 function withoutSignIns(id: string, value: Unchecked) {
-	if (!/^(listings|integrations)\./.test(id)) return value;
 	const objects = (item: Unchecked): Fields[] =>
 		(Array.isArray(item) ? item : [item]).filter(
 			(v) => v && typeof v === 'object' && !Array.isArray(v),
 		);
+	if (/^(webhooks|importedCalendars)\./.test(id))
+		for (const reply of objects(value))
+			for (const record of [reply, ...objects(reply.results)])
+				hideAddress(record, 'url');
+	if (!/^(listings|integrations)\./.test(id)) return value;
 	for (const reply of objects(value))
 		for (const record of [reply, ...objects(reply.results)])
 			for (const integration of [record, ...objects(record.integrations)]) {

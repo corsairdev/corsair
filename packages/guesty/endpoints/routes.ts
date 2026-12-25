@@ -903,6 +903,7 @@ export const routes = {
 		riskLevel: 'read',
 		description:
 			'Retrieves expenses with optional filtering and pagination. Filters by status (comma-separated), category, vendor, owner, listing, reservation IDs, and date ranges. Returns up to 100 items per page. Defaults to 50 items, sorted by creation date descending. Needs a paid Guesty add-on.',
+		lists: 'csv',
 	},
 	'expenses.get': {
 		method: 'GET',
@@ -1160,9 +1161,9 @@ export const routes = {
 		method: 'PUT',
 		path: '/guests-crud/{guestId}',
 		query: [],
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			'Change a guest. A list you send replaces the old one, and tags has to be sent each time.',
+			'Change a guest. Guesty does not say whether fields you leave out stay, so read the guest first. A list you send replaces the old one, and tags has to be sent each time.',
 	},
 	'guestCodes.get': {
 		method: 'GET',
@@ -1252,7 +1253,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'write',
 		description:
-			'Change what a listing says about itself: title, nickname, rooms, times, tags, notes and descriptions. Only the fields you send change, and a list you send replaces the old one.',
+			'Change the nickname, tags, descriptions, house manual, parking, Wi-Fi and cleaning notes of a listing. descriptions.update changes its title. Only the fields you send change, and a list you send replaces the old one. Send publicDescription whole.',
 	},
 	'listings.update': {
 		method: 'PUT',
@@ -1260,7 +1261,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Change any setting of a listing, including its prices, terms, channels, photos and whether guests can find and book it. Only the fields you send change, and a list you send replaces the old one.',
+			'Change the set-up of a listing: size, type, address, check-in times, sub-units, and whether it is active. Prices are in financials.update, texts in descriptions.update. Only the fields you send change, and a list you send replaces the old one.',
 	},
 	'listings.delete': {
 		method: 'DELETE',
@@ -1696,7 +1697,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Refunds a succeeded processor payment in full or in part. Returns the payment with the refund included in refunds. The refund can still be PROCESSING until the provider settles it.',
+			'Refund a payment that went through. Without an amount, all of it is refunded. The refund can stay PROCESSING for a while: payments.get shows how it ends.',
 	},
 	'payments.recordChargeback': {
 		method: 'POST',
@@ -1778,7 +1779,7 @@ export const routes = {
 		method: 'POST',
 		path: '/properties-api/property-photos/property-photos/{propertyId}',
 		query: [],
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
 			'Add photos to a property from public links. Guests see them on the booking channels.',
 	},
@@ -1948,7 +1949,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Updates an existing rate plan. Pilot feature: these plans do not show in the Guesty dashboard. This API is available exclusively for Booking.com and direct reservations.',
+			'Change a rate plan. Send it whole: a plan without channelSync syncs to no channel, and one without active is active. Pilot feature: these plans do not show in the Guesty dashboard, and work for Booking.com and direct reservations only.',
 	},
 	'ratePlans.delete': {
 		method: 'DELETE',
@@ -2137,9 +2138,9 @@ export const routes = {
 		method: 'PUT',
 		path: '/reservations-v3/{reservationId}/notes',
 		query: [],
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			'Update reservation notes, including the key code and special requests fields.',
+			'Change the notes of a reservation, with the key code and special requests. Send all notes: Guesty does not say whether the ones you leave out stay.',
 	},
 	'reservations.updateTravelInformation': {
 		method: 'PUT',
@@ -2147,7 +2148,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'write',
 		description:
-			'Update travel information for a reservation, including transportation details, reason for visit, and whether it was booked on behalf of someone else.',
+			'Change how the guests travel, why they come, and whether someone else booked for them. Send all of it: Guesty does not say whether parts you leave out stay.',
 	},
 	'reservations.updateBookingDate': {
 		method: 'PUT',
@@ -2626,7 +2627,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Delete a saved reply, returning the plain-text body ok. If the reply also applies to listings outside the ones you manage, it is not deleted — instead it is detached from your listings and kept for the others, and the response is the updated saved reply rather than ok.',
+			"Delete a saved reply. If other listings that you don't manage use it too, it only comes off yours. The result is empty either way.",
 		empty: true,
 	},
 	'tasks.list': {
@@ -2664,16 +2665,9 @@ export const routes = {
 		method: 'PUT',
 		path: '/tasks-open-api/{taskId}',
 		query: [],
-		riskLevel: 'write',
-		description: 'Change a task. A list you send replaces the old one.',
-	},
-	'tasks.updateWithExpenses': {
-		method: 'PUT',
-		path: '/tasks-open-api/{taskId}',
-		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Change a task and the expenses it books. A list you send replaces the old one.',
+			'Change a task, with the expenses it books. A list you send replaces the old one, and Guesty does not say whether fields you leave out stay, so read the task first.',
 	},
 	'tasks.delete': {
 		method: 'DELETE',

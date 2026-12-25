@@ -79,7 +79,8 @@ const about: Record<
 	'photos.upload': {
 		method: 'POST',
 		path: '/properties-api/property-photos/property-photos/{propertyId}/upload/blob',
-		riskLevel: 'write',
+		// Guests see it at once.
+		riskLevel: 'destructive',
 		description:
 			'Upload a photo to a property. Guests see it on the booking channels.',
 	},

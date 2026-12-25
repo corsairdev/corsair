@@ -355,7 +355,14 @@ export const webhookContract = {
 	subscribe,
 	// Guesty answers 204 when the webhook is already gone.
 	unsubscribe: async (ctx: TokenStore, { vendorId }) => {
-		await call(ctx, 'DELETE', '/webhooks/' + encodeURIComponent(vendorId));
+		await call(
+			ctx,
+			'DELETE',
+			'/webhooks/' + encodeURIComponent(vendorId),
+		).catch((error) => {
+			// Already gone is what was asked for.
+			if (!(error instanceof ApiError && error.status === 404)) throw error;
+		});
 	},
 } satisfies PluginWebhookContract;
 

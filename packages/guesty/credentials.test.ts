@@ -147,6 +147,28 @@ it('sends a refused call once more with the new token', async () => {
 	expect(used(next)).not.toBe('Bearer ' + old);
 	expect(tokenCalls(next)).toHaveLength(1);
 });
+it('saves a token again after the first save failed', async () => {
+	const spy = mock();
+	const save = jest
+		// The setter's own result type is unknown, so the mock's is too.
+		.fn(async (_: string) => undefined as unknown)
+		.mockRejectedValueOnce(new Error('down'));
+	const key = JSON.stringify({
+		clientId: 'client-f',
+		clientSecret: 'secret-f',
+	});
+	const ctx = { key, keys: { set_refresh_token: save } };
+	const token = await accessToken(ctx);
+	expect(await accessToken(ctx)).toBe(token);
+	expect(save).toHaveBeenCalledTimes(2);
+	expect(JSON.parse(save.mock.calls[1]![0]).token).toBe(token);
+	// Once it is saved, it is left alone.
+	const saved = save.mock.calls[1]![0];
+	const next = { ...ctx, key: JSON.stringify({ ...JSON.parse(key), saved }) };
+	expect(await accessToken(next)).toBe(token);
+	expect(save).toHaveBeenCalledTimes(2);
+	expect(tokenCalls(spy)).toHaveLength(1);
+});
 it.each([
 	[400, { error: 'invalid_client' }, 401, 'Check the client ID'],
 	[401, { error: 'access_denied' }, 401, 'Check the client ID'],

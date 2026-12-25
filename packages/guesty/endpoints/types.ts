@@ -11,6 +11,8 @@ const segment = identifier.refine(
 );
 // Amounts and counts come back as numbers or as decimal text.
 const numeric = z.union([z.number(), z.string()]);
+// Below, z.json() and open records stand where the reference gives no fixed shape,
+// or where the keys are the customer's own.
 // 2026-02-30 would otherwise become March 2.
 const exists = (v: string) => {
 	const date = new Date(v.slice(0, 10) + 'T00:00:00Z');
@@ -32,6 +34,9 @@ const moment = z
 	);
 // A masked address such as a***@***.*** is refused, so it can't be saved back.
 const email = z.string().regex(/^[^\s@*]+@[^\s@*]+\.[^\s@*]+$/);
+const address = z
+	.string()
+	.refine((v) => !v.includes('***'), 'Send the real address');
 const outFetchRequest = z.looseObject({
 	fetchAllListings: z.boolean().nullish(),
 	externalListingIds: z.array(z.string()).nullish(),
@@ -355,12 +360,14 @@ const inChannelConfiguration = z.strictObject({
 		),
 	value: z
 		.number()
+		.min(0)
 		.optional()
 		.describe(
 			'Fixed amount (when `isPercentage` is false). Listing-level fees use the listing currency; PAC / account-level fees use the account currency.',
 		),
 	minAmount: z
 		.number()
+		.min(0)
 		.nullable()
 		.optional()
 		.describe(
@@ -368,6 +375,7 @@ const inChannelConfiguration = z.strictObject({
 		),
 	maxAmount: z
 		.number()
+		.min(0)
 		.nullable()
 		.optional()
 		.describe(
@@ -506,6 +514,7 @@ const inChannelConfiguration = z.strictObject({
 						.strictObject({
 							value: z
 								.number()
+								.min(0)
 								.describe(
 									'Override amount or percentage (depending on `isPercentage`). Must be greater than or equal to 0.',
 								),
@@ -542,6 +551,7 @@ const inChannelConfiguration = z.strictObject({
 						.strictObject({
 							value: z
 								.number()
+								.min(0)
 								.describe(
 									'Override amount or percentage (depending on `isPercentage`). Must be greater than or equal to 0.',
 								),
@@ -595,12 +605,14 @@ const inSourcesConfiguration = z.strictObject({
 		),
 	value: z
 		.number()
+		.min(0)
 		.optional()
 		.describe(
 			'Fixed amount (when `isPercentage` is false). Listing-level fees use the listing currency; PAC / account-level fees use the account currency.',
 		),
 	minAmount: z
 		.number()
+		.min(0)
 		.nullable()
 		.optional()
 		.describe(
@@ -608,6 +620,7 @@ const inSourcesConfiguration = z.strictObject({
 		),
 	maxAmount: z
 		.number()
+		.min(0)
 		.nullable()
 		.optional()
 		.describe(
@@ -746,6 +759,7 @@ const inSourcesConfiguration = z.strictObject({
 						.strictObject({
 							value: z
 								.number()
+								.min(0)
 								.describe(
 									'Override amount or percentage (depending on `isPercentage`). Must be greater than or equal to 0.',
 								),
@@ -782,6 +796,7 @@ const inSourcesConfiguration = z.strictObject({
 						.strictObject({
 							value: z
 								.number()
+								.min(0)
 								.describe(
 									'Override amount or percentage (depending on `isPercentage`). Must be greater than or equal to 0.',
 								),
@@ -921,7 +936,7 @@ const inChannelCommissionsV2 = z.strictObject({
 		),
 	commission: z
 		.strictObject({
-			value: z.number().describe('Commission percentage (0–100)'),
+			value: z.number().min(0).describe('Commission percentage (0–100)'),
 			of: z
 				.array(z.string())
 				.describe(
@@ -934,6 +949,7 @@ const inChannelCommissionsV2 = z.strictObject({
 		),
 	tax: z
 		.number()
+		.min(0)
 		.optional()
 		.describe(
 			'Tax percentage on the channel commission (0–100). On create, omit to save the entry without tax. On update, omit to remove the existing tax from this entry.',
@@ -971,7 +987,7 @@ const outChannelCommissionsV22 = z.looseObject({
 const inAccount3 = z.strictObject({
 	commission: z
 		.strictObject({
-			value: z.number().describe('Commission percentage (0–100)'),
+			value: z.number().min(0).describe('Commission percentage (0–100)'),
 			of: z
 				.array(z.string())
 				.describe(
@@ -984,6 +1000,7 @@ const inAccount3 = z.strictObject({
 		),
 	tax: z
 		.number()
+		.min(0)
 		.optional()
 		.describe(
 			'Tax percentage on the channel commission (0–100). Omit to save the entry without tax (same optional behavior as POST/PATCH create and update).',
@@ -1977,8 +1994,8 @@ const inBusinessInformation2 = z.strictObject({
 	address: inAddres7.optional(),
 	businessName: z.string().optional(),
 	vatIdentificationNumber: z.string().optional(),
-	vatRate: z.number().optional(),
-	ownerCommission: z.number().optional(),
+	vatRate: z.number().min(0).optional(),
+	ownerCommission: z.number().min(0).optional(),
 });
 const inBulk = z.strictObject({
 	email: z.string(),
@@ -2773,13 +2790,13 @@ const outSpace = z.looseObject({
 		.nullish(),
 });
 const inBed = z.strictObject({
-	KING_BED: z.number().optional(),
-	QUEEN_BED: z.number().optional(),
-	DOUBLE_BED: z.number().optional(),
-	SINGLE_BED: z.number().optional(),
-	SOFA_BED: z.number().optional(),
-	AIR_MATTRESS: z.number().optional(),
-	BUNK_BED: z.number().optional(),
+	KING_BED: z.number().min(0).optional(),
+	QUEEN_BED: z.number().min(0).optional(),
+	DOUBLE_BED: z.number().min(0).optional(),
+	SINGLE_BED: z.number().min(0).optional(),
+	SOFA_BED: z.number().min(0).optional(),
+	AIR_MATTRESS: z.number().min(0).optional(),
+	BUNK_BED: z.number().min(0).optional(),
 });
 const outAttachment = z.looseObject({
 	_id: reference.nullish(),
@@ -4407,6 +4424,38 @@ const accountCustomFieldsReplaceAllInput = z.strictObject({
 		customFields: z
 			.array(
 				z.strictObject({
+					isPublic: z
+						.boolean()
+						.optional()
+						.describe(
+							'Indicates whether the custom field is visible to all users or only those with custom field permissions.',
+						),
+					isRequired: z
+						.boolean()
+						.optional()
+						.describe(
+							'Whether a value must be supplied for this field. Applies to reservation custom fields only — it is ignored for listing custom fields, which the Guesty UI always creates with `isRequired: false`. Sending `isRequired: true` together with `isPublic: false` is rejected with a 400.',
+						),
+					key: z
+						.string()
+						.optional()
+						.describe('The plain text display name of the custom field'),
+					object: z
+						.enum(['listing', 'reservation'])
+						.optional()
+						.describe(
+							'Whether the custom field is for listings or reservations',
+						),
+					options: z
+						.array(z.string())
+						.optional()
+						.describe('Your custom list of options for the enum field type.'),
+					type: z
+						.enum(['enum'])
+						.optional()
+						.describe(
+							"Indicates that this custom field accepts a value from list of options that you've defined. The 'options' property will contain the list of available options.",
+						),
 					fieldId: identifier.describe(
 						'The unique identifier of the custom field being updated.',
 					),
@@ -4547,7 +4596,7 @@ const viewsUpdateSharingInput = z.strictObject({
 			.array(
 				z.strictObject({
 					days: z
-						.array(z.number())
+						.array(z.number().min(0))
 						.optional()
 						.describe(
 							'Array of numbers 0-6, representing days of the week, where 0 is Sunday and 6 is Saturday',
@@ -4582,9 +4631,9 @@ const webhooksGetInput = z.strictObject({
 });
 const webhooksCreateInput = z.strictObject({
 	body: z.strictObject({
-		url: z
-			.string()
-			.describe('The endpoint URL that webhook event payloads are sent to.'),
+		url: address.describe(
+			'The endpoint URL that webhook event payloads are sent to.',
+		),
 		events: z
 			.array(
 				z.enum([
@@ -4635,8 +4684,7 @@ const webhooksCreateInput = z.strictObject({
 const webhooksUpdateInput = z.strictObject({
 	id: segment.describe('Webhook ID'),
 	body: z.strictObject({
-		url: z
-			.string()
+		url: address
 			.optional()
 			.describe('The endpoint URL that webhook event payloads are sent to.'),
 		events: z
@@ -4732,6 +4780,7 @@ const additionalFeesCreateForAccountInput = z.strictObject({
 			),
 		minAmount: z
 			.number()
+			.min(0)
 			.nullable()
 			.optional()
 			.describe(
@@ -4739,6 +4788,7 @@ const additionalFeesCreateForAccountInput = z.strictObject({
 			),
 		maxAmount: z
 			.number()
+			.min(0)
 			.nullable()
 			.optional()
 			.describe(
@@ -4919,6 +4969,7 @@ const additionalFeesCreateForAccountInput = z.strictObject({
 							.strictObject({
 								value: z
 									.number()
+									.min(0)
 									.describe(
 										'Override amount or percentage (depending on `isPercentage`). Must be greater than or equal to 0.',
 									),
@@ -4955,6 +5006,7 @@ const additionalFeesCreateForAccountInput = z.strictObject({
 							.strictObject({
 								value: z
 									.number()
+									.min(0)
 									.describe(
 										'Override amount or percentage (depending on `isPercentage`). Must be greater than or equal to 0.',
 									),
@@ -5077,6 +5129,7 @@ const additionalFeesCreateForAccountInput = z.strictObject({
 			.describe('Additional fee type.'),
 		value: z
 			.number()
+			.min(0)
 			.describe(
 				'Fee magnitude. When `isPercentage` is true, a percent of `targetFee` (≤ 100). When false, a fixed amount — Listing-level fees use the listing currency; PAC / account-level fees use the account currency.',
 			),
@@ -5116,6 +5169,7 @@ const additionalFeesCreateForListingInput = z.strictObject({
 			),
 		minAmount: z
 			.number()
+			.min(0)
 			.nullable()
 			.optional()
 			.describe(
@@ -5123,6 +5177,7 @@ const additionalFeesCreateForListingInput = z.strictObject({
 			),
 		maxAmount: z
 			.number()
+			.min(0)
 			.nullable()
 			.optional()
 			.describe(
@@ -5303,6 +5358,7 @@ const additionalFeesCreateForListingInput = z.strictObject({
 							.strictObject({
 								value: z
 									.number()
+									.min(0)
 									.describe(
 										'Override amount or percentage (depending on `isPercentage`). Must be greater than or equal to 0.',
 									),
@@ -5339,6 +5395,7 @@ const additionalFeesCreateForListingInput = z.strictObject({
 							.strictObject({
 								value: z
 									.number()
+									.min(0)
 									.describe(
 										'Override amount or percentage (depending on `isPercentage`). Must be greater than or equal to 0.',
 									),
@@ -5461,6 +5518,7 @@ const additionalFeesCreateForListingInput = z.strictObject({
 			.describe('Additional fee type.'),
 		value: z
 			.number()
+			.min(0)
 			.describe(
 				'Fee magnitude. When `isPercentage` is true, a percent of `targetFee` (≤ 100). When false, a fixed amount — Listing-level fees use the listing currency; PAC / account-level fees use the account currency.',
 			),
@@ -5500,6 +5558,7 @@ const additionalFeesUpdateInput = z.strictObject({
 			),
 		minAmount: z
 			.number()
+			.min(0)
 			.nullable()
 			.optional()
 			.describe(
@@ -5507,6 +5566,7 @@ const additionalFeesUpdateInput = z.strictObject({
 			),
 		maxAmount: z
 			.number()
+			.min(0)
 			.nullable()
 			.optional()
 			.describe(
@@ -5687,6 +5747,7 @@ const additionalFeesUpdateInput = z.strictObject({
 							.strictObject({
 								value: z
 									.number()
+									.min(0)
 									.describe(
 										'Override amount or percentage (depending on `isPercentage`). Must be greater than or equal to 0.',
 									),
@@ -5723,6 +5784,7 @@ const additionalFeesUpdateInput = z.strictObject({
 							.strictObject({
 								value: z
 									.number()
+									.min(0)
 									.describe(
 										'Override amount or percentage (depending on `isPercentage`). Must be greater than or equal to 0.',
 									),
@@ -5846,6 +5908,7 @@ const additionalFeesUpdateInput = z.strictObject({
 			.describe('Additional fee type.'),
 		value: z
 			.number()
+			.min(0)
 			.optional()
 			.describe(
 				'Fee magnitude. When `isPercentage` is true, a percent of `targetFee` (≤ 100). When false, a fixed amount — Listing-level fees use the listing currency; PAC / account-level fees use the account currency.',
@@ -6556,7 +6619,7 @@ const importedCalendarsGetInput = z.strictObject({
 const importedCalendarsCreateInput = z.strictObject({
 	body: z.strictObject({
 		name: z.string(),
-		url: z.string(),
+		url: address,
 		listingId: identifier,
 		adjustmentValueStart: z.union([
 			z.literal(-2),
@@ -6688,6 +6751,7 @@ const channelCommissionsSetForReservationInput = z.strictObject({
 			),
 		amount: z
 			.number()
+			.min(0)
 			.describe(
 				'New channel commission amount in the reservation currency (for example USD or EUR). There is no separate currency field — send the amount already in that currency.',
 			),
@@ -6747,8 +6811,8 @@ const contactsListInput = z.strictObject({
 		.describe('Search term for fullName, emails, or phones'),
 	fields: z.string().optional().describe('Fields to include in the response'),
 	sort: z.string().optional().describe('Field to sort by, e.g., "fullName"'),
-	skip: z.number().optional().describe('Number of records to skip'),
-	limit: z.number().optional().describe('Number of records to return'),
+	skip: z.number().min(0).optional().describe('Number of records to skip'),
+	limit: z.number().min(1).optional().describe('Number of records to return'),
 	ids: z
 		.union([identifier, z.array(identifier)])
 		.optional()
@@ -6979,7 +7043,16 @@ const descriptionsUpdateInput = z.strictObject({
 });
 const expensesListInput = z.strictObject({
 	status: z
-		.enum(['scheduled', 'submitted', 'insufficient_funds', 'paid', 'canceled'])
+		.array(
+			z.enum([
+				'scheduled',
+				'submitted',
+				'insufficient_funds',
+				'paid',
+				'canceled',
+			]),
+		)
+		.min(1)
 		.optional()
 		.describe(
 			'Comma-separated expense statuses to filter by. Valid values: scheduled, submitted, insufficient_funds, paid, canceled',
@@ -7010,9 +7083,14 @@ const expensesListInput = z.strictObject({
 		.string()
 		.optional()
 		.describe('Filter expenses to this date (inclusive, ISO date format)'),
-	limit: z.number().optional().describe('Number of expenses to return (1-100)'),
+	limit: z
+		.number()
+		.min(1)
+		.optional()
+		.describe('Number of expenses to return (1-100)'),
 	skip: z
 		.number()
+		.min(0)
 		.optional()
 		.describe('Number of expenses to skip for pagination'),
 	sortBy: z
@@ -7055,6 +7133,7 @@ const expensesCreateInput = z.strictObject({
 		taxAmountType: z.enum(['percent']).optional(),
 		taxAmount: z
 			.number()
+			.min(0)
 			.optional()
 			.describe('Tax amount as a decimal between 0 and 1 (e.g., 0.2 for 20%)'),
 		taxPayeeTypes: z
@@ -7202,9 +7281,14 @@ const expenseRulesListInput = z.strictObject({
 		.describe('Case-insensitive contains search on rule name'),
 	limit: z
 		.number()
+		.min(1)
 		.optional()
 		.describe('Number of expense rules to return (1-100)'),
-	skip: z.number().optional().describe('Number of expense rules to skip'),
+	skip: z
+		.number()
+		.min(0)
+		.optional()
+		.describe('Number of expense rules to skip'),
 	sortBy: z
 		.enum(['createdAt', 'updatedAt', 'name', 'activatedAt'])
 		.optional()
@@ -8276,8 +8360,8 @@ const guestsListInput = z.strictObject({
 		.record(z.string(), z.json())
 		.optional()
 		.describe('Field and condition, such as {"tags":{"@in":["vip"]}}.'),
-	limit: z.number().optional().describe('Limit guests results'),
-	skip: z.number().optional().describe('Pagination skip'),
+	limit: z.number().min(0).optional().describe('Limit guests results'),
+	skip: z.number().min(0).optional().describe('Pagination skip'),
 });
 const guestsGetInput = z.strictObject({
 	guestId: segment.describe('Guest id'),
@@ -8549,7 +8633,7 @@ const guestsCreateInput = z.strictObject({
 		pronouns: z
 			.enum(['he/him/his', 'she/her/hers', 'they/them/their', 'xe/xem/xyr'])
 			.optional(),
-		kids: z.number().optional(),
+		kids: z.number().min(0).optional(),
 		passportNumber: z.string().optional(),
 		identityNumber: z.string().optional().describe('Identity Card Number'),
 		nationality: z
@@ -9087,7 +9171,7 @@ const guestsUpdateInput = z.strictObject({
 		pronouns: z
 			.enum(['he/him/his', 'she/her/hers', 'they/them/their', 'xe/xem/xyr'])
 			.optional(),
-		kids: z.number().optional(),
+		kids: z.number().min(0).optional(),
 		passportNumber: z.string().optional(),
 		identityNumber: z.string().optional().describe('Identity Card Number'),
 		nationality: z
@@ -10351,13 +10435,25 @@ const listingLogsListInput = z.strictObject({
 		.string()
 		.optional()
 		.describe('Filter logs until this date (ISO 8601 format)'),
-	limit: z.number().optional().describe('Number of logs to return (1-20)'),
-	skip: z.number().optional().describe('Number of logs to skip for pagination'),
+	limit: z
+		.number()
+		.min(1)
+		.optional()
+		.describe('Number of logs to return (1-20)'),
+	skip: z
+		.number()
+		.min(0)
+		.optional()
+		.describe('Number of logs to skip for pagination'),
 });
 const ownerDocumentsListInput = z.strictObject({
 	ownerId: segment.describe('Owner id'),
-	skip: z.number().optional().describe('Pagination start index'),
-	limit: z.number().optional().describe('Limit amount of results per page'),
+	skip: z.number().min(0).optional().describe('Pagination start index'),
+	limit: z
+		.number()
+		.min(1)
+		.optional()
+		.describe('Limit amount of results per page'),
 	sort: z
 		.string()
 		.optional()
@@ -10469,18 +10565,22 @@ const ownerReservationsCreateConfirmedInput = z.strictObject({
 			.strictObject({
 				numberOfChildren: z
 					.number()
+					.min(0)
 					.optional()
 					.describe('Number of children in the reservation. It can be zero'),
 				numberOfInfants: z
 					.number()
+					.min(0)
 					.optional()
 					.describe('Number of infants in the reservation. It can be zero'),
 				numberOfPets: z
 					.number()
+					.min(0)
 					.optional()
 					.describe('Number of pets in the reservation. It can be zero'),
 				numberOfAdults: z
 					.number()
+					.min(1)
 					.optional()
 					.describe('Count of adults, must be > 0'),
 			})
@@ -10491,7 +10591,7 @@ const ownerReservationsCreateConfirmedInput = z.strictObject({
 			.describe(
 				'Source of reservation. "owner" for owner reservations, "owner-guest" for owner friends & family reservations',
 			),
-		guestsCount: z.number().optional().describe('Count of guests'),
+		guestsCount: z.number().min(1).optional().describe('Count of guests'),
 		notes: z
 			.strictObject({
 				other: z.string().optional().describe('Other notes'),
@@ -10673,8 +10773,12 @@ const ownerStatementsListInput = z.strictObject({
 		),
 });
 const ownersListInput = z.strictObject({
-	skip: z.number().optional().describe('Pagination start index'),
-	limit: z.number().optional().describe('Limit amount of results per page'),
+	skip: z.number().min(0).optional().describe('Pagination start index'),
+	limit: z
+		.number()
+		.min(1)
+		.optional()
+		.describe('Limit amount of results per page'),
 	sort: z
 		.string()
 		.optional()
@@ -10767,7 +10871,7 @@ const ownershipsReplaceForListingInput = z.strictObject({
 			.array(
 				z.strictObject({
 					ownerId: identifier.describe('Owner Id'),
-					share: z.number().describe('Owner share in percentage'),
+					share: z.number().min(0).describe('Owner share in percentage'),
 				}),
 			)
 			.optional()
@@ -10898,6 +11002,7 @@ const paymentsCreateInput = z.strictObject({
 		),
 		amount: z
 			.number()
+			.min(1)
 			.describe(
 				'Amount to charge, in the reservation currency. Must be at least 1. Cannot exceed the reservation balance unless `isSecurityDeposit` is true.',
 			),
@@ -10941,6 +11046,7 @@ const paymentsUpdateInput = z.strictObject({
 			),
 		amount: z
 			.number()
+			.min(1)
 			.optional()
 			.describe(
 				'Updated payment amount, in the reservation currency. Must be at least 1.',
@@ -10961,6 +11067,7 @@ const paymentsCaptureInput = z.strictObject({
 	body: z.strictObject({
 		amount: z
 			.number()
+			.min(1)
 			.optional()
 			.describe(
 				'Amount to capture from the authorization hold, in the reservation currency. Must be at least 1. Only one capture is supported; it can be full or partial. Omit to capture the full authorization hold amount.',
@@ -10976,6 +11083,7 @@ const paymentsRefundInput = z.strictObject({
 	body: z.strictObject({
 		amount: z
 			.number()
+			.min(1)
 			.optional()
 			.describe(
 				'Amount to refund, in the reservation currency. Must be at least 1. Omit to refund the original payment amount. After a partial refund, send the remaining amount explicitly.',
@@ -10988,6 +11096,7 @@ const paymentsRecordChargebackInput = z.strictObject({
 	body: z.strictObject({
 		amount: z
 			.number()
+			.min(1)
 			.describe(
 				'Chargeback amount, in the reservation currency. Must be at least 1 and cannot exceed the payment balance.',
 			),
@@ -11013,6 +11122,7 @@ const recordedPaymentsCreateInput = z.strictObject({
 			),
 		amount: z
 			.number()
+			.min(1)
 			.describe(
 				'Recorded payment amount, in the reservation currency. Must be at least 1.',
 			),
@@ -11054,6 +11164,7 @@ const recordedPaymentsUpdateInput = z.strictObject({
 			),
 		amount: z
 			.number()
+			.min(1)
 			.optional()
 			.describe(
 				'Recorded payment amount, in the reservation currency. Must be at least 1.',
@@ -11118,6 +11229,7 @@ const recordedPaymentsCreateRefundInput = z.strictObject({
 			.describe('Recorded refund payment method'),
 		amount: z
 			.number()
+			.min(1)
 			.optional()
 			.describe(
 				'Refund amount, in the reservation currency. Must be at least 1. Omit to refund the full recorded payment amount.',
@@ -11157,6 +11269,7 @@ const recordedPaymentsUpdateRefundInput = z.strictObject({
 			.describe('Recorded refund payment method'),
 		amount: z
 			.number()
+			.min(1)
 			.optional()
 			.describe(
 				'Refund amount, in the reservation currency. Must be at least 1. Omit to refund the full recorded payment amount.',
@@ -11178,8 +11291,8 @@ const paymentReportsListTransactionsInput = z.strictObject({
 		.describe(
 			'Reservation confirmation code. This filter cannot be used together with other filters.',
 		),
-	skip: z.number().optional().describe('Entries to skip.'),
-	take: z.number().optional().describe('Entries to take.'),
+	skip: z.number().min(0).optional().describe('Entries to skip.'),
+	take: z.number().min(1).optional().describe('Entries to take.'),
 });
 const paymentReportsListPayoutsInput = z.strictObject({
 	startDate: day.optional().describe('Start date filter.'),
@@ -11195,8 +11308,8 @@ const paymentReportsListPayoutsInput = z.strictObject({
 		.describe(
 			'Reservation confirmation code. This filter cannot be used together with other filters.',
 		),
-	skip: z.number().optional().describe('Entries to skip.'),
-	take: z.number().optional().describe('Entries to take.'),
+	skip: z.number().min(0).optional().describe('Entries to skip.'),
+	take: z.number().min(1).optional().describe('Entries to take.'),
 	payoutId: identifier.optional().describe('Filter results by payout id.'),
 });
 const photosListInput = z.strictObject({
@@ -11247,6 +11360,7 @@ const priceAdjustmentsListAdjustableItemsInput = z.strictObject({
 	reservationId: segment.describe('Reservation ID.'),
 	stayIndex: z
 		.number()
+		.min(0)
 		.optional()
 		.describe('Optional stay index for mid-stay.'),
 });
@@ -11451,6 +11565,7 @@ const priceOptimizerSetBasePriceInput = z.strictObject({
 	body: z.strictObject({
 		basePrice: z
 			.number()
+			.min(1)
 			.describe(
 				'Manual base price for the dynamic pricing strategy, in the listing currency. Minimum 1; no currency conversion is applied.',
 			),
@@ -11530,23 +11645,28 @@ const quotesCreateInput = z.strictObject({
 			.describe('Define the source for getting an updated price quote'),
 		guestsCount: z
 			.number()
+			.min(1)
 			.describe('Number of guests to be included in the quote'),
 		numberOfGuests: z
 			.strictObject({
 				numberOfChildren: z
 					.number()
+					.min(0)
 					.optional()
 					.describe('Number of children in the reservation. It can be zero'),
 				numberOfInfants: z
 					.number()
+					.min(0)
 					.optional()
 					.describe('Number of infants in the reservation. It can be zero'),
 				numberOfPets: z
 					.number()
+					.min(0)
 					.optional()
 					.describe('Number of pets in the reservation. It can be zero'),
 				numberOfAdults: z
 					.number()
+					.min(1)
 					.optional()
 					.describe('Count of adults, must be > 0'),
 			})
@@ -11600,7 +11720,7 @@ const quotesCreateManyInput = z.strictObject({
 				unitTypeId: identifier.describe(
 					'The unit type ID (MTL Parent or Single listing)',
 				),
-				guestsCount: z.number().optional().describe('Count of guests'),
+				guestsCount: z.number().min(1).optional().describe('Count of guests'),
 				bookerId: identifier.optional().describe('The booker ID'),
 				source: z.string().describe('Source of the inquiry'),
 				channel: z
@@ -11611,20 +11731,24 @@ const quotesCreateManyInput = z.strictObject({
 					.strictObject({
 						numberOfChildren: z
 							.number()
+							.min(0)
 							.optional()
 							.describe(
 								'Number of children in the reservation. It can be zero',
 							),
 						numberOfInfants: z
 							.number()
+							.min(0)
 							.optional()
 							.describe('Number of infants in the reservation. It can be zero'),
 						numberOfPets: z
 							.number()
+							.min(0)
 							.optional()
 							.describe('Number of pets in the reservation. It can be zero'),
 						numberOfAdults: z
 							.number()
+							.min(1)
 							.optional()
 							.describe('Count of adults, must be > 0'),
 					})
@@ -11781,8 +11905,8 @@ const rateStrategiesGetForListingInput = z.strictObject({
 	unitTypeId: segment.describe('Unit type id.'),
 });
 const reservationsSearchInput = z.strictObject({
-	skip: z.number().optional().describe('Number of records to skip'),
-	limit: z.number().optional().describe('Maximum records to return'),
+	skip: z.number().min(0).optional().describe('Number of records to skip'),
+	limit: z.number().min(1).optional().describe('Maximum records to return'),
 	sort: z
 		.enum([
 			'_id',
@@ -11961,18 +12085,22 @@ const reservationsCreateInput = z.strictObject({
 			.strictObject({
 				numberOfChildren: z
 					.number()
+					.min(0)
 					.optional()
 					.describe('Number of children in the reservation. It can be zero'),
 				numberOfInfants: z
 					.number()
+					.min(0)
 					.optional()
 					.describe('Number of infants in the reservation. It can be zero'),
 				numberOfPets: z
 					.number()
+					.min(0)
 					.optional()
 					.describe('Number of pets in the reservation. It can be zero'),
 				numberOfAdults: z
 					.number()
+					.min(1)
 					.optional()
 					.describe('Count of adults, must be > 0'),
 			})
@@ -11991,12 +12119,14 @@ const reservationsCreateInput = z.strictObject({
 			),
 		accommodationFare: z
 			.number()
+			.min(0)
 			.optional()
 			.describe(
 				'Override the accommodation fare with a fixed amount. Must be zero or greater. This will override the calculated nightly rates.',
 			),
 		cleaningFee: z
 			.number()
+			.min(0)
 			.optional()
 			.describe(
 				'Add a cleaning fee with a fixed amount. Must be zero or greater.',
@@ -12617,6 +12747,7 @@ const reservationsListLogsInput = z.strictObject({
 		),
 	limit: z
 		.number()
+		.min(1)
 		.optional()
 		.describe('Maximum number of items to return per response'),
 	sort: z
@@ -12657,10 +12788,12 @@ const reservationCommentsListInput = z.strictObject({
 	reservationId: segment,
 	limit: z
 		.number()
+		.min(1)
 		.optional()
 		.describe('Maximum number of top-level comments to return'),
 	skip: z
 		.number()
+		.min(0)
 		.optional()
 		.describe('Number of top-level comments to skip before returning results'),
 });
@@ -12727,8 +12860,8 @@ const reservationCustomFieldsDeleteInput = z.strictObject({
 	fieldId: segment.describe('The custom field ID'),
 });
 const reservationReportsSearchInput = z.strictObject({
-	skip: z.number().optional().describe('Number of records to skip'),
-	limit: z.number().optional().describe('Maximum records to return'),
+	skip: z.number().min(0).optional().describe('Number of records to skip'),
+	limit: z.number().min(1).optional().describe('Maximum records to return'),
 	sort: z
 		.enum([
 			'_id',
@@ -12906,9 +13039,10 @@ const reservationReportsGetByViewInput = z.strictObject({
 	viewId: segment.describe('The ID of the view to get the report for'),
 	limit: z
 		.number()
+		.min(1)
 		.optional()
 		.describe('The maximum number of results to return'),
-	skip: z.number().optional().describe('The number of results to skip'),
+	skip: z.number().min(0).optional().describe('The number of results to skip'),
 	timezone: z
 		.string()
 		.describe(
@@ -12919,9 +13053,10 @@ const reservationReportsGetCsvByViewInput = z.strictObject({
 	viewId: segment.describe('The ID of the view to get the report for'),
 	limit: z
 		.number()
+		.min(1)
 		.optional()
 		.describe('The maximum number of results to return'),
-	skip: z.number().optional().describe('The number of results to skip'),
+	skip: z.number().min(0).optional().describe('The number of results to skip'),
 	timezone: z
 		.string()
 		.describe(
@@ -12999,7 +13134,7 @@ const reviewsPublishCustomReviewInput = z.strictObject({
 		titleText: z.string().optional().describe('Review Title Text'),
 		locale: z.string().optional().describe('Review Texts Locale'),
 		categoryRatings: z
-			.record(z.string(), z.number())
+			.record(z.string(), z.number().min(1))
 			.optional()
 			.describe(
 				'A map of category names to their rating scores (integer, 1-5)',
@@ -13052,10 +13187,10 @@ const roomsCreateInput = z.strictObject({
 		beds: inBed.optional(),
 		other: z
 			.strictObject({
-				FLOOR_MATTRESS: z.number().optional(),
-				WATER_BED: z.number().optional(),
-				TODDLER_BED: z.number().optional(),
-				CRIB: z.number().optional(),
+				FLOOR_MATTRESS: z.number().min(0).optional(),
+				WATER_BED: z.number().min(0).optional(),
+				TODDLER_BED: z.number().min(0).optional(),
+				CRIB: z.number().min(0).optional(),
 			})
 			.optional(),
 	}),
@@ -13079,10 +13214,10 @@ const roomsUpdateBedsInput = z.strictObject({
 		beds: inBed.optional(),
 		other: z
 			.strictObject({
-				FLOOR_MATTRESS: z.number().optional(),
-				WATER_BED: z.number().optional(),
-				TODDLER_BED: z.number().optional(),
-				CRIB: z.number().optional(),
+				FLOOR_MATTRESS: z.number().min(0).optional(),
+				WATER_BED: z.number().min(0).optional(),
+				TODDLER_BED: z.number().min(0).optional(),
+				CRIB: z.number().min(0).optional(),
 			})
 			.optional(),
 	}),
@@ -13686,111 +13821,10 @@ const tasksUpdateInput = z.strictObject({
 			.number()
 			.optional()
 			.describe('The amount of time budgeted for the task (hours).'),
-	}),
-});
-const tasksUpdateWithExpensesInput = z.strictObject({
-	taskId: segment.describe('Task id'),
-	body: z.strictObject({
-		title: z.string().optional().describe('The name you call the task'),
-		description: z
-			.string()
-			.optional()
-			.describe('Add any additional information needed to define the task.'),
-		priority: z
-			.union([z.enum(['medium', 'high', 'low']), z.number()])
-			.optional()
-			.describe('Priority value'),
-		type: z
-			.enum([
-				'cleaning',
-				'maintenance',
-				'inspection',
-				'mid-stay',
-				'runner',
-				'sanitation',
-				'check-in',
-				'issue',
-				'inventory',
-				'administration',
-			])
-			.optional()
-			.describe(
-				'Task types help you with better identification and reporting.',
-			),
-		assigneeGroup: z
-			.array(z.string())
-			.optional()
-			.describe('The team the assignees are part of. This is a tag.'),
-		assigneeId: identifier
-			.optional()
-			.describe(
-				'The unique Guesty identifier of the person assigned to the task.',
-			),
-		supervisorId: identifier
-			.optional()
-			.describe(
-				'The unique Guesty identifier of the person assigned to supervise the task.',
-			),
-		checklist: z
-			.array(z.string())
-			.optional()
-			.describe('A list of action items that help define the task.'),
-		attachments: z
-			.array(inAttachment4)
-			.optional()
-			.describe('The place to attach external files needed for the task.'),
-		startTime: moment
-			.optional()
-			.describe(
-				'The date and time the task must begin (specific task). Each task scheduling should be set for fixed or flexible time. If “startTime” has value, leave “canStartFrom” and “mustFinishBefore” blank, and vice versa',
-			),
-		canStartAfter: moment
-			.optional()
-			.describe(
-				'The date and the time after which the task can begin (flexible task). Each task scheduling should be set for fixed or flexible time. If “startTime” has value, leave “canStartFrom” and “mustFinishBefore” blank, and vice versa',
-			),
-		mustFinishBefore: moment
-			.optional()
-			.describe(
-				'The date and time before which the task must be completed (flexible task). Each task scheduling should be set for fixed or flexible time. If “startTime” has value, leave “canStartFrom” and “mustFinishBefore” blank, and vice versa',
-			),
-		listingId: identifier
-			.optional()
-			.describe('The object ID of the Guesty listing the task is attached to'),
-		reservationId: identifier
-			.optional()
-			.describe(
-				'The object ID of the Guesty reservation the task is attached to',
-			),
-		comments: z
-			.array(
-				z.strictObject({
-					_id: identifier
-						.optional()
-						.describe('Comment identifier for update specific comment'),
-					text: z.string().optional().describe('Textual comment'),
-					attachments: z
-						.array(
-							z.strictObject({
-								name: z.string().optional(),
-								url: z.string().optional(),
-							}),
-						)
-						.optional(),
-				}),
-			)
-			.optional(),
-		status: z
-			.enum(['pending', 'confirmed', 'in progress', 'completed', 'canceled'])
-			.optional(),
-		plannedDuration: z
-			.number()
-			.optional()
-			.describe('The amount of time budgeted for the task (hours).'),
 		expenses: z
 			.array(
 				z.strictObject({
-					id: identifier,
+					id: identifier.optional(),
 					name: z.string().describe('Expense name.'),
 					category: z
 						.enum([
@@ -13924,6 +13958,7 @@ const taxesCreateInput = z.strictObject({
 			),
 		amount: z
 			.number()
+			.min(0)
 			.describe(
 				"1. the amount of the tax, could be a fixed value or percentage whether units is 'FIXED' or 'PERCENTAGE' respectively. It can not be negative (minimum 0). 2. when 'PERCENTAGE' then 'amount' has to be smaller or equal to 100",
 			),
@@ -14076,15 +14111,18 @@ const taxesCreateInput = z.strictObject({
 									z.strictObject({
 										from: z
 											.number()
+											.min(1)
 											.describe('First night of the range. Minimum 1.'),
 										to: z
 											.number()
+											.min(1)
 											.optional()
 											.describe(
 												'Last night of the range. Omit for an open-ended range. Minimum 1.',
 											),
 										amount: z
 											.number()
+											.min(0)
 											.describe(
 												'Tax amount for stays that fall in this range. Minimum 0.',
 											),
@@ -14101,6 +14139,7 @@ const taxesCreateInput = z.strictObject({
 					),
 				maxNightCountToApplyOn: z
 					.number()
+					.min(1)
 					.optional()
 					.describe(
 						"1. Inclusive upper bound: the tax is applied to reservations whose night count is less than or equal to 'maxNightCountToApplyOn' (for example 7 applies to stays of 1 to 7 nights, and not to 8 nights or more). 2. Minimum 1.",
@@ -14159,6 +14198,7 @@ const taxesUpdateInput = z.strictObject({
 			),
 		amount: z
 			.number()
+			.min(0)
 			.optional()
 			.describe(
 				"1. the amount of the tax, could be a fixed value or percentage whether units is 'FIXED' or 'PERCENTAGE' respectively. It can not be negative (minimum 0). 2. when 'PERCENTAGE' then 'amount' has to be smaller or equal to 100",
@@ -14307,15 +14347,18 @@ const taxesUpdateInput = z.strictObject({
 									z.strictObject({
 										from: z
 											.number()
+											.min(1)
 											.describe('First night of the range. Minimum 1.'),
 										to: z
 											.number()
+											.min(1)
 											.optional()
 											.describe(
 												'Last night of the range. Omit for an open-ended range. Minimum 1.',
 											),
 										amount: z
 											.number()
+											.min(0)
 											.describe(
 												'Tax amount for stays that fall in this range. Minimum 0.',
 											),
@@ -14332,6 +14375,7 @@ const taxesUpdateInput = z.strictObject({
 					),
 				maxNightCountToApplyOn: z
 					.number()
+					.min(1)
 					.optional()
 					.describe(
 						"1. Inclusive upper bound: the tax is applied to reservations whose night count is less than or equal to 'maxNightCountToApplyOn' (for example 7 applies to stays of 1 to 7 nights, and not to 8 nights or more). 2. Minimum 1.",
@@ -14367,8 +14411,8 @@ const usersListInput = z.strictObject({
 		.describe(
 			'Selection of fields, separated by space. If fields not be chosen response will be return with all fields. The selected fields from the users table will be returned inside the response',
 		),
-	skip: z.number().optional().describe('Pagination'),
-	limit: z.number().optional().describe('Pagination, max: 200'),
+	skip: z.number().min(0).optional().describe('Pagination'),
+	limit: z.number().min(0).optional().describe('Pagination, max: 200'),
 	sort: z.string().optional().describe('Sorting'),
 	q: z
 		.string()
@@ -14816,10 +14860,12 @@ const usersAssignScopeInput = z.strictObject({
 const vendorsListInput = z.strictObject({
 	limit: z
 		.number()
+		.min(25)
 		.optional()
 		.describe('Pagination param. Limit the number of results'),
 	skip: z
 		.number()
+		.min(0)
 		.optional()
 		.describe('Pagination param. Skip a number of the first results.'),
 });
@@ -15405,7 +15451,7 @@ const accountingCreateOwnerChargeInput = z.strictObject({
 	body: inOwnerCharge,
 });
 const accountingCreateOwnerChargeForListingInput = z.strictObject({
-	body: inOwnerCharge,
+	body: inOwnerCharge.partial({ ownerId: true }),
 });
 const accountingCreateExpenseInput = z.strictObject({
 	body: z.strictObject({
@@ -15668,12 +15714,14 @@ const accountingCreateExpenseForListingInput = z.strictObject({
 const businessModelsListLightInput = z.strictObject({
 	skip: z
 		.number()
+		.min(0)
 		.optional()
 		.describe(
 			'Skip number of records. In case nothing provided so nothing will be skipped',
 		),
 	limit: z
 		.number()
+		.min(0)
 		.optional()
 		.describe(
 			'Limit for list of records. In case nothing provided all the records will be returned',
@@ -16142,7 +16190,6 @@ export const guestyEndpointInputSchemas: {
 	'tasks.create': typeof tasksCreateInput;
 	'tasks.createWithExpenses': typeof tasksCreateWithExpensesInput;
 	'tasks.update': typeof tasksUpdateInput;
-	'tasks.updateWithExpenses': typeof tasksUpdateWithExpensesInput;
 	'tasks.delete': typeof tasksDeleteInput;
 	'taxes.listForAccount': typeof taxesListForAccountInput;
 	'taxes.listForListing': typeof taxesListForListingInput;
@@ -16510,7 +16557,6 @@ export const guestyEndpointInputSchemas: {
 	'tasks.create': tasksCreateInput,
 	'tasks.createWithExpenses': tasksCreateWithExpensesInput,
 	'tasks.update': tasksUpdateInput,
-	'tasks.updateWithExpenses': tasksUpdateWithExpensesInput,
 	'tasks.delete': tasksDeleteInput,
 	'taxes.listForAccount': taxesListForAccountInput,
 	'taxes.listForListing': taxesListForListingInput,
@@ -17218,7 +17264,14 @@ const basicFeesDeleteOutput = z.looseObject({
 		)
 		.nullish(),
 });
-const calendarGetOutput = outId;
+const calendarGetOutput = z.union([
+	z.looseObject({
+		status: z.number().nullish(),
+		data: z.looseObject({ days: z.array(outId) }),
+	}),
+	z.array(outId),
+	outId,
+]);
 const calendarGetMinifiedOutput = z.looseObject({
 	days: z
 		.looseObject({
@@ -17262,7 +17315,14 @@ const calendarGetMinifiedOutput = z.looseObject({
 		})
 		.nullish(),
 });
-const calendarListForListingsOutput = outId;
+const calendarListForListingsOutput = z.union([
+	z.looseObject({
+		status: z.number().nullish(),
+		data: z.looseObject({ days: z.array(outId) }),
+	}),
+	z.array(outId),
+	outId,
+]);
 const calendarUpdateOutput = z.null();
 const calendarUpdateManyOutput = z.null();
 const calendarListBlockLogsOutput = z.array(
@@ -20834,7 +20894,6 @@ const tasksGetOutput = outTaskId;
 const tasksCreateOutput = outTaskId;
 const tasksCreateWithExpensesOutput = outTaskId;
 const tasksUpdateOutput = outTaskId;
-const tasksUpdateWithExpensesOutput = outTaskId;
 const tasksDeleteOutput = outTaskId;
 const taxesListForAccountOutput = z.array(outTaxe);
 const taxesListForListingOutput = z.array(outTaxe);
@@ -21613,7 +21672,6 @@ export const guestyEndpointOutputSchemas: {
 	'tasks.create': typeof tasksCreateOutput;
 	'tasks.createWithExpenses': typeof tasksCreateWithExpensesOutput;
 	'tasks.update': typeof tasksUpdateOutput;
-	'tasks.updateWithExpenses': typeof tasksUpdateWithExpensesOutput;
 	'tasks.delete': typeof tasksDeleteOutput;
 	'taxes.listForAccount': typeof taxesListForAccountOutput;
 	'taxes.listForListing': typeof taxesListForListingOutput;
@@ -21981,7 +22039,6 @@ export const guestyEndpointOutputSchemas: {
 	'tasks.create': tasksCreateOutput,
 	'tasks.createWithExpenses': tasksCreateWithExpensesOutput,
 	'tasks.update': tasksUpdateOutput,
-	'tasks.updateWithExpenses': tasksUpdateWithExpensesOutput,
 	'tasks.delete': tasksDeleteOutput,
 	'taxes.listForAccount': taxesListForAccountOutput,
 	'taxes.listForListing': taxesListForListingOutput,

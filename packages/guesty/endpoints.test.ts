@@ -244,10 +244,19 @@ it.each([
 	'tasks.createWithExpenses',
 	'ownerDocuments.setSharing',
 	'accountCustomFields.replaceAll',
+	'photos.addByUrl',
+	'tasks.update',
+	'guests.update',
 ] as const)('%s needs approval', (id) => {
 	expect(endpointMeta[id].riskLevel).toBe('destructive');
 });
 it.each<[string, Json, string]>([
+	['payments.refund', { paymentId: '1', body: { amount: 0 } }, 'body.amount'],
+	[
+		'webhooks.create',
+		{ body: { url: 'https://example.org/***', events: ['task.created'] } },
+		'body.url',
+	],
 	['users.assignScope', { body: { userId: '1' } }, 'body.listingIds'],
 	[
 		'users.assignScope',
@@ -349,6 +358,7 @@ it('leaves the sign-ins of booking channels out of every reply', async () => {
 	for (const [id, args, body] of [
 		['listings.get', { id: '1' }, listing],
 		['listings.list', {}, { results: [listing] }],
+		['listings.list', {}, [listing]],
 		['integrations.get', { id: '1' }, integration],
 		['integrations.list', {}, { results: [integration] }],
 	] as const) {
@@ -420,4 +430,44 @@ it('returns messages and templates exactly as they were written', async () => {
 		answer,
 		secret: 'mine',
 	});
+});
+it('reads the calendar the way the calendar guide shows it', async () => {
+	const day = {
+		date: '2027-03-01',
+		listingId: '1',
+		price: 120,
+		status: 'available',
+	};
+	const reply = { status: 200, message: 'OK', data: { days: [day] } };
+	mock().mockImplementation(async () => Response.json(reply));
+	const dates = { startDate: '2027-03-01', endDate: '2027-03-02' };
+	expect(await call('calendar.get', { id: '1', ...dates })).toEqual(reply);
+	expect(
+		await call('calendar.listForListings', { listingIds: '1', ...dates }),
+	).toEqual(reply);
+});
+it('changes what Guesty lets you change on a custom field', async () => {
+	const spy = mock().mockResolvedValueOnce(Response.json([]));
+	const customFields = [
+		{ fieldId: '1', isPublic: true, isRequired: false, options: ['a', 'b'] },
+	];
+	await call('accountCustomFields.replaceAll', {
+		id: '1',
+		body: { customFields },
+	}).catch(() => undefined);
+	expect(JSON.parse(String(spy.mock.calls[0]![1]?.body))).toEqual({
+		customFields,
+	});
+});
+it('shows only the host of a saved address', async () => {
+	const url = 'https://example.org/calendar/key-in-path.ics?s=token';
+	mock()
+		.mockResolvedValueOnce(Response.json([{ _id: '1', url, events: [] }]))
+		.mockResolvedValueOnce(Response.json({ _id: '1', name: 'Airbnb', url }));
+	expect(await call('webhooks.list', {})).toEqual([
+		{ _id: '1', url: 'https://example.org/***', events: [] },
+	]);
+	expect(
+		await call('importedCalendars.get', { importedCalendarId: '1' }),
+	).toMatchObject({ url: 'https://example.org/***' });
 });
