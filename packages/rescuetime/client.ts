@@ -6,12 +6,13 @@ type Id = keyof typeof routes;
 export async function send(
 	saved: string,
 	id: Id,
+	// Every operation has its own fields, and its schema has checked them. This shared code knows them by name only.
 	args: Record<string, unknown>,
 ) {
 	const route = routes[id];
 	const { method } = route;
 	let target = route.path.replace(/\{([\w-]+)\}/g, (_, field: string) =>
-		encodeURIComponent(plainKey(String(args[field]))),
+		encodeURIComponent(String(args[field])),
 	);
 	if ('kind' in args)
 		target = target.replace(
@@ -42,6 +43,7 @@ export async function send(
 				? { ...(args.body as object | undefined), ...route.fixed }
 				: args.body;
 	// The Resource API wants a JSON body on every POST, even when there is nothing to say.
+	if (id === 'alerts.update') await checkAlert(saved, args);
 	const body =
 		sent !== undefined
 			? JSON.stringify(sent)
@@ -149,6 +151,12 @@ export async function send(
 				return null;
 			}
 			if (id.startsWith('devices.')) return withoutPushTokens(data);
+			if (
+				/^(?:extraWork|offlineTime|projectTimes)\./.test(id) &&
+				data &&
+				typeof data === 'object'
+			)
+				return Array.isArray(data) ? data.map(plainKey) : plainKey(data);
 			return data;
 		} catch (e) {
 			if (e instanceof ApiError) throw e;
@@ -216,13 +224,61 @@ function withoutPushTokens(data: unknown): unknown {
 			.map(([k, v]) => [k, withoutPushTokens(v)]),
 	);
 }
-// A single record comes with its key already encoded, a list with the plain key. Both must reach the same entry.
-function plainKey(key: string) {
-	try {
-		return /%[0-9a-f]{2}/i.test(key) ? decodeURIComponent(key) : key;
-	} catch {
-		return key;
-	}
+// A list shows the key of an entry as it is, but RescueTime says a single record has it encoded.
+// The name in the record tells which one this is, so nothing is guessed, and the key that comes back always fits the next call.
+type Entry = { id?: string | number; name?: string };
+function plainKey<T extends Entry>(entry: T): T {
+	const { id, name } = entry;
+	if (
+		typeof id !== 'string' ||
+		typeof name !== 'string' ||
+		id.endsWith(',' + name)
+	)
+		return entry;
+	for (const text of [id, id.replace(/\+/g, ' ')])
+		try {
+			const plain = decodeURIComponent(text);
+			if (plain.endsWith(',' + name)) return { ...entry, id: plain };
+		} catch {}
+	return entry;
+}
+// Lowering the limit of an alert that blocks or emails makes it do so sooner, which needs the approval of alerts.updateBlocking.
+type Alert = {
+	id?: string | number;
+	is_blocking?: number;
+	via_email?: boolean;
+	amount?: number;
+	taxonomy_id?: number;
+	taxon_id?: number;
+	schedule_id?: number;
+};
+async function checkAlert(
+	saved: string,
+	// Every operation has its own fields, and its schema has checked them. This shared code knows them by name only.
+	args: Record<string, unknown>,
+) {
+	const { alert } = args.body as { alert: Alert };
+	if (
+		[alert.amount, alert.taxonomy_id, alert.taxon_id, alert.schedule_id].every(
+			(v) => v === undefined,
+		)
+	)
+		return;
+	const alerts = (await send(saved, 'alerts.list', {})) as Alert[];
+	const now = Array.isArray(alerts)
+		? alerts.find((a) => String(a.id) === String(args.id))
+		: undefined;
+	if (!now)
+		throw new Error(
+			'RescueTime alerts.update: this alert is not in alerts.list, so it could not be checked. Nothing was changed.',
+		);
+	if (
+		(now.is_blocking && alert.is_blocking !== 0) ||
+		(now.via_email && alert.via_email !== false)
+	)
+		throw new Error(
+			'RescueTime alerts.update: this alert blocks or sends email, so use alerts.updateBlocking. Nothing was changed.',
+		);
 }
 const offlineKinds = {
 	focus: 'focus_work',
@@ -230,7 +286,10 @@ const offlineKinds = {
 	other: 'other_work',
 } as const;
 // Each operation has checked its own input before it gets here, so the field is read by name.
-function offlineKind(args: Record<string, unknown>) {
+function offlineKind(
+	// Every operation has its own fields, and its schema has checked them. This shared code knows them by name only.
+	args: Record<string, unknown>,
+) {
 	return offlineKinds[args.kind as keyof typeof offlineKinds];
 }
 

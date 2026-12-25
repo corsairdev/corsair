@@ -970,7 +970,7 @@ export const routes = {
 		path: '/api/resource/alerts/{id}',
 		query: [],
 		description:
-			'Change an alert, or switch its blocking or email off. If the alert blocks, a lower limit blocks sooner, so read it first.',
+			'Change an alert, or switch its blocking or email off. If the alert blocks or sends email, a new limit, target or schedule needs alerts.updateBlocking: this call checks the alert first and refuses.',
 		riskLevel: 'write',
 		empty: false,
 	},
@@ -1004,7 +1004,8 @@ export const routes = {
 		method: 'PATCH',
 		path: '/api/resource/goals/{id}',
 		query: [],
-		description: 'Change a goal.',
+		description:
+			'Change a goal. If the goal has an alert that blocks, it may block sooner.',
 		riskLevel: 'write',
 		empty: false,
 	},

@@ -21,7 +21,7 @@ pnpm add @corsair-dev/rescuetime
 | `alerts.list` | `rescuetime.api.alerts.list` | `read` | List your alerts. Alerts that belong to a goal are not included. |
 | `alerts.listTriggered` | `rescuetime.api.alerts.listTriggered` | `read` | List the alerts that went off lately, newest first. |
 | `alerts.remove` | `rescuetime.api.alerts.remove` | `destructive` | Delete an alert. |
-| `alerts.update` | `rescuetime.api.alerts.update` | `write` | Change an alert, or switch its blocking or email off. If the alert blocks, a lower limit blocks sooner, so read it first. |
+| `alerts.update` | `rescuetime.api.alerts.update` | `write` | Change an alert, or switch its blocking or email off. If the alert blocks or sends email, a new limit, target or schedule needs alerts.updateBlocking: this call checks the alert first and refuses. |
 | `alerts.updateBlocking` | `rescuetime.api.alerts.updateBlocking` | `destructive` | Change an alert so that it blocks distracting apps and sites, or emails you, each time you reach the limit. RescueTime documents no call that ends such a block early. |
 | `calendar.getEvent` | `rescuetime.api.calendar.getEvent` | `read` | Get one calendar event. |
 | `calendar.listEvents` | `rescuetime.api.calendar.listEvents` | `read` | List events from the calendars connected to RescueTime. Today if you name no period. |
@@ -75,7 +75,7 @@ pnpm add @corsair-dev/rescuetime
 | `goals.create` | `rescuetime.api.goals.create` | `write` | Set a goal to spend more or less time on something. Free accounts can have only a few. |
 | `goals.list` | `rescuetime.api.goals.list` | `read` | List your goals. |
 | `goals.remove` | `rescuetime.api.goals.remove` | `destructive` | Delete a goal. |
-| `goals.update` | `rescuetime.api.goals.update` | `write` | Change a goal. |
+| `goals.update` | `rescuetime.api.goals.update` | `write` | Change a goal. If the goal has an alert that blocks, it may block sooner. |
 | `highlights.create` | `rescuetime.api.highlights.create` | `write` | Add a daily highlight, a line on what you got done. The API has no call to delete it. |
 | `highlights.list` | `rescuetime.api.highlights.list` | `read` | List the daily highlights you wrote lately. |
 | `notifications.count` | `rescuetime.api.notifications.count` | `read` | Count your read and unread notifications. |

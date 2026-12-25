@@ -3,13 +3,16 @@ import { join } from 'node:path';
 import { createCorsair } from 'corsair/core';
 import { ApiError } from 'corsair/http';
 import { endpointMeta } from './endpoints';
+import { routes } from './endpoints/routes';
 import { rescuetime, rescuetimeEndpointSchemas as schemas } from './index';
 
 type Id = keyof typeof schemas;
 // The fixtures span different operations. Each uses its own schema below.
 type Sample = {
 	id: Id;
+	// Every operation takes its own fields. Its input schema checks them when the test calls it.
 	args: Record<string, unknown>;
+	// Every operation has its own reply, which its output schema checks.
 	response: unknown;
 	// What the caller gets, where the plugin leaves a part of the reply out. Its shape differs per operation too.
 	expected?: unknown;
@@ -49,6 +52,11 @@ it('covers each registered operation once', () =>
 	expect(wire.map((t) => t.id).sort()).toEqual(Object.keys(schemas).sort()));
 it.each(wire)('$id sends the documented request', async (t) => {
 	const mock = intercept();
+	if (t.id === 'alerts.update')
+		mock.mockResolvedValueOnce(
+			Response.json([{ id: 123, is_blocking: 0, via_email: false }]),
+		);
+
 	mock.mockResolvedValueOnce(
 		t.file
 			? new Response(Buffer.from(t.file, 'base64'), { status: t.status })
@@ -278,29 +286,115 @@ it('keeps free-form details whole, whatever their keys are called', async () => 
 	mock.mockResolvedValueOnce(Response.json([{ id: '1,x', extra }]));
 	expect(await call('extraWork.list', {})).toEqual([{ id: '1,x', extra }]);
 });
-it('reaches entries whose name has a slash, as listed or already encoded', async () => {
+it('keeps two entries with similar names apart, and sends a key encoded once', async () => {
 	const mock = intercept();
-	for (const id of ['1776268800.0,QA/Review', '1776268800.0%2CQA%2FReview']) {
-		mock.mockResolvedValueOnce(Response.json({ id }));
-		await call('extraWork.update', {
-			id,
-			body: { labeled_time_extra_work: { duration: 60 } },
+	const entries =
+		'https://www.rescuetime.com/api/resource/labeled_time_extra_works/';
+	mock.mockResolvedValueOnce(
+		Response.json({ id: '1700000000.0,QA Review', name: 'QA Review' }),
+	);
+	await call('extraWork.update', {
+		id: '1700000000.0,QA Review',
+		body: { labeled_time_extra_work: { duration: 60 } },
+	});
+	expect(String(mock.mock.calls.at(-1)![0])).toBe(
+		entries + '1700000000.0%2CQA%20Review',
+	);
+	const before = mock.mock.calls.length;
+	for (const id of [
+		'1700000000.0,QA%20Review',
+		'1700000000.0%2CQA%20Review',
+		'1700000000.0%252CQA',
+		'1700000000.0,QA/Review',
+		'1700000000.0,x/../../projects/5',
+		'1700000000.0,a?b',
+		'1700000000.0,a#b',
+		'%2e%2e',
+		'QA Review',
+	])
+		for (const op of [
+			'extraWork.remove',
+			'offlineTime.remove',
+			'projectTimes.remove',
+		] as const)
+			await expect(call(op, { kind: 'focus', id })).rejects.toThrow(
+				'Invalid RescueTime',
+			);
+	for (const team_id of [
+		'%2e%2e',
+		'%252e%252e',
+		'..',
+		'12/34',
+		'12%2F34',
+		'abc',
+	])
+		await expect(
+			call('organizations.listTeamMembers', { team_id }),
+		).rejects.toThrow('Invalid RescueTime');
+	expect(mock.mock.calls).toHaveLength(before);
+});
+it('gives back the key of a new entry in the form the next call takes', async () => {
+	const mock = intercept();
+	const body = {
+		labeled_time_extra_work: {
+			name: 'x',
+			start_time: '2026-04-15T09:00:00Z',
+			duration: 60,
+		},
+	};
+	for (const [id, name, want] of [
+		['1700000000.0%2CQA%20Review', 'QA Review', '1700000000.0,QA Review'],
+		['1700000000.0%2CQA+Review', 'QA Review', '1700000000.0,QA Review'],
+		['1700000000.0,QA Review', 'QA Review', '1700000000.0,QA Review'],
+		['1700000000.0,QA%20Review', 'QA%20Review', '1700000000.0,QA%20Review'],
+		['1700000000.0%2CQA%2520Review', 'QA%20Review', '1700000000.0,QA%20Review'],
+	]) {
+		mock.mockResolvedValueOnce(Response.json({ id, name }));
+		expect(await call('extraWork.create', { body })).toEqual({
+			id: want,
+			name,
 		});
-		expect(String(mock.mock.calls.at(-1)![0])).toBe(
-			'https://www.rescuetime.com/api/resource/labeled_time_extra_works/1776268800.0%2CQA%2FReview',
-		);
 	}
 	await expect(
 		call('extraWork.create', {
 			body: {
 				labeled_time_extra_work: {
-					name: 'x',
+					...body.labeled_time_extra_work,
 					start_time: 1776236400000,
-					duration: 60,
 				},
 			},
 		}),
 	).rejects.toThrow('start_time');
+});
+it('never makes an alert block or email sooner without approval', async () => {
+	const mock = intercept();
+	const lower = { id: 123, body: { alert: { amount: 0.1 } } };
+	for (const now of [
+		[{ id: 123, is_blocking: 30 }],
+		[{ id: 123, is_blocking: -1 }],
+		[{ id: 123, is_blocking: 0, via_email: true }],
+		[{ id: 9, is_blocking: 0 }],
+		[],
+	]) {
+		const before = mock.mock.calls.length;
+		mock.mockResolvedValueOnce(Response.json(now));
+		await expect(call('alerts.update', lower)).rejects.toThrow(
+			'Nothing was changed',
+		);
+		expect(mock.mock.calls.length - before).toBe(1);
+	}
+	mock
+		.mockResolvedValueOnce(Response.json([{ id: 123, is_blocking: 30 }]))
+		.mockResolvedValueOnce(Response.json({ id: 123 }));
+	await call('alerts.update', {
+		id: 123,
+		body: { alert: { amount: 0.1, is_blocking: 0 } },
+	});
+	mock.mockResolvedValueOnce(Response.json({ id: 123 }));
+	await call('alerts.update', {
+		id: 123,
+		body: { alert: { message: 'Break' } },
+	});
 });
 it('leaves push tokens of a device out of the reply', async () => {
 	const mock = intercept();
@@ -350,7 +444,10 @@ it('reports a refused key on the connection check as 401, and an empty reply as 
 it('keeps a finished change apart from a failed one, whatever the reply looks like', async () => {
 	const reply = async (t: Sample, body: string) => {
 		const mock = intercept();
-
+		if (t.id === 'alerts.update')
+			mock.mockResolvedValueOnce(
+				Response.json([{ id: 123, is_blocking: 0, via_email: false }]),
+			);
 		mock.mockResolvedValueOnce(new Response(body, { status: 200 }));
 		return call(t.id, t.args).finally(() => mock.mockRestore());
 	};
@@ -413,4 +510,39 @@ it('does not take an error in a success reply for a finished change', async () =
 		mock.mockResolvedValueOnce(Response.json(body));
 		await expect(call(t.id, t.args)).rejects.toThrow();
 	}
+});
+
+it('refuses an ID that could reach another address, whatever way it is written', async () => {
+	const mock = intercept();
+	const before = mock.mock.calls.length;
+	let checked = 0;
+	for (const t of wire)
+		for (const [, name] of routes[t.id].path.matchAll(/\{([\w-]+)\}/g)) {
+			checked++;
+			for (const bad of [
+				'',
+				'.',
+				'..',
+				'%2e%2e',
+				'%252e%252e',
+				'%2E.',
+				'a/b',
+				'../a',
+				'a\\b',
+				'a%2Fb',
+				'a%252Fb',
+				'a%5Cb',
+				'a?b=1',
+				'a#b',
+				' ',
+				'a\tb',
+				'a\nb',
+				' a',
+			])
+				await expect(call(t.id, { ...t.args, [name!]: bad })).rejects.toThrow(
+					'Invalid ',
+				);
+		}
+	expect(checked).toBeGreaterThan(0);
+	expect(mock.mock.calls).toHaveLength(before);
 });

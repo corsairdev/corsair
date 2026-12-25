@@ -2,10 +2,9 @@ import { z } from 'zod';
 
 // Some custom fields and future response attributes have no fixed shape in the API.
 const identifier = z.union([z.string().min(1), z.number()]);
-const segment = identifier.refine(
-	(value) =>
-		!['.', '..'].includes(String(value)) &&
-		!/[\\/\x00-\x1f\x7f]/.test(String(value)),
+// An ID is a part of the address, so only the form the vendor uses gets through. It is encoded once, and never decoded.
+const segment = identifier.refine((value) =>
+	/^-?\d+(?:\.\d+)?$/.test(String(value)),
 );
 // The app also sends empty IDs, for a link that is not set.
 const anyId = z.union([z.string(), z.number()]);
@@ -19,12 +18,8 @@ const when = z.union([
 		.positive()
 		.max(99_999_999_999, { message: 'Send Unix seconds, not milliseconds.' }),
 ]);
-// Keys of entries hold their name, so a slash is allowed: the path encodes it.
-const entryKey = identifier.refine(
-	(value) =>
-		!['.', '..'].includes(String(value)) &&
-		!/[\x00-\x1f\x7f]/.test(String(value)),
-);
+// The key of an entry is its start time and its name, as a list shows it. Characters with a meaning in an address are refused.
+const entryKey = z.string().regex(/^\d+(?:\.\d+)?,[^/\\%?#\x00-\x1f\x7f]*$/);
 const iso = z.iso.datetime({ offset: true });
 const day = z.iso.date();
 const seconds = z.number().int().min(1);
@@ -206,7 +201,9 @@ export const rescuetimeEndpointInputSchemas = {
 		}),
 	}),
 	'extraWork.update': z.strictObject({
-		id: entryKey.describe('Key of the entry, exactly as the list returned it.'),
+		id: entryKey.describe(
+			'Key of the entry, exactly as it was returned. An entry whose name holds a slash, a backslash or one of % ? # can only be changed in RescueTime.',
+		),
 		body: z.strictObject({
 			labeled_time_extra_work: z
 				.strictObject({
@@ -217,7 +214,9 @@ export const rescuetimeEndpointInputSchemas = {
 		}),
 	}),
 	'extraWork.remove': z.strictObject({
-		id: entryKey.describe('Key of the entry, exactly as the list returned it.'),
+		id: entryKey.describe(
+			'Key of the entry, exactly as it was returned. An entry whose name holds a slash, a backslash or one of % ? # can only be changed in RescueTime.',
+		),
 	}),
 	'offlineTime.list': z.strictObject({
 		kind: z
@@ -239,7 +238,9 @@ export const rescuetimeEndpointInputSchemas = {
 		kind: z
 			.enum(['focus', 'meeting', 'other'])
 			.describe('What the time was: focused work, a meeting or anything else.'),
-		id: entryKey.describe('Key of the entry, exactly as the list returned it.'),
+		id: entryKey.describe(
+			'Key of the entry, exactly as it was returned. An entry whose name holds a slash, a backslash or one of % ? # can only be changed in RescueTime.',
+		),
 	}),
 	'offlineTime.add': z.strictObject({
 		kind: z
@@ -259,7 +260,9 @@ export const rescuetimeEndpointInputSchemas = {
 		kind: z
 			.enum(['focus', 'meeting', 'other'])
 			.describe('What the time was: focused work, a meeting or anything else.'),
-		id: entryKey.describe('Key of the entry, exactly as the list returned it.'),
+		id: entryKey.describe(
+			'Key of the entry, exactly as it was returned. An entry whose name holds a slash, a backslash or one of % ? # can only be changed in RescueTime.',
+		),
 		duration: seconds.optional(),
 		extra: custom.optional(),
 	}),
@@ -267,7 +270,9 @@ export const rescuetimeEndpointInputSchemas = {
 		kind: z
 			.enum(['focus', 'meeting', 'other'])
 			.describe('What the time was: focused work, a meeting or anything else.'),
-		id: entryKey.describe('Key of the entry, exactly as the list returned it.'),
+		id: entryKey.describe(
+			'Key of the entry, exactly as it was returned. An entry whose name holds a slash, a backslash or one of % ? # can only be changed in RescueTime.',
+		),
 	}),
 	'timeline.getDay': z.strictObject({ date: day }),
 	'timeline.removeRange': z.strictObject({
@@ -810,7 +815,9 @@ export const rescuetimeEndpointInputSchemas = {
 			}),
 	}),
 	'projectTimes.remove': z.strictObject({
-		id: entryKey.describe('Key of the entry, exactly as the list returned it.'),
+		id: entryKey.describe(
+			'Key of the entry, exactly as it was returned. An entry whose name holds a slash, a backslash or one of % ? # can only be changed in RescueTime.',
+		),
 	}),
 	'projectTimes.listUnreviewedDays': z.strictObject({}),
 	'projectTimes.removeDrafts': z.strictObject({ date: day }),
