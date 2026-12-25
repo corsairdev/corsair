@@ -762,6 +762,7 @@ export const BaseProviders = [
 	'onepagecrm',
 	'ontraport',
 	'ovhcloud',
+	'pipefy',
 	'plugandpay',
 	'samcart',
 	'sierrainteractive',
@@ -2580,6 +2581,7 @@ export const ProviderDisplayNames = {
 	onepagecrm: 'OnePageCRM',
 	ontraport: 'Ontraport',
 	ovhcloud: 'OVHcloud',
+	pipefy: 'Pipefy',
 	plugandpay: 'Plug&Pay',
 	samcart: 'SamCart',
 	sierrainteractive: 'Sierra Interactive',
@@ -4405,6 +4407,7 @@ export type AllProviders =
 	| 'onepagecrm'
 	| 'ontraport'
 	| 'ovhcloud'
+	| 'pipefy'
 	| 'plugandpay'
 	| 'samcart'
 	| 'sierrainteractive'
