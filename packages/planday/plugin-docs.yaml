@@ -1,0 +1,864 @@
+displayName: Planday
+domain: planday.com
+description: 'Schedule staff with Planday: employees, shifts, shift requests and swaps, availability, absence, punch
+  clock, timesheets, pay rates, payroll, revenue and budgets.'
+category: hr
+readmeAuthLine: In Planday, open Settings > Integrations > API Access as an administrator. Choose Create app, select
+  the scopes you need, save, and press Authorize on its card. Then copy the Application ID and the Token from the
+  card.
+recommendedAuth: api_key
+authInstructions:
+  oauth_2: In Planday, open Settings > Integrations > API Access, create an app and add your callback address under
+    Redirect URLs. Select every scope that the plugin asks for, because Planday refuses a sign-in with others. Planday
+    gives an Application ID and no client secret, so this works through Hub, which needs only the Application ID.
+    Without Hub, use the Application ID and Token with the API key sign-in.
+  managed: Managed sign-in requires a Corsair app registration and a Hub provider for planday. Until both are enabled,
+    use the Application ID and Token of your own app.
+connect:
+  fields:
+    api_key:
+      required: true
+      label: Token
+      placeholder: Token from the card of your app
+    app_id:
+      required: true
+      label: Application ID
+      placeholder: f2370889-3ffe-46b6-83e7-1a20f5a20d2f
+  check:
+    op: portal.get
+overviewNote: 'In Planday, open Settings > Integrations > API Access as an administrator. Choose Create app, select
+  the scopes you need, save, and press Authorize on its card. Then copy the Application ID and the Token from the
+  card.
+
+
+  departments.list, employeeGroups.list and employees.list give the ids that most operations need. A shift needs
+  a department, an employee group and a date. shifts.createDraft makes a draft that employees do not see, and shifts.publishDrafts
+  shows drafts to them. shifts.create makes a shift that is visible at once.
+
+
+  Dates are written 2027-03-01, and shift times are in the time zone of the department. Lists take limit and offset,
+  and paging in the reply gives the total. Employees come 50 at a time. Planday allows 20 calls a second and 750
+  a minute for each portal.
+
+
+  An operation answers 403 when the app does not have its scope, or when the administrator who authorized it cannot
+  see the department. Bank account, birth date and social security number come back only when you name them in special
+  and the app has their own scopes. Custom fields are named custom_ and a number: employees.getFieldDefinitions
+  lists them.
+
+
+  Planday has no webhooks, so this plugin has no events. Use modifiedFrom to see what changed.
+
+
+  [Planday API reference](https://openapi.planday.com/api)'
+examples:
+  read:
+    path: shifts.list
+    title: List shifts of a week
+    args:
+      departmentId:
+      - 6324
+      from: '2027-03-01'
+      to: '2027-03-07'
+  write:
+    path: shifts.createDraft
+    title: Draft a shift
+    args:
+      departmentId: 6324
+      employeeGroupId: 9663
+      employeeId: 614517
+      date: '2027-03-01'
+      startTime: 08:00
+      endTime: '16:00'
+      allowConflicts: false
+      useBreaks: true
+apiExamples:
+  absenceRecords.list:
+    args: {}
+  absenceRecords.decline:
+    args:
+      id: 1201
+  absenceRequests.getDraft:
+    args: {}
+  absenceRequests.list:
+    args: {}
+  absenceRequests.create:
+    args:
+      absencePeriod:
+        start: example
+        end: example
+      registrations:
+      - date: '2027-03-01'
+        account: {}
+  absenceRequests.approve:
+    args:
+      id: 1201
+  absenceRequests.deny:
+    args:
+      id: 1201
+  absenceTypes.list:
+    args: {}
+  absenceAccounts.getBalance:
+    args:
+      id: 1201
+  absenceAccounts.listBalances:
+    args:
+      employees:
+      - employeeId: 614517
+        balanceDate: '2026-12-01'
+  absenceAccounts.list:
+    args: {}
+  absenceAccounts.getPrimary:
+    args:
+      employeeId: 614517
+      date: '2027-03-01'
+      accountTypeIds:
+      - 25
+  absenceAccountTypes.list:
+    args: {}
+  absenceAccountTypes.getAccrued:
+    args:
+      id: 1201
+  absenceAccountTypes.updateAccrued:
+    args:
+      id: 1201
+      name: Example
+      description: example
+      spendingUnit:
+        type: Days
+      accountPriority: None
+      accruingPeriod:
+        start:
+          day: 25
+          month: 25
+        value: example
+      spendingPeriod:
+        start:
+          day: 25
+          month: 25
+        value: example
+      accruingRate:
+        value: 25
+        unit:
+          type: Percent
+      firstMonthAccruingRate: Fixed
+      maxAccruing:
+        value: 25
+        unit:
+          type: DaysPerYear
+      workDayLength:
+        fixedLength:
+          value: 25
+        calculationPeriod: Employee
+      vacationEarnings:
+        value:
+          value: 25
+        calculationPeriod: Employee
+      carryOver:
+        max:
+          value: 25
+        validTo:
+          day: 25
+          month: 25
+      allowedVacationLengthInRow:
+        value: 25
+        unit:
+          type: Days
+      allowedNegativeBalance:
+        value: 25
+        unit:
+          type: Days
+  absenceAccountTypes.createAccrued:
+    args:
+      name: Example
+      description: example
+      spendingUnit:
+        type: Days
+      startBalance:
+        value: 25
+        unit:
+          type: Days
+      accruingPeriod:
+        start:
+          day: 25
+          month: 25
+        value: example
+      spendingPeriod:
+        start:
+          day: 25
+          month: 25
+        value: example
+      accruingRate:
+        value: 25
+        unit:
+          type: Percent
+      firstMonthAccruingRate: Fixed
+      maxAccruing:
+        value: 25
+        unit:
+          type: DaysPerYear
+      workDayLength:
+        fixedLength:
+          value: 25
+        calculationPeriod: Employee
+      vacationEarnings:
+        value:
+          value: 25
+        calculationPeriod: Employee
+      allowedVacationLengthInRow:
+        value: 25
+        unit:
+          type: Days
+      allowedNegativeBalance:
+        value: 25
+        unit:
+          type: Days
+      canEditDaysInRequest: true
+      carryOver:
+        max:
+          value: 25
+        validTo:
+          day: 25
+          month: 25
+      renewAutomatically: true
+      createAutomatically: true
+  absenceAccountTypes.delete:
+    args:
+      id: 1201
+  absenceAccounts.listAdjustments:
+    args:
+      accountId: 3301
+  absenceAccounts.adjust:
+    args:
+      accountId: 3301
+      value: 25
+      effectiveDate: example
+  absenceAccounts.listTransactions:
+    args:
+      accountId: 3301
+  absenceAccounts.addTransaction:
+    args:
+      accountId: 3301
+      amounts:
+      - value: 25
+        unit:
+          type: example
+  contractRules.list:
+    args: {}
+  contractRules.get:
+    args:
+      contractRuleId: 12
+  contractRules.getForEmployee:
+    args:
+      employeeId: 614517
+  contractRules.assign:
+    args:
+      employeeId: 614517
+      contractRuleId: 12
+  dataSets.list:
+    args: {}
+  dataSets.listValues:
+    args:
+      id: 1201
+      from: 2027-03-01T08:00
+      to: 2027-03-02T08:00
+  dataSets.replaceValues:
+    args:
+      id: 1201
+      from: 2027-03-01T08:00
+      to: 2027-03-02T08:00
+      values:
+      - value: 25
+        departmentId: 6324
+        positionId: 510
+        sectionId: 77
+        timeStamp: 2026-01-01T08:00
+  dataSets.setValues:
+    args:
+      id: 1201
+      values:
+      - value: 25
+        departmentId: 6324
+        positionId: 510
+        sectionId: 77
+        timeStamp: 2026-01-01T08:00
+  metrics.list:
+    args: {}
+  metrics.getValues:
+    args:
+      id: 1201
+      from: '2027-03-01'
+      to: '2027-03-07'
+      departmentId: 6324
+  countries.list:
+    args: {}
+  employeeImages.get:
+    args:
+      employeeId: 614517
+      customPropertyName: custom_171203
+  employeeImages.create:
+    args:
+      employeeId: 614517
+      customPropertyName: custom_171203
+      image:
+        base64: SGVsbG8=
+        filename: note.txt
+        contentType: text/plain
+  employeeImages.update:
+    args:
+      employeeId: 614517
+      customPropertyName: custom_171203
+      image:
+        base64: SGVsbG8=
+        filename: note.txt
+        contentType: text/plain
+  employeeImages.delete:
+    args:
+      employeeId: 614517
+      customPropertyName: custom_171203
+  departments.list:
+    args: {}
+  departments.create:
+    args:
+      name: Example
+  departments.get:
+    args:
+      id: 1201
+  departments.update:
+    args:
+      id: 1201
+      name: Example
+  departments.delete:
+    args:
+      id: 1201
+  departments.listEmployees:
+    args:
+      id: 1201
+  employees.listDeactivated:
+    args: {}
+  employees.getFieldDefinitions:
+    args: {}
+  employees.reactivate:
+    args:
+      employeeId: 614517
+  employees.list:
+    args: {}
+  employees.create:
+    args:
+      firstName: Mindy
+      lastName: Haynes
+      departments:
+      - 6324
+      - 4967
+  employees.get:
+    args:
+      employeeId: 614517
+  employees.update:
+    args:
+      employeeId: 614517
+      cellPhone: '1313131313'
+      cellPhoneCountryCode: DK
+      jobTitle: Waiter
+  employees.updateEmployment:
+    args:
+      employeeId: 614517
+      departments:
+      - 6324
+      - 4967
+      supervisorId: 2345
+  employees.deactivate:
+    args:
+      employeeId: 614517
+      keepShifts: false
+      date: '2027-03-31'
+  employees.listSupervisors:
+    args: {}
+  employees.invite:
+    args:
+      employeeId: 614517
+  employees.changeUsername:
+    args:
+      employeeId: 614517
+      newUsername: example
+  employees.sendPasswordReset:
+    args:
+      employeeId: 614517
+  employeeGroups.list:
+    args: {}
+  employeeGroups.create:
+    args:
+      name: Example
+  employeeGroups.get:
+    args:
+      id: 1201
+  employeeGroups.update:
+    args:
+      id: 1201
+      name: Example
+  employeeGroups.delete:
+    args:
+      id: 1201
+  employeeGroups.listEmployees:
+    args:
+      id: 1201
+  employees.getHistory:
+    args:
+      employeeId: 614517
+  employeeTypes.list:
+    args: {}
+  skills.list:
+    args: {}
+  skills.create:
+    args:
+      name: Example
+      isTimeLimited: true
+  skills.update:
+    args:
+      skillId: 31
+      name: Example
+      isTimeLimited: true
+  skills.delete:
+    args:
+      skillId: 31
+  terminationTypes.list:
+    args: {}
+  salaryAllocations.get:
+    args:
+      employeeId: 614517
+  salaryAllocations.listHistory:
+    args:
+      employeeId: 614517
+  salaryAllocations.turnOff:
+    args:
+      employeeId: 614517
+      repetition: PortalStandard
+      from: '2027-03-01'
+  salaryAllocations.setMonthlySalary:
+    args:
+      employeeId: 614517
+      repetition: PortalStandard
+      from: '2027-03-01'
+  salaryAllocations.setScheduledHours:
+    args:
+      employeeId: 614517
+      repetition: PortalStandard
+      from: '2027-03-01'
+  salaryAllocations.setBusinessDays:
+    args:
+      employeeId: 614517
+      repetition: PortalStandard
+      from: '2027-03-01'
+  payRates.listDefaults:
+    args: {}
+  payRates.getDefault:
+    args:
+      employeeGroupId: 9663
+  payRates.setDefault:
+    args:
+      employeeGroupId: 9663
+      defaultWageType: HourlyRate
+  salaries.listHistory:
+    args:
+      employeeId: 614517
+  salaries.get:
+    args:
+      employeeId: 614517
+  salaries.set:
+    args:
+      employeeId: 614517
+      salary: 25
+      hours: 25
+  payRates.get:
+    args:
+      employeeGroupId: 9663
+      employeeId: 614517
+  payRates.listHistory:
+    args:
+      employeeGroupId: 9663
+      employeeId: 614517
+  payRates.set:
+    args:
+      employeeGroupId: 9663
+      wageType: HourlyRate
+      rate: 25
+      employeeIds:
+      - 614517
+      overwriteSalaries: true
+  payRates.listForEmployee:
+    args:
+      employeeId: 614517
+  salaries.listTypes:
+    args: {}
+  salaryIdentifiers.get:
+    args:
+      employeeId: 614517
+  salaryIdentifiers.set:
+    args:
+      employeeId: 614517
+      departmentSalaryIdentifiers:
+      - departmentId: 6324
+        salaryIdentifier: example
+  salaryIdentifiers.list:
+    args: {}
+  salaryIdentifiers.getForDepartment:
+    args:
+      employeeId: 614517
+      departmentId: 6324
+  salaryIdentifiers.setForDepartment:
+    args:
+      employeeId: 614517
+      departmentId: 6324
+      salaryIdentifier: example
+  payroll.query:
+    args:
+      departmentIds:
+      - 6324
+      from: '2027-03-01'
+      to: '2027-03-07'
+  portal.get:
+    args: {}
+  punchClock.listBreaks:
+    args:
+      punchClockShiftId: 9907
+  punchClock.startBreak:
+    args:
+      punchClockShiftId: 9907
+      employeeId: 614517
+  punchClock.endBreak:
+    args:
+      punchClockShiftId: 9907
+      employeeId: 614517
+  punchClock.getBreakAccess:
+    args:
+      punchClockShiftId: 9907
+      employeeId: 614517
+  punchClock.listTodaysShifts:
+    args: {}
+  punchClock.list:
+    args:
+      from: '2027-03-01T00:00:00Z'
+      to: '2027-03-02T00:00:00Z'
+  punchClock.punchIn:
+    args:
+      employeeId: 614517
+      departmentId: 6324
+  punchClock.punchOut:
+    args:
+      punchClockShiftId: 9907
+      employeeId: 614517
+      departmentId: 6324
+  punchClock.getByShift:
+    args:
+      shiftId: 88120
+  punchClock.punchInEmployee:
+    args:
+      employeeId: 614517
+  punchClock.punchOutEmployee:
+    args:
+      employeeId: 614517
+  reports.getSchedulingHistory:
+    args:
+      from: '2027-03-01'
+      to: '2027-03-07'
+  budgets.list:
+    args:
+      from: '2027-03-01'
+      to: '2027-03-07'
+  budgets.set:
+    args:
+      budgets:
+      - id: 1201
+        departmentId: 6324
+        startDate: '2027-03-01'
+        salaryPercentage: 25
+        description: example
+        revenue: 25
+        salaryBudget: 25
+  revenue.list:
+    args: {}
+  revenue.set:
+    args:
+      turnover: 25
+      revenueUnitId: 25
+      date: '2027-03-01'
+  revenue.delete:
+    args:
+      date: '2027-03-01'
+      revenueUnitId: 25
+  revenueUnits.list:
+    args: {}
+  revenueUnits.create:
+    args:
+      departmentId: 6324
+      name: Example
+      description: example
+  revenueUnits.update:
+    args:
+      id: 1201
+      departmentId: 6324
+      name: Example
+      description: example
+      allowPurchases: true
+      allowSale: true
+      sortValue: 25
+      includeInGlobalTurnover: true
+  revenueUnits.listForDepartment:
+    args:
+      departmentId: 6324
+  availabilities.list:
+    args:
+      from: '2027-03-01'
+      to: '2027-03-07'
+  availabilities.listForEmployee:
+    args:
+      employeeId: 614517
+      from: '2027-03-01'
+      to: '2027-03-07'
+  availabilities.create:
+    args:
+      employeeId: 614517
+      status: Unavailable
+      date: '2027-03-01'
+  availabilities.update:
+    args:
+      employeeId: 614517
+      availabilityId: 4410
+      status: Unavailable
+  availabilities.delete:
+    args:
+      employeeId: 614517
+      availabilityId: 4410
+  positions.list:
+    args: {}
+  positions.create:
+    args:
+      name: Example
+      affectRevenue: true
+      departmentId: 6324
+      employeeGroupId: 9663
+  positions.get:
+    args:
+      positionId: 510
+  positions.update:
+    args:
+      positionId: 510
+      name: Example
+      affectRevenue: true
+  positions.delete:
+    args:
+      positionId: 510
+      deleteOption: ReplacePosition
+      replacementPositionId: 511
+  scheduleDays.list:
+    args:
+      departmentId: 6324
+      from: '2027-03-01'
+      to: '2027-03-07'
+  scheduleDays.update:
+    args:
+      departmentId: 6324
+      date: '2027-03-01'
+      isVisible: true
+  shifts.getHistory:
+    args:
+      shiftId: 88120
+  shifts.listRequests:
+    args:
+      departmentId:
+      - 6324
+  shifts.approveRequest:
+    args:
+      shiftId: 88120
+      employeeId: 614517
+  shifts.declineRequest:
+    args:
+      shiftId: 88120
+      employeeId: 614517
+  shifts.list:
+    args: {}
+  shifts.create:
+    args:
+      allowConflicts: false
+      useBreaks: true
+      date: '2027-03-01'
+      employeeGroupId: 9663
+      departmentId: 6324
+      startTime: 08:00
+      endTime: '16:00'
+      employeeId: 614517
+  shifts.createDraft:
+    args:
+      allowConflicts: false
+      useBreaks: true
+      date: '2027-03-01'
+      employeeGroupId: 9663
+      departmentId: 6324
+      startTime: 08:00
+      endTime: '16:00'
+      employeeId: 614517
+  shifts.get:
+    args:
+      shiftId: 88120
+  shifts.update:
+    args:
+      shiftId: 88120
+      allowConflicts: true
+      useBreaks: true
+      date: '2027-03-01'
+      employeeGroupId: 9663
+  shifts.delete:
+    args:
+      shiftId: 88120
+  shifts.listDeleted:
+    args: {}
+  shifts.createMany:
+    args:
+      departmentId: 6324
+      shifts:
+      - allowConflicts: true
+        useBreaks: true
+        date: '2027-03-01'
+        startTime: 08:00
+        endTime: '16:00'
+        employeeId: 614517
+        employeeGroupId: 9663
+        positionId: 510
+        shiftTypeId: 25
+        defaultWage: {}
+        comment: example
+        skillIds:
+        - 31
+        timeZone: example
+        manualBreaks:
+        - startTime: 08:00
+          endTime: '16:00'
+          isPaidBreak: true
+        isDraft: true
+  shifts.publishDrafts:
+    args:
+      departmentId: 6324
+      shiftIds:
+      - 88120
+      - 88121
+  shifts.listStatuses:
+    args: {}
+  shifts.approve:
+    args:
+      shiftId: 88120
+  shifts.assign:
+    args:
+      shiftId: 88120
+      employeeId: 614517
+  shifts.listSwaps:
+    args:
+      departmentId:
+      - 6324
+  shifts.approveSwap:
+    args:
+      shiftId: 88120
+  shifts.declineSwap:
+    args:
+      shiftId: 88120
+  shiftTypes.list:
+    args: {}
+  shiftTypes.create:
+    args:
+      name: Example
+      color: '#21E56E'
+      salaryCode: example
+  shiftTypes.update:
+    args:
+      id: 1201
+      name: Example
+      color: '#21E56E'
+      salaryCode: example
+  skills.listForScheduling:
+    args:
+      departmentId: 6324
+  timeAndCost.get:
+    args:
+      departmentId: 6324
+      from: '2027-03-01'
+      to: '2027-03-07'
+  sections.list:
+    args: {}
+  sections.listColors:
+    args: {}
+  sections.create:
+    args:
+      departmentId: 6324
+      name: Example
+      type: Position
+  sections.update:
+    args:
+      departmentId: 6324
+      sectionId: 77
+      name: Example
+  sections.delete:
+    args:
+      departmentId: 6324
+      sectionId: 77
+  securityGroups.list:
+    args: {}
+  securityGroups.listMemberships:
+    args:
+      userId: 614517
+  securityGroups.setMember:
+    args:
+      userId: 614517
+      roleId: 25
+      manageAllDepartments: true
+  securityGroups.removeMember:
+    args:
+      userId: 614517
+      roleIds:
+      - 8673
+  timesheets.list:
+    args:
+      from: '2027-03-01'
+      to: '2027-03-07'
+      shiftStatusFilter: All
+      sortBy: Ascending
+      shiftFilter: All
+  timesheets.delete:
+    args:
+      shiftsToDelete:
+      - kind: Scheduled
+        id: 1201
+        scheduledShiftId: 25
+        punchClockShiftId: 9907
+        departmentId: 6324
+        shiftSeriesId: 25
+  timesheets.approve:
+    args:
+      employeeId: 614517
+      timesheets:
+      - shiftBlocks:
+        - departmentId: 6324
+          floatingBreaks: []
+          shiftsToCreate: []
+          shiftsToUpdate: []
+          shiftsToDelete:
+          - kind: PunchClock
+            id: 9907
+            departmentId: 6324
+  timesheets.unapprove:
+    args:
+      shiftsToUnapprove:
+      - departmentId: 6324
+        shiftId: 88120
+        shiftSeriesId: 25
+  timesheets.recalculate:
+    args:
+      groups:
+      - employeeId: 614517
+        shiftBlocks:
+        - departmentId: 6324
+          floatingBreaks: []
+          shifts: []
+  timesheets.approveOne:
+    args:
+      employeeId: 614517
+      shiftId: 88120
+      start: 2026-01-01T09:00
+      end: 2026-01-01T09:00

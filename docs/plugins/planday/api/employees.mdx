@@ -1,0 +1,814 @@
+---
+title: "Planday API: Employees"
+sidebarTitle: "Employees"
+description: "Planday API reference for Employees: 14 `planday.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Planday API reference](/plugins/planday/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## changeUsername
+
+`employees.changeUsername`
+
+Change the login of an employee. Planday emails the new address, and the change counts only after they click the link in it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.planday.api.employees.changeUsername({ employeeId: 614517, newUsername: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `employeeId` | `string \| number` | Yes | — |
+| `newUsername` | `string` | Yes | New username must be a valid email address unique to the portal |
+
+
+
+**Output:** `null`
+
+
+---
+
+## create
+
+`employees.create`
+
+Create an employee with an account. To invite them, use employees.invite. Without userName and email it is a draft employee. See employees.getFieldDefinitions for the fields this portal requires.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.planday.api.employees.create({
+	firstName: 'Mindy',
+	lastName: 'Haynes',
+	departments: [6324, 4967],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `firstName` | `string` | Yes | First name of the employee |
+| `lastName` | `string` | Yes | Last name of the employee |
+| `userName` | `string \| null` | No | Username of the employee - must be an e-mail. Leave out together with email to create a draft employee, and provide the email later when inviting the employee. |
+| `departments` | `number[]` | Yes | List of Departments associated with the employee, specified as a list of Department IDs |
+| `cellPhone` | `string \| null` | No | Cell phone number associated with the employee |
+| `birthDate` | `string \| null` | No | Birthdate of the employee |
+| `ssn` | `string \| null` | No | Social security number of the employee |
+| `cellPhoneCountryCode` | `string \| null` | No | Country code of the cell phone number. Follows ISO 3155. alpha-2 codes. |
+| `cellPhoneCountryId` | `string \| number \| null` | No | Country code od of the cell phone number |
+| `street1` | `string \| null` | No | Address 1 information of the employee's address |
+| `street2` | `string \| null` | No | Address 2 information of the employee's address |
+| `zip` | `string \| null` | No | Zip code of the employee's address |
+| `phone` | `string \| null` | No | Phone number associated with the employee (not frequently used) |
+| `phoneCountryCode` | `string \| null` | No | Country code of the phone number. Follows ISO 3155. alpha-2 codes. |
+| `phoneCountryId` | `string \| number \| null` | No | Country code id of the phone number |
+| `city` | `string \| null` | No | City of the employee's address |
+| `countryId` | `string \| number \| null` | No | ID of the country of the employee's address. |
+| `email` | `string \| null` | No | Primary email address of the employee |
+| `employeeGroups` | `number[] \| null` | No | List of Employee Groups associated with the employee, specified as a list of Employee Groups IDs |
+| `hiredFrom` | `string \| null` | No | — |
+| `gender` | `Male \| Female \| null` | No | Gender of the employee |
+| `primaryDepartmentId` | `string \| number \| null` | No | Available only on portals with the field enabled. |
+| `jobTitle` | `string \| null` | No | — |
+| `employeeTypeId` | `string \| number \| null` | No | ID of the employee type associated with the employee |
+| `bankAccount` | `object \| null` | No | — |
+| `salaryIdentifier` | `string \| null` | No | — |
+| `contractRulesRuleId` | `string \| number \| null` | No | ID of the contract rule associated with the employee |
+| `workHours` | `number \| null` | No | Hours per month |
+| `isSupervisor` | `boolean \| null` | No | Setting this to true will create an Employee visible in GET Supervisors |
+| `isPublic` | `boolean \| null` | No | Whether the employee's data is publicly visible to other employees |
+| `supervisorId` | `string \| number \| null` | No | Supervisor associated with the employee, specified as Supervisor Id |
+| `skillIds` | `(string \| number)[] \| null` | No | List of Skills associated with the employee, specified as a list of Skill IDs |
+| `customFields` | `Record<string, string \| number \| boolean \| null>` | No | Values of custom fields by name, such as &#123;"custom_146688": true&#125;. Send the value itself, and for a dropdown the text of the option |
+
+<AccordionGroup>
+<Accordion title="bankAccount full type">
+
+```text
+{
+  registrationNumber?: string | null,
+  accountNumber?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  hiredFrom?: string | number | null,
+  deactivationDate?: string | number | null,
+  salaryIdentifier?: string | number | null,
+  gender?: string | number | null,
+  jobTitle?: string | number | null,
+  employeeTypeId?: string | number | null,
+  primaryDepartmentId?: string | number | null,
+  dateTimeCreated?: string | number | null,
+  dateTimeModified?: string | number | null,
+  bankAccount?: {
+    registrationNumber?: string | number | null,
+    accountNumber?: string | number | null
+  } | null,
+  supervisorEmployeeId?: string | number | null,
+  supervisorId?: string | number | null,
+  isSupervisor?: boolean | number | string | null,
+  isPublic?: boolean | number | string | null,
+  securityGroups?: (number | string)[] | null,
+  firstName?: string | number | null,
+  lastName?: string | number | null,
+  userName?: string | number | null,
+  cellPhone?: string | number | null,
+  birthDate?: string | number | null,
+  ssn?: string | number | null,
+  cellPhoneCountryCode?: string | number | null,
+  street1?: string | number | null,
+  street2?: string | number | null,
+  zip?: string | number | null,
+  phone?: string | number | null,
+  phoneCountryCode?: string | number | null,
+  city?: string | number | null,
+  countryId?: string | number | null,
+  email?: string | number | null,
+  departments?: (number | string)[] | null,
+  employeeGroups?: (number | string)[] | null,
+  skillIds?: (string | number)[] | null,
+  contractRulesRuleId?: string | number | null,
+  workHours?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deactivate
+
+`employees.deactivate`
+
+Take away an employee's access, at once or from a day on. With keepShifts false, later shifts lose their employee.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.planday.api.employees.deactivate({ employeeId: 614517, keepShifts: false, date: '2027-03-31' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `employeeId` | `string \| number` | Yes | Employee ID |
+| `date` | `string \| null` | No | The last date (in ISO-8601 date format 'YYYY-MM-DD') where the user is active. If &#123;null&#125;, the user will be deactivated immediately using the portal's current date |
+| `reason` | `string \| null` | No | Value shown to users in the “Detail” field. |
+| `terminationTypeId` | `string \| number \| null` | No | Id of the termination type to assign when deactivating the employee. Required when the portal's termination settings mandate a termination type; otherwise optional. See the termination types endpoint for available values. |
+| `keepShifts` | `boolean \| null` | Yes | True - keeps shifts assigned to the employee False - unassigns the employee from shifts scheduled past their deactivation date |
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`employees.get`
+
+Get one employee with all details and custom fields.
+
+**Risk:** `read`
+
+```ts
+await corsair.planday.api.employees.get({ employeeId: 614517 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `employeeId` | `string \| number` | Yes | Employee ID |
+| `special` | `(BankAccount \| BirthDate \| Ssn)[]` | No | Extra fields to include for the employee: BankAccount adds bankAccount, BirthDate adds birthDate and Ssn adds ssn (social security number). Each needs its read scope: bankaccount:read, birthdate:read or ssn:read. Allowed values: BankAccount, BirthDate, Ssn. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  hiredFrom?: string | number | null,
+  deactivationDate?: string | number | null,
+  salaryIdentifier?: string | number | null,
+  gender?: string | number | null,
+  jobTitle?: string | number | null,
+  employeeTypeId?: string | number | null,
+  primaryDepartmentId?: string | number | null,
+  dateTimeCreated?: string | number | null,
+  dateTimeModified?: string | number | null,
+  firstName?: string | number | null,
+  lastName?: string | number | null,
+  userName?: string | number | null,
+  cellPhone?: string | number | null,
+  street1?: string | number | null,
+  street2?: string | number | null,
+  zip?: string | number | null,
+  phone?: string | number | null,
+  city?: string | number | null,
+  countryId?: string | number | null,
+  email?: string | number | null,
+  departments?: (number | string)[] | null,
+  employeeGroups?: (number | string)[] | null,
+  departmentSections?: {
+    departmentId?: string | number | null,
+    sectionId?: string | number | null
+  }[] | null,
+  supervisorEmployeeId?: string | number | null,
+  securityGroups?: (number | string)[] | null,
+  skillIds?: (string | number)[] | null,
+  supervisorId?: string | number | null,
+  contractRulesRuleId?: string | number | null,
+  workHours?: number | string | null,
+  isPublic?: boolean | number | string | null,
+  terminationTypeId?: string | number | null,
+  terminationTypeName?: string | number | null,
+  deactivationReason?: string | number | null,
+  isDeactivated?: boolean | number | string | null,
+  bankAccount?: {
+    registrationNumber?: string | number | null,
+    accountNumber?: string | number | null
+  } | null,
+  birthDate?: string | number | null,
+  ssn?: string | number | null,
+  cellPhoneCountryPrefix?: string | number | null,
+  cellPhoneCountryCode?: string | number | null,
+  phoneCountryPrefix?: string | number | null,
+  phoneCountryCode?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getFieldDefinitions
+
+`employees.getFieldDefinitions`
+
+Get the fields an employee can have in this portal, custom fields included, and which are required.
+
+**Risk:** `read`
+
+```ts
+await corsair.planday.api.employees.getFieldDefinitions({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `type` | `Post \| Put` | No | The type of employee definition (JsonSchema) to return; describing Post and Put employee endpoints respectively. |
+
+
+
+**Output:** `JsonValue`
+
+
+---
+
+## getHistory
+
+`employees.getHistory`
+
+Get what was changed on an employee's account, when and by whom.
+
+**Risk:** `read`
+
+```ts
+await corsair.planday.api.employees.getHistory({ employeeId: 614517 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `employeeId` | `string \| number` | Yes | Employee ID |
+| `startDateTime` | `string` | No | Only records with creation date equal or greater than "startDateTime" wil be returned. Use yyyy-mm-dd format |
+| `endDateTime` | `string` | No | Only records with creation date equal or lower than "endDateTime" will be returned. Use yyyy-mm-dd format |
+| `offset` | `number` | No | Skip first "offset" records (for paging purposes) |
+| `limit` | `number` | No | Return no more than "limit" records. Maximum of 50 records per request |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `paging` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  op?: string | number | null,
+  path?: string | number | null,
+  value?: string | number | null,
+  modificationDateTime?: string | number | null,
+  modifiedBy?: number | string | null,
+  modifiedByUserGuid?: string | number | null
+}[]
+```
+</Accordion>
+
+<Accordion title="paging full type">
+
+```text
+{
+  offset?: number | string | null,
+  limit?: number | string | null,
+  total?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## invite
+
+`employees.invite`
+
+Email an employee an invitation with a link to set their password. Give an email only for a draft employee: it becomes their login. Without one, a draft employee gets no invitation and the call still succeeds.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.planday.api.employees.invite({ employeeId: 614517 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `employeeId` | `string \| number` | Yes | — |
+| `email` | `string \| null` | No | Do not provide for normal employees. Only set for draft employees (employees without an email), which will set their username and email before inviting the employee. |
+
+
+
+**Output:** `null`
+
+
+---
+
+## list
+
+`employees.list`
+
+List active employees, or search by name, email, phone or salary identifier.
+
+**Risk:** `read`
+
+```ts
+await corsair.planday.api.employees.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | Return no more than "limit" records. Maximum of 50 records per request |
+| `offset` | `number` | No | Skip first "offset" records (for paging purposes) |
+| `createdFrom` | `string` | No | Return only employees created after specified instant. Such as 2027-01-15T08:00:00Z |
+| `createdTo` | `string` | No | Return only employees created before specified instant. Such as 2027-01-15T08:00:00Z |
+| `modifiedFrom` | `string` | No | Return only employees modified, created or deleted after specified instant. Such as 2027-01-15T08:00:00Z |
+| `modifiedTo` | `string` | No | Return only employees that were last modified, created or deleted before specified instant. Use yyyy-mm-ddThh:mm:ssZ |
+| `special` | `(BankAccount \| BirthDate \| Ssn)[]` | No | Extra fields to include for each employee: BankAccount adds bankAccount, BirthDate adds birthDate and Ssn adds ssn (social security number). Each needs its read scope: bankaccount:read, birthdate:read or ssn:read. Allowed values: BankAccount, BirthDate, Ssn. |
+| `includeSecurityGroups` | `boolean` | No | Include security groups for each employee |
+| `searchQuery` | `string` | No | Free text search query that allows to filter employees by First Name, Last Name, Email, Phone/Cell Phone Number, Salary Identifier and SSN |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `paging` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  hiredDate?: string | number | null,
+  deactivationDate?: string | number | null,
+  securityGroups?: (number | string)[] | null,
+  supervisorId?: string | number | null,
+  primaryDepartmentId?: string | number | null,
+  id?: string | number | null,
+  dateTimeCreated?: string | number | null,
+  dateTimeModified?: string | number | null,
+  dateTimeDeleted?: string | number | null,
+  employeeTypeId?: string | number | null,
+  salaryIdentifier?: string | number | null,
+  firstName?: string | number | null,
+  lastName?: string | number | null,
+  userName?: string | number | null,
+  cellPhone?: string | number | null,
+  cellPhoneWithoutCountryPrefix?: string | number | null,
+  street1?: string | number | null,
+  street2?: string | number | null,
+  zip?: string | number | null,
+  city?: string | number | null,
+  phone?: string | number | null,
+  phoneWithoutCountryPrefix?: string | number | null,
+  email?: string | number | null,
+  departments?: (number | string)[] | null,
+  employeeGroups?: (number | string)[] | null,
+  departmentSections?: {
+    departmentId?: string | number | null,
+    sectionId?: string | number | null
+  }[] | null,
+  isPublic?: boolean | number | string | null,
+  terminationTypeId?: string | number | null,
+  terminationTypeName?: string | number | null,
+  deactivationReason?: string | number | null,
+  bankAccount?: {
+    registrationNumber?: string | number | null,
+    accountNumber?: string | number | null
+  } | null,
+  birthDate?: string | number | null,
+  ssn?: string | number | null,
+  cellPhoneCountryPrefix?: string | number | null,
+  cellPhoneCountryCode?: string | number | null,
+  phoneCountryPrefix?: string | number | null,
+  phoneCountryCode?: string | number | null
+}[]
+```
+</Accordion>
+
+<Accordion title="paging full type">
+
+```text
+{
+  offset?: number | string | null,
+  limit?: number | string | null,
+  total?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listDeactivated
+
+`employees.listDeactivated`
+
+List employees who no longer have access.
+
+**Risk:** `read`
+
+```ts
+await corsair.planday.api.employees.listDeactivated({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | Return no more than "limit" records. Maximum of 50 records per request |
+| `offset` | `number` | No | Skip first "offset" records (for paging purposes) |
+| `createdFrom` | `string` | No | Return only employees created after specified instant. Such as 2027-01-15T08:00:00Z |
+| `createdTo` | `string` | No | Return only employees created before specified instant. Such as 2027-01-15T08:00:00Z |
+| `modifiedFrom` | `string` | No | Return only employees last modified, created or deleted after specified instant. Such as 2027-01-15T08:00:00Z |
+| `modifiedTo` | `string` | No | Return only employees last modified, created or deleted before specified instant. Such as 2027-01-15T08:00:00Z |
+| `deactivatedFrom` | `string` | No | Return only employees that were last deactivated after specified instant. Use yyyy-mm-ddThh:mm:ssZ |
+| `deactivatedTo` | `string` | No | Return only employees that were last deactivated before specified instant. Use yyyy-mm-ddThh:mm:ssZ |
+| `special` | `(BankAccount \| BirthDate \| Ssn)[]` | No | Extra fields to include for each employee: BankAccount adds bankAccount, BirthDate adds birthDate and Ssn adds ssn (social security number). Each needs its read scope: bankaccount:read, birthdate:read or ssn:read. Allowed values: BankAccount, BirthDate, Ssn. |
+| `searchQuery` | `string` | No | Free text search query that allows to filter employees by First Name, Last Name, Email, Phone/Cell Phone Number, Salary Identifier and SSN |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `paging` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  hiredDate?: string | number | null,
+  deactivationDate?: string | number | null,
+  primaryDepartmentId?: string | number | null,
+  id?: string | number | null,
+  dateTimeCreated?: string | number | null,
+  dateTimeModified?: string | number | null,
+  dateTimeDeleted?: string | number | null,
+  employeeTypeId?: string | number | null,
+  salaryIdentifier?: string | number | null,
+  firstName?: string | number | null,
+  lastName?: string | number | null,
+  userName?: string | number | null,
+  cellPhone?: string | number | null,
+  cellPhoneWithoutCountryPrefix?: string | number | null,
+  street1?: string | number | null,
+  street2?: string | number | null,
+  zip?: string | number | null,
+  city?: string | number | null,
+  phone?: string | number | null,
+  phoneWithoutCountryPrefix?: string | number | null,
+  email?: string | number | null,
+  departments?: (number | string)[] | null,
+  employeeGroups?: (number | string)[] | null,
+  departmentSections?: {
+    departmentId?: string | number | null,
+    sectionId?: string | number | null
+  }[] | null,
+  isPublic?: boolean | number | string | null,
+  terminationTypeId?: string | number | null,
+  terminationTypeName?: string | number | null,
+  deactivationReason?: string | number | null,
+  bankAccount?: {
+    registrationNumber?: string | number | null,
+    accountNumber?: string | number | null
+  } | null,
+  birthDate?: string | number | null,
+  ssn?: string | number | null,
+  cellPhoneCountryPrefix?: string | number | null,
+  cellPhoneCountryCode?: string | number | null,
+  phoneCountryPrefix?: string | number | null,
+  phoneCountryCode?: string | number | null
+}[]
+```
+</Accordion>
+
+<Accordion title="paging full type">
+
+```text
+{
+  offset?: number | string | null,
+  limit?: number | string | null,
+  total?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listSupervisors
+
+`employees.listSupervisors`
+
+List employees who can be a supervisor.
+
+**Risk:** `read`
+
+```ts
+await corsair.planday.api.employees.listSupervisors({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `offset` | `number` | No | Skip first "offset" records (for paging purposes) |
+| `limit` | `number` | No | Return no more than "limit" records. Maximum of 50 records per request |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `paging` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  employeeId?: string | number | null,
+  name?: string | number | null
+}[]
+```
+</Accordion>
+
+<Accordion title="paging full type">
+
+```text
+{
+  offset?: number | string | null,
+  limit?: number | string | null,
+  total?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## reactivate
+
+`employees.reactivate`
+
+Give a deactivated employee access again, at once.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.planday.api.employees.reactivate({ employeeId: 614517 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `employeeId` | `string \| number` | Yes | — |
+| `comment` | `string \| null` | No | — |
+| `departments` | `number[] \| null` | No | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## sendPasswordReset
+
+`employees.sendPasswordReset`
+
+Email an employee a link to reset their password.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.planday.api.employees.sendPasswordReset({ employeeId: 614517 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `employeeId` | `string \| number` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## update
+
+`employees.update`
+
+Change the name, phone, address, birth date, gender or job title of an employee. For departments, groups, pay details, contract, supervisor and custom fields use employees.updateEmployment, and for the login employees.changeUsername.
+
+**Risk:** `write`
+
+```ts
+await corsair.planday.api.employees.update({
+	employeeId: 614517,
+	cellPhone: '1313131313',
+	cellPhoneCountryCode: 'DK',
+	jobTitle: 'Waiter',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `employeeId` | `string \| number` | Yes | Employee id |
+| `useValidation` | `boolean` | No | If any required field in the employee profile is empty, require the field value in the update request. |
+| `firstName` | `string \| null` | No | First name of the employee |
+| `lastName` | `string \| null` | No | Last name of the employee |
+| `cellPhone` | `string \| null` | No | Cell phone number associated with the employee |
+| `birthDate` | `string \| null` | No | Birthdate of the employee |
+| `cellPhoneCountryCode` | `string \| null` | No | Country code of the cell phone number. Follows ISO 3155. alpha-2 codes. |
+| `cellPhoneCountryId` | `string \| number \| null` | No | Country code od of the cell phone number |
+| `street1` | `string \| null` | No | Address 1 information of the employee's address |
+| `street2` | `string \| null` | No | Address 2 information of the employee's address |
+| `zip` | `string \| null` | No | Zip code of the employee's address |
+| `phone` | `string \| null` | No | Phone number associated with the employee (not frequently used) |
+| `phoneCountryCode` | `string \| null` | No | Country code of the phone number. Follows ISO 3155. alpha-2 codes. |
+| `phoneCountryId` | `string \| number \| null` | No | Country code id of the phone number |
+| `city` | `string \| null` | No | City of the employee's address |
+| `countryId` | `string \| number \| null` | No | ID of the country of the employee's address. |
+| `gender` | `Male \| Female \| null` | No | Gender of the employee |
+| `jobTitle` | `string \| null` | No | — |
+| `customFields` | `Record<string, string \| number \| boolean \| null>` | No | Values of custom fields by name, such as &#123;"custom_146688": true&#125;. Send the value itself, and for a dropdown the text of the option |
+
+
+
+**Output:** `null`
+
+
+---
+
+## updateEmployment
+
+`employees.updateEmployment`
+
+Change departments, employee groups, bank account, salary identifier, contract, hours, skills, supervisor or custom fields of an employee. departments, employeeGroups and skillIds are whole lists, so send the ones to keep too. It can change what they see and how they are paid.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.planday.api.employees.updateEmployment({
+	employeeId: 614517,
+	departments: [6324, 4967],
+	supervisorId: 2345,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `employeeId` | `string \| number` | Yes | Employee id |
+| `useValidation` | `boolean` | No | If any required field in the employee profile is empty, require the field value in the update request. |
+| `departments` | `number[] \| null` | No | List of Departments associated with the employee, specified as a list of Department IDs |
+| `ssn` | `string \| null` | No | Social security number of the employee |
+| `email` | `string \| null` | No | Primary email address of the employee |
+| `employeeGroups` | `number[] \| null` | No | List of Employee Groups associated with the employee, specified as a list of Employee Groups IDs |
+| `hiredFrom` | `string \| null` | No | — |
+| `primaryDepartmentId` | `string \| number \| null` | No | Available only on portals with the field enabled. |
+| `employeeTypeId` | `string \| number \| null` | No | ID of the employee type associated with the employee |
+| `bankAccount` | `object \| null` | No | — |
+| `salaryIdentifier` | `string \| null` | No | — |
+| `contractRulesRuleId` | `string \| number \| null` | No | ID of the contract rule associated with the employee |
+| `workHours` | `number \| null` | No | Hours per month |
+| `isSupervisor` | `boolean \| null` | No | Setting this to true will create an Employee visible in GET Supervisors |
+| `isPublic` | `boolean \| null` | No | Whether the employee's data is publicly visible to other employees |
+| `supervisorId` | `string \| number \| null` | No | Supervisor associated with the employee, specified as Supervisor Id |
+| `skillIds` | `(string \| number)[] \| null` | No | List of Skills associated with the employee, specified as a list of Skill IDs |
+| `customFields` | `Record<string, string \| number \| boolean \| null>` | No | Values of custom fields by name, such as &#123;"custom_146688": true&#125;. Send the value itself, and for a dropdown the text of the option |
+
+<AccordionGroup>
+<Accordion title="bankAccount full type">
+
+```text
+{
+  registrationNumber?: string | null,
+  accountNumber?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+

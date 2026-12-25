@@ -1,0 +1,146 @@
+---
+title: "Planday API: Revenue"
+sidebarTitle: "Revenue"
+description: "Planday API reference for Revenue: 3 `planday.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Planday API reference](/plugins/planday/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## delete
+
+`revenue.delete`
+
+Delete the revenue of a revenue unit on a day.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.planday.api.revenue.delete({ date: '2027-03-01', revenueUnitId: 25 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `date` | `string` | Yes | Date |
+| `revenueUnitId` | `string \| number` | Yes | Revenue unit id |
+
+
+
+**Output:** `null`
+
+
+---
+
+## list
+
+`revenue.list`
+
+List revenue by day and revenue unit.
+
+**Risk:** `read`
+
+```ts
+await corsair.planday.api.revenue.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `revenueUnitId` | `string \| number` | No | Return records for given Revenue unit |
+| `departmentId` | `string \| number` | No | Return records for given Department |
+| `from` | `string` | No | Return records from given date (inclusive) |
+| `to` | `string` | No | Return records till given date (inclusive) |
+| `offset` | `number` | No | Skip first "offset" records (for paging purposes) |
+| `limit` | `number` | No | Return no more than "limit" records. Maximum of 50 records per request |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `paging` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  dayScheduleId?: string | number | null,
+  revenueUnitId?: string | number | null,
+  departmentId?: string | number | null,
+  turnover?: number | string | null,
+  date?: string | number | null,
+  description?: string | number | null
+}[]
+```
+</Accordion>
+
+<Accordion title="paging full type">
+
+```text
+{
+  offset?: number | string | null,
+  limit?: number | string | null,
+  total?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## set
+
+`revenue.set`
+
+Set the revenue of a revenue unit on a day. It replaces the amount that is there.
+
+**Risk:** `write`
+
+```ts
+await corsair.planday.api.revenue.set({ turnover: 25, revenueUnitId: 25, date: '2027-03-01' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `description` | `string \| null` | No | Description |
+| `turnover` | `number` | Yes | Turnover |
+| `revenueUnitId` | `string \| number` | Yes | Revenue unit id |
+| `date` | `string` | Yes | Date |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  dayScheduleId?: string | number | null,
+  revenueUnitId?: string | number | null,
+  description?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

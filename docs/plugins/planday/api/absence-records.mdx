@@ -1,0 +1,107 @@
+---
+title: "Planday API: Absence Records"
+sidebarTitle: "Absence Records"
+description: "Planday API reference for Absence Records: 2 `planday.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Planday API reference](/plugins/planday/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## decline
+
+`absenceRecords.decline`
+
+Decline absence that is registered. notify true tells the employee.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.planday.api.absenceRecords.decline({ id: 1201 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Absence record id |
+| `reason` | `string \| null` | No | — |
+| `notify` | `boolean \| null` | No | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## list
+
+`absenceRecords.list`
+
+List registered absence of employees.
+
+**Risk:** `read`
+
+```ts
+await corsair.planday.api.absenceRecords.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `startDate` | `string` | No | Start date |
+| `endDate` | `string` | No | End date |
+| `employeeId` | `string \| number` | No | Employee id |
+| `statuses` | `(Declined \| Approved)[]` | No | Statuses Allowed values: Declined, Approved. |
+| `modifiedFrom` | `string` | No | Return only records created or modified at or after the given portal local date (inclusive). |
+| `modifiedTo` | `string` | No | Return only records created or modified at or before the given portal local date (inclusive). |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  employeeId?: string | number | null,
+  status?: string | number | null,
+  note?: string | number | null,
+  absencePeriod?: {
+    start?: string | number | null,
+    end?: string | number | null
+  } | null,
+  registrations?: {
+    date?: string | number | null,
+    time?: {
+      start?: string | number | null,
+      end?: string | number | null
+    } | null,
+    account?: {
+      id?: string | number | null,
+      costs?: {
+        value?: number | string | null,
+        unit?: {
+          type?: string | number | null
+        } | null
+      }[] | null
+    } | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

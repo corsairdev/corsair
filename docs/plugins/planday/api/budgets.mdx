@@ -1,0 +1,133 @@
+---
+title: "Planday API: Budgets"
+sidebarTitle: "Budgets"
+description: "Planday API reference for Budgets: 2 `planday.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Planday API reference](/plugins/planday/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## list
+
+`budgets.list`
+
+List daily budgets.
+
+**Risk:** `read`
+
+```ts
+await corsair.planday.api.budgets.list({ from: '2027-03-01', to: '2027-03-07' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `from` | `string` | Yes | The start date of the budget period. |
+| `to` | `string` | Yes | The end date of the budget period. |
+| `departmentIds` | `(string \| number)[]` | No | An optional array of department IDs to filter the budget data. If null, budgets for all departments are returned. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  departmentId?: string | number | null,
+  startDate?: string | number | null,
+  salaryPercentage?: number | string | null,
+  description?: string | number | null,
+  revenue?: number | string | null,
+  salaryBudget?: number | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## set
+
+`budgets.set`
+
+Create daily budgets, or change those whose id you give.
+
+**Risk:** `write`
+
+```ts
+await corsair.planday.api.budgets.set({
+	budgets: [{
+		id: 1201,
+		departmentId: 6324,
+		startDate: '2027-03-01',
+		salaryPercentage: 25,
+		description: 'example',
+		revenue: 25,
+		salaryBudget: 25,
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `budgets` | `object[]` | Yes | Budgets by day |
+
+<AccordionGroup>
+<Accordion title="budgets full type">
+
+```text
+{
+  id?: string | number | null,
+  departmentId?: string | number | null,
+  startDate: string,
+  salaryPercentage: number,
+  description?: string | null,
+  revenue?: number | null,
+  salaryBudget?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  departmentId?: string | number | null,
+  startDate?: string | number | null,
+  salaryPercentage?: number | string | null,
+  description?: string | number | null,
+  revenue?: number | string | null,
+  salaryBudget?: number | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

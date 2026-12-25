@@ -1,0 +1,145 @@
+---
+title: "Planday API: Shift Types"
+sidebarTitle: "Shift Types"
+description: "Planday API reference for Shift Types: 3 `planday.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Planday API reference](/plugins/planday/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`shiftTypes.create`
+
+Create a shift type.
+
+**Risk:** `write`
+
+```ts
+await corsair.planday.api.shiftTypes.create({ name: 'Example', color: '#21E56E', salaryCode: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Shift type name. |
+| `color` | `string` | Yes | Shift type color. For example #21E56E. |
+| `salaryCode` | `string` | Yes | Shift type salary code. |
+| `allowsBreaks` | `boolean \| null` | No | Allow breaks |
+| `includeSupplementSalary` | `boolean \| null` | No | Include supplement salary |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+
+
+
+---
+
+## list
+
+`shiftTypes.list`
+
+List shift types, such as normal, sick or training.
+
+**Risk:** `read`
+
+```ts
+await corsair.planday.api.shiftTypes.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `isActive` | `boolean` | No | Return records for active or inactive shift types |
+| `limit` | `number` | No | Return no more than "limit" records. Maximum of 50 records per request |
+| `offset` | `number` | No | Skip first "offset" records (for paging purposes) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `paging` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  color?: string | number | null,
+  salaryCode?: string | number | null,
+  isActive?: boolean | number | string | null,
+  payPercentage?: number | string | null,
+  payMonetary?: number | string | null,
+  allowsBreaks?: boolean | number | string | null,
+  allowBooking?: boolean | number | string | null,
+  paymentType?: string | number | null,
+  includeInSchedulePrint?: boolean | number | string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="paging full type">
+
+```text
+{
+  offset?: number | string | null,
+  limit?: number | string | null,
+  total?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`shiftTypes.update`
+
+Change a shift type. Its salary code and supplements decide how shifts are paid. Send every value, because Planday does not say what happens to those left out.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.planday.api.shiftTypes.update({
+	id: 1201,
+	name: 'Example',
+	color: '#21E56E',
+	salaryCode: 'example',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Shift type id |
+| `name` | `string` | Yes | Shift type name. |
+| `color` | `string` | Yes | Shift type color. For example #21E56E. |
+| `salaryCode` | `string` | Yes | Shift type salary code. |
+| `allowsBreaks` | `boolean \| null` | No | Allow breaks |
+| `includeSupplementSalary` | `boolean \| null` | No | Include supplement salary |
+
+
+
+**Output:** `null`
+
+
+---
+

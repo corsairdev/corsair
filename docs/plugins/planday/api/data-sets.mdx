@@ -1,0 +1,206 @@
+---
+title: "Planday API: Data Sets"
+sidebarTitle: "Data Sets"
+description: "Planday API reference for Data Sets: 4 `planday.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Planday API reference](/plugins/planday/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## list
+
+`dataSets.list`
+
+List the data sets of the data center.
+
+**Risk:** `read`
+
+```ts
+await corsair.planday.api.dataSets.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  tag?: string | number | null,
+  unit?: string | number | null,
+  timeUnit?: string | number | null,
+  assignmentType?: string | number | null,
+  departmentId?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listValues
+
+`dataSets.listValues`
+
+List the values of a data set in a period.
+
+**Risk:** `read`
+
+```ts
+await corsair.planday.api.dataSets.listValues({ id: 1201, from: '2027-03-01T08:00', to: '2027-03-02T08:00' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Id of the data set for which data is to be returned |
+| `from` | `string` | Yes | Start of the time frame for which the data is to be returned.. Such as 2027-01-15T08:00 |
+| `to` | `string` | Yes | End of the time frame for which the data is to be returned.. Such as 2027-01-15T08:00 |
+| `sectionId` | `string \| number` | No | Id of the section for which data is to be returned |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  dataSetId?: string | number | null,
+  value?: number | string | null,
+  departmentId?: string | number | null,
+  positionId?: string | number | null,
+  sectionId?: string | number | null,
+  timeStamp?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## replaceValues
+
+`dataSets.replaceValues`
+
+Replace all values of a data set in a period. Planday clears every value in that time frame first, also those of other departments, and then stores yours.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.planday.api.dataSets.replaceValues({
+	id: 1201,
+	from: '2027-03-01T08:00',
+	to: '2027-03-02T08:00',
+	values: [{
+		value: 25,
+		departmentId: 6324,
+		positionId: 510,
+		sectionId: 77,
+		timeStamp: '2026-01-01T08:00',
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Id of the data set for which data is to be replaced |
+| `from` | `string` | Yes | Start of the time frame in which the data is to be replaced.. Such as 2027-01-15T08:00 |
+| `to` | `string` | Yes | End of the time frame in which the data is to be replaced.. Such as 2027-01-15T08:00 |
+| `values` | `object[]` | Yes | Values with their time |
+
+<AccordionGroup>
+<Accordion title="values full type">
+
+```text
+{
+  value: number,
+  departmentId?: string | number | null,
+  positionId?: string | number | null,
+  sectionId?: string | number | null,
+  timeStamp: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+
+## setValues
+
+`dataSets.setValues`
+
+Store values in a data set. A value that is there for the same time is replaced.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.planday.api.dataSets.setValues({
+	id: 1201,
+	values: [{
+		value: 25,
+		departmentId: 6324,
+		positionId: 510,
+		sectionId: 77,
+		timeStamp: '2026-01-01T08:00',
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Id of the data set for which data is to be inserted or updated |
+| `values` | `object[]` | Yes | Values with their time |
+
+<AccordionGroup>
+<Accordion title="values full type">
+
+```text
+{
+  value: number,
+  departmentId?: string | number | null,
+  positionId?: string | number | null,
+  sectionId?: string | number | null,
+  timeStamp: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+

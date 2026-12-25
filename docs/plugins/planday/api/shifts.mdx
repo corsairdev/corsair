@@ -1,0 +1,1176 @@
+---
+title: "Planday API: Shifts"
+sidebarTitle: "Shifts"
+description: "Planday API reference for Shifts: 19 `planday.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Planday API reference](/plugins/planday/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## approve
+
+`shifts.approve`
+
+Approve a shift for payroll.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.planday.api.shifts.approve({ shiftId: 88120 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `shiftId` | `string \| number` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## approveRequest
+
+`shifts.approveRequest`
+
+Give an open shift to an employee who asked for it. The employee gets a message or a text only when notifyByMessage or notifyBySms is true.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.planday.api.shifts.approveRequest({ shiftId: 88120, employeeId: 614517 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `shiftId` | `string \| number` | Yes | The 'shiftId' from the shift requests list |
+| `employeeId` | `string \| number` | Yes | The 'requesters[].employeeId' from the shift requests list |
+| `notifyBySms` | `boolean \| null` | No | Notify the employee by SMS. Defaults to false |
+| `notifyByMessage` | `boolean \| null` | No | Notify the employee by message. Defaults to false |
+
+
+
+**Output:** `null`
+
+
+---
+
+## approveSwap
+
+`shifts.approveSwap`
+
+Approve a swap or handover of a shift. Both employees get a message or a text only when notifyByMessage or notifyBySms is true.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.planday.api.shifts.approveSwap({ shiftId: 88120 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `shiftId` | `string \| number` | Yes | The 'shift.shiftId' from the shift swaps list |
+| `swapWithShiftId` | `string \| number \| null` | No | Id of the shift to swap with, as returned in 'swapWithShift.shiftId' by the shift swaps list. Leave out for a handover |
+| `notifyBySms` | `boolean \| null` | No | Notify the employees by SMS. Defaults to false |
+| `notifyByMessage` | `boolean \| null` | No | Notify the employees by message. Defaults to false |
+| `comment` | `string \| null` | No | Optional comment that is sent to the employees together with the notification |
+
+
+
+**Output:** `null`
+
+
+---
+
+## assign
+
+`shifts.assign`
+
+Give a shift to an employee, or make it open with employeeId null.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.planday.api.shifts.assign({ shiftId: 88120, employeeId: 614517 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `shiftId` | `string \| number` | Yes | — |
+| `employeeId` | `string \| number \| null` | Yes | Employee Id of employee to be assigned to shift |
+
+
+
+**Output:** `null`
+
+
+---
+
+## create
+
+`shifts.create`
+
+Create a shift that is visible to employees at once. Without employeeId it is an open shift. allowConflicts true creates it even when it conflicts with other shifts or rules. For a shift nobody sees yet, use shifts.createDraft.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.planday.api.shifts.create({
+	allowConflicts: false,
+	useBreaks: true,
+	date: '2027-03-01',
+	employeeGroupId: 9663,
+	departmentId: 6324,
+	startTime: '08:00',
+	endTime: '16:00',
+	employeeId: 614517,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `allowConflicts` | `boolean` | Yes | Describes if any conflicts should be respected, preventing a shift from being created or updated. |
+| `useBreaks` | `boolean` | Yes | Describes if default breaks that has been setup in break settings should be applied to a shift. |
+| `date` | `string` | Yes | The date of a shift - what date in schedule the shift belongs to (a shift can cross midnight and the date property will always relate to the startDate). |
+| `startTime` | `string \| null` | No | Start time of the shift. |
+| `endTime` | `string \| null` | No | End time of a shift (max 24h after startTime). |
+| `employeeId` | `string \| number \| null` | No | Planday id of the employee assigned to a shift. |
+| `employeeGroupId` | `string \| number \| null` | Yes | Planday id of the employee group a shift is related to. |
+| `positionId` | `string \| number \| null` | No | Planday id of the schedule position a shift is related to. |
+| `shiftTypeId` | `string \| number \| null` | No | Planday id of the shift type set to a shift. |
+| `defaultWage` | `object \| null` | No | Default Wage for shift. |
+| `comment` | `string \| null` | No | The comment set by a manager on a shift. Can be seen by managers and employees. |
+| `skillIds` | `(string \| number)[] \| null` | No | Skill ids required for the employee to have to be assigned this shift. |
+| `timeZone` | `string \| null` | No | Time zone of the shift - if left null, the time zone of the department will be used. |
+| `manualBreaks` | `object[] \| null` | No | Manual breaks on the shift. They are added on top of any breaks from break rules, so set useBreaks to false to only use manual breaks. The shift must have a start and end time, and its shift type must allow breaks. Each break must be within the shift; a break outside the shift is rejected with 409 Conflict. When updating a shift, leave unset to keep the current manual breaks. |
+| `departmentId` | `string \| number` | Yes | Planday id of the department a shift is related to. |
+
+<AccordionGroup>
+<Accordion title="defaultWage full type">
+
+```text
+{
+  amount?: number | null,
+  type?: PerHour | PerShift | null
+} | null
+```
+</Accordion>
+
+<Accordion title="manualBreaks full type">
+
+```text
+{
+  startTime: string,
+  endTime: string,
+  isPaidBreak: boolean
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  departmentId?: string | number | null,
+  employeeId?: string | number | null,
+  employeeGroupId?: string | number | null,
+  positionId?: string | number | null,
+  shiftTypeId?: string | number | null,
+  date?: string | number | null,
+  comment?: string | number | null,
+  timeZone?: string | number | null,
+  startTime?: string | number | null,
+  endTime?: string | number | null,
+  defaultWage?: {
+    amount?: number | string | null,
+    type?: string | number | null
+  } | null,
+  skillIds?: (string | number)[] | null,
+  isDraft?: boolean | number | string | null,
+  manualBreaks?: {
+    id?: string | number | null,
+    startTime?: string | number | null,
+    endTime?: string | number | null,
+    isPaidBreak?: boolean | number | string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createDraft
+
+`shifts.createDraft`
+
+Create a draft of a shift. Employees do not see it until shifts.publishDrafts.
+
+**Risk:** `write`
+
+```ts
+await corsair.planday.api.shifts.createDraft({
+	allowConflicts: false,
+	useBreaks: true,
+	date: '2027-03-01',
+	employeeGroupId: 9663,
+	departmentId: 6324,
+	startTime: '08:00',
+	endTime: '16:00',
+	employeeId: 614517,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `allowConflicts` | `boolean` | Yes | Describes if any conflicts should be respected, preventing a shift from being created or updated. |
+| `useBreaks` | `boolean` | Yes | Describes if default breaks that has been setup in break settings should be applied to a shift. |
+| `date` | `string` | Yes | The date of a shift - what date in schedule the shift belongs to (a shift can cross midnight and the date property will always relate to the startDate). |
+| `startTime` | `string \| null` | No | Start time of the shift. |
+| `endTime` | `string \| null` | No | End time of a shift (max 24h after startTime). |
+| `employeeId` | `string \| number \| null` | No | Planday id of the employee assigned to a shift. |
+| `employeeGroupId` | `string \| number \| null` | Yes | Planday id of the employee group a shift is related to. |
+| `positionId` | `string \| number \| null` | No | Planday id of the schedule position a shift is related to. |
+| `shiftTypeId` | `string \| number \| null` | No | Planday id of the shift type set to a shift. |
+| `defaultWage` | `object \| null` | No | Default Wage for shift. |
+| `comment` | `string \| null` | No | The comment set by a manager on a shift. Can be seen by managers and employees. |
+| `skillIds` | `(string \| number)[] \| null` | No | Skill ids required for the employee to have to be assigned this shift. |
+| `timeZone` | `string \| null` | No | Time zone of the shift - if left null, the time zone of the department will be used. |
+| `manualBreaks` | `object[] \| null` | No | Manual breaks on the shift. They are added on top of any breaks from break rules, so set useBreaks to false to only use manual breaks. The shift must have a start and end time, and its shift type must allow breaks. Each break must be within the shift; a break outside the shift is rejected with 409 Conflict. When updating a shift, leave unset to keep the current manual breaks. |
+| `departmentId` | `string \| number` | Yes | Planday id of the department a shift is related to. |
+
+<AccordionGroup>
+<Accordion title="defaultWage full type">
+
+```text
+{
+  amount?: number | null,
+  type?: PerHour | PerShift | null
+} | null
+```
+</Accordion>
+
+<Accordion title="manualBreaks full type">
+
+```text
+{
+  startTime: string,
+  endTime: string,
+  isPaidBreak: boolean
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  departmentId?: string | number | null,
+  employeeId?: string | number | null,
+  employeeGroupId?: string | number | null,
+  positionId?: string | number | null,
+  shiftTypeId?: string | number | null,
+  date?: string | number | null,
+  comment?: string | number | null,
+  timeZone?: string | number | null,
+  startTime?: string | number | null,
+  endTime?: string | number | null,
+  defaultWage?: {
+    amount?: number | string | null,
+    type?: string | number | null
+  } | null,
+  skillIds?: (string | number)[] | null,
+  isDraft?: boolean | number | string | null,
+  manualBreaks?: {
+    id?: string | number | null,
+    startTime?: string | number | null,
+    endTime?: string | number | null,
+    isPaidBreak?: boolean | number | string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createMany
+
+`shifts.createMany`
+
+Create up to 50 shifts in one department. If one of them fails, none is created. Each is visible to employees at once unless its isDraft is true.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.planday.api.shifts.createMany({
+	departmentId: 6324,
+	shifts: [{
+		allowConflicts: true,
+		useBreaks: true,
+		date: '2027-03-01',
+		startTime: '08:00',
+		endTime: '16:00',
+		employeeId: 614517,
+		employeeGroupId: 9663,
+		positionId: 510,
+		shiftTypeId: 25,
+		defaultWage: {},
+		comment: 'example',
+		skillIds: [31],
+		timeZone: 'example',
+		manualBreaks: [{ startTime: '08:00', endTime: '16:00', isPaidBreak: true }],
+		isDraft: true,
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `departmentId` | `string \| number` | Yes | Planday id of the department the shifts are related to. |
+| `shifts` | `object[]` | Yes | The shifts to create (1 to 50). If any shift fails validation, none of the shifts are created. |
+
+<AccordionGroup>
+<Accordion title="shifts full type">
+
+```text
+{
+  allowConflicts: boolean,
+  useBreaks: boolean,
+  date: string,
+  startTime?: string | null,
+  endTime?: string | null,
+  employeeId?: string | number | null,
+  employeeGroupId: string | number | null,
+  positionId?: string | number | null,
+  shiftTypeId?: string | number | null,
+  defaultWage?: {
+    amount?: number | null,
+    type?: PerHour | PerShift | null
+  } | null,
+  comment?: string | null,
+  skillIds?: (string | number)[] | null,
+  timeZone?: string | null,
+  manualBreaks?: {
+    startTime: string,
+    endTime: string,
+    isPaidBreak: boolean
+  }[] | null,
+  isDraft?: boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[] \| null` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  departmentId?: string | number | null,
+  employeeId?: string | number | null,
+  employeeGroupId?: string | number | null,
+  positionId?: string | number | null,
+  shiftTypeId?: string | number | null,
+  date?: string | number | null,
+  comment?: string | number | null,
+  timeZone?: string | number | null,
+  startTime?: string | number | null,
+  endTime?: string | number | null,
+  defaultWage?: {
+    amount?: number | string | null,
+    type?: string | number | null
+  } | null,
+  skillIds?: (string | number)[] | null,
+  isDraft?: boolean | number | string | null,
+  manualBreaks?: {
+    id?: string | number | null,
+    startTime?: string | number | null,
+    endTime?: string | number | null,
+    isPaidBreak?: boolean | number | string | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## declineRequest
+
+`shifts.declineRequest`
+
+Decline the request of one employee for a shift. The employee gets a message or a text only when notifyByMessage or notifyBySms is true.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.planday.api.shifts.declineRequest({ shiftId: 88120, employeeId: 614517 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `shiftId` | `string \| number` | Yes | The 'shiftId' from the shift requests list |
+| `employeeId` | `string \| number` | Yes | The 'requesters[].employeeId' from the shift requests list |
+| `notifyBySms` | `boolean \| null` | No | Notify the employee by SMS. Defaults to false |
+| `notifyByMessage` | `boolean \| null` | No | Notify the employee by message. Defaults to false |
+| `comment` | `string \| null` | No | Optional comment sent to the employee with the notification |
+
+
+
+**Output:** `null`
+
+
+---
+
+## declineSwap
+
+`shifts.declineSwap`
+
+Decline a swap or handover of a shift. Both employees get a message or a text only when notifyByMessage or notifyBySms is true.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.planday.api.shifts.declineSwap({ shiftId: 88120 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `shiftId` | `string \| number` | Yes | The 'shift.shiftId' from the shift swaps list |
+| `swapWithShiftId` | `string \| number \| null` | No | Id of the shift to swap with, as returned in 'swapWithShift.shiftId' by the shift swaps list. Leave out for a handover |
+| `notifyBySms` | `boolean \| null` | No | Notify the employees by SMS. Defaults to false |
+| `notifyByMessage` | `boolean \| null` | No | Notify the employees by message. Defaults to false |
+| `comment` | `string \| null` | No | Optional comment that is sent to the employees together with the notification |
+
+
+
+**Output:** `null`
+
+
+---
+
+## delete
+
+`shifts.delete`
+
+Delete a shift.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.planday.api.shifts.delete({ shiftId: 88120 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `shiftId` | `string \| number` | Yes | Shift Id |
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`shifts.get`
+
+Get one shift.
+
+**Risk:** `read`
+
+```ts
+await corsair.planday.api.shifts.get({ shiftId: 88120 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `shiftId` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  departmentId?: string | number | null,
+  employeeId?: string | number | null,
+  employeeGroupId?: string | number | null,
+  positionId?: string | number | null,
+  shiftTypeId?: string | number | null,
+  date?: string | number | null,
+  comment?: string | number | null,
+  timeZone?: string | number | null,
+  punchClockShiftId?: string | number | null,
+  startDateTime?: string | number | null,
+  endDateTime?: string | number | null,
+  status?: string | number | null,
+  dateTimeCreated?: string | number | null,
+  dateTimeModified?: string | number | null,
+  skillIds?: (string | number)[] | null,
+  manualBreaks?: {
+    id?: string | number | null,
+    startDateTime?: string | number | null,
+    endDateTime?: string | number | null,
+    isPaidBreak?: boolean | number | string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getHistory
+
+`shifts.getHistory`
+
+Get what was changed on a shift, when and by whom.
+
+**Risk:** `read`
+
+```ts
+await corsair.planday.api.shifts.getHistory({ shiftId: 88120 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `shiftId` | `string \| number` | Yes | Shift Id |
+| `offset` | `number` | No | Skip first "offset" records (for paging purposes) |
+| `limit` | `number` | No | Return no more than "limit" records. Maximum of 50 records per request |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `paging` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  modifiedAt?: string | number | null,
+  modifiedBy?: {
+    id?: string | number | null,
+    name?: string | number | null
+  } | null,
+  changes?: (string | number)[] | null
+}[]
+```
+</Accordion>
+
+<Accordion title="paging full type">
+
+```text
+{
+  offset?: number | string | null,
+  limit?: number | string | null,
+  total?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`shifts.list`
+
+List shifts, or filter by department, group, position, employee, status, day or change time.
+
+**Risk:** `read`
+
+```ts
+await corsair.planday.api.shifts.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | Return no more than "limit" records. Maximum of 5000 records per request |
+| `departmentId` | `(string \| number)[]` | No | Return records for given Department |
+| `employeeGroupId` | `(string \| number)[]` | No | Return records for given EmployeeGroup |
+| `shiftTypeId` | `(string \| number)[]` | No | Return records for given ShiftType |
+| `positionId` | `(string \| number)[]` | No | Return records for given Position |
+| `employeeId` | `(string \| number)[]` | No | Return records for given Employee |
+| `shiftStatus` | `Open \| Assigned \| Approved \| ForSale \| Draft \| OnDuty \| PendingSwapAcceptance \| PendingApproval` | No | Return records for given ShiftStatus (e.g. shiftStatus=Approved) |
+| `from` | `string` | No | Return records from given date (inclusive) |
+| `to` | `string` | No | Return records till given date (inclusive) |
+| `createdFrom` | `string` | No | Return records created after given datetime. Such as 2027-01-15T08:00:00Z |
+| `createdTo` | `string` | No | Return records created before given datetime. Such as 2027-01-15T08:00:00Z |
+| `modifiedFrom` | `string` | No | Return records modified after given datetime. Such as 2027-01-15T08:00:00Z |
+| `modifiedTo` | `string` | No | Return records modified before given datetime. Such as 2027-01-15T08:00:00Z |
+| `offset` | `number` | No | Skip first "offset" records (for paging purposes) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `paging` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  departmentId?: string | number | null,
+  employeeId?: string | number | null,
+  employeeGroupId?: string | number | null,
+  positionId?: string | number | null,
+  shiftTypeId?: string | number | null,
+  date?: string | number | null,
+  comment?: string | number | null,
+  timeZone?: string | number | null,
+  punchClockShiftId?: string | number | null,
+  startDateTime?: string | number | null,
+  endDateTime?: string | number | null,
+  status?: string | number | null,
+  dateTimeCreated?: string | number | null,
+  dateTimeModified?: string | number | null,
+  skillIds?: (string | number)[] | null,
+  manualBreaks?: {
+    id?: string | number | null,
+    startDateTime?: string | number | null,
+    endDateTime?: string | number | null,
+    isPaidBreak?: boolean | number | string | null
+  }[] | null
+}[]
+```
+</Accordion>
+
+<Accordion title="paging full type">
+
+```text
+{
+  offset?: number | string | null,
+  limit?: number | string | null,
+  total?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listDeleted
+
+`shifts.listDeleted`
+
+List deleted shifts.
+
+**Risk:** `read`
+
+```ts
+await corsair.planday.api.shifts.listDeleted({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deletedFrom` | `string` | No | Return records deleted from given date (inclusive). Such as 2027-01-15T08:00:00Z |
+| `deletedTo` | `string` | No | Return records deleted to given date (inclusive). Such as 2027-01-15T08:00:00Z |
+| `limit` | `number` | No | Return no more than "limit" records. Maximum of 1000 records per request |
+| `departmentId` | `(string \| number)[]` | No | Return records for given Department |
+| `employeeGroupId` | `(string \| number)[]` | No | Return records for given EmployeeGroup |
+| `shiftTypeId` | `(string \| number)[]` | No | Return records for given ShiftType |
+| `positionId` | `(string \| number)[]` | No | Return records for given Position |
+| `employeeId` | `(string \| number)[]` | No | Return records for given Employee |
+| `shiftStatus` | `Open \| Assigned \| Approved \| ForSale \| Draft \| OnDuty \| PendingSwapAcceptance \| PendingApproval` | No | Return records for given ShiftStatus (e.g. shiftStatus=Approved) |
+| `from` | `string` | No | Return records from given date (inclusive) |
+| `to` | `string` | No | Return records till given date (inclusive) |
+| `createdFrom` | `string` | No | Return records created after given datetime. Such as 2027-01-15T08:00:00Z |
+| `createdTo` | `string` | No | Return records created before given datetime. Such as 2027-01-15T08:00:00Z |
+| `modifiedFrom` | `string` | No | Return records modified after given datetime. Such as 2027-01-15T08:00:00Z |
+| `modifiedTo` | `string` | No | Return records modified before given datetime. Such as 2027-01-15T08:00:00Z |
+| `offset` | `number` | No | Skip first "offset" records (for paging purposes) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `paging` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  departmentId?: string | number | null,
+  employeeId?: string | number | null,
+  employeeGroupId?: string | number | null,
+  positionId?: string | number | null,
+  shiftTypeId?: string | number | null,
+  date?: string | number | null,
+  comment?: string | number | null,
+  timeZone?: string | number | null,
+  startDateTime?: string | number | null,
+  endDateTime?: string | number | null,
+  status?: string | number | null,
+  dateTimeCreated?: string | number | null,
+  dateTimeModified?: string | number | null,
+  dateTimeDeleted?: string | number | null,
+  deletedBy?: number | string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="paging full type">
+
+```text
+{
+  offset?: number | string | null,
+  limit?: number | string | null,
+  total?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listRequests
+
+`shifts.listRequests`
+
+List open shifts that employees have asked for.
+
+**Risk:** `read`
+
+```ts
+await corsair.planday.api.shifts.listRequests({
+	departmentId: [6324],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `departmentId` | `(string \| number)[]` | Yes | Departments to include (repeated or comma separated, 1-50; every value must be a whole number). The caller must be allowed to approve shift requests in every one of them |
+| `offset` | `number` | No | Skip first "offset" records (for paging purposes) |
+| `limit` | `number` | No | Return no more than "limit" records. Maximum of 50 records per request |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `paging` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  shiftId?: string | number | null,
+  departmentId?: string | number | null,
+  date?: string | number | null,
+  startDateTime?: string | number | null,
+  endDateTime?: string | number | null,
+  employeeGroupId?: string | number | null,
+  positionId?: string | number | null,
+  shiftTypeId?: string | number | null,
+  status?: string | number | null,
+  requesters?: {
+    employeeId?: string | number | null,
+    shiftRequestId?: string | number | null,
+    dateCreated?: string | number | null
+  }[] | null
+}[]
+```
+</Accordion>
+
+<Accordion title="paging full type">
+
+```text
+{
+  offset?: number | string | null,
+  limit?: number | string | null,
+  total?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listStatuses
+
+`shifts.listStatuses`
+
+List the statuses a shift can have.
+
+**Risk:** `read`
+
+```ts
+await corsair.planday.api.shifts.listStatuses({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `paging` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+}[]
+```
+</Accordion>
+
+<Accordion title="paging full type">
+
+```text
+{
+  offset?: number | string | null,
+  limit?: number | string | null,
+  total?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listSwaps
+
+`shifts.listSwaps`
+
+List swaps and handovers of shifts that wait for approval.
+
+**Risk:** `read`
+
+```ts
+await corsair.planday.api.shifts.listSwaps({
+	departmentId: [6324],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `departmentId` | `(string \| number)[]` | Yes | Departments to include (repeated or comma separated, 1-50; every value must be a whole number). The caller must be allowed to approve shift requests in every one of them |
+| `offset` | `number` | No | Skip first "offset" records (for paging purposes) |
+| `limit` | `number` | No | Return no more than "limit" records. Maximum of 50 records per request |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `paging` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  type?: string | number | null,
+  shift?: {
+    shiftId?: string | number | null,
+    departmentId?: string | number | null,
+    date?: string | number | null,
+    startDateTime?: string | number | null,
+    endDateTime?: string | number | null,
+    timeZone?: string | number | null,
+    employeeGroupId?: string | number | null,
+    positionId?: string | number | null,
+    shiftTypeId?: string | number | null,
+    status?: string | number | null,
+    employee?: {
+      id?: string | number | null,
+      name?: string | number | null
+    } | null
+  } | null,
+  handoverToEmployee?: {
+    id?: string | number | null,
+    name?: string | number | null
+  } | null,
+  swapWithShiftId?: string | number | null,
+  swapWithShift?: {
+    shiftId?: string | number | null,
+    departmentId?: string | number | null,
+    date?: string | number | null,
+    startDateTime?: string | number | null,
+    endDateTime?: string | number | null,
+    timeZone?: string | number | null,
+    employeeGroupId?: string | number | null,
+    positionId?: string | number | null,
+    shiftTypeId?: string | number | null,
+    status?: string | number | null,
+    employee?: {
+      id?: string | number | null,
+      name?: string | number | null
+    } | null
+  } | null
+}[]
+```
+</Accordion>
+
+<Accordion title="paging full type">
+
+```text
+{
+  offset?: number | string | null,
+  limit?: number | string | null,
+  total?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## publishDrafts
+
+`shifts.publishDrafts`
+
+Show draft shifts to employees.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.planday.api.shifts.publishDrafts({
+	departmentId: 6324,
+	shiftIds: [88120, 88121],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `departmentId` | `string \| number` | Yes | Planday id of the department the draft shifts belong to. |
+| `shiftIds` | `(string \| number)[]` | Yes | Planday ids of the draft shifts to publish. |
+
+
+
+**Output:** `null`
+
+
+---
+
+## update
+
+`shifts.update`
+
+Change a shift, also one that employees see. Give all values that must stay, with shifts.get as the source, because Planday does not say what happens to those left out. isDraft false publishes a draft.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.planday.api.shifts.update({
+	shiftId: 88120,
+	allowConflicts: true,
+	useBreaks: true,
+	date: '2027-03-01',
+	employeeGroupId: 9663,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `shiftId` | `string \| number` | Yes | — |
+| `allowConflicts` | `boolean` | Yes | Describes if any conflicts should be respected, preventing a shift from being created or updated. |
+| `useBreaks` | `boolean` | Yes | Describes if default breaks that has been setup in break settings should be applied to a shift. |
+| `date` | `string` | Yes | The date of a shift - what date in schedule the shift belongs to (a shift can cross midnight and the date property will always relate to the startDate). |
+| `startTime` | `string \| null` | No | Start time of the shift. |
+| `endTime` | `string \| null` | No | End time of a shift (max 24h after startTime). |
+| `employeeId` | `string \| number \| null` | No | Planday id of the employee assigned to a shift. |
+| `employeeGroupId` | `string \| number \| null` | Yes | Planday id of the employee group a shift is related to. |
+| `positionId` | `string \| number \| null` | No | Planday id of the schedule position a shift is related to. |
+| `shiftTypeId` | `string \| number \| null` | No | Planday id of the shift type set to a shift. |
+| `defaultWage` | `object \| null` | No | Default Wage for shift. |
+| `comment` | `string \| null` | No | The comment set by a manager on a shift. Can be seen by managers and employees. |
+| `skillIds` | `(string \| number)[] \| null` | No | Skill ids required for the employee to have to be assigned this shift. |
+| `timeZone` | `string \| null` | No | Time zone of the shift - if left null, the time zone of the department will be used. |
+| `manualBreaks` | `object[] \| null` | No | Manual breaks on the shift. They are added on top of any breaks from break rules, so set useBreaks to false to only use manual breaks. The shift must have a start and end time, and its shift type must allow breaks. Each break must be within the shift; a break outside the shift is rejected with 409 Conflict. When updating a shift, leave unset to keep the current manual breaks. |
+| `isDraft` | `boolean \| null` | No | Describes if the shift should be updated as a draft. Leave unset to keep the shift's current draft state unchanged. |
+
+<AccordionGroup>
+<Accordion title="defaultWage full type">
+
+```text
+{
+  amount?: number | null,
+  type?: PerHour | PerShift | null
+} | null
+```
+</Accordion>
+
+<Accordion title="manualBreaks full type">
+
+```text
+{
+  startTime: string,
+  endTime: string,
+  isPaidBreak: boolean
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  departmentId?: string | number | null,
+  employeeId?: string | number | null,
+  employeeGroupId?: string | number | null,
+  positionId?: string | number | null,
+  shiftTypeId?: string | number | null,
+  date?: string | number | null,
+  comment?: string | number | null,
+  timeZone?: string | number | null,
+  startTime?: string | number | null,
+  endTime?: string | number | null,
+  defaultWage?: {
+    amount?: number | string | null,
+    type?: string | number | null
+  } | null,
+  skillIds?: (string | number)[] | null,
+  isDraft?: boolean | number | string | null,
+  manualBreaks?: {
+    id?: string | number | null,
+    startTime?: string | number | null,
+    endTime?: string | number | null,
+    isPaidBreak?: boolean | number | string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
