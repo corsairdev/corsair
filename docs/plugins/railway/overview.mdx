@@ -6,7 +6,17 @@ description: "Projects, environments, services and service instances, deployment
 
 Use **Railway** through Corsair: one client, typed API calls.
 
-Connect with a Railway token from railway.com/account/tokens: an account
+Connect with a Railway token or by signing in with Railway. Each connection
+uses one of the two, never both.
+
+| | Railway token | Sign-in |
+| --- | --- | --- |
+| What it reaches | An account token: every workspace you are in. A workspace token: one workspace | The workspaces you choose at sign-in, with member access |
+| Account, token, billing and workspace admin operations | Yes, when your role allows it | Railway may refuse them; the error says to use a token |
+| Webhooks | None | None |
+| How long it lasts | Until you delete it | It renews by itself. After a year without a call, sign in again |
+
+For a token, use one from railway.com/account/tokens: an account
 token reaches every workspace you are in, a workspace token one workspace.
 Both go out as `Authorization: Bearer <token>`. A project token (from a
 project's settings) works with `tokenKind: 'project'` in the plugin
@@ -100,13 +110,39 @@ With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick
 <Tabs>
 <Tab title="API Key (Recommended)">
 
-Store the Railway API key before the first call: `pnpm corsair setup --plugin=railway --tenant=acme api_key=<your-key>` (leave out `--tenant` without `multiTenancy`), or pass it as `key` in the plugin options. With Hub, each tenant enters their own key on the connect page. See [API key auth](/concepts/api-key).
+Before the first authenticated call, store the Railway credentials for the selected tenant and account. Supply `api_key`. With Hub, enter the values together on the connect page. Keep secrets out of shell arguments. See [API key auth](/concepts/api-key).
 
 ```ts
 railway()
 ```
 
 More: [API Key](/concepts/api-key)
+
+</Tab>
+<Tab title="Managed OAuth">
+
+Sign in with Railway through Corsair Hub and choose the workspaces to share, with no token to paste. It works once Hub offers Railway sign-in. Until then, use a Railway token or your own OAuth app.
+
+```ts
+railway({
+	authType: 'managed',
+})
+```
+
+More: [Managed OAuth](/concepts/auth#managed)
+
+</Tab>
+<Tab title="OAuth 2.0">
+
+In your Railway workspace settings, open Developer and click New OAuth App (workspace admins only). Choose the web type, add your callback URL, and save the client ID and secret. Railway shows the secret once.
+
+```ts
+railway({
+	authType: 'oauth_2',
+})
+```
+
+More: [OAuth 2.0](/concepts/oauth)
 
 </Tab>
 </Tabs>
