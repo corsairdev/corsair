@@ -1,5 +1,6 @@
 import { send } from './client';
 import type { routes } from './endpoints/routes';
+import { errorHandlers } from './error-handlers';
 import { tavusEndpointInputSchemas as inputs } from './index';
 
 const options = JSON.stringify({ key: 'fixture-key' });
@@ -471,6 +472,39 @@ test('publishes a deployment that has a limit, and only then', async () => {
 	).toContain('nothing was changed');
 	expect(calls).toHaveLength(3);
 });
+test.each<[Id, object, object]>([
+	[
+		'deployments.update',
+		{ name: 'Support widget' },
+		{ op: 'add', path: '/name', value: 'Support widget' },
+	],
+	[
+		'deployments.setStatus',
+		{ status: 'inactive' },
+		{ op: 'add', path: '/status', value: 'inactive' },
+	],
+])('%s changes only the version it has read', async (id, wanted, step) => {
+	const read = () =>
+		new Response(JSON.stringify({ deployment_id }), {
+			headers: { ETag: 'W/"7"' },
+		});
+	replies = [read(), json({ deployment_id })];
+	await send(options, id, { deployment_id, ...wanted });
+	expect(calls[1]).toMatchObject({ method: 'PATCH', body: [step] });
+	expect(
+		new Headers(jest.mocked(fetch).mock.calls[1]?.[1]?.headers).get('If-Match'),
+	).toBe('W/"7"');
+	replies = [read(), json({}, 412)];
+	expect(
+		(await failure(send(options, id, { deployment_id, ...wanted }))).message,
+	).toMatch(/\(412\): somebody else changed it .* nothing was changed/);
+	// Without a version from Tavus there is none to send.
+	replies = [json({ deployment_id }), json({ deployment_id })];
+	await send(options, id, { deployment_id, ...wanted });
+	expect(
+		new Headers(jest.mocked(fetch).mock.calls[5]?.[1]?.headers).has('If-Match'),
+	).toBe(false);
+});
 test('makes a draft, and keeps the limits it is not told to change', async () => {
 	await send(options, 'deployments.create', {
 		pal_id,
@@ -543,18 +577,6 @@ test.each<[Id, object, string, object[]]>([
 		{ dictionary_id: 'pd_abc123def456', rules: [] },
 		'pronunciation-dictionaries/pd_abc123def456',
 		[{ op: 'add', path: '/rules', value: [] }],
-	],
-	[
-		'deployments.update',
-		{ deployment_id: 'd1234567890abcdef', name: 'Support widget' },
-		'deployments/d1234567890abcdef',
-		[{ op: 'add', path: '/name', value: 'Support widget' }],
-	],
-	[
-		'deployments.setStatus',
-		{ deployment_id: 'd1234567890abcdef', status: 'inactive' },
-		'deployments/d1234567890abcdef',
-		[{ op: 'add', path: '/status', value: 'inactive' }],
 	],
 	[
 		'objectives.update',
@@ -1100,4 +1122,75 @@ test.each<[Id, object]>([
 	['pals.get', { pal_id: '../faces' }],
 ])('refuses a %s that would go wrong', (id, input) => {
 	expect(inputs[id].safeParse(input).success).toBe(false);
+});
+
+test('gives a failed check of a connection with its reason', async () => {
+	const error = {
+		http_status: 424,
+		message:
+			'Error retrieving tool list. Http status code: 424 (Failed Dependency)',
+	};
+	replies = [
+		json({ ok: false, tool_count: 0, tool_names: [], latency_ms: 2100, error }),
+	];
+	expect(
+		await send(options, 'connectors.check', {
+			connector_id: 'c8-58ea0f6420b2',
+		}),
+	).toMatchObject({ ok: false, error });
+});
+
+test('tries again after a short limit, and not when the plan is used up', async () => {
+	for (const [said, maxRetries] of [
+		[{ message: 'You are out of conversational credits' }, 0],
+		[{}, 3],
+		[
+			{
+				message: 'Rate limit reached: 60 requests per minute. Upgrade for more',
+			},
+			3,
+		],
+	] as const) {
+		replies = [json(said, 429)];
+		const error = await failure(send(options, 'voices.list', {}));
+		expect(await errorHandlers.RATE_LIMIT.handler(error)).toMatchObject({
+			maxRetries,
+		});
+	}
+});
+
+test('gives the reason of a failed check without the keys in it', async () => {
+	const said =
+		'Status 401 from https://sam:pw@mcp.example.org/private?key=private with Bearer private1 and api_key=private123, token: expired';
+	replies = [json({ ok: false, error: { http_status: 401, message: said } })];
+	const reply = await send(options, 'connectors.check', {
+		connector_id: 'c8-1',
+	});
+	expect(reply).toEqual({
+		ok: false,
+		error: {
+			http_status: 401,
+			message:
+				'Status 401 from https://mcp.example.org/[hidden] with Bearer [hidden] and api_key=[hidden], token: expired',
+		},
+	});
+});
+
+test('keeps app_message of a tool that has it beside an address', async () => {
+	const api = { url: 'https://api.example.org/a', method: 'GET' };
+	replies = [
+		json({ ...tool, delivery: { app_message: true, api } }),
+		json({ tool_id }),
+	];
+	await send(options, 'tools.update', { tool_id, api: { timeout: 20 } });
+	expect(calls[1]?.body).toEqual({
+		delivery: { app_message: true, api: { ...api, timeout: 20 } },
+	});
+	// A tool that only told the app now calls an address in its place.
+	replies = [
+		json({ ...tool, delivery: { app_message: true, api: null } }),
+		json({ tool_id }),
+	];
+	await send(options, 'tools.update', { tool_id, api });
+	expect(calls[3]?.body).toEqual({ delivery: { app_message: false, api } });
 });

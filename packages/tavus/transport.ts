@@ -17,7 +17,7 @@ export type Route = {
 	accept?: string;
 	reply?: 'json' | 'text' | 'file';
 	empty?: boolean;
-	/** The reply has a documented place for what failed, beside what worked. */
+	/** The reply is the result of a check, and a failed check is a good answer. */
 	mixed?: boolean;
 	riskLevel: 'read' | 'write' | 'destructive';
 	irreversible?: boolean;
@@ -29,6 +29,8 @@ export type Target = {
 	base: string;
 	headers: Record<string, string>;
 	query?: Record<string, string>;
+	/** Gets the headers of a good reply. */
+	heard?: (headers: Headers) => void;
 	/** Never repeated in an error. */
 	secrets: readonly string[];
 };
@@ -104,8 +106,8 @@ function refused(route: Route, data: unknown) {
 	const { error, errors, success, ok } = Object(data);
 	return (
 		success === false ||
-		ok === false ||
-		(!route.mixed && Boolean(error || Object.keys(Object(errors)).length))
+		(!route.mixed &&
+			(ok === false || Boolean(error || Object.keys(Object(errors)).length)))
 	);
 }
 
@@ -286,6 +288,7 @@ export async function run(
 			{ retryAfter: retryAfter(response) },
 		);
 	}
+	target.heard?.(response.headers);
 	const file = route.reply === 'file';
 	let bytes: Buffer;
 	try {

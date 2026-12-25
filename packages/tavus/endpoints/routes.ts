@@ -485,9 +485,10 @@ export const routes = {
 	'connectors.check': {
 		method: 'POST',
 		path: '/v2/connectors/{connector_id}/runtime_check',
+		mixed: true,
 		riskLevel: 'read',
 		description:
-			'Checks that a conversation can reach the app. It uses no tool there.',
+			'Checks that a conversation can reach the app. It uses no tool there. ok is false when it cannot, and error says why.',
 	},
 	'connectors.reconnect': {
 		method: 'POST',

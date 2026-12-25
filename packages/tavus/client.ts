@@ -11,6 +11,11 @@ type Id = keyof typeof routes;
 
 // What Tavus says in words, and what it means here.
 const SAYS: readonly [says: RegExp, meaning: string][] = [
+	// A short wait helps here, unlike with the limits of a plan below.
+	[
+		/rate.?limit|too many requests|per (second|minute)/i,
+		'too many requests, wait before the next one',
+	],
 	[
 		/changes in PAL Maker|maker_changes/i,
 		'somebody changed this PAL in the PAL Maker and has not saved it yet. Save or drop that there first',
@@ -48,7 +53,11 @@ const SAYS: readonly [says: RegExp, meaning: string][] = [
 ];
 
 // The body of a failed reply can be anything: {message}, {error} or {error: "Bad Request. {'field': [...]}"}.
-function problem(_status: number, body: unknown): Problem {
+function problem(status: number, body: unknown): Problem {
+	if (status === 412)
+		return {
+			text: 'somebody else changed it in the same moment, so nothing was changed. Read it again and repeat',
+		};
 	const { message, error, conflict, used_by } = Object(body);
 	const said = [message, error, conflict, used_by && 'used_by']
 		.filter((part) => typeof part === 'string')
@@ -90,7 +99,18 @@ function refuseHidden(value: unknown, name = ''): void {
 			'A value holds [hidden] or ***, which stands for something the reply left out. Nothing was sent. Give the real value or leave the field out.',
 		);
 }
+/** What another service said, without keys and without what stands behind its server in an address. */
+const told = (text: string) =>
+	text
+		.slice(0, 500)
+		.replace(/\bhttps?:\/\/[^\s"'<>]+/gi, address)
+		.replace(/\b(Bearer )[^\s"']+/gi, `$1${HIDDEN}`)
+		.replace(
+			/((?:key|secret|token|password)["']?\s?[=:]\s?["']?)(?=[^\s"',;]*\d)[^\s"',;]{8,}/gi,
+			`$1${HIDDEN}`,
+		);
 /** Keeps the names and hides the values. */
+// A part of a reply, which can have any shape before its schema has seen it.
 function names(part: unknown) {
 	return part && typeof part === 'object'
 		? Object.fromEntries(Object.keys(part).map((name) => [name, HIDDEN]))
@@ -137,16 +157,27 @@ export function target(resolved: string): Target {
 	};
 }
 
-type Call = (
-	name: Id,
-	sent: Loose,
-	query?: Record<string, string>,
-) => Promise<unknown>;
+type More = Pick<Target, 'query' | 'heard'> & {
+	/** The version of the record that this change was made for. */
+	match?: string;
+};
+// Replies differ per operation, and their schemas check them later.
+type Call = (name: Id, sent: Loose, more?: More) => Promise<unknown>;
 
 export async function send(resolved: string, id: Id, args: Loose) {
 	const to = target(resolved);
-	const call: Call = (name, sent, query) =>
-		run(id, table[name], { ...to, query }, sent, problem);
+	const call: Call = (name, sent, { match, ...more } = {}) =>
+		run(
+			id,
+			table[name],
+			{
+				...to,
+				...more,
+				headers: { ...to.headers, ...(match && { 'If-Match': match }) },
+			},
+			sent,
+			problem,
+		);
 	refuseHidden(args);
 	const reply = await ask(call, id, args);
 	const shown = clean(reply);
@@ -157,6 +188,7 @@ export async function send(resolved: string, id: Id, args: Loose) {
 		: shown;
 }
 
+// A step can set any field of a PAL or a deployment, and these are of every kind.
 export type Step = {
 	op: 'add' | 'remove' | 'test';
 	path: string;
@@ -170,9 +202,10 @@ async function patch(
 	record: Record<string, string>,
 	body: Step[],
 	key?: string,
+	match?: string,
 ) {
 	try {
-		return await call(id, { ...record, body });
+		return await call(id, { ...record, body }, { match });
 	} catch (error) {
 		if (error instanceof ApiError && error.status === 304)
 			return {
@@ -221,6 +254,7 @@ function steps(
 			: [];
 	for (const name of new Set([...other, ...clear])) {
 		const parts = name.split('.');
+		// What stands there can be of any kind.
 		const old = parts.reduce<unknown>(
 			(part, key) => (plain(part) ? part[key] : undefined),
 			now,
@@ -250,6 +284,7 @@ function host(address: unknown) {
 	}
 }
 
+// The schemas of tools.create and tools.update have checked both.
 const delivery = (api: unknown, connectors: unknown) =>
 	api
 		? { app_message: false, api }
@@ -268,6 +303,7 @@ const capped = (limits: unknown, name = ''): boolean =>
 			!/duration|second|minute/i.test(name);
 const pause = () => new Promise((done) => setTimeout(done, 1000));
 
+// Replies differ per operation, and their schemas check them later.
 async function ask(call: Call, id: Id, args: Loose): Promise<unknown> {
 	const message = (event: string, properties?: Loose) =>
 		call(id, {
@@ -279,11 +315,11 @@ async function ask(call: Call, id: Id, args: Loose): Promise<unknown> {
 	switch (id) {
 		case 'guardrails.list':
 			// Without it Tavus lists the older sets of guardrails.
-			return call(id, args, { legacy: 'false' });
+			return call(id, args, { query: { legacy: 'false' } });
 		case 'conversations.erase':
 		case 'videos.erase':
 		case 'faces.erase':
-			return call(id, args, { hard: 'true' });
+			return call(id, args, { query: { hard: 'true' } });
 		case 'videos.create': {
 			// Only here Tavus still has the older name for a face.
 			const { face_id, ...rest } = args;
@@ -421,32 +457,52 @@ async function ask(call: Call, id: Id, args: Loose): Promise<unknown> {
 		case 'deployments.setStatus': {
 			const { deployment_id, ...wanted } = args;
 			const body: Step[] = [];
-			if (wanted.limits || wanted.status === 'active') {
-				const now = Object(await call('deployments.get', { deployment_id }));
-				if (now.deployment_id !== deployment_id)
-					throw new Error(
-						'The deployment could not be read, so nothing was changed.',
-					);
-				if (wanted.limits) {
-					// One by one, so that a change by somebody else to another limit stays.
-					if (plain(now.limits)) {
-						for (const [name, value] of Object.entries(Object(wanted.limits)))
-							if (value !== undefined)
-								body.push({ op: 'add', path: `/limits/${name}`, value });
-						wanted.limits = undefined;
-					}
-				} else if (!capped(now.limits))
-					throw new Error(
-						'This deployment has no limit on the number of conversations, so its visitors could use up all your minutes. Nothing was changed. Give daily_call_limit with deployments.update first.',
-					);
+			let tag: string | undefined;
+			const now = Object(
+				await call(
+					'deployments.get',
+					{ deployment_id },
+					{
+						heard: (headers) => {
+							tag = headers.get('ETag') ?? undefined;
+						},
+					},
+				),
+			);
+			if (now.deployment_id !== deployment_id)
+				throw new Error(
+					'The deployment could not be read, so nothing was changed.',
+				);
+			if (wanted.limits && plain(now.limits)) {
+				// One by one, so that the other limits stay.
+				for (const [name, value] of Object.entries(Object(wanted.limits)))
+					if (value !== undefined)
+						body.push({ op: 'add', path: `/limits/${name}`, value });
+				wanted.limits = undefined;
 			}
-			return patch(call, id, { deployment_id: String(deployment_id) }, [
-				...steps({}, wanted),
-				...body,
-			]);
+			if (wanted.status === 'active' && !capped(now.limits))
+				throw new Error(
+					'This deployment has no limit on the number of conversations, so its visitors could use up all your minutes. Nothing was changed. Give daily_call_limit with deployments.update first.',
+				);
+			// Tavus then refuses the change when somebody else was faster.
+			return patch(
+				call,
+				id,
+				{ deployment_id: String(deployment_id) },
+				[...steps({}, wanted), ...body],
+				undefined,
+				tag,
+			);
 		}
 		case 'objectives.create':
 			return call(id, { data: args.objectives });
+		case 'connectors.check': {
+			const reply = Object(await call(id, args));
+			const { message } = Object(reply.error);
+			return typeof message === 'string'
+				? { ...reply, error: { ...reply.error, message: told(message) } }
+				: reply;
+		}
 		case 'connectors.create': {
 			const { sign_in, ...rest } = args;
 			return call(id, { ...rest, auth_config: { type: sign_in } });
@@ -487,10 +543,15 @@ async function ask(call: Call, id: Id, args: Loose): Promise<unknown> {
 				throw new Error(
 					'This tool calls no address yet, so give the url of api. Nothing was changed.',
 				);
+			// Tavus takes one way at a time. If it has saved app_message beside an address all the same, that stays.
+			const both = next && old.url && now.delivery.app_message === true;
 			return call(id, {
 				tool_id,
 				...rest,
-				delivery: delivery(next, connectors),
+				delivery: {
+					...delivery(next, connectors),
+					...(both && { app_message: true }),
+				},
 			});
 		}
 	}

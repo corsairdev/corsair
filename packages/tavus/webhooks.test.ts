@@ -212,6 +212,18 @@ describe('setup', () => {
 		expect(calls[1]).toEqual(saved);
 	});
 
+	it('looks again after that, and gives way when another address is there', async () => {
+		const subscribe = () =>
+			contract.subscribe!(ctx, { target, secret, resource: pal });
+		const none = () => Response.json({ pal_id: pal });
+		replies = [none(), none(), has(target)];
+		await expect(subscribe()).resolves.toEqual({
+			vendorId: `${pal} ${target}`,
+		});
+		replies = [none(), none(), has('https://other.example.org')];
+		await expect(subscribe()).rejects.toMatchObject({ code: 'limit' });
+	});
+
 	it('gives way when somebody puts in an address in between', async () => {
 		const subscribe = () =>
 			contract.subscribe!(ctx, { target, secret, resource: pal });

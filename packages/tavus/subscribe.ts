@@ -95,6 +95,11 @@ export async function subscribe(
 		if (then && then !== target) throw taken();
 		throw error;
 	}
+	if (now === undefined) {
+		// There was nothing to compare then, so this looks whether somebody else came after.
+		const then = await tavus.address().catch(() => undefined);
+		if (then && then !== target) throw taken();
+	}
 	return { vendorId: `${resource} ${target}` };
 }
 

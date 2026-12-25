@@ -1668,6 +1668,7 @@ export const tavusEndpointInputSchemas = {
 			'Give at least one value to change',
 		)
 		.refine(
+			// The name of a setting can lead to a value of any kind.
 			(value) =>
 				!(value.clear ?? []).some(
 					(name) =>
@@ -2187,6 +2188,7 @@ export const tavusEndpointInputSchemas = {
 			'Give at least one value to change',
 		)
 		.refine(
+			// The name of a setting can lead to a value of any kind.
 			(value) =>
 				!(value.clear ?? []).some(
 					(name) =>

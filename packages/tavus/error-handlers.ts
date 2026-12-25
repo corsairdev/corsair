@@ -11,7 +11,9 @@ export const errorHandlers = {
 				!(error instanceof ApiError) ||
 				!Object.hasOwn(routes, error.request.url) ||
 				routes[error.request.url as keyof typeof routes].riskLevel !== 'read' ||
-				(error.retryAfter ?? 0) > 60_000
+				(error.retryAfter ?? 0) > 60_000 ||
+				// The credits or limits of the plan are used up, and no short wait changes that.
+				error.message.includes('limits of your plan are used up')
 			)
 				return { maxRetries: 0 };
 			return {
