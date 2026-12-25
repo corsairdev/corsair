@@ -72,7 +72,13 @@ export async function sendRaw(
 			url.searchParams.append(name, String(item));
 	}
 	const warning =
-		route.riskLevel === 'read' ? '' : ' Check the outcome before retrying.';
+		route.riskLevel === 'read'
+			? ''
+			: id === 'connectedFolders.connect'
+				? ' Check the outcome before retrying: connectedFolders.get shows which folder is connected.'
+				: ' Check the outcome before retrying.';
+	if ('readOnly' in route)
+		args = { ...args, body: withoutRead(args.body, route.readOnly) };
 	let body: string | FormData | undefined =
 		args.body === undefined ? undefined : JSON.stringify(args.body);
 	if (file === 'upload') {
@@ -183,7 +189,9 @@ export async function sendRaw(
 						' ' +
 						status +
 						(detail ? ' (' + detail + ')' : '') +
-						(status >= 500 || status === 408
+						(status >= 500 ||
+						status === 408 ||
+						id === 'connectedFolders.connect'
 							? '.' + warning.replace(/\.$/, '')
 							: '') +
 						(hints[code] ? '. ' + hints[code] : ''),
@@ -271,7 +279,7 @@ function errorInfo(data: unknown) {
 	};
 }
 // An address can carry a password or a token, which nobody needs to read back.
-export const HIDDEN = 'hidden';
+export const HIDDEN = '***';
 function maskAddress(value: string) {
 	try {
 		const url = new URL(value);
@@ -318,6 +326,25 @@ function filename(res: Response) {
 		if (encoded) return decodeURIComponent(encoded.replaceAll('"', ''));
 	} catch {}
 	return /filename="?([^";]+)"?/i.exec(header)?.[1];
+}
+
+// A record from a read holds fields the change does not take. The tree names them, and a list applies to each entry.
+type ReadOnly = { readonly [name: string]: 1 | ReadOnly };
+function withoutRead(value: unknown, tree: ReadOnly): unknown {
+	if (Array.isArray(value))
+		return value.map((entry) => withoutRead(entry, tree));
+	if (!value || typeof value !== 'object') return value;
+	return Object.fromEntries(
+		Object.entries(value)
+			.filter(([name]) => tree[name] !== 1)
+			.map(([name, part]) => {
+				const below = tree[name];
+				return [
+					name,
+					typeof below === 'object' ? withoutRead(part, below) : part,
+				];
+			}),
+	);
 }
 
 function retryAfter(response: Response) {

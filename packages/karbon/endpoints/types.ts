@@ -21,6 +21,29 @@ const date = z
 			!Number.isNaN(Date.parse(v))
 		);
 	}, 'Not a date on the calendar');
+// Replies hide keys in an address with ***. Saved back, that would replace the working address.
+const masked = (value: string) => {
+	try {
+		const url = new URL(value);
+		return [url.password, ...url.searchParams.values()].some(
+			(part) => decodeURIComponent(part) === '***',
+		);
+	} catch {
+		return false;
+	}
+};
+const hiddenPart = 'A reply hid part of this. Send the full value';
+
+// It sits inside quotes in the address, so a slash is fine there.
+const ownIdentifier = z
+	.string()
+	.min(1)
+	.refine((value) => !/[\x00-\x1f\x7f]/.test(value));
+// Comes with a read and can not be changed here. It is accepted, so a record can be sent back whole, and left out of the request.
+const fromRead = z
+	.json()
+	.optional()
+	.describe("From the read. It can't be changed here, so it is not sent.");
 export const karbonEndpointInputSchemas = {
 	'tenantSettings.get': z.strictObject({}),
 	'contacts.list': z.strictObject({
@@ -76,7 +99,7 @@ export const karbonEndpointInputSchemas = {
 			),
 	}),
 	'contacts.getByIdentifier': z.strictObject({
-		UserDefinedIdentifier: segment.describe(
+		UserDefinedIdentifier: ownIdentifier.describe(
 			'A unique identifier that you had created to identify this Contact. This parameter is **not** case sensitive.',
 		),
 		expand: z
@@ -173,7 +196,7 @@ export const karbonEndpointInputSchemas = {
 			),
 	}),
 	'organizations.getByIdentifier': z.strictObject({
-		UserDefinedIdentifier: segment.describe(
+		UserDefinedIdentifier: ownIdentifier.describe(
 			'A unique identifier that you had created to identify this Organization. This parameter is **not** case sensitive.',
 		),
 		expand: z
@@ -265,7 +288,7 @@ export const karbonEndpointInputSchemas = {
 			),
 	}),
 	'clientGroups.getByIdentifier': z.strictObject({
-		UserDefinedIdentifier: segment.describe(
+		UserDefinedIdentifier: ownIdentifier.describe(
 			'A unique identifier that you had created to identify this Client Group. This parameter is **not** case sensitive.',
 		),
 		expand: z
@@ -355,18 +378,16 @@ export const karbonEndpointInputSchemas = {
 							.string()
 							.optional()
 							.describe(
-								'A Karbon-generated unique identifier for the Business Card',
+								'Needed to keep a card that is there. Without it Karbon may remove the card and the client requests tied to it.',
 							),
 						EntityType: z
 							.enum(['Contact', 'Organization', 'ClientGroup'])
 							.optional()
-							.describe('The type of entity this Business Card belongs to.'),
+							.describe('Needed with BusinessCardKey to keep a card.'),
 						EntityKey: z
 							.string()
 							.optional()
-							.describe(
-								'A Karbon-generated key to indicate the entity (Contact, Organization, or ClientGroup) this Business Card belongs to.',
-							),
+							.describe('Needed with BusinessCardKey to keep a card.'),
 						IsPrimaryCard: z
 							.boolean()
 							.optional()
@@ -890,18 +911,16 @@ export const karbonEndpointInputSchemas = {
 							.string()
 							.optional()
 							.describe(
-								'A Karbon-generated unique identifier for the Business Card',
+								'Needed to keep a card that is there. Without it Karbon may remove the card and the client requests tied to it.',
 							),
 						EntityType: z
 							.enum(['Contact', 'Organization', 'ClientGroup'])
 							.optional()
-							.describe('The type of entity this Business Card belongs to.'),
+							.describe('Needed with BusinessCardKey to keep a card.'),
 						EntityKey: z
 							.string()
 							.optional()
-							.describe(
-								'A Karbon-generated key to indicate the entity (Contact, Organization, or ClientGroup) this Business Card belongs to.',
-							),
+							.describe('Needed with BusinessCardKey to keep a card.'),
 						IsPrimaryCard: z
 							.boolean()
 							.optional()
@@ -1414,13 +1433,16 @@ export const karbonEndpointInputSchemas = {
 	'contacts.replace': z.strictObject({
 		ContactKey: segment.describe('The Karbon-generated Contact key'),
 		body: z.strictObject({
-			FirstName: z.string().describe('The first name of the Contact'),
+			FirstName: z
+				.string()
+				.nullable()
+				.describe('The first name of the Contact'),
 			MiddleName: z
 				.string()
 				.nullable()
 				.optional()
 				.describe('The middle name of the Contact'),
-			LastName: z.string().describe('The last name of the Contact'),
+			LastName: z.string().nullable().describe('The last name of the Contact'),
 			PreferredName: z
 				.string()
 				.nullable()
@@ -1477,20 +1499,18 @@ export const karbonEndpointInputSchemas = {
 							.nullable()
 							.optional()
 							.describe(
-								'A Karbon-generated unique identifier for the Business Card',
+								'Needed to keep a card that is there. Without it Karbon may remove the card and the client requests tied to it.',
 							),
 						EntityType: z
 							.enum(['Contact', 'Organization', 'ClientGroup'])
 							.nullable()
 							.optional()
-							.describe('The type of entity this Business Card belongs to.'),
+							.describe('Needed with BusinessCardKey to keep a card.'),
 						EntityKey: z
 							.string()
 							.nullable()
 							.optional()
-							.describe(
-								'A Karbon-generated key to indicate the entity (Contact, Organization, or ClientGroup) this Business Card belongs to.',
-							),
+							.describe('Needed with BusinessCardKey to keep a card.'),
 						IsPrimaryCard: z
 							.boolean()
 							.nullable()
@@ -1590,6 +1610,7 @@ export const karbonEndpointInputSchemas = {
 										),
 								}),
 							)
+							.nullable()
 							.optional(),
 						PhoneNumbers: z
 							.array(
@@ -1619,9 +1640,11 @@ export const karbonEndpointInputSchemas = {
 										),
 								}),
 							)
+							.nullable()
 							.optional(),
 					}),
 				)
+				.nullable()
 				.optional(),
 			EntityDescription: z
 				.strictObject({
@@ -1633,6 +1656,7 @@ export const karbonEndpointInputSchemas = {
 							'Free-form text that can be used to add more information about the Client Group',
 						),
 				})
+				.nullable()
 				.optional(),
 			AccountingDetail: z
 				.strictObject({
@@ -1891,9 +1915,11 @@ export const karbonEndpointInputSchemas = {
 								RegistrationNumber: z
 									.string()
 									.max(50)
+									.nullable()
 									.describe('The registration number'),
 								Type: z
 									.string()
+									.nullable()
 									.describe(
 										'The type of registration. Karbon lists Australian Business Number (ABN), Australian Company Number (ACN), Tax File Number (TFN), Social Security Number (SSN), Tax ID, VAT Number, Company Registration Number, PAYE Reference Number, PAYE Accounts Office Reference, CT Reference, Unique Taxpayer Reference (UTR), NZ Business Number, GST Number, IRD Number, Business Number, Social Insurance Number (SIN), Registration Number, Income Tax Number, PAYE Number, DOL UIF Number, SDL Number, DOL Workman Compensation, Company Number, Business Registration Number, Charity Number, MPF provider, RCS, SIRET, UEN, RCT Reference, Companies Office Number, KUND ID, Organisation Number, Finnish Business ID, CVR Number, GST Identification Number (GSTIN), Permanent Account Number (PAN).',
 									),
@@ -1947,9 +1973,13 @@ export const karbonEndpointInputSchemas = {
 					Notes: z
 						.array(
 							z.strictObject({
-								Body: z.string().describe('The free-form text in the note'),
+								Body: z
+									.string()
+									.nullable()
+									.describe('The free-form text in the note'),
 								Type: z
 									.string()
+									.nullable()
 									.describe(
 										'The section (within the accounting details) where the note resides. Karbon lists Basic, Tax, System, Owner, Officer.',
 									),
@@ -1960,6 +1990,7 @@ export const karbonEndpointInputSchemas = {
 					ContactKey: z.string().nullable().optional(),
 					OrganizationKey: z.string().nullable().optional(),
 				})
+				.nullable()
 				.optional()
 				.describe(
 					'The details specific to the Accounting firm related to this entity',
@@ -1995,8 +2026,15 @@ export const karbonEndpointInputSchemas = {
 							),
 					}),
 				)
+				.nullable()
 				.optional()
 				.describe('The Client Team associated with a contact or organization'),
+			'@odata.context': fromRead,
+			'@odata.type': fromRead,
+			ContactKey: fromRead,
+			AvatarUrl: fromRead,
+			LastModifiedDateTime: fromRead,
+			ClientAccess: fromRead,
 		}),
 	}),
 	'organizations.create': z.strictObject({
@@ -3056,7 +3094,10 @@ export const karbonEndpointInputSchemas = {
 	'organizations.replace': z.strictObject({
 		OrganizationKey: segment.describe('The Karbon-generated Organization key'),
 		body: z.strictObject({
-			FullName: z.string().describe('The full name of the Organization'),
+			FullName: z
+				.string()
+				.nullable()
+				.describe('The full name of the Organization'),
 			ClientOwner: z
 				.string()
 				.nullable()
@@ -3349,9 +3390,11 @@ export const karbonEndpointInputSchemas = {
 								RegistrationNumber: z
 									.string()
 									.max(50)
+									.nullable()
 									.describe('The registration number'),
 								Type: z
 									.string()
+									.nullable()
 									.describe(
 										'The type of registration. Karbon lists Australian Business Number (ABN), Australian Company Number (ACN), Tax File Number (TFN), Social Security Number (SSN), Tax ID, VAT Number, Company Registration Number, PAYE Reference Number, PAYE Accounts Office Reference, CT Reference, Unique Taxpayer Reference (UTR), NZ Business Number, GST Number, IRD Number, Business Number, Social Insurance Number (SIN), Registration Number, Income Tax Number, PAYE Number, DOL UIF Number, SDL Number, DOL Workman Compensation, Company Number, Business Registration Number, Charity Number, MPF provider, RCS, SIRET, UEN, RCT Reference, Companies Office Number, KUND ID, Organisation Number, Finnish Business ID, CVR Number, GST Identification Number (GSTIN), Permanent Account Number (PAN).',
 									),
@@ -3405,9 +3448,13 @@ export const karbonEndpointInputSchemas = {
 					Notes: z
 						.array(
 							z.strictObject({
-								Body: z.string().describe('The free-form text in the note'),
+								Body: z
+									.string()
+									.nullable()
+									.describe('The free-form text in the note'),
 								Type: z
 									.string()
+									.nullable()
 									.describe(
 										'The section (within the accounting details) where the note resides. Karbon lists Basic, Tax, System, Owner, Officer.',
 									),
@@ -3418,6 +3465,7 @@ export const karbonEndpointInputSchemas = {
 					ContactKey: z.string().nullable().optional(),
 					OrganizationKey: z.string().nullable().optional(),
 				})
+				.nullable()
 				.optional()
 				.describe(
 					'The details specific to the Accounting firm related to this entity',
@@ -3430,20 +3478,18 @@ export const karbonEndpointInputSchemas = {
 							.nullable()
 							.optional()
 							.describe(
-								'A Karbon-generated unique identifier for the Business Card',
+								'Needed to keep a card that is there. Without it Karbon may remove the card and the client requests tied to it.',
 							),
 						EntityType: z
 							.enum(['Contact', 'Organization', 'ClientGroup'])
 							.nullable()
 							.optional()
-							.describe('The type of entity this Business Card belongs to.'),
+							.describe('Needed with BusinessCardKey to keep a card.'),
 						EntityKey: z
 							.string()
 							.nullable()
 							.optional()
-							.describe(
-								'A Karbon-generated key to indicate the entity (Contact, Organization, or ClientGroup) this Business Card belongs to.',
-							),
+							.describe('Needed with BusinessCardKey to keep a card.'),
 						IsPrimaryCard: z
 							.boolean()
 							.nullable()
@@ -3543,6 +3589,7 @@ export const karbonEndpointInputSchemas = {
 										),
 								}),
 							)
+							.nullable()
 							.optional(),
 						PhoneNumbers: z
 							.array(
@@ -3572,9 +3619,11 @@ export const karbonEndpointInputSchemas = {
 										),
 								}),
 							)
+							.nullable()
 							.optional(),
 					}),
 				)
+				.nullable()
 				.optional(),
 			EntityDescription: z
 				.strictObject({
@@ -3586,6 +3635,7 @@ export const karbonEndpointInputSchemas = {
 							'Free-form text that can be used to add more information about the Organization',
 						),
 				})
+				.nullable()
 				.optional(),
 			ClientTeam: z
 				.array(
@@ -3618,8 +3668,14 @@ export const karbonEndpointInputSchemas = {
 							),
 					}),
 				)
+				.nullable()
 				.optional()
 				.describe('The Client Team associated with a contact or organization'),
+			Contacts: fromRead,
+			'@odata.context': fromRead,
+			'@odata.type': fromRead,
+			OrganizationKey: fromRead,
+			LastModifiedDateTime: fromRead,
 		}),
 	}),
 	'clientGroups.create': z.strictObject({
@@ -3972,6 +4028,7 @@ export const karbonEndpointInputSchemas = {
 									),
 							}),
 						)
+						.nullable()
 						.optional(),
 					PhoneNumbers: z
 						.array(
@@ -4001,11 +4058,16 @@ export const karbonEndpointInputSchemas = {
 									),
 							}),
 						)
+						.nullable()
 						.optional(),
 				})
+				.nullable()
 				.optional()
 				.describe('A business card associated with a contact or organization'),
-			FullName: z.string().describe('The full name of the Client Group'),
+			FullName: z
+				.string()
+				.nullable()
+				.describe('The full name of the Client Group'),
 			ClientOwner: z
 				.string()
 				.nullable()
@@ -4051,6 +4113,7 @@ export const karbonEndpointInputSchemas = {
 							'Free-form text that can be used to add more information about the Client Group',
 						),
 				})
+				.nullable()
 				.optional(),
 			Members: z
 				.array(
@@ -4071,8 +4134,16 @@ export const karbonEndpointInputSchemas = {
 							),
 					}),
 				)
+				.nullable()
 				.optional()
 				.describe('The members of the Client Group'),
+			ClientTeam: fromRead,
+			AccountingDetails: fromRead,
+			'@odata.context': fromRead,
+			'@odata.type': fromRead,
+			ClientGroupKey: fromRead,
+			RestrictionLevel: fromRead,
+			LastModifiedDateTime: fromRead,
 		}),
 	}),
 	'businessCards.get': z.strictObject({
@@ -4192,6 +4263,7 @@ export const karbonEndpointInputSchemas = {
 							),
 					}),
 				)
+				.nullable()
 				.optional(),
 			PhoneNumbers: z
 				.array(
@@ -4221,7 +4293,9 @@ export const karbonEndpointInputSchemas = {
 							),
 					}),
 				)
+				.nullable()
 				.optional(),
+			'@odata.context': fromRead,
 		}),
 	}),
 	'customFields.list': z.strictObject({
@@ -4264,41 +4338,56 @@ export const karbonEndpointInputSchemas = {
 			'The key to get custom field values for a Contact or Organization',
 		),
 	}),
-	'customFields.replaceValues': z.strictObject({
-		EntityKey: segment.describe(
-			'The key to get custom field values for a Contact or Organization',
-		),
-		body: z.strictObject({
-			EntityKey: z
-				.string()
-				.min(1)
-				.optional()
-				.describe('The same key as in the path.'),
-			CustomFieldValues: z.array(
-				z.strictObject({
-					Key: z.string().min(1).describe('The key from customFields.list.'),
-					Name: z.string().max(100).nullish(),
-					Type: z
-						.enum([
-							'Text',
-							'Number',
-							'Date',
-							'Boolean',
-							'Colleague',
-							'ListSingleSelect',
-							'ListMultipleSelect',
-						])
-						.nullish(),
-					Value: z
-						.array(z.string())
-						.nullable()
-						.describe(
-							'One text for most types, several for ListMultipleSelect. Empty clears the field.',
-						),
-				}),
+	'customFields.replaceValues': z
+		.strictObject({
+			EntityKey: segment.describe(
+				'The key to get custom field values for a Contact or Organization',
 			),
-		}),
-	}),
+			body: z.strictObject({
+				EntityKey: z
+					.string()
+					.min(1)
+					.optional()
+					.describe('The same key as in the path.'),
+				CustomFieldValues: z
+					.array(
+						z.strictObject({
+							Key: z
+								.string()
+								.min(1)
+								.describe('The key from customFields.list.'),
+							Name: z.string().max(100).nullish(),
+							Type: z
+								.enum([
+									'Text',
+									'Number',
+									'Date',
+									'Boolean',
+									'Colleague',
+									'ListSingleSelect',
+									'ListMultipleSelect',
+								])
+								.nullish(),
+							Value: z
+								.array(z.string())
+								.nullable()
+								.describe(
+									'One text for most types, several for ListMultipleSelect. Empty clears the field.',
+								),
+						}),
+					)
+					.min(1),
+			}),
+		})
+		.refine(
+			(v) =>
+				v.body.EntityKey === undefined ||
+				String(v.body.EntityKey) === String(v.EntityKey),
+			{
+				path: ['body', 'EntityKey'],
+				message: 'The key has to be the one in the path',
+			},
+		),
 	'workItems.list': z.strictObject({
 		filter: z
 			.string()
@@ -4626,11 +4715,13 @@ export const karbonEndpointInputSchemas = {
 					z.strictObject({
 						RoleKey: z
 							.string()
+							.nullable()
 							.describe(
 								'A Karbon-generated value used to identify the role of the user',
 							),
 						UserProfileKey: z
 							.string()
+							.nullable()
 							.describe('A Karbon-generated value used to identify the user'),
 					}),
 				)
@@ -4654,23 +4745,27 @@ export const karbonEndpointInputSchemas = {
 							'The value of the fee in the currency of the Karbon account, this value must be null if FeeType is not FixedFee',
 						),
 				})
+				.nullable()
 				.optional()
 				.describe(
 					'The Fee Settings describe how the work will be billed, for FixedFee work the Fee Settings can include the value to be billed',
 				),
 			AssigneeEmailAddress: z
 				.string()
+				.nullable()
 				.describe(
 					'The email address of the user to whom the Work Item has been assigned',
 				),
-			Title: z.string().describe('The title of the Work Item'),
+			Title: z.string().nullable().describe('The title of the Work Item'),
 			ClientKey: z
 				.string()
+				.nullable()
 				.describe(
 					'A Karbon-generated value used to identify the Client for whom the Work Item is prepared',
 				),
 			ClientType: z
 				.enum(['Contact', 'Organization', 'ClientGroup'])
+				.nullable()
 				.describe('The type of the Client'),
 			RelatedClientGroupKey: z
 				.string()
@@ -4679,9 +4774,9 @@ export const karbonEndpointInputSchemas = {
 				.describe(
 					'A Karbon-generated value used to identify the Client Group of the Client',
 				),
-			StartDate: date.describe(
-				'The date and time at which the Work Item should start',
-			),
+			StartDate: date
+				.nullable()
+				.describe('The date and time at which the Work Item should start'),
 			DueDate: date
 				.nullable()
 				.optional()
@@ -4748,9 +4843,11 @@ export const karbonEndpointInputSchemas = {
 				.strictObject({
 					RecipientKey: z
 						.string()
+						.nullable()
 						.describe('A Karbon-generated value used to identify the Client'),
 					LinkType: z
 						.enum(['Contact', 'Organization'])
+						.nullable()
 						.describe(
 							'The Karbon entity, from which to pull the email address in case the email address of the Client Task recipient is empty.',
 						),
@@ -4760,10 +4857,28 @@ export const karbonEndpointInputSchemas = {
 						.optional()
 						.describe('The email address of the recipient.'),
 				})
+				.nullable()
 				.optional()
 				.describe(
 					'The details about the recipient of the Client Tasks related to this Work Item.',
 				),
+			WorkItemKey: fromRead,
+			AssigneeKey: fromRead,
+			AssigneeName: fromRead,
+			ClientName: fromRead,
+			ClientUserDefinedIdentifier: fromRead,
+			ClientGroupKey: fromRead,
+			RelatedClientGroupName: fromRead,
+			CompletedDate: fromRead,
+			LastModifiedDateTime: fromRead,
+			ToDoPeriod: fromRead,
+			WorkTemplateTile: fromRead,
+			DueDateFilingDeadline: fromRead,
+			DueDateResolveType: fromRead,
+			DeadlineDateFilingDeadline: fromRead,
+			DeadlineDateResolveType: fromRead,
+			'@odata.context': fromRead,
+			'@odata.type': fromRead,
 		}),
 	}),
 	'workItems.listFiles': z.strictObject({
@@ -5066,189 +5181,218 @@ export const karbonEndpointInputSchemas = {
 			})
 			.refine((v) => Object.keys(v).length > 0),
 	}),
-	'workSchedules.replace': z.strictObject({
-		WorkScheduleKey: segment.describe('The Karbon-generated Work Schedule key'),
-		body: z.strictObject({
-			AssigneeUserKey: z
-				.string()
-				.nullable()
-				.optional()
-				.describe(
-					"The key of an existing Karbon user to assign the Work Schedule's generated Work Items to. On PUT, a null or omitted value leaves the current assignee unchanged. Once set, assignee cannot be cleared. Changing the assignee reassigns every incomplete Work Item in the series; completed Work Items are unchanged.",
-				),
-			CreatedFromWorkItemKey: z
-				.string()
-				.describe(
-					'The key of the Work Item the Work Schedule is created from. Required: omitting it returns a `400`.',
-				),
-			RecurrenceFrequency: z
-				.enum([
-					'Day',
-					'Week',
-					'SemiMonth',
-					'Fortnight',
-					'Month',
-					'Quarter',
-					'Year',
-					'Custom',
-				])
-				.describe(
-					'The unit of time at which this Work Schedule should repeat. Once set, the value of this property can not be changed.',
-				),
-			CustomFrequencyUnits: z
-				.enum(['Days', 'Weeks', 'Months', 'Years'])
-				.nullable()
-				.optional()
-				.describe(
-					'The unit of time at which this Work Schedule should repeat. Once set, the value of this property can not be changed. This property is only applicable if `RecurrenceFrequency` is set to `Custom`.',
-				),
-			CustomFrequencyMultiple: z
-				.number()
-				.int()
-				.min(1)
-				.describe(
-					'The multiple of time unit at which this Work Schedule should repeat. This property is not applicable if `RecurrenceFrequency` is set to `SemiMonth`, `Fortnight`, or `Quarter`.',
-				),
-			ScheduleStartDate: date.describe(
-				'The date at which this Work Schedule should start running',
+	'workSchedules.replace': z
+		.strictObject({
+			WorkScheduleKey: segment.describe(
+				'The Karbon-generated Work Schedule key',
 			),
-			ScheduleEndDate: date
-				.nullable()
-				.optional()
-				.describe(
-					'The date at which this Work Schedule should stop running To set the Work Schedule to run forever, set the value of this property to `null`.',
-				),
-			ScheduleDueDateMethod: z
-				.enum([
-					'DaysFromStartDate',
-					'DayOfMonth',
-					'LastDayOfMonth',
-					'DayOfNextMonth',
-					'DayOfSubsequentMonth',
-					'OnFilingDate',
-					'NoDueDate',
-				])
-				.describe(
-					'The method that should be used to count the Due Date for the Work Item. `OnFilingDate` sets the Due Date from a filing deadline, and requires `ScheduleDueDateFilingDeadlineKey` and `ScheduleDueDateResolveType`.',
-				),
-			ScheduleDueDateDays: z
-				.number()
-				.int()
-				.nullable()
-				.optional()
-				.describe(
-					'The value of the count for the Due Date This property is not applicable if `ScheduleDueDateMethod` is set to `LastDayOfMonth` or `NoDueDate`.',
-				),
-			ScheduleDueDateMonthMultiple: z
-				.number()
-				.int()
-				.nullable()
-				.optional()
-				.describe(
-					'The value to denote the number of the months, if the due date is after 2 months. This property is only applicable if `ScheduleDueDateMethod` is set to `DayOfSubsequentMonth`.',
-				),
-			ScheduleDeadlineDateMethod: z
-				.enum([
-					'DaysFromStartDate',
-					'DayOfMonth',
-					'LastDayOfMonth',
-					'DayOfNextMonth',
-					'DayOfSubsequentMonth',
-					'OnFilingDate',
-					'NoDeadlineDate',
-				])
-				.nullable()
-				.optional()
-				.describe(
-					'The method that should be used to count the Deadline Date for the Work Item. `OnFilingDate` sets the Deadline Date from a filing deadline, and requires `ScheduleDeadlineDateFilingDeadlineKey` and `ScheduleDeadlineDateResolveType`. To remove a deadline date, set this to `NoDeadlineDate` explicitly.',
-				),
-			ScheduleDeadlineDateDays: z
-				.number()
-				.int()
-				.nullable()
-				.optional()
-				.describe(
-					'The value of the count for the Deadline Date This property is not applicable if `ScheduleDeadlineDateMethod` is set to `LastDayOfMonth` or `NoDeadlineDate`.',
-				),
-			ScheduleDeadlineDateMonthMultiple: z
-				.number()
-				.int()
-				.nullable()
-				.optional()
-				.describe(
-					'The value to denote the number of the months, if the deadline date is after 2 months. This property is only applicable if `ScheduleDeadlineDateMethod` is set to `DayOfSubsequentMonth`.',
-				),
-			ScheduleDueDateFilingDeadlineKey: z
-				.string()
-				.nullable()
-				.optional()
-				.describe(
-					"The key of the filing deadline the Due Date is based on. Valid keys are listed under `FilingDeadlines` in `GET /v3/TenantSettings`. Required when `ScheduleDueDateMethod` is `OnFilingDate`, and can only be set with that method. On `PUT`, omitting this property keeps the schedule's existing filing deadline.",
-				),
-			ScheduleDueDateResolveType: z
-				.enum(['FilingDeadline', 'FilingDeadlineExtension'])
-				.nullable()
-				.optional()
-				.describe(
-					"Whether the Due Date uses the filing deadline's date (`FilingDeadline`) or its extension date (`FilingDeadlineExtension`). Required when `ScheduleDueDateFilingDeadlineKey` is set.",
-				),
-			ScheduleDeadlineDateFilingDeadlineKey: z
-				.string()
-				.nullable()
-				.optional()
-				.describe(
-					"The key of the filing deadline the Deadline Date is based on. Valid keys are listed under `FilingDeadlines` in `GET /v3/TenantSettings`. Required when `ScheduleDeadlineDateMethod` is `OnFilingDate`, and can only be set with that method. On `PUT`, omitting this property keeps the schedule's existing filing deadline.",
-				),
-			ScheduleDeadlineDateResolveType: z
-				.enum(['FilingDeadline', 'FilingDeadlineExtension'])
-				.nullable()
-				.optional()
-				.describe(
-					"Whether the Deadline Date uses the filing deadline's date (`FilingDeadline`) or its extension date (`FilingDeadlineExtension`). Required when `ScheduleDeadlineDateFilingDeadlineKey` is set.",
-				),
-			PreventStartEndOnWeekend: z
-				.boolean()
-				.describe(
-					'If the value of this property is set to `true`, the Work Item will not start on Weekends.',
-				),
-			InitializeBeforeStartDateUnits: z
-				.enum(['Days', 'Weeks', 'Months', 'Years'])
-				.nullable()
-				.optional()
-				.describe(
-					'You can automatically create a Work Item before its Start date. Use this property to set the unit of delay between Start date and Work Item creation date.',
-				),
-			InitializeBeforeStartDateMultiple: z
-				.number()
-				.int()
-				.nullable()
-				.optional()
-				.describe(
-					'You can automatically create a Work Item before its Start date. Use this property to set the multiple of delay unit between Start date and Work Item creation date.',
-				),
-			InitializeTasksBeforeStartDateUnits: z
-				.enum(['Days', 'Weeks', 'Months', 'Years'])
-				.describe(
-					'You can automatically create budget and tasks for a Work Item before its Start date. Use this property to set the unit of delay between Start date and task creation date.',
-				),
-			InitializeTasksBeforeStartDateMultiple: z
-				.number()
-				.int()
-				.describe(
-					'You can automatically create budget and tasks for a Work Item before its Start date. Use this property to set the multiple of delay unit between Start date and task creation date.',
-				),
-			WorkItemTitleDefinition: z
-				.string()
-				.describe(
-					'Use this property to define the format of the Work Item title. Karbon offers a series of object that you can use to construct Work Item Title. For more information, see Technical Guide to Work Item Title Definition.',
-				),
-			WorkScheduleKey: z
-				.string()
-				.describe(
-					'The key of the WorkSchedule, this should match the key used in the URL',
-				),
-		}),
-	}),
+			body: z.strictObject({
+				AssigneeUserKey: z
+					.string()
+					.nullable()
+					.optional()
+					.describe(
+						"The key of an existing Karbon user to assign the Work Schedule's generated Work Items to. On PUT, a null or omitted value leaves the current assignee unchanged. Once set, assignee cannot be cleared. Changing the assignee reassigns every incomplete Work Item in the series; completed Work Items are unchanged.",
+					),
+				CreatedFromWorkItemKey: z
+					.string()
+					.nullable()
+					.describe(
+						'The key of the Work Item the Work Schedule is created from. Required: omitting it returns a `400`.',
+					),
+				RecurrenceFrequency: z
+					.enum([
+						'Day',
+						'Week',
+						'SemiMonth',
+						'Fortnight',
+						'Month',
+						'Quarter',
+						'Year',
+						'Custom',
+					])
+					.nullable()
+					.describe(
+						'The unit of time at which this Work Schedule should repeat. Once set, the value of this property can not be changed.',
+					),
+				CustomFrequencyUnits: z
+					.enum(['Days', 'Weeks', 'Months', 'Years'])
+					.nullable()
+					.optional()
+					.describe(
+						'The unit of time at which this Work Schedule should repeat. Once set, the value of this property can not be changed. This property is only applicable if `RecurrenceFrequency` is set to `Custom`.',
+					),
+				CustomFrequencyMultiple: z
+					.number()
+					.int()
+					.min(1)
+					.nullable()
+					.describe(
+						'The multiple of time unit at which this Work Schedule should repeat. This property is not applicable if `RecurrenceFrequency` is set to `SemiMonth`, `Fortnight`, or `Quarter`.',
+					),
+				ScheduleStartDate: date
+					.nullable()
+					.describe(
+						'The date at which this Work Schedule should start running',
+					),
+				ScheduleEndDate: date
+					.nullable()
+					.optional()
+					.describe(
+						'The date at which this Work Schedule should stop running To set the Work Schedule to run forever, set the value of this property to `null`.',
+					),
+				ScheduleDueDateMethod: z
+					.enum([
+						'DaysFromStartDate',
+						'DayOfMonth',
+						'LastDayOfMonth',
+						'DayOfNextMonth',
+						'DayOfSubsequentMonth',
+						'OnFilingDate',
+						'NoDueDate',
+					])
+					.nullable()
+					.describe(
+						'The method that should be used to count the Due Date for the Work Item. `OnFilingDate` sets the Due Date from a filing deadline, and requires `ScheduleDueDateFilingDeadlineKey` and `ScheduleDueDateResolveType`.',
+					),
+				ScheduleDueDateDays: z
+					.number()
+					.int()
+					.nullable()
+					.optional()
+					.describe(
+						'The value of the count for the Due Date This property is not applicable if `ScheduleDueDateMethod` is set to `LastDayOfMonth` or `NoDueDate`.',
+					),
+				ScheduleDueDateMonthMultiple: z
+					.number()
+					.int()
+					.nullable()
+					.optional()
+					.describe(
+						'The value to denote the number of the months, if the due date is after 2 months. This property is only applicable if `ScheduleDueDateMethod` is set to `DayOfSubsequentMonth`.',
+					),
+				ScheduleDeadlineDateMethod: z
+					.enum([
+						'DaysFromStartDate',
+						'DayOfMonth',
+						'LastDayOfMonth',
+						'DayOfNextMonth',
+						'DayOfSubsequentMonth',
+						'OnFilingDate',
+						'NoDeadlineDate',
+					])
+					.nullable()
+					.optional()
+					.describe(
+						'The method that should be used to count the Deadline Date for the Work Item. `OnFilingDate` sets the Deadline Date from a filing deadline, and requires `ScheduleDeadlineDateFilingDeadlineKey` and `ScheduleDeadlineDateResolveType`. To remove a deadline date, set this to `NoDeadlineDate` explicitly.',
+					),
+				ScheduleDeadlineDateDays: z
+					.number()
+					.int()
+					.nullable()
+					.optional()
+					.describe(
+						'The value of the count for the Deadline Date This property is not applicable if `ScheduleDeadlineDateMethod` is set to `LastDayOfMonth` or `NoDeadlineDate`.',
+					),
+				ScheduleDeadlineDateMonthMultiple: z
+					.number()
+					.int()
+					.nullable()
+					.optional()
+					.describe(
+						'The value to denote the number of the months, if the deadline date is after 2 months. This property is only applicable if `ScheduleDeadlineDateMethod` is set to `DayOfSubsequentMonth`.',
+					),
+				ScheduleDueDateFilingDeadlineKey: z
+					.string()
+					.nullable()
+					.optional()
+					.describe(
+						"The key of the filing deadline the Due Date is based on. Valid keys are listed under `FilingDeadlines` in `GET /v3/TenantSettings`. Required when `ScheduleDueDateMethod` is `OnFilingDate`, and can only be set with that method. On `PUT`, omitting this property keeps the schedule's existing filing deadline.",
+					),
+				ScheduleDueDateResolveType: z
+					.enum(['FilingDeadline', 'FilingDeadlineExtension'])
+					.nullable()
+					.optional()
+					.describe(
+						"Whether the Due Date uses the filing deadline's date (`FilingDeadline`) or its extension date (`FilingDeadlineExtension`). Required when `ScheduleDueDateFilingDeadlineKey` is set.",
+					),
+				ScheduleDeadlineDateFilingDeadlineKey: z
+					.string()
+					.nullable()
+					.optional()
+					.describe(
+						"The key of the filing deadline the Deadline Date is based on. Valid keys are listed under `FilingDeadlines` in `GET /v3/TenantSettings`. Required when `ScheduleDeadlineDateMethod` is `OnFilingDate`, and can only be set with that method. On `PUT`, omitting this property keeps the schedule's existing filing deadline.",
+					),
+				ScheduleDeadlineDateResolveType: z
+					.enum(['FilingDeadline', 'FilingDeadlineExtension'])
+					.nullable()
+					.optional()
+					.describe(
+						"Whether the Deadline Date uses the filing deadline's date (`FilingDeadline`) or its extension date (`FilingDeadlineExtension`). Required when `ScheduleDeadlineDateFilingDeadlineKey` is set.",
+					),
+				PreventStartEndOnWeekend: z
+					.boolean()
+					.nullable()
+					.describe(
+						'If the value of this property is set to `true`, the Work Item will not start on Weekends.',
+					),
+				InitializeBeforeStartDateUnits: z
+					.enum(['Days', 'Weeks', 'Months', 'Years'])
+					.nullable()
+					.optional()
+					.describe(
+						'You can automatically create a Work Item before its Start date. Use this property to set the unit of delay between Start date and Work Item creation date.',
+					),
+				InitializeBeforeStartDateMultiple: z
+					.number()
+					.int()
+					.nullable()
+					.optional()
+					.describe(
+						'You can automatically create a Work Item before its Start date. Use this property to set the multiple of delay unit between Start date and Work Item creation date.',
+					),
+				InitializeTasksBeforeStartDateUnits: z
+					.enum(['Days', 'Weeks', 'Months', 'Years'])
+					.nullable()
+					.describe(
+						'You can automatically create budget and tasks for a Work Item before its Start date. Use this property to set the unit of delay between Start date and task creation date.',
+					),
+				InitializeTasksBeforeStartDateMultiple: z
+					.number()
+					.int()
+					.nullable()
+					.describe(
+						'You can automatically create budget and tasks for a Work Item before its Start date. Use this property to set the multiple of delay unit between Start date and task creation date.',
+					),
+				WorkItemTitleDefinition: z
+					.string()
+					.nullable()
+					.describe(
+						'Use this property to define the format of the Work Item title. Karbon offers a series of object that you can use to construct Work Item Title. For more information, see Technical Guide to Work Item Title Definition.',
+					),
+				WorkScheduleKey: z
+					.string()
+					.nullable()
+					.describe(
+						'The key of the WorkSchedule, this should match the key used in the URL',
+					),
+				'@odata.context': fromRead,
+				ClientKey: fromRead,
+				ClientType: fromRead,
+				FrequencyDescription: fromRead,
+				WorkItemDescription: fromRead,
+				WorkItemTitleDisplayText: fromRead,
+			}),
+		})
+		.refine(
+			(v) =>
+				v.body.WorkScheduleKey == null ||
+				String(v.body.WorkScheduleKey) === String(v.WorkScheduleKey),
+			{
+				path: ['body', 'WorkScheduleKey'],
+				message: 'The key has to be the one in the path',
+			},
+		),
 	'timeEntries.list': z.strictObject({
 		filter: z
 			.string()
@@ -5582,6 +5726,7 @@ export const karbonEndpointInputSchemas = {
 		body: z.strictObject({
 			UserKeys: z
 				.array(z.string())
+				.min(1)
 				.describe(
 					'The keys of the users to add. Must be non-empty. Users already on the Team are skipped.',
 				),
@@ -5625,8 +5770,10 @@ export const karbonEndpointInputSchemas = {
 	}),
 	'files.list': z.strictObject({
 		EntityType: z
-			.enum(['Contact', 'Organization', 'ClientGroup', 'WorkItem'])
-			.describe('What the key belongs to.'),
+			.enum(['Contact', 'Organization', 'WorkItem'])
+			.describe(
+				'What the key belongs to. For a client group, use clientGroups.listFiles.',
+			),
 		EntityKey: z.string().describe('The unique key to list files for.'),
 		filter: z
 			.string()
@@ -5818,7 +5965,8 @@ export const karbonEndpointInputSchemas = {
 				TargetUrl: z
 					.string()
 					.regex(/^https:\/\//)
-					.max(2000),
+					.max(2000)
+					.refine((value) => !masked(value), hiddenPart),
 				WebhookType: z
 					.enum([
 						'Contact',
@@ -5848,9 +5996,9 @@ export const karbonEndpointInputSchemas = {
 					.describe('Several types in one webhook, in place of WebhookType.'),
 				SigningKey: z
 					.string()
-					.regex(/^[!-~]{16,1024}$/)
+					.regex(/^[A-Za-z0-9_-]{16,1024}$/)
 					.describe(
-						'Karbon signs each delivery with it. 16 characters or more, no spaces.',
+						'Karbon signs each delivery with it. 16 characters or more: letters, digits, - and _.',
 					),
 				BatchSize: z
 					.number()

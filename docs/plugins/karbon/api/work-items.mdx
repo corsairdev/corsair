@@ -576,7 +576,7 @@ await corsair.karbon.api.workItems.listFolders({ WorkItemKey: '3lHtWNMVcTVQ' });
 
 `workItems.replace`
 
-Replace a work item. Any field you leave out is cleared, so read it first and send everything back. workItems.update is safer for most edits. The account's automations may message the client.
+Replace a work item. Any field you leave out is cleared, so read it first and send everything back. workItems.update is safer for most edits. A due date or deadline that follows a filing deadline can lose that link. Karbon drops a SecondaryStatus that does not fit the work type without an error, so read the work item again. The account's automations may message the client.
 
 **Risk:** `destructive`
 
@@ -616,19 +616,19 @@ await corsair.karbon.api.workItems.replace({
 ```text
 {
   UserRoleAssignments?: {
-    RoleKey: string,
-    UserProfileKey: string
+    RoleKey: string | null,
+    UserProfileKey: string | null
   }[] | null,
   FeeSettings?: {
     FeeType?: FixedFee | TimeAndMaterials | NonBillable | null,
     FeeValue?: number | null
-  },
-  AssigneeEmailAddress: string,
-  Title: string,
-  ClientKey: string,
-  ClientType: Contact | Organization | ClientGroup,
+  } | null,
+  AssigneeEmailAddress: string | null,
+  Title: string | null,
+  ClientKey: string | null,
+  ClientType: Contact | Organization | ClientGroup | null,
   RelatedClientGroupKey?: string | null,
-  StartDate: string,
+  StartDate: string | null,
   DueDate?: string | null,
   DeadlineDate?: string | null,
   WorkType?: string | null,
@@ -640,10 +640,27 @@ await corsair.karbon.api.workItems.replace({
   EstimatedBudget?: number | null,
   Description?: string | null,
   ClientTaskRecipient?: {
-    RecipientKey: string,
-    LinkType: Contact | Organization,
+    RecipientKey: string | null,
+    LinkType: Contact | Organization | null,
     EmailAddress?: string | null
-  }
+  } | null,
+  WorkItemKey?: JsonValue,
+  AssigneeKey?: JsonValue,
+  AssigneeName?: JsonValue,
+  ClientName?: JsonValue,
+  ClientUserDefinedIdentifier?: JsonValue,
+  ClientGroupKey?: JsonValue,
+  RelatedClientGroupName?: JsonValue,
+  CompletedDate?: JsonValue,
+  LastModifiedDateTime?: JsonValue,
+  ToDoPeriod?: JsonValue,
+  WorkTemplateTile?: JsonValue,
+  DueDateFilingDeadline?: JsonValue,
+  DueDateResolveType?: JsonValue,
+  DeadlineDateFilingDeadline?: JsonValue,
+  DeadlineDateResolveType?: JsonValue,
+  @odata.context?: JsonValue,
+  @odata.type?: JsonValue
 }
 ```
 </Accordion>

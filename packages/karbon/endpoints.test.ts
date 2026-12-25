@@ -3,6 +3,7 @@ import { join } from 'node:path';
 import { createCorsair } from 'corsair/core';
 import { ApiError } from 'corsair/http';
 import { endpointMeta } from './endpoints';
+import { routes } from './endpoints/routes';
 import { karbon, karbonEndpointSchemas as schemas } from './index';
 
 type Id = keyof typeof schemas;
@@ -15,6 +16,7 @@ type Sample = {
 	method: string;
 	status: number;
 	risk: string;
+	full?: Record<string, unknown>[];
 };
 const wire: Sample[] = JSON.parse(
 	readFileSync(join(__dirname, 'wire.json'), 'utf8'),
@@ -532,7 +534,7 @@ it('never returns a signing key, nor a token in a webhook address', async () => 
 		body: { TargetUrl, WebhookType: 'Work', SigningKey: 'x'.repeat(20) },
 	});
 	expect(made).toEqual({
-		TargetUrl: 'https://user:hidden@example.org/hook?token=hidden',
+		TargetUrl: 'https://user:***@example.org/hook?token=***',
 		WebhookType: 'Work',
 	});
 });
@@ -564,6 +566,86 @@ it('says which field Karbon refused, without its sentence', async () => {
 		'Karbon workItems.update invalid request 400 (4003, field workItem.WorkType)',
 	);
 });
+it('says what a replacement and a new folder can remove', async () => {
+	for (const [id, text] of [
+		['contacts.replace', /BusinessCardKey, EntityType and EntityKey/],
+		['organizations.replace', /BusinessCardKey, EntityType and EntityKey/],
+		['connectedFolders.connect', /first disconnects/],
+		['workItems.replace', /SecondaryStatus/],
+		['clientGroups.replace', /client team/],
+	] as [Id, RegExp][])
+		expect(endpointMeta[id].description).toMatch(text);
+	const mock = intercept();
+	mock.mockResolvedValueOnce(
+		Response.json({ error: { message: 'x' } }, { status: 400 }),
+	);
+	const t = wire.find((w) => w.id === 'connectedFolders.connect')!;
+	await expect(call(t.id, t.args)).rejects.toThrow('connectedFolders.get');
+});
+it('refuses what Karbon can not take, or would read as another record', async () => {
+	const refused: [Id, object][] = [
+		['files.list', { EntityType: 'ClientGroup', EntityKey: 'a' }],
+		[
+			'customFields.replaceValues',
+			{
+				EntityKey: 'a',
+				body: {
+					EntityKey: 'b',
+					CustomFieldValues: [{ Key: 'k', Value: ['x'] }],
+				},
+			},
+		],
+		[
+			'customFields.replaceValues',
+			{ EntityKey: 'a', body: { CustomFieldValues: [] } },
+		],
+		[
+			'workSchedules.replace',
+			{
+				WorkScheduleKey: 'a',
+				body: {
+					...(wire.find((w) => w.id === 'workSchedules.replace')!.args
+						.body as object),
+					WorkScheduleKey: 'b',
+				},
+			},
+		],
+		[
+			'webhookSubscriptions.create',
+			{
+				body: {
+					TargetUrl: 'https://example.org/h',
+					WebhookType: 'Work',
+					SigningKey: 'has+a/slash=and+plus',
+				},
+			},
+		],
+		// Hidden in a reply, so not the real address
+		[
+			'webhookSubscriptions.create',
+			{
+				body: {
+					TargetUrl: 'https://example.org/h?token=***',
+					WebhookType: 'Work',
+					SigningKey: '0123456789abcdef',
+				},
+			},
+		],
+	];
+	for (const [id, args] of refused)
+		expect([id, schemas[id].input.safeParse(args).success]).toEqual([
+			id,
+			false,
+		]);
+	const mock = intercept();
+	mock.mockResolvedValueOnce(Response.json({ ContactKey: 'a' }));
+	await call('contacts.getByIdentifier', {
+		UserDefinedIdentifier: "ACME/2026 O'Neil",
+	});
+	expect(String(mock.mock.calls[0]![0])).toContain(
+		"UserDefinedIdentifier='ACME%2F2026%20O''Neil'",
+	);
+});
 
 it('reports a refused key on the connection check as 401, and an empty reply as a failure', async () => {
 	const check = wire.find((t) => t.id === 'tenantSettings.get')!;
@@ -582,6 +664,18 @@ it('reports a refused key on the connection check as 401, and an empty reply as 
 	});
 	mock.mockResolvedValueOnce(new Response('', { status: 200 }));
 	await expect(call(check.id, check.args)).rejects.toThrow('unreadable');
+});
+it('names an unexpected field in an error, but never an address or a sentence', async () => {
+	const check = wire.find((t) => t.id === 'tenantSettings.get')!;
+	const said = (extra: object) =>
+		call(check.id, { ...check.args, ...extra }).then(
+			() => '',
+			(e: Error) => e.message,
+		);
+	expect(await said({ pageCount: 1 })).toContain('pageCount');
+	expect(await said({ 'jane@example.org': 1 })).toMatch(/^Invalid /);
+	for (const key of ['jane@example.org', 'Call Jane Doe'])
+		expect(await said({ [key]: 1 })).not.toContain(key);
 });
 
 it('keeps a finished change apart from a failed one, whatever the reply looks like', async () => {
@@ -667,3 +761,35 @@ it('does not take an error in a success reply for a finished change', async () =
 		await expect(call(t.id, t.args)).rejects.toThrow();
 	}
 });
+
+// These descriptions say to read the record first and send it back, so everything a read returns has to be accepted.
+it.each(wire.filter((t) => t.full))(
+	'$id takes back everything the read returns',
+	async (t) => {
+		for (const body of t.full!) {
+			expect(
+				schemas[t.id].input.safeParse({ ...t.args, body }).error?.issues ?? [],
+			).toEqual([]);
+			const mock = intercept();
+			mock.mockResolvedValueOnce(
+				t.response === null
+					? new Response(null, { status: 204 })
+					: Response.json(t.response, { status: t.status }),
+			);
+			await call(t.id, { ...t.args, body });
+			const sent = JSON.parse(
+				String(mock.mock.calls.at(-1)![1]?.body),
+			) as Record<string, unknown>;
+			const { readOnly = {} } = routes[t.id] as {
+				readOnly?: Record<string, unknown>;
+			};
+			const dropped = Object.keys(readOnly).filter(
+				(name) => readOnly[name] === 1,
+			);
+			for (const name of dropped) expect(sent).not.toHaveProperty([name]);
+			for (const name of Object.keys(body))
+				if (!(name in readOnly)) expect(sent).toHaveProperty([name]);
+			mock.mockRestore();
+		}
+	},
+);

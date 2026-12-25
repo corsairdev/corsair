@@ -197,9 +197,17 @@ export const routes = {
 		path: '/v3/Contacts/{ContactKey}',
 		query: [],
 		description:
-			'Replace the details of a contact, including owner, type, accounting details, business cards and client team. Read the record with every section first and send back all you want to keep: Karbon documents that business cards, addresses and phone numbers you leave out of a list you send can be removed, with any client requests tied to them. Leave out BusinessCards altogether to keep them as they are. An empty RegistrationNumber deletes that number.',
+			'Replace the details of a contact, including owner, type, accounting details, business cards and client team. Read the record with every section first and send back all you want to keep: Karbon can remove business cards, addresses and phone numbers you leave out of a list you send, with any client requests tied to them. A card you keep needs its BusinessCardKey, EntityType and EntityKey, or it can be removed too. Leave out BusinessCards altogether to keep them as they are. An empty RegistrationNumber deletes that number.',
 		riskLevel: 'destructive',
 		empty: true,
+		readOnly: {
+			'@odata.context': 1,
+			'@odata.type': 1,
+			ContactKey: 1,
+			AvatarUrl: 1,
+			LastModifiedDateTime: 1,
+			ClientAccess: 1,
+		},
 		noReply: true,
 	},
 	'organizations.create': {
@@ -243,9 +251,16 @@ export const routes = {
 		path: '/v3/Organizations/{OrganizationKey}',
 		query: [],
 		description:
-			'Replace the details of an organization, including owner, type, accounting details, business cards and client team. Read the record with every section first and send back all you want to keep: Karbon documents that business cards, addresses and phone numbers you leave out of a list you send can be removed, with any client requests tied to them. Leave out BusinessCards altogether to keep them as they are. An empty RegistrationNumber deletes that number.',
+			'Replace the details of an organization, including owner, type, accounting details, business cards and client team. Read the record with every section first and send back all you want to keep: Karbon can remove business cards, addresses and phone numbers you leave out of a list you send, with any client requests tied to them. A card you keep needs its BusinessCardKey, EntityType and EntityKey, or it can be removed too. Leave out BusinessCards altogether to keep them as they are. An empty RegistrationNumber deletes that number.',
 		riskLevel: 'destructive',
 		empty: true,
+		readOnly: {
+			Contacts: 1,
+			'@odata.context': 1,
+			'@odata.type': 1,
+			OrganizationKey: 1,
+			LastModifiedDateTime: 1,
+		},
 		noReply: true,
 	},
 	'clientGroups.create': {
@@ -270,9 +285,18 @@ export const routes = {
 		path: '/v3/ClientGroups/{ClientGroupKey}',
 		query: [],
 		description:
-			'Replace the details of a client group, its members and its business card. Read it first with expand BusinessCard and send back everything you want to keep, because what you leave out may be cleared.',
+			'Replace the details of a client group, its members and its business card. Read it first with expand BusinessCard and send back everything you want to keep, because what you leave out may be cleared. The client team can not be sent here, and Karbon does not say whether it stays.',
 		riskLevel: 'destructive',
 		empty: true,
+		readOnly: {
+			ClientTeam: 1,
+			AccountingDetails: 1,
+			'@odata.context': 1,
+			'@odata.type': 1,
+			ClientGroupKey: 1,
+			RestrictionLevel: 1,
+			LastModifiedDateTime: 1,
+		},
 		noReply: true,
 	},
 	'businessCards.get': {
@@ -292,6 +316,7 @@ export const routes = {
 			'Replace a business card. Read it first and send back everything you want to keep, with the AddressKey and PhoneNumberKey of each address and number: the ones you leave out are removed.',
 		riskLevel: 'destructive',
 		empty: true,
+		readOnly: { '@odata.context': 1 },
 		noReply: true,
 	},
 	'customFields.list': {
@@ -417,9 +442,28 @@ export const routes = {
 		path: '/v3/WorkItems/{WorkItemKey}',
 		query: [],
 		description:
-			"Replace a work item. Any field you leave out is cleared, so read it first and send everything back. workItems.update is safer for most edits. The account's automations may message the client.",
+			"Replace a work item. Any field you leave out is cleared, so read it first and send everything back. workItems.update is safer for most edits. A due date or deadline that follows a filing deadline can lose that link. Karbon drops a SecondaryStatus that does not fit the work type without an error, so read the work item again. The account's automations may message the client.",
 		riskLevel: 'destructive',
 		empty: true,
+		readOnly: {
+			WorkItemKey: 1,
+			AssigneeKey: 1,
+			AssigneeName: 1,
+			ClientName: 1,
+			ClientUserDefinedIdentifier: 1,
+			ClientGroupKey: 1,
+			RelatedClientGroupName: 1,
+			CompletedDate: 1,
+			LastModifiedDateTime: 1,
+			ToDoPeriod: 1,
+			WorkTemplateTile: 1,
+			DueDateFilingDeadline: 1,
+			DueDateResolveType: 1,
+			DeadlineDateFilingDeadline: 1,
+			DeadlineDateResolveType: 1,
+			'@odata.context': 1,
+			'@odata.type': 1,
+		},
 		noReply: true,
 	},
 	'workItems.listFiles': {
@@ -542,6 +586,14 @@ export const routes = {
 			"Replace the settings of a work schedule. Read it first and send everything back. How often it repeats, its start date and the work item it came from can't change. It can remove work items that no longer fit, but not invoiced ones.",
 		riskLevel: 'destructive',
 		empty: true,
+		readOnly: {
+			'@odata.context': 1,
+			ClientKey: 1,
+			ClientType: 1,
+			FrequencyDescription: 1,
+			WorkItemDescription: 1,
+			WorkItemTitleDisplayText: 1,
+		},
 		noReply: true,
 	},
 	'timeEntries.list': {
@@ -855,7 +907,7 @@ export const routes = {
 		path: '/v3/DMSConnectedFolders/{EntityType}',
 		query: [],
 		description:
-			'Connect a SharePoint, OneDrive or Google Drive folder to a client, work item or schedule. The firm then works with the files in it. Karbon turns this on when you ask for it.',
+			'Connect a SharePoint, OneDrive or Google Drive folder to a client, work item or schedule. The firm then works with the files in it. Karbon first disconnects a folder that is already there. If the new one then fails, none is connected, so check with connectedFolders.get. Karbon turns this on when you ask for it.',
 		riskLevel: 'destructive',
 		empty: false,
 	},

@@ -818,7 +818,7 @@ await corsair.karbon.api.organizations.getByIdentifier({ UserDefinedIdentifier: 
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `UserDefinedIdentifier` | `string \| number` | Yes | A unique identifier that you had created to identify this Organization. This parameter is **not** case sensitive. |
+| `UserDefinedIdentifier` | `string` | Yes | A unique identifier that you had created to identify this Organization. This parameter is **not** case sensitive. |
 | `expand` | `BusinessCards \| ServiceTypes` | No | One extra section to return. |
 
 
@@ -1140,7 +1140,7 @@ await corsair.karbon.api.organizations.rename({
 
 `organizations.replace`
 
-Replace the details of an organization, including owner, type, accounting details, business cards and client team. Read the record with every section first and send back all you want to keep: Karbon documents that business cards, addresses and phone numbers you leave out of a list you send can be removed, with any client requests tied to them. Leave out BusinessCards altogether to keep them as they are. An empty RegistrationNumber deletes that number.
+Replace the details of an organization, including owner, type, accounting details, business cards and client team. Read the record with every section first and send back all you want to keep: Karbon can remove business cards, addresses and phone numbers you leave out of a list you send, with any client requests tied to them. A card you keep needs its BusinessCardKey, EntityType and EntityKey, or it can be removed too. Leave out BusinessCards altogether to keep them as they are. An empty RegistrationNumber deletes that number.
 
 **Risk:** `destructive`
 
@@ -1234,7 +1234,7 @@ await corsair.karbon.api.organizations.replace({
 
 ```text
 {
-  FullName: string,
+  FullName: string | null,
   ClientOwner?: string | null,
   ClientManager?: string | null,
   ContactType?: string | null,
@@ -1281,8 +1281,8 @@ await corsair.karbon.api.organizations.replace({
     FileManagement?: string[] | null,
     Accounting?: string[] | null,
     RegistrationNumbers?: {
-      RegistrationNumber: string,
-      Type: string
+      RegistrationNumber: string | null,
+      Type: string | null
     }[] | null,
     LegalFirm?: {
       Name?: string | null,
@@ -1293,12 +1293,12 @@ await corsair.karbon.api.organizations.replace({
       OrganizationKey?: string | null
     } | null,
     Notes?: {
-      Body: string,
-      Type: string
+      Body: string | null,
+      Type: string | null
     }[] | null,
     ContactKey?: string | null,
     OrganizationKey?: string | null
-  },
+  } | null,
   BusinessCards?: {
     BusinessCardKey?: string | null,
     EntityType?: Contact | Organization | ClientGroup | null,
@@ -1320,22 +1320,27 @@ await corsair.karbon.api.organizations.replace({
       CountryCode?: string | null,
       Label?: Physical | Mailing | Legal | Home | null,
       AddressKey?: string | null
-    }[],
+    }[] | null,
     PhoneNumbers?: {
       Number?: string | null,
       CountryCode?: string | null,
       Label?: Work | Mobile | Office | Fax | Home | Other | null,
       PhoneNumberKey?: string | null
-    }[]
-  }[],
+    }[] | null
+  }[] | null,
   EntityDescription?: {
     Text?: string | null
-  },
+  } | null,
   ClientTeam?: {
     MemberKey?: string | null,
     MemberType?: User | Team | null,
     RoleType?: ClientOwner | ClientManager | UserDefinedRole1 | UserDefinedRole2 | null
-  }[]
+  }[] | null,
+  Contacts?: JsonValue,
+  @odata.context?: JsonValue,
+  @odata.type?: JsonValue,
+  OrganizationKey?: JsonValue,
+  LastModifiedDateTime?: JsonValue
 }
 ```
 </Accordion>
