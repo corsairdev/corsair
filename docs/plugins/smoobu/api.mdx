@@ -378,7 +378,17 @@ Make a booking. Smoobu closes the dates on the connected channels. The account's
 **Risk:** `destructive`
 
 ```ts
-await corsair.smoobu.api.bookings.create({ arrivalDate: '2019-09-05', departureDate: '2019-09-08', apartmentId: 7 });
+await corsair.smoobu.api.bookings.create({
+	arrivalDate: '2027-03-01',
+	departureDate: '2027-03-04',
+	apartmentId: 398,
+	channelId: 13,
+	firstName: 'Max',
+	lastName: 'Mustermann',
+	email: 'max@example.com',
+	adults: 2,
+	price: 450,
+});
 ```
 
 **Input**
@@ -1130,12 +1140,12 @@ await corsair.smoobu.api.messages.sendToGuest({ reservationId: 291, messageBody:
 
 `messages.sendToHost`
 
-Send a message to the host, the Smoobu user, in the conversation of a booking. The guest can see it too unless internal is true.
+Send a message to the host, the Smoobu user, in the conversation of a booking. internal true hides it from the guest, false shows it to them too.
 
 **Risk:** `destructive` · **Irreversible**
 
 ```ts
-await corsair.smoobu.api.messages.sendToHost({ reservationId: 291, messageBody: 'test' });
+await corsair.smoobu.api.messages.sendToHost({ reservationId: 291, messageBody: 'test', internal: true });
 ```
 
 **Input**
@@ -1145,7 +1155,7 @@ await corsair.smoobu.api.messages.sendToHost({ reservationId: 291, messageBody: 
 | `reservationId` | `string \| number` | Yes | Booking id |
 | `subject` | `string` | No | Subject |
 | `messageBody` | `string` | Yes | Text of the message, plain or HTML |
-| `internal` | `boolean` | No | true shows the message only to the host. Otherwise the guest can see it too |
+| `internal` | `boolean` | Yes | true shows the message only to the host, false also to the guest |
 
 
 
@@ -1828,7 +1838,7 @@ Record<string, Record<string, {
 
 `rates.update`
 
-Set the price or the minimum stay of apartments for days or ranges. It replaces the values of those days, and Smoobu passes them on to every channel with price sync.
+Set the price or the minimum stay of apartments for days or ranges. It replaces the values of those days, and Smoobu passes them on to every channel with price sync. Smoobu does not say whether a price sent alone keeps the minimum stay, so read rates.list first and send both.
 
 **Risk:** `destructive`
 

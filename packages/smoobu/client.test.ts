@@ -147,14 +147,14 @@ test.each([
 
 test('reads the sign-in fault that the availability check answers', async () => {
 	reply({ title: 'Error occurred', detail: 'verification error' });
-	await expect(
-		api.availability.check({
-			arrivalDate: '2027-03-01',
-			departureDate: '2027-03-04',
-			apartments: [],
-			customerId: 7,
-		}),
-	).rejects.toThrow('the credentials were not accepted');
+	const failed = api.availability.check({
+		arrivalDate: '2027-03-01',
+		departureDate: '2027-03-04',
+		apartments: [],
+		customerId: 7,
+	});
+	await expect(failed).rejects.toMatchObject({ status: 401 });
+	await expect(failed).rejects.toThrow('the credentials were not accepted');
 });
 
 test('waits until the time a throttled answer names', async () => {
@@ -207,6 +207,17 @@ test('refuses what Smoobu would misread, before anything is sent', async () => {
 			operations: [{ dates: ['2027-03-01'], daily_price: 100 }],
 		}),
 	).rejects.toThrow('apartments');
+	await expect(
+		api.rates.update({
+			apartments: [1],
+			operations: [{ dates: ['2027-03-01'], daily_price: 0 }],
+		}),
+	).rejects.toThrow('daily_price');
+	// Without it, the guest would see a message meant for the host.
+	const note = { reservationId: 1, messageBody: 'Call the cleaner' };
+	await expect(api.messages.sendToHost(note as never)).rejects.toThrow(
+		'internal',
+	);
 	// The price has its own operation, which asks first.
 	const priced = { reservationId: 1, price: 5 };
 	await expect(api.bookings.update(priced)).rejects.toThrow('no field price');
@@ -217,16 +228,18 @@ test('refuses what Smoobu would misread, before anything is sent', async () => {
 });
 
 test('reads a wait that is given as a date', async () => {
+	const now = Date.parse('2027-01-15T10:00:00Z');
+	const clock = jest.spyOn(Date, 'now').mockReturnValue(now);
 	mock.mockResolvedValueOnce(
 		new Response(null, {
 			status: 429,
-			headers: { 'Retry-After': new Date(Date.now() + 30_000).toUTCString() },
+			headers: { 'Retry-After': new Date(now + 30_000).toUTCString() },
 		}),
 	);
 	const error = await api.bookings.cancel({ reservationId: 1 }).then(
 		() => undefined,
 		(e: { retryAfter?: number }) => e,
 	);
-	expect(error?.retryAfter).toBeGreaterThan(27_000);
-	expect(error?.retryAfter).toBeLessThanOrEqual(30_000);
+	clock.mockRestore();
+	expect(error?.retryAfter).toBe(30_000);
 });

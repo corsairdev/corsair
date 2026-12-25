@@ -30,7 +30,7 @@ pnpm add @corsair-dev/smoobu
 | `messages.list` | `smoobu.api.messages.list` | `read` | List the messages of a booking. type 1 came in, type 2 was sent. |
 | `messages.listThreads` | `smoobu.api.messages.listThreads` | `read` | List conversations with guests, each with its latest message, and the number of unread messages. |
 | `messages.sendToGuest` | `smoobu.api.messages.sendToGuest` | `destructive` | Send a message to the guest of a booking. |
-| `messages.sendToHost` | `smoobu.api.messages.sendToHost` | `destructive` | Send a message to the host, the Smoobu user, in the conversation of a booking. The guest can see it too unless internal is true. |
+| `messages.sendToHost` | `smoobu.api.messages.sendToHost` | `destructive` | Send a message to the host, the Smoobu user, in the conversation of a booking. internal true hides it from the guest, false shows it to them too. |
 | `placeholders.create` | `smoobu.api.placeholders.create` | `write` | Create a placeholder for message templates. |
 | `placeholders.delete` | `smoobu.api.placeholders.delete` | `destructive` | Delete one of your own placeholders. Check first that no message template uses it. |
 | `placeholders.get` | `smoobu.api.placeholders.get` | `read` | Get one of your own placeholders. |
@@ -47,7 +47,7 @@ pnpm add @corsair-dev/smoobu
 | `priceElements.list` | `smoobu.api.priceElements.list` | `read` | List the lines that make up the price of a booking. |
 | `priceElements.update` | `smoobu.api.priceElements.update` | `destructive` | Change a line of the price of a booking. It can change what the guest owes. Send every value, because Smoobu does not say what happens to those left out. |
 | `rates.list` | `smoobu.api.rates.list` | `read` | List the price, minimum stay and free units of apartments for each day. available 0 means that the day is taken. |
-| `rates.update` | `smoobu.api.rates.update` | `destructive` | Set the price or the minimum stay of apartments for days or ranges. It replaces the values of those days, and Smoobu passes them on to every channel with price sync. |
+| `rates.update` | `smoobu.api.rates.update` | `destructive` | Set the price or the minimum stay of apartments for days or ranges. It replaces the values of those days, and Smoobu passes them on to every channel with price sync. Smoobu does not say whether a price sent alone keeps the minimum stay, so read rates.list first and send both. |
 | `webhooks.create` | `smoobu.api.webhooks.create` | `destructive` | Send all events of the account to an address: new, changed and cancelled bookings with guest details, prices, and notices of messages. Smoobu does not sign them. |
 | `webhooks.delete` | `smoobu.api.webhooks.delete` | `destructive` | Delete a webhook. Its address gets no more events. |
 | `webhooks.get` | `smoobu.api.webhooks.get` | `read` | Get one webhook. Its address is shown only as far as its host. |

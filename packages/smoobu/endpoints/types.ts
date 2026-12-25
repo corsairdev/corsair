@@ -8,7 +8,9 @@ const segment = z
 		'Not a valid id',
 	);
 /** Ids are accepted as text or as a number, so one read from a reply works as it is. */
-const id = z.union([z.string().min(1), z.number()]);
+const id = z
+	.union([z.string().min(1), z.number()])
+	.refine((value) => Number(value) !== 0, 'There is no id 0');
 // Replies: a number or text is accepted where the API documents either, so a loose field never hides a result.
 const text = z.union([z.string(), z.number()]);
 const count = z.union([z.number(), z.string()]);
@@ -220,14 +222,45 @@ export const smoobuEndpointInputSchemas = {
 			priceElements: z
 				.array(
 					z.strictObject({
-						type: z.string().min(0).optional(),
-						name: z.string().min(1),
-						amount: z.number(),
-						quantity: z.number().int().nullable().optional(),
-						tax: z.number().nullable().optional(),
-						currencyCode: z.string().min(1),
-						sortOrder: z.number().int().optional(),
-						priceIncludedInId: id.nullable().optional(),
+						type: z
+							.string()
+							.min(0)
+							.optional()
+							.describe(
+								'basePrice, cleaningFee, addon, longStayDiscount or coupon',
+							),
+						name: z.string().min(1).describe('Name of the line'),
+						amount: z
+							.number()
+							.describe(
+								'Total of the line, not a price per unit. A discount is negative',
+							),
+						quantity: z
+							.number()
+							.int()
+							.nullable()
+							.optional()
+							.describe('Quantity'),
+						tax: z
+							.number()
+							.nullable()
+							.optional()
+							.describe('Tax rate in percent'),
+						currencyCode: z
+							.string()
+							.min(1)
+							.describe('Currency of the amount, such as EUR'),
+						sortOrder: z
+							.number()
+							.int()
+							.optional()
+							.describe('Place in the list, lowest first'),
+						priceIncludedInId: id
+							.nullable()
+							.optional()
+							.describe(
+								'Id of the price element whose amount already covers this one',
+							),
 					}),
 				)
 				.min(1)
@@ -290,7 +323,10 @@ export const smoobuEndpointInputSchemas = {
 		})
 		.refine(
 			(value) =>
-				Object.values(value).filter((item) => item !== undefined).length > 1,
+				Object.entries(value).some(
+					([name, item]) =>
+						item !== undefined && !['reservationId'].includes(name),
+				),
 			'Give at least one value to change',
 		),
 	'bookings.setPrice': z
@@ -314,7 +350,10 @@ export const smoobuEndpointInputSchemas = {
 		})
 		.refine(
 			(value) =>
-				Object.values(value).filter((item) => item !== undefined).length > 1,
+				Object.entries(value).some(
+					([name, item]) =>
+						item !== undefined && !['reservationId'].includes(name),
+				),
 			'Give at least one value to change',
 		),
 	'bookings.cancel': z.strictObject({
@@ -418,9 +457,20 @@ export const smoobuEndpointInputSchemas = {
 			operations: z
 				.array(
 					z.strictObject({
-						dates: z.array(days).min(1),
-						daily_price: z.number().min(0).optional(),
-						min_length_of_stay: z.number().int().min(1).optional(),
+						dates: z.array(days).min(1).describe('Days or ranges of days'),
+						daily_price: z
+							.number()
+							.positive()
+							.optional()
+							.describe('Price per night, such as 140'),
+						min_length_of_stay: z
+							.number()
+							.int()
+							.min(1)
+							.optional()
+							.describe(
+								'Shortest stay in nights. The days need a price already, or one in the same change',
+							),
 					}),
 				)
 				.min(1)
@@ -493,9 +543,8 @@ export const smoobuEndpointInputSchemas = {
 			.describe('Text of the message, plain or HTML'),
 		internal: z
 			.boolean()
-			.optional()
 			.describe(
-				'true shows the message only to the host. Otherwise the guest can see it too',
+				'true shows the message only to the host, false also to the guest',
 			),
 	}),
 	'placeholders.list': z.strictObject({}),

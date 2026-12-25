@@ -139,7 +139,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			'Set the price or the minimum stay of apartments for days or ranges. It replaces the values of those days, and Smoobu passes them on to every channel with price sync.',
+			'Set the price or the minimum stay of apartments for days or ranges. It replaces the values of those days, and Smoobu passes them on to every channel with price sync. Smoobu does not say whether a price sent alone keeps the minimum stay, so read rates.list first and send both.',
 	},
 	'apartments.list': {
 		method: 'GET',
@@ -198,7 +198,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			'Send a message to the host, the Smoobu user, in the conversation of a booking. The guest can see it too unless internal is true.',
+			'Send a message to the host, the Smoobu user, in the conversation of a booking. internal true hides it from the guest, false shows it to them too.',
 	},
 	'placeholders.list': {
 		method: 'GET',

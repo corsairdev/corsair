@@ -1,4 +1,5 @@
 import { createHash, createHmac, randomUUID } from 'node:crypto';
+import { ApiError } from 'corsair/http';
 import { hidden, refuseHidden } from './address';
 import { routes } from './endpoints/routes';
 import type { Problem, Target } from './transport';
@@ -10,6 +11,7 @@ type Id = keyof typeof routes;
 /** A token from OAuth, or an API key with its secret. */
 type Account = { token: string } | { key: string; secret: string };
 
+const REFUSED = 'the credentials were not accepted';
 /** What Smoobu says in a sentence, and what to do about it. */
 const REASONS: [RegExp, string][] = [
 	[/already a reservation/, 'the apartment is already booked in these days'],
@@ -24,7 +26,7 @@ const REASONS: [RegExp, string][] = [
 		/registered by another caller/,
 		'a partner app already registered this address',
 	],
-	[/^verification error/, 'the credentials were not accepted'],
+	[/^verification error/, REFUSED],
 ];
 
 // The body of a failed reply can be anything.
@@ -105,7 +107,24 @@ export async function send(resolved: string, id: Id, args: Loose) {
 					secrets: [account.key, account.secret],
 					sign: (...request) => signature(account, ...request),
 				};
-	const reply = await run(id, routes[id], target, args, problem);
+	const reply = await run(id, routes[id], target, args, problem).catch(
+		(error) => {
+			// The availability check can report a refused sign-in with a good status. As 401 it is renewed like any other.
+			if (error instanceof ApiError || !String(error).includes(REFUSED))
+				throw error;
+			throw new ApiError(
+				{ method: routes[id].method, url: id },
+				{
+					url: id,
+					ok: false,
+					status: 401,
+					statusText: 'Request failed',
+					body: undefined,
+				},
+				`Smoobu ${id} failed (401): ${REFUSED}.`,
+			);
+		},
+	);
 	return hooks
 		? JSON.parse(JSON.stringify(reply), (name, value) =>
 				name === 'webhookUrl' ? origin(value) : value,

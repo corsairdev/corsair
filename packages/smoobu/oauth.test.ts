@@ -69,6 +69,8 @@ it('renews a refused token once and keeps the refresh token', async () => {
 		await app.smoobu.keys.set_refresh_token('first');
 		const mock = jest
 			.spyOn(globalThis, 'fetch')
+			// Nothing else may reach the network.
+			.mockRejectedValue(new Error('offline'))
 			.mockResolvedValueOnce(new Response(null, { status: 401 }))
 			.mockResolvedValueOnce(
 				Response.json({
