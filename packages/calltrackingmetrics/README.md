@@ -81,7 +81,7 @@ pnpm add @corsair-dev/calltrackingmetrics
 | `callSettings.listNumbers` | `calltrackingmetrics.api.callSettings.listNumbers` | `read` | List the numbers a call setting uses and could use. |
 | `callSettings.remove` | `calltrackingmetrics.api.callSettings.remove` | `destructive` | Delete a call setting. |
 | `callSettings.setDefault` | `calltrackingmetrics.api.callSettings.setDefault` | `destructive` | Make a call setting the default of the account. |
-| `callSettings.update` | `calltrackingmetrics.api.callSettings.update` | `destructive` | Change a call setting for all its numbers. Recording can need consent of the caller. Use the field names callSettings.get returns. |
+| `callSettings.update` | `calltrackingmetrics.api.callSettings.update` | `destructive` | Change a call setting for all its numbers. Recording can need consent of the caller. recordings_on is the field callSettings.get returns as inbound_recordings_on. |
 | `changeNotifications.create` | `calltrackingmetrics.api.changeNotifications.create` | `destructive` | Send changes to settings, such as numbers and custom fields, to a web address from now on. |
 | `changeNotifications.list` | `calltrackingmetrics.api.changeNotifications.list` | `read` | List change notifications, which report changes to settings. |
 | `changeNotifications.remove` | `calltrackingmetrics.api.changeNotifications.remove` | `destructive` | Delete a change notification. |

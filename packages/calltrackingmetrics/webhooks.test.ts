@@ -128,6 +128,8 @@ describe('webhook setup', () => {
 	const vendor = (
 		create: (position: string, n: number) => Response,
 		address = target,
+		moments = ['end', 'inbound_text', 'outbound_text'],
+		removal = 200,
 	) => {
 		let n = 0;
 		return jest
@@ -135,10 +137,18 @@ describe('webhook setup', () => {
 			.mockImplementation(async (_url, init) => {
 				if (init?.method === 'POST')
 					return create(JSON.parse(String(init.body)).position, ++n);
+				if (init?.method === 'GET')
+					return Response.json({
+						webhook: {
+							id: 1,
+							weburl: address,
+							position: moments[Number(String(_url).split('/').at(-1)) - 7],
+						},
+					});
+				// 7, 8 and 9 are the old ones
 				return Response.json(
-					init?.method === 'GET'
-						? { id: 1, weburl: address }
-						: { status: 'success' },
+					{ status: 'success' },
+					{ status: /\/[789]$/.test(String(_url)) ? removal : 200 },
 				);
 			});
 	};
@@ -188,6 +198,28 @@ describe('webhook setup', () => {
 		expect(
 			calls(mock, 'DELETE').map(([url]) => String(url).split('/').at(-1)),
 		).toEqual(['7', '8', '9']);
+	});
+	it('makes new ones when the address only starts the same or the moment was changed', async () => {
+		const current = { vendorId: '7,8,9' };
+		for (const mock of [
+			() => vendor(ok, target + '0'),
+			() => vendor(ok, target, ['end', 'end', 'outbound_text']),
+		]) {
+			const spy = mock();
+			expect(
+				await contract.subscribe!({ key }, { ...req, current }),
+			).toMatchObject({ vendorId: '1,2,3' });
+			spy.mockRestore();
+		}
+	});
+	it('takes the new ones down when an old one can not be removed', async () => {
+		const mock = vendor(ok, 'https://old.example.org/', undefined, 500);
+		await expect(
+			contract.subscribe!({ key }, { ...req, current: { vendorId: '7,8,9' } }),
+		).rejects.toMatchObject({ status: 500 });
+		expect(
+			calls(mock, 'DELETE').map(([url]) => String(url).split('/').at(-1)),
+		).toEqual(['7', '1', '2', '3']);
 	});
 	it('leaves nothing behind when one of them fails', async () => {
 		const mock = vendor((position, n) =>

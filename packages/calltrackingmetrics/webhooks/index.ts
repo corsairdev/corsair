@@ -176,6 +176,12 @@ const positions = ['end', 'inbound_text', 'outbound_text'];
 const made = z.looseObject({
 	webhook: z.looseObject({ id: ref, position: z.string() }),
 });
+// The reference shows no reply for reading one webhook. Lists and changes wrap it in different ways, so both are read.
+const hook = z.looseObject({ weburl: z.string(), position: z.string() });
+const saved = z.union([
+	hook,
+	z.looseObject({ webhook: hook }).transform((reply) => reply.webhook),
+]);
 const gone = (e: unknown) => {
 	if (e instanceof ApiError && e.status === 404) return null;
 	throw e;
@@ -199,14 +205,12 @@ export const webhookContract: PluginWebhookContract = {
 					sendRaw(ctx.key, 'webhooks.get', { webhook_id }).catch(gone),
 				),
 			);
-			// The reply of webhooks.get is not documented, so the address is looked for in its text.
-			if (
-				found.every(
-					(hook) =>
-						hook !== null &&
-						JSON.stringify(hook).includes(JSON.stringify(target).slice(1, -1)),
-				)
-			)
+			// Someone can change a webhook at the vendor, so both its address and its moment have to be right.
+			const working = found
+				.map((reply) => saved.safeParse(reply).data)
+				.filter((hook) => hook?.weburl === target)
+				.map((hook) => hook?.position);
+			if (positions.every((position) => working.includes(position)))
 				return { vendorId: old.join(','), secret: secretKey };
 		}
 		const ids: string[] = [];
@@ -230,11 +234,12 @@ export const webhookContract: PluginWebhookContract = {
 							'.',
 					);
 			}
+			// Still inside, so a failure here takes the new ones down and the next try starts clean.
+			await removeAll(ctx.key, old);
 		} catch (e) {
 			await Promise.allSettled(ids.map((id) => removeAll(ctx.key, [id])));
 			throw e;
 		}
-		await removeAll(ctx.key, old);
 		// CallTrackingMetrics signs with the secret key of the account.
 		return { vendorId: ids.join(','), secret: secretKey };
 	},

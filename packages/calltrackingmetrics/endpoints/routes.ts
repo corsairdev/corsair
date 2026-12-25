@@ -297,7 +297,7 @@ export const routes = {
 		path: '/api/v1/accounts/{account_id}/call_settings/{call_setting_id}',
 		query: [],
 		description:
-			'Change a call setting for all its numbers. Recording can need consent of the caller. Use the field names callSettings.get returns.',
+			'Change a call setting for all its numbers. Recording can need consent of the caller. recordings_on is the field callSettings.get returns as inbound_recordings_on.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -331,7 +331,6 @@ export const routes = {
 			'limit_fields',
 			'all',
 			'stats',
-			'with_time',
 			'contact_number',
 			'order',
 			'after',

@@ -390,8 +390,44 @@ export const calltrackingmetricsEndpointInputSchemas = {
 			.strictObject({
 				name: z.string().min(1).optional(),
 				description: z.string().min(1).optional(),
-				recordings_on: z.boolean().optional(),
-				outbound_recording_on: z.boolean().optional(),
+				recordings_on: z
+					.boolean()
+					.optional()
+					.describe('Record incoming calls.'),
+				outbound_recording_on: z
+					.boolean()
+					.optional()
+					.describe('Record outgoing calls.'),
+				play_message: z
+					.string()
+					.optional()
+					.describe('Spoken to the caller first. Starts with say: or play:.'),
+				whisper_on: z.boolean().optional(),
+				receiving_whisper: z
+					.string()
+					.optional()
+					.describe('Spoken to the person who answers.'),
+				callerid_enabled: z.boolean().optional(),
+				use_tracking_number_as_callerid: z.boolean().optional(),
+				premium_callerid_enabled: z
+					.boolean()
+					.optional()
+					.describe('Look up more about callers. It costs extra.'),
+				transcription: z.boolean().optional(),
+				transcription_offset: z.number().optional(),
+				transcription_length: z.number().optional(),
+				address_lookup: z.boolean().optional(),
+				spam_blocking: z.boolean().optional(),
+				send_sms_to_callers: z
+					.boolean()
+					.optional()
+					.describe('Text callers by itself.'),
+				sms_text: z.string().optional().describe('That text.'),
+				override_number_on: z.boolean().optional(),
+				override_physical_phone_number_id: identifier.optional(),
+				post_back_url: webAddress
+					.optional()
+					.describe('Address that gets the calls.'),
 				virtual_phone_number_ids: z
 					.array(identifier)
 					.min(1)
@@ -457,10 +493,6 @@ export const calltrackingmetricsEndpointInputSchemas = {
 			.describe('Only return these fields, such as id and audio.'),
 		all: z.literal(1).optional().describe('1 for the whole agency.'),
 		stats: z.literal('on').optional().describe('on adds totals and averages.'),
-		with_time: z
-			.literal(1)
-			.optional()
-			.describe('1 when the dates carry a time of day.'),
 		contact_number: z
 			.string()
 			.min(1)
@@ -534,10 +566,6 @@ export const calltrackingmetricsEndpointInputSchemas = {
 					.literal('on')
 					.optional()
 					.describe('on adds totals and averages.'),
-				with_time: z
-					.literal(1)
-					.optional()
-					.describe('1 when the dates carry a time of day.'),
 				contact_number: z
 					.string()
 					.min(1)
@@ -4082,13 +4110,7 @@ export const calltrackingmetricsEndpointOutputSchemas = {
 		stats: z
 			.looseObject({
 				calls: z
-					.looseObject({
-						'2020-03-23': z.union([z.number(), z.string()]).nullish(),
-						'2020-03-25': z.union([z.number(), z.string()]).nullish(),
-						'2020-04-08': z.union([z.number(), z.string()]).nullish(),
-						'2020-04-09': z.union([z.number(), z.string()]).nullish(),
-						'2020-04-10': z.union([z.number(), z.string()]).nullish(),
-					})
+					.record(z.string(), z.union([z.number(), z.string()]))
 					.nullish(),
 				tracking_numbers: z.union([z.number(), z.string()]).nullish(),
 				user_licenses: z.union([z.number(), z.string()]).nullish(),
@@ -4444,48 +4466,23 @@ export const calltrackingmetricsEndpointOutputSchemas = {
 			}),
 		),
 		users: z
-			.looseObject({
-				'325713': z
-					.looseObject({
+			.record(
+				z.string(),
+				z.union([
+					z.looseObject({
 						name: z.string().nullish(),
 						email: z.string().nullish(),
 						pic_url: z.json().nullish(),
 						initials: z.string().nullish(),
-					})
-					.nullish(),
-				'334551': z
-					.looseObject({
+					}),
+					z.looseObject({
 						name: z.string().nullish(),
 						email: z.string().nullish(),
 						pic_url: z.string().nullish(),
 						initials: z.string().nullish(),
-					})
-					.nullish(),
-				'365715': z
-					.looseObject({
-						name: z.string().nullish(),
-						email: z.string().nullish(),
-						pic_url: z.string().nullish(),
-						initials: z.string().nullish(),
-					})
-					.nullish(),
-				'377018': z
-					.looseObject({
-						name: z.string().nullish(),
-						email: z.string().nullish(),
-						pic_url: z.json().nullish(),
-						initials: z.string().nullish(),
-					})
-					.nullish(),
-				'382907': z
-					.looseObject({
-						name: z.string().nullish(),
-						email: z.string().nullish(),
-						pic_url: z.string().nullish(),
-						initials: z.string().nullish(),
-					})
-					.nullish(),
-			})
+					}),
+				]),
+			)
 			.nullish(),
 		metrics: z
 			.looseObject({
