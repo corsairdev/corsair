@@ -1,0 +1,321 @@
+---
+title: "Langflow API: Projects"
+sidebarTitle: "Projects"
+description: "Langflow API reference for Projects: 7 `langflow.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Langflow API reference](/plugins/langflow/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`projects.create`
+
+Makes an empty project.
+
+**Risk:** `write`
+
+```ts
+await corsair.langflow.api.projects.create({ name: 'Support' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Name. When there is one with it, a number is added |
+| `description` | `string` | No | What it is for |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| number \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+| `id` | `string \| number` | Yes | — |
+
+
+
+---
+
+## delete
+
+`projects.delete`
+
+Deletes a project for good, with every flow in it and their chats and history.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.langflow.api.projects.delete({ project_id: '6c5310da-c303-47ed-a77c-98eb69a08881' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string \| number` | Yes | Project, from projects.list |
+
+
+
+**Output:** `null`
+
+
+---
+
+## export
+
+`projects.export`
+
+Gives a project with its flows as a zip file. Keys and passwords are left out.
+
+**Risk:** `read`
+
+```ts
+await corsair.langflow.api.projects.export({ project_id: '6c5310da-c303-47ed-a77c-98eb69a08881' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string \| number` | Yes | Project, from projects.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a file id (fil_…): pass it to another app wherever that app takes a file URL, or read its text a page at a time with corsair.files.api files.text. |
+| `sourceUrl` | `string` | No | The app's own short-lived link to this file, when it gives one. Anyone holding it can download the file until sourceUrlExpiresAt. |
+| `sourceUrlExpiresAt` | `string` | No | When sourceUrl stops working (ISO 8601), when the app says. Missing when the app gives no time. |
+
+
+
+---
+
+## get
+
+`projects.get`
+
+Gives one project with a page of its flows.
+
+**Risk:** `read`
+
+```ts
+await corsair.langflow.api.projects.get({ project_id: '6c5310da-c303-47ed-a77c-98eb69a08881' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string \| number` | Yes | Project, from projects.list |
+| `page` | `number` | No | Page to give, from 1 |
+| `size` | `number` | No | Records on one page |
+| `search` | `string` | No | Only those with this text in the name |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `folder` | `object \| null` | No | — |
+| `flows` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="folder full type">
+
+```text
+{
+  name?: string | number | null,
+  description?: string | number | null,
+  id?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="flows full type">
+
+```text
+{
+  items?: {
+    name?: string | number | null,
+    is_component?: boolean | number | string | null,
+    updated_at?: string | number | null,
+    webhook?: boolean | number | string | null,
+    locked?: boolean | number | string | null,
+    mcp_enabled?: boolean | number | string | null,
+    access_type?: string | number | null,
+    flow_type?: string | number | null,
+    a2a_enabled?: boolean | number | string | null,
+    id?: string | number | null,
+    user_id?: string | number | null,
+    folder_id?: string | number | null,
+    version_token?: string | number | null
+  }[] | null,
+  total?: number | string | null,
+  page?: number | string | null,
+  size?: number | string | null,
+  pages?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## import
+
+`projects.import`
+
+Makes a new project from a file of projects.export, with its flows. They keep their ids, so flows that are on the server already are refused. Keys and passwords have to be added in Langflow.
+
+**Risk:** `write`
+
+```ts
+await corsair.langflow.api.projects.import({
+	file: { base64: 'SGVsbG8=', filename: 'note.txt', contentType: 'text/plain' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file` | `string \| object` | Yes | A project file from projects.export |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  name?: string | number | null,
+  description?: string | number | null,
+  data?: Record<string, JsonValue> | null,
+  is_component?: boolean | number | string | null,
+  updated_at?: string | number | null,
+  webhook?: boolean | number | string | null,
+  locked?: boolean | number | string | null,
+  mcp_enabled?: boolean | number | string | null,
+  action_name?: string | number | null,
+  action_description?: string | number | null,
+  access_type?: string | number | null,
+  flow_type?: string | number | null,
+  a2a_enabled?: boolean | number | string | null,
+  id?: string | number | null,
+  user_id?: string | number | null,
+  folder_id?: string | number | null,
+  version_token?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`projects.list`
+
+Lists projects.
+
+**Risk:** `read`
+
+```ts
+await corsair.langflow.api.projects.list({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  name?: string | number | null,
+  description?: string | number | null,
+  id?: string | number | null,
+  owner_username?: string | number | null,
+  is_owner?: boolean | number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`projects.update`
+
+Renames a project or changes its description. The address its MCP clients use follows the name. Fields left out stay.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.langflow.api.projects.update({ project_id: '6c5310da-c303-47ed-a77c-98eb69a08881', name: 'Support' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string \| number` | Yes | Project, from projects.list |
+| `name` | `string` | No | New name, which none of your projects has |
+| `description` | `string` | No | New description. An empty text clears it |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| number \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+| `id` | `string \| number` | Yes | — |
+
+
+
+---
+

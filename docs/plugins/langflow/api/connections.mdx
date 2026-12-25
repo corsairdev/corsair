@@ -1,0 +1,143 @@
+---
+title: "Langflow API: Connections"
+sidebarTitle: "Connections"
+description: "Langflow API reference for Connections: 3 `langflow.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Langflow API reference](/plugins/langflow/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## checkHealth
+
+`connections.checkHealth`
+
+Checks now whether a connected account still works.
+
+**Risk:** `read`
+
+```ts
+await corsair.langflow.api.connections.checkHealth({ connection_id: 'c3ac0738-26ff-4f08-8a86-8cba8e73e941' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `connection_id` | `string \| number` | Yes | Account, from connections.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `owner_id` | `string \| number \| null` | No | — |
+| `ownership_mode` | `string \| number \| null` | No | — |
+| `provider_key` | `string \| number \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `display_name` | `string \| number \| null` | No | — |
+| `status` | `string \| number \| null` | No | — |
+| `status_reason` | `string \| number \| null` | No | — |
+| `health` | `string \| number \| null` | No | — |
+| `granted_scopes` | `JsonValue[] \| null` | No | — |
+| `executing_identity` | `object \| null` | No | — |
+| `allow_non_interactive` | `boolean \| number \| string \| null` | No | — |
+| `has_credentials` | `boolean \| number \| string \| null` | No | — |
+| `health_checked_at` | `string \| number \| null` | No | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `updated_at` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="executing_identity full type">
+
+```text
+{
+  identity?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`connections.delete`
+
+Deletes a connected account. Flows and triggers that use it stop working.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.langflow.api.connections.delete({ connection_id: 'c3ac0738-26ff-4f08-8a86-8cba8e73e941' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `connection_id` | `string \| number` | Yes | Account, from connections.list |
+
+
+
+**Output:** `null`
+
+
+---
+
+## list
+
+`connections.list`
+
+Lists the accounts of other apps that flows can use, with their state. Their keys are not shown.
+
+**Risk:** `read`
+
+```ts
+await corsair.langflow.api.connections.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `provider` | `string` | No | Only this app, such as slack or google |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  owner_id?: string | number | null,
+  ownership_mode?: string | number | null,
+  provider_key?: string | number | null,
+  name?: string | number | null,
+  display_name?: string | number | null,
+  status?: string | number | null,
+  health?: string | number | null,
+  granted_scopes?: JsonValue[] | null,
+  executing_identity?: {
+    identity?: string | number | null
+  } | null,
+  allow_non_interactive?: boolean | number | string | null,
+  has_credentials?: boolean | number | string | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

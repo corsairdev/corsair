@@ -1,0 +1,566 @@
+---
+title: "Langflow API: Datasets"
+sidebarTitle: "Datasets"
+description: "Langflow API reference for Datasets: 13 `langflow.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Langflow API reference](/plugins/langflow/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addItems
+
+`datasets.addItems`
+
+Adds items at the end of a dataset.
+
+**Risk:** `write`
+
+```ts
+await corsair.langflow.api.datasets.addItems({
+	dataset_id: 'c3ac0738-26ff-4f08-8a86-8cba8e73e941',
+	items: [{ input: 'Where is my order?', expected_output: 'On its way' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dataset_id` | `string \| number` | Yes | Dataset, from datasets.list |
+| `items` | `object[]` | Yes | Items to add |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  input: string,
+  expected_output?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  position?: number | string | null,
+  input?: string | number | null,
+  expected_output?: string | number | null,
+  source?: string | number | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## create
+
+`datasets.create`
+
+Makes an empty dataset.
+
+**Risk:** `write`
+
+```ts
+await corsair.langflow.api.datasets.create({ name: 'Order questions' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Name, which no other dataset has |
+| `description` | `string` | No | What it is for |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `name` | `string \| number \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+| `revision` | `number \| string \| null` | No | — |
+| `item_count` | `number \| string \| null` | No | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `updated_at` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## delete
+
+`datasets.delete`
+
+Deletes a dataset with its items. Evaluations that use it can no longer run.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.langflow.api.datasets.delete({ dataset_id: 'c3ac0738-26ff-4f08-8a86-8cba8e73e941' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dataset_id` | `string \| number` | Yes | Dataset, from datasets.list |
+
+
+
+**Output:** `null`
+
+
+---
+
+## deleteItems
+
+`datasets.deleteItems`
+
+Deletes items of a dataset.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.langflow.api.datasets.deleteItems({
+	dataset_id: 'c3ac0738-26ff-4f08-8a86-8cba8e73e941',
+	ids: ['c3ac0738-26ff-4f08-8a86-8cba8e73e941'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dataset_id` | `string \| number` | Yes | Dataset, from datasets.list |
+| `ids` | `string[]` | Yes | Items, from datasets.listItems |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deleted` | `number \| string` | Yes | — |
+
+
+
+---
+
+## duplicate
+
+`datasets.duplicate`
+
+Makes a copy of a dataset with its items.
+
+**Risk:** `write`
+
+```ts
+await corsair.langflow.api.datasets.duplicate({ dataset_id: 'c3ac0738-26ff-4f08-8a86-8cba8e73e941' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dataset_id` | `string \| number` | Yes | Dataset, from datasets.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `name` | `string \| number \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+| `revision` | `number \| string \| null` | No | — |
+| `item_count` | `number \| string \| null` | No | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `updated_at` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## exportCsv
+
+`datasets.exportCsv`
+
+Gives a dataset as a CSV file.
+
+**Risk:** `read`
+
+```ts
+await corsair.langflow.api.datasets.exportCsv({ dataset_id: 'c3ac0738-26ff-4f08-8a86-8cba8e73e941' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dataset_id` | `string \| number` | Yes | Dataset, from datasets.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a file id (fil_…): pass it to another app wherever that app takes a file URL, or read its text a page at a time with corsair.files.api files.text. |
+| `sourceUrl` | `string` | No | The app's own short-lived link to this file, when it gives one. Anyone holding it can download the file until sourceUrlExpiresAt. |
+| `sourceUrlExpiresAt` | `string` | No | When sourceUrl stops working (ISO 8601), when the app says. Missing when the app gives no time. |
+
+
+
+---
+
+## get
+
+`datasets.get`
+
+Gives one dataset with the number of its items.
+
+**Risk:** `read`
+
+```ts
+await corsair.langflow.api.datasets.get({ dataset_id: 'c3ac0738-26ff-4f08-8a86-8cba8e73e941' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dataset_id` | `string \| number` | Yes | Dataset, from datasets.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `name` | `string \| number \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+| `revision` | `number \| string \| null` | No | — |
+| `item_count` | `number \| string \| null` | No | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `updated_at` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## importCsv
+
+`datasets.importCsv`
+
+Adds the lines of a CSV file to a dataset.
+
+**Risk:** `write`
+
+```ts
+await corsair.langflow.api.datasets.importCsv({
+	dataset_id: 'c3ac0738-26ff-4f08-8a86-8cba8e73e941',
+	file: { base64: 'SGVsbG8=', filename: 'note.txt', contentType: 'text/plain' },
+	input_column: 'input',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dataset_id` | `string \| number` | Yes | Dataset, from datasets.list |
+| `file` | `string \| object` | Yes | A CSV file with a header line |
+| `input_column` | `string` | Yes | Column with the question |
+| `expected_column` | `string` | No | Column with the good answer |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `imported` | `number \| string \| null` | No | — |
+| `skipped` | `JsonValue[] \| null` | No | — |
+
+
+
+---
+
+## list
+
+`datasets.list`
+
+Lists datasets: questions with good answers to test flows with.
+
+**Risk:** `read`
+
+```ts
+await corsair.langflow.api.datasets.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `search` | `string` | No | Only those with this text in the name |
+| `page` | `number` | No | Page to give, from 1 |
+| `size` | `number` | No | Records on one page |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `total` | `number \| string \| null` | No | — |
+| `page` | `number \| string \| null` | No | — |
+| `size` | `number \| string \| null` | No | — |
+| `items` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  description?: string | number | null,
+  revision?: number | string | null,
+  item_count?: number | string | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listItems
+
+`datasets.listItems`
+
+Lists the items of a dataset.
+
+**Risk:** `read`
+
+```ts
+await corsair.langflow.api.datasets.listItems({ dataset_id: 'c3ac0738-26ff-4f08-8a86-8cba8e73e941' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dataset_id` | `string \| number` | Yes | Dataset, from datasets.list |
+| `search` | `string` | No | Only those with this text in the name |
+| `page` | `number` | No | Page to give, from 1 |
+| `size` | `number` | No | Records on one page |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `total` | `number \| string \| null` | No | — |
+| `page` | `number \| string \| null` | No | — |
+| `size` | `number \| string \| null` | No | — |
+| `items` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: string | number | null,
+  position?: number | string | null,
+  input?: string | number | null,
+  source?: string | number | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null,
+  expected_output?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## previewImport
+
+`datasets.previewImport`
+
+Shows the columns and first lines of a CSV file, without saving anything.
+
+**Risk:** `read`
+
+```ts
+await corsair.langflow.api.datasets.previewImport({
+	dataset_id: 'c3ac0738-26ff-4f08-8a86-8cba8e73e941',
+	file: { base64: 'SGVsbG8=', filename: 'note.txt', contentType: 'text/plain' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dataset_id` | `string \| number` | Yes | Dataset, from datasets.list |
+| `file` | `string \| object` | Yes | A CSV file with a header line |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `headers` | `(string \| number)[] \| null` | No | — |
+| `rows` | `(string \| number)[][] \| null` | No | — |
+| `total_rows` | `number \| string \| null` | No | — |
+
+
+
+---
+
+## update
+
+`datasets.update`
+
+Renames a dataset or changes its description. Fields left out stay.
+
+**Risk:** `write`
+
+```ts
+await corsair.langflow.api.datasets.update({ dataset_id: 'c3ac0738-26ff-4f08-8a86-8cba8e73e941', name: 'Order questions' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dataset_id` | `string \| number` | Yes | Dataset, from datasets.list |
+| `name` | `string` | No | New name, which no other dataset has |
+| `description` | `string` | No | New description. An empty text clears it |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `name` | `string \| number \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+| `revision` | `number \| string \| null` | No | — |
+| `item_count` | `number \| string \| null` | No | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `updated_at` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## updateItem
+
+`datasets.updateItem`
+
+Changes an item. The text before is gone. Fields left out stay.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.langflow.api.datasets.updateItem({ dataset_id: 'c3ac0738-26ff-4f08-8a86-8cba8e73e941', item_id: 'c3ac0738-26ff-4f08-8a86-8cba8e73e941', input: 'Where is my order?' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dataset_id` | `string \| number` | Yes | Dataset, from datasets.list |
+| `item_id` | `string \| number` | Yes | Item, from datasets.listItems |
+| `input` | `string` | No | New question |
+| `expected_output` | `string` | No | New good answer |
+| `clear_expected_output` | `boolean` | No | true takes the good answer away |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `position` | `number \| string \| null` | No | — |
+| `input` | `string \| number \| null` | No | — |
+| `expected_output` | `string \| number \| null` | No | — |
+| `source` | `string \| number \| null` | No | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `updated_at` | `string \| number \| null` | No | — |
+
+
+
+---
+

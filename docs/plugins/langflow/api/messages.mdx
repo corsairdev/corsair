@@ -1,0 +1,139 @@
+---
+title: "Langflow API: Messages"
+sidebarTitle: "Messages"
+description: "Langflow API reference for Messages: 3 `langflow.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Langflow API reference](/plugins/langflow/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## delete
+
+`messages.delete`
+
+Deletes chat messages for good. Ids that are not there are skipped without a word.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.langflow.api.messages.delete({
+	message_ids: ['c3ac0738-26ff-4f08-8a86-8cba8e73e941'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message_ids` | `string[]` | Yes | Messages, from messages.list |
+
+
+
+**Output:** `null`
+
+
+---
+
+## list
+
+`messages.list`
+
+Lists chat messages of your flows, of one flow or one chat.
+
+**Risk:** `read`
+
+```ts
+await corsair.langflow.api.messages.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `flow_id` | `string` | No | Flow, from flows.list |
+| `session_id` | `string` | No | Only this chat, from sessions.list |
+| `sender` | `User \| Machine` | No | User gives what people wrote, Machine what the flows answered |
+| `order_by` | `timestamp \| sender \| sender_name \| session_id` | No | What to sort by. Left out, the time |
+| `order` | `ASC \| DESC` | No | Left out, ASC |
+| `limit` | `number` | No | Records to give |
+| `offset` | `number` | No | Records to leave out at the start |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  flow_id?: string | number | null,
+  timestamp?: string | number | null,
+  sender?: string | number | null,
+  sender_name?: string | number | null,
+  session_id?: string | number | null,
+  context_id?: string | number | null,
+  text?: string | number | null,
+  files?: JsonValue | null,
+  edit?: boolean | number | string | null,
+  properties?: Record<string, JsonValue> | null,
+  category?: string | number | null,
+  content_blocks?: JsonValue | null,
+  session_metadata?: Record<string, JsonValue> | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`messages.update`
+
+Changes the text of a chat message. The flow remembers the new text, and the message is marked as edited.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.langflow.api.messages.update({ message_id: 'c3ac0738-26ff-4f08-8a86-8cba8e73e941', text: 'Your order is on its way' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message_id` | `string \| number` | Yes | Message, from messages.list |
+| `text` | `string` | Yes | New text |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `timestamp` | `string \| number \| null` | No | — |
+| `sender` | `string \| number \| null` | No | — |
+| `sender_name` | `string \| number \| null` | No | — |
+| `session_id` | `string \| number \| null` | No | — |
+| `context_id` | `string \| number \| null` | No | — |
+| `text` | `string \| number \| null` | No | — |
+| `files` | `JsonValue \| null` | No | — |
+| `error` | `JsonValue \| null` | No | — |
+| `edit` | `boolean \| number \| string \| null` | No | — |
+| `properties` | `Record<string, JsonValue> \| null` | No | — |
+| `category` | `string \| number \| null` | No | — |
+| `content_blocks` | `JsonValue \| null` | No | — |
+| `session_metadata` | `Record<string, JsonValue> \| null` | No | — |
+| `id` | `string \| number` | Yes | — |
+| `flow_id` | `string \| number \| null` | No | — |
+| `run_id` | `string \| number \| null` | No | — |
+
+
+
+---
+

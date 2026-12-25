@@ -1,0 +1,495 @@
+---
+title: "Langflow API: Triggers"
+sidebarTitle: "Triggers"
+description: "Langflow API reference for Triggers: 10 `langflow.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Langflow API reference](/plugins/langflow/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createSchedule
+
+`triggers.createSchedule`
+
+Runs a flow at fixed times from now on, each time with everything the flow does and costs.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.langflow.api.triggers.createSchedule({
+	flow_id: '85e3bffc-da09-4730-9425-f0d7ddd09fd2',
+	name: 'Every morning',
+	config: {
+		cron: '0 8 * * 1-5',
+		interval_minutes: 60,
+		run_at: '2027-01-15T10:00',
+		timezone: 'Europe/Berlin',
+		catchup_policy: 'coalesce',
+	},
+	state: 'paused',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `flow_id` | `string` | Yes | Flow, from flows.list |
+| `name` | `string` | Yes | Name |
+| `config` | `object` | Yes | When to run. Give one of cron, interval_minutes and run_at |
+| `state` | `paused \| active` | Yes | active starts right away, paused waits for triggers.enable |
+| `max_attempts` | `number` | No | Tries for one run before it counts as failed. Left out, 5 |
+
+<AccordionGroup>
+<Accordion title="config full type">
+
+```text
+{
+  cron?: string,
+  interval_minutes?: number,
+  run_at?: string,
+  timezone: string,
+  catchup_policy?: coalesce | skip
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `flow_id` | `string \| number \| null` | No | — |
+| `user_id` | `string \| number \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `kind` | `string \| number \| null` | No | — |
+| `config` | `Record<string, JsonValue> \| null` | No | — |
+| `state` | `string \| number \| null` | No | — |
+| `binding_target` | `string \| number \| null` | No | — |
+| `session_policy` | `string \| number \| null` | No | — |
+| `concurrency_limit` | `number \| string \| null` | No | — |
+| `max_attempts` | `number \| string \| null` | No | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `updated_at` | `string \| number \| null` | No | — |
+| `reason` | `JsonValue \| null` | No | — |
+| `allowed_actions` | `(string \| number)[] \| null` | No | — |
+| `blocked_actions` | `Record<string, JsonValue> \| null` | No | — |
+
+
+
+---
+
+## delete
+
+`triggers.delete`
+
+Deletes a trigger with its events.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.langflow.api.triggers.delete({ trigger_id: 'c3ac0738-26ff-4f08-8a86-8cba8e73e941' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `trigger_id` | `string \| number` | Yes | Trigger, from triggers.list |
+
+
+
+**Output:** `null`
+
+
+---
+
+## disable
+
+`triggers.disable`
+
+Turns a trigger off. The flow no longer runs by itself until triggers.enable.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.langflow.api.triggers.disable({ trigger_id: 'c3ac0738-26ff-4f08-8a86-8cba8e73e941' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `trigger_id` | `string \| number` | Yes | Trigger, from triggers.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `flow_id` | `string \| number \| null` | No | — |
+| `user_id` | `string \| number \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `kind` | `string \| number \| null` | No | — |
+| `config` | `Record<string, JsonValue> \| null` | No | — |
+| `state` | `string \| number \| null` | No | — |
+| `binding_target` | `string \| number \| null` | No | — |
+| `session_policy` | `string \| number \| null` | No | — |
+| `concurrency_limit` | `number \| string \| null` | No | — |
+| `max_attempts` | `number \| string \| null` | No | — |
+| `next_fire_at` | `string \| number \| null` | No | — |
+| `last_fired_at` | `string \| number \| null` | No | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `updated_at` | `string \| number \| null` | No | — |
+| `reason` | `JsonValue \| null` | No | — |
+| `allowed_actions` | `(string \| number)[] \| null` | No | — |
+| `blocked_actions` | `Record<string, JsonValue> \| null` | No | — |
+
+
+
+---
+
+## enable
+
+`triggers.enable`
+
+Turns a trigger on. From then on it runs its flow.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.langflow.api.triggers.enable({ trigger_id: 'c3ac0738-26ff-4f08-8a86-8cba8e73e941' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `trigger_id` | `string \| number` | Yes | Trigger, from triggers.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `flow_id` | `string \| number \| null` | No | — |
+| `user_id` | `string \| number \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `kind` | `string \| number \| null` | No | — |
+| `config` | `Record<string, JsonValue> \| null` | No | — |
+| `state` | `string \| number \| null` | No | — |
+| `binding_target` | `string \| number \| null` | No | — |
+| `session_policy` | `string \| number \| null` | No | — |
+| `concurrency_limit` | `number \| string \| null` | No | — |
+| `max_attempts` | `number \| string \| null` | No | — |
+| `next_fire_at` | `string \| number \| null` | No | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `updated_at` | `string \| number \| null` | No | — |
+| `allowed_actions` | `(string \| number)[] \| null` | No | — |
+| `blocked_actions` | `Record<string, JsonValue> \| null` | No | — |
+
+
+
+---
+
+## get
+
+`triggers.get`
+
+Gives one trigger with its times, state and last error.
+
+**Risk:** `read`
+
+```ts
+await corsair.langflow.api.triggers.get({ trigger_id: 'c3ac0738-26ff-4f08-8a86-8cba8e73e941' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `trigger_id` | `string \| number` | Yes | Trigger, from triggers.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `flow_id` | `string \| number \| null` | No | — |
+| `user_id` | `string \| number \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `kind` | `string \| number \| null` | No | — |
+| `config` | `Record<string, JsonValue> \| null` | No | — |
+| `state` | `string \| number \| null` | No | — |
+| `binding_target` | `string \| number \| null` | No | — |
+| `session_policy` | `string \| number \| null` | No | — |
+| `concurrency_limit` | `number \| string \| null` | No | — |
+| `max_attempts` | `number \| string \| null` | No | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `updated_at` | `string \| number \| null` | No | — |
+| `reason` | `JsonValue \| null` | No | — |
+| `allowed_actions` | `(string \| number)[] \| null` | No | — |
+| `blocked_actions` | `Record<string, JsonValue> \| null` | No | — |
+
+
+
+---
+
+## list
+
+`triggers.list`
+
+Lists what starts your flows: schedules, webhooks and events of other apps.
+
+**Risk:** `read`
+
+```ts
+await corsair.langflow.api.triggers.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `flow_id` | `string` | No | Flow, from flows.list |
+| `state` | `pending \| active \| paused \| expired \| needs_reconnect \| error \| dead` | No | Only triggers in this state |
+| `limit` | `number` | No | Records to give |
+| `offset` | `number` | No | Records to leave out at the start |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  flow_id?: string | number | null,
+  user_id?: string | number | null,
+  name?: string | number | null,
+  kind?: string | number | null,
+  config?: Record<string, JsonValue> | null,
+  state?: string | number | null,
+  binding_target?: string | number | null,
+  session_policy?: string | number | null,
+  concurrency_limit?: number | string | null,
+  max_attempts?: number | string | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null,
+  allowed_actions?: (string | number)[] | null,
+  blocked_actions?: Record<string, JsonValue> | null,
+  flow_name?: string | number | null,
+  next_fire_at?: string | number | null,
+  last_fired_at?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listEvents
+
+`triggers.listEvents`
+
+Lists the times a trigger fired, with the result.
+
+**Risk:** `read`
+
+```ts
+await corsair.langflow.api.triggers.listEvents({ trigger_id: 'c3ac0738-26ff-4f08-8a86-8cba8e73e941' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `trigger_id` | `string \| number` | Yes | Trigger, from triggers.list |
+| `limit` | `number` | No | Records to give |
+| `offset` | `number` | No | Records to leave out at the start |
+| `filter` | `failed \| skipped \| replays \| tests` | No | Only failed or skipped events, only replays, or only tests |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  trigger_id?: string | number | null,
+  dedupe_key?: string | number | null,
+  state?: string | number | null,
+  attempt?: number | string | null,
+  available_at?: string | number | null,
+  payload?: Record<string, JsonValue> | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null,
+  session_id?: string | number | null,
+  job_id?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## replay
+
+`triggers.replay`
+
+Runs the flow again for an earlier event, with everything it does and costs.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.langflow.api.triggers.replay({ trigger_id: 'c3ac0738-26ff-4f08-8a86-8cba8e73e941', event_id: 'c3ac0738-26ff-4f08-8a86-8cba8e73e941' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `trigger_id` | `string \| number` | Yes | Trigger, from triggers.list |
+| `event_id` | `string` | Yes | Event to run again, from triggers.listEvents |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `trigger_id` | `string \| number \| null` | No | — |
+| `dedupe_key` | `string \| number \| null` | No | — |
+| `state` | `string \| number \| null` | No | — |
+| `attempt` | `number \| string \| null` | No | — |
+| `available_at` | `string \| number \| null` | No | — |
+| `payload` | `Record<string, JsonValue> \| null` | No | — |
+| `replay_of_event_id` | `string \| number \| null` | No | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `updated_at` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## test
+
+`triggers.test`
+
+Fires a trigger once as a test, even one that is turned off. The flow really runs.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.langflow.api.triggers.test({ trigger_id: 'c3ac0738-26ff-4f08-8a86-8cba8e73e941' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `trigger_id` | `string \| number` | Yes | Trigger, from triggers.list |
+| `payload` | `Record<string, JsonValue>` | No | Data to hand to the flow, as the real event would |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `trigger_id` | `string \| number \| null` | No | — |
+| `dedupe_key` | `string \| number \| null` | No | — |
+| `state` | `string \| number \| null` | No | — |
+| `attempt` | `number \| string \| null` | No | — |
+| `available_at` | `string \| number \| null` | No | — |
+| `payload` | `Record<string, JsonValue> \| null` | No | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `updated_at` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## updateSchedule
+
+`triggers.updateSchedule`
+
+Changes the name, times or tries of a schedule. Another kind of trigger is refused. Fields left out stay.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.langflow.api.triggers.updateSchedule({ trigger_id: 'c3ac0738-26ff-4f08-8a86-8cba8e73e941', name: 'Every morning' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `trigger_id` | `string \| number` | Yes | Trigger, from triggers.list |
+| `name` | `string` | No | New name |
+| `config` | `object` | No | New times, in place of the old ones. Give one of cron, interval_minutes and run_at |
+| `max_attempts` | `number` | No | Tries for one run before it counts as failed |
+
+<AccordionGroup>
+<Accordion title="config full type">
+
+```text
+{
+  cron?: string,
+  interval_minutes?: number,
+  run_at?: string,
+  timezone: string,
+  catchup_policy?: coalesce | skip
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `flow_id` | `string \| number \| null` | No | — |
+| `user_id` | `string \| number \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `kind` | `string \| number \| null` | No | — |
+| `config` | `Record<string, JsonValue> \| null` | No | — |
+| `state` | `string \| number \| null` | No | — |
+| `binding_target` | `string \| number \| null` | No | — |
+| `session_policy` | `string \| number \| null` | No | — |
+| `concurrency_limit` | `number \| string \| null` | No | — |
+| `max_attempts` | `number \| string \| null` | No | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `updated_at` | `string \| number \| null` | No | — |
+| `reason` | `JsonValue \| null` | No | — |
+| `allowed_actions` | `(string \| number)[] \| null` | No | — |
+| `blocked_actions` | `Record<string, JsonValue> \| null` | No | — |
+
+
+
+---
+

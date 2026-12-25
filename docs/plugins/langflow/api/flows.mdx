@@ -1,0 +1,600 @@
+---
+title: "Langflow API: Flows"
+sidebarTitle: "Flows"
+description: "Langflow API reference for Flows: 12 `langflow.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Langflow API reference](/plugins/langflow/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`flows.create`
+
+Makes a new private flow, empty or from what flows.export gives. It runs only when something starts it. Keys and passwords have to be added in Langflow.
+
+**Risk:** `write`
+
+```ts
+await corsair.langflow.api.flows.create({
+	name: 'Support answers',
+	data: {
+		nodes: [],
+		edges: [],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Name. When there is one with it, a number is added |
+| `description` | `string` | No | What it does |
+| `data` | `object` | Yes | The flow itself, from data in flows.export. Empty lists make an empty flow |
+| `folder_id` | `string` | No | Project to put it in, from projects.list. Left out, the default one |
+| `endpoint_name` | `string` | No | Short name for its address. When it is taken, a number is added |
+| `tags` | `string[]` | No | Tags |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  nodes: Record<string, JsonValue>[],
+  edges: Record<string, JsonValue>[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| number \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+| `is_component` | `boolean \| number \| string \| null` | No | — |
+| `updated_at` | `string \| number \| null` | No | — |
+| `webhook` | `boolean \| number \| string \| null` | No | — |
+| `endpoint_name` | `string \| number \| null` | No | — |
+| `locked` | `boolean \| number \| string \| null` | No | — |
+| `mcp_enabled` | `boolean \| number \| string \| null` | No | — |
+| `access_type` | `string \| number \| null` | No | — |
+| `flow_type` | `string \| number \| null` | No | — |
+| `a2a_enabled` | `boolean \| number \| string \| null` | No | — |
+| `id` | `string \| number` | Yes | — |
+| `user_id` | `string \| number \| null` | No | — |
+| `folder_id` | `string \| number \| null` | No | — |
+| `version_token` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## delete
+
+`flows.delete`
+
+Deletes a flow for good, with its chats, schedules and history, even when it is locked. Apps that call it stop working.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.langflow.api.flows.delete({ flow_id: '85e3bffc-da09-4730-9425-f0d7ddd09fd2' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `flow_id` | `string \| number` | Yes | Flow, from flows.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `message` | `string \| number` | Yes | — |
+
+
+
+---
+
+## deleteBuilds
+
+`flows.deleteBuilds`
+
+Clears what the components of a flow last gave. The flow stays as it is.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.langflow.api.flows.deleteBuilds({ flow_id: '85e3bffc-da09-4730-9425-f0d7ddd09fd2' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `flow_id` | `string` | Yes | Flow, from flows.list |
+
+
+
+**Output:** `null`
+
+
+---
+
+## export
+
+`flows.export`
+
+Gives the whole flow as Langflow stores it, to keep or to make a copy with flows.create. Keys and passwords are left out. It can be large.
+
+**Risk:** `read`
+
+```ts
+await corsair.langflow.api.flows.export({ flow_id: '85e3bffc-da09-4730-9425-f0d7ddd09fd2' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `flow_id` | `string` | Yes | Flow, from flows.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `is_component` | `boolean \| number \| string \| null` | No | — |
+| `locked` | `boolean \| number \| string \| null` | No | — |
+| `last_modified_by` | `string \| number \| null` | No | — |
+| `flow_type` | `string \| number \| null` | No | — |
+| `webhook` | `boolean \| number \| string \| null` | No | — |
+| `a2a_enabled` | `boolean \| number \| string \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `data` | `Record<string, JsonValue> \| null` | No | — |
+| `id` | `string \| number` | Yes | — |
+| `anonymous_access_revoked` | `boolean \| number \| string \| null` | No | — |
+| `mcp_enabled` | `boolean \| number \| string \| null` | No | — |
+| `version_token` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## get
+
+`flows.get`
+
+Shows a flow: its settings, its components with their ids and values, and how they are connected. Code, keys and passwords are left out.
+
+**Risk:** `read`
+
+```ts
+await corsair.langflow.api.flows.get({ flow_id: '85e3bffc-da09-4730-9425-f0d7ddd09fd2' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `flow_id` | `string \| number` | Yes | Flow, from flows.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| number \| null` | No | — |
+| `is_component` | `boolean \| number \| string \| null` | No | — |
+| `updated_at` | `string \| number \| null` | No | — |
+| `webhook` | `boolean \| number \| string \| null` | No | — |
+| `locked` | `boolean \| number \| string \| null` | No | — |
+| `mcp_enabled` | `boolean \| number \| string \| null` | No | — |
+| `access_type` | `string \| number \| null` | No | — |
+| `flow_type` | `string \| number \| null` | No | — |
+| `a2a_enabled` | `boolean \| number \| string \| null` | No | — |
+| `id` | `string \| number` | Yes | — |
+| `user_id` | `string \| number \| null` | No | — |
+| `folder_id` | `string \| number \| null` | No | — |
+| `version_token` | `string \| number \| null` | No | — |
+| `components` | `object[] \| null` | No | — |
+| `connections` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="components full type">
+
+```text
+{
+  id?: string | number | null,
+  type?: string | number | null,
+  name?: string | number | null,
+  values?: Record<string, JsonValue> | null,
+  hidden?: (string | number)[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="connections full type">
+
+```text
+{
+  from?: string | number | null,
+  output?: string | number | null,
+  to?: string | number | null,
+  setting?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`flows.list`
+
+Lists flows with name, project and address, without what is inside them.
+
+**Risk:** `read`
+
+```ts
+await corsair.langflow.api.flows.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `folder_id` | `string` | No | Only flows of this project, from projects.list |
+| `flow_type` | `workflow \| agent` | No | Only flows of this type |
+| `page` | `number` | No | Page to give, from 1 |
+| `size` | `number` | No | Records on one page |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `total` | `number \| string \| null` | No | — |
+| `page` | `number \| string \| null` | No | — |
+| `size` | `number \| string \| null` | No | — |
+| `pages` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  name?: string | number | null,
+  description?: string | number | null,
+  is_component?: boolean | number | string | null,
+  updated_at?: string | number | null,
+  mcp_enabled?: boolean | number | string | null,
+  access_type?: string | number | null,
+  flow_type?: string | number | null,
+  a2a_enabled?: boolean | number | string | null,
+  id?: string | number | null,
+  folder_id?: string | number | null,
+  endpoint_name?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listBuilds
+
+`flows.listBuilds`
+
+Shows what each component of a flow last gave, and whether it worked.
+
+**Risk:** `read`
+
+```ts
+await corsair.langflow.api.flows.listBuilds({ flow_id: '85e3bffc-da09-4730-9425-f0d7ddd09fd2' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `flow_id` | `string` | Yes | Flow, from flows.list |
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+Record<string, {
+  ChatInput-aaaaa?: {
+    timestamp?: string | number | null,
+    id?: string | number | null,
+    data?: Record<string, JsonValue> | null,
+    artifacts?: Record<string, JsonValue> | null,
+    params?: string | number | null,
+    valid?: boolean | number | string | null,
+    flow_id?: string | number | null,
+    job_id?: string | number | null,
+    build_id?: string | number | null
+  }[] | null,
+  LanguageModel-ddddd?: {
+    timestamp?: string | number | null,
+    id?: string | number | null,
+    data?: Record<string, JsonValue> | null,
+    artifacts?: Record<string, JsonValue> | null,
+    params?: string | number | null,
+    valid?: boolean | number | string | null,
+    flow_id?: string | number | null,
+    job_id?: string | number | null,
+    build_id?: string | number | null
+  }[] | null
+}>
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listTransactions
+
+`flows.listTransactions`
+
+Lists what went in and out of each component of a flow, newest first.
+
+**Risk:** `read`
+
+```ts
+await corsair.langflow.api.flows.listTransactions({ flow_id: '85e3bffc-da09-4730-9425-f0d7ddd09fd2' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `flow_id` | `string` | Yes | Flow, from flows.list |
+| `page` | `number` | No | Page to give, from 1 |
+| `size` | `number` | No | Records on one page |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `total` | `number \| string \| null` | No | — |
+| `page` | `number \| string \| null` | No | — |
+| `size` | `number \| string \| null` | No | — |
+| `pages` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: string | number | null,
+  timestamp?: string | number | null,
+  vertex_id?: string | number | null,
+  inputs?: Record<string, JsonValue> | null,
+  outputs?: Record<string, JsonValue> | null,
+  status?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## setAccess
+
+`flows.setAccess`
+
+Makes a flow public or private. A public one can be used by anyone who has the link, with all it does and costs.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.langflow.api.flows.setAccess({ flow_id: '85e3bffc-da09-4730-9425-f0d7ddd09fd2', access_type: 'PRIVATE' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `flow_id` | `string \| number` | Yes | Flow, from flows.list |
+| `access_type` | `PRIVATE \| PUBLIC` | Yes | PUBLIC lets anyone with the link chat with the flow without signing in, on your cost. PRIVATE takes that back |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| number \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+| `is_component` | `boolean \| number \| string \| null` | No | — |
+| `updated_at` | `string \| number \| null` | No | — |
+| `webhook` | `boolean \| number \| string \| null` | No | — |
+| `locked` | `boolean \| number \| string \| null` | No | — |
+| `mcp_enabled` | `boolean \| number \| string \| null` | No | — |
+| `access_type` | `string \| number \| null` | No | — |
+| `flow_type` | `string \| number \| null` | No | — |
+| `a2a_enabled` | `boolean \| number \| string \| null` | No | — |
+| `id` | `string \| number` | Yes | — |
+| `user_id` | `string \| number \| null` | No | — |
+| `folder_id` | `string \| number \| null` | No | — |
+| `version_token` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## setMcp
+
+`flows.setMcp`
+
+Offers a flow as a tool to MCP clients, or takes it away. Clients that may use the project can then run it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.langflow.api.flows.setMcp({ flow_id: '85e3bffc-da09-4730-9425-f0d7ddd09fd2', mcp_enabled: false });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `flow_id` | `string \| number` | Yes | Flow, from flows.list |
+| `mcp_enabled` | `boolean` | Yes | true offers the flow as a tool to the MCP clients of its project, false takes it away |
+| `action_name` | `string` | No | Name of the tool |
+| `action_description` | `string` | No | What the tool does, for the model that picks it |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| number \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+| `is_component` | `boolean \| number \| string \| null` | No | — |
+| `updated_at` | `string \| number \| null` | No | — |
+| `webhook` | `boolean \| number \| string \| null` | No | — |
+| `locked` | `boolean \| number \| string \| null` | No | — |
+| `mcp_enabled` | `boolean \| number \| string \| null` | No | — |
+| `action_name` | `string \| number \| null` | No | — |
+| `action_description` | `string \| number \| null` | No | — |
+| `access_type` | `string \| number \| null` | No | — |
+| `flow_type` | `string \| number \| null` | No | — |
+| `a2a_enabled` | `boolean \| number \| string \| null` | No | — |
+| `id` | `string \| number` | Yes | — |
+| `user_id` | `string \| number \| null` | No | — |
+| `folder_id` | `string \| number \| null` | No | — |
+| `version_token` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## update
+
+`flows.update`
+
+Changes the name, description, project, address or lock of a flow. Fields left out stay.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.langflow.api.flows.update({ flow_id: '85e3bffc-da09-4730-9425-f0d7ddd09fd2', name: 'Support answers' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `flow_id` | `string \| number` | Yes | Flow, from flows.list |
+| `name` | `string` | No | New name, which none of your flows has |
+| `description` | `string` | No | New description. An empty text clears it |
+| `folder_id` | `string` | No | Project to move it to, from projects.list |
+| `endpoint_name` | `string \| null` | No | New short name for its address, which apps may be using. null takes it away |
+| `locked` | `boolean` | No | true stops changes to the flow in the editor and here |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| number \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+| `is_component` | `boolean \| number \| string \| null` | No | — |
+| `updated_at` | `string \| number \| null` | No | — |
+| `webhook` | `boolean \| number \| string \| null` | No | — |
+| `locked` | `boolean \| number \| string \| null` | No | — |
+| `mcp_enabled` | `boolean \| number \| string \| null` | No | — |
+| `access_type` | `string \| number \| null` | No | — |
+| `flow_type` | `string \| number \| null` | No | — |
+| `a2a_enabled` | `boolean \| number \| string \| null` | No | — |
+| `id` | `string \| number` | Yes | — |
+| `user_id` | `string \| number \| null` | No | — |
+| `folder_id` | `string \| number \| null` | No | — |
+| `version_token` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## updateComponent
+
+`flows.updateComponent`
+
+Changes settings of one component in a flow, such as a prompt or a model name, for everyone who uses the flow. The rest of the flow stays. A setting fed by a connection keeps coming from there.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.langflow.api.flows.updateComponent({
+	flow_id: '85e3bffc-da09-4730-9425-f0d7ddd09fd2',
+	component_id: 'ChatOutput-ccccc',
+	values: { sender_name: 'Assistant' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `flow_id` | `string \| number` | Yes | Flow, from flows.list |
+| `component_id` | `string` | Yes | Component, from flows.get |
+| `values` | `Record<string, JsonValue>` | Yes | Settings to change, by the names in flows.get, with their new values. Keys, passwords and code cannot be set here |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| number \| null` | No | — |
+| `is_component` | `boolean \| number \| string \| null` | No | — |
+| `updated_at` | `string \| number \| null` | No | — |
+| `webhook` | `boolean \| number \| string \| null` | No | — |
+| `locked` | `boolean \| number \| string \| null` | No | — |
+| `mcp_enabled` | `boolean \| number \| string \| null` | No | — |
+| `access_type` | `string \| number \| null` | No | — |
+| `flow_type` | `string \| number \| null` | No | — |
+| `a2a_enabled` | `boolean \| number \| string \| null` | No | — |
+| `id` | `string \| number` | Yes | — |
+| `user_id` | `string \| number \| null` | No | — |
+| `folder_id` | `string \| number \| null` | No | — |
+| `version_token` | `string \| number \| null` | No | — |
+
+
+
+---
+

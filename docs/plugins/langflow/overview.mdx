@@ -1,0 +1,137 @@
+---
+title: "Langflow plugin"
+sidebarTitle: "Overview"
+description: "Work with your own Langflow server: run flows, look into what they did, change their settings, put them on a schedule, test them against datasets, and manage files, chats, projects and people."
+---
+
+Use **Langflow** through Corsair: one client, typed API calls.
+
+In Langflow, open Settings &gt; Langflow API Keys and make a key. The server address is the one you open Langflow at, such as https://langflow.example.org. Corsair has to reach it over HTTPS from the internet.
+
+Made for Langflow 1.14 and later. The key acts as the person who made it. A flow runs with everything it contains: it can call models that cost money, send messages and run code on the server, so every operation that starts one is marked as such. Keys and passwords inside flows are never shown: flows.get and flows.export leave them out, and they cannot be set here. Use global variables in Langflow for them. A chat goes by its session: without a session_id, all runs of a flow share one and its memory.
+
+[Langflow API reference](https://docs.langflow.org/api-reference-api-examples)
+
+**What you get:**
+
+- 87 typed API operations
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/langflow better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/langflow better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/langflow better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/langflow better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { langflow } from '@corsair-dev/langflow';
+
+export const corsair = createCorsair({
+	plugins: [
+		langflow({
+			authType: 'api_key',
+		}),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="API Key (Recommended)">
+
+Before the first authenticated call, store the Langflow credentials for the selected tenant and account. Supply `api_key`, `base_url`. With Hub, enter the values together on the connect page. Keep secrets out of shell arguments. See [API key auth](/concepts/api-key).
+
+```ts
+langflow({
+	authType: 'api_key',
+})
+```
+
+More: [API Key](/concepts/api-key)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'langflow',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**Find the flows**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.langflow.api.flows.list({ page: 1, size: 50 });
+```
+
+
+**Make a project**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.langflow.api.projects.create({ name: 'Support' });
+```
+
+
+See the full list on the [API](/plugins/langflow/api) page.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/langflow/api">
+    Every `langflow.api.*` operation with input and output types.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>

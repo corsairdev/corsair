@@ -1,0 +1,250 @@
+---
+title: "Langflow API: Runs"
+sidebarTitle: "Runs"
+description: "Langflow API reference for Runs: 6 `langflow.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Langflow API reference](/plugins/langflow/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`runs.get`
+
+Gives the state of a run from runs.start, and its answer when it is done. A failed run comes back with status failed and the reason.
+
+**Risk:** `read`
+
+```ts
+await corsair.langflow.api.runs.get({ job_id: 'c3ac0738-26ff-4f08-8a86-8cba8e73e941' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job_id` | `string` | Yes | Run, from runs.start |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `flow_id` | `string \| number \| null` | No | — |
+| `session_id` | `string \| number \| null` | No | — |
+| `job_id` | `string \| number \| null` | No | — |
+| `object` | `string \| number \| null` | No | — |
+| `created_timestamp` | `string \| number \| null` | No | — |
+| `status` | `JsonValue \| null` | No | — |
+| `output` | `JsonValue \| null` | No | — |
+| `errors` | `JsonValue[] \| null` | No | — |
+| `warnings` | `(string \| number)[] \| null` | No | — |
+| `inputs` | `Record<string, JsonValue> \| null` | No | — |
+| `globals` | `Record<string, string \| number> \| null` | No | — |
+| `outputs` | `Record<string, JsonValue> \| null` | No | — |
+| `human_request` | `Record<string, JsonValue> \| null` | No | — |
+
+
+
+---
+
+## listPending
+
+`runs.listPending`
+
+Lists runs of a flow that wait for a person to decide something.
+
+**Risk:** `read`
+
+```ts
+await corsair.langflow.api.runs.listPending({ flow_id: '85e3bffc-da09-4730-9425-f0d7ddd09fd2' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `flow_id` | `string` | Yes | Flow, from flows.list |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  job_id?: string | number | null,
+  flow_id?: string | number | null,
+  created_at?: string | number | null,
+  request_id?: string | number | null,
+  kind?: string | number | null,
+  prompt?: string | number | null,
+  options?: {
+    action_id?: string | number | null,
+    label?: string | number | null
+  }[] | null,
+  allowed_decisions?: (string | number)[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## resume
+
+`runs.resume`
+
+Answers the question a run waits for, and the run goes on with whatever it does next.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.langflow.api.runs.resume({ job_id: 'c3ac0738-26ff-4f08-8a86-8cba8e73e941', request_id: 'HumanInput-ddddd:0dbc29ab', action_id: 'approve' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job_id` | `string \| number` | Yes | Run, from runs.start |
+| `request_id` | `string` | Yes | The question, from runs.listPending |
+| `action_id` | `string` | Yes | The answer, one of allowed_decisions of the question |
+| `args` | `Record<string, JsonValue>` | No | Only for the answer edit: what the tool gets, in place of what the agent had chosen |
+| `message` | `string` | No | Only for the answers reject and respond: words for the agent |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job_id` | `string \| number \| null` | No | — |
+| `status` | `string \| number \| null` | No | — |
+| `message` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## run
+
+`runs.run`
+
+Runs a flow and waits for its answer. The flow can call models that cost money, send messages and change things elsewhere. Use runs.start for one that takes longer than two minutes.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.langflow.api.runs.run({ flow_id: '85e3bffc-da09-4730-9425-f0d7ddd09fd2', input_value: 'hello' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `flow_id` | `string` | Yes | Flow, from flows.list |
+| `input_value` | `string` | Yes | What to say to the flow |
+| `session_id` | `string` | No | Chat this belongs to. Any text you choose. Runs with the same one share their memory. Left out, all runs of the flow share one chat |
+| `tweaks` | `Record<string, Record<string, JsonValue>>` | No | Settings for this run only: component id, then setting and value. flows.get shows the ids and settings. A name the flow does not have is refused |
+| `output_ids` | `string[]` | No | Components whose output you want as the answer, by id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `flow_id` | `string \| number \| null` | No | — |
+| `session_id` | `string \| number \| null` | No | — |
+| `job_id` | `string \| number \| null` | No | — |
+| `object` | `string \| number \| null` | No | — |
+| `created_timestamp` | `string \| number \| null` | No | — |
+| `status` | `string \| number \| null` | No | — |
+| `output` | `Record<string, JsonValue> \| null` | No | — |
+| `errors` | `JsonValue[] \| null` | No | — |
+| `warnings` | `JsonValue[] \| null` | No | — |
+| `outputs` | `Record<string, JsonValue> \| null` | No | — |
+| `has_errors` | `boolean \| number \| string \| null` | No | — |
+
+
+
+---
+
+## start
+
+`runs.start`
+
+Starts a flow and comes back at once with the id of the run, for runs.get. The flow can call models that cost money, send messages and change things elsewhere.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.langflow.api.runs.start({ flow_id: '85e3bffc-da09-4730-9425-f0d7ddd09fd2', input_value: 'hello' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `flow_id` | `string` | Yes | Flow, from flows.list |
+| `input_value` | `string` | Yes | What to say to the flow |
+| `session_id` | `string` | No | Chat this belongs to. Any text you choose. Runs with the same one share their memory. Left out, all runs of the flow share one chat |
+| `tweaks` | `Record<string, Record<string, JsonValue>>` | No | Settings for this run only: component id, then setting and value. flows.get shows the ids and settings. A name the flow does not have is refused |
+| `files` | `string[]` | No | Files to add, by the path that files.upload and files.list give |
+| `idempotency_key` | `string` | No | Any text you choose. A second start with the same one gives the first run back |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `flow_id` | `string \| number \| null` | No | — |
+| `job_id` | `string \| number \| null` | No | — |
+| `object` | `string \| number \| null` | No | — |
+| `created_timestamp` | `string \| number \| null` | No | — |
+| `status` | `string \| number \| null` | No | — |
+| `errors` | `JsonValue[] \| null` | No | — |
+
+
+
+---
+
+## stop
+
+`runs.stop`
+
+Stops a run. What it did until then stays.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.langflow.api.runs.stop({ job_id: 'c3ac0738-26ff-4f08-8a86-8cba8e73e941' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job_id` | `string` | Yes | Run, from runs.start |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `job_id` | `string \| number \| null` | No | — |
+| `message` | `string \| number \| null` | No | — |
+
+
+
+---
+

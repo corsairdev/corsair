@@ -768,6 +768,7 @@ export const BaseProviders = [
 	'jobtread',
 	'karbon',
 	'krisp',
+	'langflow',
 	'learndash',
 	'lessannoyingcrm',
 	'lofty',
@@ -2630,6 +2631,7 @@ export const ProviderDisplayNames = {
 	jobtread: 'JobTread',
 	karbon: 'Karbon',
 	krisp: 'Krisp',
+	langflow: 'Langflow',
 	learndash: 'LearnDash',
 	lessannoyingcrm: 'Less Annoying CRM',
 	lofty: 'Lofty',
@@ -4499,6 +4501,7 @@ export type AllProviders =
 	| 'jobtread'
 	| 'karbon'
 	| 'krisp'
+	| 'langflow'
 	| 'learndash'
 	| 'lessannoyingcrm'
 	| 'lofty'

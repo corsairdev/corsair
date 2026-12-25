@@ -1,0 +1,481 @@
+---
+title: "Langflow API: Evaluations"
+sidebarTitle: "Evaluations"
+description: "Langflow API reference for Evaluations: 8 `langflow.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Langflow API reference](/plugins/langflow/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## check
+
+`evaluations.check`
+
+Says whether a flow can be evaluated, and lists its outputs and models.
+
+**Risk:** `read`
+
+```ts
+await corsair.langflow.api.evaluations.check({ flow_id: '85e3bffc-da09-4730-9425-f0d7ddd09fd2' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `flow_id` | `string` | Yes | Flow, from flows.list |
+| `output_vertex_id` | `string` | No | Output to check, when the flow has several |
+| `flow_version_id` | `string` | No | Version of the flow |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `blocking` | `JsonValue[] \| null` | No | — |
+| `warnings` | `JsonValue[] \| null` | No | — |
+| `output_vertices` | `object[] \| null` | No | — |
+| `model_pickers` | `JsonValue[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="output_vertices full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`evaluations.create`
+
+Sets up a test of a flow against a dataset. Nothing runs until evaluations.start.
+
+**Risk:** `write`
+
+```ts
+await corsair.langflow.api.evaluations.create({
+	flow_id: '85e3bffc-da09-4730-9425-f0d7ddd09fd2',
+	dataset_id: 'c3ac0738-26ff-4f08-8a86-8cba8e73e941',
+	scorers: [{ type: 'contains', name: 'contains' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `flow_id` | `string` | Yes | Flow, from flows.list |
+| `dataset_id` | `string` | Yes | Dataset, from datasets.list |
+| `name` | `string` | No | Name. Left out, one is made from the flow |
+| `scorers` | `object[]` | Yes | How to judge the answers |
+| `pass_threshold` | `number` | No | Score an item needs to pass, from 0 to 1. Left out, 0.5 |
+| `output_vertex_id` | `string` | No | Component whose output is judged, from evaluations.check. Needed when the flow has several |
+
+<AccordionGroup>
+<Accordion title="scorers full type">
+
+```text
+{
+  type: exact_match | contains | similarity | llm_judge,
+  name: string,
+  weight?: number,
+  config?: Record<string, JsonValue>
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `flow_id` | `string \| number \| null` | No | — |
+| `flow_name` | `string \| number \| null` | No | — |
+| `dataset_id` | `string \| number \| null` | No | — |
+| `dataset_name` | `string \| number \| null` | No | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `project_id` | `string \| number \| null` | No | — |
+| `scorers` | `object[] \| null` | No | — |
+| `pass_threshold` | `number \| string \| null` | No | — |
+| `updated_at` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="scorers full type">
+
+```text
+{
+  type?: string | number | null,
+  name?: string | number | null,
+  weight?: number | string | null,
+  config?: Record<string, JsonValue> | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`evaluations.delete`
+
+Deletes an evaluation with all its runs and results.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.langflow.api.evaluations.delete({ evaluation_id: 'c3ac0738-26ff-4f08-8a86-8cba8e73e941' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `evaluation_id` | `string \| number` | Yes | Evaluation, from evaluations.list |
+
+
+
+**Output:** `null`
+
+
+---
+
+## estimate
+
+`evaluations.estimate`
+
+Estimates the model calls, tokens and cost of a run in US dollars, without running anything.
+
+**Risk:** `read`
+
+```ts
+await corsair.langflow.api.evaluations.estimate({ flow_id: '85e3bffc-da09-4730-9425-f0d7ddd09fd2', dataset_id: 'c3ac0738-26ff-4f08-8a86-8cba8e73e941' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `flow_id` | `string` | Yes | Flow, from flows.list |
+| `dataset_id` | `string` | Yes | Dataset, from datasets.list |
+| `scorers` | `object[]` | No | The scorers you plan to use |
+| `model_overrides` | `object[]` | No | Other models to use in this run only |
+
+<AccordionGroup>
+<Accordion title="scorers full type">
+
+```text
+{
+  type: exact_match | contains | similarity | llm_judge,
+  name: string,
+  weight?: number,
+  config?: Record<string, JsonValue>
+}[]
+```
+</Accordion>
+
+<Accordion title="model_overrides full type">
+
+```text
+{
+  node_id: string,
+  field: string,
+  value: Record<string, JsonValue>[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `number \| string \| null` | No | — |
+| `basis` | `string \| number \| null` | No | — |
+| `llm_calls` | `number \| string \| null` | No | — |
+| `judge_calls` | `number \| string \| null` | No | — |
+| `flow_tokens_low` | `number \| string \| null` | No | — |
+| `flow_tokens_high` | `number \| string \| null` | No | — |
+| `judge_tokens_low` | `number \| string \| null` | No | — |
+| `judge_tokens_high` | `number \| string \| null` | No | — |
+| `tokens_low` | `number \| string \| null` | No | — |
+| `tokens_high` | `number \| string \| null` | No | — |
+| `cost_low` | `number \| string \| null` | No | — |
+| `cost_high` | `number \| string \| null` | No | — |
+| `unpriced_models` | `JsonValue[] \| null` | No | — |
+| `has_agent` | `boolean \| number \| string \| null` | No | — |
+| `variants` | `number \| string \| null` | No | — |
+
+
+
+---
+
+## get
+
+`evaluations.get`
+
+Gives one evaluation.
+
+**Risk:** `read`
+
+```ts
+await corsair.langflow.api.evaluations.get({ evaluation_id: 'c3ac0738-26ff-4f08-8a86-8cba8e73e941' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `evaluation_id` | `string \| number` | Yes | Evaluation, from evaluations.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `name` | `string \| number \| null` | No | — |
+| `project_id` | `string \| number \| null` | No | — |
+| `flow_id` | `string \| number \| null` | No | — |
+| `flow_name` | `string \| number \| null` | No | — |
+| `scorers` | `object[] \| null` | No | — |
+| `pass_threshold` | `number \| string \| null` | No | — |
+| `last_run` | `JsonValue \| null` | No | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `updated_at` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="scorers full type">
+
+```text
+{
+  type?: string | number | null,
+  name?: string | number | null,
+  weight?: number | string | null,
+  config?: Record<string, JsonValue> | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`evaluations.list`
+
+Lists evaluations with their last result.
+
+**Risk:** `read`
+
+```ts
+await corsair.langflow.api.evaluations.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `project_id` | `string` | No | Project, from projects.list |
+| `flow_id` | `string` | No | Flow, from flows.list |
+| `page` | `number` | No | Page to give, from 1 |
+| `size` | `number` | No | Records on one page |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `total` | `number \| string \| null` | No | — |
+| `page` | `number \| string \| null` | No | — |
+| `size` | `number \| string \| null` | No | — |
+| `items` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  project_id?: string | number | null,
+  flow_id?: string | number | null,
+  flow_name?: string | number | null,
+  dataset_id?: string | number | null,
+  dataset_name?: string | number | null,
+  scorers?: {
+    type?: string | number | null,
+    name?: string | number | null,
+    weight?: number | string | null,
+    config?: Record<string, JsonValue> | null
+  }[] | null,
+  pass_threshold?: number | string | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## start
+
+`evaluations.start`
+
+Starts a run: the flow really runs once for every item of the dataset, with everything it does and costs. See evaluations.estimate first.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.langflow.api.evaluations.start({ evaluation_id: 'c3ac0738-26ff-4f08-8a86-8cba8e73e941' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `evaluation_id` | `string \| number` | Yes | Evaluation, from evaluations.list |
+| `model_overrides` | `object[]` | No | Other models to use in this run only |
+
+<AccordionGroup>
+<Accordion title="model_overrides full type">
+
+```text
+{
+  node_id: string,
+  field: string,
+  value: Record<string, JsonValue>[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `evaluation_id` | `string \| number \| null` | No | — |
+| `status` | `string \| number \| null` | No | — |
+| `flow_id` | `string \| number \| null` | No | — |
+| `flow_name` | `string \| number \| null` | No | — |
+| `flow_version_id` | `string \| number \| null` | No | — |
+| `flow_version_number` | `number \| string \| null` | No | — |
+| `flow_version_source` | `string \| number \| null` | No | — |
+| `dataset_id` | `string \| number \| null` | No | — |
+| `dataset_name` | `string \| number \| null` | No | — |
+| `dataset_revision` | `number \| string \| null` | No | — |
+| `config` | `Record<string, JsonValue> \| null` | No | — |
+| `total_items` | `number \| string \| null` | No | — |
+| `completed_items` | `number \| string \| null` | No | — |
+| `failed_items` | `number \| string \| null` | No | — |
+| `passed_items` | `number \| string \| null` | No | — |
+| `estimate` | `Record<string, JsonValue> \| null` | No | — |
+| `created_at` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## update
+
+`evaluations.update`
+
+Changes an evaluation. Fields left out stay, and runs that are done keep their results.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.langflow.api.evaluations.update({ evaluation_id: 'c3ac0738-26ff-4f08-8a86-8cba8e73e941', name: 'Order answers' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `evaluation_id` | `string \| number` | Yes | Evaluation, from evaluations.list |
+| `name` | `string` | No | New name |
+| `dataset_id` | `string` | No | Other dataset, from datasets.list |
+| `scorers` | `object[]` | No | New scorers, in place of all the old ones |
+| `pass_threshold` | `number` | No | Score an item needs to pass, from 0 to 1 |
+| `output_vertex_id` | `string` | No | Component whose output is judged, from evaluations.check |
+
+<AccordionGroup>
+<Accordion title="scorers full type">
+
+```text
+{
+  type: exact_match | contains | similarity | llm_judge,
+  name: string,
+  weight?: number,
+  config?: Record<string, JsonValue>
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `name` | `string \| number \| null` | No | — |
+| `project_id` | `string \| number \| null` | No | — |
+| `flow_id` | `string \| number \| null` | No | — |
+| `flow_name` | `string \| number \| null` | No | — |
+| `dataset_id` | `string \| number \| null` | No | — |
+| `dataset_name` | `string \| number \| null` | No | — |
+| `scorers` | `object[] \| null` | No | — |
+| `pass_threshold` | `number \| string \| null` | No | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `updated_at` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="scorers full type">
+
+```text
+{
+  type?: string | number | null,
+  name?: string | number | null,
+  weight?: number | string | null,
+  config?: Record<string, JsonValue> | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

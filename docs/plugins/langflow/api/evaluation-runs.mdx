@@ -1,0 +1,270 @@
+---
+title: "Langflow API: Evaluation Runs"
+sidebarTitle: "Evaluation Runs"
+description: "Langflow API reference for Evaluation Runs: 5 `langflow.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Langflow API reference](/plugins/langflow/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## cancel
+
+`evaluationRuns.cancel`
+
+Stops a run. The results until then stay.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.langflow.api.evaluationRuns.cancel({ run_id: 'c3ac0738-26ff-4f08-8a86-8cba8e73e941' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `run_id` | `string \| number` | Yes | Run, from evaluationRuns.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `evaluation_id` | `string \| number \| null` | No | — |
+| `status` | `string \| number \| null` | No | — |
+| `flow_id` | `string \| number \| null` | No | — |
+| `flow_name` | `string \| number \| null` | No | — |
+| `flow_version_id` | `string \| number \| null` | No | — |
+| `flow_version_number` | `number \| string \| null` | No | — |
+| `flow_version_source` | `string \| number \| null` | No | — |
+| `dataset_id` | `string \| number \| null` | No | — |
+| `dataset_name` | `string \| number \| null` | No | — |
+| `dataset_revision` | `number \| string \| null` | No | — |
+| `config` | `Record<string, JsonValue> \| null` | No | — |
+| `total_items` | `number \| string \| null` | No | — |
+| `completed_items` | `number \| string \| null` | No | — |
+| `failed_items` | `number \| string \| null` | No | — |
+| `passed_items` | `number \| string \| null` | No | — |
+| `estimate` | `Record<string, JsonValue> \| null` | No | — |
+| `finished_at` | `string \| number \| null` | No | — |
+| `created_at` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## exportCsv
+
+`evaluationRuns.exportCsv`
+
+Gives the results of a run as a CSV file.
+
+**Risk:** `read`
+
+```ts
+await corsair.langflow.api.evaluationRuns.exportCsv({ run_id: 'c3ac0738-26ff-4f08-8a86-8cba8e73e941' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `run_id` | `string \| number` | Yes | Run, from evaluationRuns.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a file id (fil_…): pass it to another app wherever that app takes a file URL, or read its text a page at a time with corsair.files.api files.text. |
+| `sourceUrl` | `string` | No | The app's own short-lived link to this file, when it gives one. Anyone holding it can download the file until sourceUrlExpiresAt. |
+| `sourceUrlExpiresAt` | `string` | No | When sourceUrl stops working (ISO 8601), when the app says. Missing when the app gives no time. |
+
+
+
+---
+
+## get
+
+`evaluationRuns.get`
+
+Gives one run with how far it is and its scores.
+
+**Risk:** `read`
+
+```ts
+await corsair.langflow.api.evaluationRuns.get({ run_id: 'c3ac0738-26ff-4f08-8a86-8cba8e73e941' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `run_id` | `string \| number` | Yes | Run, from evaluationRuns.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `evaluation_id` | `string \| number \| null` | No | — |
+| `status` | `string \| number \| null` | No | — |
+| `flow_id` | `string \| number \| null` | No | — |
+| `flow_name` | `string \| number \| null` | No | — |
+| `flow_version_id` | `string \| number \| null` | No | — |
+| `flow_version_number` | `number \| string \| null` | No | — |
+| `flow_version_source` | `string \| number \| null` | No | — |
+| `dataset_id` | `string \| number \| null` | No | — |
+| `dataset_name` | `string \| number \| null` | No | — |
+| `dataset_revision` | `number \| string \| null` | No | — |
+| `config` | `Record<string, JsonValue> \| null` | No | — |
+| `total_items` | `number \| string \| null` | No | — |
+| `completed_items` | `number \| string \| null` | No | — |
+| `failed_items` | `number \| string \| null` | No | — |
+| `passed_items` | `number \| string \| null` | No | — |
+| `summary` | `Record<string, JsonValue> \| null` | No | — |
+| `estimate` | `Record<string, JsonValue> \| null` | No | — |
+| `started_at` | `string \| number \| null` | No | — |
+| `finished_at` | `string \| number \| null` | No | — |
+| `created_at` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## list
+
+`evaluationRuns.list`
+
+Lists the runs of an evaluation.
+
+**Risk:** `read`
+
+```ts
+await corsair.langflow.api.evaluationRuns.list({ evaluation_id: 'c3ac0738-26ff-4f08-8a86-8cba8e73e941' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `evaluation_id` | `string \| number` | Yes | Evaluation, from evaluations.list |
+| `page` | `number` | No | Page to give, from 1 |
+| `size` | `number` | No | Records on one page |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `total` | `number \| string \| null` | No | — |
+| `page` | `number \| string \| null` | No | — |
+| `size` | `number \| string \| null` | No | — |
+| `items` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: string | number | null,
+  evaluation_id?: string | number | null,
+  status?: string | number | null,
+  flow_id?: string | number | null,
+  flow_name?: string | number | null,
+  flow_version_id?: string | number | null,
+  flow_version_number?: number | string | null,
+  flow_version_source?: string | number | null,
+  dataset_id?: string | number | null,
+  dataset_name?: string | number | null,
+  dataset_revision?: number | string | null,
+  config?: Record<string, JsonValue> | null,
+  total_items?: number | string | null,
+  completed_items?: number | string | null,
+  failed_items?: number | string | null,
+  passed_items?: number | string | null,
+  summary?: Record<string, JsonValue> | null,
+  estimate?: Record<string, JsonValue> | null,
+  started_at?: string | number | null,
+  finished_at?: string | number | null,
+  created_at?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listResults
+
+`evaluationRuns.listResults`
+
+Lists the results of a run, item by item.
+
+**Risk:** `read`
+
+```ts
+await corsair.langflow.api.evaluationRuns.listResults({ run_id: 'c3ac0738-26ff-4f08-8a86-8cba8e73e941' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `run_id` | `string \| number` | Yes | Run, from evaluationRuns.list |
+| `passed` | `boolean` | No | true gives only items that passed, false only the others |
+| `page` | `number` | No | Page to give, from 1 |
+| `size` | `number` | No | Records on one page |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `total` | `number \| string \| null` | No | — |
+| `page` | `number \| string \| null` | No | — |
+| `size` | `number \| string \| null` | No | — |
+| `items` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: string | number | null,
+  position?: number | string | null,
+  input?: string | number | null,
+  expected_output?: string | number | null,
+  actual_output?: string | number | null,
+  output_truncated?: boolean | number | string | null,
+  scores?: Record<string, JsonValue> | null,
+  passed?: boolean | number | string | null,
+  duration_ms?: number | string | null,
+  trace_id?: string | number | null,
+  preview?: boolean | number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,113 @@
+---
+title: "Langflow API: Sessions"
+sidebarTitle: "Sessions"
+description: "Langflow API reference for Sessions: 3 `langflow.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Langflow API reference](/plugins/langflow/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## delete
+
+`sessions.delete`
+
+Deletes a whole chat for good, in every flow that has it. A session that is not there is no error.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.langflow.api.sessions.delete({ session_id: 'visitor-17' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `session_id` | `string \| number` | Yes | Only this chat, from sessions.list |
+
+
+
+**Output:** `null`
+
+
+---
+
+## list
+
+`sessions.list`
+
+Lists the chats of your flows by their session.
+
+**Risk:** `read`
+
+```ts
+await corsair.langflow.api.sessions.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `flow_id` | `string` | No | Flow, from flows.list |
+| `limit` | `number` | No | Records to give |
+| `offset` | `number` | No | Records to leave out at the start |
+
+
+
+**Output:** `(string \| number)[]`
+
+
+---
+
+## rename
+
+`sessions.rename`
+
+Gives a chat another session. When there is a chat with it already, the two become one and cannot be parted again.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.langflow.api.sessions.rename({ old_session_id: 'visitor-17', new_session_id: 'visitor-18' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `old_session_id` | `string \| number` | Yes | Chat, from sessions.list |
+| `new_session_id` | `string` | Yes | Its new session |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  flow_id?: string | number | null,
+  timestamp?: string | number | null,
+  sender?: string | number | null,
+  sender_name?: string | number | null,
+  session_id?: string | number | null,
+  context_id?: string | number | null,
+  text?: string | number | null,
+  files?: JsonValue | null,
+  edit?: boolean | number | string | null,
+  properties?: Record<string, JsonValue> | null,
+  category?: string | number | null,
+  content_blocks?: JsonValue | null,
+  session_metadata?: Record<string, JsonValue> | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

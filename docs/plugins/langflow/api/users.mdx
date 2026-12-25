@@ -1,0 +1,236 @@
+---
+title: "Langflow API: Users"
+sidebarTitle: "Users"
+description: "Langflow API reference for Users: 6 `langflow.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Langflow API reference](/plugins/langflow/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`users.create`
+
+Adds a person who can sign in with a password you choose. Whether they are active at once depends on the server.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.langflow.api.users.create({ username: 'kim@example.org', password: 'made-up-passphrase-1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `username` | `string` | Yes | Name to sign in with, which nobody else has |
+| `password` | `string` | Yes | First password, which you choose. No reply shows it |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `username` | `string \| number \| null` | No | — |
+| `is_active` | `boolean \| number \| string \| null` | No | — |
+| `is_superuser` | `boolean \| number \| string \| null` | No | — |
+| `create_at` | `string \| number \| null` | No | — |
+| `updated_at` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## delete
+
+`users.delete`
+
+Deletes a person for good, with everything they have: flows, files, chats and keys. It goes on in the background after the reply.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.langflow.api.users.delete({ user_id: 'c3ac0738-26ff-4f08-8a86-8cba8e73e941' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `string \| number` | Yes | Person, from users.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `detail` | `string \| number \| null` | No | — |
+| `request_id` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## get
+
+`users.get`
+
+Gives one person. Needs the key of an administrator.
+
+**Risk:** `read`
+
+```ts
+await corsair.langflow.api.users.get({ user_id: 'c3ac0738-26ff-4f08-8a86-8cba8e73e941' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `string \| number` | Yes | Person, from users.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `username` | `string \| number \| null` | No | — |
+| `is_active` | `boolean \| number \| string \| null` | No | — |
+| `is_superuser` | `boolean \| number \| string \| null` | No | — |
+| `create_at` | `string \| number \| null` | No | — |
+| `updated_at` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## list
+
+`users.list`
+
+Lists the people on the server. Needs the key of an administrator.
+
+**Risk:** `read`
+
+```ts
+await corsair.langflow.api.users.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `skip` | `number` | No | Records to leave out at the start |
+| `limit` | `number` | No | Records to give |
+| `search` | `string` | No | Only those with this text in the name |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `total_count` | `number \| string \| null` | No | — |
+| `users` | `object[]` | Yes | — |
+| `deletion_requests` | `Record<string, JsonValue> \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="users full type">
+
+```text
+{
+  id?: string | number | null,
+  username?: string | number | null,
+  is_active?: boolean | number | string | null,
+  is_superuser?: boolean | number | string | null,
+  create_at?: string | number | null,
+  updated_at?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## setSuperuser
+
+`users.setSuperuser`
+
+Gives a person control over the whole server, or takes it away.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.langflow.api.users.setSuperuser({ user_id: 'c3ac0738-26ff-4f08-8a86-8cba8e73e941', is_superuser: false });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `string \| number` | Yes | Person, from users.list |
+| `is_superuser` | `boolean` | Yes | true gives control over the whole server, false takes it away |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `username` | `string \| number \| null` | No | — |
+| `is_active` | `boolean \| number \| string \| null` | No | — |
+| `is_superuser` | `boolean \| number \| string \| null` | No | — |
+| `create_at` | `string \| number \| null` | No | — |
+| `updated_at` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## update
+
+`users.update`
+
+Changes the sign-in name of a person or locks them out. Fields left out stay.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.langflow.api.users.update({ user_id: 'c3ac0738-26ff-4f08-8a86-8cba8e73e941', username: 'kim@example.org' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `string \| number` | Yes | Person, from users.list |
+| `username` | `string` | No | New name to sign in with, which nobody else has |
+| `is_active` | `boolean` | No | false locks the person out and stops their keys, true lets them in |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `username` | `string \| number \| null` | No | — |
+| `is_active` | `boolean \| number \| string \| null` | No | — |
+| `is_superuser` | `boolean \| number \| string \| null` | No | — |
+| `create_at` | `string \| number \| null` | No | — |
+| `updated_at` | `string \| number \| null` | No | — |
+
+
+
+---
+

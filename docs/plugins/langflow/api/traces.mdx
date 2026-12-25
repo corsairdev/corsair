@@ -1,0 +1,181 @@
+---
+title: "Langflow API: Traces"
+sidebarTitle: "Traces"
+description: "Langflow API reference for Traces: 4 `langflow.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Langflow API reference](/plugins/langflow/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## delete
+
+`traces.delete`
+
+Deletes the record of one run.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.langflow.api.traces.delete({ trace_id: 'c3ac0738-26ff-4f08-8a86-8cba8e73e941' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `trace_id` | `string \| number` | Yes | Run, from traces.list |
+
+
+
+**Output:** `null`
+
+
+---
+
+## deleteAll
+
+`traces.deleteAll`
+
+Deletes the records of all runs of a flow.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.langflow.api.traces.deleteAll({ flow_id: '85e3bffc-da09-4730-9425-f0d7ddd09fd2' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `flow_id` | `string` | Yes | Flow, from flows.list |
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`traces.get`
+
+Gives one run with every step, its time, tokens and errors.
+
+**Risk:** `read`
+
+```ts
+await corsair.langflow.api.traces.get({ trace_id: 'c3ac0738-26ff-4f08-8a86-8cba8e73e941' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `trace_id` | `string \| number` | Yes | Run, from traces.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `name` | `string \| number \| null` | No | — |
+| `status` | `string \| number \| null` | No | — |
+| `startTime` | `string \| number \| null` | No | — |
+| `endTime` | `string \| number \| null` | No | — |
+| `totalLatencyMs` | `number \| string \| null` | No | — |
+| `totalTokens` | `number \| string \| null` | No | — |
+| `flowId` | `string \| number \| null` | No | — |
+| `sessionId` | `string \| number \| null` | No | — |
+| `input` | `Record<string, JsonValue> \| null` | No | — |
+| `output` | `Record<string, JsonValue> \| null` | No | — |
+| `spans` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="spans full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  type?: string | number | null,
+  status?: string | number | null,
+  startTime?: string | number | null,
+  endTime?: string | number | null,
+  latencyMs?: number | string | null,
+  inputs?: Record<string, JsonValue> | null,
+  outputs?: Record<string, JsonValue> | null,
+  children?: JsonValue[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`traces.list`
+
+Lists runs of your flows with state, time and tokens.
+
+**Risk:** `read`
+
+```ts
+await corsair.langflow.api.traces.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `flow_id` | `string` | No | Flow, from flows.list |
+| `session_id` | `string` | No | Only this chat, from sessions.list |
+| `status` | `unset \| ok \| error` | No | Only runs that ended this way. unset is still running |
+| `query` | `string` | No | Only runs with this text in the name or session |
+| `start_time` | `string` | No | Only runs that began at this time or later |
+| `end_time` | `string` | No | Only runs that began before this time |
+| `page` | `number` | No | Page to give, from 1 |
+| `size` | `number` | No | Records on one page |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `traces` | `object[]` | Yes | — |
+| `total` | `number \| string \| null` | No | — |
+| `pages` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="traces full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  status?: string | number | null,
+  startTime?: string | number | null,
+  totalLatencyMs?: number | string | null,
+  totalTokens?: number | string | null,
+  flowId?: string | number | null,
+  sessionId?: string | number | null,
+  input?: Record<string, JsonValue> | null,
+  output?: Record<string, JsonValue> | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
