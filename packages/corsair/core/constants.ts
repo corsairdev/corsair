@@ -752,6 +752,7 @@ export const BaseProviders = [
 	'aiven',
 	'bitrise',
 	'confluent',
+	'hotmart',
 	'krisp',
 	'meraki',
 	'ontraport',
@@ -2560,6 +2561,7 @@ export const ProviderDisplayNames = {
 	aiven: 'Aiven',
 	bitrise: 'Bitrise',
 	confluent: 'Confluent Cloud',
+	hotmart: 'Hotmart',
 	krisp: 'Krisp',
 	meraki: 'Cisco Meraki',
 	ontraport: 'Ontraport',
@@ -4375,6 +4377,7 @@ export type AllProviders =
 	| 'aiven'
 	| 'bitrise'
 	| 'confluent'
+	| 'hotmart'
 	| 'krisp'
 	| 'meraki'
 	| 'ontraport'
