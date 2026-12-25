@@ -1,0 +1,297 @@
+---
+title: "Art Institute of Chicago API: Texts"
+sidebarTitle: "Texts"
+description: "Art Institute of Chicago API reference for Texts: 3 `artic.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Art Institute of Chicago API reference](/plugins/artic/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`texts.get`
+
+Read one text.
+
+**Risk:** `read`
+
+```ts
+await corsair.artic.api.texts.get({ id: '1990ad0c-6edf-f29f-7e8f-403972fefcb6' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | ID of the text, from texts.search. |
+| `fields` | `(id \| title \| display_title \| type \| alt_text \| content \| is_multimedia_resource \| is_educational_resource \| is_teacher_resource \| credit_line \| artwork_ids \| artwork_titles \| source_updated_at \| updated_at \| timestamp)[]` | No | Only these fields. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `info` | `object` | Yes | — |
+| `config` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  lake_guid?: string | null,
+  api_model?: string | null,
+  api_link?: string | null,
+  title?: string | null,
+  display_title?: any | null,
+  type?: string | null,
+  alt_text?: any | null,
+  content?: string | null,
+  is_multimedia_resource?: boolean | null,
+  is_educational_resource?: boolean | null,
+  is_teacher_resource?: boolean | null,
+  credit_line?: any | null,
+  content_e_tag?: string | null,
+  artwork_ids?: any[] | null,
+  artwork_titles?: any[] | null,
+  source_updated_at?: string | null,
+  updated_at?: string | null,
+  timestamp?: string | null,
+  _score?: number | null
+}
+```
+</Accordion>
+
+<Accordion title="info full type">
+
+```text
+{
+  license_text?: string | null,
+  license_links?: string[] | null,
+  version?: string | null
+}
+```
+</Accordion>
+
+<Accordion title="config full type">
+
+```text
+{
+  iiif_url?: string | null,
+  website_url?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`texts.list`
+
+List texts about artworks, the last changed first, or read several by ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.artic.api.texts.list({
+	ids: ['1990ad0c-6edf-f29f-7e8f-403972fefcb6', '07f3a4ec-6f76-1212-7bbf-ab45901e85cc'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ids` | `string[]` | No | Only these. |
+| `fields` | `(id \| title \| display_title \| type \| alt_text \| content \| is_multimedia_resource \| is_educational_resource \| is_teacher_resource \| credit_line \| artwork_ids \| artwork_titles \| source_updated_at \| updated_at \| timestamp)[]` | No | Only these fields. |
+| `limit` | `number` | No | Results a page, up to 100. The default is 12, or 10 in a search. |
+| `page` | `number` | No | Page, from 1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pagination` | `object` | No | — |
+| `data` | `object[]` | Yes | — |
+| `info` | `object` | Yes | — |
+| `config` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="pagination full type">
+
+```text
+{
+  total: number,
+  limit: number,
+  offset: number,
+  total_pages: number,
+  current_page: number
+}
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  lake_guid?: string | null,
+  api_model?: string | null,
+  api_link?: string | null,
+  title?: string | null,
+  display_title?: any | null,
+  type?: string | null,
+  alt_text?: any | null,
+  content?: string | null,
+  is_multimedia_resource?: boolean | null,
+  is_educational_resource?: boolean | null,
+  is_teacher_resource?: boolean | null,
+  credit_line?: any | null,
+  content_e_tag?: string | null,
+  artwork_ids?: any[] | null,
+  artwork_titles?: any[] | null,
+  source_updated_at?: string | null,
+  updated_at?: string | null,
+  timestamp?: string | null,
+  _score?: number | null
+}[]
+```
+</Accordion>
+
+<Accordion title="info full type">
+
+```text
+{
+  license_text?: string | null,
+  license_links?: string[] | null,
+  version?: string | null
+}
+```
+</Accordion>
+
+<Accordion title="config full type">
+
+```text
+{
+  iiif_url?: string | null,
+  website_url?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## search
+
+`texts.search`
+
+Search texts about artworks.
+
+**Risk:** `read`
+
+```ts
+await corsair.artic.api.texts.search({ text: 'art', limit: 2 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `text` | `string` | No | Words to look for. The best matches come first. |
+| `fields` | `(id \| title \| display_title \| type \| alt_text \| content \| is_multimedia_resource \| is_educational_resource \| is_teacher_resource \| credit_line \| artwork_ids \| artwork_titles \| source_updated_at \| updated_at \| timestamp)[]` | No | Only these fields. |
+| `limit` | `number` | No | Results a page, up to 100. The default is 12, or 10 in a search. |
+| `page` | `number` | No | Page, from 1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pagination` | `object` | No | — |
+| `data` | `object[]` | Yes | — |
+| `info` | `object` | Yes | — |
+| `config` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="pagination full type">
+
+```text
+{
+  total: number,
+  limit: number,
+  offset: number,
+  total_pages: number,
+  current_page: number
+}
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | null,
+  lake_guid?: string | null,
+  api_model?: string | null,
+  api_link?: string | null,
+  title?: string | null,
+  display_title?: any | null,
+  type?: string | null,
+  alt_text?: any | null,
+  content?: string | null,
+  is_multimedia_resource?: boolean | null,
+  is_educational_resource?: boolean | null,
+  is_teacher_resource?: boolean | null,
+  credit_line?: any | null,
+  content_e_tag?: string | null,
+  artwork_ids?: any[] | null,
+  artwork_titles?: any[] | null,
+  source_updated_at?: string | null,
+  updated_at?: string | null,
+  timestamp?: string | null,
+  _score?: number | null
+}[]
+```
+</Accordion>
+
+<Accordion title="info full type">
+
+```text
+{
+  license_text?: string | null,
+  license_links?: string[] | null,
+  version?: string | null
+}
+```
+</Accordion>
+
+<Accordion title="config full type">
+
+```text
+{
+  iiif_url?: string | null,
+  website_url?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

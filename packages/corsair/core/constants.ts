@@ -768,6 +768,7 @@ export const BaseProviders = [
 	'heroku',
 	'hetzner',
 	'aiven',
+	'artic',
 	'bitrise',
 	'confluent',
 	'hotmart',
@@ -2655,6 +2656,7 @@ export const ProviderDisplayNames = {
 	heroku: 'Heroku',
 	hetzner: 'Hetzner Cloud',
 	aiven: 'Aiven',
+	artic: 'Art Institute of Chicago',
 	bitrise: 'Bitrise',
 	confluent: 'Confluent Cloud',
 	hotmart: 'Hotmart',
@@ -4549,6 +4551,7 @@ export type AllProviders =
 	| 'heroku'
 	| 'hetzner'
 	| 'aiven'
+	| 'artic'
 	| 'bitrise'
 	| 'confluent'
 	| 'hotmart'

@@ -1,0 +1,330 @@
+---
+title: "Art Institute of Chicago API: Artists"
+sidebarTitle: "Artists"
+description: "Art Institute of Chicago API reference for Artists: 3 `artic.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Art Institute of Chicago API reference](/plugins/artic/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`artists.get`
+
+Read one artist.
+
+**Risk:** `read`
+
+```ts
+await corsair.artic.api.artists.get({ id: 35809 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number` | Yes | ID of the artist, from artists.search. |
+| `fields` | `(id \| title \| sort_title \| alt_titles \| is_artist \| agent_type_id \| agent_type_title \| birth_date \| death_date \| description \| ulan_id \| vocab_ids \| wikidata_id \| archives \| source_updated_at \| updated_at \| timestamp)[]` | No | Only these fields. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+| `info` | `object` | Yes | — |
+| `config` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  api_model?: string | null,
+  api_link?: string | null,
+  title?: string | null,
+  sort_title?: string | null,
+  alt_titles?: string[] | null,
+  is_artist?: boolean | null,
+  agent_type_id?: number | null,
+  agent_type_title?: string | null,
+  birth_date?: number | null,
+  death_date?: number | null,
+  description?: string | null,
+  ulan_id?: number | null,
+  vocab_ids?: any[] | null,
+  wikidata_id?: any | null,
+  archives?: any[] | null,
+  source_updated_at?: string | null,
+  updated_at?: string | null,
+  timestamp?: string | null,
+  suggest_autocomplete_all?: {
+    input?: string[] | null,
+    weight?: number | null,
+    contexts?: {
+      groupings?: string[] | null
+    } | null
+  } | null,
+  suggest_autocomplete_boosted?: {
+    input?: string[] | null,
+    weight?: number | null
+  } | null,
+  _score?: number | null
+}
+```
+</Accordion>
+
+<Accordion title="info full type">
+
+```text
+{
+  license_text?: string | null,
+  license_links?: string[] | null,
+  version?: string | null
+}
+```
+</Accordion>
+
+<Accordion title="config full type">
+
+```text
+{
+  iiif_url?: string | null,
+  website_url?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`artists.list`
+
+List artists, makers and cultures, the last changed first, or read several by ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.artic.api.artists.list({
+	ids: [35809, 40610],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ids` | `number[]` | No | Only these. |
+| `fields` | `(id \| title \| sort_title \| alt_titles \| is_artist \| agent_type_id \| agent_type_title \| birth_date \| death_date \| description \| ulan_id \| vocab_ids \| wikidata_id \| archives \| source_updated_at \| updated_at \| timestamp)[]` | No | Only these fields. |
+| `limit` | `number` | No | Results a page, up to 100. The default is 12, or 10 in a search. |
+| `page` | `number` | No | Page, from 1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pagination` | `object` | No | — |
+| `data` | `object[]` | Yes | — |
+| `info` | `object` | Yes | — |
+| `config` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="pagination full type">
+
+```text
+{
+  total: number,
+  limit: number,
+  offset: number,
+  total_pages: number,
+  current_page: number
+}
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  api_model?: string | null,
+  api_link?: string | null,
+  title?: string | null,
+  sort_title?: string | null,
+  alt_titles?: string[] | null,
+  is_artist?: boolean | null,
+  agent_type_id?: number | null,
+  agent_type_title?: string | null,
+  birth_date?: number | null,
+  death_date?: number | null,
+  description?: string | null,
+  ulan_id?: number | null,
+  vocab_ids?: any[] | null,
+  wikidata_id?: any | null,
+  archives?: any[] | null,
+  source_updated_at?: string | null,
+  updated_at?: string | null,
+  timestamp?: string | null,
+  suggest_autocomplete_all?: {
+    input?: string[] | null,
+    weight?: number | null,
+    contexts?: {
+      groupings?: string[] | null
+    } | null
+  } | null,
+  suggest_autocomplete_boosted?: {
+    input?: string[] | null,
+    weight?: number | null
+  } | null,
+  _score?: number | null
+}[]
+```
+</Accordion>
+
+<Accordion title="info full type">
+
+```text
+{
+  license_text?: string | null,
+  license_links?: string[] | null,
+  version?: string | null
+}
+```
+</Accordion>
+
+<Accordion title="config full type">
+
+```text
+{
+  iiif_url?: string | null,
+  website_url?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## search
+
+`artists.search`
+
+Search artists, makers and cultures.
+
+**Risk:** `read`
+
+```ts
+await corsair.artic.api.artists.search({ text: 'monet', limit: 2 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `text` | `string` | No | Words to look for. The best matches come first. |
+| `fields` | `(id \| title \| sort_title \| alt_titles \| is_artist \| agent_type_id \| agent_type_title \| birth_date \| death_date \| description \| ulan_id \| vocab_ids \| wikidata_id \| archives \| source_updated_at \| updated_at \| timestamp)[]` | No | Only these fields. |
+| `limit` | `number` | No | Results a page, up to 100. The default is 12, or 10 in a search. |
+| `page` | `number` | No | Page, from 1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pagination` | `object` | No | — |
+| `data` | `object[]` | Yes | — |
+| `info` | `object` | Yes | — |
+| `config` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="pagination full type">
+
+```text
+{
+  total: number,
+  limit: number,
+  offset: number,
+  total_pages: number,
+  current_page: number
+}
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  id?: number | null,
+  api_model?: string | null,
+  api_link?: string | null,
+  title?: string | null,
+  sort_title?: string | null,
+  alt_titles?: string[] | null,
+  is_artist?: boolean | null,
+  agent_type_id?: number | null,
+  agent_type_title?: string | null,
+  birth_date?: number | null,
+  death_date?: number | null,
+  description?: string | null,
+  ulan_id?: number | null,
+  vocab_ids?: any[] | null,
+  wikidata_id?: any | null,
+  archives?: any[] | null,
+  source_updated_at?: string | null,
+  updated_at?: string | null,
+  timestamp?: string | null,
+  suggest_autocomplete_all?: {
+    input?: string[] | null,
+    weight?: number | null,
+    contexts?: {
+      groupings?: string[] | null
+    } | null
+  } | null,
+  suggest_autocomplete_boosted?: {
+    input?: string[] | null,
+    weight?: number | null
+  } | null,
+  _score?: number | null
+}[]
+```
+</Accordion>
+
+<Accordion title="info full type">
+
+```text
+{
+  license_text?: string | null,
+  license_links?: string[] | null,
+  version?: string | null
+}
+```
+</Accordion>
+
+<Accordion title="config full type">
+
+```text
+{
+  iiif_url?: string | null,
+  website_url?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
