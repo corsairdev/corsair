@@ -25,11 +25,17 @@ overviewNote: 'In Waitwhile, open the settings page for integrations and copy or
 
 
   Waitwhile messages guests by itself when a visit is made or changes, as the location is set up. So these operations
-  ask for suppressMessages: true keeps Waitwhile quiet, false lets it send. visits.annotate never sends anything.
+  ask for suppressMessages: true keeps Waitwhile quiet, false lets it send. visits.annotate always asks for silence.
+  The terms of Waitwhile allow messages only to guests who agreed to them, and only for that purpose: not after
+  a guest has left the line.
 
 
   Lists return 20 records, or up to 100 with limit. Pass endAt of a page as startAfter to get the next one. Searches
   take page instead.
+
+
+  An export has the columns Waitwhile chooses, which its reference does not name. Ids of guest pages and phone tokens
+  are taken out of it.
 
 
   Dates of bookings are the local time of the location, without a time zone.
@@ -139,7 +145,7 @@ apiExamples:
     args:
       locationId: FejxZ0WWpXTjzIScVEq0
       messageType: waitlist-added
-      language: en
+      language: sv
       short: Du är nästa.
   messageTexts.deleteTranslation:
     args:
@@ -301,7 +307,7 @@ apiExamples:
     args: {}
   invites.create:
     args:
-      sendInvitationEmail: true
+      sendInvitationEmail: false
       name: Ann
       email: ann@example.org
   locations.list:
@@ -341,7 +347,7 @@ apiExamples:
     args: {}
   visits.create:
     args:
-      suppressMessages: false
+      suppressMessages: true
       locationId: FejxZ0WWpXTjzIScVEq0
       state: WAITING
       name: Sam Example
@@ -354,6 +360,7 @@ apiExamples:
       eventTypes:
       - visit.created
       url: https://example.org/hook
+      isActive: false
   dataFields.duplicate:
     args:
       dataFieldId: FejxZ0WWpXTjzIScVEq0
@@ -364,7 +371,7 @@ apiExamples:
     args:
       locationId: FejxZ0WWpXTjzIScVEq0
       isForceOpen: false
-      isForceClosed: true
+      isForceClosed: false
   locations.resetData:
     args:
       locationId: FejxZ0WWpXTjzIScVEq0
@@ -375,8 +382,7 @@ apiExamples:
   resources.setAway:
     args:
       resourceId: FejxZ0WWpXTjzIScVEq0
-      isAway: true
-      isAwayReason: Lunch
+      isAway: false
   resources.duplicate:
     args:
       resourceId: FejxZ0WWpXTjzIScVEq0
@@ -385,13 +391,15 @@ apiExamples:
       serviceId: FejxZ0WWpXTjzIScVEq0
   visits.cancelMany:
     args:
-      suppressMessages: false
+      suppressMessages: true
       visitIds:
       - FejxZ0WWpXTjzIScVEq0
   visits.copy:
     args:
       suppressMessages: true
-      targetLocationId: FejxZ0WWpXTjzIScVEq0
+      targetVisit:
+        locationId: FejxZ0WWpXTjzIScVEq0
+      completeOriginalVisit: true
       ids:
       - FejxZ0WWpXTjzIScVEq0
   visits.deleteMany:
@@ -405,6 +413,6 @@ apiExamples:
   visits.cancel:
     args:
       visitId: FejxZ0WWpXTjzIScVEq0
-      suppressMessages: false
+      suppressMessages: true
   customers.search:
     args: {}

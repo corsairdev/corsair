@@ -1,10 +1,10 @@
 import { z } from 'zod';
 
-/** One part of a path: refuses what would leave the part, such as a slash or "..". */
+/** One part of a path: refuses what would leave the part, such as a slash, "..", or either of them encoded. */
 const segment = z
 	.union([z.string().min(1), z.number()])
 	.refine(
-		(value) => !/^\.{1,2}$|[\\/\u0000-\u001f\u007f]/.test(String(value)),
+		(value) => !/^\.{1,2}$|[\\/%?#\s\u0000-\u001f\u007f]/.test(String(value)),
 		'Not a valid id',
 	);
 /** Ids are accepted as text or as a number, so one read from a reply works as it is. */
@@ -24,9 +24,24 @@ const instant = z.iso.datetime({ offset: true });
 const local = z
 	.string()
 	.regex(
-		/^\d{4}-\d\d-\d\dT\d\d:\d\d(:\d\d)?$/,
+		/^\d{4}-\d\d-\d\dT([01]\d|2[0-3]):[0-5]\d(:[0-5]\d)?$/,
 		'Use a local day and time such as 2027-06-01T14:30',
+	)
+	.refine(
+		(value) => z.iso.date().safeParse(value.slice(0, 10)).success,
+		'There is no such day',
 	);
+/** The answer to a change that returns nothing. A refusal has the same form, with a statusCode of 400 or more. */
+const finished = z.looseObject({
+	statusCode: z.number().min(200).max(299),
+	message: text.nullish(),
+});
+/** Waitwhile does not say what wins when a call asks for silence and for a message. */
+const oneWish = (value: {
+	suppressMessages?: boolean;
+	resendMessages?: boolean;
+	message?: object | null;
+}) => !(value.suppressMessages && (value.resendMessages || value.message));
 
 const addressCountryInput = z.strictObject({
 	code: z
@@ -148,7 +163,9 @@ const publicThemeInput = z.strictObject({
 	contentBgColor: z
 		.string()
 		.optional()
-		.describe('Color code in any valid CSS format'),
+		.describe(
+			'Color code in any valid CSS format. Left out, Waitwhile uses #ffffff.',
+		),
 	textColor: z
 		.string()
 		.optional()
@@ -369,7 +386,9 @@ const visitTagRuleInput = z.strictObject({
 			'QUICK',
 		])
 		.optional()
-		.describe('Tag associated with visit'),
+		.describe(
+			'Tag associated with visit. Left out, Waitwhile uses PRIORITIZED.',
+		),
 	attribute: z
 		.string()
 		.optional()
@@ -678,504 +697,11 @@ const messageInput = z.strictObject({
 	subject: z.string().describe('Subject of message'),
 	body: z.string().nullable().describe('Body of message'),
 });
-const targetVisitInput = z.strictObject({
-	id: id.optional().describe('Identifier of visit'),
-	locationId: id.optional().describe('Identifier of location'),
-	customerId: id
-		.optional()
-		.describe(
-			'Identifier of customer, automatically derived from visitor contact information if not provided.',
-		),
-	externalCustomerId: id
-		.nullable()
-		.optional()
-		.describe(
-			'External customer identifier, optionally provided by client. Will take priority over other contact info when deriving customerId',
-		),
-	name: z.string().nullable().optional().describe('Name of customer'),
-	firstName: z
-		.string()
-		.nullable()
-		.optional()
-		.describe('First name of customer'),
-	lastName: z.string().nullable().optional().describe('Last name of customer'),
-	phone: z
-		.string()
-		.nullable()
-		.optional()
-		.describe('Phone number in E.164 format'),
-	email: z.string().nullable().optional().describe('Email address'),
-	notes: z
-		.string()
-		.nullable()
-		.optional()
-		.describe('Optional notes - Deprecated please use notes on customer/notes'),
-	sessionSeriesId: id.nullable().optional().describe('Unique identifier'),
-	serviceIds: z.array(id).nullable().optional().describe('Service identifiers'),
-	resourceIds: z
-		.array(id)
-		.nullable()
-		.optional()
-		.describe('Resource identifiers'),
-	dataFields: z
-		.array(visitDataFieldInput)
-		.nullable()
-		.optional()
-		.describe('Data-fields'),
-	partySize: z.number().int().min(1).max(100).optional().describe('Party size'),
-	quotedWaitDuration: z
-		.number()
-		.int()
-		.min(0)
-		.optional()
-		.describe('Wait duration estimated by client'),
-	position: z
-		.number()
-		.int()
-		.min(1)
-		.nullable()
-		.optional()
-		.describe('Current position in line'),
-	state: z
-		.enum(['PENDING', 'DRAFT', 'BOOKED', 'WAITING', 'SERVING', 'COMPLETE'])
-		.optional()
-		.describe('State of visit'),
-	tags: z
-		.array(z.string())
-		.optional()
-		.describe(
-			'The whole list of tags. Waitwhile has its own, such as ARRIVED, DELAYED, NO-SHOW or CANCELLED.',
-		),
-	date: local
-		.nullable()
-		.optional()
-		.describe('Local day and time, such as 2027-06-01T14:30.'),
-	duration: z
-		.number()
-		.int()
-		.min(0)
-		.max(86400)
-		.nullable()
-		.optional()
-		.describe('Duration of booking in seconds'),
-	locale: z
-		.enum([
-			'ca-AD',
-			'ar-AE',
-			'ps-AF',
-			'tk-AF',
-			'uz-AF',
-			'en-AG',
-			'en-AI',
-			'sq-AL',
-			'hy-AM',
-			'pt-AO',
-			'en-AQ',
-			'ru-AQ',
-			'gn-AR',
-			'es-AR',
-			'en-AS',
-			'sm-AS',
-			'de-AT',
-			'en-AU',
-			'nl-AW',
-			'pa-AW',
-			'sv-AX',
-			'az-AZ',
-			'bs-BA',
-			'hr-BA',
-			'sr-BA',
-			'en-BB',
-			'bn-BD',
-			'de-BE',
-			'fr-BE',
-			'nl-BE',
-			'fr-BF',
-			'ff-BF',
-			'bg-BG',
-			'ar-BH',
-			'fr-BI',
-			'rn-BI',
-			'fr-BJ',
-			'fr-BL',
-			'en-BM',
-			'ms-BN',
-			'ay-BO',
-			'qu-BO',
-			'es-BO',
-			'nl-BQ',
-			'pt-BR',
-			'en-BS',
-			'dz-BT',
-			'nn-BV',
-			'nb-BV',
-			'no-BV',
-			'en-BW',
-			'tn-BW',
-			'be-BY',
-			'ru-BY',
-			'en-BZ',
-			'es-BZ',
-			'en-CA',
-			'fr-CA',
-			'en-CC',
-			'fr-CD',
-			'kg-CD',
-			'ln-CD',
-			'lu-CD',
-			'sw-CD',
-			'fr-CF',
-			'sg-CF',
-			'fr-CG',
-			'ln-CG',
-			'de-CH',
-			'fr-CH',
-			'it-CH',
-			'rm-CH',
-			'fr-CI',
-			'en-CK',
-			'rar-CK',
-			'es-CL',
-			'en-CM',
-			'fr-CM',
-			'zh-CN',
-			'es-CO',
-			'es-CR',
-			'es-CU',
-			'pt-CV',
-			'en-CW',
-			'nl-CW',
-			'pa-CW',
-			'en-CX',
-			'el-CY',
-			'hy-CY',
-			'tr-CY',
-			'cs-CZ',
-			'sk-CZ',
-			'de-DE',
-			'ar-DJ',
-			'fr-DJ',
-			'da-DK',
-			'en-DM',
-			'es-DO',
-			'ar-DZ',
-			'es-EC',
-			'et-EE',
-			'ar-EG',
-			'es-EH',
-			'aa-ER',
-			'ar-ER',
-			'byn-ER',
-			'en-ER',
-			'kun-ER',
-			'nrb-ER',
-			'ssy-ER',
-			'tig-ER',
-			'ti-ER',
-			'ca-ES',
-			'es-ES',
-			'eu-ES',
-			'am-ET',
-			'fi-FI',
-			'sv-FI',
-			'en-FJ',
-			'fj-FJ',
-			'hif-FJ',
-			'rtm-FJ',
-			'en-FK',
-			'en-FM',
-			'fo-FO',
-			'fr-FR',
-			'fr-GA',
-			'en-GB',
-			'en-GD',
-			'ka-GE',
-			'fr-GF',
-			'en-GG',
-			'fr-GG',
-			'en-GH',
-			'en-GI',
-			'kl-GL',
-			'en-GM',
-			'fr-GN',
-			'ff-GN',
-			'fr-GP',
-			'fan-GQ',
-			'fr-GQ',
-			'pt-GQ',
-			'es-GQ',
-			'el-GR',
-			'en-GS',
-			'es-GT',
-			'ch-GU',
-			'en-GU',
-			'es-GU',
-			'pt-GW',
-			'en-GY',
-			'en-HK',
-			'zh-HK',
-			'en-HM',
-			'es-HN',
-			'hr-HR',
-			'fr-HT',
-			'ht-HT',
-			'hu-HU',
-			'id-ID',
-			'en-IE',
-			'ga-IE',
-			'ar-IL',
-			'he-IL',
-			'en-IM',
-			'gv-IM',
-			'en-IN',
-			'hi-IN',
-			'en-IO',
-			'ar-IQ',
-			'ku-IQ',
-			'fa-IR',
-			'is-IS',
-			'it-IT',
-			'en-JE',
-			'fr-JE',
-			'en-JM',
-			'ar-JO',
-			'ja-JP',
-			'en-KE',
-			'sw-KE',
-			'ky-KG',
-			'ru-KG',
-			'km-KH',
-			'en-KI',
-			'ar-KM',
-			'fr-KM',
-			'en-KN',
-			'ko-KP',
-			'ko-KR',
-			'ar-KW',
-			'en-KY',
-			'kk-KZ',
-			'ru-KZ',
-			'lo-LA',
-			'ar-LB',
-			'fr-LB',
-			'en-LC',
-			'de-LI',
-			'si-LK',
-			'ta-LK',
-			'en-LR',
-			'en-LS',
-			'st-LS',
-			'lt-LT',
-			'de-LU',
-			'fr-LU',
-			'lb-LU',
-			'lv-LV',
-			'ar-LY',
-			'ar-MA',
-			'fr-MC',
-			'ro-MD',
-			'bs-ME',
-			'hr-ME',
-			'sq-ME',
-			'sr-ME',
-			'en-MF',
-			'fr-MF',
-			'nl-MF',
-			'fr-MG',
-			'mg-MG',
-			'en-MH',
-			'mh-MH',
-			'mk-MK',
-			'fr-ML',
-			'my-MM',
-			'mn-MN',
-			'pt-MO',
-			'zh-MO',
-			'ch-MP',
-			'en-MP',
-			'fr-MQ',
-			'ar-MR',
-			'en-MS',
-			'en-MT',
-			'mt-MT',
-			'en-MU',
-			'dv-MV',
-			'en-MW',
-			'ny-MW',
-			'es-MX',
-			'ms-MY',
-			'pt-MZ',
-			'af-NA',
-			'en-NA',
-			'fr-NC',
-			'fr-NE',
-			'en-NF',
-			'en-NG',
-			'es-NI',
-			'nl-NL',
-			'nn-NO',
-			'nb-NO',
-			'no-NO',
-			'ne-NP',
-			'en-NR',
-			'na-NR',
-			'en-NU',
-			'en-NZ',
-			'mi-NZ',
-			'ar-OM',
-			'es-PA',
-			'es-PE',
-			'fr-PF',
-			'en-PG',
-			'en-PH',
-			'en-PK',
-			'ur-PK',
-			'pl-PL',
-			'fr-PM',
-			'en-PN',
-			'en-PR',
-			'es-PR',
-			'ar-PS',
-			'pt-PT',
-			'en-PW',
-			'gn-PY',
-			'es-PY',
-			'ar-QA',
-			'fr-RE',
-			'ro-RO',
-			'sr-RS',
-			'ru-RU',
-			'en-RW',
-			'fr-RW',
-			'rw-RW',
-			'ar-SA',
-			'en-SB',
-			'en-SC',
-			'fr-SC',
-			'ar-SD',
-			'en-SD',
-			'sv-SE',
-			'en-SG',
-			'ms-SG',
-			'ta-SG',
-			'zh-SG',
-			'en-SH',
-			'sl-SI',
-			'no-SJ',
-			'sk-SK',
-			'en-SL',
-			'it-SM',
-			'fr-SN',
-			'ar-SO',
-			'so-SO',
-			'nl-SR',
-			'en-SS',
-			'pt-ST',
-			'es-SV',
-			'en-SX',
-			'nl-SX',
-			'ar-SY',
-			'en-SZ',
-			'ss-SZ',
-			'en-TC',
-			'ar-TD',
-			'fr-TD',
-			'fr-TF',
-			'fr-TG',
-			'th-TH',
-			'ru-TJ',
-			'tg-TJ',
-			'en-TK',
-			'pt-TL',
-			'ru-TM',
-			'tk-TM',
-			'ar-TN',
-			'en-TO',
-			'to-TO',
-			'tr-TR',
-			'en-TT',
-			'en-TV',
-			'zh-TW',
-			'en-TZ',
-			'sw-TZ',
-			'uk-UA',
-			'en-UG',
-			'sw-UG',
-			'en-UM',
-			'en-US',
-			'es-UY',
-			'ru-UZ',
-			'uz-UZ',
-			'de-VA',
-			'fr-VA',
-			'it-VA',
-			'la-VA',
-			'en-VC',
-			'es-VE',
-			'en-VG',
-			'en-VI',
-			'vi-VN',
-			'bi-VU',
-			'en-VU',
-			'fr-VU',
-			'fr-WF',
-			'en-WS',
-			'sm-WS',
-			'sq-XK',
-			'sr-XK',
-			'ar-YE',
-			'fr-YT',
-			'af-ZA',
-			'en-ZA',
-			'nr-ZA',
-			'st-ZA',
-			'ss-ZA',
-			'tn-ZA',
-			'ts-ZA',
-			've-ZA',
-			'xh-ZA',
-			'zu-ZA',
-			'en-ZM',
-			'en-ZW',
-			'nd-ZW',
-			'sn-ZW',
-		])
-		.optional()
-		.describe(
-			'Locale in xx-YY format, where the first part is language and second country code',
-		),
-	policyConsent: z
-		.boolean()
-		.optional()
-		.describe('Flag to indicate if policy and terms has been accepted'),
-	metadata: map
-		.nullable()
-		.optional()
-		.describe(
-			'Store metadata about your objects. You can store 20 keys with max length 40. Values can be strings of max length 500.',
-		),
-	orderValue: orderValueInput
-		.optional()
-		.describe('The order value assigned to a visit'),
-	stepId: z
-		.union([
-			z.enum(['PENDING', 'DRAFT', 'BOOKED', 'WAITING', 'SERVING', 'COMPLETE']),
-			id,
-		])
-		.optional()
-		.describe('Identifier of visit step'),
-});
 const userInfoReply = z.looseObject({
 	id: text.nullish(),
 	name: text.nullish(),
 	email: text.nullish(),
 	roles: z.array(text).nullish(),
-});
-const statusResponseReply = z.looseObject({
-	statusCode: count.nullish(),
-	message: text.nullish(),
-	error: text.nullish(),
-	errorCode: text.nullish(),
 });
 const labelNameValuePairReply = z.looseObject({
 	name: text.nullish(),
@@ -1992,7 +1518,7 @@ const userResponseReplySchema = z.looseObject({
 	phone: text.nullish(),
 	photoUrl: text.nullish(),
 	defaultLocationId: text.nullish(),
-	locationIds: z.array(text).nullish(),
+	locationIds: z.union([z.array(text), text]).nullish(),
 	roles: z.array(text).nullish(),
 	password: text.nullish(),
 	reports: userReportsByIdReply.nullish(),
@@ -2191,7 +1717,7 @@ const inviteResponseReplySchema = z.looseObject({
 	email: text.nullish(),
 	phone: text.nullish(),
 	defaultLocationId: text.nullish(),
-	locationIds: z.array(text).nullish(),
+	locationIds: z.union([z.array(text), text]).nullish(),
 	roles: z.array(text).nullish(),
 	resourceId: text.nullish(),
 	id: text.nullish(),
@@ -2509,7 +2035,7 @@ export const waitwhileEndpointInputSchemas = {
 				.nullable()
 				.optional()
 				.describe(
-					'Store metadata about your objects. You can store 20 keys with max length 40. Values can be strings of max length 500.',
+					'Named texts of your own: at most 20, of 500 characters each. New ones are added to the old ones, and null deletes one.',
 				),
 		})
 		.refine(
@@ -2600,9 +2126,12 @@ export const waitwhileEndpointInputSchemas = {
 				.nullable()
 				.optional()
 				.describe(
-					'Store metadata about your objects. You can store 20 keys with max length 40. Values can be strings of max length 500.',
+					'Named texts of your own: at most 20, of 500 characters each. New ones are added to the old ones, and null deletes one.',
 				),
-			type: z.enum(['RESOURCE', 'SERVICE', 'DATA-FIELD']).optional(),
+			type: z
+				.enum(['RESOURCE', 'SERVICE', 'DATA-FIELD'])
+				.optional()
+				.describe('Left out, Waitwhile uses DATA-FIELD.'),
 			isRequired: z
 				.boolean()
 				.optional()
@@ -2985,7 +2514,7 @@ export const waitwhileEndpointInputSchemas = {
 				.nullable()
 				.optional()
 				.describe(
-					'Store metadata about your objects. You can store 20 keys with max length 40. Values can be strings of max length 500.',
+					'Named texts of your own: at most 20, of 500 characters each. New ones are added to the old ones, and null deletes one.',
 				),
 			openWaitlistOnlyAtMaxCapacity: z
 				.boolean()
@@ -4145,15 +3674,21 @@ export const waitwhileEndpointInputSchemas = {
 		deleteOrphanedDataFields: z
 			.boolean()
 			.optional()
-			.describe('true also deletes data fields that no other location has.'),
+			.describe(
+				'true also deletes data fields that no other location has. Left out, Waitwhile uses false.',
+			),
 		deleteOrphanedResources: z
 			.boolean()
 			.optional()
-			.describe('true also deletes resources that no other location has.'),
+			.describe(
+				'true also deletes resources that no other location has. Left out, Waitwhile uses false.',
+			),
 		deleteOrphanedServices: z
 			.boolean()
 			.optional()
-			.describe('true also deletes services that no other location has.'),
+			.describe(
+				'true also deletes services that no other location has. Left out, Waitwhile uses false.',
+			),
 	}),
 	'messageSettings.get': z.strictObject({
 		locationId: segment.describe('Identifier of location'),
@@ -4221,16 +3756,248 @@ export const waitwhileEndpointInputSchemas = {
 	'messageTexts.getTranslation': z.strictObject({
 		locationId: segment.describe('Identifier of location'),
 		messageType: segment,
-		language: segment.describe(
-			'Language code in two character ISO 639-1 format',
-		),
+		language: z
+			.enum([
+				'ca',
+				'ar',
+				'ps',
+				'tk',
+				'uz',
+				'en',
+				'sq',
+				'hy',
+				'pt',
+				'ru',
+				'gn',
+				'es',
+				'sm',
+				'de',
+				'nl',
+				'pa',
+				'sv',
+				'az',
+				'bs',
+				'hr',
+				'sr',
+				'bn',
+				'fr',
+				'ff',
+				'bg',
+				'rn',
+				'ms',
+				'ay',
+				'qu',
+				'dz',
+				'nn',
+				'nb',
+				'no',
+				'tn',
+				'be',
+				'kg',
+				'ln',
+				'lu',
+				'sw',
+				'sg',
+				'it',
+				'rm',
+				'zh',
+				'el',
+				'tr',
+				'cs',
+				'sk',
+				'da',
+				'et',
+				'aa',
+				'ti',
+				'eu',
+				'am',
+				'fi',
+				'fj',
+				'fo',
+				'ka',
+				'kl',
+				'ch',
+				'ht',
+				'hu',
+				'id',
+				'ga',
+				'he',
+				'gv',
+				'hi',
+				'ku',
+				'fa',
+				'is',
+				'ja',
+				'ky',
+				'km',
+				'ko',
+				'kk',
+				'lo',
+				'si',
+				'ta',
+				'st',
+				'lt',
+				'lb',
+				'lv',
+				'ro',
+				'mg',
+				'mh',
+				'mk',
+				'my',
+				'mn',
+				'mt',
+				'dv',
+				'ny',
+				'af',
+				'ne',
+				'na',
+				'mi',
+				'ur',
+				'pl',
+				'rw',
+				'sl',
+				'so',
+				'ss',
+				'th',
+				'tg',
+				'to',
+				'uk',
+				'la',
+				'vi',
+				'bi',
+				'nr',
+				'ts',
+				've',
+				'xh',
+				'zu',
+				'nd',
+				'sn',
+				'default',
+			])
+			.describe('Language code in two character ISO 639-1 format'),
 	}),
 	'messageTexts.setTranslation': z.strictObject({
 		locationId: segment.describe('Identifier of location'),
 		messageType: segment,
-		language: segment.describe(
-			'Language code in two character ISO 639-1 format',
-		),
+		language: z
+			.enum([
+				'ca',
+				'ar',
+				'ps',
+				'tk',
+				'uz',
+				'en',
+				'sq',
+				'hy',
+				'pt',
+				'ru',
+				'gn',
+				'es',
+				'sm',
+				'de',
+				'nl',
+				'pa',
+				'sv',
+				'az',
+				'bs',
+				'hr',
+				'sr',
+				'bn',
+				'fr',
+				'ff',
+				'bg',
+				'rn',
+				'ms',
+				'ay',
+				'qu',
+				'dz',
+				'nn',
+				'nb',
+				'no',
+				'tn',
+				'be',
+				'kg',
+				'ln',
+				'lu',
+				'sw',
+				'sg',
+				'it',
+				'rm',
+				'zh',
+				'el',
+				'tr',
+				'cs',
+				'sk',
+				'da',
+				'et',
+				'aa',
+				'ti',
+				'eu',
+				'am',
+				'fi',
+				'fj',
+				'fo',
+				'ka',
+				'kl',
+				'ch',
+				'ht',
+				'hu',
+				'id',
+				'ga',
+				'he',
+				'gv',
+				'hi',
+				'ku',
+				'fa',
+				'is',
+				'ja',
+				'ky',
+				'km',
+				'ko',
+				'kk',
+				'lo',
+				'si',
+				'ta',
+				'st',
+				'lt',
+				'lb',
+				'lv',
+				'ro',
+				'mg',
+				'mh',
+				'mk',
+				'my',
+				'mn',
+				'mt',
+				'dv',
+				'ny',
+				'af',
+				'ne',
+				'na',
+				'mi',
+				'ur',
+				'pl',
+				'rw',
+				'sl',
+				'so',
+				'ss',
+				'th',
+				'tg',
+				'to',
+				'uk',
+				'la',
+				'vi',
+				'bi',
+				'nr',
+				'ts',
+				've',
+				'xh',
+				'zu',
+				'nd',
+				'sn',
+				'default',
+			])
+			.describe('Language code in two character ISO 639-1 format'),
 		short: z.string().optional().describe('Short body of message'),
 		subject: z.string().optional().describe('Subject of message'),
 		body: z.string().optional().describe('Body of message'),
@@ -4261,9 +4028,125 @@ export const waitwhileEndpointInputSchemas = {
 	'messageTexts.deleteTranslation': z.strictObject({
 		locationId: segment.describe('Identifier of location'),
 		messageType: segment,
-		language: segment.describe(
-			'Language code in two character ISO 639-1 format',
-		),
+		language: z
+			.enum([
+				'ca',
+				'ar',
+				'ps',
+				'tk',
+				'uz',
+				'en',
+				'sq',
+				'hy',
+				'pt',
+				'ru',
+				'gn',
+				'es',
+				'sm',
+				'de',
+				'nl',
+				'pa',
+				'sv',
+				'az',
+				'bs',
+				'hr',
+				'sr',
+				'bn',
+				'fr',
+				'ff',
+				'bg',
+				'rn',
+				'ms',
+				'ay',
+				'qu',
+				'dz',
+				'nn',
+				'nb',
+				'no',
+				'tn',
+				'be',
+				'kg',
+				'ln',
+				'lu',
+				'sw',
+				'sg',
+				'it',
+				'rm',
+				'zh',
+				'el',
+				'tr',
+				'cs',
+				'sk',
+				'da',
+				'et',
+				'aa',
+				'ti',
+				'eu',
+				'am',
+				'fi',
+				'fj',
+				'fo',
+				'ka',
+				'kl',
+				'ch',
+				'ht',
+				'hu',
+				'id',
+				'ga',
+				'he',
+				'gv',
+				'hi',
+				'ku',
+				'fa',
+				'is',
+				'ja',
+				'ky',
+				'km',
+				'ko',
+				'kk',
+				'lo',
+				'si',
+				'ta',
+				'st',
+				'lt',
+				'lb',
+				'lv',
+				'ro',
+				'mg',
+				'mh',
+				'mk',
+				'my',
+				'mn',
+				'mt',
+				'dv',
+				'ny',
+				'af',
+				'ne',
+				'na',
+				'mi',
+				'ur',
+				'pl',
+				'rw',
+				'sl',
+				'so',
+				'ss',
+				'th',
+				'tg',
+				'to',
+				'uk',
+				'la',
+				'vi',
+				'bi',
+				'nr',
+				'ts',
+				've',
+				'xh',
+				'zu',
+				'nd',
+				'sn',
+				'default',
+			])
+			.describe('Language code in two character ISO 639-1 format'),
 	}),
 	'resources.get': z.strictObject({
 		resourceId: segment.describe('Identifier of resource'),
@@ -4330,13 +4213,16 @@ export const waitwhileEndpointInputSchemas = {
 				.nullable()
 				.optional()
 				.describe(
-					'Store metadata about your objects. You can store 20 keys with max length 40. Values can be strings of max length 500.',
+					'Named texts of your own: at most 20, of 500 characters each. New ones are added to the old ones, and null deletes one.',
 				),
 			i18n: map
 				.nullable()
 				.optional()
 				.describe('Resource/Service localizations'),
-			type: z.enum(['RESOURCE', 'SERVICE', 'DATA-FIELD']).optional(),
+			type: z
+				.enum(['RESOURCE', 'SERVICE', 'DATA-FIELD'])
+				.optional()
+				.describe('Left out, Waitwhile uses RESOURCE.'),
 			parentId: id.optional().describe('Parent identifier'),
 			isCategory: z
 				.boolean()
@@ -4589,13 +4475,16 @@ export const waitwhileEndpointInputSchemas = {
 				.nullable()
 				.optional()
 				.describe(
-					'Store metadata about your objects. You can store 20 keys with max length 40. Values can be strings of max length 500.',
+					'Named texts of your own: at most 20, of 500 characters each. New ones are added to the old ones, and null deletes one.',
 				),
 			i18n: map
 				.nullable()
 				.optional()
 				.describe('Resource/Service localizations'),
-			type: z.enum(['RESOURCE', 'SERVICE', 'DATA-FIELD']).optional(),
+			type: z
+				.enum(['RESOURCE', 'SERVICE', 'DATA-FIELD'])
+				.optional()
+				.describe('Left out, Waitwhile uses SERVICE.'),
 			parentId: id.optional().describe('Parent identifier'),
 			isCategory: z
 				.boolean()
@@ -4863,7 +4752,7 @@ export const waitwhileEndpointInputSchemas = {
 				.nullable()
 				.optional()
 				.describe(
-					'Store metadata about your objects. You can store 20 keys with max length 40. Values can be strings of max length 500.',
+					'Named texts of your own: at most 20, of 500 characters each. New ones are added to the old ones, and null deletes one.',
 				),
 			addLocationIds: z.array(id).optional().describe('Unique identifiers'),
 			removeLocationIds: z.array(id).optional().describe('Unique identifiers'),
@@ -4940,7 +4829,7 @@ export const waitwhileEndpointInputSchemas = {
 				.enum(['DEFAULT', 'MANUAL'])
 				.optional()
 				.describe(
-					'Toggle between the standard slot duration and the finer-grained duration (5-min) used for bookings with manual start time',
+					'Toggle between the standard slot duration and the finer-grained duration (5-min) used for bookings with manual start time. Left out, Waitwhile uses DEFAULT.',
 				),
 			isPublic: z
 				.boolean()
@@ -5465,7 +5354,7 @@ export const waitwhileEndpointInputSchemas = {
 				.nullable()
 				.optional()
 				.describe(
-					'Store metadata about your objects. You can store 20 keys with max length 40. Values can be strings of max length 500.',
+					'Named texts of your own: at most 20, of 500 characters each. New ones are added to the old ones, and null deletes one.',
 				),
 			orderValue: orderValueInput
 				.optional()
@@ -5499,6 +5388,10 @@ export const waitwhileEndpointInputSchemas = {
 						].includes(name),
 				).length > 1,
 			'Give at least one value to change',
+		)
+		.refine(
+			oneWish,
+			'suppressMessages true goes with neither message nor resendMessages',
 		),
 	'visits.annotate': z
 		.strictObject({
@@ -5519,7 +5412,7 @@ export const waitwhileEndpointInputSchemas = {
 				.nullable()
 				.optional()
 				.describe(
-					'Store metadata about your objects. You can store 20 keys with max length 40. Values can be strings of max length 500.',
+					'Named texts of your own: at most 20, of 500 characters each. New ones are added to the old ones, and null deletes one.',
 				),
 		})
 		.refine(
@@ -5662,7 +5555,7 @@ export const waitwhileEndpointInputSchemas = {
 			.enum(['created', 'updated'])
 			.optional()
 			.describe(
-				'The type of date to filter customer on. The create date or the last date it was updated.',
+				'The type of date to filter customer on. The create date or the last date it was updated. Left out, Waitwhile uses updated.',
 			),
 	}),
 	'dataFields.listTree': z.strictObject({
@@ -5922,7 +5815,7 @@ export const waitwhileEndpointInputSchemas = {
 			.enum(['date', 'created', 'updated'])
 			.optional()
 			.describe(
-				'The type of date to filter visits on. The create date for visit, the last date it was updated or the date of the booking. A booking might have been created long before the customer had their appointment.',
+				'The type of date to filter visits on. The create date for visit, the last date it was updated or the date of the booking. A booking might have been created long before the customer had their appointment. Left out, Waitwhile uses updated.',
 			),
 	}),
 	'visits.listFirstFreeDates': z.strictObject({
@@ -5945,7 +5838,9 @@ export const waitwhileEndpointInputSchemas = {
 		isPublic: z
 			.boolean()
 			.optional()
-			.describe('Show only dates available to public users'),
+			.describe(
+				'Show only dates available to public users. Left out, Waitwhile uses false.',
+			),
 	}),
 	'visits.listFirstFreeSlots': z.strictObject({
 		locationId: id.describe('Identifier of location'),
@@ -5971,8 +5866,14 @@ export const waitwhileEndpointInputSchemas = {
 			.describe('Party size'),
 		resourceIds: z.array(id).min(1).optional().describe('Resource identifiers'),
 		serviceIds: z.array(id).min(1).optional().describe('Service identifiers'),
-		showBookings: z.boolean().optional(),
-		showDetails: z.boolean().optional(),
+		showBookings: z
+			.boolean()
+			.optional()
+			.describe('Left out, Waitwhile uses true.'),
+		showDetails: z
+			.boolean()
+			.optional()
+			.describe('Left out, Waitwhile uses true.'),
 		ignoreVisitId: id.optional().describe('Identifier of visit'),
 		serviceDuration: z
 			.number()
@@ -5984,12 +5885,14 @@ export const waitwhileEndpointInputSchemas = {
 		isPublic: z
 			.boolean()
 			.optional()
-			.describe('Show only slots available to public users'),
+			.describe(
+				'Show only slots available to public users. Left out, Waitwhile uses false.',
+			),
 		slotMode: z
 			.enum(['DEFAULT', 'MANUAL'])
 			.optional()
 			.describe(
-				'Toggle between the standard slot duration and the finer-grained duration (5-min) used for bookings with manual start time',
+				'Toggle between the standard slot duration and the finer-grained duration (5-min) used for bookings with manual start time. Left out, Waitwhile uses DEFAULT.',
 			),
 	}),
 	'visits.search': z.strictObject({
@@ -6023,7 +5926,7 @@ export const waitwhileEndpointInputSchemas = {
 			.min(1)
 			.max(1000000)
 			.optional()
-			.describe('Page number.'),
+			.describe('Page number. Left out, Waitwhile uses 1.'),
 	}),
 	'sessions.list': z.strictObject({
 		locationId: id.describe('Identifier of location'),
@@ -6057,8 +5960,13 @@ export const waitwhileEndpointInputSchemas = {
 		isPublic: z
 			.boolean()
 			.optional()
-			.describe('Show only sessions available to public users'),
-		showBookings: z.boolean().optional(),
+			.describe(
+				'Show only sessions available to public users. Left out, Waitwhile uses false.',
+			),
+		showBookings: z
+			.boolean()
+			.optional()
+			.describe('Left out, Waitwhile uses false.'),
 	}),
 	'audits.list': z.strictObject({
 		limit: z
@@ -6109,15 +6017,36 @@ export const waitwhileEndpointInputSchemas = {
 			.optional()
 			.describe('Local day and time, such as 2027-06-01T14:30.'),
 		showOffHours: z.boolean().optional(),
-		showRemoved: z.boolean().optional(),
-		showPending: z.boolean().optional(),
-		showDraft: z.boolean().optional(),
-		showRejected: z.boolean().optional(),
+		showRemoved: z
+			.boolean()
+			.optional()
+			.describe('Left out, Waitwhile uses true.'),
+		showPending: z
+			.boolean()
+			.optional()
+			.describe('Left out, Waitwhile uses true.'),
+		showDraft: z
+			.boolean()
+			.optional()
+			.describe('Left out, Waitwhile uses false.'),
+		showRejected: z
+			.boolean()
+			.optional()
+			.describe('Left out, Waitwhile uses false.'),
 		resourceIds: z.array(id).min(1).optional().describe('Resource identifiers'),
 		serviceIds: z.array(id).min(1).optional().describe('Service identifiers'),
-		showBookings: z.boolean().optional(),
-		showServices: z.boolean().optional(),
-		showDetails: z.boolean().optional(),
+		showBookings: z
+			.boolean()
+			.optional()
+			.describe('Left out, Waitwhile uses true.'),
+		showServices: z
+			.boolean()
+			.optional()
+			.describe('Left out, Waitwhile uses true.'),
+		showDetails: z
+			.boolean()
+			.optional()
+			.describe('Left out, Waitwhile uses true.'),
 		ignoreVisitId: id.optional().describe('Identifier of visit'),
 		serviceDuration: z
 			.number()
@@ -6135,12 +6064,14 @@ export const waitwhileEndpointInputSchemas = {
 		isPublic: z
 			.boolean()
 			.optional()
-			.describe('Show only booking slots available to public users'),
+			.describe(
+				'Show only booking slots available to public users. Left out, Waitwhile uses false.',
+			),
 		slotMode: z
 			.enum(['DEFAULT', 'MANUAL'])
 			.optional()
 			.describe(
-				'Toggle between the standard slot duration and the finer-grained duration (5-min) used for bookings with manual start time',
+				'Toggle between the standard slot duration and the finer-grained duration (5-min) used for bookings with manual start time. Left out, Waitwhile uses DEFAULT.',
 			),
 		enableTracing: z
 			.boolean()
@@ -6203,7 +6134,7 @@ export const waitwhileEndpointInputSchemas = {
 			.nullable()
 			.optional()
 			.describe(
-				'Store metadata about your objects. You can store 20 keys with max length 40. Values can be strings of max length 500.',
+				'Named texts of your own: at most 20, of 500 characters each. New ones are added to the old ones, and null deletes one.',
 			),
 		externalId: id
 			.nullable()
@@ -6290,9 +6221,12 @@ export const waitwhileEndpointInputSchemas = {
 			.nullable()
 			.optional()
 			.describe(
-				'Store metadata about your objects. You can store 20 keys with max length 40. Values can be strings of max length 500.',
+				'Named texts of your own: at most 20, of 500 characters each. New ones are added to the old ones, and null deletes one.',
 			),
-		type: z.enum(['RESOURCE', 'SERVICE', 'DATA-FIELD']).optional(),
+		type: z
+			.enum(['RESOURCE', 'SERVICE', 'DATA-FIELD'])
+			.optional()
+			.describe('Left out, Waitwhile uses DATA-FIELD.'),
 		isRequired: z.boolean().optional().describe('Flag to indicate if required'),
 		isRequiredPublic: z
 			.boolean()
@@ -6445,15 +6379,21 @@ export const waitwhileEndpointInputSchemas = {
 		includeResources: z
 			.union([z.boolean(), z.enum(['NONE', 'ASSIGN', 'COPY'])])
 			.optional()
-			.describe('Whether to copy the resources of copyLocationId too.'),
+			.describe(
+				'Whether to copy the resources of copyLocationId too. Left out, Waitwhile uses NONE.',
+			),
 		includeServices: z
 			.union([z.boolean(), z.enum(['NONE', 'ASSIGN', 'COPY'])])
 			.optional()
-			.describe('Whether to copy the services of copyLocationId too.'),
+			.describe(
+				'Whether to copy the services of copyLocationId too. Left out, Waitwhile uses NONE.',
+			),
 		includeDataFields: z
 			.union([z.boolean(), z.enum(['NONE', 'ASSIGN', 'COPY'])])
 			.optional()
-			.describe('Whether to copy the data fields of copyLocationId too.'),
+			.describe(
+				'Whether to copy the data fields of copyLocationId too. Left out, Waitwhile uses NONE.',
+			),
 		includeLabels: z
 			.boolean()
 			.optional()
@@ -6725,7 +6665,7 @@ export const waitwhileEndpointInputSchemas = {
 			.nullable()
 			.optional()
 			.describe(
-				'Store metadata about your objects. You can store 20 keys with max length 40. Values can be strings of max length 500.',
+				'Named texts of your own: at most 20, of 500 characters each. New ones are added to the old ones, and null deletes one.',
 			),
 		openWaitlistOnlyAtMaxCapacity: z
 			.boolean()
@@ -8005,10 +7945,13 @@ export const waitwhileEndpointInputSchemas = {
 			.nullable()
 			.optional()
 			.describe(
-				'Store metadata about your objects. You can store 20 keys with max length 40. Values can be strings of max length 500.',
+				'Named texts of your own: at most 20, of 500 characters each. New ones are added to the old ones, and null deletes one.',
 			),
 		i18n: map.nullable().optional().describe('Resource/Service localizations'),
-		type: z.enum(['RESOURCE', 'SERVICE', 'DATA-FIELD']).optional(),
+		type: z
+			.enum(['RESOURCE', 'SERVICE', 'DATA-FIELD'])
+			.optional()
+			.describe('Left out, Waitwhile uses RESOURCE.'),
 		parentId: id.optional().describe('Parent identifier'),
 		isCategory: z
 			.boolean()
@@ -8211,7 +8154,7 @@ export const waitwhileEndpointInputSchemas = {
 			.boolean()
 			.optional()
 			.describe(
-				'Enables automatic assignment of the created service to resources on the same locations',
+				'Enables automatic assignment of the created service to resources on the same locations. Left out, Waitwhile uses true.',
 			),
 		displayName: z
 			.string()
@@ -8265,10 +8208,13 @@ export const waitwhileEndpointInputSchemas = {
 			.nullable()
 			.optional()
 			.describe(
-				'Store metadata about your objects. You can store 20 keys with max length 40. Values can be strings of max length 500.',
+				'Named texts of your own: at most 20, of 500 characters each. New ones are added to the old ones, and null deletes one.',
 			),
 		i18n: map.nullable().optional().describe('Resource/Service localizations'),
-		type: z.enum(['RESOURCE', 'SERVICE', 'DATA-FIELD']).optional(),
+		type: z
+			.enum(['RESOURCE', 'SERVICE', 'DATA-FIELD'])
+			.optional()
+			.describe('Left out, Waitwhile uses SERVICE.'),
 		parentId: id.optional().describe('Parent identifier'),
 		isCategory: z
 			.boolean()
@@ -8397,7 +8343,10 @@ export const waitwhileEndpointInputSchemas = {
 			.describe('Component type used by staff when selecting a value'),
 		name: z.string().nullable().describe('Name'),
 		locationIds: z.array(id).min(1).max(1200).describe('Location identifiers'),
-		schedulingMode: z.enum(['HOURS', 'SESSIONS']).optional(),
+		schedulingMode: z
+			.enum(['HOURS', 'SESSIONS'])
+			.optional()
+			.describe('Left out, Waitwhile uses HOURS.'),
 	}),
 	'users.list': z.strictObject({
 		limit: z
@@ -8562,7 +8511,7 @@ export const waitwhileEndpointInputSchemas = {
 			.nullable()
 			.optional()
 			.describe(
-				'Store metadata about your objects. You can store 20 keys with max length 40. Values can be strings of max length 500.',
+				'Named texts of your own: at most 20, of 500 characters each. New ones are added to the old ones, and null deletes one.',
 			),
 	}),
 	'visits.list': z.strictObject({
@@ -8608,558 +8557,565 @@ export const waitwhileEndpointInputSchemas = {
 			.optional()
 			.describe('Date and time in ISO-8601 format or milliseconds from epoch'),
 	}),
-	'visits.create': z.strictObject({
-		suppressMessages: z
-			.boolean()
-			.describe(
-				'true keeps Waitwhile quiet. false lets it message the guest as the location is set up.',
-			),
-		allowOverbooking: z
-			.boolean()
-			.optional()
-			.describe(
-				'Optional parameter that overrides the bookingAllowOverbooking setting on the location for this call',
-			),
-		slotMode: z
-			.enum(['DEFAULT', 'MANUAL'])
-			.optional()
-			.describe(
-				'Toggle between the standard slot duration and the finer-grained duration (5-min) used for bookings with manual start time',
-			),
-		isPublic: z
-			.boolean()
-			.optional()
-			.describe(
-				'Whether to apply public mode constraints to the request, e.g. max number of customer visits',
-			),
-		locationId: id.describe('Identifier of location'),
-		customerId: id
-			.optional()
-			.describe(
-				'Identifier of customer, automatically derived from visitor contact information if not provided.',
-			),
-		externalCustomerId: id
-			.nullable()
-			.optional()
-			.describe(
-				'External customer identifier, optionally provided by client. Will take priority over other contact info when deriving customerId',
-			),
-		name: z.string().nullable().optional().describe('Name of customer'),
-		firstName: z
-			.string()
-			.nullable()
-			.optional()
-			.describe('First name of customer'),
-		lastName: z
-			.string()
-			.nullable()
-			.optional()
-			.describe('Last name of customer'),
-		phone: z
-			.string()
-			.nullable()
-			.optional()
-			.describe('Phone number in E.164 format'),
-		email: z.string().nullable().optional().describe('Email address'),
-		notes: z
-			.string()
-			.nullable()
-			.optional()
-			.describe(
-				'Optional notes - Deprecated please use notes on customer/notes',
-			),
-		addServiceIds: z
-			.array(id)
-			.optional()
-			.describe('Adds specified service IDs to existing service IDs'),
-		addResourceIds: z
-			.array(id)
-			.optional()
-			.describe('Adds specified resource IDs to existing resource IDs'),
-		sessionSeriesId: id.nullable().optional().describe('Unique identifier'),
-		serviceIds: z
-			.array(id)
-			.nullable()
-			.optional()
-			.describe('Service identifiers'),
-		resourceIds: z
-			.array(id)
-			.nullable()
-			.optional()
-			.describe('Resource identifiers'),
-		dataFields: z
-			.array(visitDataFieldInput)
-			.nullable()
-			.optional()
-			.describe('Data-fields'),
-		updateDataFields: map
-			.optional()
-			.describe(
-				'Data fields to add or update without changing other data fields on the visit. A null value removes the data field',
-			),
-		partySize: z
-			.number()
-			.int()
-			.min(1)
-			.max(100)
-			.optional()
-			.describe('Party size'),
-		quotedWaitDuration: z
-			.number()
-			.int()
-			.min(0)
-			.optional()
-			.describe('The wait the guest was told, in seconds.'),
-		position: z
-			.number()
-			.int()
-			.min(1)
-			.nullable()
-			.optional()
-			.describe('Place in the line. 1 is the front.'),
-		state: z
-			.enum(['PENDING', 'DRAFT', 'BOOKED', 'WAITING', 'SERVING', 'COMPLETE'])
-			.describe('WAITING puts the guest on the waitlist, BOOKED needs a date.'),
-		tags: z
-			.array(z.string())
-			.optional()
-			.describe(
-				'The whole list of tags. Waitwhile has its own, such as ARRIVED, DELAYED, NO-SHOW or CANCELLED.',
-			),
-		date: local
-			.nullable()
-			.optional()
-			.describe('Local day and time, such as 2027-06-01T14:30.'),
-		duration: z
-			.number()
-			.int()
-			.min(0)
-			.max(86400)
-			.nullable()
-			.optional()
-			.describe('How long the visit takes, in seconds.'),
-		isBlock: z
-			.boolean()
-			.optional()
-			.describe(
-				'Flag to indicate if booking visit is used to block out calendar',
-			),
-		locale: z
-			.enum([
-				'ca-AD',
-				'ar-AE',
-				'ps-AF',
-				'tk-AF',
-				'uz-AF',
-				'en-AG',
-				'en-AI',
-				'sq-AL',
-				'hy-AM',
-				'pt-AO',
-				'en-AQ',
-				'ru-AQ',
-				'gn-AR',
-				'es-AR',
-				'en-AS',
-				'sm-AS',
-				'de-AT',
-				'en-AU',
-				'nl-AW',
-				'pa-AW',
-				'sv-AX',
-				'az-AZ',
-				'bs-BA',
-				'hr-BA',
-				'sr-BA',
-				'en-BB',
-				'bn-BD',
-				'de-BE',
-				'fr-BE',
-				'nl-BE',
-				'fr-BF',
-				'ff-BF',
-				'bg-BG',
-				'ar-BH',
-				'fr-BI',
-				'rn-BI',
-				'fr-BJ',
-				'fr-BL',
-				'en-BM',
-				'ms-BN',
-				'ay-BO',
-				'qu-BO',
-				'es-BO',
-				'nl-BQ',
-				'pt-BR',
-				'en-BS',
-				'dz-BT',
-				'nn-BV',
-				'nb-BV',
-				'no-BV',
-				'en-BW',
-				'tn-BW',
-				'be-BY',
-				'ru-BY',
-				'en-BZ',
-				'es-BZ',
-				'en-CA',
-				'fr-CA',
-				'en-CC',
-				'fr-CD',
-				'kg-CD',
-				'ln-CD',
-				'lu-CD',
-				'sw-CD',
-				'fr-CF',
-				'sg-CF',
-				'fr-CG',
-				'ln-CG',
-				'de-CH',
-				'fr-CH',
-				'it-CH',
-				'rm-CH',
-				'fr-CI',
-				'en-CK',
-				'rar-CK',
-				'es-CL',
-				'en-CM',
-				'fr-CM',
-				'zh-CN',
-				'es-CO',
-				'es-CR',
-				'es-CU',
-				'pt-CV',
-				'en-CW',
-				'nl-CW',
-				'pa-CW',
-				'en-CX',
-				'el-CY',
-				'hy-CY',
-				'tr-CY',
-				'cs-CZ',
-				'sk-CZ',
-				'de-DE',
-				'ar-DJ',
-				'fr-DJ',
-				'da-DK',
-				'en-DM',
-				'es-DO',
-				'ar-DZ',
-				'es-EC',
-				'et-EE',
-				'ar-EG',
-				'es-EH',
-				'aa-ER',
-				'ar-ER',
-				'byn-ER',
-				'en-ER',
-				'kun-ER',
-				'nrb-ER',
-				'ssy-ER',
-				'tig-ER',
-				'ti-ER',
-				'ca-ES',
-				'es-ES',
-				'eu-ES',
-				'am-ET',
-				'fi-FI',
-				'sv-FI',
-				'en-FJ',
-				'fj-FJ',
-				'hif-FJ',
-				'rtm-FJ',
-				'en-FK',
-				'en-FM',
-				'fo-FO',
-				'fr-FR',
-				'fr-GA',
-				'en-GB',
-				'en-GD',
-				'ka-GE',
-				'fr-GF',
-				'en-GG',
-				'fr-GG',
-				'en-GH',
-				'en-GI',
-				'kl-GL',
-				'en-GM',
-				'fr-GN',
-				'ff-GN',
-				'fr-GP',
-				'fan-GQ',
-				'fr-GQ',
-				'pt-GQ',
-				'es-GQ',
-				'el-GR',
-				'en-GS',
-				'es-GT',
-				'ch-GU',
-				'en-GU',
-				'es-GU',
-				'pt-GW',
-				'en-GY',
-				'en-HK',
-				'zh-HK',
-				'en-HM',
-				'es-HN',
-				'hr-HR',
-				'fr-HT',
-				'ht-HT',
-				'hu-HU',
-				'id-ID',
-				'en-IE',
-				'ga-IE',
-				'ar-IL',
-				'he-IL',
-				'en-IM',
-				'gv-IM',
-				'en-IN',
-				'hi-IN',
-				'en-IO',
-				'ar-IQ',
-				'ku-IQ',
-				'fa-IR',
-				'is-IS',
-				'it-IT',
-				'en-JE',
-				'fr-JE',
-				'en-JM',
-				'ar-JO',
-				'ja-JP',
-				'en-KE',
-				'sw-KE',
-				'ky-KG',
-				'ru-KG',
-				'km-KH',
-				'en-KI',
-				'ar-KM',
-				'fr-KM',
-				'en-KN',
-				'ko-KP',
-				'ko-KR',
-				'ar-KW',
-				'en-KY',
-				'kk-KZ',
-				'ru-KZ',
-				'lo-LA',
-				'ar-LB',
-				'fr-LB',
-				'en-LC',
-				'de-LI',
-				'si-LK',
-				'ta-LK',
-				'en-LR',
-				'en-LS',
-				'st-LS',
-				'lt-LT',
-				'de-LU',
-				'fr-LU',
-				'lb-LU',
-				'lv-LV',
-				'ar-LY',
-				'ar-MA',
-				'fr-MC',
-				'ro-MD',
-				'bs-ME',
-				'hr-ME',
-				'sq-ME',
-				'sr-ME',
-				'en-MF',
-				'fr-MF',
-				'nl-MF',
-				'fr-MG',
-				'mg-MG',
-				'en-MH',
-				'mh-MH',
-				'mk-MK',
-				'fr-ML',
-				'my-MM',
-				'mn-MN',
-				'pt-MO',
-				'zh-MO',
-				'ch-MP',
-				'en-MP',
-				'fr-MQ',
-				'ar-MR',
-				'en-MS',
-				'en-MT',
-				'mt-MT',
-				'en-MU',
-				'dv-MV',
-				'en-MW',
-				'ny-MW',
-				'es-MX',
-				'ms-MY',
-				'pt-MZ',
-				'af-NA',
-				'en-NA',
-				'fr-NC',
-				'fr-NE',
-				'en-NF',
-				'en-NG',
-				'es-NI',
-				'nl-NL',
-				'nn-NO',
-				'nb-NO',
-				'no-NO',
-				'ne-NP',
-				'en-NR',
-				'na-NR',
-				'en-NU',
-				'en-NZ',
-				'mi-NZ',
-				'ar-OM',
-				'es-PA',
-				'es-PE',
-				'fr-PF',
-				'en-PG',
-				'en-PH',
-				'en-PK',
-				'ur-PK',
-				'pl-PL',
-				'fr-PM',
-				'en-PN',
-				'en-PR',
-				'es-PR',
-				'ar-PS',
-				'pt-PT',
-				'en-PW',
-				'gn-PY',
-				'es-PY',
-				'ar-QA',
-				'fr-RE',
-				'ro-RO',
-				'sr-RS',
-				'ru-RU',
-				'en-RW',
-				'fr-RW',
-				'rw-RW',
-				'ar-SA',
-				'en-SB',
-				'en-SC',
-				'fr-SC',
-				'ar-SD',
-				'en-SD',
-				'sv-SE',
-				'en-SG',
-				'ms-SG',
-				'ta-SG',
-				'zh-SG',
-				'en-SH',
-				'sl-SI',
-				'no-SJ',
-				'sk-SK',
-				'en-SL',
-				'it-SM',
-				'fr-SN',
-				'ar-SO',
-				'so-SO',
-				'nl-SR',
-				'en-SS',
-				'pt-ST',
-				'es-SV',
-				'en-SX',
-				'nl-SX',
-				'ar-SY',
-				'en-SZ',
-				'ss-SZ',
-				'en-TC',
-				'ar-TD',
-				'fr-TD',
-				'fr-TF',
-				'fr-TG',
-				'th-TH',
-				'ru-TJ',
-				'tg-TJ',
-				'en-TK',
-				'pt-TL',
-				'ru-TM',
-				'tk-TM',
-				'ar-TN',
-				'en-TO',
-				'to-TO',
-				'tr-TR',
-				'en-TT',
-				'en-TV',
-				'zh-TW',
-				'en-TZ',
-				'sw-TZ',
-				'uk-UA',
-				'en-UG',
-				'sw-UG',
-				'en-UM',
-				'en-US',
-				'es-UY',
-				'ru-UZ',
-				'uz-UZ',
-				'de-VA',
-				'fr-VA',
-				'it-VA',
-				'la-VA',
-				'en-VC',
-				'es-VE',
-				'en-VG',
-				'en-VI',
-				'vi-VN',
-				'bi-VU',
-				'en-VU',
-				'fr-VU',
-				'fr-WF',
-				'en-WS',
-				'sm-WS',
-				'sq-XK',
-				'sr-XK',
-				'ar-YE',
-				'fr-YT',
-				'af-ZA',
-				'en-ZA',
-				'nr-ZA',
-				'st-ZA',
-				'ss-ZA',
-				'tn-ZA',
-				'ts-ZA',
-				've-ZA',
-				'xh-ZA',
-				'zu-ZA',
-				'en-ZM',
-				'en-ZW',
-				'nd-ZW',
-				'sn-ZW',
-			])
-			.optional()
-			.describe(
-				'Locale in xx-YY format, where the first part is language and second country code',
-			),
-		policyConsent: z
-			.boolean()
-			.optional()
-			.describe('Flag to indicate if policy and terms has been accepted'),
-		addTags: z.array(z.string()).optional().describe('Tags to add.'),
-		metadata: map
-			.nullable()
-			.optional()
-			.describe(
-				'Store metadata about your objects. You can store 20 keys with max length 40. Values can be strings of max length 500.',
-			),
-		orderValue: orderValueInput
-			.optional()
-			.describe('The order value assigned to a visit'),
-		stepId: z
-			.union([
-				z.enum([
-					'PENDING',
-					'DRAFT',
-					'BOOKED',
-					'WAITING',
-					'SERVING',
-					'COMPLETE',
-				]),
-				id,
-			])
-			.optional()
-			.describe('Identifier of visit step'),
-		pluginData: z.string().optional(),
-	}),
+	'visits.create': z
+		.strictObject({
+			suppressMessages: z
+				.boolean()
+				.describe(
+					'true keeps Waitwhile quiet. false lets it message the guest as the location is set up.',
+				),
+			allowOverbooking: z
+				.boolean()
+				.optional()
+				.describe(
+					'Optional parameter that overrides the bookingAllowOverbooking setting on the location for this call',
+				),
+			slotMode: z
+				.enum(['DEFAULT', 'MANUAL'])
+				.optional()
+				.describe(
+					'Toggle between the standard slot duration and the finer-grained duration (5-min) used for bookings with manual start time. Left out, Waitwhile uses DEFAULT.',
+				),
+			isPublic: z
+				.boolean()
+				.optional()
+				.describe(
+					'Whether to apply public mode constraints to the request, e.g. max number of customer visits',
+				),
+			locationId: id.describe('Identifier of location'),
+			customerId: id
+				.optional()
+				.describe(
+					'Identifier of customer, automatically derived from visitor contact information if not provided.',
+				),
+			externalCustomerId: id
+				.nullable()
+				.optional()
+				.describe(
+					'External customer identifier, optionally provided by client. Will take priority over other contact info when deriving customerId',
+				),
+			name: z.string().nullable().optional().describe('Name of customer'),
+			firstName: z
+				.string()
+				.nullable()
+				.optional()
+				.describe('First name of customer'),
+			lastName: z
+				.string()
+				.nullable()
+				.optional()
+				.describe('Last name of customer'),
+			phone: z
+				.string()
+				.nullable()
+				.optional()
+				.describe('Phone number in E.164 format'),
+			email: z.string().nullable().optional().describe('Email address'),
+			notes: z
+				.string()
+				.nullable()
+				.optional()
+				.describe(
+					'Optional notes - Deprecated please use notes on customer/notes',
+				),
+			addServiceIds: z
+				.array(id)
+				.optional()
+				.describe('Adds specified service IDs to existing service IDs'),
+			addResourceIds: z
+				.array(id)
+				.optional()
+				.describe('Adds specified resource IDs to existing resource IDs'),
+			sessionSeriesId: id.nullable().optional().describe('Unique identifier'),
+			serviceIds: z
+				.array(id)
+				.nullable()
+				.optional()
+				.describe('Service identifiers'),
+			resourceIds: z
+				.array(id)
+				.nullable()
+				.optional()
+				.describe('Resource identifiers'),
+			dataFields: z
+				.array(visitDataFieldInput)
+				.nullable()
+				.optional()
+				.describe('Data-fields'),
+			updateDataFields: map
+				.optional()
+				.describe(
+					'Data fields to add or update without changing other data fields on the visit. A null value removes the data field',
+				),
+			partySize: z
+				.number()
+				.int()
+				.min(1)
+				.max(100)
+				.optional()
+				.describe('Party size'),
+			quotedWaitDuration: z
+				.number()
+				.int()
+				.min(0)
+				.optional()
+				.describe('The wait the guest was told, in seconds.'),
+			position: z
+				.number()
+				.int()
+				.min(1)
+				.nullable()
+				.optional()
+				.describe('Place in the line. 1 is the front.'),
+			state: z
+				.enum(['PENDING', 'DRAFT', 'BOOKED', 'WAITING', 'SERVING', 'COMPLETE'])
+				.describe(
+					'WAITING puts the guest on the waitlist, BOOKED needs a date.',
+				),
+			tags: z
+				.array(z.string())
+				.optional()
+				.describe(
+					'The whole list of tags. Waitwhile has its own, such as ARRIVED, DELAYED, NO-SHOW or CANCELLED.',
+				),
+			date: local
+				.nullable()
+				.optional()
+				.describe('Local day and time, such as 2027-06-01T14:30.'),
+			duration: z
+				.number()
+				.int()
+				.min(0)
+				.max(86400)
+				.nullable()
+				.optional()
+				.describe('How long the visit takes, in seconds.'),
+			isBlock: z
+				.boolean()
+				.optional()
+				.describe(
+					'Flag to indicate if booking visit is used to block out calendar',
+				),
+			locale: z
+				.enum([
+					'ca-AD',
+					'ar-AE',
+					'ps-AF',
+					'tk-AF',
+					'uz-AF',
+					'en-AG',
+					'en-AI',
+					'sq-AL',
+					'hy-AM',
+					'pt-AO',
+					'en-AQ',
+					'ru-AQ',
+					'gn-AR',
+					'es-AR',
+					'en-AS',
+					'sm-AS',
+					'de-AT',
+					'en-AU',
+					'nl-AW',
+					'pa-AW',
+					'sv-AX',
+					'az-AZ',
+					'bs-BA',
+					'hr-BA',
+					'sr-BA',
+					'en-BB',
+					'bn-BD',
+					'de-BE',
+					'fr-BE',
+					'nl-BE',
+					'fr-BF',
+					'ff-BF',
+					'bg-BG',
+					'ar-BH',
+					'fr-BI',
+					'rn-BI',
+					'fr-BJ',
+					'fr-BL',
+					'en-BM',
+					'ms-BN',
+					'ay-BO',
+					'qu-BO',
+					'es-BO',
+					'nl-BQ',
+					'pt-BR',
+					'en-BS',
+					'dz-BT',
+					'nn-BV',
+					'nb-BV',
+					'no-BV',
+					'en-BW',
+					'tn-BW',
+					'be-BY',
+					'ru-BY',
+					'en-BZ',
+					'es-BZ',
+					'en-CA',
+					'fr-CA',
+					'en-CC',
+					'fr-CD',
+					'kg-CD',
+					'ln-CD',
+					'lu-CD',
+					'sw-CD',
+					'fr-CF',
+					'sg-CF',
+					'fr-CG',
+					'ln-CG',
+					'de-CH',
+					'fr-CH',
+					'it-CH',
+					'rm-CH',
+					'fr-CI',
+					'en-CK',
+					'rar-CK',
+					'es-CL',
+					'en-CM',
+					'fr-CM',
+					'zh-CN',
+					'es-CO',
+					'es-CR',
+					'es-CU',
+					'pt-CV',
+					'en-CW',
+					'nl-CW',
+					'pa-CW',
+					'en-CX',
+					'el-CY',
+					'hy-CY',
+					'tr-CY',
+					'cs-CZ',
+					'sk-CZ',
+					'de-DE',
+					'ar-DJ',
+					'fr-DJ',
+					'da-DK',
+					'en-DM',
+					'es-DO',
+					'ar-DZ',
+					'es-EC',
+					'et-EE',
+					'ar-EG',
+					'es-EH',
+					'aa-ER',
+					'ar-ER',
+					'byn-ER',
+					'en-ER',
+					'kun-ER',
+					'nrb-ER',
+					'ssy-ER',
+					'tig-ER',
+					'ti-ER',
+					'ca-ES',
+					'es-ES',
+					'eu-ES',
+					'am-ET',
+					'fi-FI',
+					'sv-FI',
+					'en-FJ',
+					'fj-FJ',
+					'hif-FJ',
+					'rtm-FJ',
+					'en-FK',
+					'en-FM',
+					'fo-FO',
+					'fr-FR',
+					'fr-GA',
+					'en-GB',
+					'en-GD',
+					'ka-GE',
+					'fr-GF',
+					'en-GG',
+					'fr-GG',
+					'en-GH',
+					'en-GI',
+					'kl-GL',
+					'en-GM',
+					'fr-GN',
+					'ff-GN',
+					'fr-GP',
+					'fan-GQ',
+					'fr-GQ',
+					'pt-GQ',
+					'es-GQ',
+					'el-GR',
+					'en-GS',
+					'es-GT',
+					'ch-GU',
+					'en-GU',
+					'es-GU',
+					'pt-GW',
+					'en-GY',
+					'en-HK',
+					'zh-HK',
+					'en-HM',
+					'es-HN',
+					'hr-HR',
+					'fr-HT',
+					'ht-HT',
+					'hu-HU',
+					'id-ID',
+					'en-IE',
+					'ga-IE',
+					'ar-IL',
+					'he-IL',
+					'en-IM',
+					'gv-IM',
+					'en-IN',
+					'hi-IN',
+					'en-IO',
+					'ar-IQ',
+					'ku-IQ',
+					'fa-IR',
+					'is-IS',
+					'it-IT',
+					'en-JE',
+					'fr-JE',
+					'en-JM',
+					'ar-JO',
+					'ja-JP',
+					'en-KE',
+					'sw-KE',
+					'ky-KG',
+					'ru-KG',
+					'km-KH',
+					'en-KI',
+					'ar-KM',
+					'fr-KM',
+					'en-KN',
+					'ko-KP',
+					'ko-KR',
+					'ar-KW',
+					'en-KY',
+					'kk-KZ',
+					'ru-KZ',
+					'lo-LA',
+					'ar-LB',
+					'fr-LB',
+					'en-LC',
+					'de-LI',
+					'si-LK',
+					'ta-LK',
+					'en-LR',
+					'en-LS',
+					'st-LS',
+					'lt-LT',
+					'de-LU',
+					'fr-LU',
+					'lb-LU',
+					'lv-LV',
+					'ar-LY',
+					'ar-MA',
+					'fr-MC',
+					'ro-MD',
+					'bs-ME',
+					'hr-ME',
+					'sq-ME',
+					'sr-ME',
+					'en-MF',
+					'fr-MF',
+					'nl-MF',
+					'fr-MG',
+					'mg-MG',
+					'en-MH',
+					'mh-MH',
+					'mk-MK',
+					'fr-ML',
+					'my-MM',
+					'mn-MN',
+					'pt-MO',
+					'zh-MO',
+					'ch-MP',
+					'en-MP',
+					'fr-MQ',
+					'ar-MR',
+					'en-MS',
+					'en-MT',
+					'mt-MT',
+					'en-MU',
+					'dv-MV',
+					'en-MW',
+					'ny-MW',
+					'es-MX',
+					'ms-MY',
+					'pt-MZ',
+					'af-NA',
+					'en-NA',
+					'fr-NC',
+					'fr-NE',
+					'en-NF',
+					'en-NG',
+					'es-NI',
+					'nl-NL',
+					'nn-NO',
+					'nb-NO',
+					'no-NO',
+					'ne-NP',
+					'en-NR',
+					'na-NR',
+					'en-NU',
+					'en-NZ',
+					'mi-NZ',
+					'ar-OM',
+					'es-PA',
+					'es-PE',
+					'fr-PF',
+					'en-PG',
+					'en-PH',
+					'en-PK',
+					'ur-PK',
+					'pl-PL',
+					'fr-PM',
+					'en-PN',
+					'en-PR',
+					'es-PR',
+					'ar-PS',
+					'pt-PT',
+					'en-PW',
+					'gn-PY',
+					'es-PY',
+					'ar-QA',
+					'fr-RE',
+					'ro-RO',
+					'sr-RS',
+					'ru-RU',
+					'en-RW',
+					'fr-RW',
+					'rw-RW',
+					'ar-SA',
+					'en-SB',
+					'en-SC',
+					'fr-SC',
+					'ar-SD',
+					'en-SD',
+					'sv-SE',
+					'en-SG',
+					'ms-SG',
+					'ta-SG',
+					'zh-SG',
+					'en-SH',
+					'sl-SI',
+					'no-SJ',
+					'sk-SK',
+					'en-SL',
+					'it-SM',
+					'fr-SN',
+					'ar-SO',
+					'so-SO',
+					'nl-SR',
+					'en-SS',
+					'pt-ST',
+					'es-SV',
+					'en-SX',
+					'nl-SX',
+					'ar-SY',
+					'en-SZ',
+					'ss-SZ',
+					'en-TC',
+					'ar-TD',
+					'fr-TD',
+					'fr-TF',
+					'fr-TG',
+					'th-TH',
+					'ru-TJ',
+					'tg-TJ',
+					'en-TK',
+					'pt-TL',
+					'ru-TM',
+					'tk-TM',
+					'ar-TN',
+					'en-TO',
+					'to-TO',
+					'tr-TR',
+					'en-TT',
+					'en-TV',
+					'zh-TW',
+					'en-TZ',
+					'sw-TZ',
+					'uk-UA',
+					'en-UG',
+					'sw-UG',
+					'en-UM',
+					'en-US',
+					'es-UY',
+					'ru-UZ',
+					'uz-UZ',
+					'de-VA',
+					'fr-VA',
+					'it-VA',
+					'la-VA',
+					'en-VC',
+					'es-VE',
+					'en-VG',
+					'en-VI',
+					'vi-VN',
+					'bi-VU',
+					'en-VU',
+					'fr-VU',
+					'fr-WF',
+					'en-WS',
+					'sm-WS',
+					'sq-XK',
+					'sr-XK',
+					'ar-YE',
+					'fr-YT',
+					'af-ZA',
+					'en-ZA',
+					'nr-ZA',
+					'st-ZA',
+					'ss-ZA',
+					'tn-ZA',
+					'ts-ZA',
+					've-ZA',
+					'xh-ZA',
+					'zu-ZA',
+					'en-ZM',
+					'en-ZW',
+					'nd-ZW',
+					'sn-ZW',
+				])
+				.optional()
+				.describe(
+					'Locale in xx-YY format, where the first part is language and second country code',
+				),
+			policyConsent: z
+				.boolean()
+				.optional()
+				.describe('Flag to indicate if policy and terms has been accepted'),
+			addTags: z.array(z.string()).optional().describe('Tags to add.'),
+			metadata: map
+				.nullable()
+				.optional()
+				.describe(
+					'Named texts of your own: at most 20, of 500 characters each. New ones are added to the old ones, and null deletes one.',
+				),
+			orderValue: orderValueInput
+				.optional()
+				.describe('The order value assigned to a visit'),
+			stepId: z
+				.union([
+					z.enum([
+						'PENDING',
+						'DRAFT',
+						'BOOKED',
+						'WAITING',
+						'SERVING',
+						'COMPLETE',
+					]),
+					id,
+				])
+				.optional()
+				.describe('Identifier of visit step'),
+			pluginData: z.string().optional(),
+		})
+		.refine(
+			(value) => value.state !== 'BOOKED' || Boolean(value.date),
+			'A booking needs a date',
+		),
 	'webhooks.list': z.strictObject({
 		limit: z
 			.number()
@@ -9213,7 +9169,9 @@ export const waitwhileEndpointInputSchemas = {
 		authMethod: z
 			.enum(['NONE', 'OAUTH_JWT_BEARER', 'OAUTH_CLIENT_CREDENTIALS'])
 			.optional()
-			.describe('Webhook authentication method'),
+			.describe(
+				'Webhook authentication method. Left out, Waitwhile uses NONE.',
+			),
 	}),
 	'dataFields.duplicate': z.strictObject({
 		dataFieldId: segment.describe('Identifier of data-field'),
@@ -9255,7 +9213,12 @@ export const waitwhileEndpointInputSchemas = {
 				.boolean()
 				.optional()
 				.describe('Deletes all past visits.'),
-			clearCustomers: z.boolean().optional().describe('Deletes the customers.'),
+			clearCustomers: z
+				.boolean()
+				.optional()
+				.describe(
+					'Deletes the customers. A customer can belong to several locations, and Waitwhile does not say whether they go everywhere.',
+				),
 			clearAnalytics: z.boolean().optional().describe('Deletes the analytics.'),
 			resetSettings: z
 				.boolean()
@@ -9292,62 +9255,584 @@ export const waitwhileEndpointInputSchemas = {
 	'services.duplicate': z.strictObject({
 		serviceId: segment.describe('Identifier of service'),
 	}),
-	'visits.cancelMany': z.strictObject({
-		suppressMessages: z
-			.boolean()
-			.describe(
-				'true keeps Waitwhile quiet. false lets it message the guest as the location is set up.',
-			),
-		resendMessages: z
-			.boolean()
-			.optional()
-			.describe('true sends messages again that went out before.'),
-		visitIds: z.array(id).min(1).max(200).describe('Unique identifiers'),
-		message: messageInput.optional(),
-	}),
-	'visits.copy': z.strictObject({
-		suppressMessages: z
-			.boolean()
-			.describe(
-				'true keeps Waitwhile quiet. false lets it message the guest as the location is set up.',
-			),
-		resendMessages: z
-			.boolean()
-			.optional()
-			.describe('true sends messages again that went out before.'),
-		targetLocationId: id.describe(
-			'Identifier of location, deprecated use targetVisit.locationId instead',
+	'visits.cancelMany': z
+		.strictObject({
+			suppressMessages: z
+				.boolean()
+				.describe(
+					'true keeps Waitwhile quiet. false lets it message the guest as the location is set up.',
+				),
+			resendMessages: z
+				.boolean()
+				.optional()
+				.describe('true sends messages again that went out before.'),
+			visitIds: z.array(id).min(1).max(200).describe('Unique identifiers'),
+			message: messageInput.optional(),
+		})
+		.refine(
+			oneWish,
+			'suppressMessages true goes with neither message nor resendMessages',
 		),
-		targetState: z
-			.enum(['PENDING', 'DRAFT', 'BOOKED', 'WAITING', 'SERVING', 'COMPLETE'])
-			.optional()
-			.describe('The state of the copies.'),
-		targetVisit: targetVisitInput.optional(),
-		completeOriginalVisit: z
-			.boolean()
-			.optional()
-			.describe('Whether to complete the visits where they are.'),
-		ids: z.array(id).min(1).describe('The visits to copy.'),
-	}),
+	'visits.copy': z
+		.strictObject({
+			suppressMessages: z
+				.boolean()
+				.describe(
+					'true keeps Waitwhile quiet. false lets it message the guest as the location is set up.',
+				),
+			resendMessages: z
+				.boolean()
+				.optional()
+				.describe('true sends messages again that went out before.'),
+			targetVisit: z
+				.strictObject({
+					locationId: id.describe('The location the copies go to.'),
+					customerId: id
+						.optional()
+						.describe(
+							'Identifier of customer, automatically derived from visitor contact information if not provided.',
+						),
+					externalCustomerId: id
+						.nullable()
+						.optional()
+						.describe(
+							'External customer identifier, optionally provided by client. Will take priority over other contact info when deriving customerId',
+						),
+					name: z.string().nullable().optional().describe('Name of customer'),
+					firstName: z
+						.string()
+						.nullable()
+						.optional()
+						.describe('First name of customer'),
+					lastName: z
+						.string()
+						.nullable()
+						.optional()
+						.describe('Last name of customer'),
+					phone: z
+						.string()
+						.nullable()
+						.optional()
+						.describe('Phone number in E.164 format'),
+					email: z.string().nullable().optional().describe('Email address'),
+					sessionSeriesId: id
+						.nullable()
+						.optional()
+						.describe('Unique identifier'),
+					serviceIds: z
+						.array(id)
+						.nullable()
+						.optional()
+						.describe('Service identifiers'),
+					resourceIds: z
+						.array(id)
+						.nullable()
+						.optional()
+						.describe('Resource identifiers'),
+					dataFields: z
+						.array(visitDataFieldInput)
+						.nullable()
+						.optional()
+						.describe('Data-fields'),
+					partySize: z
+						.number()
+						.int()
+						.min(1)
+						.max(100)
+						.optional()
+						.describe('Party size'),
+					quotedWaitDuration: z
+						.number()
+						.int()
+						.min(0)
+						.optional()
+						.describe('Wait duration estimated by client'),
+					position: z
+						.number()
+						.int()
+						.min(1)
+						.nullable()
+						.optional()
+						.describe('Current position in line'),
+					state: z
+						.enum([
+							'PENDING',
+							'DRAFT',
+							'BOOKED',
+							'WAITING',
+							'SERVING',
+							'COMPLETE',
+						])
+						.optional()
+						.describe('The state of the copies.'),
+					tags: z
+						.array(z.string())
+						.optional()
+						.describe(
+							'The whole list of tags. Waitwhile has its own, such as ARRIVED, DELAYED, NO-SHOW or CANCELLED.',
+						),
+					date: local
+						.nullable()
+						.optional()
+						.describe('Local day and time, such as 2027-06-01T14:30.'),
+					duration: z
+						.number()
+						.int()
+						.min(0)
+						.max(86400)
+						.nullable()
+						.optional()
+						.describe('Duration of booking in seconds'),
+					locale: z
+						.enum([
+							'ca-AD',
+							'ar-AE',
+							'ps-AF',
+							'tk-AF',
+							'uz-AF',
+							'en-AG',
+							'en-AI',
+							'sq-AL',
+							'hy-AM',
+							'pt-AO',
+							'en-AQ',
+							'ru-AQ',
+							'gn-AR',
+							'es-AR',
+							'en-AS',
+							'sm-AS',
+							'de-AT',
+							'en-AU',
+							'nl-AW',
+							'pa-AW',
+							'sv-AX',
+							'az-AZ',
+							'bs-BA',
+							'hr-BA',
+							'sr-BA',
+							'en-BB',
+							'bn-BD',
+							'de-BE',
+							'fr-BE',
+							'nl-BE',
+							'fr-BF',
+							'ff-BF',
+							'bg-BG',
+							'ar-BH',
+							'fr-BI',
+							'rn-BI',
+							'fr-BJ',
+							'fr-BL',
+							'en-BM',
+							'ms-BN',
+							'ay-BO',
+							'qu-BO',
+							'es-BO',
+							'nl-BQ',
+							'pt-BR',
+							'en-BS',
+							'dz-BT',
+							'nn-BV',
+							'nb-BV',
+							'no-BV',
+							'en-BW',
+							'tn-BW',
+							'be-BY',
+							'ru-BY',
+							'en-BZ',
+							'es-BZ',
+							'en-CA',
+							'fr-CA',
+							'en-CC',
+							'fr-CD',
+							'kg-CD',
+							'ln-CD',
+							'lu-CD',
+							'sw-CD',
+							'fr-CF',
+							'sg-CF',
+							'fr-CG',
+							'ln-CG',
+							'de-CH',
+							'fr-CH',
+							'it-CH',
+							'rm-CH',
+							'fr-CI',
+							'en-CK',
+							'rar-CK',
+							'es-CL',
+							'en-CM',
+							'fr-CM',
+							'zh-CN',
+							'es-CO',
+							'es-CR',
+							'es-CU',
+							'pt-CV',
+							'en-CW',
+							'nl-CW',
+							'pa-CW',
+							'en-CX',
+							'el-CY',
+							'hy-CY',
+							'tr-CY',
+							'cs-CZ',
+							'sk-CZ',
+							'de-DE',
+							'ar-DJ',
+							'fr-DJ',
+							'da-DK',
+							'en-DM',
+							'es-DO',
+							'ar-DZ',
+							'es-EC',
+							'et-EE',
+							'ar-EG',
+							'es-EH',
+							'aa-ER',
+							'ar-ER',
+							'byn-ER',
+							'en-ER',
+							'kun-ER',
+							'nrb-ER',
+							'ssy-ER',
+							'tig-ER',
+							'ti-ER',
+							'ca-ES',
+							'es-ES',
+							'eu-ES',
+							'am-ET',
+							'fi-FI',
+							'sv-FI',
+							'en-FJ',
+							'fj-FJ',
+							'hif-FJ',
+							'rtm-FJ',
+							'en-FK',
+							'en-FM',
+							'fo-FO',
+							'fr-FR',
+							'fr-GA',
+							'en-GB',
+							'en-GD',
+							'ka-GE',
+							'fr-GF',
+							'en-GG',
+							'fr-GG',
+							'en-GH',
+							'en-GI',
+							'kl-GL',
+							'en-GM',
+							'fr-GN',
+							'ff-GN',
+							'fr-GP',
+							'fan-GQ',
+							'fr-GQ',
+							'pt-GQ',
+							'es-GQ',
+							'el-GR',
+							'en-GS',
+							'es-GT',
+							'ch-GU',
+							'en-GU',
+							'es-GU',
+							'pt-GW',
+							'en-GY',
+							'en-HK',
+							'zh-HK',
+							'en-HM',
+							'es-HN',
+							'hr-HR',
+							'fr-HT',
+							'ht-HT',
+							'hu-HU',
+							'id-ID',
+							'en-IE',
+							'ga-IE',
+							'ar-IL',
+							'he-IL',
+							'en-IM',
+							'gv-IM',
+							'en-IN',
+							'hi-IN',
+							'en-IO',
+							'ar-IQ',
+							'ku-IQ',
+							'fa-IR',
+							'is-IS',
+							'it-IT',
+							'en-JE',
+							'fr-JE',
+							'en-JM',
+							'ar-JO',
+							'ja-JP',
+							'en-KE',
+							'sw-KE',
+							'ky-KG',
+							'ru-KG',
+							'km-KH',
+							'en-KI',
+							'ar-KM',
+							'fr-KM',
+							'en-KN',
+							'ko-KP',
+							'ko-KR',
+							'ar-KW',
+							'en-KY',
+							'kk-KZ',
+							'ru-KZ',
+							'lo-LA',
+							'ar-LB',
+							'fr-LB',
+							'en-LC',
+							'de-LI',
+							'si-LK',
+							'ta-LK',
+							'en-LR',
+							'en-LS',
+							'st-LS',
+							'lt-LT',
+							'de-LU',
+							'fr-LU',
+							'lb-LU',
+							'lv-LV',
+							'ar-LY',
+							'ar-MA',
+							'fr-MC',
+							'ro-MD',
+							'bs-ME',
+							'hr-ME',
+							'sq-ME',
+							'sr-ME',
+							'en-MF',
+							'fr-MF',
+							'nl-MF',
+							'fr-MG',
+							'mg-MG',
+							'en-MH',
+							'mh-MH',
+							'mk-MK',
+							'fr-ML',
+							'my-MM',
+							'mn-MN',
+							'pt-MO',
+							'zh-MO',
+							'ch-MP',
+							'en-MP',
+							'fr-MQ',
+							'ar-MR',
+							'en-MS',
+							'en-MT',
+							'mt-MT',
+							'en-MU',
+							'dv-MV',
+							'en-MW',
+							'ny-MW',
+							'es-MX',
+							'ms-MY',
+							'pt-MZ',
+							'af-NA',
+							'en-NA',
+							'fr-NC',
+							'fr-NE',
+							'en-NF',
+							'en-NG',
+							'es-NI',
+							'nl-NL',
+							'nn-NO',
+							'nb-NO',
+							'no-NO',
+							'ne-NP',
+							'en-NR',
+							'na-NR',
+							'en-NU',
+							'en-NZ',
+							'mi-NZ',
+							'ar-OM',
+							'es-PA',
+							'es-PE',
+							'fr-PF',
+							'en-PG',
+							'en-PH',
+							'en-PK',
+							'ur-PK',
+							'pl-PL',
+							'fr-PM',
+							'en-PN',
+							'en-PR',
+							'es-PR',
+							'ar-PS',
+							'pt-PT',
+							'en-PW',
+							'gn-PY',
+							'es-PY',
+							'ar-QA',
+							'fr-RE',
+							'ro-RO',
+							'sr-RS',
+							'ru-RU',
+							'en-RW',
+							'fr-RW',
+							'rw-RW',
+							'ar-SA',
+							'en-SB',
+							'en-SC',
+							'fr-SC',
+							'ar-SD',
+							'en-SD',
+							'sv-SE',
+							'en-SG',
+							'ms-SG',
+							'ta-SG',
+							'zh-SG',
+							'en-SH',
+							'sl-SI',
+							'no-SJ',
+							'sk-SK',
+							'en-SL',
+							'it-SM',
+							'fr-SN',
+							'ar-SO',
+							'so-SO',
+							'nl-SR',
+							'en-SS',
+							'pt-ST',
+							'es-SV',
+							'en-SX',
+							'nl-SX',
+							'ar-SY',
+							'en-SZ',
+							'ss-SZ',
+							'en-TC',
+							'ar-TD',
+							'fr-TD',
+							'fr-TF',
+							'fr-TG',
+							'th-TH',
+							'ru-TJ',
+							'tg-TJ',
+							'en-TK',
+							'pt-TL',
+							'ru-TM',
+							'tk-TM',
+							'ar-TN',
+							'en-TO',
+							'to-TO',
+							'tr-TR',
+							'en-TT',
+							'en-TV',
+							'zh-TW',
+							'en-TZ',
+							'sw-TZ',
+							'uk-UA',
+							'en-UG',
+							'sw-UG',
+							'en-UM',
+							'en-US',
+							'es-UY',
+							'ru-UZ',
+							'uz-UZ',
+							'de-VA',
+							'fr-VA',
+							'it-VA',
+							'la-VA',
+							'en-VC',
+							'es-VE',
+							'en-VG',
+							'en-VI',
+							'vi-VN',
+							'bi-VU',
+							'en-VU',
+							'fr-VU',
+							'fr-WF',
+							'en-WS',
+							'sm-WS',
+							'sq-XK',
+							'sr-XK',
+							'ar-YE',
+							'fr-YT',
+							'af-ZA',
+							'en-ZA',
+							'nr-ZA',
+							'st-ZA',
+							'ss-ZA',
+							'tn-ZA',
+							'ts-ZA',
+							've-ZA',
+							'xh-ZA',
+							'zu-ZA',
+							'en-ZM',
+							'en-ZW',
+							'nd-ZW',
+							'sn-ZW',
+						])
+						.optional()
+						.describe(
+							'Locale in xx-YY format, where the first part is language and second country code',
+						),
+					policyConsent: z
+						.boolean()
+						.optional()
+						.describe('Flag to indicate if policy and terms has been accepted'),
+					metadata: map
+						.nullable()
+						.optional()
+						.describe(
+							'Named texts of your own: at most 20, of 500 characters each. New ones are added to the old ones, and null deletes one.',
+						),
+					orderValue: orderValueInput
+						.optional()
+						.describe('The order value assigned to a visit'),
+					stepId: z
+						.union([
+							z.enum([
+								'PENDING',
+								'DRAFT',
+								'BOOKED',
+								'WAITING',
+								'SERVING',
+								'COMPLETE',
+							]),
+							id,
+						])
+						.optional()
+						.describe('Identifier of visit step'),
+				})
+				.describe('What the copies have in place of the values of the visits.'),
+			completeOriginalVisit: z
+				.boolean()
+				.describe(
+					'true completes the visits where they are. With false the guest stands in both lines.',
+				),
+			ids: z.array(id).min(1).describe('The visits to copy.'),
+		})
+		.refine(
+			oneWish,
+			'suppressMessages true goes with neither message nor resendMessages',
+		),
 	'visits.deleteMany': z.strictObject({
-		body: z.array(z.string().min(1)).min(1),
+		body: z.array(z.string().min(1)).min(1).max(200),
 	}),
 	'visits.expirePending': z.strictObject({
 		visitIds: z.array(id).min(1).max(10).describe('Unique identifiers'),
 	}),
-	'visits.cancel': z.strictObject({
-		visitId: segment.describe('Identifier of visit'),
-		suppressMessages: z
-			.boolean()
-			.describe(
-				'true keeps Waitwhile quiet. false lets it message the guest as the location is set up.',
-			),
-		resendMessages: z
-			.boolean()
-			.optional()
-			.describe('true sends messages again that went out before.'),
-		message: messageInput.optional(),
-	}),
+	'visits.cancel': z
+		.strictObject({
+			visitId: segment.describe('Identifier of visit'),
+			suppressMessages: z
+				.boolean()
+				.describe(
+					'true keeps Waitwhile quiet. false lets it message the guest as the location is set up.',
+				),
+			resendMessages: z
+				.boolean()
+				.optional()
+				.describe('true sends messages again that went out before.'),
+			message: messageInput.optional(),
+		})
+		.refine(
+			oneWish,
+			'suppressMessages true goes with neither message nor resendMessages',
+		),
 	'customers.search': z.strictObject({
 		locationId: id.optional().describe('Identifier of location'),
 		state: z
@@ -9374,7 +9859,7 @@ export const waitwhileEndpointInputSchemas = {
 			.min(1)
 			.max(1000000)
 			.optional()
-			.describe('Page number.'),
+			.describe('Page number. Left out, Waitwhile uses 1.'),
 		fromDate: z
 			.union([instant, z.number().int()])
 			.optional()
@@ -9397,7 +9882,7 @@ export const waitwhileEndpointOutputSchemas = {
 		lastActive: text.nullish(),
 		userInfo: userInfoReply.nullish(),
 	}),
-	'apiKeys.delete': statusResponseReply,
+	'apiKeys.delete': finished.nullable(),
 	'customers.get': z.looseObject({
 		id: text,
 		externalId: text.nullish(),
@@ -9438,7 +9923,7 @@ export const waitwhileEndpointOutputSchemas = {
 		metadata: map.nullish(),
 		isAnonymized: flag.nullish(),
 	}),
-	'customers.delete': statusResponseReply,
+	'customers.delete': finished.nullable(),
 	'customerNotes.update': z.looseObject({
 		id: text,
 		locationId: text.nullish(),
@@ -9451,7 +9936,7 @@ export const waitwhileEndpointOutputSchemas = {
 		created: text.nullish(),
 		updated: text.nullish(),
 	}),
-	'customerNotes.delete': statusResponseReply,
+	'customerNotes.delete': finished.nullable(),
 	'dataFields.get': z.looseObject({
 		name: text.nullish(),
 		displayName: text.nullish(),
@@ -9538,13 +10023,13 @@ export const waitwhileEndpointOutputSchemas = {
 		inputType: text.nullish(),
 		labels: z.array(labelNameValuePairReply).nullish(),
 	}),
-	'dataFields.delete': statusResponseReply,
+	'dataFields.delete': finished.nullable(),
 	'invites.get': z.looseObject({
 		name: text.nullish(),
 		email: text.nullish(),
 		phone: text.nullish(),
 		defaultLocationId: text.nullish(),
-		locationIds: z.array(text).nullish(),
+		locationIds: z.union([z.array(text), text]).nullish(),
 		roles: z.array(text).nullish(),
 		resourceId: text.nullish(),
 		id: text,
@@ -9554,7 +10039,7 @@ export const waitwhileEndpointOutputSchemas = {
 		createdBy: text.nullish(),
 		updatedBy: text.nullish(),
 	}),
-	'invites.delete': statusResponseReply,
+	'invites.delete': finished.nullable(),
 	'locations.update': z.looseObject({
 		address: address1Reply.nullish(),
 		allowEstWaitToExceedHours: flag.nullish(),
@@ -9653,10 +10138,17 @@ export const waitwhileEndpointOutputSchemas = {
 		createdBy: text.nullish(),
 		updatedBy: text.nullish(),
 	}),
-	'locations.delete': statusResponseReply,
+	'locations.delete': finished.nullable(),
 	'messageSettings.get': messageConfigResponseReply,
-	'messageSettings.set': messageConfigResponseReply,
-	'messageSettings.delete': statusResponseReply,
+	'messageSettings.set': z.looseObject({
+		channels: z.array(model242Reply).nullish(),
+		conditions: open.nullish(),
+		trigger: triggerReply.nullish(),
+		scheduleTimes: z.array(count).nullish(),
+		type: text,
+		languages: languagesReply.nullish(),
+	}),
+	'messageSettings.delete': finished.nullable(),
 	'messageTexts.get': z.looseObject({
 		short: text.nullish(),
 		subject: text.nullish(),
@@ -9693,7 +10185,7 @@ export const waitwhileEndpointOutputSchemas = {
 		messageType: text.nullish(),
 		language: text.nullish(),
 	}),
-	'messageTexts.delete': statusResponseReply,
+	'messageTexts.delete': finished.nullable(),
 	'messageTexts.getTranslation': z.looseObject({
 		short: text.nullish(),
 		subject: text.nullish(),
@@ -9730,7 +10222,7 @@ export const waitwhileEndpointOutputSchemas = {
 		messageType: text.nullish(),
 		language: text.nullish(),
 	}),
-	'messageTexts.deleteTranslation': statusResponseReply,
+	'messageTexts.deleteTranslation': finished.nullable(),
 	'resources.get': z.looseObject({
 		name: text.nullish(),
 		displayName: text.nullish(),
@@ -9859,7 +10351,7 @@ export const waitwhileEndpointOutputSchemas = {
 		updatedBy: text.nullish(),
 		labels: z.array(labelNameValuePairReply).nullish(),
 	}),
-	'resources.delete': statusResponseReply,
+	'resources.delete': finished.nullable(),
 	'services.get': z.looseObject({
 		name: text.nullish(),
 		displayName: text.nullish(),
@@ -9964,7 +10456,7 @@ export const waitwhileEndpointOutputSchemas = {
 		labels: z.array(labelNameValuePairReply).nullish(),
 		schedulingMode: text.nullish(),
 	}),
-	'services.delete': statusResponseReply,
+	'services.delete': finished.nullable(),
 	'users.get': z.looseObject({
 		id: text,
 		accountId: text.nullish(),
@@ -9974,7 +10466,7 @@ export const waitwhileEndpointOutputSchemas = {
 		phone: text.nullish(),
 		photoUrl: text.nullish(),
 		defaultLocationId: text.nullish(),
-		locationIds: z.array(text).nullish(),
+		locationIds: z.union([z.array(text), text]).nullish(),
 		roles: z.array(text).nullish(),
 		password: text.nullish(),
 		reports: userReportsByIdReply.nullish(),
@@ -10004,7 +10496,7 @@ export const waitwhileEndpointOutputSchemas = {
 		phone: text.nullish(),
 		photoUrl: text.nullish(),
 		defaultLocationId: text.nullish(),
-		locationIds: z.array(text).nullish(),
+		locationIds: z.union([z.array(text), text]).nullish(),
 		roles: z.array(text).nullish(),
 		password: text.nullish(),
 		reports: userReportsByIdReply.nullish(),
@@ -10025,7 +10517,7 @@ export const waitwhileEndpointOutputSchemas = {
 		resourceId: text.nullish(),
 		resourceCategoryId: text.nullish(),
 	}),
-	'users.delete': statusResponseReply,
+	'users.delete': finished.nullable(),
 	'visits.get': z.looseObject({
 		id: text,
 		locationId: text.nullish(),
@@ -10302,7 +10794,7 @@ export const waitwhileEndpointOutputSchemas = {
 		metadata: map.nullish(),
 		stepId: text.nullish(),
 	}),
-	'visits.delete': statusResponseReply,
+	'visits.delete': finished.nullable(),
 	'webhooks.get': z.looseObject({
 		url: text.nullish(),
 		customHeaders: map.nullish(),
@@ -10343,7 +10835,7 @@ export const waitwhileEndpointOutputSchemas = {
 		failFirst: text.nullish(),
 		failLast: text.nullish(),
 	}),
-	'webhooks.delete': statusResponseReply,
+	'webhooks.delete': finished.nullable(),
 	'analytics.getVisits': z.looseObject({
 		locationIds: z.array(text),
 		fromDate: text.nullish(),
@@ -10764,10 +11256,7 @@ export const waitwhileEndpointOutputSchemas = {
 		startAt: text.nullish(),
 		endAt: text.nullish(),
 	}),
-	'sessions.listAvailability': z.looseObject({
-		id: text,
-		type: text.nullish(),
-	}),
+	'sessions.listAvailability': z.union([model34Reply, z.array(model34Reply)]),
 	'audits.list': z.looseObject({
 		results: z.array(auditEntryResponseReply),
 		limit: count.nullish(),
@@ -10861,7 +11350,7 @@ export const waitwhileEndpointOutputSchemas = {
 		email: text.nullish(),
 		phone: text.nullish(),
 		defaultLocationId: text.nullish(),
-		locationIds: z.array(text).nullish(),
+		locationIds: z.union([z.array(text), text]).nullish(),
 		roles: z.array(text).nullish(),
 		resourceId: text.nullish(),
 		id: text,
@@ -11130,7 +11619,7 @@ export const waitwhileEndpointOutputSchemas = {
 		phone: text.nullish(),
 		photoUrl: text.nullish(),
 		defaultLocationId: text.nullish(),
-		locationIds: z.array(text).nullish(),
+		locationIds: z.union([z.array(text), text]).nullish(),
 		roles: z.array(text).nullish(),
 		password: text.nullish(),
 		reports: userReportsByIdReply.nullish(),
@@ -11295,7 +11784,7 @@ export const waitwhileEndpointOutputSchemas = {
 		inputType: text.nullish(),
 		labels: z.array(labelNameValuePairReply).nullish(),
 	}),
-	'invites.resend': statusResponseReply,
+	'invites.resend': finished.nullable(),
 	'locations.setOpen': z.looseObject({
 		address: address1Reply.nullish(),
 		allowEstWaitToExceedHours: flag.nullish(),
@@ -11394,7 +11883,7 @@ export const waitwhileEndpointOutputSchemas = {
 		createdBy: text.nullish(),
 		updatedBy: text.nullish(),
 	}),
-	'locations.resetData': statusResponseReply,
+	'locations.resetData': finished.nullable(),
 	'locationStatus.refreshCounters': z.looseObject({
 		id: text,
 		accountId: text.nullish(),
@@ -11664,13 +12153,24 @@ export const waitwhileEndpointOutputSchemas = {
 		labels: z.array(labelNameValuePairReply).nullish(),
 		schedulingMode: text.nullish(),
 	}),
-	'visits.cancelMany': z.union([
-		visitResponseReply,
-		z.array(visitResponseReply),
-	]),
-	'visits.copy': z.union([visitResponseReply, z.array(visitResponseReply)]),
-	'visits.deleteMany': statusResponseReply,
-	'visits.expirePending': statusResponseReply,
+	'visits.cancelMany': z
+		.union([visitResponseReply, z.array(visitResponseReply)])
+		.refine(
+			(reply) =>
+				[reply].flat().length > 0 &&
+				[reply].flat().every((visit) => Boolean(visit.id)),
+			'No id of a visit',
+		),
+	'visits.copy': z
+		.union([visitResponseReply, z.array(visitResponseReply)])
+		.refine(
+			(reply) =>
+				[reply].flat().length > 0 &&
+				[reply].flat().every((visit) => Boolean(visit.id)),
+			'No id of a visit',
+		),
+	'visits.deleteMany': finished.nullable(),
+	'visits.expirePending': finished.nullable(),
 	'visits.cancel': z.looseObject({
 		id: text,
 		locationId: text.nullish(),

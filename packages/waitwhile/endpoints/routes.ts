@@ -12,6 +12,7 @@ export const routes = {
 	'apiKeys.delete': {
 		method: 'DELETE',
 		path: '/api-keys/{apiKeyId}',
+		empty: true,
 		riskLevel: 'destructive',
 		irreversible: true,
 		description: 'Delete an API key. What uses it stops working.',
@@ -33,6 +34,7 @@ export const routes = {
 	'customers.delete': {
 		method: 'DELETE',
 		path: '/customers/{customerId}',
+		empty: true,
 		riskLevel: 'destructive',
 		irreversible: true,
 		description: 'Delete a customer with their contact details.',
@@ -47,6 +49,7 @@ export const routes = {
 	'customerNotes.delete': {
 		method: 'DELETE',
 		path: '/customers/{customerId}/notes/{noteId}',
+		empty: true,
 		riskLevel: 'destructive',
 		irreversible: true,
 		description: 'Delete a note on a customer.',
@@ -68,6 +71,7 @@ export const routes = {
 	'dataFields.delete': {
 		method: 'DELETE',
 		path: '/data-fields/{dataFieldId}',
+		empty: true,
 		riskLevel: 'destructive',
 		irreversible: true,
 		description: 'Delete a data field. It is gone at all locations.',
@@ -81,6 +85,7 @@ export const routes = {
 	'invites.delete': {
 		method: 'DELETE',
 		path: '/invites/{inviteId}',
+		empty: true,
 		riskLevel: 'destructive',
 		irreversible: true,
 		description: 'Withdraw an invite.',
@@ -91,7 +96,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			'Change the settings of a location, such as hours, limits and texts. Guests see it at once. Opening hours and other nested settings are best sent whole: Waitwhile does not say whether parts of them are kept.',
+			'Change the settings of a location, such as hours, limits and texts. Guests see it at once. It can also open waitlist and booking to everyone, list the location in search engines, switch off the captcha, complete or expire visits by a rule, and answer text messages by itself. Opening hours and other nested settings are best sent whole: Waitwhile does not say whether parts of them are kept.',
 	},
 	'locations.delete': {
 		method: 'DELETE',
@@ -101,6 +106,7 @@ export const routes = {
 			'deleteOrphanedResources',
 			'deleteOrphanedServices',
 		],
+		empty: true,
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
@@ -124,6 +130,7 @@ export const routes = {
 	'messageSettings.delete': {
 		method: 'DELETE',
 		path: '/locations/{locationId}/message-configs/{messageType}',
+		empty: true,
 		riskLevel: 'destructive',
 		irreversible: true,
 		description: 'Delete the settings of one type of message at a location.',
@@ -145,6 +152,7 @@ export const routes = {
 	'messageTexts.delete': {
 		method: 'DELETE',
 		path: '/locations/{locationId}/message-templates/{messageType}',
+		empty: true,
 		riskLevel: 'destructive',
 		irreversible: true,
 		description: 'Delete the text of one type of message at a location.',
@@ -166,6 +174,7 @@ export const routes = {
 	'messageTexts.deleteTranslation': {
 		method: 'DELETE',
 		path: '/locations/{locationId}/message-templates/{messageType}/{language}',
+		empty: true,
 		riskLevel: 'destructive',
 		irreversible: true,
 		description: 'Delete the text of one type of message in a language.',
@@ -187,6 +196,7 @@ export const routes = {
 	'resources.delete': {
 		method: 'DELETE',
 		path: '/resources/{resourceId}',
+		empty: true,
 		riskLevel: 'destructive',
 		irreversible: true,
 		description: 'Delete a resource. It is gone at all locations.',
@@ -208,6 +218,7 @@ export const routes = {
 	'services.delete': {
 		method: 'DELETE',
 		path: '/services/{serviceId}',
+		empty: true,
 		riskLevel: 'destructive',
 		irreversible: true,
 		description: 'Delete a service. It is gone at all locations.',
@@ -229,6 +240,7 @@ export const routes = {
 	'users.delete': {
 		method: 'DELETE',
 		path: '/users/{userId}',
+		empty: true,
 		riskLevel: 'destructive',
 		irreversible: true,
 		description: 'Delete a user.',
@@ -268,11 +280,12 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'write',
 		description:
-			'Change the notes, answers or metadata of a visit. The guest gets no message.',
+			'Change the notes, answers or metadata of a visit. It asks Waitwhile to send nothing.',
 	},
 	'visits.delete': {
 		method: 'DELETE',
 		path: '/visits/{visitId}',
+		empty: true,
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
@@ -296,6 +309,7 @@ export const routes = {
 	'webhooks.delete': {
 		method: 'DELETE',
 		path: '/webhooks/{webhookId}',
+		empty: true,
 		riskLevel: 'destructive',
 		irreversible: true,
 		description: 'Delete a webhook. Its address gets no more events.',
@@ -460,7 +474,8 @@ export const routes = {
 		accept: '*/*',
 		empty: true,
 		riskLevel: 'read',
-		description: 'Get visits as one text, CSV unless format says JSON.',
+		description:
+			'Get visits as one text, CSV unless format says JSON. Columns with the id of a guest page or a phone token are left out.',
 	},
 	'visits.listFirstFreeDates': {
 		method: 'GET',
@@ -826,6 +841,7 @@ export const routes = {
 	'invites.resend': {
 		method: 'POST',
 		path: '/invites/{inviteId}/resend',
+		empty: true,
 		riskLevel: 'destructive',
 		description: 'Email an invite again.',
 	},
@@ -841,6 +857,7 @@ export const routes = {
 		method: 'POST',
 		path: '/locations/{locationId}/reset-data',
 		body: 'json',
+		empty: true,
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
@@ -892,13 +909,14 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			'Copy visits to another location and complete them where they are, for guests who move on. Waitwhile messages the guests unless suppressMessages is true.',
+			'Copy visits to another location, for guests who move on. completeOriginalVisit decides whether they are completed where they are: with false the guest stands in both lines. Waitwhile messages the guests unless suppressMessages is true.',
 	},
 	'visits.deleteMany': {
 		method: 'POST',
 		path: '/visits/delete',
 		body: 'json',
 		whole: true,
+		empty: true,
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
@@ -908,6 +926,7 @@ export const routes = {
 		method: 'POST',
 		path: '/visits/expire-pending',
 		body: 'json',
+		empty: true,
 		riskLevel: 'destructive',
 		description:
 			'Let requests that wait for approval expire. Waitwhile does not say whether the guests get a message.',

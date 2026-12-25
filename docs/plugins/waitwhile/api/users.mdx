@@ -43,7 +43,7 @@ await corsair.waitwhile.api.users.create({
 | `language` | `ar \| bg \| ca \| cs \| da \| de \| en \| es \| eu \| fi \| fr \| hi \| hr \| hu \| id \| it \| ja \| ka \| ko \| nb \| nl \| pl \| pt \| ro \| ru \| sv \| th \| tr \| zh \| null` | No | Language code in two character ISO 639-1 format |
 | `locale` | `ar-AE \| ar-QA \| ar-SA \| bg-BG \| ca-ES \| cs-CZ \| da-DK \| de-AT \| de-CH \| de-DE \| en-AU \| en-CA \| en-GB \| en-IE \| en-IN \| en-PH \| en-SG \| en-US \| es-ES \| es-MX \| es-PE \| es-PR \| eu-ES \| fi-FI \| fr-BE \| fr-CA \| fr-CH \| fr-FR \| hi-IN \| hr-HR \| hu-HU \| id-ID \| it-CH \| it-IT \| ja-JP \| ka-GE \| ko-KR \| nb-NO \| nl-BE \| nl-NL \| pl-PL \| pt-BR \| pt-PT \| ro-RO \| ru-RU \| sv-SE \| th-TH \| tr-TR \| zh-CN` | No | Locale in xx-YY format, where the first part is language and second country code |
 | `externalId` | `string \| number \| null` | No | External identifier, optionally provided by client |
-| `metadata` | `Record<string, JsonValue> \| null` | No | Store metadata about your objects. You can store 20 keys with max length 40. Values can be strings of max length 500. |
+| `metadata` | `Record<string, JsonValue> \| null` | No | Named texts of your own: at most 20, of 500 characters each. New ones are added to the old ones, and null deletes one. |
 
 <AccordionGroup>
 <Accordion title="reports full type">
@@ -70,7 +70,7 @@ await corsair.waitwhile.api.users.create({
 | `phone` | `string \| number \| null` | No | — |
 | `photoUrl` | `string \| number \| null` | No | — |
 | `defaultLocationId` | `string \| number \| null` | No | — |
-| `locationIds` | `(string \| number)[] \| null` | No | — |
+| `locationIds` | `(string \| number)[] \| string \| number \| null` | No | — |
 | `roles` | `(string \| number)[] \| null` | No | — |
 | `password` | `string \| number \| null` | No | — |
 | `reports` | `object \| null` | No | — |
@@ -150,10 +150,8 @@ await corsair.waitwhile.api.users.delete({ userId: 'CX66OjfGV7aFJoAhDq7p0b6PH2M2
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `statusCode` | `number \| string \| null` | No | — |
+| `statusCode` | `number` | Yes | — |
 | `message` | `string \| number \| null` | No | — |
-| `error` | `string \| number \| null` | No | — |
-| `errorCode` | `string \| number \| null` | No | — |
 
 
 
@@ -191,7 +189,7 @@ await corsair.waitwhile.api.users.get({ userId: 'CX66OjfGV7aFJoAhDq7p0b6PH2M2' }
 | `phone` | `string \| number \| null` | No | — |
 | `photoUrl` | `string \| number \| null` | No | — |
 | `defaultLocationId` | `string \| number \| null` | No | — |
-| `locationIds` | `(string \| number)[] \| null` | No | — |
+| `locationIds` | `(string \| number)[] \| string \| number \| null` | No | — |
 | `roles` | `(string \| number)[] \| null` | No | — |
 | `password` | `string \| number \| null` | No | — |
 | `reports` | `object \| null` | No | — |
@@ -297,7 +295,7 @@ await corsair.waitwhile.api.users.list({});
   phone?: string | number | null,
   photoUrl?: string | number | null,
   defaultLocationId?: string | number | null,
-  locationIds?: (string | number)[] | null,
+  locationIds?: (string | number)[] | string | number | null,
   roles?: (string | number)[] | null,
   password?: string | number | null,
   reports?: {
@@ -379,7 +377,7 @@ await corsair.waitwhile.api.users.search({ email: 'sam@example.org' });
   phone?: string | number | null,
   photoUrl?: string | number | null,
   defaultLocationId?: string | number | null,
-  locationIds?: (string | number)[] | null,
+  locationIds?: (string | number)[] | string | number | null,
   roles?: (string | number)[] | null,
   password?: string | number | null,
   reports?: {
@@ -441,7 +439,7 @@ await corsair.waitwhile.api.users.update({ userId: 'CX66OjfGV7aFJoAhDq7p0b6PH2M2
 | `language` | `ar \| bg \| ca \| cs \| da \| de \| en \| es \| eu \| fi \| fr \| hi \| hr \| hu \| id \| it \| ja \| ka \| ko \| nb \| nl \| pl \| pt \| ro \| ru \| sv \| th \| tr \| zh \| null` | No | Language code in two character ISO 639-1 format |
 | `locale` | `ar-AE \| ar-QA \| ar-SA \| bg-BG \| ca-ES \| cs-CZ \| da-DK \| de-AT \| de-CH \| de-DE \| en-AU \| en-CA \| en-GB \| en-IE \| en-IN \| en-PH \| en-SG \| en-US \| es-ES \| es-MX \| es-PE \| es-PR \| eu-ES \| fi-FI \| fr-BE \| fr-CA \| fr-CH \| fr-FR \| hi-IN \| hr-HR \| hu-HU \| id-ID \| it-CH \| it-IT \| ja-JP \| ka-GE \| ko-KR \| nb-NO \| nl-BE \| nl-NL \| pl-PL \| pt-BR \| pt-PT \| ro-RO \| ru-RU \| sv-SE \| th-TH \| tr-TR \| zh-CN \| null` | No | Locale in xx-YY format, where the first part is language and second country code |
 | `externalId` | `string \| number \| null` | No | External identifier, optionally provided by client |
-| `metadata` | `Record<string, JsonValue> \| null` | No | Store metadata about your objects. You can store 20 keys with max length 40. Values can be strings of max length 500. |
+| `metadata` | `Record<string, JsonValue> \| null` | No | Named texts of your own: at most 20, of 500 characters each. New ones are added to the old ones, and null deletes one. |
 | `addLocationIds` | `(string \| number)[]` | No | Unique identifiers |
 | `removeLocationIds` | `(string \| number)[]` | No | Unique identifiers |
 | `addRoles` | `string[]` | No | User roles |
@@ -500,7 +498,7 @@ await corsair.waitwhile.api.users.update({ userId: 'CX66OjfGV7aFJoAhDq7p0b6PH2M2
 | `phone` | `string \| number \| null` | No | — |
 | `photoUrl` | `string \| number \| null` | No | — |
 | `defaultLocationId` | `string \| number \| null` | No | — |
-| `locationIds` | `(string \| number)[] \| null` | No | — |
+| `locationIds` | `(string \| number)[] \| string \| number \| null` | No | — |
 | `roles` | `(string \| number)[] \| null` | No | — |
 | `password` | `string \| number \| null` | No | — |
 | `reports` | `object \| null` | No | — |

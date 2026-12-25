@@ -49,7 +49,7 @@ pnpm add @corsair-dev/waitwhile
 | `locations.list` | `waitwhile.api.locations.list` | `read` | List locations with their settings. |
 | `locations.resetData` | `waitwhile.api.locations.resetData` | `destructive` | Delete the visits, customers or analytics of a location, or put its settings back. Each value that is true deletes that part for good. |
 | `locations.setOpen` | `waitwhile.api.locations.setOpen` | `destructive` | Open or close a location whatever its hours say. Guests see it at once. With both false the hours count again. |
-| `locations.update` | `waitwhile.api.locations.update` | `destructive` | Change the settings of a location, such as hours, limits and texts. Guests see it at once. Opening hours and other nested settings are best sent whole: Waitwhile does not say whether parts of them are kept. |
+| `locations.update` | `waitwhile.api.locations.update` | `destructive` | Change the settings of a location, such as hours, limits and texts. Guests see it at once. It can also open waitlist and booking to everyone, list the location in search engines, switch off the captcha, complete or expire visits by a rule, and answer text messages by itself. Opening hours and other nested settings are best sent whole: Waitwhile does not say whether parts of them are kept. |
 | `locationStatus.get` | `waitwhile.api.locationStatus.get` | `read` | Get how busy a location is now: whether it is open, how many wait and how long. |
 | `locationStatus.list` | `waitwhile.api.locationStatus.list` | `read` | List how busy the locations are now. |
 | `locationStatus.refresh` | `waitwhile.api.locationStatus.refresh` | `write` | Work out the status of a location again. Waitwhile does it every 5 minutes by itself. |
@@ -92,15 +92,15 @@ pnpm add @corsair-dev/waitwhile
 | `users.list` | `waitwhile.api.users.list` | `read` | List users. |
 | `users.search` | `waitwhile.api.users.search` | `read` | Search users by the start of an email address. |
 | `users.update` | `waitwhile.api.users.update` | `destructive` | Change a user, their roles or their locations. It changes what they can see and do. roles and locationIds are whole lists. |
-| `visits.annotate` | `waitwhile.api.visits.annotate` | `write` | Change the notes, answers or metadata of a visit. The guest gets no message. |
+| `visits.annotate` | `waitwhile.api.visits.annotate` | `write` | Change the notes, answers or metadata of a visit. It asks Waitwhile to send nothing. |
 | `visits.cancel` | `waitwhile.api.visits.cancel` | `destructive` | Cancel a visit. It becomes COMPLETE with the tag CANCELLED. Waitwhile messages the guest unless suppressMessages is true, and message sends a text of your own. |
 | `visits.cancelMany` | `waitwhile.api.visits.cancelMany` | `destructive` | Cancel several visits. They become COMPLETE with the tag CANCELLED. Waitwhile messages the guests unless suppressMessages is true. |
-| `visits.copy` | `waitwhile.api.visits.copy` | `destructive` | Copy visits to another location and complete them where they are, for guests who move on. Waitwhile messages the guests unless suppressMessages is true. |
+| `visits.copy` | `waitwhile.api.visits.copy` | `destructive` | Copy visits to another location, for guests who move on. completeOriginalVisit decides whether they are completed where they are: with false the guest stands in both lines. Waitwhile messages the guests unless suppressMessages is true. |
 | `visits.create` | `waitwhile.api.visits.create` | `destructive` | Put a guest on a waitlist with state WAITING, or book a visit with state BOOKED and a date. Waitwhile messages the guest unless suppressMessages is true. A second call makes a second visit. |
 | `visits.delete` | `waitwhile.api.visits.delete` | `destructive` | Delete a visit. To take a guest off the list use visits.cancel. |
 | `visits.deleteMany` | `waitwhile.api.visits.deleteMany` | `destructive` | Delete several visits. To take guests off the list use visits.cancelMany. |
 | `visits.expirePending` | `waitwhile.api.visits.expirePending` | `destructive` | Let requests that wait for approval expire. Waitwhile does not say whether the guests get a message. |
-| `visits.export` | `waitwhile.api.visits.export` | `read` | Get visits as one text, CSV unless format says JSON. |
+| `visits.export` | `waitwhile.api.visits.export` | `read` | Get visits as one text, CSV unless format says JSON. Columns with the id of a guest page or a phone token are left out. |
 | `visits.get` | `waitwhile.api.visits.get` | `read` | Get one visit. The id of its guest page is left out: visits.getPublicId gives it. |
 | `visits.getPublicId` | `waitwhile.api.visits.getPublicId` | `destructive` | Get a visit with publicId, the id of the page where the guest follows the visit. Whoever has it can open that page, so give it only to the guest. |
 | `visits.list` | `waitwhile.api.visits.list` | `read` | List visits, or filter them by location, state, tag, customer, service, staff or date. |

@@ -110,11 +110,96 @@ it('takes one visit or several as the answer to a change of several', async () =
 	expect(await api.visits.cancelMany(change)).toEqual({ id });
 });
 
-it('returns an export as text', async () => {
-	mock.mockResolvedValueOnce(
-		new Response('id,name\n1,Sam', { headers: { 'Content-Type': 'text/csv' } }),
+it('takes no empty answer of several visits for a cancelled one', async () => {
+	const change = { visitIds: [id], suppressMessages: true };
+	for (const body of [[], [{}], {}]) {
+		answer(body);
+		await expect(api.visits.cancelMany(change)).rejects.toThrow(
+			'Check the outcome',
+		);
+	}
+});
+
+it('reads a refusal in the form Waitwhile gives it, whatever the status', async () => {
+	answer({ statusCode: 403, errorCode: 'access_blocked' });
+	await expect(api.visits.delete({ visitId: id })).rejects.toThrow(
+		'the answer reports an error access_blocked',
 	);
+	answer({ statusCode: 409, message: 'private' });
+	await expect(api.visits.deleteMany({ body: [id] })).rejects.toThrow(
+		'the answer reports an error.',
+	);
+	answer({ statusCode: 200, message: 'OK' });
+	expect(await api.visits.delete({ visitId: id })).toEqual({
+		statusCode: 200,
+		message: 'OK',
+	});
+	mock.mockResolvedValueOnce(new Response(null));
+	expect(await api.visits.delete({ visitId: id })).toBeNull();
+	// A message that did not arrive says so beside its id.
+	const failed = { id, state: 'FAILED', errorCode: 'unreachable' };
+	answer(failed);
+	expect(await api.messages.get({ messageId: id })).toEqual(failed);
+});
+
+it('takes ALL for the locations of a changed user', async () => {
+	answer({ id, locationIds: 'ALL' });
+	expect(await api.users.update({ userId: id, locationIds: 'ALL' })).toEqual({
+		id,
+		locationIds: 'ALL',
+	});
+});
+
+const text = (body: string) =>
+	mock.mockResolvedValueOnce(
+		new Response(body, { headers: { 'Content-Type': 'text/csv' } }),
+	);
+it('returns an export as text, without guest pages and phone tokens', async () => {
+	text('id,name\n1,Sam');
 	expect(await api.visits.export({ locationId: id })).toBe('id,name\n1,Sam');
+	text(
+		'\uFEFFid,"Public ID",notes,liveActivityToken.fcmToken\r\n1,secret-page,"a, ""b""\nsecond line",secret-token\r\n2,,,\r\n',
+	);
+	expect(await api.visits.export({ locationId: id })).toBe(
+		'id,notes\n1,"a, ""b""\nsecond line"\n2,',
+	);
+	text('id;publicId;name\n1;secret-page;Sam, Ann');
+	expect(await api.visits.export({ locationId: id })).toBe(
+		'id;name\n1;Sam, Ann',
+	);
+	text(
+		JSON.stringify([
+			{
+				id,
+				publicId: 'secret-page',
+				metadata: { publicId: 'kept' },
+				liveActivityToken: { fcmToken: 'secret-token' },
+			},
+		]),
+	);
+	expect(
+		JSON.parse(
+			String(await api.visits.export({ locationId: id, format: 'JSON' })),
+		),
+	).toEqual([{ id, metadata: { publicId: 'kept' } }]);
+	// Rows that do not fit the head could show the id in another column.
+	text('id,publicId,name\n1,a "b,secret-page,Sam');
+	const error: Error = await api.visits.export({ locationId: id }).then(
+		() => new Error('no failure'),
+		(e) => e,
+	);
+	expect(error.message).toContain('Ask for format JSON');
+	expect(error.message).not.toContain('secret');
+});
+
+it('hides the guest page in the bookings of a session too', async () => {
+	answer([{ bookings: [{ id, publicId: 'secret-page' }] }]);
+	const reply = await (api as unknown as Loose).sessions!.listAvailability!({
+		locationId: id,
+		fromDate: '2027-06-01T00:00',
+		toDate: '2027-06-02T00:00',
+	});
+	expect(JSON.stringify(reply)).not.toContain('secret-page');
 });
 
 // The calls are wrong on purpose, so the typed inputs are left aside.
@@ -140,7 +225,72 @@ it.each([
 	['visits.cancelMany', { visitIds: [], suppressMessages: true }],
 	['visits.deleteMany', { body: [] }],
 	['visits.expirePending', { visitIds: [] }],
-	['visits.copy', { targetLocationId: id, ids: [], suppressMessages: true }],
+	[
+		'visits.create',
+		{ locationId: id, state: 'BOOKED', suppressMessages: true },
+	],
+	[
+		'visits.create',
+		{
+			locationId: id,
+			state: 'BOOKED',
+			date: '2027-02-30T10:00',
+			suppressMessages: true,
+		},
+	],
+	[
+		'visits.cancel',
+		{ visitId: id, suppressMessages: true, message: { short: 'Sorry' } },
+	],
+	[
+		'visits.cancel',
+		{ visitId: id, suppressMessages: true, resendMessages: true },
+	],
+	[
+		'visits.cancelMany',
+		{ visitIds: [id], suppressMessages: true, message: { short: 'Sorry' } },
+	],
+	[
+		'visits.update',
+		{
+			visitId: id,
+			state: 'SERVING',
+			suppressMessages: true,
+			resendMessages: true,
+		},
+	],
+	[
+		'visits.copy',
+		{
+			targetVisit: { locationId: id },
+			ids: [],
+			completeOriginalVisit: true,
+			suppressMessages: true,
+		},
+	],
+	[
+		'visits.copy',
+		{ targetVisit: { locationId: id }, ids: [id], suppressMessages: true },
+	],
+	[
+		'visits.copy',
+		{
+			targetVisit: {},
+			ids: [id],
+			completeOriginalVisit: true,
+			suppressMessages: true,
+		},
+	],
+	[
+		'visits.copy',
+		{
+			targetLocationId: id,
+			targetVisit: { locationId: id },
+			ids: [id],
+			completeOriginalVisit: true,
+			suppressMessages: true,
+		},
+	],
 	['locations.resetData', { locationId: id }],
 	['locations.resetData', { locationId: id, clearWaiting: false }],
 	['locations.setOpen', { locationId: id, isForceOpen: true }],
@@ -161,5 +311,13 @@ it.each([
 	await expect(
 		(api as unknown as Loose)[group!]![verb!]!(args),
 	).rejects.toThrow('Invalid Waitwhile');
+	expect(mock).not.toHaveBeenCalled();
+});
+
+it('deletes at most 200 visits in one call', async () => {
+	const body = Array.from({ length: 201 }, (_, n) => `v${n}`);
+	await expect(api.visits.deleteMany({ body })).rejects.toThrow(
+		'Invalid Waitwhile',
+	);
 	expect(mock).not.toHaveBeenCalled();
 });

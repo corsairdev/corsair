@@ -29,7 +29,8 @@ const descriptions: Record<(typeof events)[Event], string> = {
 	'visit.created': 'A guest joined a waitlist or a booking was made.',
 	'visit.changed':
 		'A visit changed. previousState says what it was before, when its state changed.',
-	'visit.deleted': 'A visit was deleted.',
+	'visit.deleted':
+		'A visit was deleted through the API, or with its customer. Staff who take a guest off the list cause visit.changed instead, with the state COMPLETE.',
 	'message.created': 'A message was sent to a guest or came in from one.',
 	'message.changed': 'A message changed, such as its delivery.',
 	'locationStatus.changed':

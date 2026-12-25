@@ -1,4 +1,5 @@
 import { hidden, refuseHidden } from './address';
+import { withoutColumns } from './csv';
 import { routes } from './endpoints/routes';
 import type { Problem, Target } from './transport';
 import { run } from './transport';
@@ -23,6 +24,7 @@ function problem(status: number, body: unknown): Problem {
 const KEYS: Record<string, readonly string[]> = {
 	apiKeys: ['key'],
 	users: ['password', 'messagingTokens'],
+	sessions: ['messagingTokens', 'liveActivityToken', 'publicId'],
 	visits: ['messagingTokens', 'liveActivityToken', 'publicId'],
 	webhooks: ['secret', 'customHeaders', 'oAuth'],
 };
@@ -40,6 +42,13 @@ function masked(value: unknown, names: readonly string[]): unknown {
 				name === 'metadata' ? item : masked(item, names),
 			]),
 	);
+}
+
+/** An export is text, and the reference does not name its columns. */
+function exported(text: string, names: readonly string[]) {
+	if (/^\s*[[{]/.test(text))
+		return JSON.stringify(masked(JSON.parse(text), names));
+	return withoutColumns(text, names);
 }
 
 /** Sends one operation with an API key, and returns the reply as it came. */
@@ -66,6 +75,7 @@ export async function send(resolved: string, id: Id, args: Loose) {
 			// A new key is shown once, by the call that makes it.
 			!(id === 'apiKeys.create' && name === 'key'),
 	);
+	if (id === 'visits.export') return exported(String(reply), names);
 	const shown = names.length ? masked(reply, names) : reply;
 	return hooks
 		? JSON.parse(JSON.stringify(shown), (name, value) =>

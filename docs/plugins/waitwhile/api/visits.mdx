@@ -13,7 +13,7 @@ Part of the [Waitwhile API reference](/plugins/waitwhile/api), which lists every
 
 `visits.annotate`
 
-Change the notes, answers or metadata of a visit. The guest gets no message.
+Change the notes, answers or metadata of a visit. It asks Waitwhile to send nothing.
 
 **Risk:** `write`
 
@@ -28,7 +28,7 @@ await corsair.waitwhile.api.visits.annotate({ visitId: 'FejxZ0WWpXTjzIScVEq0', n
 | `visitId` | `string \| number` | Yes | Identifier of visit |
 | `notes` | `string \| null` | No | Optional notes - Deprecated please use notes on customer/notes |
 | `updateDataFields` | `Record<string, JsonValue>` | No | Data fields to add or update without changing other data fields on the visit. A null value removes the data field |
-| `metadata` | `Record<string, JsonValue> \| null` | No | Store metadata about your objects. You can store 20 keys with max length 40. Values can be strings of max length 500. |
+| `metadata` | `Record<string, JsonValue> \| null` | No | Named texts of your own: at most 20, of 500 characters each. New ones are added to the old ones, and null deletes one. |
 
 
 
@@ -159,7 +159,7 @@ Cancel a visit. It becomes COMPLETE with the tag CANCELLED. Waitwhile messages t
 **Risk:** `destructive`
 
 ```ts
-await corsair.waitwhile.api.visits.cancel({ visitId: 'FejxZ0WWpXTjzIScVEq0', suppressMessages: false });
+await corsair.waitwhile.api.visits.cancel({ visitId: 'FejxZ0WWpXTjzIScVEq0', suppressMessages: true });
 ```
 
 **Input**
@@ -314,7 +314,7 @@ Cancel several visits. They become COMPLETE with the tag CANCELLED. Waitwhile me
 
 ```ts
 await corsair.waitwhile.api.visits.cancelMany({
-	suppressMessages: false,
+	suppressMessages: true,
 	visitIds: ['FejxZ0WWpXTjzIScVEq0'],
 });
 ```
@@ -521,14 +521,15 @@ await corsair.waitwhile.api.visits.cancelMany({
 
 `visits.copy`
 
-Copy visits to another location and complete them where they are, for guests who move on. Waitwhile messages the guests unless suppressMessages is true.
+Copy visits to another location, for guests who move on. completeOriginalVisit decides whether they are completed where they are: with false the guest stands in both lines. Waitwhile messages the guests unless suppressMessages is true.
 
 **Risk:** `destructive`
 
 ```ts
 await corsair.waitwhile.api.visits.copy({
 	suppressMessages: true,
-	targetLocationId: 'FejxZ0WWpXTjzIScVEq0',
+	targetVisit: { locationId: 'FejxZ0WWpXTjzIScVEq0' },
+	completeOriginalVisit: true,
 	ids: ['FejxZ0WWpXTjzIScVEq0'],
 });
 ```
@@ -539,10 +540,8 @@ await corsair.waitwhile.api.visits.copy({
 |------|------|----------|-------------|
 | `suppressMessages` | `boolean` | Yes | true keeps Waitwhile quiet. false lets it message the guest as the location is set up. |
 | `resendMessages` | `boolean` | No | true sends messages again that went out before. |
-| `targetLocationId` | `string \| number` | Yes | Identifier of location, deprecated use targetVisit.locationId instead |
-| `targetState` | `PENDING \| DRAFT \| BOOKED \| WAITING \| SERVING \| COMPLETE` | No | The state of the copies. |
-| `targetVisit` | `object` | No | — |
-| `completeOriginalVisit` | `boolean` | No | Whether to complete the visits where they are. |
+| `targetVisit` | `object` | Yes | What the copies have in place of the values of the visits. |
+| `completeOriginalVisit` | `boolean` | Yes | true completes the visits where they are. With false the guest stands in both lines. |
 | `ids` | `(string \| number)[]` | Yes | The visits to copy. |
 
 <AccordionGroup>
@@ -550,8 +549,7 @@ await corsair.waitwhile.api.visits.copy({
 
 ```text
 {
-  id?: string | number,
-  locationId?: string | number,
+  locationId: string | number,
   customerId?: string | number,
   externalCustomerId?: string | number | null,
   name?: string | null,
@@ -559,7 +557,6 @@ await corsair.waitwhile.api.visits.copy({
   lastName?: string | null,
   phone?: string | null,
   email?: string | null,
-  notes?: string | null,
   sessionSeriesId?: string | number | null,
   serviceIds?: (string | number)[] | null,
   resourceIds?: (string | number)[] | null,
@@ -773,7 +770,7 @@ Put a guest on a waitlist with state WAITING, or book a visit with state BOOKED 
 
 ```ts
 await corsair.waitwhile.api.visits.create({
-	suppressMessages: false,
+	suppressMessages: true,
 	locationId: 'FejxZ0WWpXTjzIScVEq0',
 	state: 'WAITING',
 	name: 'Sam Example',
@@ -788,7 +785,7 @@ await corsair.waitwhile.api.visits.create({
 |------|------|----------|-------------|
 | `suppressMessages` | `boolean` | Yes | true keeps Waitwhile quiet. false lets it message the guest as the location is set up. |
 | `allowOverbooking` | `boolean` | No | Optional parameter that overrides the bookingAllowOverbooking setting on the location for this call |
-| `slotMode` | `DEFAULT \| MANUAL` | No | Toggle between the standard slot duration and the finer-grained duration (5-min) used for bookings with manual start time |
+| `slotMode` | `DEFAULT \| MANUAL` | No | Toggle between the standard slot duration and the finer-grained duration (5-min) used for bookings with manual start time. Left out, Waitwhile uses DEFAULT. |
 | `isPublic` | `boolean` | No | Whether to apply public mode constraints to the request, e.g. max number of customer visits |
 | `locationId` | `string \| number` | Yes | Identifier of location |
 | `customerId` | `string \| number` | No | Identifier of customer, automatically derived from visitor contact information if not provided. |
@@ -817,7 +814,7 @@ await corsair.waitwhile.api.visits.create({
 | `locale` | `ca-AD \| ar-AE \| ps-AF \| tk-AF \| uz-AF \| en-AG \| en-AI \| sq-AL \| hy-AM \| pt-AO \| en-AQ \| ru-AQ \| gn-AR \| es-AR \| en-AS \| sm-AS \| de-AT \| en-AU \| nl-AW \| pa-AW \| sv-AX \| az-AZ \| bs-BA \| hr-BA \| sr-BA \| en-BB \| bn-BD \| de-BE \| fr-BE \| nl-BE \| fr-BF \| ff-BF \| bg-BG \| ar-BH \| fr-BI \| rn-BI \| fr-BJ \| fr-BL \| en-BM \| ms-BN \| ay-BO \| qu-BO \| es-BO \| nl-BQ \| pt-BR \| en-BS \| dz-BT \| nn-BV \| nb-BV \| no-BV \| en-BW \| tn-BW \| be-BY \| ru-BY \| en-BZ \| es-BZ \| en-CA \| fr-CA \| en-CC \| fr-CD \| kg-CD \| ln-CD \| lu-CD \| sw-CD \| fr-CF \| sg-CF \| fr-CG \| ln-CG \| de-CH \| fr-CH \| it-CH \| rm-CH \| fr-CI \| en-CK \| rar-CK \| es-CL \| en-CM \| fr-CM \| zh-CN \| es-CO \| es-CR \| es-CU \| pt-CV \| en-CW \| nl-CW \| pa-CW \| en-CX \| el-CY \| hy-CY \| tr-CY \| cs-CZ \| sk-CZ \| de-DE \| ar-DJ \| fr-DJ \| da-DK \| en-DM \| es-DO \| ar-DZ \| es-EC \| et-EE \| ar-EG \| es-EH \| aa-ER \| ar-ER \| byn-ER \| en-ER \| kun-ER \| nrb-ER \| ssy-ER \| tig-ER \| ti-ER \| ca-ES \| es-ES \| eu-ES \| am-ET \| fi-FI \| sv-FI \| en-FJ \| fj-FJ \| hif-FJ \| rtm-FJ \| en-FK \| en-FM \| fo-FO \| fr-FR \| fr-GA \| en-GB \| en-GD \| ka-GE \| fr-GF \| en-GG \| fr-GG \| en-GH \| en-GI \| kl-GL \| en-GM \| fr-GN \| ff-GN \| fr-GP \| fan-GQ \| fr-GQ \| pt-GQ \| es-GQ \| el-GR \| en-GS \| es-GT \| ch-GU \| en-GU \| es-GU \| pt-GW \| en-GY \| en-HK \| zh-HK \| en-HM \| es-HN \| hr-HR \| fr-HT \| ht-HT \| hu-HU \| id-ID \| en-IE \| ga-IE \| ar-IL \| he-IL \| en-IM \| gv-IM \| en-IN \| hi-IN \| en-IO \| ar-IQ \| ku-IQ \| fa-IR \| is-IS \| it-IT \| en-JE \| fr-JE \| en-JM \| ar-JO \| ja-JP \| en-KE \| sw-KE \| ky-KG \| ru-KG \| km-KH \| en-KI \| ar-KM \| fr-KM \| en-KN \| ko-KP \| ko-KR \| ar-KW \| en-KY \| kk-KZ \| ru-KZ \| lo-LA \| ar-LB \| fr-LB \| en-LC \| de-LI \| si-LK \| ta-LK \| en-LR \| en-LS \| st-LS \| lt-LT \| de-LU \| fr-LU \| lb-LU \| lv-LV \| ar-LY \| ar-MA \| fr-MC \| ro-MD \| bs-ME \| hr-ME \| sq-ME \| sr-ME \| en-MF \| fr-MF \| nl-MF \| fr-MG \| mg-MG \| en-MH \| mh-MH \| mk-MK \| fr-ML \| my-MM \| mn-MN \| pt-MO \| zh-MO \| ch-MP \| en-MP \| fr-MQ \| ar-MR \| en-MS \| en-MT \| mt-MT \| en-MU \| dv-MV \| en-MW \| ny-MW \| es-MX \| ms-MY \| pt-MZ \| af-NA \| en-NA \| fr-NC \| fr-NE \| en-NF \| en-NG \| es-NI \| nl-NL \| nn-NO \| nb-NO \| no-NO \| ne-NP \| en-NR \| na-NR \| en-NU \| en-NZ \| mi-NZ \| ar-OM \| es-PA \| es-PE \| fr-PF \| en-PG \| en-PH \| en-PK \| ur-PK \| pl-PL \| fr-PM \| en-PN \| en-PR \| es-PR \| ar-PS \| pt-PT \| en-PW \| gn-PY \| es-PY \| ar-QA \| fr-RE \| ro-RO \| sr-RS \| ru-RU \| en-RW \| fr-RW \| rw-RW \| ar-SA \| en-SB \| en-SC \| fr-SC \| ar-SD \| en-SD \| sv-SE \| en-SG \| ms-SG \| ta-SG \| zh-SG \| en-SH \| sl-SI \| no-SJ \| sk-SK \| en-SL \| it-SM \| fr-SN \| ar-SO \| so-SO \| nl-SR \| en-SS \| pt-ST \| es-SV \| en-SX \| nl-SX \| ar-SY \| en-SZ \| ss-SZ \| en-TC \| ar-TD \| fr-TD \| fr-TF \| fr-TG \| th-TH \| ru-TJ \| tg-TJ \| en-TK \| pt-TL \| ru-TM \| tk-TM \| ar-TN \| en-TO \| to-TO \| tr-TR \| en-TT \| en-TV \| zh-TW \| en-TZ \| sw-TZ \| uk-UA \| en-UG \| sw-UG \| en-UM \| en-US \| es-UY \| ru-UZ \| uz-UZ \| de-VA \| fr-VA \| it-VA \| la-VA \| en-VC \| es-VE \| en-VG \| en-VI \| vi-VN \| bi-VU \| en-VU \| fr-VU \| fr-WF \| en-WS \| sm-WS \| sq-XK \| sr-XK \| ar-YE \| fr-YT \| af-ZA \| en-ZA \| nr-ZA \| st-ZA \| ss-ZA \| tn-ZA \| ts-ZA \| ve-ZA \| xh-ZA \| zu-ZA \| en-ZM \| en-ZW \| nd-ZW \| sn-ZW` | No | Locale in xx-YY format, where the first part is language and second country code |
 | `policyConsent` | `boolean` | No | Flag to indicate if policy and terms has been accepted |
 | `addTags` | `string[]` | No | Tags to add. |
-| `metadata` | `Record<string, JsonValue> \| null` | No | Store metadata about your objects. You can store 20 keys with max length 40. Values can be strings of max length 500. |
+| `metadata` | `Record<string, JsonValue> \| null` | No | Named texts of your own: at most 20, of 500 characters each. New ones are added to the old ones, and null deletes one. |
 | `orderValue` | `object` | No | The order value assigned to a visit |
 | `stepId` | `PENDING \| DRAFT \| BOOKED \| WAITING \| SERVING \| COMPLETE \| string \| number` | No | Identifier of visit step |
 | `pluginData` | `string` | No | — |
@@ -988,10 +985,8 @@ await corsair.waitwhile.api.visits.delete({ visitId: 'FejxZ0WWpXTjzIScVEq0' });
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `statusCode` | `number \| string \| null` | No | — |
+| `statusCode` | `number` | Yes | — |
 | `message` | `string \| number \| null` | No | — |
-| `error` | `string \| number \| null` | No | — |
-| `errorCode` | `string \| number \| null` | No | — |
 
 
 
@@ -1023,10 +1018,8 @@ await corsair.waitwhile.api.visits.deleteMany({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `statusCode` | `number \| string \| null` | No | — |
+| `statusCode` | `number` | Yes | — |
 | `message` | `string \| number \| null` | No | — |
-| `error` | `string \| number \| null` | No | — |
-| `errorCode` | `string \| number \| null` | No | — |
 
 
 
@@ -1058,10 +1051,8 @@ await corsair.waitwhile.api.visits.expirePending({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `statusCode` | `number \| string \| null` | No | — |
+| `statusCode` | `number` | Yes | — |
 | `message` | `string \| number \| null` | No | — |
-| `error` | `string \| number \| null` | No | — |
-| `errorCode` | `string \| number \| null` | No | — |
 
 
 
@@ -1071,7 +1062,7 @@ await corsair.waitwhile.api.visits.expirePending({
 
 `visits.export`
 
-Get visits as one text, CSV unless format says JSON.
+Get visits as one text, CSV unless format says JSON. Columns with the id of a guest page or a phone token are left out.
 
 **Risk:** `read`
 
@@ -1091,7 +1082,7 @@ await corsair.waitwhile.api.visits.export({});
 | `resourceId` | `string \| number` | No | Identifier of resource |
 | `fromTime` | `string \| number` | No | Date and time in ISO-8601 format or milliseconds from epoch |
 | `toTime` | `string \| number` | No | Date and time in ISO-8601 format or milliseconds from epoch |
-| `dateRangeField` | `date \| created \| updated` | No | The type of date to filter visits on. The create date for visit, the last date it was updated or the date of the booking. A booking might have been created long before the customer had their appointment. |
+| `dateRangeField` | `date \| created \| updated` | No | The type of date to filter visits on. The create date for visit, the last date it was updated or the date of the booking. A booking might have been created long before the customer had their appointment. Left out, Waitwhile uses updated. |
 
 
 
@@ -1533,7 +1524,7 @@ await corsair.waitwhile.api.visits.listFirstFreeDates({ locationId: 'FejxZ0WWpXT
 | `maxNumDates` | `number` | No | Max number of booking dates to return |
 | `resourceIds` | `(string \| number)[]` | No | Resource identifiers |
 | `serviceIds` | `(string \| number)[]` | No | Service identifiers |
-| `isPublic` | `boolean` | No | Show only dates available to public users |
+| `isPublic` | `boolean` | No | Show only dates available to public users. Left out, Waitwhile uses false. |
 
 
 
@@ -1565,12 +1556,12 @@ await corsair.waitwhile.api.visits.listFirstFreeSlots({ locationId: 'FejxZ0WWpXT
 | `partySize` | `number` | No | Party size |
 | `resourceIds` | `(string \| number)[]` | No | Resource identifiers |
 | `serviceIds` | `(string \| number)[]` | No | Service identifiers |
-| `showBookings` | `boolean` | No | — |
-| `showDetails` | `boolean` | No | — |
+| `showBookings` | `boolean` | No | Left out, Waitwhile uses true. |
+| `showDetails` | `boolean` | No | Left out, Waitwhile uses true. |
 | `ignoreVisitId` | `string \| number` | No | Identifier of visit |
 | `serviceDuration` | `number` | No | Service duration in seconds |
-| `isPublic` | `boolean` | No | Show only slots available to public users |
-| `slotMode` | `DEFAULT \| MANUAL` | No | Toggle between the standard slot duration and the finer-grained duration (5-min) used for bookings with manual start time |
+| `isPublic` | `boolean` | No | Show only slots available to public users. Left out, Waitwhile uses false. |
+| `slotMode` | `DEFAULT \| MANUAL` | No | Toggle between the standard slot duration and the finer-grained duration (5-min) used for bookings with manual start time. Left out, Waitwhile uses DEFAULT. |
 
 
 
@@ -1702,20 +1693,20 @@ await corsair.waitwhile.api.visits.listFreeSlots({ locationId: 'FejxZ0WWpXTjzISc
 | `fromDate` | `string` | No | Local day and time, such as 2027-06-01T14:30. |
 | `toDate` | `string` | No | Local day and time, such as 2027-06-01T14:30. |
 | `showOffHours` | `boolean` | No | — |
-| `showRemoved` | `boolean` | No | — |
-| `showPending` | `boolean` | No | — |
-| `showDraft` | `boolean` | No | — |
-| `showRejected` | `boolean` | No | — |
+| `showRemoved` | `boolean` | No | Left out, Waitwhile uses true. |
+| `showPending` | `boolean` | No | Left out, Waitwhile uses true. |
+| `showDraft` | `boolean` | No | Left out, Waitwhile uses false. |
+| `showRejected` | `boolean` | No | Left out, Waitwhile uses false. |
 | `resourceIds` | `(string \| number)[]` | No | Resource identifiers |
 | `serviceIds` | `(string \| number)[]` | No | Service identifiers |
-| `showBookings` | `boolean` | No | — |
-| `showServices` | `boolean` | No | — |
-| `showDetails` | `boolean` | No | — |
+| `showBookings` | `boolean` | No | Left out, Waitwhile uses true. |
+| `showServices` | `boolean` | No | Left out, Waitwhile uses true. |
+| `showDetails` | `boolean` | No | Left out, Waitwhile uses true. |
 | `ignoreVisitId` | `string \| number` | No | Identifier of visit |
 | `serviceDuration` | `number` | No | Service duration in seconds |
 | `showMinSpots` | `number` | No | Show slots with at least this many spots available |
-| `isPublic` | `boolean` | No | Show only booking slots available to public users |
-| `slotMode` | `DEFAULT \| MANUAL` | No | Toggle between the standard slot duration and the finer-grained duration (5-min) used for bookings with manual start time |
+| `isPublic` | `boolean` | No | Show only booking slots available to public users. Left out, Waitwhile uses false. |
+| `slotMode` | `DEFAULT \| MANUAL` | No | Toggle between the standard slot duration and the finer-grained duration (5-min) used for bookings with manual start time. Left out, Waitwhile uses DEFAULT. |
 | `enableTracing` | `boolean` | No | Enable availability tracing information in the response |
 
 
@@ -1850,7 +1841,7 @@ await corsair.waitwhile.api.visits.search({});
 | `excludeTags` | `string[]` | No | Tags to exclude |
 | `q` | `string` | No | Search query, prefix match on name, phone, email or customer identifier |
 | `limit` | `number` | No | Records per page, at most 100. Default: 20. |
-| `page` | `number` | No | Page number. |
+| `page` | `number` | No | Page number. Left out, Waitwhile uses 1. |
 
 
 
@@ -1975,7 +1966,7 @@ await corsair.waitwhile.api.visits.update({ visitId: 'FejxZ0WWpXTjzIScVEq0', sup
 | `suppressMessages` | `boolean` | Yes | true keeps Waitwhile quiet. false lets it message the guest as the location is set up. |
 | `resendMessages` | `boolean` | No | true sends messages again that went out before. |
 | `allowOverbooking` | `boolean` | No | Optional parameter that overrides the bookingAllowOverbooking setting on the location for this call |
-| `slotMode` | `DEFAULT \| MANUAL` | No | Toggle between the standard slot duration and the finer-grained duration (5-min) used for bookings with manual start time |
+| `slotMode` | `DEFAULT \| MANUAL` | No | Toggle between the standard slot duration and the finer-grained duration (5-min) used for bookings with manual start time. Left out, Waitwhile uses DEFAULT. |
 | `isPublic` | `boolean` | No | Whether to apply public mode constraints to the request, e.g. max number of customer visits |
 | `locationId` | `string \| number` | No | Identifier of location |
 | `customerId` | `string \| number` | No | Identifier of customer, automatically derived from visitor contact information if not provided. |
@@ -2007,7 +1998,7 @@ await corsair.waitwhile.api.visits.update({ visitId: 'FejxZ0WWpXTjzIScVEq0', sup
 | `policyConsent` | `boolean` | No | Flag to indicate if policy and terms has been accepted |
 | `addTags` | `string[]` | No | Tags to add. |
 | `removeTags` | `string[]` | No | Tags to take away. |
-| `metadata` | `Record<string, JsonValue> \| null` | No | Store metadata about your objects. You can store 20 keys with max length 40. Values can be strings of max length 500. |
+| `metadata` | `Record<string, JsonValue> \| null` | No | Named texts of your own: at most 20, of 500 characters each. New ones are added to the old ones, and null deletes one. |
 | `orderValue` | `object` | No | The order value assigned to a visit |
 | `stepId` | `PENDING \| DRAFT \| BOOKED \| WAITING \| SERVING \| COMPLETE \| string \| number` | No | Identifier of visit step |
 

@@ -25,6 +25,17 @@ const reason = (issue: z.core.$ZodIssue | undefined) =>
 		? `there is no field ${issue.keys.map(field).join(', ')}`
 		: (issue?.message ?? 'not accepted');
 
+/** `true`, an empty object or list, or an object that says no more than that it worked. */
+// The reply has passed no schema yet.
+const yes = (raw: unknown) =>
+	raw === true ||
+	(typeof raw === 'object' &&
+		Object.entries(raw ?? {}).every(
+			([name, value]) =>
+				(['success', 'ok'].includes(name) && value === true) ||
+				(name === 'status' && /^(ok|success)$/i.test(String(value))),
+		));
+
 function operation<K extends Id>(
 	id: K,
 ): CorsairEndpoint<WaitwhileContext, Input<K>, Output<K>> {
@@ -39,7 +50,10 @@ function operation<K extends Id>(
 		// Every input schema is an object. The transport reads only the keys the route names.
 		const raw = await send(ctx.key, id, input.data as Record<string, unknown>);
 		const output = outputs[id].safeParse(raw);
-		const { riskLevel }: Route = routes[id];
+		const { empty, riskLevel }: Route = routes[id];
+		// Nothing has to come back from this change. Beside no answer, only a plain yes means that it is done.
+		if (!output.success && empty && riskLevel !== 'read' && yes(raw))
+			return null as Output<K>;
 		if (!output.success) {
 			const where = place(output.error.issues[0], 'the top level');
 			throw new Error(
