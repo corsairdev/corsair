@@ -1,0 +1,233 @@
+displayName: Smoobu
+domain: smoobu.com
+description: 'Run holiday rentals with Smoobu: read bookings, guests and messages, make, change and cancel bookings,
+  check availability, set prices and minimum stays, and message guests.'
+category: travel
+readmeAuthLine: In Smoobu, open Settings > Advanced > API Keys and choose Create API Key. Tick Guest Data (PII)
+  if guest names, emails and phone numbers should come through. Then choose Generate Secret and copy the key and
+  the secret, which is shown only once.
+recommendedAuth: api_key
+authInstructions:
+  oauth_2: Smoobu gives OAuth apps to partners only. Ask partner support at Smoobu to register your application
+    with your callback URL. You get a client ID and a client secret.
+  managed: Managed sign-in requires a Corsair app registration and a Hub provider for smoobu. Until both are enabled,
+    use an API key or your own OAuth app.
+connect:
+  fields:
+    api_key:
+      required: true
+      label: API key
+      placeholder: usr_live_abc123
+    api_secret:
+      required: true
+      label: API secret
+  check:
+    op: account.get
+overviewNote: 'In Smoobu, open Settings > Advanced > API Keys and choose Create API Key. Tick Guest Data (PII) if
+  guest names, emails and phone numbers should come through. Then choose Generate Secret and copy the key and the
+  secret, which is shown only once.
+
+
+  apartments.list gives the apartment ids that most operations need. To book, check the dates with availability.check,
+  which wants your own user id from account.get, then call bookings.create. Smoobu passes a new booking or price
+  on to the connected channels, such as Airbnb and Booking.com.
+
+
+  Dates are written 2027-03-01 and times 16:00. bookings.list gives 25 bookings a page and up to 100 with pageSize:
+  ask for the next page until you reach page_count. Without filters it also returns blocked periods, so set excludeBlocked
+  for guests only. Smoobu allows 700 calls a minute.
+
+
+  Guest names, emails and phone numbers come back empty when the API key was made without Guest Data (PII). Older
+  keys from Settings > Profile stopped working on October 31, 2026, so make a new key with a secret.
+
+
+  guest-app-url in a booking opens the guest pages of that booking for whoever has it. Smoobu does not sign its
+  webhooks, so this plugin has no events. webhooks manages the addresses that get them, and shows each only as far
+  as its host.
+
+
+  [Smoobu API reference](https://docs.smoobu.com/)'
+examples:
+  read:
+    path: bookings.list
+    title: List arrivals in a week
+    args:
+      arrivalFrom: '2027-03-01'
+      arrivalTo: '2027-03-07'
+      excludeBlocked: true
+  write:
+    path: bookings.create
+    title: Add a booking
+    args:
+      arrivalDate: '2027-03-01'
+      departureDate: '2027-03-04'
+      apartmentId: 398
+      channelId: 13
+      firstName: Max
+      lastName: Mustermann
+      email: max@example.com
+      adults: 2
+      price: 450
+apiExamples:
+  account.get:
+    args: {}
+  availability.check:
+    args:
+      arrivalDate: '2027-03-01'
+      departureDate: '2027-03-04'
+      apartments:
+      - 2
+      - 3
+      - 14
+      customerId: 7
+      guests: 2
+  bookings.list:
+    args: {}
+  bookings.create:
+    args:
+      arrivalDate: '2019-09-05'
+      departureDate: '2019-09-08'
+      apartmentId: 7
+  bookings.get:
+    args:
+      reservationId: 291
+  bookings.update:
+    args:
+      reservationId: 291
+      arrivalTime: '18:00'
+      notice: Late arrival
+  bookings.setPrice:
+    args:
+      reservationId: 291
+      price: 450
+      priceStatus: 1
+  bookings.cancel:
+    args:
+      reservationId: 291
+  priceElements.list:
+    args:
+      reservationId: 291
+  priceElements.create:
+    args:
+      reservationId: 291
+      name: example name
+      amount: 50
+      currencyCode: EUR
+  priceElements.get:
+    args:
+      reservationId: 291
+      priceElementId: 10
+  priceElements.update:
+    args:
+      reservationId: 291
+      priceElementId: 10
+      name: example name
+      amount: 50
+      currencyCode: EUR
+  priceElements.delete:
+    args:
+      reservationId: 291
+      priceElementId: 10
+  bookings.listPlaceholders:
+    args:
+      reservationId: 291
+  rates.list:
+    args:
+      start_date: '2027-03-01'
+      end_date: '2027-03-31'
+      apartments:
+      - 398
+      - 401
+  rates.update:
+    args:
+      apartments:
+      - 398
+      - 401
+      operations:
+      - dates:
+        - 2027-03-01:2027-03-05
+        - '2027-03-08'
+        daily_price: 140
+        min_length_of_stay: 2
+  apartments.list:
+    args: {}
+  apartments.get:
+    args:
+      apartmentId: 398
+  messages.list:
+    args:
+      reservationId: 291
+  messages.listThreads:
+    args: {}
+  addons.list:
+    args: {}
+  addons.listForApartment:
+    args:
+      apartmentId: 398
+  messages.sendToGuest:
+    args:
+      reservationId: 291
+      messageBody: test
+  messages.sendToHost:
+    args:
+      reservationId: 291
+      messageBody: test
+  placeholders.list:
+    args: {}
+  placeholders.create:
+    args:
+      key: exampleKey
+  placeholders.get:
+    args:
+      customPlaceHolderId: 1
+  placeholders.update:
+    args:
+      customPlaceHolderId: 1
+      key: newKey
+      defaultValue: updated text
+  placeholders.delete:
+    args:
+      customPlaceHolderId: 1
+  placeholderTranslations.list:
+    args:
+      customPlaceHolderId: 1
+  placeholderTranslations.create:
+    args:
+      customPlaceHolderId: 1
+      locale: de
+      value: german text
+  placeholderTranslations.get:
+    args:
+      customPlaceHolderId: 1
+      customPlaceHolderTranslationId: 3
+  placeholderTranslations.update:
+    args:
+      customPlaceHolderId: 1
+      customPlaceHolderTranslationId: 3
+      locale: fr
+      value: French text
+  placeholderTranslations.delete:
+    args:
+      customPlaceHolderId: 1
+      customPlaceHolderTranslationId: 3
+  guests.list:
+    args: {}
+  guests.get:
+    args:
+      guestId: 155
+  webhooks.list:
+    args: {}
+  webhooks.create:
+    args:
+      webhookUrl: https://hooks.example.com/callback
+  webhooks.get:
+    args:
+      id: 901
+  webhooks.update:
+    args:
+      id: 901
+      webhookUrl: https://hooks.example.com/callback-new
+  webhooks.delete:
+    args:
+      id: 901

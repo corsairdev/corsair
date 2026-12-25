@@ -778,6 +778,7 @@ export const BaseProviders = [
 	'sendblue',
 	'sierrainteractive',
 	'signoz',
+	'smoobu',
 	'strapi',
 	'systemeio',
 	'tawkto',
@@ -2608,6 +2609,7 @@ export const ProviderDisplayNames = {
 	sendblue: 'Sendblue',
 	sierrainteractive: 'Sierra Interactive',
 	signoz: 'SigNoz',
+	smoobu: 'Smoobu',
 	strapi: 'Strapi',
 	systemeio: 'systeme.io',
 	tawkto: 'tawk.to',
@@ -4445,6 +4447,7 @@ export type AllProviders =
 	| 'sendblue'
 	| 'sierrainteractive'
 	| 'signoz'
+	| 'smoobu'
 	| 'strapi'
 	| 'systemeio'
 	| 'tawkto'
