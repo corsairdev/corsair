@@ -1,0 +1,426 @@
+displayName: Snov.io
+domain: snov.io
+description: 'Find and verify business emails with Snov.io, search its database of people and companies, and run
+  outreach: campaigns, recipients, do-not-email lists, email accounts, warm-up, prospects and reports.'
+category: crm
+readmeAuthLine: In Snov.io, open Account settings > API (app.snov.io/account/api) and copy the user ID and the secret.
+  The API needs a paid plan; a trial has no access.
+recommendedAuth: api_key
+connect:
+  fields:
+    client_id:
+      required: true
+      label: API user ID
+      placeholder: c57a0459f6
+    client_secret:
+      required: true
+      label: API secret
+  instead_of_key:
+  - client_id
+  - client_secret
+  check:
+    op: account.getBalance
+overviewNote: 'In Snov.io, open Account settings > API (app.snov.io/account/api) and copy the user ID and the secret.
+  The API needs a paid plan; a trial has no access.
+
+
+  Searches work in two steps. A start operation returns a task_hash, and the matching get operation takes it. Ask
+  again after a few seconds until status is completed. The status not_enough_credits means that the account has
+  run out.
+
+
+  Most searches cost Snov.io credits, and each description says how many. account.getBalance shows what is left.
+  Snov.io allows 60 requests a minute.
+
+
+  To start an outreach campaign, make a list with lists.create, add people with prospects.add, create the campaign,
+  write the emails with steps.writeContent, then start it with campaigns.changeState. Adding a person to a list
+  that a running campaign uses starts the campaign for that person.
+
+
+  Snov.io does not sign its webhooks, so this plugin has no events. It can manage the webhooks of the account.
+
+
+  The terms of Snov.io do not allow reselling what you find in it.
+
+
+  [Snov.io API reference](https://snov.io/api)'
+examples:
+  read:
+    path: lists.list
+    title: List the prospect lists
+    args: {}
+  write:
+    path: lists.create
+    title: Create a prospect list
+    args:
+      name: Autumn leads
+apiExamples:
+  domains.startCompany:
+    args:
+      domain: snov.io
+  domains.getCompany:
+    args:
+      task_hash: example
+  domains.startProspects:
+    args:
+      domain: snov.io
+  domains.getProspects:
+    args:
+      task_hash: example
+  domains.startProspectEmail:
+    args:
+      prospect_hash: example
+  domains.getProspectEmail:
+    args:
+      task_hash: example
+  domains.startEmails:
+    args:
+      domain: snov.io
+  domains.getEmails:
+    args:
+      task_hash: example
+  domains.startGenericContacts:
+    args:
+      domain: snov.io
+  domains.getGenericContacts:
+    args:
+      task_hash: example
+  domains.countEmails:
+    args:
+      domain: example
+  database.startProspects:
+    args:
+      filters:
+        prospect: {}
+        company: {}
+  database.getProspects:
+    args:
+      task_hash: example
+  database.startCompanies:
+    args:
+      filters:
+        company: {}
+        locations: {}
+  database.getCompanies:
+    args:
+      task_hash: example
+  database.startProspectEmail:
+    args:
+      task_hash: example
+  database.getProspectEmail:
+    args:
+      task_hash: example
+  emails.startFind:
+    args:
+      rows:
+      - first_name: John
+        last_name: Doe
+        domain: yourdomain.com
+  emails.getFound:
+    args:
+      task_hash: example
+  companies.startDomains:
+    args:
+      names:
+      - Snov.io
+  companies.getDomains:
+    args:
+      task_hash: example
+  people.startLinkedIn:
+    args:
+      urls:
+      - https://www.linkedin.com/in/john-doe/
+  people.getLinkedIn:
+    args:
+      task_hash: example
+  emails.startVerify:
+    args:
+      emails:
+      - help@snov.io
+  emails.getVerified:
+    args:
+      task_hash: example
+  people.findByEmail:
+    args:
+      email: sam@example.org
+  senders.list:
+    args: {}
+  senders.create:
+    args:
+      sender_name: John Smith
+      email_from: john@example.com
+      password: fixture-password
+      smtp:
+        host: smtp.gmail.com
+        port: 465
+        encryption: ssl
+  senders.update:
+    args:
+      id: 25
+      limitation: 100
+  senders.delete:
+    args:
+      id: 25
+  senders.checkConnection:
+    args:
+      sender_account_id: 25
+  warmups.list:
+    args: {}
+  warmups.create:
+    args:
+      email_account_id: 732745
+      per_day: 20
+      from: 2
+      increase: 2
+  warmups.get:
+    args:
+      id: 25
+  warmups.update:
+    args:
+      id: 25
+      status: paused
+  warmups.delete:
+    args:
+      id: 25
+  warmups.getStatistics:
+    args:
+      id: 25
+      period: month
+  warmups.getFilterTag:
+    args: {}
+  warmups.setFilterTag:
+    args:
+      enabled: true
+      tag: purple-tractor
+  campaigns.list:
+    args: {}
+  campaigns.create:
+    args:
+      title: Autumn outreach
+      priority: medium
+      recipients:
+        list_id: 32
+      complete_campaign_after_last_step: true
+      archive_in_months: 3
+      sequence:
+        entry: first
+        steps:
+        - _ref: first
+          type: email
+          content_slots: 1
+          subject: Hello
+          next: done
+        - _ref: done
+          type: goal
+          goal_name: end
+      email_accounts:
+      - 649079
+      tracking:
+        open: true
+        link_click: true
+      sending_settings:
+        sending_priority: first_email
+        skip_who_replied: true
+        one_click_unsubscribe: true
+      provider_matching: false
+  campaigns.createScheduled:
+    args:
+      title: Autumn outreach
+      priority: medium
+      recipients:
+        list_id: 32
+      start_campaign_at: '2027-03-25 09:00:00'
+      complete_campaign_after_last_step: true
+      archive_in_months: 3
+      sequence:
+        entry: first
+        steps:
+        - _ref: first
+          type: email
+          content_slots: 1
+          subject: Hello
+          next: done
+        - _ref: done
+          type: goal
+          goal_name: end
+      email_accounts:
+      - 649079
+      tracking:
+        open: true
+        link_click: true
+      sending_settings:
+        sending_priority: first_email
+        skip_who_replied: true
+        one_click_unsubscribe: true
+      provider_matching: false
+      timezone: America/New_York
+  campaigns.get:
+    args:
+      campaign_id: 25
+  campaigns.update:
+    args:
+      campaign_id: 25
+      title: Autumn outreach 2
+  campaigns.delete:
+    args:
+      campaign_id: 25
+  campaigns.changeState:
+    args:
+      campaign_id: 25
+      action: pause
+  campaigns.listSchedules:
+    args: {}
+  steps.writeContent:
+    args:
+      campaign_id: 25
+      step_id: 25
+      content_id: 11111
+      subject: Hey, I have something for you
+      body: <p>Hi {{first_name}}</p>
+      plain_text: false
+      usage: active
+  steps.getContent:
+    args:
+      campaign_id: 25
+      step_id: 25
+      content_id: 25
+  steps.updateContent:
+    args:
+      campaign_id: 25
+      step_id: 25
+      content_id: 25
+      subject: Updated subject
+  steps.deleteContent:
+    args:
+      campaign_id: 25
+      step_id: 25
+      content_id: 25
+  recipients.check:
+    args:
+      campaign_id: 25
+      emails:
+      - admin@snov.io
+      - jn@snov.io
+  recipients.setStatus:
+    args:
+      email: sam@example.org
+      campaign_id: 25
+      status: Active
+  recipients.moveToStep:
+    args:
+      campaign_id: 25
+      step_ref: 1773996379996
+      emails:
+      - admin@snov.io
+  recipients.listFinished:
+    args:
+      campaignId: 25
+  blocklists.list:
+    args: {}
+  blocklists.create:
+    args:
+      name: Example
+  blocklists.delete:
+    args:
+      list_id: 25
+  blocklists.listItems:
+    args:
+      list_id: 25
+  blocklists.addItems:
+    args:
+      list_id: 25
+      items:
+      - john@example.com
+      - example.com
+  blocklists.deleteItems:
+    args:
+      list_id: 25
+      items:
+      - john@example.com
+      - example.com
+  campaigns.getAnalytics:
+    args:
+      date_from: '2027-06-01'
+      date_to: '2027-06-01'
+  campaigns.getProgress:
+    args:
+      campaign_id: 25
+  recipients.listActivity:
+    args:
+      campaignId: 7
+      date_from: '2027-06-01'
+      date_to: '2027-06-30'
+  campaigns.listSent:
+    args:
+      campaignId: 25
+  campaigns.listOpens:
+    args:
+      campaignId: 25
+  campaigns.listClicks:
+    args:
+      campaignId: 25
+  campaigns.listEmailReplies:
+    args:
+      campaignId: 25
+  campaigns.listReplies:
+    args:
+      campaign_id: 25
+  prospects.add:
+    args:
+      listId: 12345
+      email: john.doe@example.com
+      fullName: John Doe
+      phones:
+      - '+18882073333'
+      customFields:
+        specialization: Software Engineer
+      socialLinks:
+        linkedIn: https://www.linkedin.com/in/johndoe/
+  prospects.get:
+    args:
+      id: xusD3-T_K5IktGoaa8Jc8A==
+  prospects.findByEmail:
+    args:
+      email: sam@example.org
+  prospects.addTags:
+    args:
+      prospect_id: abc123
+      tags:
+      - Hot lead
+  prospects.removeTags:
+    args:
+      prospect_id: abc123
+      tags:
+      - Hot lead
+  prospects.listCustomFields:
+    args: {}
+  lists.list:
+    args: {}
+  lists.listProspects:
+    args:
+      listId: 25
+  lists.create:
+    args:
+      name: Example
+  pipelines.list:
+    args: {}
+  pipelines.listStages:
+    args:
+      pipeline_id: 25
+  account.getBalance:
+    args: {}
+  webhooks.list:
+    args: {}
+  webhooks.create:
+    args:
+      event_object: campaign_email
+      event_action: sent
+      endpoint_url: https://hooks.yourdomain.com/hooks/catch/1237321/abwfpcz/
+  webhooks.setStatus:
+    args:
+      id: 25
+      status: deactivated
+  webhooks.delete:
+    args:
+      id: 25
