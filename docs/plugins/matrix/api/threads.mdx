@@ -1,0 +1,68 @@
+---
+title: "Matrix API: Threads"
+sidebarTitle: "Threads"
+description: "Matrix API reference for Threads: 1 `matrix.api.*` operation with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Matrix API reference](/plugins/matrix/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## list
+
+`threads.list`
+
+List the threads of a room, latest activity first.
+
+**Risk:** `read`
+
+```ts
+await corsair.matrix.api.threads.list({ roomId: '!636q39766251:example.com', include: 'all', limit: 20 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `roomId` | `string` | Yes | Room ID, such as !abc:example.com |
+| `include` | `all \| participated` | No | all, or only threads you took part in |
+| `limit` | `number` | No | How many to return at most |
+| `from` | `string` | No | Where to go on, from the last reply |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `chunk` | `object[]` | Yes | — |
+| `next_batch` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="chunk full type">
+
+```text
+{
+  event_id?: string | null,
+  type?: string | null,
+  state_key?: string | null,
+  sender?: string | null,
+  origin_server_ts?: number | null,
+  content?: Record<string, JsonValue> | null,
+  sticky?: {
+    duration_ms?: number | null
+  } | null,
+  unsigned?: {
+    redacted_because?: JsonValue | null
+  } | null,
+  room_id?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

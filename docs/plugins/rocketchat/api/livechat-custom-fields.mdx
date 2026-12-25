@@ -1,0 +1,220 @@
+---
+title: "Rocket.Chat API: Livechat Custom Fields"
+sidebarTitle: "Livechat Custom Fields"
+description: "Rocket.Chat API reference for Livechat Custom Fields: 4 `rocketchat.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Rocket.Chat API reference](/plugins/rocketchat/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`livechatCustomFields.get`
+
+Read one custom field.
+
+**Risk:** `read`
+
+```ts
+await corsair.rocketchat.api.livechatCustomFields.get({ _id: 'a1b2c3d4' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_id` | `string` | Yes | The custom field ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customField` | `object \| null` | No | — |
+| `success` | `boolean` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="customField full type">
+
+```text
+{
+  _id?: string | null,
+  label?: string | null,
+  scope?: string | null,
+  visibility?: string | null,
+  regexp?: string | null,
+  searchable?: boolean | null,
+  type?: string | null,
+  required?: boolean | null,
+  defaultValue?: string | null,
+  options?: JsonValue | null,
+  public?: boolean | null,
+  _updatedAt?: string | null,
+  id?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`livechatCustomFields.list`
+
+List the custom fields of visitors and conversations.
+
+**Risk:** `read`
+
+```ts
+await corsair.rocketchat.api.livechatCustomFields.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `offset` | `number` | No | How many to skip, from the start |
+| `count` | `number` | No | How many to return. The workspace can set a limit. |
+| `sort` | `Record<string, 1 \| -1>` | No | Fields to sort by. 1 is ascending, -1 is descending. |
+| `text` | `string` | No | The text to filter the search result. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customFields` | `JsonValue \| null` | No | — |
+| `count` | `number \| null` | No | — |
+| `offset` | `number \| null` | No | — |
+| `total` | `number \| null` | No | — |
+| `success` | `boolean` | Yes | — |
+
+
+
+---
+
+## remove
+
+`livechatCustomFields.remove`
+
+Delete a custom field.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.rocketchat.api.livechatCustomFields.remove({ customFieldId: 'class' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customFieldId` | `string` | Yes | The custom field name that you want to delete. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean` | Yes | — |
+
+
+
+---
+
+## save
+
+`livechatCustomFields.save`
+
+Create a custom field, or change one with customFieldId. The website form shows it if it is public.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.rocketchat.api.livechatCustomFields.save({
+	customFieldData: {
+		field: 'new1',
+		label: 'new11',
+		visibility: true,
+		scope: 'visitor',
+		type: 'select',
+		searchable: true,
+		regexp: '',
+		required: false,
+		defaultValue: '',
+		options: 'optionA, optionB',
+		public: true,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customFieldId` | `string` | No | ID of the custom field to change |
+| `customFieldData` | `object` | Yes | The settings of the field |
+
+<AccordionGroup>
+<Accordion title="customFieldData full type">
+
+```text
+{
+  field: string,
+  label: string,
+  visibility: string | boolean,
+  scope: visitor | room,
+  type?: string,
+  searchable?: boolean,
+  regexp?: string,
+  required?: boolean,
+  defaultValue?: string,
+  options?: string,
+  public?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customField` | `object \| null` | No | — |
+| `success` | `boolean` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="customField full type">
+
+```text
+{
+  label?: string | null,
+  scope?: string | null,
+  visibility?: string | null,
+  type?: string | null,
+  searchable?: boolean | null,
+  regexp?: string | null,
+  required?: boolean | null,
+  defaultValue?: string | null,
+  options?: JsonValue | null,
+  public?: boolean | null,
+  _updatedAt?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

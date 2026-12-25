@@ -1,0 +1,244 @@
+---
+title: "Base44 API: Entities"
+sidebarTitle: "Entities"
+description: "Base44 API reference for Entities: 5 `base44.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Base44 API reference](/plugins/base44/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`entities.create`
+
+Add an entity to the live data model of an app.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.base44.api.entities.create({
+	app_id: '68b0c1d2e3f4a5b6c7d8e9f0',
+	body: {
+		entity_name: 'Invoice',
+		entity_schema: {
+			name: 'Invoice',
+			properties: {
+				amount: { description: 'Total amount in cents', type: 'number' },
+				status: {
+					enum: ['draft', 'sent', 'paid'],
+					type: 'string',
+				},
+			},
+			required: ['amount'],
+			rls: {
+				read: { created_by_id: '{{user.id}}' },
+			},
+			type: 'object',
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_id` | `string \| number` | Yes | App ID. |
+| `branch_id` | `string` | No | Branch to use. Leave it out for main. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  entity_name: string,
+  entity_schema: Record<string, JsonValue>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entity_name` | `string \| null` | No | — |
+| `entity_schema` | `Record<string, JsonValue> \| null` | No | — |
+
+
+
+---
+
+## get
+
+`entities.get`
+
+Get the fields and access rules of one entity.
+
+**Risk:** `read`
+
+```ts
+await corsair.base44.api.entities.get({ entity_name: 'Invoice', app_id: '68b0c1d2e3f4a5b6c7d8e9f0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entity_name` | `string \| number` | Yes | Name of the entity, as returned by List entity schemas. Pass `User` for the built-in user entity. |
+| `app_id` | `string \| number` | Yes | App ID. |
+| `branch_id` | `string` | No | Branch to use. Leave it out for main. |
+
+
+
+**Output:** `Record<string, JsonValue>`
+
+
+---
+
+## list
+
+`entities.list`
+
+List the entities of an app, which are its data tables, with their fields and access rules.
+
+**Risk:** `read`
+
+```ts
+await corsair.base44.api.entities.list({ app_id: '68b0c1d2e3f4a5b6c7d8e9f0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `app_id` | `string \| number` | Yes | App ID. |
+| `branch_id` | `string` | No | Branch to use. Leave it out for main. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `schemas` | `object[] \| null` | No | — |
+| `total` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="schemas full type">
+
+```text
+{
+  entity_name?: string | null,
+  entity_schema?: Record<string, JsonValue> | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## remove
+
+`entities.remove`
+
+Remove an entity from the live data model of an app.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.base44.api.entities.remove({ entity_name: 'Invoice', app_id: '68b0c1d2e3f4a5b6c7d8e9f0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entity_name` | `string \| number` | Yes | Name of the entity to remove, as returned by List entity schemas. Pass `User` to drop the built-in user entity's custom fields. |
+| `app_id` | `string \| number` | Yes | App ID. |
+| `branch_id` | `string` | No | Branch to use. Leave it out for main. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| null` | No | — |
+
+
+
+---
+
+## replace
+
+`entities.replace`
+
+Replace the fields and access rules of an entity in the live app. What you leave out is dropped, so read it with entities.get first and send that whole reply back as entity_schema, with your changes.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.base44.api.entities.replace({
+	entity_name: 'Invoice',
+	app_id: '68b0c1d2e3f4a5b6c7d8e9f0',
+	body: {
+		entity_schema: {
+			name: 'Invoice',
+			properties: {
+				amount: { description: 'Total amount in cents', type: 'number' },
+				status: {
+					enum: ['draft', 'sent', 'paid'],
+					type: 'string',
+				},
+			},
+			required: ['amount'],
+			rls: {
+				read: { created_by_id: '{{user.id}}' },
+			},
+			type: 'object',
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entity_name` | `string \| number` | Yes | Name of the entity to replace, as returned by List entity schemas. Pass `User` to set the built-in user entity's custom fields. |
+| `app_id` | `string \| number` | Yes | App ID. |
+| `branch_id` | `string` | No | Branch to use. Leave it out for main. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  entity_schema: Record<string, JsonValue>
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `entity_name` | `string \| null` | No | — |
+| `entity_schema` | `Record<string, JsonValue> \| null` | No | — |
+
+
+
+---
+

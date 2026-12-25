@@ -1,0 +1,198 @@
+---
+title: "Karbon API: Estimates"
+sidebarTitle: "Estimates"
+description: "Karbon API reference for Estimates: 4 `karbon.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Karbon API reference](/plugins/karbon/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`estimates.get`
+
+Get one budget line of a work item.
+
+**Risk:** `read`
+
+```ts
+await corsair.karbon.api.estimates.get({ WorkItemKey: '4jgPTtcXxwC2', EstimateSummaryKey: '160F79F6-E650-40C3-8BD9-F70C287B7476-0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `WorkItemKey` | `string \| number` | Yes | The Karbon-generated Work Item key |
+| `EstimateSummaryKey` | `string \| number` | Yes | The Karbon-generated Estimate Summary key, as returned by GET /v3/EstimateSummaries/&#123;WorkItemKey&#125; |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `EstimateSummaryKey` | `string` | Yes | — |
+| `UserKey` | `string \| null` | No | — |
+| `RoleKey` | `string \| null` | No | — |
+| `RoleName` | `string \| null` | No | — |
+| `TaskTypeKey` | `string \| null` | No | — |
+| `TaskTypeName` | `string \| null` | No | — |
+| `EstimateMinutes` | `number \| string \| null` | No | — |
+| `HourlyRate` | `number \| string \| null` | No | — |
+| `ActualMinutes` | `number \| string \| null` | No | — |
+| `EstimateAmount` | `number \| string \| null` | No | — |
+
+
+
+---
+
+## list
+
+`estimates.list`
+
+List the budget of a work item: planned and actual minutes, hourly rate and amount for each person and task type.
+
+**Risk:** `read`
+
+```ts
+await corsair.karbon.api.estimates.list({ WorkItemKey: '4jgPTtcXxwC2' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `WorkItemKey` | `string \| number` | Yes | The Karbon-generated Work Item key |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `@odata.context` | `string \| null` | No | — |
+| `value` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="value full type">
+
+```text
+{
+  EstimateSummaryKey?: string | null,
+  UserKey?: string | null,
+  RoleKey?: string | null,
+  RoleName?: string | null,
+  TaskTypeKey?: string | null,
+  TaskTypeName?: string | null,
+  EstimateMinutes?: number | string | null,
+  HourlyRate?: number | string | null,
+  ActualMinutes?: number | string | null,
+  EstimateAmount?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## setHourlyRate
+
+`estimates.setHourlyRate`
+
+Change the hourly rate of a budget line, which changes what the work is worth. Karbon can give the line a new key, which this returns.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.karbon.api.estimates.setHourlyRate({
+	WorkItemKey: '4jgPTtcXxwC2',
+	EstimateSummaryKey: '160F79F6-E650-40C3-8BD9-F70C287B7476-0',
+	body: { HourlyRate: 180 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `WorkItemKey` | `string \| number` | Yes | The Karbon-generated Work Item key |
+| `EstimateSummaryKey` | `string \| number` | Yes | The Karbon-generated Estimate Summary key, as returned by GET /v3/EstimateSummaries/&#123;WorkItemKey&#125; |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  HourlyRate: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `EstimateSummaryKey` | `string \| null` | Yes | The key to use from now on. null when Karbon did not send it, so read estimates.list. |
+
+
+
+---
+
+## update
+
+`estimates.update`
+
+Change the planned minutes or the planned amount of a budget line. An account tracks one of the two, and Karbon refuses the other. Keys that start with 0- are logged time without an estimate and can't be changed. Returns the key to use from now on.
+
+**Risk:** `write`
+
+```ts
+await corsair.karbon.api.estimates.update({
+	WorkItemKey: '4jgPTtcXxwC2',
+	EstimateSummaryKey: '160F79F6-E650-40C3-8BD9-F70C287B7476-0',
+	body: { EstimateMinutes: 90 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `WorkItemKey` | `string \| number` | Yes | The Karbon-generated Work Item key |
+| `EstimateSummaryKey` | `string \| number` | Yes | The Karbon-generated Estimate Summary key, as returned by GET /v3/EstimateSummaries/&#123;WorkItemKey&#125; |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  EstimateMinutes: number
+} | {
+  EstimateAmount: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `EstimateSummaryKey` | `string \| null` | Yes | The key to use from now on. null when Karbon did not send it, so read estimates.list. |
+
+
+
+---
+

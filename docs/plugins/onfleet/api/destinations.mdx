@@ -1,0 +1,236 @@
+---
+title: "Onfleet API: Destinations"
+sidebarTitle: "Destinations"
+description: "Onfleet API reference for Destinations: 3 `onfleet.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Onfleet API reference](/plugins/onfleet/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`destinations.create`
+
+Store an address and get its coordinates. Read warnings in the reply: they say when only a part of the address was found.
+
+**Risk:** `write`
+
+```ts
+await corsair.onfleet.api.destinations.create({
+	address: { unparsed: '666 Post St, SF, CA, USA' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `address` | `object` | Yes | — |
+| `location` | `number[]` | No | Longitude and latitude, in that order. Without it, Onfleet looks the address up. Cannot go with address.unparsed |
+| `notes` | `string` | No | Notes about the place, shown to the driver |
+| `options` | `object` | No | — |
+| `metadata` | `object[]` | No | — |
+
+<AccordionGroup>
+<Accordion title="address full type">
+
+```text
+{
+  unparsed?: string,
+  name?: string,
+  number?: string,
+  street?: string,
+  apartment?: string,
+  city?: string,
+  state?: string,
+  postalCode?: string,
+  country?: string
+}
+```
+</Accordion>
+
+<Accordion title="options full type">
+
+```text
+{
+  language?: string
+}
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+  name: string,
+  type: boolean | number | string | object | array,
+  subtype?: boolean | number | string | object,
+  visibility?: (api | dashboard | worker)[],
+  value: string | number | boolean | null | JsonValue[] | Record<string, JsonValue>
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `timeCreated` | `number \| string \| null` | No | — |
+| `timeLastModified` | `number \| string \| null` | No | — |
+| `location` | `(number \| string)[] \| null` | No | — |
+| `address` | `object \| null` | No | — |
+| `notes` | `string \| number \| null` | No | — |
+| `metadata` | `JsonValue[] \| null` | No | — |
+| `googlePlaceId` | `string \| number \| null` | No | — |
+| `warnings` | `(string \| number)[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="address full type">
+
+```text
+{
+  apartment?: string | number | null,
+  state?: string | number | null,
+  postalCode?: string | number | null,
+  country?: string | number | null,
+  city?: string | number | null,
+  street?: string | number | null,
+  number?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`destinations.get`
+
+Get one stored destination.
+
+**Risk:** `read`
+
+```ts
+await corsair.onfleet.api.destinations.get({ id: 'kc8SS1tzuZ~jqjlebKGrUmpe' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `timeCreated` | `number \| string \| null` | No | — |
+| `timeLastModified` | `number \| string \| null` | No | — |
+| `location` | `(number \| string)[] \| null` | No | — |
+| `address` | `object \| null` | No | — |
+| `notes` | `string \| number \| null` | No | — |
+| `metadata` | `JsonValue[] \| null` | No | — |
+| `googlePlaceId` | `string \| number \| null` | No | — |
+| `warnings` | `(string \| number)[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="address full type">
+
+```text
+{
+  apartment?: string | number | null,
+  state?: string | number | null,
+  postalCode?: string | number | null,
+  country?: string | number | null,
+  city?: string | number | null,
+  street?: string | number | null,
+  number?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## searchMetadata
+
+`destinations.searchMetadata`
+
+Find destinations by metadata. All entries you give must match.
+
+**Risk:** `read`
+
+```ts
+await corsair.onfleet.api.destinations.searchMetadata({
+	body: [{ name: 'hasDog', type: 'boolean', value: true }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string,
+  type: boolean | number | string | object | array,
+  subtype?: boolean | number | string | object,
+  value: string | number | boolean | null | JsonValue[] | Record<string, JsonValue>
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  timeCreated?: number | string | null,
+  timeLastModified?: number | string | null,
+  location?: (number | string)[] | null,
+  address?: {
+    apartment?: string | number | null,
+    state?: string | number | null,
+    postalCode?: string | number | null,
+    country?: string | number | null,
+    city?: string | number | null,
+    street?: string | number | null,
+    number?: string | number | null
+  } | null,
+  notes?: string | number | null,
+  metadata?: JsonValue[] | null,
+  googlePlaceId?: string | number | null,
+  warnings?: (string | number)[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

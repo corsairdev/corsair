@@ -1,0 +1,428 @@
+---
+title: "Pipefy API: Groups"
+sidebarTitle: "Groups"
+description: "Pipefy API reference for Groups: 8 `pipefy.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Pipefy API reference](/plugins/pipefy/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addMembers
+
+`groups.addMembers`
+
+Add people to a group by uuid or email. They gain the access of the group.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pipefy.api.groups.addMembers({ groupUuid: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupUuid` | `string` | Yes | The uuid of the group, from groups.list. |
+| `usersEmails` | `string[]` | No | Array of selected user emails |
+| `usersUuids` | `string[]` | No | Array of selected user uuids |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| number \| string` | Yes | — |
+| `users` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="users full type">
+
+```text
+{
+  id?: string | number | null,
+  uuid?: string | number | null,
+  name?: string | number | null,
+  email?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`groups.create`
+
+Create a user group, with up to 50 people in it. They gain what the group is given.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pipefy.api.groups.create({ organizationUuid: 'example', name: 'Example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `organizationUuid` | `string` | Yes | The uuid of the organization, from organizations.list. |
+| `name` | `string` | Yes | — |
+| `description` | `string` | No | — |
+| `userUuids` | `string[]` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| number \| string` | Yes | — |
+| `group` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="group full type">
+
+```text
+{
+  uuid?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`groups.get`
+
+Get one user group.
+
+**Risk:** `read`
+
+```ts
+await corsair.pipefy.api.groups.get({ uuid: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string` | Yes | The uuid. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string \| number` | Yes | — |
+| `name` | `string \| number \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+| `totalUsers` | `number \| string \| null` | No | — |
+| `createdAt` | `string \| number \| null` | No | — |
+| `updatedAt` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## list
+
+`groups.list`
+
+List the user groups of an organization.
+
+**Risk:** `read`
+
+```ts
+await corsair.pipefy.api.groups.list({ organizationUuid: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `after` | `string` | No | Returns the elements in the list that come after the specified cursor. |
+| `first` | `number` | No | Returns the first _n_ elements from the list. |
+| `organizationUuid` | `string` | Yes | Organization UUID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `nodes` | `object[]` | Yes | — |
+| `totalCount` | `number \| string \| null` | No | — |
+| `pageInfo` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="nodes full type">
+
+```text
+{
+  id?: string | number | null,
+  uuid?: string | number | null,
+  name?: string | number | null,
+  description?: string | number | null,
+  totalUsers?: number | string | null,
+  provisioned?: boolean | number | string | null,
+  createdAt?: string | number | null,
+  updatedAt?: string | number | null
+}[]
+```
+</Accordion>
+
+<Accordion title="pageInfo full type">
+
+```text
+{
+  endCursor?: string | number | null,
+  hasNextPage?: boolean | number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listInterfaces
+
+`groups.listInterfaces`
+
+List the interfaces a group can be given, with the roles for each.
+
+**Risk:** `read`
+
+```ts
+await corsair.pipefy.api.groups.listInterfaces({ groupUuid: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupUuid` | `string` | Yes | The uuid of the group, from groups.list. |
+| `searchTerm` | `string` | No | Text to look for. |
+| `first` | `number` | No | How many to return, 50 at most. |
+| `after` | `string` | No | The endCursor of the previous page. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `nodes` | `object[]` | Yes | — |
+| `pageInfo` | `object \| null` | No | — |
+| `totalCount` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="nodes full type">
+
+```text
+{
+  availableRoles?: (string | number)[] | null,
+  interface?: {
+    id?: string | number | null,
+    name?: string | number | null
+  } | null
+}[]
+```
+</Accordion>
+
+<Accordion title="pageInfo full type">
+
+```text
+{
+  endCursor?: string | number | null,
+  hasNextPage?: boolean | number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listMembers
+
+`groups.listMembers`
+
+List the people in a group.
+
+**Risk:** `read`
+
+```ts
+await corsair.pipefy.api.groups.listMembers({ groupUuid: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupUuid` | `string` | Yes | The uuid of the group, from groups.list. |
+| `searchTerm` | `string` | No | Text to look for. |
+| `first` | `number` | No | How many to return, 50 at most. |
+| `after` | `string` | No | The endCursor of the previous page. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `nodes` | `object[]` | Yes | — |
+| `totalCount` | `number \| string \| null` | No | — |
+| `pageInfo` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="nodes full type">
+
+```text
+{
+  id?: string | number | null,
+  email?: string | number | null,
+  name?: string | number | null,
+  uuid?: string | number | null,
+  avatarUrl?: string | number | null,
+  roleName?: string | number | null
+}[]
+```
+</Accordion>
+
+<Accordion title="pageInfo full type">
+
+```text
+{
+  endCursor?: string | number | null,
+  hasNextPage?: boolean | number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listOwners
+
+`groups.listOwners`
+
+List the owners of a group.
+
+**Risk:** `read`
+
+```ts
+await corsair.pipefy.api.groups.listOwners({ groupUuid: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupUuid` | `string` | Yes | The uuid of the group, from groups.list. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `owners` | `object[]` | Yes | — |
+| `maxAllowedOwners` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="owners full type">
+
+```text
+{
+  id?: string | number | null,
+  uuid?: string | number | null,
+  name?: string | number | null,
+  email?: string | number | null,
+  avatarUrl?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listPossibleOwners
+
+`groups.listPossibleOwners`
+
+List the people who can become an owner of a group.
+
+**Risk:** `read`
+
+```ts
+await corsair.pipefy.api.groups.listPossibleOwners({ groupUuid: 'example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `groupUuid` | `string` | Yes | The uuid of the group, from groups.list. |
+| `searchTerm` | `string` | No | Text to look for. |
+| `first` | `number` | No | How many to return, 50 at most. |
+| `after` | `string` | No | The endCursor of the previous page. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `nodes` | `object[]` | Yes | — |
+| `totalCount` | `number \| string \| null` | No | — |
+| `pageInfo` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="nodes full type">
+
+```text
+{
+  id?: string | number | null,
+  uuid?: string | number | null,
+  name?: string | number | null,
+  email?: string | number | null,
+  avatarUrl?: string | number | null
+}[]
+```
+</Accordion>
+
+<Accordion title="pageInfo full type">
+
+```text
+{
+  endCursor?: string | number | null,
+  hasNextPage?: boolean | number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

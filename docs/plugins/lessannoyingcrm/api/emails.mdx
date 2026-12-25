@@ -1,0 +1,327 @@
+---
+title: "Less Annoying CRM API: Emails"
+sidebarTitle: "Emails"
+description: "Less Annoying CRM API reference for Emails: 5 `lessannoyingcrm.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Less Annoying CRM API reference](/plugins/lessannoyingcrm/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## delete
+
+`emails.delete`
+
+Deletes an email from a contact's profile.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.lessannoyingcrm.api.emails.delete({ EmailId: '4146238435982383232929390227415' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `EmailId` | `string \| number` | Yes | The Id for the email you want to delete. |
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`emails.get`
+
+Gets a single email.
+
+**Risk:** `read`
+
+```ts
+await corsair.lessannoyingcrm.api.emails.get({ EmailId: '4146238435982383232929390227415' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `EmailId` | `string \| number` | Yes | The Id for the email you want to get. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `EmailId` | `number \| string` | Yes | — |
+| `ContactIds` | `(number \| string)[] \| null` | No | — |
+| `ContactMetaData` | `object[] \| null` | No | — |
+| `From` | `object \| null` | No | — |
+| `To` | `object[] \| null` | No | — |
+| `Cc` | `object[] \| null` | No | — |
+| `Subject` | `string \| null` | No | — |
+| `Body` | `string \| null` | No | — |
+| `Date` | `string \| null` | No | — |
+| `UserId` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="ContactMetaData full type">
+
+```text
+{
+  Name?: string | null,
+  AssignedTo?: number | string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="From full type">
+
+```text
+{
+  Address?: string | null,
+  Name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="To full type">
+
+```text
+{
+  Address?: string | null,
+  Name?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="Cc full type">
+
+```text
+{
+  Address?: string | null,
+  Name?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`emails.list`
+
+Gets a list of all emails logged in your CRM.
+
+**Risk:** `read`
+
+```ts
+await corsair.lessannoyingcrm.api.emails.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `SortDirection` | `Ascending \| Descending` | No | The list of emails will be sorted by date - you can specify this parameter to set ascending or descending sorting. |
+| `DateFilterStart` | `string` | No | Only emails created after this date and time. |
+| `DateFilterEnd` | `string` | No | Only emails created before this date and time. |
+| `UserFilter` | `(string \| number)[]` | No | Filters list based on given UserIds. |
+| `ContactId` | `string \| number` | No | Filters list by the given ContactId - only emails attached to that contact will be shown, if specified. |
+| `GetContactsAtCompanyEmails` | `boolean` | No | If ContactId is set and is a company, specifying this parameter will also return emails from contacts that work at this company. |
+| `MaxNumberOfResults` | `number` | No | How many results should be returned from a single API call? |
+| `Page` | `number` | No | If there are more results than MaxNumberOfResults , you can call this function again with an incremented Page value to get the next page of results. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `HasMoreResults` | `boolean` | Yes | — |
+| `Results` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="Results full type">
+
+```text
+{
+  EmailId?: number | string | null,
+  ContactIds?: (number | string)[] | null,
+  ContactMetaData?: {
+    Name?: string | null,
+    AssignedTo?: number | string | null
+  }[] | null,
+  From?: {
+    Address?: string | null,
+    Name?: string | null
+  } | null,
+  To?: {
+    Address?: string | null,
+    Name?: string | null
+  }[] | null,
+  Cc?: {
+    Address?: string | null,
+    Name?: string | null
+  }[] | null,
+  Subject?: string | null,
+  Body?: string | null,
+  Date?: string | null,
+  UserId?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listForContact
+
+`emails.listForContact`
+
+Returns all emails attached to a contact.
+
+**Risk:** `read`
+
+```ts
+await corsair.lessannoyingcrm.api.emails.listForContact({ ContactId: '4146238435982383232929390227415' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ContactId` | `string \| number` | Yes | The contact to get emails for. |
+| `MaxNumberOfResults` | `number` | No | How many results should be returned from a single API call? |
+| `Page` | `number` | No | If there are more results than MaxNumberOfResults , you can call this function again with an incremented Page value to get the next page of results. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `HasMoreResults` | `boolean` | Yes | — |
+| `Results` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="Results full type">
+
+```text
+{
+  EmailId?: number | string | null,
+  ContactIds?: (number | string)[] | null,
+  ContactMetaData?: {
+    Name?: string | null,
+    AssignedTo?: number | string | null
+  }[] | null,
+  From?: {
+    Address?: string | null,
+    Name?: string | null
+  } | null,
+  To?: {
+    Address?: string | null,
+    Name?: string | null
+  }[] | null,
+  Cc?: {
+    Address?: string | null,
+    Name?: string | null
+  }[] | null,
+  Subject?: string | null,
+  Body?: string | null,
+  Date?: string | null,
+  UserId?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## log
+
+`emails.log`
+
+Saves an email that was already sent or received to the history of contacts. Nothing is sent.
+
+**Risk:** `write`
+
+```ts
+await corsair.lessannoyingcrm.api.emails.log({
+	ContactIds: ['4146238435982383232929390227415'],
+	From: { Address: 'ana@example.com' },
+	To: [{ Address: 'ana@example.com' }],
+	Body: 'Follow up with Ana',
+	Date: '2026-12-28T15:00:00-05:00',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ContactIds` | `(string \| number)[]` | Yes | Ids of contacts to log email on. |
+| `UserIsSender` | `boolean` | No | Whether the email was sent by the user (as opposed to sent to the user). If this is false, the email will save as being sent by the contact where it was logged. |
+| `From` | `object` | Yes | Object containing sender's email address and name. |
+| `To` | `object[]` | Yes | Array of recipients containing their email address and name. |
+| `Cc` | `object[]` | No | Array of Cc'd recipients containing their email address and name. |
+| `Subject` | `string` | No | Subject of the email. |
+| `Body` | `string` | Yes | Body of the email. |
+| `Date` | `string` | Yes | When the email was sent or received. |
+
+<AccordionGroup>
+<Accordion title="From full type">
+
+```text
+{
+  Address: string,
+  Name?: string | null
+}
+```
+</Accordion>
+
+<Accordion title="To full type">
+
+```text
+{
+  Address: string,
+  Name?: string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="Cc full type">
+
+```text
+{
+  Address: string,
+  Name?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `EmailId` | `number \| string` | Yes | — |
+
+
+
+---
+
