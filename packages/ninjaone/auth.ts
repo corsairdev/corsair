@@ -64,15 +64,6 @@ export async function stored(
 	}
 }
 
-// Callers tell refused credentials by a 401 and quote its `reason`.
-function refused(url: string, reason: string) {
-	return new ApiError(
-		{ url, method: 'POST' },
-		{ url, status: 401, statusText: '', ok: false, body: { reason } },
-		`NinjaOne refused the credentials. ${reason}`,
-	);
-}
-
 async function fetchAuth(
 	url: string,
 	init: RequestInit & { method: 'GET' | 'POST' },
@@ -87,18 +78,17 @@ async function fetchAuth(
 	});
 	const body = await readNinjaOneBody(response).catch(() => undefined);
 	if (response.ok) return body;
-	const error = ninjaoneApiError(
-		{ url, method: init.method },
-		response,
-		body,
-		sensitive,
-	);
+	const request = { url, method: init.method };
+	const error = ninjaoneApiError(request, response, body, sensitive);
 	// NinjaOne answers 404 for a client ID the region doesn't hold and 400 for
-	// a pair it can't read.
+	// a pair it can't read. Callers tell refused credentials by a 401 and quote
+	// its `reason`.
 	if (![400, 401, 404].includes(response.status)) throw error;
-	throw refused(
-		url,
-		`${error.body.reason}: check the client ID, the client secret and the region`,
+	const reason = `${error.body.reason}: check the client ID, the client secret and the region`;
+	throw new ApiError(
+		request,
+		{ url, status: 401, statusText: '', ok: false, body: { reason } },
+		`NinjaOne refused the credentials. ${reason}`,
 	);
 }
 
@@ -157,14 +147,15 @@ export function createNinjaOneConnectionResolver() {
 			const [clientId, clientSecret] = useFactoryCredentials
 				? [options.clientId, options.clientSecret]
 				: [storedId, storedSecret];
-			const named =
-				region ?? options.region ?? (useFactoryCredentials ? 'us' : undefined);
-			const parsedRegion = regionSchema.safeParse(named);
-			if (!parsedRegion.success) {
-				const reason = 'Use the NinjaOne region us, us2, ca, eu, or oc';
-				if (named?.trim()) throw refused('/oauth/token', reason);
-				throw new AuthMissingError('ninjaone', 'region', reason);
-			}
+			const parsedRegion = regionSchema.safeParse(
+				region ?? options.region ?? (useFactoryCredentials ? 'us' : undefined),
+			);
+			if (!parsedRegion.success)
+				throw new AuthMissingError(
+					'ninjaone',
+					'region',
+					'Use the NinjaOne region us, us2, ca, eu, or oc.',
+				);
 			const origin = origins[parsedRegion.data];
 			if (!clientId?.trim() || !clientSecret?.trim())
 				throw new AuthMissingError(

@@ -107,9 +107,10 @@ it('does not use a regional host outside the vendor list', async () => {
 			}),
 		],
 	});
-	await expect(corsair.ninjaone.api.devices.list({})).rejects.toThrow(
-		'NinjaOne region',
-	);
+	await expect(corsair.ninjaone.api.devices.list({})).rejects.toMatchObject({
+		name: 'AuthMissingError',
+		message: expect.stringContaining('NinjaOne region'),
+	});
 	expect(fetcher).not.toHaveBeenCalled();
 });
 
@@ -151,26 +152,6 @@ it.each([
 		fetcher.mockRestore();
 	},
 );
-
-it('reports a stored region NinjaOne does not have as refused, without a request', async () => {
-	const fetcher = jest.spyOn(globalThis, 'fetch');
-	await expect(
-		createNinjaOneConnectionResolver().resolve(
-			'north',
-			{},
-			{
-				get_client_id: async () => 'one',
-				get_client_secret: async () => 'test',
-				get_region: async () => 'europe',
-			},
-		),
-	).rejects.toMatchObject({
-		status: 401,
-		body: { reason: 'Use the NinjaOne region us, us2, ca, eu, or oc' },
-	});
-	expect(fetcher).not.toHaveBeenCalled();
-	fetcher.mockRestore();
-});
 
 it('keeps the status of a token exchange that failed on the side of NinjaOne', async () => {
 	jest
