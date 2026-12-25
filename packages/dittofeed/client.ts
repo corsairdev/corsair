@@ -408,16 +408,18 @@ export async function send(resolved: string, id: Id, args: Loose) {
 			// a delete of its segment would send it to everyone.
 			// An odd answer goes on as it is, for the reply schema to refuse.
 			if (typeof Object(answer).message !== 'string') return answer;
-			const sleep = (ms: number) =>
-				new Promise<null>((done) => setTimeout(done, ms, null));
 			const until = Date.now() + 10_000;
 			while (Date.now() < until) {
+				let timer: ReturnType<typeof setTimeout> | undefined;
 				const now = await Promise.race([
 					find('broadcasts', args.broadcastId).catch(() => null),
-					sleep(until - Date.now()),
+					new Promise<null>((done) => {
+						timer = setTimeout(done, until - Date.now(), null);
+					}),
 				]);
+				clearTimeout(timer);
 				if (now && now.status !== 'Draft') return answer;
-				await sleep(1000);
+				await new Promise((done) => setTimeout(done, 1000));
 			}
 			return {
 				message:

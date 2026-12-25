@@ -455,7 +455,7 @@ export const dittofeedEndpointInputSchemas = {
 				.boolean()
 				.optional()
 				.describe(
-					'Has to be true for new steps without subscriptionGroupId while the journey runs, as they also write to people who unsubscribed.',
+					'Has to be true when definition has a message step without subscriptionGroupId while the journey runs, also one that was there before, as they also write to people who unsubscribed.',
 				),
 		})
 		.refine(

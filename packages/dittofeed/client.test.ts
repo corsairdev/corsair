@@ -373,6 +373,8 @@ test('starts a broadcast that is ready', async () => {
 test('waits until a started broadcast shows it, and says when it does not', async () => {
 	jest.useFakeTimers();
 	try {
+		await expect(start({})).resolves.toEqual({ message: 'ok' });
+		expect(jest.getTimerCount()).toBe(0);
 		let looks = 0;
 		const slow = start({});
 		replies[CASTS] = () =>
@@ -532,6 +534,52 @@ test('deletes no segment a waiting broadcast would do without', async () => {
 	]) {
 		await ready(row);
 		expect(seen()).toEqual([SEGMENTS, CASTS, DELETE]);
+	}
+});
+test('checks large conditions at once', async () => {
+	const { api } = createCorsair({
+		plugins: [
+			dittofeed({
+				baseUrl: origin,
+				workspaceId,
+				key: 'long-key',
+				permissions: { mode: 'open' },
+			}),
+		],
+	}).dittofeed;
+	const and = (one: string, children: string[]) => ({
+		type: 'And' as const,
+		id: one,
+		children,
+	});
+	const leaf = (one: string) => ({
+		type: 'Trait' as const,
+		id: one,
+		path: 'plan',
+		operator: { type: 'Exists' as const },
+	});
+	const rows = Array.from({ length: 60 }, (_, i) => i);
+	// Each row shares the next one, so there are 2 ** 60 ways down.
+	const shared = {
+		entryNode: and('1', ['a0', 'b0']),
+		nodes: rows.flatMap((i) =>
+			['a', 'b'].map((side) =>
+				i < 59 ? and(side + i, [`a${i + 1}`, `b${i + 1}`]) : leaf(side + i),
+			),
+		),
+	};
+	const deep = {
+		entryNode: and('1', ['n0']),
+		nodes: Array.from({ length: 6000 }, (_, i) =>
+			i < 5999 ? and(`n${i}`, [`n${i + 1}`]) : leaf(`n${i}`),
+		),
+	};
+	for (const definition of [shared, deep]) {
+		replies = { [SEGMENTS]: json({ segments: [] }) };
+		// Past the check, the first call is the look for the name.
+		await api.segments.create({ name: 'a', definition }).catch(() => undefined);
+		expect(seen()).toContain(SEGMENTS);
+		calls = [];
 	}
 });
 test('asks before a paused broadcast goes on to everyone', async () => {

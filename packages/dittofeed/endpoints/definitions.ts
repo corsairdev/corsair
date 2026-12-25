@@ -103,19 +103,26 @@ type Node = { id: string; type: string; children?: string[] };
  * typo would let more people in.
  */
 function whole({ entryNode, nodes }: { entryNode: Node; nodes: Node[] }) {
-	const known = new Map([entryNode, ...nodes].map((one) => [one.id, one]));
-	const reached = new Set<string>();
-	const walk = (id: string, above: string[]): boolean => {
-		const one = known.get(id);
-		if (!one || above.includes(id)) return false;
-		reached.add(id);
-		return (one.children ?? []).every((child) => walk(child, [...above, id]));
-	};
-	return (
-		known.size === nodes.length + 1 &&
-		walk(entryNode.id, []) &&
-		reached.size === known.size
-	);
+	const all = [entryNode, ...nodes];
+	const known = new Map(all.map((one) => [one.id, one]));
+	const parents = new Map(all.map((one) => [one.id, 0]));
+	if (known.size !== all.length) return false;
+	for (const child of all.flatMap((one) => one.children ?? [])) {
+		const count = parents.get(child);
+		if (count === undefined) return false;
+		parents.set(child, count + 1);
+	}
+	// A node is taken once all its parents are. Those in a loop, or behind one, never are.
+	const free = all.filter((one) => !parents.get(one.id));
+	if (free.length !== 1 || free[0] !== entryNode) return false;
+	for (const one of free)
+		for (const child of one.children ?? []) {
+			const left = (parents.get(child) ?? 0) - 1;
+			parents.set(child, left);
+			const next = known.get(child);
+			if (!left && next) free.push(next);
+		}
+	return free.length === all.length;
 }
 
 const conditionsOf = z.strictObject({
