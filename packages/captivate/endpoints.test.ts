@@ -3,13 +3,16 @@ import { join } from 'node:path';
 import { createCorsair } from 'corsair/core';
 import { ApiError } from 'corsair/http';
 import { endpointMeta } from './endpoints';
+import { routes } from './endpoints/routes';
 import { captivate, captivateEndpointSchemas as schemas } from './index';
 
 type Id = keyof typeof schemas;
 // The fixtures span different operations. Each uses its own schema below.
 type Sample = {
 	id: Id;
+	// Every operation takes its own fields. Its input schema checks them when the test calls it.
 	args: Record<string, unknown>;
+	// Every operation has its own reply, which its output schema checks.
 	response: unknown;
 	// What the caller gets, where the plugin leaves a part of the reply out. Its shape differs per operation too.
 	expected?: unknown;
@@ -198,6 +201,17 @@ it('signs in again once when the session ran out, and tells a second refusal', a
 	await expect(
 		call('analytics.getTotal', { show_id: 's1' }),
 	).rejects.toMatchObject({ status: 401 });
+});
+it('refuses a user ID that could reach another address', async () => {
+	const mock = intercept();
+	const before = mock.mock.calls.length;
+	for (const userId of ['..', '%2e%2e', 'a/b', 'a?b'])
+		await expect(
+			createCorsair({
+				plugins: [captivate({ key: 'k', userId })],
+			}).captivate.api.shows.list({}),
+		).rejects.toThrow('user ID');
+	expect(mock.mock.calls).toHaveLength(before);
 });
 it('shares one sign-in between calls, and reads a refused one as a wrong key', async () => {
 	const other = createCorsair({
@@ -462,4 +476,39 @@ it('keeps a finished change apart from a failed one, whatever the reply looks li
 		await expect(reply(t, '[[]]')).rejects.toThrow(
 			/ accepted .+Check the outcome before retrying/,
 		);
+});
+
+it('refuses an ID that could reach another address, whatever way it is written', async () => {
+	const mock = intercept();
+	const before = mock.mock.calls.length;
+	let checked = 0;
+	for (const t of wire)
+		for (const [, name] of routes[t.id].path.matchAll(/\{([\w-]+)\}/g)) {
+			checked++;
+			for (const bad of [
+				'',
+				'.',
+				'..',
+				'%2e%2e',
+				'%252e%252e',
+				'%2E.',
+				'a/b',
+				'../a',
+				'a\\b',
+				'a%2Fb',
+				'a%252Fb',
+				'a%5Cb',
+				'a?b=1',
+				'a#b',
+				' ',
+				'a\tb',
+				'a\nb',
+				' a',
+			])
+				await expect(call(t.id, { ...t.args, [name!]: bad })).rejects.toThrow(
+					'Invalid ',
+				);
+		}
+	expect(checked).toBeGreaterThan(0);
+	expect(mock.mock.calls).toHaveLength(before);
 });

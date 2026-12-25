@@ -3,11 +3,8 @@ import { z } from 'zod';
 
 // Some custom fields and future response attributes have no fixed shape in the API.
 const identifier = z.union([z.string().min(1), z.number()]);
-const segment = identifier.refine(
-	(value) =>
-		!['.', '..'].includes(String(value)) &&
-		!/[\\/\x00-\x1f\x7f]/.test(String(value)),
-);
+// An ID is a part of the address, so only the form the vendor uses gets through. It is encoded once, and never decoded.
+const segment = identifier.refine((value) => /^[\w-]+$/.test(String(value)));
 // A few replies are not printed in full in the reference, so any JSON in them is passed on.
 const undocumented = z.union([
 	z.record(z.string(), z.json()).refine((v) => Object.keys(v).length > 0),

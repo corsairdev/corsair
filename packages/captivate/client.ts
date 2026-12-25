@@ -8,6 +8,7 @@ type Id = keyof typeof routes;
 export async function send(
 	saved: string,
 	id: Id,
+	// Every operation has its own fields, and its schema has checked them. This shared code knows them by name only.
 	args: Record<string, unknown>,
 ) {
 	const route = routes[id];
@@ -17,6 +18,11 @@ export async function send(
 	);
 	// :me stands for the user ID saved with the connection, filled in below.
 	const { key, userId } = JSON.parse(saved) as { key: string; userId: string };
+	// The user ID becomes a part of the address.
+	if (!/^[\w-]+$/.test(userId))
+		throw new Error(
+			'Use the user ID from the API section of your Captivate account settings.',
+		);
 	const base = 'https://api.captivate.fm';
 	target = target.replace('/:me', '/' + encodeURIComponent(userId));
 	const url = new URL(base + target);
@@ -283,7 +289,11 @@ async function read(response: Response) {
 
 // Captivate has episodes for members only. Its update call takes no status for them, so an edit could make one public.
 // The episode is read right before the change, so its status and date are those of now.
-async function withEpisode(saved: string, args: Record<string, unknown>) {
+async function withEpisode(
+	saved: string,
+	// Every operation has its own fields, and its schema has checked them. This shared code knows them by name only.
+	args: Record<string, unknown>,
+) {
 	const stop = (why: string) =>
 		new Error('Captivate episodes.update: ' + why + ' Nothing was changed.');
 	const reply = (await send(saved, 'episodes.get', {
@@ -320,6 +330,7 @@ async function withEpisode(saved: string, args: Record<string, unknown>) {
 // Shows, episodes and files are sent as forms. Dates go in the format Captivate's own apps use.
 async function payload(
 	route: (typeof routes)[Id],
+	// Every operation has its own fields, and its schema has checked them. This shared code knows them by name only.
 	args: Record<string, unknown>,
 ) {
 	if (!('form' in route))
