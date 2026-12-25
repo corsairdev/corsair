@@ -36,6 +36,7 @@ const CONSENT: Record<string, Loose> = {
 // would do what another operation is there for.
 const BUILT_IN =
 	/^(_.*|id|brand_id|contact_id|mobile_number.*|first_name|last_name|email|birthdate|address|city|state|zip|country|timezone|language|source|sub_source|custom_fields|opt_in_status|last_opt_in_status_change|force_double_opt_in|created|last_updated|deleted|limit|offset|page|pagesize|sort|order)$/i;
+// Names are the person's own, and a value can be anything the field holds.
 function own(id: string, value: unknown): Loose {
 	// The input schema holds an object of own fields here.
 	const fields = Object(value) as Loose;

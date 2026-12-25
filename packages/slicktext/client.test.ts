@@ -122,6 +122,12 @@ it.each<[Id, object, object]>([
 		{ id: 'a1', _assigned_to_user_id: '3333', _inbox_tag_ids: ['4'] },
 		{ _assigned_to_user_id: 3333, _inbox_tag_ids: [4] },
 	],
+	// An empty list takes off the last tag.
+	[
+		'conversations.update',
+		{ id: 'a1', _inbox_tag_ids: [] },
+		{ _inbox_tag_ids: [] },
+	],
 ])('sends the body of %s', async (id, args, body) => {
 	expect((await sent(id, args)).body).toEqual(body);
 });

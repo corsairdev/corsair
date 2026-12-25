@@ -1477,11 +1477,10 @@ export const slicktextEndpointInputSchemas = {
 			_assigned_to_user_id: id.optional().describe('Id of the teammate'),
 			_inbox_tag_ids: z
 				.array(id)
-				.min(1)
 				.max(100)
 				.optional()
 				.describe(
-					'Ids from inboxTags.list. List all tags the conversation should have',
+					'Ids from inboxTags.list. List all tags the conversation should have. An empty list takes them all off',
 				),
 			status: z.enum(['open', 'pending', 'closed']).optional(),
 			unread: z.literal([0, 1]).optional().describe('1 for unread, 0 for read'),
@@ -1867,7 +1866,7 @@ export const slicktextEndpointOutputSchemas = {
 		last_updated: text.nullish(),
 		audience: z.array(audienceReply).nullish(),
 	}),
-	'campaigns.delete': z.null(),
+	'campaigns.delete': z.array(z.never()).nullable(),
 	'contacts.list': z.looseObject({
 		data: z.array(contactReply),
 		pagingData: pagingReply.nullish(),
@@ -2029,7 +2028,7 @@ export const slicktextEndpointOutputSchemas = {
 		created: text.nullish(),
 		last_updated: text.nullish(),
 	}),
-	'contacts.delete': z.null(),
+	'contacts.delete': z.array(z.never()).nullable(),
 	'customFields.list': z.looseObject({
 		data: z.array(customFieldReply),
 		pagingData: pagingReply.nullish(),
@@ -2055,13 +2054,13 @@ export const slicktextEndpointOutputSchemas = {
 		created: text.nullish(),
 		last_updated: text.nullish(),
 	}),
-	'customFields.delete': z.null(),
+	'customFields.delete': z.array(z.never()).nullable(),
 	'keywords.list': z.looseObject({
 		data: z.array(keywordReply),
 		pagingData: pagingReply.nullish(),
 	}),
 	'keywords.get': keywordReply,
-	'keywords.delete': z.null(),
+	'keywords.delete': z.array(z.never()).nullable(),
 	'lists.list': z.looseObject({
 		data: z.array(listReply),
 		pagingData: pagingReply.nullish(),
@@ -2081,7 +2080,7 @@ export const slicktextEndpointOutputSchemas = {
 		description: text.nullish(),
 		created: text.nullish(),
 	}),
-	'lists.delete': z.null(),
+	'lists.delete': z.array(z.never()).nullable(),
 	'lists.countContacts': count,
 	'lists.listContacts': z.looseObject({
 		data: z.array(contactReply),
@@ -2102,7 +2101,7 @@ export const slicktextEndpointOutputSchemas = {
 		created: text.nullish(),
 		last_updated: text.nullish(),
 	}),
-	'segments.delete': z.null(),
+	'segments.delete': z.array(z.never()).nullable(),
 	'segments.countContacts': count,
 	'segments.listContacts': z.looseObject({
 		data: z.array(contactReply),
@@ -2150,7 +2149,7 @@ export const slicktextEndpointOutputSchemas = {
 		created: text.nullish(),
 		expires: text.nullish(),
 	}),
-	'links.delete': z.null(),
+	'links.delete': z.array(z.never()).nullable(),
 	'popups.list': z.looseObject({
 		data: z.array(popupReply),
 		pagingData: pagingReply.nullish(),
@@ -2222,7 +2221,7 @@ export const slicktextEndpointOutputSchemas = {
 		created: text.nullish(),
 		last_updated: text.nullish(),
 	}),
-	'popups.delete': z.null(),
+	'popups.delete': z.array(z.never()).nullable(),
 	'workflows.list': z.looseObject({
 		data: z.array(workflowReply),
 		pagingData: pagingReply.nullish(),
@@ -2273,7 +2272,7 @@ export const slicktextEndpointOutputSchemas = {
 		last_deactivated: text.nullish(),
 		last_cleared: text.nullish(),
 	}),
-	'workflows.delete': z.null(),
+	'workflows.delete': z.array(z.never()).nullable(),
 	'conversations.list': z.looseObject({
 		data: z.array(conversationReply),
 		pagingData: pagingReply.nullish(),
@@ -2308,7 +2307,7 @@ export const slicktextEndpointOutputSchemas = {
 		untag_on_thread_close: text.nullish(),
 		created: text.nullish(),
 	}),
-	'inboxTags.delete': z.null(),
+	'inboxTags.delete': z.array(z.never()).nullable(),
 	'analytics.countContacts': z.looseObject({
 		totals: z
 			.looseObject({ total: count.nullish(), average: count.nullish() })

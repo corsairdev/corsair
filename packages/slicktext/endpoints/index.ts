@@ -27,11 +27,7 @@ function operation<K extends Id>(
 		// Every input schema is an object. The transport reads only the keys the route names.
 		const raw = await send(ctx.key, id, input.data as Record<string, unknown>);
 		const output = outputs[id].safeParse(raw);
-		const { empty, riskLevel }: Route = routes[id];
-		// Nothing has to come back from this change, and the transport has already
-		// refused an error, so any other answer means that it is done.
-		if (!output.success && empty && riskLevel !== 'read')
-			return null as Output<K>;
+		const { riskLevel }: Route = routes[id];
 		if (!output.success) {
 			const place = output.error.issues[0]?.path.join('.') || 'the top level';
 			throw new Error(
