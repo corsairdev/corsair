@@ -1,0 +1,504 @@
+---
+title: "Nifty API: Chats"
+sidebarTitle: "Chats"
+description: "Nifty API reference for Chats: 6 `nifty.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Nifty API reference](/plugins/nifty/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`chats.create`
+
+Create a group chat. Its members can read it at once and cannot be changed later.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.nifty.api.chats.create({ name: 'Example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Chat display name. Required for group chats (the only v3-creatable kind); NULL on direct chats and the team self-chat. |
+| `description` | `string \| null` | No | Optional free-text description. |
+| `type` | `group` | No | Chat type. Create accepts ONLY a group chat: pass 'group' (the same value reads emit). Direct and project chats are readable but are not created here: post a message with recipientMemberId for a direct message; a project's discussion is provisioned with its project. |
+| `memberIds` | `(string \| number)[]` | No | Team members to add to the chat, by id: you are always included as its owner. Members are set here, when the chat is created, and cannot be changed afterwards, so send the full roster now. Write-only; read the resulting membership back with expand members. |
+| `idempotencyKey` | `string` | No | Repeats of a call with the same key within 10 minutes do the work once. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `createdAt` | `string \| number \| null` | No | — |
+| `updatedAt` | `string \| number \| null` | No | — |
+| `createdByActorId` | `string \| number \| null` | No | — |
+| `updatedByActorId` | `string \| number \| null` | No | — |
+| `createdByActorType` | `string \| number \| null` | No | — |
+| `updatedByActorType` | `string \| number \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+| `type` | `string \| number \| null` | No | — |
+| `teamId` | `string \| number \| null` | No | — |
+| `projectId` | `string \| number \| null` | No | — |
+| `pinnedMessageId` | `string \| number \| null` | No | — |
+| `lastMessageAt` | `string \| number \| null` | No | — |
+| `members` | `object[] \| null` | No | — |
+| `project` | `object \| null` | No | — |
+| `createdByActor` | `object \| null` | No | — |
+| `updatedByActor` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="members full type">
+
+```text
+{
+  id?: string | number | null,
+  memberId?: string | number | null,
+  isOwner?: boolean | number | string | null,
+  isMuted?: boolean | number | string | null,
+  joined?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="project full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="createdByActor full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="updatedByActor full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`chats.delete`
+
+Delete a chat for good, with every message in it. This cannot be undone.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.nifty.api.chats.delete({ id: 'KfS0ha8P' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Id of the Chat. |
+| `idempotencyKey` | `string` | No | Repeats of a call with the same key within 10 minutes do the work once. |
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`chats.get`
+
+Get one chat.
+
+**Risk:** `read`
+
+```ts
+await corsair.nifty.api.chats.get({ id: 'KfS0ha8P' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Id of the Chat. |
+| `expand` | `(members \| project)[]` | No | Related records to return inline instead of only their ids. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `createdAt` | `string \| number \| null` | No | — |
+| `updatedAt` | `string \| number \| null` | No | — |
+| `createdByActorId` | `string \| number \| null` | No | — |
+| `updatedByActorId` | `string \| number \| null` | No | — |
+| `createdByActorType` | `string \| number \| null` | No | — |
+| `updatedByActorType` | `string \| number \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+| `type` | `string \| number \| null` | No | — |
+| `teamId` | `string \| number \| null` | No | — |
+| `projectId` | `string \| number \| null` | No | — |
+| `pinnedMessageId` | `string \| number \| null` | No | — |
+| `lastMessageAt` | `string \| number \| null` | No | — |
+| `members` | `object[] \| null` | No | — |
+| `project` | `object \| null` | No | — |
+| `createdByActor` | `object \| null` | No | — |
+| `updatedByActor` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="members full type">
+
+```text
+{
+  id?: string | number | null,
+  memberId?: string | number | null,
+  isOwner?: boolean | number | string | null,
+  isMuted?: boolean | number | string | null,
+  joined?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="project full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="createdByActor full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="updatedByActor full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`chats.list`
+
+List chats.
+
+**Risk:** `read`
+
+```ts
+await corsair.nifty.api.chats.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sort` | `name \| lastMessageAt \| createdAt \| -name \| -lastMessageAt \| -createdAt` | No | Field to sort by. Put - in front for the opposite order. Default: lastMessageAt. |
+| `cursor` | `string` | No | nextCursor of the page before. |
+| `limit` | `number` | No | Rows per page, 1 to 200. Default: 50. |
+| `includeTotal` | `boolean` | No | Count all matching rows too, in total. |
+| `expand` | `(members \| project)[]` | No | Related records to return inline instead of only their ids. |
+| `name` | `string` | No | — |
+| `nameContains` | `string` | No | Contains this text. |
+| `nameStartsWith` | `string` | No | Starts with this text. |
+| `type` | `group \| direct \| project` | No | — |
+| `typeIn` | `(group \| direct \| project)[]` | No | One or more of these. |
+| `lastMessageAtFrom` | `string` | No | At or after this. |
+| `lastMessageAtTo` | `string` | No | At or before this. |
+| `createdAtFrom` | `string` | No | At or after this. |
+| `createdAtTo` | `string` | No | At or before this. |
+| `recipientMemberId` | `string \| number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `total` | `number \| string \| null` | No | — |
+| `limit` | `number \| string \| null` | No | — |
+| `hasMore` | `boolean \| number \| string \| null` | No | — |
+| `nextCursor` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  createdAt?: string | number | null,
+  updatedAt?: string | number | null,
+  createdByActorId?: string | number | null,
+  updatedByActorId?: string | number | null,
+  createdByActorType?: string | number | null,
+  updatedByActorType?: string | number | null,
+  name?: string | number | null,
+  description?: string | number | null,
+  type?: string | number | null,
+  teamId?: string | number | null,
+  projectId?: string | number | null,
+  pinnedMessageId?: string | number | null,
+  lastMessageAt?: string | number | null,
+  members?: {
+    id?: string | number | null,
+    memberId?: string | number | null,
+    isOwner?: boolean | number | string | null,
+    isMuted?: boolean | number | string | null,
+    joined?: string | number | null
+  }[] | null,
+  project?: {
+    id?: string | number | null,
+    name?: string | number | null
+  } | null,
+  createdByActor?: {
+    id?: string | number | null,
+    name?: string | number | null
+  } | null,
+  updatedByActor?: {
+    id?: string | number | null,
+    name?: string | number | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## search
+
+`chats.search`
+
+Search chats by text of 3 to 200 characters.
+
+**Risk:** `read`
+
+```ts
+await corsair.nifty.api.chats.search({ q: 'design' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `q` | `string` | Yes | Full-text search query. Trimmed before matching; URLs, e-mail addresses and HTML markup are rejected. |
+| `cursor` | `string` | No | nextCursor of the page before. |
+| `limit` | `number` | No | Rows per page, 1 to 200. Default: 50. |
+| `includeTotal` | `boolean` | No | Count all matching rows too, in total. |
+| `expand` | `(members \| project)[]` | No | Related records to return inline instead of only their ids. |
+| `name` | `string` | No | — |
+| `nameContains` | `string` | No | Contains this text. |
+| `nameStartsWith` | `string` | No | Starts with this text. |
+| `type` | `group \| direct \| project` | No | — |
+| `typeIn` | `(group \| direct \| project)[]` | No | One or more of these. |
+| `lastMessageAtFrom` | `string` | No | At or after this. |
+| `lastMessageAtTo` | `string` | No | At or before this. |
+| `createdAtFrom` | `string` | No | At or after this. |
+| `createdAtTo` | `string` | No | At or before this. |
+| `recipientMemberId` | `string \| number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `total` | `number \| string \| null` | No | — |
+| `limit` | `number \| string \| null` | No | — |
+| `hasMore` | `boolean \| number \| string \| null` | No | — |
+| `nextCursor` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  createdAt?: string | number | null,
+  updatedAt?: string | number | null,
+  createdByActorId?: string | number | null,
+  updatedByActorId?: string | number | null,
+  createdByActorType?: string | number | null,
+  updatedByActorType?: string | number | null,
+  name?: string | number | null,
+  description?: string | number | null,
+  type?: string | number | null,
+  teamId?: string | number | null,
+  projectId?: string | number | null,
+  pinnedMessageId?: string | number | null,
+  lastMessageAt?: string | number | null,
+  members?: {
+    id?: string | number | null,
+    memberId?: string | number | null,
+    isOwner?: boolean | number | string | null,
+    isMuted?: boolean | number | string | null,
+    joined?: string | number | null
+  }[] | null,
+  project?: {
+    id?: string | number | null,
+    name?: string | number | null
+  } | null,
+  createdByActor?: {
+    id?: string | number | null,
+    name?: string | number | null
+  } | null,
+  updatedByActor?: {
+    id?: string | number | null,
+    name?: string | number | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`chats.update`
+
+Change the name or description of a chat. Only what you send changes.
+
+**Risk:** `write`
+
+```ts
+await corsair.nifty.api.chats.update({ id: 'KfS0ha8P', name: 'Example' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | Id of the Chat. |
+| `name` | `string` | No | Chat display name. Required for group chats (the only v3-creatable kind); NULL on direct chats and the team self-chat. |
+| `description` | `string \| null` | No | Optional free-text description. |
+| `expectedUpdatedAt` | `string` | No | Optional concurrency guard: the updatedAt you last read. If the resource has changed since, the update is rejected with 409 instead of overwriting the other writer. Re-read, re-derive your change from the current values, and retry with the fresh updatedAt. |
+| `idempotencyKey` | `string` | No | Repeats of a call with the same key within 10 minutes do the work once. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `createdAt` | `string \| number \| null` | No | — |
+| `updatedAt` | `string \| number \| null` | No | — |
+| `createdByActorId` | `string \| number \| null` | No | — |
+| `updatedByActorId` | `string \| number \| null` | No | — |
+| `createdByActorType` | `string \| number \| null` | No | — |
+| `updatedByActorType` | `string \| number \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+| `type` | `string \| number \| null` | No | — |
+| `teamId` | `string \| number \| null` | No | — |
+| `projectId` | `string \| number \| null` | No | — |
+| `pinnedMessageId` | `string \| number \| null` | No | — |
+| `lastMessageAt` | `string \| number \| null` | No | — |
+| `members` | `object[] \| null` | No | — |
+| `project` | `object \| null` | No | — |
+| `createdByActor` | `object \| null` | No | — |
+| `updatedByActor` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="members full type">
+
+```text
+{
+  id?: string | number | null,
+  memberId?: string | number | null,
+  isOwner?: boolean | number | string | null,
+  isMuted?: boolean | number | string | null,
+  joined?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="project full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="createdByActor full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="updatedByActor full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
