@@ -148,7 +148,12 @@ function check<K extends Id>(
 			'Invalid Internet Archive ' +
 				id +
 				' input at ' +
-				(input.error.issues[0]?.path.map(String).join('.') || 'request') +
+				(input.error.issues[0]?.path
+					// Someone chose the names in metadata, so they are not repeated.
+					.map((part, i, all) =>
+						all[i - 1] === 'metadata' ? '*' : String(part),
+					)
+					.join('.') || 'request') +
 				'.',
 		);
 	// The schema chosen by this ID checked it. Indexing by it widened the type.
@@ -165,14 +170,20 @@ async function transfer(
 	const warning =
 		route.riskLevel === 'read' ? '' : ' Check the outcome before retrying.';
 	init.headers.set('User-Agent', USER_AGENT);
-	let answer: Awaited<ReturnType<typeof reach>>;
+	const failed = () =>
+		new Error('Internet Archive ' + id + ' connection failed.' + warning);
+	const answer = await reach(url, init, hops).catch(() => {
+		throw failed();
+	});
+	const { ok } = answer.response;
 	let bytes: Buffer | undefined;
 	try {
-		answer = await reach(url, init, hops);
 		bytes = await readBody(answer.response);
 	} catch {
-		throw new Error('Internet Archive ' + id + ' connection failed.' + warning);
+		if (ok) throw failed();
 	}
+	// A refusal keeps its status and its wait, even when its text can't be read.
+	if (!bytes && !ok) bytes = Buffer.alloc(0);
 	if (!bytes)
 		throw new Error(
 			'Internet Archive ' +
@@ -299,6 +310,8 @@ export const create: Endpoint<'items.create'> = async (ctx, args) => {
 		);
 	const headers = new Headers({
 		'x-archive-auto-make-bucket': '1',
+		// Should another call have made the item since the check, its file is kept.
+		'x-archive-keep-old-version': '1',
 		'x-archive-queue-derive': on(input.derive ?? true),
 	});
 	metadataHeaders(

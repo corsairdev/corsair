@@ -383,6 +383,15 @@ it('says that a search without results proves little', async () => {
 		note: expect.stringContaining('mistyped'),
 	});
 });
+it('says when saving a page started no job', async () => {
+	const url = 'https://example.org/';
+	mock().mockResolvedValueOnce(
+		Response.json({ url, message: 'Saved a minute ago' }),
+	);
+	expect(await call('pages.save', { url })).toMatchObject({
+		note: expect.stringContaining('No job was started'),
+	});
+});
 it('fills in the values the Archive would choose badly', async () => {
 	const spy = mock().mockImplementation(async () => Response.json({}));
 	const asked = async (id: string, args: Json) => {

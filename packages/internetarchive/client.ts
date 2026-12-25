@@ -295,13 +295,16 @@ export async function send(
 		// An error keeps its status and its wait, even when its text can't be read.
 		bytes = Buffer.alloc(0);
 	}
-	if (!bytes)
-		throw new Error(
-			'Internet Archive ' +
-				id +
-				' reply is over 50 MB, which is more than this can read. Ask for less.' +
-				warning,
-		);
+	if (!bytes) {
+		if (response.ok)
+			throw new Error(
+				'Internet Archive ' +
+					id +
+					' reply is over 50 MB, which is more than this can read. Ask for less.' +
+					warning,
+			);
+		bytes = Buffer.alloc(0);
+	}
 	const text = bytes.toString('utf8');
 	let value: Unchecked = null;
 	let malformed = false;

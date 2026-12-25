@@ -71,6 +71,18 @@ const captureUrl = z
 	.min(1)
 	.refine((v) => !/\s/.test(v))
 	.describe('Address of a page or a site, such as example.com/about.');
+const publicUrl = z
+	.string()
+	.refine((v) => {
+		if (/\s/.test(v)) return false;
+		try {
+			const { protocol, username, password } = new URL(v);
+			return /^https?:$/.test(protocol) && !username && !password;
+		} catch {
+			return false;
+		}
+	})
+	.describe('Full public address, without a user name.');
 const stamp = z
 	.string()
 	.regex(/^\d{4}(\d\d){0,5}$/)
@@ -140,6 +152,27 @@ const views = z.looseObject({
 		.boolean()
 		.nullish()
 		.describe('false: nothing was counted, or there is no such item.'),
+});
+const perDay = z.looseObject({
+	per_day: z
+		.array(z.number())
+		.nullish()
+		.describe('Each number belongs to the day at the same place in days.'),
+	sum_per_day_data: z.number().nullish(),
+	previous_days_total: z.number().nullish(),
+});
+const daily = views.extend({
+	detail: z
+		.looseObject({
+			non_robot: perDay
+				.nullish()
+				.describe('People, as far as the browser tells.'),
+			robot: perDay.nullish(),
+			unrecognized: perDay.nullish(),
+			pre2017: perDay.nullish(),
+			pre_20170101_total: z.number().nullish(),
+		})
+		.nullish(),
 });
 const region = z.looseObject({
 	country: z.string().nullish(),
@@ -447,10 +480,7 @@ export const internetarchiveEndpointInputSchemas = {
 			message: 'Not with latest',
 		}),
 	'pages.save': z.strictObject({
-		url: z
-			.string()
-			.regex(/^https?:\/\/[^\s@]+$/)
-			.describe('Full public address, without a user name.'),
+		url: publicUrl,
 		capture_all: z
 			.boolean()
 			.optional()
@@ -640,7 +670,7 @@ export const internetarchiveEndpointOutputSchemas = {
 	'views.getTotals': z.record(z.string(), views),
 	'views.getDaily': z.looseObject({
 		days: z.array(z.string()),
-		ids: z.record(z.string(), views),
+		ids: z.record(z.string(), daily),
 	}),
 	'views.getItemRegions': regions,
 	'views.getCollectionRegions': regions,
@@ -679,6 +709,7 @@ export const internetarchiveEndpointOutputSchemas = {
 		url: z.string().nullish(),
 		job_id: z.string().nullish(),
 		message: z.string().nullish(),
+		note: z.string().optional(),
 	}),
 	'pages.getSave': save,
 	'pages.listSaves': z.array(save),

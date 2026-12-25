@@ -107,6 +107,26 @@ describe('files.download', () => {
 			expect(spy).not.toHaveBeenCalled();
 		},
 	);
+	it('keeps the status and the wait of a refusal whose text breaks off or is too long', async () => {
+		const headers = { 'Retry-After': '4' };
+		const broken = () =>
+			new ReadableStream({ start: (s) => s.error(new Error('private')) });
+		const long = () =>
+			new ReadableStream({
+				pull: (s) => s.enqueue(new Uint8Array(26 * 1024 * 1024)),
+			});
+		for (const body of [broken(), long()]) {
+			mock().mockResolvedValueOnce(
+				new Response(body, { status: 429, headers }),
+			);
+			await expect(endpoints.files.download(ctx(), args)).rejects.toMatchObject(
+				{
+					status: 429,
+					retryAfter: 4000,
+				},
+			);
+		}
+	});
 	it('says when a file is too large', async () => {
 		const part = new Uint8Array(26 * 1024 * 1024);
 		const body = new ReadableStream({
@@ -142,6 +162,7 @@ describe('items.create', () => {
 		expect(headers.get('Content-Type')).toBe('application/pdf');
 		expect(headers.get('x-archive-auto-make-bucket')).toBe('1');
 		expect(headers.get('x-archive-queue-derive')).toBe('1');
+		expect(headers.get('x-archive-keep-old-version')).toBe('1');
 		expect(headers.get('x-archive-meta-title')).toBe('uri(Caf%C3%A9)');
 		expect(headers.get('x-archive-meta-mediatype')).toBe('texts');
 		expect(headers.get('x-archive-meta-collection')).toBe('test_collection');
@@ -176,6 +197,14 @@ describe('items.create', () => {
 		expect(at(spy, 2).headers.get('Authorization')).toBe(
 			'LOW AKTEST:mock-access',
 		);
+	});
+	it('does not repeat a name from metadata in an error', async () => {
+		const spy = mock();
+		const metadata = { 'sam@example.org': 'x' };
+		await expect(
+			endpoints.items.create(ctx(), { ...item, metadata }),
+		).rejects.toThrow('input at metadata.*.');
+		expect(spy).not.toHaveBeenCalled();
 	});
 	it('writes a line break and a value that looks encoded as encoded text', () => {
 		const headers = new Headers();

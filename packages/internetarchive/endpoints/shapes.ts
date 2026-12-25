@@ -177,6 +177,14 @@ const without = (value: Unchecked, name: string): Unchecked =>
 		? Object.fromEntries(Object.entries(value).filter(([key]) => key !== name))
 		: value;
 const withoutAccessKey = (value: Unchecked) => without(value, 'accesskey');
+/** A page that was saved a short time ago starts no job. */
+function started(value: Unchecked): Unchecked {
+	if (!isRecord(value) || value.job_id) return value;
+	return {
+		...value,
+		note: 'No job was started, so pages.getSave has nothing to read. message says why. Look for the capture with wayback.findClosest before you save the page again.',
+	};
+}
 /** Turns the reply into what the operation returns. */
 export const outputsToReturn: { [K in Id]?: (value: Unchecked) => Unchecked } =
 	{
@@ -189,6 +197,7 @@ export const outputsToReturn: { [K in Id]?: (value: Unchecked) => Unchecked } =
 				: value,
 		'wayback.listCaptures': captures,
 		'lists.listForItem': withoutPeople,
+		'pages.save': started,
 		'account.get': withoutAccessKey,
 		'account.checkUploads': withoutAccessKey,
 	};
