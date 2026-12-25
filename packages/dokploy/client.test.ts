@@ -1,5 +1,6 @@
 import { send, server } from './client';
 import type { routes } from './endpoints/routes';
+import type { Raw } from './hide';
 import { dokployEndpointInputSchemas as inputs } from './index';
 
 const options = JSON.stringify({
@@ -8,13 +9,13 @@ const options = JSON.stringify({
 });
 type Id = keyof typeof routes;
 // Each test checks its own body.
-let calls: { method?: string; url: string; body: unknown }[];
+let calls: { method?: string; url: string; body: Raw }[];
 let replies: Response[];
 // Some replies are broken on purpose.
-const json = (body: unknown, status = 200) =>
+const json = (body: Raw, status = 200) =>
 	new Response(JSON.stringify(body), { status });
 const empty = () => new Response('');
-const failure = async (call: Promise<unknown>): Promise<Error> =>
+const failure = async (call: Promise<Raw>): Promise<Error> =>
 	call.then(
 		() => {
 			throw new Error('The call was expected to fail');
@@ -575,12 +576,7 @@ test.each([
 			destinationId: 'd',
 		},
 	],
-] as [
-	Id,
-	Record<string, unknown>,
-	Record<string, unknown>,
-	Record<string, unknown>,
-][])(
+] as [Id, Record<string, Raw>, Record<string, Raw>, Record<string, Raw>][])(
 	'%s fills in what it was not given, after reading the right record',
 	async (id, args, record, body) => {
 		replies = [json(record), json(true)];
@@ -776,7 +772,7 @@ test.each([
 		{ backupId: 'b1' },
 		'GET backup.one?backupId=b1',
 	],
-] as [Id, Record<string, unknown>, unknown, unknown, string][])(
+] as [Id, Record<string, Raw>, Raw, Raw, string][])(
 	'%s looks first and then does it',
 	async (id, args, record, reply, look) => {
 		replies = [json(record), json(reply)];
@@ -895,6 +891,22 @@ test('copies services that share nothing with the original', async () => {
 });
 
 test.each([
+	'      - "keep:/my data:ro"',
+	"      - 'keep:/data' # the orders",
+	'      - "./my files:/a"',
+	'      - ../files/my own/a.conf:/a',
+	'      - /cache',
+	'      - type: volume\n        source: keep\n        target: /data\n        read_only: true\n        volume:\n          nocopy: true',
+	'      - type: bind\n        source: "./my files"\n        target: /a\n      # more\n\n      - keep:/b',
+	'      - type: tmpfs\n        target: /run\n    environment:\n      A: "/srv/x y"',
+])('copies a compose service with volumes of its own: %s', async (lines) => {
+	const composeFile = `services:\r\n  web:\n    image: nginx:1.29\n    volumes:\n${lines}\n  other:\n    image: x\n    volumes: [keep:/data, "keep:/b c"]\nvolumes:\n  keep:\n  "more": {}\n  third:\n    driver: local\nnetworks:\n  a: {}\n`;
+	replies = [json({ ...stack, composeFile }), json({ environmentId: 'e9' })];
+	await send(options, 'projects.duplicate', copy('compose', 'c1'));
+	expect(calls).toHaveLength(2);
+});
+
+test.each([
 	[
 		'application',
 		'a1',
@@ -974,6 +986,26 @@ test.each([
 		'    volumes:\n      - ../../x:/a',
 		'    volumes:\n      - ${DIR}/a:/a',
 		'    volumes:\n      - type: bind\n        source: /srv/a',
+		'    volumes: ["/srv/shop data:/data"]',
+		'    volumes:\n      - "/srv/shop data:/data"',
+		"    volumes:\n      - '/srv/shop data:/data'",
+		'    volumes:\n      - /srv/shop data:/data',
+		'    volumes: ["a:/a", \'./a/../../my data:/data\']',
+		'    volumes:\n      - type: bind\n        source: "/srv/shop data"',
+		'    volumes:\n      - type: bind\n        source: >-\n          /srv/shop',
+		'    volumes:\n      - >-\n        /srv/shop:/data',
+		'    volumes:\n      - "\\x2fsrv/shop:/data"',
+		'    volumes:\n      - *shop',
+		'    volumes: *shop',
+		'    volumes:\n    - {type: bind, source: "/srv", target: /a}',
+		'    volumes:\n      [ "/srv/shop data:/data" ]',
+		'    volumes: ["/srv/shop data:/data",\n      "a:/a"]',
+		'    "vol\\x75mes":\n      - "/srv/shop data:/data"',
+		'    ? volumes\n    : - "/srv/shop data:/data"',
+		'  two: {image: x, volumes: ["/srv/shop data:/data"]}',
+		'x-a: &a\n  volumes:\n    - "/srv/shop data:/data"',
+		'volumes:\n  data:\n    driver_opts: {type: nfs, o: "addr=10.0.0.1", device: ":/shop"}',
+		'volumes:\n  data:\n    driver: nfs',
 		'    container_name: shop',
 		'volumes:\n  keep:\n    external: true',
 		'volumes:\n  keep:\n    name: shop',
@@ -981,10 +1013,15 @@ test.each([
 	].map((more) => [
 		'compose',
 		'c1',
-		{ ...stack, composeFile: `${file}${more}\n` },
+		{
+			...stack,
+			composeFile: /^\w/.test(more)
+				? `${file}${more}\n`
+				: `services:\n  web:\n    image: nginx:1.29\n${more}\n`,
+		},
 		'',
 	]),
-] as [string, string, Record<string, unknown>, string][])(
+] as [string, string, Record<string, Raw>, string][])(
 	'does not copy %s %s with %j',
 	async (type, id, record, words) => {
 		replies = [json(record)];
@@ -1217,7 +1254,7 @@ test.each([
 	['databases.get', { type: 'libsql', databaseId: 'x' }],
 	['applications.stop', { applicationId: '' }],
 	['maintenance.cleanVolumes', { serverId: '' }],
-] as [Id, Record<string, unknown>][])('%s does not take %j', (id, args) => {
+] as [Id, Record<string, Raw>][])('%s does not take %j', (id, args) => {
 	expect(inputs[id].safeParse(args).success).toBe(false);
 });
 

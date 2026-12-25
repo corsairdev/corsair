@@ -1,6 +1,7 @@
 import type { routes } from './endpoints/routes';
 import { routes as table } from './endpoints/routes';
 import { edit, names } from './env';
+import type { Raw } from './hide';
 import { HIDDEN, hide, refuseMarks, secretName } from './hide';
 import type { Problem, Route } from './transport';
 import { run } from './transport';
@@ -36,7 +37,7 @@ export function server(raw: string) {
 }
 
 // Arguments and replies differ per operation; both are checked by its schemas.
-type Loose = Record<string, unknown>;
+type Loose = Record<string, Raw>;
 type Id = keyof typeof routes;
 
 // What the server says in words, and what it means here.
@@ -88,7 +89,7 @@ const SAYS: readonly [says: RegExp, meaning: string][] = [
 ];
 
 // The body of a failed reply can be anything: {message, code, data, issues: [{path}]}.
-function problem(_status: number, body: unknown): Problem {
+function problem(_status: number, body: Raw): Problem {
 	const { message, code, issues } = Object(body);
 	return {
 		text: SAYS.find(([says]) => says.test(String(message ?? '')))?.[1],
@@ -109,7 +110,7 @@ const PLAIN = /Ids?$|^(dockerImage|image|appName|containerId)$/;
 
 /** Goes through a reply and its hidden version side by side. */
 // Replies have passed no schema yet, so anything can come in.
-function shape(raw: unknown, safe: unknown, name = ''): unknown {
+function shape(raw: Raw, safe: Raw, name = ''): Raw {
 	if (raw === null || raw === undefined || raw === '') {
 		return VARIABLES.test(name) && raw === '' ? [] : raw;
 	}
@@ -134,11 +135,11 @@ function shape(raw: unknown, safe: unknown, name = ''): unknown {
 	);
 }
 /** Leaves the secrets out of a reply. Of environment variables only the names stay. */
-const clean = (reply: unknown) => shape(reply, hide(reply));
+const clean = (reply: Raw) => shape(reply, hide(reply));
 
 /** Only the named fields of a record. */
 // Replies have passed no schema yet, so anything can come in.
-function pick(value: unknown, fields: readonly string[]) {
+function pick(value: Raw, fields: readonly string[]) {
 	return Object.fromEntries(
 		Object.entries(Object(value)).filter(([name]) => fields.includes(name)),
 	);
@@ -146,7 +147,7 @@ function pick(value: unknown, fields: readonly string[]) {
 
 /** One container as Docker describes it, without its labels, which can hold logins. */
 // Docker's answer has passed no schema yet.
-function container(raw: unknown) {
+function container(raw: Raw) {
 	const { Config, HostConfig, NetworkSettings, Mounts, State } = Object(raw);
 	const { Env, Cmd, Image, WorkingDir, ExposedPorts } = Object(Config);
 	return {
@@ -181,7 +182,7 @@ function container(raw: unknown) {
 
 const INVITATION = ['email', 'role', 'status', 'expiresAt'];
 // The reply has passed no schema yet.
-function show(id: Id, reply: unknown): unknown {
+function show(id: Id, reply: Raw): Raw {
 	switch (id) {
 		case 'containers.get':
 			// The server answers with nothing when Docker knows no such container.
@@ -281,7 +282,7 @@ function shared(type: string, record: Loose): string[] {
 		command,
 	} = record;
 	// A list that is not there could not be read.
-	const some = (list: unknown) => !Array.isArray(list) || list.length > 0;
+	const some = (list: Raw) => !Array.isArray(list) || list.length > 0;
 	const found: string[] = [];
 	const own = String(appName);
 	for (const mount of Array.isArray(mounts) ? mounts : [undefined]) {
@@ -319,11 +320,115 @@ function shared(type: string, record: Loose): string[] {
 	else found.push(...sharedInFile(composeFile));
 	return found;
 }
+const FOLDER = 'folders of the server';
+const UNSURE = 'volumes that cannot be read with certainty';
+/** One value on a line of YAML, quoted or not, without what stands for something else. */
+function plain(text: string) {
+	const [, one, two, bare] =
+		/^\s*(?:"([^"\\]*)"|'([^']*)'|([^\s"'#&*!|>%@`{}[\],?][^"'#{}[\]]*?))\s*(?:\s#.*)?$/.exec(
+			text,
+		) ?? [];
+	return one ?? two ?? bare;
+}
+/** Whether what is mounted belongs to this service alone: a volume of the file, or a folder beside it. */
+function mounted(source: string) {
+	if (/^\w[\w.-]*$/.test(source)) return undefined;
+	if (/^\.\.?(?:\/|$)/.test(source) && !/\.\.|\$/.test(source.slice(2)))
+		return undefined;
+	return /^[/~$.]/.test(source) ? FOLDER : UNSURE;
+}
+/** - data:/data, - /data */
+function shortVolume(text: string) {
+	const value = plain(text);
+	if (value === undefined || /:\s/.test(value)) return UNSURE;
+	const [source, target] = value.split(':');
+	if (target === undefined) return source!.startsWith('/') ? undefined : UNSURE;
+	return mounted(source!);
+}
+/** A line of - type: volume, or of what stands below it. */
+function longVolume(text: string) {
+	const [, name, rest] = /^\s*(\w+)\s*:(?:\s+(.*))?$/.exec(text) ?? [];
+	if (!name) return UNSURE;
+	const value = rest?.trim() && !rest.trim().startsWith('#') ? plain(rest) : '';
+	if (value === undefined) return UNSURE;
+	if (name === 'source' || name === 'src') return mounted(value);
+	if (name === 'type')
+		return /^(?:volume|bind|tmpfs)$/.test(value) ? undefined : UNSURE;
+	return /^(?:target|dst|destination|read_only|consistency|volume|bind|tmpfs|nocopy|subpath|size|mode|propagation|create_host_path|selinux)$/.test(
+		name,
+	)
+		? undefined
+		: UNSURE;
+}
+/** A volume that the file sets up itself: data:, data: {} or driver: local. */
+const ownVolume = (text: string) =>
+	/^\s*(?:driver\s*:\s*["']?local["']?|(["']?)(?!driver)\w[\w.-]*\1\s*:\s*(?:\{\s*\}|null|~)?)\s*(?:\s#.*)?$/.test(
+		text,
+	)
+		? undefined
+		: UNSURE;
+
+/** Every volume that the file names. A line that is written in another way than these is not sure. */
+function volumesIn(file: string) {
+	// Names can also be written with escapes or a type, and lines can end with other signs.
+	if (
+		/[\u0085\u2028\u2029]|\r(?!\n)|"[^"\\\n]*\\[^"\n]*"\s*:|(?:^|[\s,{[])\?\s|!!|!</m.test(
+			file,
+		)
+	)
+		return [UNSURE];
+	const lines = file
+		.split(/\r?\n/)
+		.map((line) => (/^\s*#/.test(line) ? '' : line));
+	const found: (string | undefined)[] = [];
+	for (const [n, line] of lines.entries()) {
+		if (!/volumes["']?\s*:/.test(line) || /volumes_from/.test(line)) continue;
+		const [, indent, , rest] =
+			/^( *)(["']?)volumes\2\s*:(.*)$/.exec(line) ?? [];
+		if (indent === undefined) {
+			found.push(UNSURE);
+			continue;
+		}
+		const value = rest!.replace(/(?:^|\s)#.*$/, '').trim();
+		const inline = /^\[([^[\]]*)\]$/.exec(value);
+		if (inline) {
+			// A comma can stand in quotes.
+			const items = inline[1]!.match(/"[^"]*"|'[^']*'|[^\s,"'][^,"']*/g) ?? [];
+			const left = inline[1]!.replace(/"[^"]*"|'[^']*'|[^\s,"'][^,"']*/g, '');
+			found.push(
+				...items.map(shortVolume),
+				/[^\s,]/.test(left) ? UNSURE : undefined,
+			);
+			continue;
+		}
+		if (value && !/^\{\s*\}$/.test(value)) {
+			found.push(UNSURE);
+			continue;
+		}
+		for (const next of lines.slice(n + 1)) {
+			if (!next.trim()) continue;
+			const own = next.length - next.trimStart().length;
+			const item = /^\s*-(?:\s+(.*))?$/.exec(next);
+			if (own < indent.length || (own === indent.length && (!item || !indent)))
+				break;
+			if (!indent) found.push(ownVolume(next));
+			else if (item)
+				found.push(
+					/^\w+\s*:(?:\s|$)/.test(item[1] ?? '')
+						? longVolume(item[1]!)
+						: shortVolume(item[1] ?? ''),
+				);
+			else found.push(longVolume(next));
+		}
+	}
+	return found.filter((one) => one !== undefined);
+}
+
 /** The parts of a compose file that reach out of the service. Each place that looks like one counts. */
 function sharedInFile(file: string) {
 	const key = (words: string) =>
 		new RegExp(`(^|[\\s{,"'])(${words})["']?\\s*:`, 'm');
-	return (
+	const parts = (
 		[
 			[key('ports|network_mode'), 'published ports'],
 			[
@@ -331,17 +436,15 @@ function sharedInFile(file: string) {
 				'fixed names or parts from elsewhere',
 			],
 			// - /srv/shop:/data, and source: /srv/shop
-			[
-				/(^|[\s"'[,])(\/|~|\$|\.\.?\/\S*\.\.)[^\s"',\]]*:\s*["']?[/$]/m,
-				'folders of the server',
-			],
+			[/(^|[\s"'[,])(\/|~|\$|\.\.?\/\S*\.\.)[^\s"',\]]*:\s*["']?[/$]/m, FOLDER],
 			[
 				/(^|[\s{,"'])(source|device|file|env_file|path)["']?\s*:\s*["']?(\/|~|\$|\.\.?\/\S*\.\.)/m,
-				'folders of the server',
+				FOLDER,
 			],
 			[/traefik\./, 'routes in its labels'],
 		] as const
 	).flatMap(([pattern, what]) => (pattern.test(file) ? [what] : []));
+	return [...parts, ...volumesIn(file)];
 }
 
 /** The databases operations are one route per kind of database. */
@@ -416,14 +519,14 @@ export async function send(resolved: string, id: Id, args: Loose) {
 			);
 		return show(id, reply);
 	};
-	const newest = async (type: string, record: unknown) => {
+	const newest = async (type: string, record: Raw) => {
 		const runs = await call('deployments.listByType', { id: record, type });
 		if (!Array.isArray(runs))
 			throw new Error('The earlier runs could not be read.');
 		return Object(runs[0]) as Loose;
 	};
 	/** The server answers the same whether a backup worked or not, so the run it added is read. */
-	const backUp = async (type: string, record: unknown, path?: string) => {
+	const backUp = async (type: string, record: Raw, path?: string) => {
 		const before = await newest(type, record).catch(() => {
 			throw new Error(
 				'The earlier runs could not be read, so no backup was started.',
@@ -460,7 +563,7 @@ export async function send(resolved: string, id: Id, args: Loose) {
 	/** Dokploy saves a volume backup also when none of its runs can work. */
 	const canWork = async (
 		{ serviceType, serviceName, turnOff }: Loose,
-		record: unknown,
+		record: Raw,
 	) => {
 		const type = String(serviceType);
 		if (turnOff === true && type === 'compose' && !serviceName)
@@ -482,7 +585,7 @@ export async function send(resolved: string, id: Id, args: Loose) {
 			);
 	};
 	/** Dokploy would share its own address with an application. */
-	const elsewhere = (host: unknown) => {
+	const elsewhere = (host: Raw) => {
 		if (String(host).toLowerCase() === new URL(target.base).hostname)
 			throw new Error(
 				'This is the host name of Dokploy itself, so nothing was changed.',
@@ -830,7 +933,7 @@ async function setVariables(
 		| 'databases.setVariables',
 	{ set, remove, where = 'env', ...record }: Loose,
 	current: (name: Id, field: string, look: Loose) => Promise<Loose>,
-	call: (name: Id, sent: Loose) => Promise<unknown>,
+	call: (name: Id, sent: Loose) => Promise<Raw>,
 ) {
 	const group = id.slice(0, id.indexOf('.')) as
 		| 'projects'
