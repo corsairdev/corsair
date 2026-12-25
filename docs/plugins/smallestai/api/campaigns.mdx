@@ -13,7 +13,7 @@ Part of the [Smallest AI API reference](/plugins/smallestai/api), which lists ev
 
 `campaigns.create`
 
-Makes a campaign as a draft. Nobody is called before campaigns.start.
+Makes a campaign as a draft. Nobody is called before campaigns.start. Everybody in the audience must have agreed to be called, and lists that were bought or rented are not allowed.
 
 **Risk:** `write`
 
@@ -44,8 +44,8 @@ await corsair.smallestai.api.campaigns.create({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `status` | `boolean \| number \| string \| null` | No | — |
-| `data` | `object \| null` | No | — |
+| `status` | `true` | Yes | — |
+| `data` | `object` | Yes | — |
 
 <AccordionGroup>
 <Accordion title="data full type">
@@ -67,7 +67,7 @@ await corsair.smallestai.api.campaigns.create({
   status?: string | number | null,
   createdAt?: string | number | null,
   updatedAt?: string | number | null
-} | null
+}
 ```
 </Accordion>
 </AccordionGroup>
@@ -80,7 +80,7 @@ await corsair.smallestai.api.campaigns.create({
 
 `campaigns.createScheduled`
 
-Makes a campaign that starts by itself at a set time, and then phones everybody in the audience. It costs credits.
+Makes a campaign that starts by itself at a set time, and then phones everybody in the audience, at whatever hour it is there. Who does not answer is called again, 3 times and 15 minutes apart unless you give other values. Compare the audience with calls.listDoNotCall first: Smallest AI does not say that a campaign leaves those numbers out. It costs credits.
 
 **Risk:** `destructive`
 
@@ -90,7 +90,9 @@ await corsair.smallestai.api.campaigns.createScheduled({
 	audienceId: '69fc7dd072a0c1d28d948ad4',
 	agentId: '69fc7dd072a0c1d28d948ace',
 	fromNumbers: ['+14155550100'],
-	scheduledAt: '2027-01-15T10:00:00Z',
+	scheduledAt: '2030-01-15T16:00:00Z',
+	consentConfirmed: true,
+	callingHours: { from: '09:00', to: '20:00', timeZone: 'America/New_York' },
 });
 ```
 
@@ -106,6 +108,21 @@ await corsair.smallestai.api.campaigns.createScheduled({
 | `maxRetries` | `number` | No | How often to call a person again who did not answer. Left out, 3 |
 | `retryDelay` | `number` | No | Minutes between two tries. Left out, 15 |
 | `scheduledAt` | `string` | Yes | When to start calling. It has to be in the future |
+| `consentConfirmed` | `true` | Yes | true confirms that everybody in the audience agreed to be called by an AI voice and to be recorded, that the list is not bought or rented, and that you compared it with calls.listDoNotCall. Ask the user, do not assume it |
+| `callingHours` | `object` | Yes | Hours in which these people may be called. A start outside of them is refused. Smallest AI does not know them: later calls and retries can still fall outside, so use campaigns.pause in time |
+
+<AccordionGroup>
+<Accordion title="callingHours full type">
+
+```text
+{
+  from: string,
+  to: string,
+  timeZone: string
+}
+```
+</Accordion>
+</AccordionGroup>
 
 
 
@@ -113,8 +130,8 @@ await corsair.smallestai.api.campaigns.createScheduled({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `status` | `boolean \| number \| string \| null` | No | — |
-| `data` | `object \| null` | No | — |
+| `status` | `true` | Yes | — |
+| `data` | `object` | Yes | — |
 
 <AccordionGroup>
 <Accordion title="data full type">
@@ -136,7 +153,7 @@ await corsair.smallestai.api.campaigns.createScheduled({
   status?: string | number | null,
   createdAt?: string | number | null,
   updatedAt?: string | number | null
-} | null
+}
 ```
 </Accordion>
 </AccordionGroup>
@@ -149,7 +166,7 @@ await corsair.smallestai.api.campaigns.createScheduled({
 
 `campaigns.delete`
 
-Deletes a campaign for good.
+Deletes a campaign for good. Pause a running one first and wait until its status is paused.
 
 **Risk:** `destructive` · **Irreversible**
 
@@ -169,7 +186,7 @@ await corsair.smallestai.api.campaigns.delete({ campaignId: '69fc7dd072a0c1d28d9
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `status` | `boolean \| number \| string` | Yes | — |
+| `status` | `true` | Yes | — |
 
 
 
@@ -363,7 +380,7 @@ await corsair.smallestai.api.campaigns.list({});
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `page` | `number` | No | Page, from 1 |
-| `offset` | `number` | No | Records on a page, up to 100 |
+| `offset` | `number` | No | Records on a page, up to 100. Left out, 100 |
 | `status` | `draft \| scheduled \| processing \| running \| paused \| completed \| failed` | No | Only campaigns in this state |
 | `search` | `string` | No | Only those with this text |
 | `sortField` | `createdAt \| updatedAt` | No | What to sort by |
@@ -430,7 +447,7 @@ await corsair.smallestai.api.campaigns.list({});
 
 `campaigns.pause`
 
-Pauses a campaign. It takes a moment: campaigns.get shows when its status is paused.
+Pauses a campaign. It takes a moment: campaigns.get shows when its status is paused. Calls that run already go on to their end.
 
 **Risk:** `destructive`
 
@@ -450,7 +467,7 @@ await corsair.smallestai.api.campaigns.pause({ campaignId: '69fc7dd072a0c1d28d94
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `status` | `boolean \| number \| string` | Yes | — |
+| `status` | `true` | Yes | — |
 
 
 
@@ -460,12 +477,16 @@ await corsair.smallestai.api.campaigns.pause({ campaignId: '69fc7dd072a0c1d28d94
 
 `campaigns.start`
 
-Starts a campaign or goes on with a paused one: it phones everybody in the audience, and again if they do not answer. It costs credits.
+Starts a campaign at once, at whatever hour it is there: it phones everybody in the audience, and who does not answer again, 3 times and 15 minutes apart unless the campaign says otherwise. A paused one goes on where it stopped. What a finished one does is not documented. Compare the audience with calls.listDoNotCall first: Smallest AI does not say that a campaign leaves those numbers out. It costs credits.
 
 **Risk:** `destructive`
 
 ```ts
-await corsair.smallestai.api.campaigns.start({ campaignId: '69fc7dd072a0c1d28d948ad3' });
+await corsair.smallestai.api.campaigns.start({
+	campaignId: '69fc7dd072a0c1d28d948ad3',
+	consentConfirmed: true,
+	callingHours: { from: '09:00', to: '20:00', timeZone: 'America/New_York' },
+});
 ```
 
 **Input**
@@ -473,6 +494,21 @@ await corsair.smallestai.api.campaigns.start({ campaignId: '69fc7dd072a0c1d28d94
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `campaignId` | `string \| number` | Yes | Campaign, from campaigns.list |
+| `consentConfirmed` | `true` | Yes | true confirms that everybody in the audience agreed to be called by an AI voice and to be recorded, that the list is not bought or rented, and that you compared it with calls.listDoNotCall. Ask the user, do not assume it |
+| `callingHours` | `object` | Yes | Hours in which these people may be called. A start outside of them is refused. Smallest AI does not know them: later calls and retries can still fall outside, so use campaigns.pause in time |
+
+<AccordionGroup>
+<Accordion title="callingHours full type">
+
+```text
+{
+  from: string,
+  to: string,
+  timeZone: string
+}
+```
+</Accordion>
+</AccordionGroup>
 
 
 
@@ -480,7 +516,7 @@ await corsair.smallestai.api.campaigns.start({ campaignId: '69fc7dd072a0c1d28d94
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `status` | `boolean \| number \| string \| null` | No | — |
+| `status` | `true` | Yes | — |
 | `data` | `object \| null` | No | — |
 
 <AccordionGroup>

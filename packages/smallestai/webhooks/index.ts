@@ -40,7 +40,7 @@ const incoming = z.looseObject({
 // Phone numbers, transcripts and recordings stay out.
 const normalized = z.object({
 	event: z.enum(Object.keys(events) as [Event, ...Event[]]),
-	/** The same on every retry, so it tells repeats apart. */
+	/** The same on every retry and in a copy that is sent again, so use it to drop repeats. */
 	id: words,
 	callId: z.string(),
 	agentId: words,
@@ -86,7 +86,7 @@ const marked = (headers: RawWebhookRequest['headers']) =>
 		header(headers, 'webhook-signature') ?? header(headers, 'x-signature'),
 	);
 
-/** Deliveries older or newer than this are refused, so a copied one cannot be sent again later. */
+/** With Webhook-Signature, deliveries older or newer than this are refused. X-Signature carries no time, so `id` has to be used to drop repeats. */
 const SECONDS = 5 * 60;
 
 function same(sent: string | undefined, secret: string, content: string) {

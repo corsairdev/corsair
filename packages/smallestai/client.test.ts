@@ -1,6 +1,9 @@
 import { send } from './client';
 import type { routes } from './endpoints/routes';
-import { smallestaiEndpointInputSchemas as inputs } from './index';
+import {
+	smallestaiEndpointInputSchemas as inputs,
+	smallestaiEndpointOutputSchemas as outputs,
+} from './index';
 
 const options = JSON.stringify({ key: 'sk_fixture' });
 type Id = keyof typeof routes;
@@ -146,7 +149,7 @@ test('shows a tool with the names of its values only', async () => {
 			{
 				toolId,
 				definition: {
-					url: 'https://api.example.org/orders?key=[hidden]',
+					url: 'https://api.example.org/[hidden]',
 					headers: { 'X-Key': hidden },
 					queryParams: [{ key: 'lang', value: hidden }],
 					requestBody: hidden,
@@ -190,12 +193,19 @@ test('hides signing secrets and the values an agent sends before a call', async 
 					{
 						section: 'preCallAPI',
 						changes: [
+							{ path: 'headers.a', oldValue: 'private', newValue: 'private' },
+							{ path: 'timeout', oldValue: 'private', newValue: 'private' },
+						],
+					},
+					{
+						section: 'workflow',
+						changes: [
+							{ path: 'firstMessage', oldValue: 'Hi', newValue: 'Hello' },
 							{
-								path: 'preCallAPI.headers.a',
+								path: 'body.api_key',
 								oldValue: 'private',
 								newValue: 'private',
 							},
-							{ path: 'firstMessage', oldValue: 'Hi', newValue: 'Hello' },
 						],
 					},
 				],
@@ -216,7 +226,9 @@ test('hides signing secrets and the values an agent sends before a call', async 
 		data: { preCallAPI: { body: { b: hidden } } },
 	});
 	expect(shown[2]).toMatchObject({
-		data: { diffs: [{ changes: [{}, { oldValue: 'Hi', newValue: 'Hello' }] }] },
+		data: {
+			diffs: [{}, { changes: [{ oldValue: 'Hi', newValue: 'Hello' }, {}] }],
+		},
 	});
 });
 
@@ -226,6 +238,96 @@ test('gives back what the caller saved about a call as it is', async () => {
 	expect(await send(options, 'calls.get', { callId: 'CALL-1' })).toEqual({
 		status: true,
 		data: { variables },
+	});
+});
+
+test.each([
+	[
+		'https://hooks.slack.com/services/T0/B0/private',
+		'https://hooks.slack.com/[hidden]',
+	],
+	['https://sam:private@example.org', 'https://example.org'],
+	['example.org/private', hidden],
+])('shows only the server of %s', async (url, shown) => {
+	replies = [
+		json({ status: true, data: [{ url, subscriptions: [] }] }),
+		json({
+			status: true,
+			data: [{ toolId, definition: { url, method: 'GET' } }],
+		}),
+		json({
+			status: true,
+			data: {
+				preCallAPI: { url, method: 'GET' },
+				_resolvedConfig: { tools: [{ url, method: 'GET' }] },
+			},
+		}),
+	];
+	expect(await send(options, 'webhooks.list', {})).toMatchObject({
+		data: [{ url: shown }],
+	});
+	expect(await send(options, 'tools.list', {})).toMatchObject({
+		data: [{ definition: { url: shown } }],
+	});
+	expect(await send(options, 'agents.get', { agentId })).toMatchObject({
+		data: {
+			preCallAPI: { url: shown },
+			_resolvedConfig: { tools: [{ url: shown }] },
+		},
+	});
+});
+
+test.each<[string, Id, object]>([
+	[
+		'an address as a read shows it',
+		'tools.update',
+		{ toolId, url: 'https://x.example.org/[hidden]' },
+	],
+	[
+		'the same mark, encoded',
+		'tools.update',
+		{ toolId, url: 'https://x.example.org/%5Bhidden%5D' },
+	],
+	[
+		'stars in an address',
+		'tools.update',
+		{ toolId, url: 'https://x.example.org/a?key=***' },
+	],
+	[
+		'a hidden address value',
+		'tools.update',
+		{ toolId, queryParams: [{ key: 'a', value: hidden }] },
+	],
+	[
+		'stars in an address value',
+		'tools.create',
+		{ ...tool.definition, queryParams: [{ key: 'a', value: '****' }] },
+	],
+	[
+		'a hidden body',
+		'tools.create',
+		{ ...tool.definition, requestBody: '{"a":"[hidden]"}' },
+	],
+	[
+		'a hidden part of a prompt',
+		'drafts.save',
+		{ agentId, branchId, prompt: 'Say [hidden]' },
+	],
+])('saves nothing that holds %s', async (_name, id, input) => {
+	expect((await failure(send(options, id, { ...input }))).message).toContain(
+		'Nothing was sent',
+	);
+	expect(calls).toEqual([]);
+});
+
+test('lets a prompt have stars', async () => {
+	await send(options, 'drafts.save', {
+		agentId,
+		branchId,
+		prompt: '*** Rules ***',
+	});
+	expect(calls[0]?.body).toEqual({
+		singlePromptConfig: { prompt: '*** Rules ***' },
 	});
 });
 
@@ -249,6 +351,16 @@ test('sends the sign-in of a tool to no other server', async () => {
 			(await failure(send(options, 'tools.update', { toolId, url }))).message,
 		).toContain('another server');
 	}
+	replies = [
+		list({
+			...open,
+			requestBody: '{"api_key":"S"}',
+			queryParams: [{ key: 'a', value: 'b' }],
+		}),
+	];
+	const error = await failure(send(options, 'tools.update', { toolId, url }));
+	expect(error.message).toContain('Give queryParams and requestBody again');
+	expect(error.message).not.toContain('api_key');
 	expect(calls.every(({ method }) => method === 'GET')).toBe(true);
 	calls = [];
 	const auth = { type: 'bearer', token: 'OTHER' };
@@ -262,6 +374,23 @@ test('sends the sign-in of a tool to no other server', async () => {
 	await send(options, 'tools.update', {
 		toolId,
 		url: 'https://api.example.org/b',
+	});
+	replies = [
+		list({
+			...open,
+			requestBody: '{"api_key":"S"}',
+			queryParams: [{ key: 'a', value: 'b' }],
+		}),
+		json({ status: true }),
+	];
+	await send(options, 'tools.update', {
+		toolId,
+		url,
+		requestBody: '',
+		queryParams: [],
+	});
+	expect(calls[5]?.body).toEqual({
+		definition: { ...open, url, requestBody: '', queryParams: [] },
 	});
 	expect(calls[1]?.body).toEqual({ definition: { ...open, url, auth } });
 	expect(calls[3]?.body).toEqual({
@@ -316,7 +445,30 @@ test.each([
 				definition: { ...tool.definition, headers: { 'X-Key': '••••••1234' } },
 			},
 		],
-		'hides header values',
+		'hides values of this tool',
+	],
+	[
+		'has a masked body',
+		[
+			{
+				toolId,
+				definition: { ...tool.definition, requestBody: '{"k":"***"}' },
+			},
+		],
+		'hides values of this tool',
+	],
+	[
+		'has a masked address',
+		[
+			{
+				toolId,
+				definition: {
+					...tool.definition,
+					url: 'https://api.example.org/?key=***',
+				},
+			},
+		],
+		'hides values of this tool',
 	],
 	[
 		'has a masked header list',
@@ -329,7 +481,7 @@ test.each([
 				},
 			},
 		],
-		'hides header values',
+		'hides values of this tool',
 	],
 ])('leaves a tool alone that %s', async (_name, data, words) => {
 	replies = [json({ status: true, data })];
@@ -389,15 +541,214 @@ test('saves only what was given in a draft', async () => {
 		toolRefs: [toolId],
 	});
 	await send(options, 'drafts.save', { ...path, firstMessage: 'Hi' });
-	await send(options, 'drafts.save', { ...path, dispositionMetrics: [] });
 	expect(calls.map(({ body }) => body)).toEqual([
 		{ singlePromptConfig: { prompt: 'Be kind', toolRefs: [toolId] } },
 		{ firstMessage: 'Hi' },
-		{ postCallAnalyticsConfig: { dispositionMetrics: [] } },
 	]);
 	expect(calls[0]).toMatchObject({
 		method: 'PUT',
 		url: `atoms/v1/agent/${agentId}/branches/${branchId}/draft`,
+	});
+});
+
+const switching = {
+	isEnabled: false,
+	minWordsForDetection: 4,
+	strongSignalThreshold: 0.9,
+	weakSignalThreshold: 0.1,
+	minConsecutiveForWeakThresholdSwitch: 3,
+};
+const branch = (branch: object) => json({ status: true, data: { branch } });
+const saved = (_resolvedConfig?: object) =>
+	json({ status: true, data: { _resolvedConfig } });
+const language = { default: 'es', supported: ['es', 'en'] };
+
+test('changes the language with the saved settings for switching', async () => {
+	const path = { agentId, branchId };
+	replies = [
+		branch({ openDraftId: 'd1', headRevisionId: 'r1' }),
+		saved({ languageSwitching: switching }),
+		json({ status: true }),
+	];
+	await send(options, 'drafts.save', { ...path, language });
+	expect(calls.map(({ url }) => url)).toEqual([
+		`atoms/v1/agent/${agentId}/branches/${branchId}`,
+		`atoms/v1/agent/${agentId}?draftId=d1`,
+		`atoms/v1/agent/${agentId}/branches/${branchId}/draft`,
+	]);
+	expect(calls[2]?.body).toEqual({ language: { ...language, switching } });
+	// Without a draft the newest revision counts, not the live one.
+	calls = [];
+	replies = [
+		branch({ openDraftId: null, headRevisionId: 'r1' }),
+		saved({}),
+		json({ status: true }),
+	];
+	await send(options, 'drafts.save', {
+		...path,
+		language: { ...language, switching: { isEnabled: true } },
+	});
+	expect(calls[1]?.url).toBe(`atoms/v1/agent/${agentId}?versionId=r1`);
+	expect(calls[2]?.body).toEqual({
+		language: {
+			...language,
+			switching: {
+				isEnabled: true,
+				minWordsForDetection: 2,
+				strongSignalThreshold: 0.7,
+				weakSignalThreshold: 0.3,
+				minConsecutiveForWeakThresholdSwitch: 2,
+			},
+		},
+	});
+});
+
+test('sends the whole of a part of which something changes', async () => {
+	const voiceConfig = { model: 'waves_lightning_v3_1_pro', voiceId: 'v1' };
+	const now = {
+		synthesizer: { voiceConfig, speed: 1, consistency: 0.4 },
+		smartTurnConfig: { isEnabled: false, waitTimeInSecs: 2 },
+		llmIdleTimeoutConfig: { chatTimeoutTimeInSecs: 90, maxRetries: 1 },
+		postCallAnalyticsConfig: {
+			dispositionMetrics: [{ identifier: 'old' }],
+			summaryPrompt: 'Short',
+			useReasoningModel: true,
+		},
+	};
+	replies = [branch({ openDraftId: 'd1' }), saved(now), json({ status: true })];
+	await send(options, 'drafts.save', {
+		agentId,
+		branchId,
+		synthesizer: { speed: 1.2 },
+		smartTurnConfig: { isEnabled: true },
+		llmIdleTimeoutConfig: { maxRetries: 2 },
+		dispositionMetrics: [],
+	});
+	expect(calls[2]?.body).toEqual({
+		synthesizer: { voiceConfig, speed: 1.2, consistency: 0.4 },
+		smartTurnConfig: { isEnabled: true, waitTimeInSecs: 2 },
+		llmIdleTimeoutConfig: { chatTimeoutTimeInSecs: 90, maxRetries: 2 },
+		postCallAnalyticsConfig: {
+			dispositionMetrics: [],
+			summaryPrompt: 'Short',
+			useReasoningModel: true,
+		},
+	});
+});
+
+test('saves no part whose other settings it cannot read', async () => {
+	const path = { agentId, branchId };
+	const voice = {
+		voiceConfig: {
+			model: 'waves_lightning_v3_1_pro',
+			voiceId: 'v1',
+			gender: 'male',
+		},
+	};
+	replies = [
+		branch({}),
+		branch({ openDraftId: 'd1' }),
+		saved(),
+		branch({ openDraftId: 'd1' }),
+		saved({}),
+	];
+	for (const change of [{ language }, { language }, { synthesizer: voice }])
+		expect(
+			(await failure(send(options, 'drafts.save', { ...path, ...change })))
+				.message,
+		).toContain('Nothing was changed');
+	expect(calls.every(({ method }) => method === 'GET')).toBe(true);
+	replies = [branch({ openDraftId: 'd1' }), saved({}), json({ status: true })];
+	await send(options, 'drafts.save', {
+		...path,
+		synthesizer: { ...voice, speed: 1 },
+	});
+	expect(calls.at(-1)?.body).toEqual({ synthesizer: { ...voice, speed: 1 } });
+});
+
+test('asks for 100 records where Smallest AI gives 5', async () => {
+	await send(options, 'calls.list', {});
+	await send(options, 'campaigns.list', {});
+	await send(options, 'audiences.listMembers', { audienceId: agentId });
+	await send(options, 'calls.list', { limit: 7 });
+	expect(calls.map(({ url }) => url)).toEqual([
+		'atoms/v1/conversation?limit=100',
+		'atoms/v1/campaign?offset=100',
+		`atoms/v1/audience/${agentId}/members?offset=100`,
+		'atoms/v1/conversation?limit=7',
+	]);
+});
+
+const callingHours = {
+	from: '09:00',
+	to: '20:00',
+	timeZone: 'America/New_York',
+};
+describe('a campaign', () => {
+	const campaign = {
+		name: 'Reminders',
+		audienceId: agentId,
+		agentId,
+		fromNumbers: ['+14155550100'],
+		consentConfirmed: true,
+		callingHours,
+	};
+	afterEach(() => jest.useRealTimers());
+
+	test('starts only within the calling hours', async () => {
+		const start = { campaignId: agentId, consentConfirmed: true, callingHours };
+		// 03:00 in New York.
+		jest.useFakeTimers({ now: new Date('2030-01-15T08:00:00Z') });
+		expect(
+			(await failure(send(options, 'campaigns.start', start))).message,
+		).toContain('It would be 03:00 there');
+		jest.setSystemTime(new Date('2030-01-16T01:01:00Z'));
+		expect(
+			(await failure(send(options, 'campaigns.start', start))).message,
+		).toContain('It would be 20:01 there');
+		expect(
+			(
+				await failure(
+					send(options, 'campaigns.start', {
+						...start,
+						callingHours: { ...callingHours, timeZone: 'New York' },
+					}),
+				)
+			).message,
+		).toContain('not a time zone');
+		expect(calls).toEqual([]);
+		jest.setSystemTime(new Date('2030-01-15T14:00:00Z'));
+		await send(options, 'campaigns.start', start);
+		expect(calls).toEqual([
+			{
+				method: 'POST',
+				url: `atoms/v1/campaign/${agentId}/start`,
+				body: undefined,
+			},
+		]);
+	});
+
+	test('is planned only within the calling hours', async () => {
+		expect(
+			(
+				await failure(
+					send(options, 'campaigns.createScheduled', {
+						...campaign,
+						scheduledAt: '2030-01-15T10:00:00Z',
+					}),
+				)
+			).message,
+		).toContain('05:00');
+		expect(calls).toEqual([]);
+		await send(options, 'campaigns.createScheduled', {
+			...campaign,
+			scheduledAt: '2030-01-15T16:00:00Z',
+		});
+		const { consentConfirmed: _c, callingHours: _h, ...sent } = campaign;
+		expect(calls[0]?.body).toEqual({
+			...sent,
+			scheduledAt: '2030-01-15T16:00:00Z',
+		});
 	});
 });
 
@@ -469,6 +820,54 @@ test('makes speech and names the file', async () => {
 	).toMatchObject({ filename: 'speech.wav', contentType: 'audio/wav' });
 });
 
+test.each([
+	false,
+	'Failed',
+	{ status: 'rejected' },
+	{ message: 'private' },
+	{},
+])('takes %j for no audio', async (answer) => {
+	for (const type of ['application/json', 'audio/mpeg']) {
+		replies = [
+			new Response(JSON.stringify(answer), {
+				headers: { 'Content-Type': type },
+			}),
+		];
+		const error = await failure(
+			send(options, 'speech.create', { text: 'Hello', voice_id: 'meher' }),
+		);
+		expect(error.message).toContain('Check the outcome before retrying.');
+		expect(error.message).not.toContain('private');
+	}
+});
+
+test.each<[Id, unknown, boolean]>([
+	['calls.start', { status: true, data: { conversationId: 'CALL-1' } }, true],
+	['calls.start', { message: 'Not saved' }, false],
+	['calls.start', { status: 'rejected' }, false],
+	['calls.start', { status: true }, false],
+	['campaigns.pause', { status: true }, true],
+	['campaigns.pause', {}, false],
+	['campaigns.start', { message: 'Not saved' }, false],
+	['numbers.rent', {}, false],
+	// The call has this status, the answer has its own.
+	[
+		'calls.stop',
+		{
+			status: true,
+			data: { callId: 'CALL-1', status: 'aborted', previousStatus: 'failed' },
+		},
+		true,
+	],
+	['pronunciations.delete', { id: 'a', deleted: true }, true],
+	['pronunciations.delete', { id: 'a', deleted: false }, false],
+	['voices.clone', { message: 'Not saved' }, false],
+	['speech.transcribe', { status: 'rejected' }, false],
+	['speech.transcribe', { status: 'success', transcription: '' }, true],
+])('reads the answer to %s: %j', (id, answer, done) => {
+	expect(outputs[id].safeParse(answer).success).toBe(done);
+});
+
 test('sends a recording as it is, with the choices in the address', async () => {
 	replies = [json({ status: 'success', transcription: 'Hello' })];
 	expect(
@@ -503,7 +902,7 @@ test('names the voice model for a new voice', async () => {
 	expect(await (form.get('file') as File).text()).toBe('RIFF');
 });
 
-// The requests that the documentation of Smallest AI shows, with real-shaped ids.
+// Requests as the guides of Smallest AI show them, with real-shaped ids. Its API description has no examples.
 const documented: [Id, object][] = [
 	[
 		'agents.create',
@@ -541,7 +940,9 @@ const documented: [Id, object][] = [
 			audienceId: agentId,
 			agentId,
 			fromNumbers: ['+14155550100'],
-			scheduledAt: '2030-01-15T10:00:00.000Z',
+			scheduledAt: '2030-01-15T16:00:00.000Z',
+			consentConfirmed: true,
+			callingHours,
 		},
 	],
 ];
@@ -585,7 +986,56 @@ test.each<[Id, object]>([
 			audienceId: agentId,
 			agentId,
 			fromNumbers: ['+14155550100'],
+			consentConfirmed: true,
+			callingHours,
 			scheduledAt: '2030-01-15T10:00:00',
+		},
+	],
+	[
+		'campaigns.createScheduled',
+		{
+			name: 'Reminders',
+			audienceId: agentId,
+			agentId,
+			fromNumbers: ['+14155550100'],
+			scheduledAt: '2030-01-15T16:00:00Z',
+			callingHours,
+		},
+	],
+	['campaigns.start', { campaignId: agentId }],
+	[
+		'campaigns.start',
+		{ campaignId: agentId, consentConfirmed: false, callingHours },
+	],
+	['campaigns.start', { campaignId: agentId, consentConfirmed: true }],
+	[
+		'campaigns.start',
+		{
+			campaignId: agentId,
+			consentConfirmed: true,
+			callingHours: { ...callingHours, from: '9 am' },
+		},
+	],
+	[
+		'campaigns.start',
+		{
+			campaignId: agentId,
+			consentConfirmed: true,
+			callingHours: { ...callingHours, to: '08:00' },
+		},
+	],
+	[
+		'drafts.save',
+		{
+			agentId,
+			branchId,
+			synthesizer: {
+				voiceConfig: {
+					model: 'waves_lightning_v3_1',
+					voiceId: 'v1',
+					gender: 'male',
+				},
+			},
 		},
 	],
 	['drafts.save', { agentId, branchId }],

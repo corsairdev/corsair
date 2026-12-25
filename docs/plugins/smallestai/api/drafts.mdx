@@ -13,7 +13,7 @@ Part of the [Smallest AI API reference](/plugins/smallestai/api), which lists ev
 
 `drafts.cancelPublish`
 
-Stops a publication whose security check still runs.
+Stops a publication whose security check still runs. cancelled is false when none was running.
 
 **Risk:** `destructive`
 
@@ -34,7 +34,7 @@ await corsair.smallestai.api.drafts.cancelPublish({ agentId: '69fc7dd072a0c1d28d
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `status` | `boolean \| number \| string \| null` | No | — |
+| `status` | `true` | Yes | — |
 | `data` | `object \| null` | No | — |
 
 <AccordionGroup>
@@ -77,7 +77,7 @@ await corsair.smallestai.api.drafts.discard({ agentId: '69fc7dd072a0c1d28d948ace
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `status` | `boolean \| number \| string \| null` | No | — |
+| `status` | `true` | Yes | — |
 | `data` | `object \| null` | No | — |
 
 <AccordionGroup>
@@ -288,7 +288,7 @@ await corsair.smallestai.api.drafts.get({ agentId: '69fc7dd072a0c1d28d948ace', b
 
 `drafts.publish`
 
-Publishes the draft of a branch. On the live branch, calls use it as soon as its security check has passed.
+Publishes the draft of a branch. On the live branch, calls use it as soon as its security check has passed. With the state scanning it is not live yet and the old revision still answers: look at branches.listRevisions with limit 1.
 
 **Risk:** `destructive`
 
@@ -310,8 +310,8 @@ await corsair.smallestai.api.drafts.publish({ agentId: '69fc7dd072a0c1d28d948ace
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `status` | `boolean \| number \| string \| null` | No | — |
-| `data` | `object \| null` | No | — |
+| `status` | `true` | Yes | — |
+| `data` | `object` | Yes | — |
 
 <AccordionGroup>
 <Accordion title="data full type">
@@ -390,7 +390,7 @@ await corsair.smallestai.api.drafts.publish({ agentId: '69fc7dd072a0c1d28d948ace
     createdAt?: string | number | null,
     updatedAt?: string | number | null
   } | null
-} | null
+}
 ```
 </Accordion>
 </AccordionGroup>
@@ -403,7 +403,7 @@ await corsair.smallestai.api.drafts.publish({ agentId: '69fc7dd072a0c1d28d948ace
 
 `drafts.save`
 
-Changes the draft of a branch: prompt, voice, language and more. Calls do not change before drafts.publish. Settings left out stay. Read agents.get with the draftId before you publish.
+Changes the draft of a branch: prompt, voice, language and more. Calls do not change before drafts.publish. Settings left out stay. The saved ones are read first where Smallest AI takes only the whole of a part. Read agents.get with the draftId before you publish.
 
 **Risk:** `destructive`
 
@@ -419,12 +419,12 @@ await corsair.smallestai.api.drafts.save({ agentId: '69fc7dd072a0c1d28d948ace', 
 | `branchId` | `string \| number` | Yes | Branch, from branches.list |
 | `expectedRevision` | `number` | No | draftRevision you read before. If somebody changed the same setting since, nothing is saved |
 | `prompt` | `string` | No | What the agent is and does, for an agent of type single_prompt |
-| `toolRefs` | `string[]` | No | Tools of the library it may use, by toolId from tools.list. Give the prompt too, and name there when to use each. They replace the old ones, and an empty list takes all away |
+| `toolRefs` | `string[]` | No | Tools of the library it may use, by toolId from tools.list. Give the prompt too, and name there when to use each. They replace the old ones, and an empty list takes all away. An id that is not in tools.list is dropped without an error. Smallest AI does not say whether tools saved only on this agent, such as ending or transferring a call, stay: look at agents.get with the draftId before you publish |
 | `globalPrompt` | `string` | No | What the agent is and does, for an agent of type workflow_graph |
 | `firstMessage` | `string` | No | What it says first |
 | `slmModel` | `electron \| electron-kogta \| electron-kogta-v2 \| gpt-4o \| gpt-4.1 \| gpt-5.2 \| gpt-5.2-azure \| gpt-realtime \| gpt-realtime-mini` | No | Model that thinks. Some need a plan that has them |
-| `synthesizer` | `object` | No | How it sounds |
-| `language` | `object` | No | Languages |
+| `synthesizer` | `object` | No | How it sounds. Values you leave out stay as they are |
+| `language` | `object` | No | Languages. Both lists replace the old ones |
 | `defaultVariables` | `Record<string, string \| number \| boolean>` | No | Variables for the prompt, with the value used when a call gives none |
 | `globalKnowledgeBaseId` | `string` | No | Knowledge base it looks things up in, from knowledge.list |
 | `allowInterruptions` | `boolean` | No | true lets people interrupt it |
@@ -434,15 +434,15 @@ await corsair.smallestai.api.drafts.save({ agentId: '69fc7dd072a0c1d28d948ace', 
 | `backgroundSound` | `"" \| office \| cafe \| call_center \| static` | No | Sound behind the voice. An empty text means none |
 | `enableStyleGuide` | `boolean` | No | true keeps answers short and fit for speech |
 | `speechFormatting` | `boolean` | No | true says numbers and dates the way people do |
-| `smartTurnConfig` | `object` | No | When it answers |
+| `smartTurnConfig` | `object` | No | When it answers. Values you leave out stay as they are |
 | `voiceMailDetectionConfig` | `object` | No | What to do on voicemail. Values you leave out stay as they are |
 | `denoisingConfig` | `object` | No | Noise on the line |
 | `redactionConfig` | `object` | No | Personal details in transcripts |
 | `pronunciationDicts` | `object[]` | No | All words to say in another way. They replace the old list |
-| `llmIdleTimeoutConfig` | `object` | No | What to do on silence |
+| `llmIdleTimeoutConfig` | `object` | No | What to do on silence. Values you leave out stay as they are |
 | `sessionTimeoutConfig` | `object` | No | Longest call |
 | `timezone` | `object` | No | Time zone it works in |
-| `dispositionMetrics` | `object[]` | No | All questions to answer after each call. They replace the old list |
+| `dispositionMetrics` | `object[]` | No | All questions to answer after each call. They replace the old list. The other settings for the time after a call stay |
 
 <AccordionGroup>
 <Accordion title="synthesizer full type">
@@ -450,7 +450,7 @@ await corsair.smallestai.api.drafts.save({ agentId: '69fc7dd072a0c1d28d948ace', 
 ```text
 {
   voiceConfig?: {
-    model: waves_lightning_v3_1_pro | waves_lightning_v3_1,
+    model: waves_lightning_v3_1_pro,
     voiceId: string,
     gender: female | male
   },
@@ -464,7 +464,10 @@ await corsair.smallestai.api.drafts.save({ agentId: '69fc7dd072a0c1d28d948ace', 
 ```text
 {
   default: en | hi | mr | gu | ta | te | kn | ml | es | north_indic | bn | or | fr | de | it | nl | pt | ru,
-  supported: (en | hi | mr | gu | ta | te | kn | ml | es | north_indic | bn | or | fr | de | it | nl | pt | ru)[]
+  supported: (en | hi | mr | gu | ta | te | kn | ml | es | north_indic | bn | or | fr | de | it | nl | pt | ru)[],
+  switching?: {
+    isEnabled: boolean
+  }
 }
 ```
 </Accordion>
@@ -569,7 +572,7 @@ await corsair.smallestai.api.drafts.save({ agentId: '69fc7dd072a0c1d28d948ace', 
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `status` | `boolean \| number \| string \| null` | No | — |
+| `status` | `true` | Yes | — |
 | `data` | `object \| null` | No | — |
 
 <AccordionGroup>

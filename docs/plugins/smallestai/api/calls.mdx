@@ -613,7 +613,7 @@ await corsair.smallestai.api.calls.list({});
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `page` | `number` | No | Page, from 1 |
-| `limit` | `number` | No | Records to give, up to 100 |
+| `limit` | `number` | No | Records to give, up to 100. Left out, 100 |
 | `agentIds` | `string[]` | No | Only calls of these agents, from agents.list |
 | `campaignIds` | `string[]` | No | Only calls of these campaigns, from campaigns.list |
 | `callTypes` | `(telephony_inbound \| telephony_outbound \| webcall \| chat)[]` | No | Only these kinds |
@@ -733,7 +733,7 @@ await corsair.smallestai.api.calls.listDoNotCall({});
 | `sortField` | `createdAt \| phoneNumber` | No | What to sort by |
 | `sortOrder` | `asc \| desc` | No | desc gives the biggest or newest first |
 | `page` | `number` | No | Page, from 1 |
-| `offset` | `number` | No | Records on a page, up to 100 |
+| `offset` | `number` | No | Records on a page, up to 100. Left out, 50 |
 
 
 
@@ -821,7 +821,7 @@ await corsair.smallestai.api.calls.listRetries({ callId: 'CALL-1778226705739-7e4
 
 `calls.start`
 
-Phones a real person right away and lets the agent talk to them. It costs credits.
+Phones a real person right away and lets the agent talk to them. Only call somebody who agreed to be called by an AI voice and to be recorded, at an hour that suits them. It costs credits.
 
 **Risk:** `destructive`
 
@@ -850,8 +850,8 @@ await corsair.smallestai.api.calls.start({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `status` | `boolean \| number \| string \| null` | No | — |
-| `data` | `object \| null` | No | — |
+| `status` | `true` | Yes | — |
+| `data` | `object` | Yes | — |
 
 <AccordionGroup>
 <Accordion title="data full type">
@@ -859,7 +859,7 @@ await corsair.smallestai.api.calls.start({
 ```text
 {
   conversationId?: string | number | null
-} | null
+}
 ```
 </Accordion>
 </AccordionGroup>
@@ -872,7 +872,7 @@ await corsair.smallestai.api.calls.start({
 
 `calls.startTest`
 
-Phones a real number to try a branch, a revision or a draft. It costs credits.
+Phones a real number to try a branch, a revision or a draft. Only call somebody who agreed to it. It costs credits.
 
 **Risk:** `destructive`
 
@@ -896,8 +896,8 @@ await corsair.smallestai.api.calls.startTest({ agentId: '69fc7dd072a0c1d28d948ac
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `status` | `boolean \| number \| string \| null` | No | — |
-| `data` | `object \| null` | No | — |
+| `status` | `true` | Yes | — |
+| `data` | `object` | Yes | — |
 
 <AccordionGroup>
 <Accordion title="data full type">
@@ -909,7 +909,7 @@ await corsair.smallestai.api.calls.startTest({ agentId: '69fc7dd072a0c1d28d948ac
   token?: string | number | null,
   roomName?: string | number | null,
   host?: string | number | null
-} | null
+}
 ```
 </Accordion>
 </AccordionGroup>
@@ -922,7 +922,7 @@ await corsair.smallestai.api.calls.startTest({ agentId: '69fc7dd072a0c1d28d948ac
 
 `calls.stop`
 
-Ends a call, also one that is waiting or going on.
+Ends a call, also one that is waiting or going on. A call that was answered is still charged, and a stopped call of a campaign is not tried again.
 
 **Risk:** `destructive`
 
@@ -943,7 +943,7 @@ await corsair.smallestai.api.calls.stop({ callId: 'CALL-1778226705739-7e4c17' })
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `status` | `boolean \| number \| string \| null` | No | — |
+| `status` | `true` | Yes | — |
 | `data` | `object \| null` | No | — |
 
 <AccordionGroup>

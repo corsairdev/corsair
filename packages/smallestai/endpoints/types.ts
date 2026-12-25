@@ -5,7 +5,8 @@ import { z } from 'zod';
 const segment = z
 	.union([z.string().min(1), z.number()])
 	.refine(
-		(value) => !/^\.{1,2}$|[\\/\u0000-\u001f\u007f]/.test(String(value)),
+		(value) =>
+			!/^\.{1,2}$|^\s|\s$|[\\/%?#\u0000-\u001f\u007f]/.test(String(value)),
 		'Not a valid id',
 	);
 /** Ids are accepted as text or as a number, so one read from a reply works as it is. */
@@ -337,30 +338,14 @@ const vagentsListAgentsResponse200Reply = z.looseObject({
 	status: flag.nullish(),
 	data: vagentGetResponsesContentApplicationJsonSchemaDataReply.nullish(),
 });
-const vagentsCreateAgentResponse201Reply = z.looseObject({
-	status: flag.nullish(),
-	data: text.nullish(),
-});
 const vagentIdDuplicatePostResponsesContentApplicationJsonSchemaDataReply =
 	z.looseObject({ _id: text.nullish() });
-const vagentsDuplicateAgentResponse201Reply = z.looseObject({
-	status: flag.nullish(),
-	data: vagentIdDuplicatePostResponsesContentApplicationJsonSchemaDataReply.nullish(),
-});
 const vagentsGetAgentResponse200Reply = z.looseObject({
 	status: flag.nullish(),
 	data: vagentReply.nullish(),
 });
-const vagentsUpdateAgentResponse200Reply = z.looseObject({
-	status: flag.nullish(),
-	data: text.nullish(),
-});
 const vagentIdArchiveDeleteResponsesContentApplicationJsonSchemaDataReply =
 	z.looseObject({ message: text.nullish() });
-const vagentsArchiveAgentResponse200Reply = z.looseObject({
-	status: flag.nullish(),
-	data: vagentIdArchiveDeleteResponsesContentApplicationJsonSchemaDataReply.nullish(),
-});
 const vbranchReply = z.looseObject({
 	_id: text.nullish(),
 	agent: text.nullish(),
@@ -389,28 +374,12 @@ const vagentVersioningBranchesListResponse200Reply = z.looseObject({
 	status: flag.nullish(),
 	data: vagentIdBranchesGetResponsesContentApplicationJsonSchemaDataReply.nullish(),
 });
-const vagentVersioningBranchesCreateBranchResponse201Reply = z.looseObject({
-	status: flag.nullish(),
-	data: vbranchReply.nullish(),
-});
 const vagentVersioningBranchesGetResponse200Reply = z.looseObject({
 	status: flag.nullish(),
 	data: vbranchSummaryReply.nullish(),
 });
-const vagentVersioningBranchesRenameResponse200Reply = z.looseObject({
-	status: flag.nullish(),
-	data: vbranchReply.nullish(),
-});
 const vagentIdBranchesBranchIdArchivePostResponsesContentApplicationJsonSchemaDataReply =
 	z.looseObject({ archived: flag.nullish() });
-const vagentVersioningBranchesArchiveResponse200Reply = z.looseObject({
-	status: flag.nullish(),
-	data: vagentIdBranchesBranchIdArchivePostResponsesContentApplicationJsonSchemaDataReply.nullish(),
-});
-const vagentVersioningBranchesMakeLiveResponse200Reply = z.looseObject({
-	status: flag.nullish(),
-	data: vbranchSummaryReply.nullish(),
-});
 const vversionBlocksReply = z.looseObject({
 	workflow_prompt: text.nullish(),
 	workflow_tools: text.nullish(),
@@ -501,40 +470,20 @@ const vagentVersioningBranchesGetDraftResponse200Reply = z.looseObject({
 	status: flag.nullish(),
 	data: vdraftDetailReply.nullish(),
 });
-const vagentVersioningBranchesUpdateDraftResponse200Reply = z.looseObject({
-	status: flag.nullish(),
-	data: vrevisionReply.nullish(),
-});
 const vagentIdBranchesBranchIdDraftDeleteResponsesContentApplicationJsonSchemaDataReply =
 	z.looseObject({ discarded: flag.nullish() });
-const vagentVersioningBranchesDiscardDraftResponse200Reply = z.looseObject({
-	status: flag.nullish(),
-	data: vagentIdBranchesBranchIdDraftDeleteResponsesContentApplicationJsonSchemaDataReply.nullish(),
-});
 const vpublishResultReply = z.looseObject({
 	state: text.nullish(),
 	revision: vrevisionReply.nullish(),
 });
-const vagentVersioningBranchesPublishDraftResponse200Reply = z.looseObject({
-	status: flag.nullish(),
-	data: vpublishResultReply.nullish(),
-});
 const vagentIdBranchesBranchIdDraftPublishCancelPostResponsesContentApplicationJsonSchemaDataReply =
 	z.looseObject({ cancelled: flag.nullish() });
-const vagentVersioningBranchesCancelPublishResponse200Reply = z.looseObject({
-	status: flag.nullish(),
-	data: vagentIdBranchesBranchIdDraftPublishCancelPostResponsesContentApplicationJsonSchemaDataReply.nullish(),
-});
 const vtestCallResultReply = z.looseObject({
 	conversationId: text.nullish(),
 	callId: text.nullish(),
 	token: text.nullish(),
 	roomName: text.nullish(),
 	host: text.nullish(),
-});
-const vagentVersioningBranchesTestCallResponse200Reply = z.looseObject({
-	status: flag.nullish(),
-	data: vtestCallResultReply.nullish(),
 });
 const vagentIdBranchesBranchIdRevisionsGetResponsesContentApplicationJsonSchemaDataReply =
 	z.looseObject({
@@ -553,10 +502,6 @@ const vagentIdBranchesBranchIdRevisionsRevisionIdGetResponsesContentApplicationJ
 const vagentVersioningRevisionsGetResponse200Reply = z.looseObject({
 	status: flag.nullish(),
 	data: vagentIdBranchesBranchIdRevisionsRevisionIdGetResponsesContentApplicationJsonSchemaDataReply.nullish(),
-});
-const vagentVersioningRevisionsRestoreResponse200Reply = z.looseObject({
-	status: flag.nullish(),
-	data: vpublishResultReply.nullish(),
 });
 const vdiffChangeReply = z.looseObject({
 	path: text.nullish(),
@@ -611,10 +556,6 @@ const vagentTemplateGetResponsesContentApplicationJsonSchemaDataItemsReply =
 		singlePromptConfig:
 			vagentTemplateGetResponsesContentApplicationJsonSchemaDataItemsSinglePromptConfigReply.nullish(),
 	});
-const vagentTemplatesCreateAgentFromTemplateResponse201Reply = z.looseObject({
-	status: flag.nullish(),
-	data: text.nullish(),
-});
 const vconversationGetResponsesContentApplicationJsonSchemaDataLogsItemsAgentDispositionConfigItemsReply =
 	z.looseObject({ identifier: text.nullish(), type: text.nullish() });
 const vconversationGetResponsesContentApplicationJsonSchemaDataLogsItemsPostCallAnalyticsDispositionMetricsItemsReply =
@@ -936,10 +877,6 @@ const vcallsGetResponse200Reply = z.looseObject({
 });
 const vconversationOutboundPostResponsesContentApplicationJsonSchemaDataReply =
 	z.looseObject({ conversationId: text.nullish() });
-const vcallsStartOutboundCallResponse200Reply = z.looseObject({
-	status: flag.nullish(),
-	data: vconversationOutboundPostResponsesContentApplicationJsonSchemaDataReply.nullish(),
-});
 const vrecordingsCallIdGetResponsesContentApplicationJsonSchemaDataReply =
 	z.looseObject({ url: text.nullish() });
 const vrecordingsGetResponse200Reply = z.looseObject({
@@ -1017,10 +954,6 @@ const vcampaignPostResponsesContentApplicationJsonSchemaDataReply =
 		createdAt: text.nullish(),
 		updatedAt: text.nullish(),
 	});
-const vcampaignsCreateResponse201Reply = z.looseObject({
-	status: flag.nullish(),
-	data: vcampaignPostResponsesContentApplicationJsonSchemaDataReply.nullish(),
-});
 const vcampaignIdGetResponsesContentApplicationJsonSchemaDataCampaignAgentReply =
 	z.looseObject({
 		_id: text.nullish(),
@@ -1089,10 +1022,6 @@ const vcampaignIdStartPostResponsesContentApplicationJsonSchemaDataReply =
 		taskId: text.nullish(),
 		campaignId: text.nullish(),
 	});
-const vcampaignsStartOrResumeResponse202Reply = z.looseObject({
-	status: flag.nullish(),
-	data: vcampaignIdStartPostResponsesContentApplicationJsonSchemaDataReply.nullish(),
-});
 const vcampaignIdExportByAudienceMemberGetResponsesContentApplicationJsonSchemaDataItemsReply =
 	z.looseObject({
 		audienceMemberId: text.nullish(),
@@ -1153,10 +1082,6 @@ const vaudiencePostResponsesContentApplicationJsonSchemaDataReply =
 		createdAt: text.nullish(),
 		updatedAt: text.nullish(),
 	});
-const vaudienceCreateAudienceWithCsvUploadResponse200Reply = z.looseObject({
-	status: flag.nullish(),
-	data: vaudiencePostResponsesContentApplicationJsonSchemaDataReply.nullish(),
-});
 const vaudienceIdGetResponsesContentApplicationJsonSchemaDataReply =
 	z.looseObject({
 		_id: text.nullish(),
@@ -1171,10 +1096,6 @@ const vaudienceIdGetResponsesContentApplicationJsonSchemaDataReply =
 const vaudienceGetResponse200Reply = z.looseObject({
 	status: flag.nullish(),
 	data: vaudienceIdGetResponsesContentApplicationJsonSchemaDataReply.nullish(),
-});
-const vaudienceDeleteAudienceResponse200Reply = z.looseObject({
-	status: flag.nullish(),
-	data: z.array(open).nullish(),
 });
 const vaudienceIdMembersGetResponsesContentApplicationJsonSchemaDataMembersItemsReply =
 	z.looseObject({ _id: text.nullish(), data: map.nullish() });
@@ -1200,20 +1121,8 @@ const vaudienceIdMembersPostResponsesContentApplicationJsonSchemaDataItemsReply 
 		message: text.nullish(),
 		data: vaudienceIdMembersPostResponsesContentApplicationJsonSchemaDataItemsDataReply.nullish(),
 	});
-const vaudienceAddAudienceMembersResponse200Reply = z.looseObject({
-	status: flag.nullish(),
-	data: z
-		.array(
-			vaudienceIdMembersPostResponsesContentApplicationJsonSchemaDataItemsReply,
-		)
-		.nullish(),
-});
 const vaudienceIdMembersDeleteResponsesContentApplicationJsonSchemaDataReply =
 	z.looseObject({ deletedCount: count.nullish() });
-const vaudienceDeleteAudienceMembersResponse200Reply = z.looseObject({
-	status: flag.nullish(),
-	data: vaudienceIdMembersDeleteResponsesContentApplicationJsonSchemaDataReply.nullish(),
-});
 const vaudienceIdMembersSearchGetResponsesContentApplicationJsonSchemaDataMembersItemsReply =
 	z.looseObject({ _id: text.nullish(), data: map.nullish() });
 const vaudienceIdMembersSearchGetResponsesContentApplicationJsonSchemaDataSearchInfoReply =
@@ -1284,20 +1193,12 @@ const vphoneNumbersPreviewProratedRentalCostForRentingAphoneNumberTodayResponse2
 	});
 const vproductRentNumberPostResponsesContentApplicationJsonSchemaDataReply =
 	z.looseObject({ requiresAction: flag.nullish() });
-const vphoneNumbersRentResponse200Reply = z.looseObject({
-	status: flag.nullish(),
-	data: vproductRentNumberPostResponsesContentApplicationJsonSchemaDataReply.nullish(),
-});
 const vproductReleaseNumberPostResponsesContentApplicationJsonSchemaDataReply =
 	z.looseObject({
 		success: flag.nullish(),
 		product: map.nullish(),
 		message: text.nullish(),
 	});
-const vphoneNumbersReleaseResponse200Reply = z.looseObject({
-	status: flag.nullish(),
-	data: vproductReleaseNumberPostResponsesContentApplicationJsonSchemaDataReply.nullish(),
-});
 const vsipInboundTrunkAgentReply = z.looseObject({
 	id: text.nullish(),
 	name: text.nullish(),
@@ -1354,22 +1255,10 @@ const vagentTelephonyBindingReply = z.looseObject({
 	createdAt: text.nullish(),
 	updatedAt: text.nullish(),
 });
-const vagentTelephonyAttachAnswerResponse201Reply = z.looseObject({
-	status: flag.nullish(),
-	data: vagentTelephonyBindingReply.nullish(),
-});
 const vagentAgentIdAnswersSourceIdDeleteResponsesContentApplicationJsonSchemaDataReply =
 	z.looseObject({ detached: flag.nullish() });
-const vagentTelephonyDetachAnswerResponse200Reply = z.looseObject({
-	status: flag.nullish(),
-	data: vagentAgentIdAnswersSourceIdDeleteResponsesContentApplicationJsonSchemaDataReply.nullish(),
-});
 const vagentAgentIdTransferSourcePutResponsesContentApplicationJsonSchemaDataReply =
 	z.looseObject({ transferFromNumber: text.nullish() });
-const vagentTelephonySetTransferSourceResponse200Reply = z.looseObject({
-	status: flag.nullish(),
-	data: vagentAgentIdTransferSourcePutResponsesContentApplicationJsonSchemaDataReply.nullish(),
-});
 const vknowledgeBaseReply = z.looseObject({
 	_id: text.nullish(),
 	name: text.nullish(),
@@ -1379,10 +1268,6 @@ const vknowledgeBaseReply = z.looseObject({
 	processingStatus: text.nullish(),
 	createdAt: text.nullish(),
 	updatedAt: text.nullish(),
-});
-const vknowledgeBaseCreateResponse201Reply = z.looseObject({
-	status: flag.nullish(),
-	data: text.nullish(),
 });
 const vknowledgeBaseGetResponse200Reply = z.looseObject({
 	status: flag.nullish(),
@@ -1409,10 +1294,6 @@ const vknowledgebaseGetSitemapUrlsPostResponsesContentApplicationJsonSchemaDataR
 const vknowledgeBaseExtractSitemapUrlsResponse200Reply = z.looseObject({
 	status: flag.nullish(),
 	data: vknowledgebaseGetSitemapUrlsPostResponsesContentApplicationJsonSchemaDataReply.nullish(),
-});
-const vknowledgeBaseScrapeUrlsResponse200Reply = z.looseObject({
-	status: flag.nullish(),
-	data: map.nullish(),
 });
 const vknowledgebaseIdScrapedUrlsGetResponsesContentApplicationJsonSchemaDataItemsReply =
 	z.looseObject({
@@ -1483,22 +1364,6 @@ const vtoolResourceReply = z.looseObject({
 	definition: vregistryToolDefinitionReply.nullish(),
 	createdAt: text.nullish(),
 	updatedAt: text.nullish(),
-});
-const vtoolsCreateToolResponse201Reply = z.looseObject({
-	status: flag.nullish(),
-	data: vtoolResourceReply.nullish(),
-});
-const vtoolsUpdateToolResponse200Reply = z.looseObject({
-	status: flag.nullish(),
-	data: vtoolResourceReply.nullish(),
-});
-const vtoolsDeleteToolResponse200Reply = z.looseObject({
-	status: flag.nullish(),
-	data: text.nullish(),
-});
-const vtoolsDuplicateToolResponse201Reply = z.looseObject({
-	status: flag.nullish(),
-	data: vtoolResourceReply.nullish(),
 });
 const vsecretReply = z.looseObject({
 	_id: text.nullish(),
@@ -1854,12 +1719,6 @@ const vconcurrencyGetConcurrencyResponse200Reply = z.looseObject({
 });
 const vconcurrencyReservationsPutResponsesContentApplicationJsonSchemaDataReply =
 	z.looseObject({ updated: count.nullish() });
-const vconcurrencyUpdateConcurrencyReservationsResponse200Reply = z.looseObject(
-	{
-		status: flag.nullish(),
-		data: vconcurrencyReservationsPutResponsesContentApplicationJsonSchemaDataReply.nullish(),
-	},
-);
 const vbillingContractSummaryReply = z.looseObject({
 	origin: text.nullish(),
 	status: text.nullish(),
@@ -1990,10 +1849,6 @@ const vabortCallResponseDataReply = z.looseObject({
 	status: text.nullish(),
 	previousStatus: text.nullish(),
 });
-const vabortCallResponseReply = z.looseObject({
-	status: flag.nullish(),
-	data: vabortCallResponseDataReply.nullish(),
-});
 const vdncGetResponsesContentApplicationJsonSchemaDataEntriesItemsReply =
 	z.looseObject({
 		id: text.nullish(),
@@ -2071,10 +1926,6 @@ const mwavesV1VoiceCloningPostResponsesContentApplicationJsonSchemaDataReply =
 			)
 			.nullish(),
 	});
-const mvoiceCloningCreateVoiceCloneResponse200Reply = z.looseObject({
-	message: text.nullish(),
-	data: mwavesV1VoiceCloningPostResponsesContentApplicationJsonSchemaDataReply.nullish(),
-});
 const mpronunciationItemReply = z.looseObject({
 	word: text.nullish(),
 	pronunciation: text.nullish(),
@@ -2106,25 +1957,6 @@ const mtranscriptionResponseMetadataReply = z.looseObject({
 	num_chunks: count.nullish(),
 	fileSize: count.nullish(),
 });
-const mtranscriptionResponseReply = z.looseObject({
-	status: text.nullish(),
-	transcription: text.nullish(),
-	words: z.array(mwordReply).nullish(),
-	utterances: z.array(mutteranceReply).nullish(),
-	detected_language: text.nullish(),
-	language_confidence: count.nullish(),
-	mixed_language_detected: flag.nullish(),
-	language: text.nullish(),
-	metadata: mtranscriptionResponseMetadataReply.nullish(),
-	request_id: text.nullish(),
-	totalBytes: count.nullish(),
-	gender: text.nullish(),
-	emotions: z.record(z.string(), id).nullish(),
-});
-const masyncAcceptedReply = z.looseObject({
-	status: text.nullish(),
-	request_id: text.nullish(),
-});
 const musageBreakdownResponseRowsItemsReply = z.looseObject({
 	product: text.nullish(),
 	model: text.nullish(),
@@ -2142,7 +1974,7 @@ export const smallestaiEndpointInputSchemas = {
 			.min(1)
 			.max(100)
 			.optional()
-			.describe('Records on a page, up to 100'),
+			.describe('Records on a page, up to 100. Left out, 10'),
 		search: z.string().min(1).optional().describe('Only those with this text'),
 		type: z
 			.enum(['single_prompt', 'workflow_graph'])
@@ -2263,7 +2095,7 @@ export const smallestaiEndpointInputSchemas = {
 				.min(0)
 				.optional()
 				.describe(
-					'Tools of the library it may use, by toolId from tools.list. Give the prompt too, and name there when to use each. They replace the old ones, and an empty list takes all away',
+					'Tools of the library it may use, by toolId from tools.list. Give the prompt too, and name there when to use each. They replace the old ones, and an empty list takes all away. An id that is not in tools.list is dropped without an error. Smallest AI does not say whether tools saved only on this agent, such as ending or transferring a call, stay: look at agents.get with the draftId before you publish',
 				),
 			globalPrompt: z
 				.string()
@@ -2292,8 +2124,10 @@ export const smallestaiEndpointInputSchemas = {
 					voiceConfig: z
 						.strictObject({
 							model: z
-								.enum(['waves_lightning_v3_1_pro', 'waves_lightning_v3_1'])
-								.describe('Voice model. Of the voices in voices.list'),
+								.enum(['waves_lightning_v3_1_pro'])
+								.describe(
+									'Voice model, which has the voices of voices.list and your clones',
+								),
 							voiceId: z
 								.string()
 								.min(1)
@@ -2312,7 +2146,7 @@ export const smallestaiEndpointInputSchemas = {
 						.describe('How fast it speaks'),
 				})
 				.optional()
-				.describe('How it sounds'),
+				.describe('How it sounds. Values you leave out stay as they are'),
 			language: z
 				.strictObject({
 					default: z
@@ -2364,9 +2198,19 @@ export const smallestaiEndpointInputSchemas = {
 						.describe(
 							'All languages it understands, with the first one. ta cannot be combined',
 						),
+					switching: z
+						.strictObject({
+							isEnabled: z
+								.boolean()
+								.describe('true follows the caller into another language'),
+						})
+						.optional()
+						.describe(
+							'With several languages it changes between them only with isEnabled true. Left out, it stays as it is',
+						),
 				})
 				.optional()
-				.describe('Languages'),
+				.describe('Languages. Both lists replace the old ones'),
 			defaultVariables: z
 				.record(z.string(), z.union([z.string(), z.number(), z.boolean()]))
 				.optional()
@@ -2421,7 +2265,7 @@ export const smallestaiEndpointInputSchemas = {
 						.describe('Seconds to wait after they stop'),
 				})
 				.optional()
-				.describe('When it answers'),
+				.describe('When it answers. Values you leave out stay as they are'),
 			voiceMailDetectionConfig: z
 				.strictObject({
 					enabled: z.boolean().describe('true notices voicemail'),
@@ -2492,7 +2336,9 @@ export const smallestaiEndpointInputSchemas = {
 						.describe('How often it asks before it hangs up'),
 				})
 				.optional()
-				.describe('What to do on silence'),
+				.describe(
+					'What to do on silence. Values you leave out stay as they are',
+				),
 			sessionTimeoutConfig: z
 				.strictObject({
 					timeoutTimeInSecs: z
@@ -2544,7 +2390,7 @@ export const smallestaiEndpointInputSchemas = {
 				.min(0)
 				.optional()
 				.describe(
-					'All questions to answer after each call. They replace the old list',
+					'All questions to answer after each call. They replace the old list. The other settings for the time after a call stay',
 				),
 		})
 		.refine(
@@ -2615,7 +2461,7 @@ export const smallestaiEndpointInputSchemas = {
 			.min(1)
 			.max(100)
 			.optional()
-			.describe('Records to give, up to 100'),
+			.describe('Records to give, up to 100. Left out, 20'),
 		skip: z.number().int().min(0).optional().describe('Records to skip'),
 	}),
 	'branches.getRevision': z.strictObject({
@@ -2661,7 +2507,7 @@ export const smallestaiEndpointInputSchemas = {
 			.min(1)
 			.max(100)
 			.optional()
-			.describe('Records to give, up to 100'),
+			.describe('Records to give, up to 100. Left out, 100'),
 		agentIds: z
 			.array(hex)
 			.min(1)
@@ -2780,7 +2626,7 @@ export const smallestaiEndpointInputSchemas = {
 			.min(1)
 			.max(100)
 			.optional()
-			.describe('Records on a page, up to 100'),
+			.describe('Records on a page, up to 100. Left out, 100'),
 		status: z
 			.enum([
 				'draft',
@@ -2831,46 +2677,106 @@ export const smallestaiEndpointInputSchemas = {
 			.optional()
 			.describe('Minutes between two tries. Left out, 15'),
 	}),
-	'campaigns.createScheduled': z.strictObject({
-		name: z.string().min(1).max(40).describe('Name'),
-		description: z.string().min(1).optional().describe('What it is for'),
-		audienceId: hex.describe('Who to call, from audiences.list'),
-		agentId: hex.describe('Agent that calls, from agents.list'),
-		fromNumbers: z
-			.array(phone)
-			.min(1)
-			.describe(
-				'Your numbers to call from, from numbers.list. With several, they take turns',
-			),
-		maxRetries: z
-			.number()
-			.int()
-			.min(0)
-			.max(10)
-			.optional()
-			.describe(
-				'How often to call a person again who did not answer. Left out, 3',
-			),
-		retryDelay: z
-			.number()
-			.int()
-			.min(1)
-			.max(1440)
-			.optional()
-			.describe('Minutes between two tries. Left out, 15'),
-		scheduledAt: z.iso
-			.datetime({ offset: true })
-			.describe('When to start calling. It has to be in the future'),
-	}),
+	'campaigns.createScheduled': z
+		.strictObject({
+			name: z.string().min(1).max(40).describe('Name'),
+			description: z.string().min(1).optional().describe('What it is for'),
+			audienceId: hex.describe('Who to call, from audiences.list'),
+			agentId: hex.describe('Agent that calls, from agents.list'),
+			fromNumbers: z
+				.array(phone)
+				.min(1)
+				.describe(
+					'Your numbers to call from, from numbers.list. With several, they take turns',
+				),
+			maxRetries: z
+				.number()
+				.int()
+				.min(0)
+				.max(10)
+				.optional()
+				.describe(
+					'How often to call a person again who did not answer. Left out, 3',
+				),
+			retryDelay: z
+				.number()
+				.int()
+				.min(1)
+				.max(1440)
+				.optional()
+				.describe('Minutes between two tries. Left out, 15'),
+			scheduledAt: z.iso
+				.datetime({ offset: true })
+				.describe('When to start calling. It has to be in the future'),
+			consentConfirmed: z
+				.literal(true)
+				.describe(
+					'true confirms that everybody in the audience agreed to be called by an AI voice and to be recorded, that the list is not bought or rented, and that you compared it with calls.listDoNotCall. Ask the user, do not assume it',
+				),
+			callingHours: z
+				.strictObject({
+					from: z
+						.string()
+						.regex(/^([01][0-9]|2[0-3]):[0-5][0-9]$/, 'Write the time as 09:00')
+						.describe('First time of day'),
+					to: z
+						.string()
+						.regex(/^([01][0-9]|2[0-3]):[0-5][0-9]$/, 'Write the time as 20:00')
+						.describe('Last time of day'),
+					timeZone: z
+						.string()
+						.min(1)
+						.describe(
+							'Time zone of the people called, such as America/New_York',
+						),
+				})
+				.describe(
+					'Hours in which these people may be called. A start outside of them is refused. Smallest AI does not know them: later calls and retries can still fall outside, so use campaigns.pause in time',
+				),
+		})
+		.refine(
+			({ callingHours: { from, to } }) => from < to,
+			'to has to be after from',
+		),
 	'campaigns.get': z.strictObject({
 		campaignId: segment.describe('Campaign, from campaigns.list'),
 	}),
 	'campaigns.delete': z.strictObject({
 		campaignId: segment.describe('Campaign, from campaigns.list'),
 	}),
-	'campaigns.start': z.strictObject({
-		campaignId: segment.describe('Campaign, from campaigns.list'),
-	}),
+	'campaigns.start': z
+		.strictObject({
+			campaignId: segment.describe('Campaign, from campaigns.list'),
+			consentConfirmed: z
+				.literal(true)
+				.describe(
+					'true confirms that everybody in the audience agreed to be called by an AI voice and to be recorded, that the list is not bought or rented, and that you compared it with calls.listDoNotCall. Ask the user, do not assume it',
+				),
+			callingHours: z
+				.strictObject({
+					from: z
+						.string()
+						.regex(/^([01][0-9]|2[0-3]):[0-5][0-9]$/, 'Write the time as 09:00')
+						.describe('First time of day'),
+					to: z
+						.string()
+						.regex(/^([01][0-9]|2[0-3]):[0-5][0-9]$/, 'Write the time as 20:00')
+						.describe('Last time of day'),
+					timeZone: z
+						.string()
+						.min(1)
+						.describe(
+							'Time zone of the people called, such as America/New_York',
+						),
+				})
+				.describe(
+					'Hours in which these people may be called. A start outside of them is refused. Smallest AI does not know them: later calls and retries can still fall outside, so use campaigns.pause in time',
+				),
+		})
+		.refine(
+			({ callingHours: { from, to } }) => from < to,
+			'to has to be after from',
+		),
 	'campaigns.pause': z.strictObject({
 		campaignId: segment.describe('Campaign, from campaigns.list'),
 	}),
@@ -2912,7 +2818,7 @@ export const smallestaiEndpointInputSchemas = {
 			.min(1)
 			.max(100)
 			.optional()
-			.describe('Records on a page, up to 100'),
+			.describe('Records on a page, up to 100. Left out, 100'),
 	}),
 	'audiences.addMembers': z.strictObject({
 		audienceId: segment.describe('Audience, from audiences.list'),
@@ -2994,7 +2900,9 @@ export const smallestaiEndpointInputSchemas = {
 		agentId: segment.describe('Agent, from agents.list'),
 		transferFromNumber: phone
 			.nullable()
-			.describe('Your number that transfers are made from. null clears it'),
+			.describe(
+				'Your number that transfers are made from. null clears it, and then transfers of calls the agent answered are refused',
+			),
 	}),
 	'knowledge.list': z.strictObject({}),
 	'knowledge.create': z.strictObject({
@@ -3108,9 +3016,10 @@ export const smallestaiEndpointInputSchemas = {
 				.describe('Values for the address. They replace the old ones'),
 			requestBody: z
 				.string()
-				.min(1)
 				.optional()
-				.describe('Body as a JSON text, which can hold variables'),
+				.describe(
+					'Body as a JSON text, which can hold variables. No keys here, use auth. An empty text sends none',
+				),
 			llmParameters: z
 				.array(
 					z.strictObject({
@@ -3248,9 +3157,10 @@ export const smallestaiEndpointInputSchemas = {
 				.describe('Values for the address. They replace the old ones'),
 			requestBody: z
 				.string()
-				.min(1)
 				.optional()
-				.describe('Body as a JSON text, which can hold variables'),
+				.describe(
+					'Body as a JSON text, which can hold variables. No keys here, use auth. An empty text sends none',
+				),
 			llmParameters: z
 				.array(
 					z.strictObject({
@@ -3623,7 +3533,7 @@ export const smallestaiEndpointInputSchemas = {
 				.min(1)
 				.max(100)
 				.optional()
-				.describe('Records to give, up to 100'),
+				.describe('Records to give, up to 100. Left out, 50'),
 			cursor: z
 				.string()
 				.min(1)
@@ -3632,7 +3542,7 @@ export const smallestaiEndpointInputSchemas = {
 			from: z.iso
 				.datetime({ offset: true })
 				.optional()
-				.describe('From this time on'),
+				.describe('From this time on. Left out, 7 days before to'),
 			to: z.iso
 				.datetime({ offset: true })
 				.optional()
@@ -3666,7 +3576,7 @@ export const smallestaiEndpointInputSchemas = {
 			.min(1)
 			.max(100)
 			.optional()
-			.describe('Records to give, up to 100'),
+			.describe('Records to give, up to 100. Left out, 100'),
 		startingAfter: z
 			.string()
 			.min(1)
@@ -3703,7 +3613,7 @@ export const smallestaiEndpointInputSchemas = {
 			.min(1)
 			.max(100)
 			.optional()
-			.describe('Records on a page, up to 100'),
+			.describe('Records on a page, up to 100. Left out, 50'),
 	}),
 	'speech.create': z.strictObject({
 		text: z.string().trim().min(1).max(8000).describe('What to say'),
@@ -3947,27 +3857,69 @@ export const smallestaiEndpointInputSchemas = {
 
 export const smallestaiEndpointOutputSchemas = {
 	'agents.list': vagentsListAgentsResponse200Reply,
-	'agents.create': vagentsCreateAgentResponse201Reply,
-	'agents.duplicate': vagentsDuplicateAgentResponse201Reply,
+	'agents.create': z.looseObject({ status: z.literal(true), data: text }),
+	'agents.duplicate': z.looseObject({
+		status: z.literal(true),
+		data: vagentIdDuplicatePostResponsesContentApplicationJsonSchemaDataReply,
+	}),
 	'agents.get': vagentsGetAgentResponse200Reply,
-	'agents.update': vagentsUpdateAgentResponse200Reply,
-	'agents.archive': vagentsArchiveAgentResponse200Reply,
-	'agents.restore': vagentsArchiveAgentResponse200Reply,
+	'agents.update': z.looseObject({
+		status: z.literal(true),
+		data: text.nullish(),
+	}),
+	'agents.archive': z.looseObject({
+		status: z.literal(true),
+		data: vagentIdArchiveDeleteResponsesContentApplicationJsonSchemaDataReply.nullish(),
+	}),
+	'agents.restore': z.looseObject({
+		status: z.literal(true),
+		data: vagentIdArchiveDeleteResponsesContentApplicationJsonSchemaDataReply.nullish(),
+	}),
 	'branches.list': vagentVersioningBranchesListResponse200Reply,
-	'branches.create': vagentVersioningBranchesCreateBranchResponse201Reply,
+	'branches.create': z.looseObject({
+		status: z.literal(true),
+		data: vbranchReply,
+	}),
 	'branches.get': vagentVersioningBranchesGetResponse200Reply,
-	'branches.rename': vagentVersioningBranchesRenameResponse200Reply,
-	'branches.archive': vagentVersioningBranchesArchiveResponse200Reply,
-	'branches.makeLive': vagentVersioningBranchesMakeLiveResponse200Reply,
+	'branches.rename': z.looseObject({
+		status: z.literal(true),
+		data: vbranchReply.nullish(),
+	}),
+	'branches.archive': z.looseObject({
+		status: z.literal(true),
+		data: vagentIdBranchesBranchIdArchivePostResponsesContentApplicationJsonSchemaDataReply.nullish(),
+	}),
+	'branches.makeLive': z.looseObject({
+		status: z.literal(true),
+		data: vbranchSummaryReply.nullish(),
+	}),
 	'drafts.get': vagentVersioningBranchesGetDraftResponse200Reply,
-	'drafts.save': vagentVersioningBranchesUpdateDraftResponse200Reply,
-	'drafts.discard': vagentVersioningBranchesDiscardDraftResponse200Reply,
-	'drafts.publish': vagentVersioningBranchesPublishDraftResponse200Reply,
-	'drafts.cancelPublish': vagentVersioningBranchesCancelPublishResponse200Reply,
-	'calls.startTest': vagentVersioningBranchesTestCallResponse200Reply,
+	'drafts.save': z.looseObject({
+		status: z.literal(true),
+		data: vrevisionReply.nullish(),
+	}),
+	'drafts.discard': z.looseObject({
+		status: z.literal(true),
+		data: vagentIdBranchesBranchIdDraftDeleteResponsesContentApplicationJsonSchemaDataReply.nullish(),
+	}),
+	'drafts.publish': z.looseObject({
+		status: z.literal(true),
+		data: vpublishResultReply,
+	}),
+	'drafts.cancelPublish': z.looseObject({
+		status: z.literal(true),
+		data: vagentIdBranchesBranchIdDraftPublishCancelPostResponsesContentApplicationJsonSchemaDataReply.nullish(),
+	}),
+	'calls.startTest': z.looseObject({
+		status: z.literal(true),
+		data: vtestCallResultReply,
+	}),
 	'branches.listRevisions': vagentVersioningRevisionsListResponse200Reply,
 	'branches.getRevision': vagentVersioningRevisionsGetResponse200Reply,
-	'branches.restoreRevision': vagentVersioningRevisionsRestoreResponse200Reply,
+	'branches.restoreRevision': z.looseObject({
+		status: z.literal(true),
+		data: vpublishResultReply.nullish(),
+	}),
 	'branches.compare': vagentVersioningRevisionsDiffResponse200Reply,
 	'agents.listTemplates': z.looseObject({
 		status: flag.nullish(),
@@ -3975,20 +3927,34 @@ export const smallestaiEndpointOutputSchemas = {
 			vagentTemplateGetResponsesContentApplicationJsonSchemaDataItemsReply,
 		),
 	}),
-	'agents.createFromTemplate':
-		vagentTemplatesCreateAgentFromTemplateResponse201Reply,
+	'agents.createFromTemplate': z.looseObject({
+		status: z.literal(true),
+		data: text,
+	}),
 	'calls.list': vcallsListResponse200Reply,
 	'calls.getMany': vcallsSearchResponse200Reply,
 	'calls.get': vcallsGetResponse200Reply,
-	'calls.start': vcallsStartOutboundCallResponse200Reply,
+	'calls.start': z.looseObject({
+		status: z.literal(true),
+		data: vconversationOutboundPostResponsesContentApplicationJsonSchemaDataReply,
+	}),
 	'calls.getRecording': vrecordingsGetResponse200Reply,
 	'campaigns.list': vcampaignsListResponse200Reply,
-	'campaigns.create': vcampaignsCreateResponse201Reply,
-	'campaigns.createScheduled': vcampaignsCreateResponse201Reply,
+	'campaigns.create': z.looseObject({
+		status: z.literal(true),
+		data: vcampaignPostResponsesContentApplicationJsonSchemaDataReply,
+	}),
+	'campaigns.createScheduled': z.looseObject({
+		status: z.literal(true),
+		data: vcampaignPostResponsesContentApplicationJsonSchemaDataReply,
+	}),
 	'campaigns.get': vcampaignsGetResponse200Reply,
-	'campaigns.delete': z.looseObject({ status: flag }),
-	'campaigns.start': vcampaignsStartOrResumeResponse202Reply,
-	'campaigns.pause': z.looseObject({ status: flag }),
+	'campaigns.delete': z.looseObject({ status: z.literal(true) }),
+	'campaigns.start': z.looseObject({
+		status: z.literal(true),
+		data: vcampaignIdStartPostResponsesContentApplicationJsonSchemaDataReply.nullish(),
+	}),
+	'campaigns.pause': z.looseObject({ status: z.literal(true) }),
 	'campaigns.exportPeople':
 		vcampaignsExportCampaignResultsByAudienceMemberResponse200Reply,
 	'campaigns.exportCalls': FileOutputSchema,
@@ -3998,12 +3964,28 @@ export const smallestaiEndpointOutputSchemas = {
 			vaudienceGetResponsesContentApplicationJsonSchemaDataItemsReply,
 		),
 	}),
-	'audiences.create': vaudienceCreateAudienceWithCsvUploadResponse200Reply,
+	'audiences.create': z.looseObject({
+		status: z.literal(true),
+		data: vaudiencePostResponsesContentApplicationJsonSchemaDataReply,
+	}),
 	'audiences.get': vaudienceGetResponse200Reply,
-	'audiences.delete': vaudienceDeleteAudienceResponse200Reply,
+	'audiences.delete': z.looseObject({
+		status: z.literal(true),
+		data: z.array(open).nullish(),
+	}),
 	'audiences.listMembers': vaudienceGetAudienceMembersResponse200Reply,
-	'audiences.addMembers': vaudienceAddAudienceMembersResponse200Reply,
-	'audiences.deleteMembers': vaudienceDeleteAudienceMembersResponse200Reply,
+	'audiences.addMembers': z.looseObject({
+		status: z.literal(true),
+		data: z
+			.array(
+				vaudienceIdMembersPostResponsesContentApplicationJsonSchemaDataItemsReply,
+			)
+			.nullish(),
+	}),
+	'audiences.deleteMembers': z.looseObject({
+		status: z.literal(true),
+		data: vaudienceIdMembersDeleteResponsesContentApplicationJsonSchemaDataReply.nullish(),
+	}),
 	'audiences.searchMembers': vaudienceSearchAudienceMembersResponse200Reply,
 	'numbers.list': vphoneNumbersListAllPhoneNumbersPlatformSipResponse200Reply,
 	'numbers.searchAvailable': z.looseObject({
@@ -4014,8 +3996,14 @@ export const smallestaiEndpointOutputSchemas = {
 	}),
 	'numbers.getRentPrice':
 		vphoneNumbersPreviewProratedRentalCostForRentingAphoneNumberTodayResponse200Reply,
-	'numbers.rent': vphoneNumbersRentResponse200Reply,
-	'numbers.release': vphoneNumbersReleaseResponse200Reply,
+	'numbers.rent': z.looseObject({
+		status: z.literal(true),
+		data: vproductRentNumberPostResponsesContentApplicationJsonSchemaDataReply,
+	}),
+	'numbers.release': z.looseObject({
+		status: z.literal(true),
+		data: vproductReleaseNumberPostResponsesContentApplicationJsonSchemaDataReply.nullish(),
+	}),
 	'numbers.listInboundTrunks': z.looseObject({
 		status: flag.nullish(),
 		data: z.array(vsipInboundTrunkReply),
@@ -4025,40 +4013,64 @@ export const smallestaiEndpointOutputSchemas = {
 		data: z.array(vsipOutboundTrunkReply),
 	}),
 	'numbers.listOfAgent': vagentTelephonyListAnswersResponse200Reply,
-	'numbers.attach': vagentTelephonyAttachAnswerResponse201Reply,
-	'numbers.detach': vagentTelephonyDetachAnswerResponse200Reply,
-	'numbers.setTransfer': vagentTelephonySetTransferSourceResponse200Reply,
+	'numbers.attach': z.looseObject({
+		status: z.literal(true),
+		data: vagentTelephonyBindingReply.nullish(),
+	}),
+	'numbers.detach': z.looseObject({
+		status: z.literal(true),
+		data: vagentAgentIdAnswersSourceIdDeleteResponsesContentApplicationJsonSchemaDataReply.nullish(),
+	}),
+	'numbers.setTransfer': z.looseObject({
+		status: z.literal(true),
+		data: vagentAgentIdTransferSourcePutResponsesContentApplicationJsonSchemaDataReply.nullish(),
+	}),
 	'knowledge.list': z.looseObject({
 		status: flag.nullish(),
 		data: z.array(vknowledgeBaseReply),
 	}),
-	'knowledge.create': vknowledgeBaseCreateResponse201Reply,
+	'knowledge.create': z.looseObject({ status: z.literal(true), data: text }),
 	'knowledge.get': vknowledgeBaseGetResponse200Reply,
-	'knowledge.update': z.looseObject({ status: flag }),
-	'knowledge.delete': z.looseObject({ status: flag }),
+	'knowledge.update': z.looseObject({ status: z.literal(true) }),
+	'knowledge.delete': z.looseObject({ status: z.literal(true) }),
 	'knowledge.listFiles': z.looseObject({
 		status: flag.nullish(),
 		data: z.array(vknowledgeBaseItemReply),
 	}),
-	'knowledge.deleteFile': z.looseObject({ status: flag }),
-	'knowledge.uploadFile': z.looseObject({ status: flag }),
+	'knowledge.deleteFile': z.looseObject({ status: z.literal(true) }),
+	'knowledge.uploadFile': z.looseObject({ status: z.literal(true) }),
 	'knowledge.listSitemap': vknowledgeBaseExtractSitemapUrlsResponse200Reply,
-	'knowledge.addPages': vknowledgeBaseScrapeUrlsResponse200Reply,
+	'knowledge.addPages': z.looseObject({
+		status: z.literal(true),
+		data: map.nullish(),
+	}),
 	'knowledge.listPages': z.looseObject({
 		status: flag.nullish(),
 		data: z.array(
 			vknowledgebaseIdScrapedUrlsGetResponsesContentApplicationJsonSchemaDataItemsReply,
 		),
 	}),
-	'knowledge.deletePage': z.looseObject({ status: flag }),
+	'knowledge.deletePage': z.looseObject({ status: z.literal(true) }),
 	'tools.list': z.looseObject({
 		status: flag.nullish(),
 		data: z.array(vtoolResourceReply),
 	}),
-	'tools.create': vtoolsCreateToolResponse201Reply,
-	'tools.update': vtoolsUpdateToolResponse200Reply,
-	'tools.delete': vtoolsDeleteToolResponse200Reply,
-	'tools.duplicate': vtoolsDuplicateToolResponse201Reply,
+	'tools.create': z.looseObject({
+		status: z.literal(true),
+		data: vtoolResourceReply,
+	}),
+	'tools.update': z.looseObject({
+		status: z.literal(true),
+		data: vtoolResourceReply.nullish(),
+	}),
+	'tools.delete': z.looseObject({
+		status: z.literal(true),
+		data: text.nullish(),
+	}),
+	'tools.duplicate': z.looseObject({
+		status: z.literal(true),
+		data: vtoolResourceReply,
+	}),
 	'tools.listSecrets': z.looseObject({
 		status: flag.nullish(),
 		data: z.array(vsecretReply),
@@ -4083,8 +4095,10 @@ export const smallestaiEndpointOutputSchemas = {
 	'analytics.getAttempts': vanalyticsGetAttemptCohortResponse200Reply,
 	'webhooks.list': vwebhooksGetWebhooksResponse200Reply,
 	'account.getConcurrency': vconcurrencyGetConcurrencyResponse200Reply,
-	'account.setConcurrency':
-		vconcurrencyUpdateConcurrencyReservationsResponse200Reply,
+	'account.setConcurrency': z.looseObject({
+		status: z.literal(true),
+		data: vconcurrencyReservationsPutResponsesContentApplicationJsonSchemaDataReply.nullish(),
+	}),
 	'account.getBalance': z.looseObject({
 		success: flag.nullish(),
 		data: vbillingBalanceResponseDataReply,
@@ -4108,7 +4122,10 @@ export const smallestaiEndpointOutputSchemas = {
 	'account.get': vuserGetUserDetailsResponse200Reply,
 	'account.getPlan': vuserGetSubscriptionResponse200Reply,
 	'calls.listRetries': vconversationsListRetryAttemptsResponse200Reply,
-	'calls.stop': vabortCallResponseReply,
+	'calls.stop': z.looseObject({
+		status: z.literal(true),
+		data: vabortCallResponseDataReply.nullish(),
+	}),
 	'calls.listDoNotCall': vdncListResponse200Reply,
 	'speech.create': FileOutputSchema,
 	'voices.list': z.looseObject({
@@ -4121,7 +4138,10 @@ export const smallestaiEndpointOutputSchemas = {
 			mwavesV1VoiceCloningGetResponsesContentApplicationJsonSchemaDataItemsReply,
 		),
 	}),
-	'voices.clone': mvoiceCloningCreateVoiceCloneResponse200Reply,
+	'voices.clone': z.looseObject({
+		message: text.nullish(),
+		data: mwavesV1VoiceCloningPostResponsesContentApplicationJsonSchemaDataReply,
+	}),
 	'pronunciations.list': z.array(mpronunciationDictReply),
 	'pronunciations.create': z.looseObject({
 		id: text,
@@ -4132,13 +4152,27 @@ export const smallestaiEndpointOutputSchemas = {
 	'pronunciations.update': z.looseObject({
 		id: text,
 		name: text.nullish(),
-		items: z.array(mpronunciationItemReply).nullish(),
+		items: z.array(mpronunciationItemReply),
 	}),
-	'pronunciations.delete': z.looseObject({ id: text, deleted: flag.nullish() }),
-	'speech.transcribe': z.union([
-		mtranscriptionResponseReply,
-		masyncAcceptedReply,
-	]),
+	'pronunciations.delete': z.looseObject({
+		id: text,
+		deleted: z.literal(true),
+	}),
+	'speech.transcribe': z.looseObject({
+		status: text.nullish(),
+		transcription: text,
+		words: z.array(mwordReply).nullish(),
+		utterances: z.array(mutteranceReply).nullish(),
+		detected_language: text.nullish(),
+		language_confidence: count.nullish(),
+		mixed_language_detected: flag.nullish(),
+		language: text.nullish(),
+		metadata: mtranscriptionResponseMetadataReply.nullish(),
+		request_id: text.nullish(),
+		totalBytes: count.nullish(),
+		gender: text.nullish(),
+		emotions: z.record(z.string(), id).nullish(),
+	}),
 	'account.getModelUsage': z.looseObject({
 		rows: z.array(musageBreakdownResponseRowsItemsReply),
 	}),

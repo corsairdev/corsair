@@ -39,7 +39,7 @@ export const routes = {
 		query: ['draftId', 'versionId'],
 		riskLevel: 'read',
 		description:
-			'Gives an agent with its live settings and prompt, or those of a draft or revision.',
+			'Gives an agent with its live settings and prompt, or those of a draft or revision. Of the addresses it calls only the server is shown.',
 	},
 	'agents.update': {
 		method: 'PATCH',
@@ -116,7 +116,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			'Changes the draft of a branch: prompt, voice, language and more. Calls do not change before drafts.publish. Settings left out stay. Read agents.get with the draftId before you publish.',
+			'Changes the draft of a branch: prompt, voice, language and more. Calls do not change before drafts.publish. Settings left out stay. The saved ones are read first where Smallest AI takes only the whole of a part. Read agents.get with the draftId before you publish.',
 	},
 	'drafts.discard': {
 		method: 'DELETE',
@@ -132,13 +132,14 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			'Publishes the draft of a branch. On the live branch, calls use it as soon as its security check has passed.',
+			'Publishes the draft of a branch. On the live branch, calls use it as soon as its security check has passed. With the state scanning it is not live yet and the old revision still answers: look at branches.listRevisions with limit 1.',
 	},
 	'drafts.cancelPublish': {
 		method: 'POST',
 		path: '/atoms/v1/agent/{agentId}/branches/{branchId}/draft/publish/cancel',
 		riskLevel: 'destructive',
-		description: 'Stops a publication whose security check still runs.',
+		description:
+			'Stops a publication whose security check still runs. cancelled is false when none was running.',
 	},
 	'calls.startTest': {
 		method: 'POST',
@@ -146,14 +147,15 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			'Phones a real number to try a branch, a revision or a draft. It costs credits.',
+			'Phones a real number to try a branch, a revision or a draft. Only call somebody who agreed to it. It costs credits.',
 	},
 	'branches.listRevisions': {
 		method: 'GET',
 		path: '/atoms/v1/agent/{agentId}/branches/{branchId}/revisions',
 		query: ['limit', 'skip'],
 		riskLevel: 'read',
-		description: 'Lists the published revisions of a branch, newest first.',
+		description:
+			'Lists the published revisions of a branch, newest first. With limit 1 it tells whether the last publication is live yet: its status is published then.',
 	},
 	'branches.getRevision': {
 		method: 'GET',
@@ -240,7 +242,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			'Phones a real person right away and lets the agent talk to them. It costs credits.',
+			'Phones a real person right away and lets the agent talk to them. Only call somebody who agreed to be called by an AI voice and to be recorded, at an hour that suits them. It costs credits.',
 	},
 	'calls.getRecording': {
 		method: 'GET',
@@ -263,7 +265,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'write',
 		description:
-			'Makes a campaign as a draft. Nobody is called before campaigns.start.',
+			'Makes a campaign as a draft. Nobody is called before campaigns.start. Everybody in the audience must have agreed to be called, and lists that were bought or rented are not allowed.',
 	},
 	'campaigns.createScheduled': {
 		method: 'POST',
@@ -271,7 +273,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			'Makes a campaign that starts by itself at a set time, and then phones everybody in the audience. It costs credits.',
+			'Makes a campaign that starts by itself at a set time, and then phones everybody in the audience, at whatever hour it is there. Who does not answer is called again, 3 times and 15 minutes apart unless you give other values. Compare the audience with calls.listDoNotCall first: Smallest AI does not say that a campaign leaves those numbers out. It costs credits.',
 	},
 	'campaigns.get': {
 		method: 'GET',
@@ -284,21 +286,22 @@ export const routes = {
 		path: '/atoms/v1/campaign/{campaignId}',
 		riskLevel: 'destructive',
 		irreversible: true,
-		description: 'Deletes a campaign for good.',
+		description:
+			'Deletes a campaign for good. Pause a running one first and wait until its status is paused.',
 	},
 	'campaigns.start': {
 		method: 'POST',
 		path: '/atoms/v1/campaign/{campaignId}/start',
 		riskLevel: 'destructive',
 		description:
-			'Starts a campaign or goes on with a paused one: it phones everybody in the audience, and again if they do not answer. It costs credits.',
+			'Starts a campaign at once, at whatever hour it is there: it phones everybody in the audience, and who does not answer again, 3 times and 15 minutes apart unless the campaign says otherwise. A paused one goes on where it stopped. What a finished one does is not documented. Compare the audience with calls.listDoNotCall first: Smallest AI does not say that a campaign leaves those numbers out. It costs credits.',
 	},
 	'campaigns.pause': {
 		method: 'POST',
 		path: '/atoms/v1/campaign/{campaignId}/pause',
 		riskLevel: 'destructive',
 		description:
-			'Pauses a campaign. It takes a moment: campaigns.get shows when its status is paused.',
+			'Pauses a campaign. It takes a moment: campaigns.get shows when its status is paused. Calls that run already go on to their end.',
 	},
 	'campaigns.exportPeople': {
 		method: 'GET',
@@ -356,7 +359,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			'Adds people to an audience. A campaign that uses it may phone them.',
+			'Adds people to an audience. A campaign that uses it may phone them. Read added and skipped in the reply: people who are in it already or have no phone number are skipped.',
 	},
 	'audiences.deleteMembers': {
 		method: 'DELETE',
@@ -364,7 +367,8 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		irreversible: true,
-		description: 'Takes people out of an audience for good.',
+		description:
+			'Takes people out of an audience for good. If nobody is left, the audience itself may be deleted.',
 	},
 	'audiences.searchMembers': {
 		method: 'GET',
@@ -544,7 +548,7 @@ export const routes = {
 		path: '/atoms/v1/tool',
 		riskLevel: 'read',
 		description:
-			'Lists the tools agents can use in a call, without header values.',
+			'Lists the tools agents can use in a call, without header and body values. Of their addresses only the server is shown.',
 	},
 	'tools.create': {
 		method: 'POST',
@@ -560,7 +564,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			'Changes a tool at once for every agent that uses it, also in calls. Fields left out stay.',
+			'Changes a tool at once for every agent that uses it, also in calls. Fields left out stay. The tool is read first and then saved whole, so a change that somebody else makes in the same moment is lost.',
 	},
 	'tools.delete': {
 		method: 'DELETE',
@@ -699,7 +703,7 @@ export const routes = {
 		path: '/atoms/v1/webhook',
 		riskLevel: 'read',
 		description:
-			'Lists webhooks and the agents they belong to, without signing secrets.',
+			'Lists webhooks and the agents they belong to, without signing secrets. Of their addresses only the server is shown.',
 	},
 	'account.getConcurrency': {
 		method: 'GET',
@@ -728,7 +732,7 @@ export const routes = {
 		query: ['limit', 'cursor', 'from', 'to', 'type'],
 		riskLevel: 'read',
 		description:
-			'Lists what credits were spent on and bought, over at most 90 days.',
+			'Lists what credits were spent on and bought: the last 7 days unless you give from, and at most 90 days.',
 	},
 	'account.getSpend': {
 		method: 'GET',
@@ -772,7 +776,8 @@ export const routes = {
 		path: '/atoms/v1/conversation/abort',
 		body: 'json',
 		riskLevel: 'destructive',
-		description: 'Ends a call, also one that is waiting or going on.',
+		description:
+			'Ends a call, also one that is waiting or going on. A call that was answered is still charged, and a stopped call of a campaign is not tried again.',
 	},
 	'calls.listDoNotCall': {
 		method: 'GET',
@@ -810,7 +815,7 @@ export const routes = {
 		files: ['file'],
 		riskLevel: 'destructive',
 		description:
-			'Makes a voice that sounds like the person in a recording. Only do this for somebody who agreed to it.',
+			'Makes a voice that sounds like the person in a recording. Only do this for somebody who agreed to it. Smallest AI can ask for proof of that.',
 	},
 	'pronunciations.list': {
 		method: 'GET',

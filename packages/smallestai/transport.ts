@@ -38,6 +38,8 @@ export type Target = {
 /** What a failed reply says, in our own words. `code` and `fields` come from the API. */
 export type Problem = {
 	text?: string;
+	/** Set where the server gives a status that means something else in general. */
+	status?: number;
 	// Read from an untrusted reply and checked before use.
 	code?: unknown;
 	// Read from an untrusted reply and checked before use.
@@ -117,7 +119,7 @@ function segment(name: string, value: unknown) {
 	if (
 		(typeof value !== 'string' && typeof value !== 'number') ||
 		!text ||
-		/^\.{1,2}$|[\\/\u0000-\u001f\u007f]/.test(text)
+		/^\.{1,2}$|^\s|\s$|[\\/%?#\u0000-\u001f\u007f]/.test(text)
 	)
 		throw new Error(`Invalid ${name}`);
 	return encodeURIComponent(text);
@@ -263,25 +265,26 @@ export async function run(
 		const fields = (Array.isArray(found.fields) ? found.fields : [])
 			.filter((name) => typeof name === 'string' && safe(name))
 			.slice(0, 12);
-		return { code, fields, text: found.text };
+		return { code, fields, text: found.text, status: found.status ?? status };
 	};
 	if (!response.ok) {
 		const body = await read(response, MB).catch(() => Buffer.alloc(0));
-		const { code, fields, text } = explain(parse(body.toString('utf8')));
+		const told = explain(parse(body.toString('utf8')));
+		const { code, fields, text } = told;
 		const words =
 			text ??
-			WORDS[status] ??
+			WORDS[told.status] ??
 			(status >= 500 ? 'the server had a fault' : 'the request failed');
 		throw new ApiError(
 			{ method: route.method, url: id },
 			{
 				url: id,
 				ok: false,
-				status,
+				status: told.status,
 				statusText: 'Request failed',
 				body: undefined,
 			},
-			`Smallest AI ${id} failed (${status}${code}): ${words}.` +
+			`Smallest AI ${id} failed (${told.status}${code}): ${words}.` +
 				(fields.length ? ` Check ${fields.join(', ')}.` : '') +
 				(status >= 500 ? warning : ''),
 			{ retryAfter: retryAfter(response) },
@@ -308,9 +311,12 @@ export async function run(
 		);
 	};
 	if (file) {
-		// A file has a name; JSON without one can be a refusal.
-		if (type === 'application/json' && !filename(response))
-			checked(parse(bytes.toString('utf8')));
+		// Neither audio nor a CSV file is ever JSON, so that is an answer in words.
+		const said = bytes.length < MB ? parse(bytes.toString('utf8')) : undefined;
+		if (said !== undefined || /json|html/i.test(type ?? '')) {
+			checked(said);
+			throw new Error(`Smallest AI ${id}: the answer is not a file.${warning}`);
+		}
 		if (!bytes.length) throw new Error(`Smallest AI ${id}: the file is empty.`);
 		return toFileOutput(
 			bytes,
