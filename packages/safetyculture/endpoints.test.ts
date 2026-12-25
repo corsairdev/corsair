@@ -67,7 +67,11 @@ it('has a request fixture for every route', () => {
 
 it.each(cases)('$id sends $method and reads the reply', async (c) => {
 	const spy = mock().mockResolvedValueOnce(
-		reply(c.response, c.status ? { status: c.status } : undefined),
+		byId[c.id]!.stream
+			? new Response(
+					[c.response, c.response].map((r) => JSON.stringify(r)).join('\n'),
+				)
+			: reply(c.response, c.status ? { status: c.status } : undefined),
 	);
 	expect(await call(c.id, c.args)).toEqual(
 		byId[c.id]!.empty ? null : (c.result ?? c.response),
@@ -136,6 +140,32 @@ it('keeps path values inside their segment', async () => {
 			}
 	expect(checked).toBeGreaterThan(0);
 	expect(spy).not.toHaveBeenCalled();
+});
+describe('answers that come as a stream', () => {
+	const read = async (text: string, status = 200) => {
+		mock().mockResolvedValueOnce(new Response(text, { status }));
+		return call('inspections.getAnswers', { id: 'a1' });
+	};
+	const one = { result: { question_id: 'q1', note: '} "{ \\' } };
+	it('reads each one, with or without something between them', async () => {
+		const text = JSON.stringify(one);
+		for (const gap of ['', '\n', ' ', ',\n'])
+			expect(await read(text + gap + text)).toEqual({ answers: [one, one] });
+		expect(await read('')).toEqual({ answers: [] });
+	});
+	it('fails when it breaks off or ends in an error, instead of giving half of it', async () => {
+		const text = JSON.stringify(one);
+		for (const bad of [
+			text + '{"result":',
+			text + '"',
+			'<html>',
+			'[' + text + ']',
+		])
+			await expect(read(bad)).rejects.toThrow('unreadable reply');
+		await expect(
+			read(text + '{"error":{"code":13,"message":"private"}}'),
+		).rejects.toThrow('failed with 400');
+	});
 });
 it('names an unknown field without sending it', async () => {
 	const spy = mock();
@@ -238,6 +268,7 @@ it('does not return a refusal inside a 200 as a record', async () => {
 });
 // Each of these publishes, shares, or replaces or removes something saved.
 it.each([
+	'issues.create',
 	'inspections.setAccess',
 	'inspections.share',
 	'inspections.revealReportLink',
@@ -261,6 +292,7 @@ it.each([
 	expect(endpointMeta[id].riskLevel).toBe('destructive');
 });
 it.each<[string, Json, string]>([
+	['users.list', { body: {} }, 'body.list_all'],
 	[
 		'actions.create',
 		{ body: { title: 'a', suppress_create_notifications: false } },

@@ -126,48 +126,13 @@ const inTypeFilter = z.strictObject({
 		),
 	type_id: identifier.optional().describe('Filter by asset type ID.'),
 });
-const inFieldAttributeFilter = z.strictObject({
-	field_id: identifier
-		.optional()
-		.describe(
-			'Field UUID. Stable across renames; preferred for production integrations.',
-		),
-	field_name: z
-		.string()
-		.optional()
-		.describe(
-			"Field name as returned by ListFields. Resolved against the org's field catalogue at request time. Unknown names return InvalidArgument.",
-		),
-	values: z
-		.array(z.string())
-		.optional()
-		.describe(
-			'Values to match. Matched with ANY (OR) semantics — a user is included if they hold any of these values for the specified field. Maximum 100 values. Required unless timestamp_range is set; the two are mutually exclusive.',
-		),
-	timestamp_range: z
-		.strictObject({
-			from: moment
-				.optional()
-				.describe('Inclusive lower bound (>=). Omit for an open lower bound.'),
-			to: moment
-				.optional()
-				.describe('Inclusive upper bound (<=). Omit for an open upper bound.'),
-		})
-		.optional()
-		.describe(
-			'Inclusive datetime range for TIMESTAMP fields only. Mutually exclusive with values; at least one of from/to must be set. Bounds are absolute UTC instants compared against the stored value. Caller-timezone / wall-clock ranges are out of scope; use an absolute instant.',
-		),
-});
 
 const inspectionsSearchInput = z.strictObject({
 	field: z
 		.array(z.enum(['audit_id', 'modified_at', 'template_id']))
 		.min(1)
 		.optional()
-		.describe('What to return. Left out, only audit_id.')
-		.describe(
-			'The fields to return. Defaults to just `audit_id`. - audit_id: Include `audit_id` in the response. - modified_at: Include `modified_at` in the response. - template_id: Include `template_id` in the response.',
-		),
+		.describe('What to return. Left out, only audit_id.'),
 	order: z
 		.enum(['asc', 'desc'])
 		.optional()
@@ -341,8 +306,7 @@ const inspectionsExportInput = z.strictObject({
 				}),
 			)
 			.min(1)
-			.max(1)
-			.describe('List of report configurations'),
+			.max(1),
 		type: z
 			.enum(['DOCUMENT_TYPE_PDF', 'DOCUMENT_TYPE_WORD'])
 			.describe('The requested file type for the export'),
@@ -480,10 +444,7 @@ const actionsListInput = z.strictObject({
 			.describe(
 				'Each filter names one field, such as {"status_id":{"operator":"FILTER_OPERATOR_IN","value":["17e793a1-26a3-4ecd-99ca-f38ecc6eaa2e"]}}.',
 			)
-			.optional()
-			.describe(
-				'The array of filters to apply in your request. You can apply multiple filters in a single request.',
-			),
+			.optional(),
 		include_custom_field_values: z
 			.boolean()
 			.optional()
@@ -523,10 +484,7 @@ const actionsCreateInput = z.strictObject({
 			.describe(
 				'To do 17e793a1-26a3-4ecd-99ca-f38ecc6eaa2e, in progress 20ce0cb1-387a-47d4-8c34-bc6fd3be0e27, complete 7223d809-553e-4714-a038-62dc98f3fbf3, cannot do 06308884-41c2-4ee0-9da7-5676647d3d75.',
 			)
-			.optional()
-			.describe(
-				"ID of the action's status If not set, this action will be stored with the default status(to do).",
-			),
+			.optional(),
 		due_at: moment.optional().describe('Date/time this action is due'),
 		inspection_id: identifier
 			.optional()
@@ -588,10 +546,7 @@ const actionsCreateAndNotifyInput = z.strictObject({
 			.describe(
 				'To do 17e793a1-26a3-4ecd-99ca-f38ecc6eaa2e, in progress 20ce0cb1-387a-47d4-8c34-bc6fd3be0e27, complete 7223d809-553e-4714-a038-62dc98f3fbf3, cannot do 06308884-41c2-4ee0-9da7-5676647d3d75.',
 			)
-			.optional()
-			.describe(
-				"ID of the action's status If not set, this action will be stored with the default status(to do).",
-			),
+			.optional(),
 		due_at: moment.optional().describe('Date/time this action is due'),
 		inspection_id: identifier
 			.optional()
@@ -652,9 +607,6 @@ const actionsSetStatusInput = z.strictObject({
 			.min(1)
 			.describe(
 				'To do 17e793a1-26a3-4ecd-99ca-f38ecc6eaa2e, in progress 20ce0cb1-387a-47d4-8c34-bc6fd3be0e27, complete 7223d809-553e-4714-a038-62dc98f3fbf3, cannot do 06308884-41c2-4ee0-9da7-5676647d3d75.',
-			)
-			.describe(
-				'The ID of the status you\'re updating the action or issue to. An issue can be in an "Open" or "Resolved" status, where each status is represented by hardcoded UUID values. Issue statuses: - Open: `547ed646-5e34-4732-bb54-a199d304368a`. - Resolved: `450484b1-56cd-4784-9b49-a3cf97d0c0ad`.',
 			),
 	}),
 });
@@ -775,10 +727,7 @@ const issuesListInput = z.strictObject({
 			.describe(
 				'Each filter names one field, such as {"category_id":{"operator":"FILTER_OPERATOR_IN","value":["…"]}}.',
 			)
-			.optional()
-			.describe(
-				'An array of filters can be provided in the request to filter the issues.',
-			),
+			.optional(),
 	}),
 });
 const issuesGetInput = z.strictObject({
@@ -840,10 +789,7 @@ const issuesCreateInput = z.strictObject({
 				}),
 			)
 			.describe('Answers to the questions of the category.')
-			.optional()
-			.describe(
-				'An array of all, if any, custom questions that have been answered for this issue.',
-			),
+			.optional(),
 		occurred_at: moment
 			.optional()
 			.describe('Date and time this incident occurred at'),
@@ -883,9 +829,6 @@ const issuesSetStatusInput = z.strictObject({
 			])
 			.describe(
 				'Open 547ed646-5e34-4732-bb54-a199d304368a, resolved 450484b1-56cd-4784-9b49-a3cf97d0c0ad.',
-			)
-			.describe(
-				'The ID of the status you\'re updating the action or issue to. An issue can be in an "Open" or "Resolved" status, where each status is represented by hardcoded UUID values. Issue statuses: - Open: `547ed646-5e34-4732-bb54-a199d304368a`. - Resolved: `450484b1-56cd-4784-9b49-a3cf97d0c0ad`.',
 			),
 	}),
 });
@@ -1055,9 +998,12 @@ const assetsSetFieldsInput = z.strictObject({
 const assetsMoveInput = z.strictObject({
 	id: segment.describe('Identifier of the asset to move.'),
 	body: z.strictObject({
-		new_parent_id: identifier.describe(
-			'Identifier of the new parent asset. Omit to detach the asset (and its subtree) to become a root.',
-		),
+		new_parent_id: z
+			.string()
+			.min(1)
+			.describe(
+				'The asset to put it below. assets.detach takes it out instead.',
+			),
 	}),
 });
 const assetsDetachInput = z.strictObject({
@@ -1306,83 +1252,19 @@ const schedulesDeleteInput = z.strictObject({
 });
 const usersListInput = z.strictObject({
 	body: z.strictObject({
-		filters: z
-			.strictObject({
-				user_ids: z
-					.array(identifier)
-					.optional()
-					.describe(
-						'Filter by user UUID. Maximum 100 IDs. ANY (OR) semantics within the list.',
-					),
-				usernames: z
-					.array(z.string())
-					.optional()
-					.describe(
-						'Filter by exact username (login name). Maximum 100 entries. ANY (OR) semantics within the list.',
-					),
-				field_attributes: z
-					.array(inFieldAttributeFilter)
-					.optional()
-					.describe(
-						"Filter by user field values. Maximum 100 entries. AND semantics across entries; ANY semantics within each entry's values. An unknown field_id or field_name returns InvalidArgument.",
-					),
-				seat_types: z
-					.array(
-						z.enum([
-							'SUBSCRIPTION_SEAT_TYPE_PREMIUM',
-							'SUBSCRIPTION_SEAT_TYPE_COLLABORATOR',
-							'SUBSCRIPTION_SEAT_TYPE_LITE',
-							'SUBSCRIPTION_SEAT_TYPE_SERVICE_USER',
-							'SUBSCRIPTION_SEAT_TYPE_SUPPORT',
-						]),
-					)
-					.optional()
-					.describe(
-						'Filter by subscription seat type. Maximum 5 entries (one per valid seat type). ANY (OR) semantics within the list. UNSPECIFIED values are ignored.',
-					),
-				statuses: z
-					.array(
-						z.enum([
-							'USER_ACTIVE_STATUS_ACTIVE',
-							'USER_ACTIVE_STATUS_DEACTIVATED',
-						]),
-					)
-					.optional()
-					.describe(
-						'Filter by user active status. Maximum 2 entries. ANY (OR) semantics within the list. UNSPECIFIED values are ignored.',
-					),
-				mobile_phone_statuses: z
-					.array(
-						z.enum([
-							'MOBILE_PHONE_STATUS_NONE',
-							'MOBILE_PHONE_STATUS_UNVERIFIED',
-							'MOBILE_PHONE_STATUS_VERIFIED',
-						]),
-					)
-					.optional()
-					.describe(
-						'Filter by mobile phone verification status (none, unverified, verified). Maximum 3 entries. ANY (OR) semantics within the list. UNSPECIFIED values are ignored.',
-					),
-			})
-			.optional()
-			.describe(
-				'Filter criteria. AND semantics across all populated filter fields. At least one filter must be set, or list_all must be true.',
-			),
 		list_all: z
-			.boolean()
-			.optional()
+			.literal(true)
 			.describe(
-				'Set to true to return all active users in the org with no filter applied. Required when filters is empty or absent. Prevents accidental full org scans.',
+				'Mitti wants this, so that nobody reads the whole list by accident.',
 			),
 		page_size: z
 			.number()
 			.int()
-			.optional()
-			.describe(
-				'Maximum number of users to return per page. Range: 1–200. Defaults to 50.',
-			),
-		page_token: z
-			.string()
+			.min(1)
+			.max(200)
+			.describe('Up to 200. The default is 50.')
+			.optional(),
+		page_token: next
 			.optional()
 			.describe(
 				'Opaque pagination cursor returned by a previous ListUsers response. Omit to start from the beginning.',
@@ -1490,8 +1372,7 @@ const groupsRemoveUserInput = z.strictObject({
 		.regex(/^role_[\w-]+$/)
 		.describe(
 			'Starts with role_. The ID of the organization is refused, because that would remove the user from it.',
-		)
-		.describe('The ID of the group or organization to remove the user from.'),
+		),
 	user_id: segment.describe('The ID of the user to remove.'),
 });
 const sitesListInput = z.strictObject({
@@ -1742,24 +1623,10 @@ const investigationsListInput = z.strictObject({
 		),
 });
 const investigationsGetInput = z.strictObject({
-	investigation_id: segment.describe(
-		'optional (if sequence_id is set). Investigation UUID to get',
-	),
-	sequence_id: identifier
-		.optional()
-		.describe(
-			'optional (if investigation_id is set). Investigation sequence ID to fetch',
-		),
+	investigation_id: segment.describe('From investigations.list.'),
 });
 const investigationsListActionsInput = z.strictObject({
-	investigation_id: segment.describe(
-		'optional (if sequence_id is set). Investigation UUID to get',
-	),
-	sequence_id: identifier
-		.optional()
-		.describe(
-			'optional (if investigation_id is set). Investigation sequence ID to fetch',
-		),
+	investigation_id: segment.describe('From investigations.list.'),
 	page_size: z.number().int().describe('The number of results to return'),
 	page_token: z
 		.string()
@@ -1778,14 +1645,7 @@ const investigationsListActionsInput = z.strictObject({
 		),
 });
 const investigationsListIssuesInput = z.strictObject({
-	investigation_id: segment.describe(
-		'optional (if sequence_id is set). Investigation UUID to get',
-	),
-	sequence_id: identifier
-		.optional()
-		.describe(
-			'optional (if investigation_id is set). Investigation sequence ID to fetch',
-		),
+	investigation_id: segment.describe('From investigations.list.'),
 	page_size: z.number().int().describe('The number of results to return'),
 	page_token: z
 		.string()
@@ -1939,11 +1799,9 @@ const trainingListCoursesInput = z.strictObject({
 		.optional()
 		.describe('[Optional] The The minimum modified date of the course.'),
 	publicationStatus: z
-		.enum(['PUBLICATION_STATUS_PUBLISHED'])
+		.literal('PUBLICATION_STATUS_PUBLISHED')
 		.optional()
-		.describe(
-			'[Optional] The publication status of the course. - PUBLICATION_STATUS_UNKNOWN: Unknown publication status - PUBLICATION_STATUS_PUBLISHED: course is published',
-		),
+		.describe('Only courses that are published.'),
 	courseIds: z
 		.array(z.string())
 		.min(1)
@@ -2047,7 +1905,7 @@ const trainingListProgressInput = z.strictObject({
 		])
 		.optional()
 		.describe(
-			'(optional) Specifies a filter by a specific completion status. For example, return only completed entries. - COMPLETION_STATUS_UNSPECIFIED: An unspecified status. Treated as COMPLETION_STATUS_ALL. - COMPLETION_STATUS_ALL: Return entries in any completion state. - COMPLETION_STATUS_COMPLETED: Return only completed entries.',
+			'(optional) Specifies a filter by a specific completion status. For example, return only completed entries.- COMPLETION_STATUS_ALL: Return entries in any completion state. - COMPLETION_STATUS_COMPLETED: Return only completed entries.',
 		),
 });
 const trainingSetAssignmentsInput = z.strictObject({
@@ -2729,176 +2587,159 @@ const inspectionsGetDetailsOutput = z.looseObject({
 		.nullish(),
 });
 const inspectionsGetAnswersOutput = z.looseObject({
-	result: z
-		.looseObject({
-			question_id: reference.nullish(),
-			modified_at: z.string().nullish(),
-			text_answer: z
+	answers: z.array(
+		z.looseObject({
+			result: z
 				.looseObject({
-					answer: z.string().nullish(),
-					attachments: z
+					question_id: reference.nullish(),
+					modified_at: z.string().nullish(),
+					text_answer: z
 						.looseObject({
-							note: z.string().nullish(),
-							media: z
-								.array(
-									z.looseObject({
-										media: z
-											.looseObject({
-												id: reference.nullish(),
-												token: z.string().nullish(),
-												filename: z.string().nullish(),
-												media_type: z.string().nullish(),
-											})
-											.nullish(),
-										filename: z.string().nullish(),
-										created_at: z.string().nullish(),
-									}),
-								)
-								.nullish(),
-						})
-						.nullish(),
-				})
-				.nullish(),
-			datetime_answer: z
-				.looseObject({
-					answer: z.string().nullish(),
-					attachments: z
-						.looseObject({
-							note: z.string().nullish(),
-							media: z
-								.array(
-									z.looseObject({
-										media: z
-											.looseObject({
-												id: reference.nullish(),
-												token: z.string().nullish(),
-												filename: z.string().nullish(),
-												media_type: z.string().nullish(),
-											})
-											.nullish(),
-										filename: z.string().nullish(),
-										created_at: z.string().nullish(),
-									}),
-								)
-								.nullish(),
-						})
-						.nullish(),
-				})
-				.nullish(),
-			address_answer: z
-				.looseObject({
-					location_text: z.string().nullish(),
-					location: z
-						.looseObject({
-							name: z.string().nullish(),
-							thoroughfare: z.string().nullish(),
-							sub_thoroughfare: z.string().nullish(),
-							locality: z.string().nullish(),
-							sub_locality: z.string().nullish(),
-							administrative_area: z.string().nullish(),
-							sub_administrative_area: z.string().nullish(),
-							postal_code: z.string().nullish(),
-							country: z.string().nullish(),
-							iso_country_code: z.string().nullish(),
-							geo_position: z
+							answer: z.string().nullish(),
+							attachments: z
 								.looseObject({
-									longitude: numeric.nullish(),
-									latitude: numeric.nullish(),
-									accuracy: numeric.nullish(),
+									note: z.string().nullish(),
+									media: z
+										.array(
+											z.looseObject({
+												media: z
+													.looseObject({
+														id: reference.nullish(),
+														token: z.string().nullish(),
+														filename: z.string().nullish(),
+														media_type: z.string().nullish(),
+													})
+													.nullish(),
+												filename: z.string().nullish(),
+												created_at: z.string().nullish(),
+											}),
+										)
+										.nullish(),
 								})
 								.nullish(),
 						})
 						.nullish(),
-					attachments: z
+					datetime_answer: z
 						.looseObject({
-							note: z.string().nullish(),
-							media: z
-								.array(
-									z.looseObject({
-										media: z
-											.looseObject({
-												id: reference.nullish(),
-												token: z.string().nullish(),
+							answer: z.string().nullish(),
+							attachments: z
+								.looseObject({
+									note: z.string().nullish(),
+									media: z
+										.array(
+											z.looseObject({
+												media: z
+													.looseObject({
+														id: reference.nullish(),
+														token: z.string().nullish(),
+														filename: z.string().nullish(),
+														media_type: z.string().nullish(),
+													})
+													.nullish(),
 												filename: z.string().nullish(),
-												media_type: z.string().nullish(),
-											})
-											.nullish(),
-										filename: z.string().nullish(),
-										created_at: z.string().nullish(),
-									}),
-								)
+												created_at: z.string().nullish(),
+											}),
+										)
+										.nullish(),
+								})
 								.nullish(),
 						})
 						.nullish(),
-				})
-				.nullish(),
-			checkbox_answer: z
-				.looseObject({
-					answer: z.boolean().nullish(),
-					attachments: z
+					address_answer: z
 						.looseObject({
-							note: z.string().nullish(),
-							media: z
-								.array(
-									z.looseObject({
-										media: z
-											.looseObject({
-												id: reference.nullish(),
-												token: z.string().nullish(),
+							location_text: z.string().nullish(),
+							location: z
+								.looseObject({
+									name: z.string().nullish(),
+									thoroughfare: z.string().nullish(),
+									sub_thoroughfare: z.string().nullish(),
+									locality: z.string().nullish(),
+									sub_locality: z.string().nullish(),
+									administrative_area: z.string().nullish(),
+									sub_administrative_area: z.string().nullish(),
+									postal_code: z.string().nullish(),
+									country: z.string().nullish(),
+									iso_country_code: z.string().nullish(),
+									geo_position: z
+										.looseObject({
+											longitude: numeric.nullish(),
+											latitude: numeric.nullish(),
+											accuracy: numeric.nullish(),
+										})
+										.nullish(),
+								})
+								.nullish(),
+							attachments: z
+								.looseObject({
+									note: z.string().nullish(),
+									media: z
+										.array(
+											z.looseObject({
+												media: z
+													.looseObject({
+														id: reference.nullish(),
+														token: z.string().nullish(),
+														filename: z.string().nullish(),
+														media_type: z.string().nullish(),
+													})
+													.nullish(),
 												filename: z.string().nullish(),
-												media_type: z.string().nullish(),
-											})
-											.nullish(),
-										filename: z.string().nullish(),
-										created_at: z.string().nullish(),
-									}),
-								)
+												created_at: z.string().nullish(),
+											}),
+										)
+										.nullish(),
+								})
 								.nullish(),
 						})
 						.nullish(),
-				})
-				.nullish(),
-			dynamicfield_answer: z
-				.looseObject({
-					items: z
-						.array(
-							z.looseObject({
-								id: reference.nullish(),
-								children: z
-									.array(
-										z.looseObject({
-											answer_id: reference.nullish(),
-											question_id: reference.nullish(),
-										}),
-									)
-									.nullish(),
-							}),
-						)
+					checkbox_answer: z
+						.looseObject({
+							answer: z.boolean().nullish(),
+							attachments: z
+								.looseObject({
+									note: z.string().nullish(),
+									media: z
+										.array(
+											z.looseObject({
+												media: z
+													.looseObject({
+														id: reference.nullish(),
+														token: z.string().nullish(),
+														filename: z.string().nullish(),
+														media_type: z.string().nullish(),
+													})
+													.nullish(),
+												filename: z.string().nullish(),
+												created_at: z.string().nullish(),
+											}),
+										)
+										.nullish(),
+								})
+								.nullish(),
+						})
 						.nullish(),
-				})
-				.nullish(),
-			list_answer: z
-				.looseObject({
-					responses: z.array(z.string()).nullish(),
-					note: z.string().nullish(),
-					media: z
-						.array(
-							z.looseObject({
-								media: z
-									.looseObject({
+					dynamicfield_answer: z
+						.looseObject({
+							items: z
+								.array(
+									z.looseObject({
 										id: reference.nullish(),
-										token: z.string().nullish(),
-										filename: z.string().nullish(),
-										media_type: z.string().nullish(),
-									})
-									.nullish(),
-								filename: z.string().nullish(),
-								created_at: z.string().nullish(),
-							}),
-						)
+										children: z
+											.array(
+												z.looseObject({
+													answer_id: reference.nullish(),
+													question_id: reference.nullish(),
+												}),
+											)
+											.nullish(),
+									}),
+								)
+								.nullish(),
+						})
 						.nullish(),
-					attachments: z
+					list_answer: z
 						.looseObject({
+							responses: z.array(z.string()).nullish(),
 							note: z.string().nullish(),
 							media: z
 								.array(
@@ -2916,32 +2757,32 @@ const inspectionsGetAnswersOutput = z.looseObject({
 									}),
 								)
 								.nullish(),
+							attachments: z
+								.looseObject({
+									note: z.string().nullish(),
+									media: z
+										.array(
+											z.looseObject({
+												media: z
+													.looseObject({
+														id: reference.nullish(),
+														token: z.string().nullish(),
+														filename: z.string().nullish(),
+														media_type: z.string().nullish(),
+													})
+													.nullish(),
+												filename: z.string().nullish(),
+												created_at: z.string().nullish(),
+											}),
+										)
+										.nullish(),
+								})
+								.nullish(),
 						})
 						.nullish(),
-				})
-				.nullish(),
-			question_answer: z
-				.looseObject({
-					responses: z.array(z.string()).nullish(),
-					note: z.string().nullish(),
-					media: z
-						.array(
-							z.looseObject({
-								media: z
-									.looseObject({
-										id: reference.nullish(),
-										token: z.string().nullish(),
-										filename: z.string().nullish(),
-										media_type: z.string().nullish(),
-									})
-									.nullish(),
-								filename: z.string().nullish(),
-								created_at: z.string().nullish(),
-							}),
-						)
-						.nullish(),
-					attachments: z
+					question_answer: z
 						.looseObject({
+							responses: z.array(z.string()).nullish(),
 							note: z.string().nullish(),
 							media: z
 								.array(
@@ -2959,40 +2800,40 @@ const inspectionsGetAnswersOutput = z.looseObject({
 									}),
 								)
 								.nullish(),
+							attachments: z
+								.looseObject({
+									note: z.string().nullish(),
+									media: z
+										.array(
+											z.looseObject({
+												media: z
+													.looseObject({
+														id: reference.nullish(),
+														token: z.string().nullish(),
+														filename: z.string().nullish(),
+														media_type: z.string().nullish(),
+													})
+													.nullish(),
+												filename: z.string().nullish(),
+												created_at: z.string().nullish(),
+											}),
+										)
+										.nullish(),
+								})
+								.nullish(),
 						})
 						.nullish(),
-				})
-				.nullish(),
-			media_answer: z
-				.looseObject({
-					media: z
-						.array(
-							z.looseObject({
-								media: z
-									.looseObject({
-										id: reference.nullish(),
-										token: z.string().nullish(),
-										filename: z.string().nullish(),
-										media_type: z.string().nullish(),
-									})
-									.nullish(),
-								filename: z.string().nullish(),
-								created_at: z.string().nullish(),
-							}),
-						)
-						.nullish(),
-					attachments: z
+					media_answer: z
 						.looseObject({
-							note: z.string().nullish(),
 							media: z
 								.array(
 									z.looseObject({
 										media: z
 											.looseObject({
-												id: z.json().nullish(),
-												token: z.json().nullish(),
-												filename: z.json().nullish(),
-												media_type: z.json().nullish(),
+												id: reference.nullish(),
+												token: z.string().nullish(),
+												filename: z.string().nullish(),
+												media_type: z.string().nullish(),
 											})
 											.nullish(),
 										filename: z.string().nullish(),
@@ -3000,380 +2841,403 @@ const inspectionsGetAnswersOutput = z.looseObject({
 									}),
 								)
 								.nullish(),
+							attachments: z
+								.looseObject({
+									note: z.string().nullish(),
+									media: z
+										.array(
+											z.looseObject({
+												media: z
+													.looseObject({
+														id: z.json().nullish(),
+														token: z.json().nullish(),
+														filename: z.json().nullish(),
+														media_type: z.json().nullish(),
+													})
+													.nullish(),
+												filename: z.string().nullish(),
+												created_at: z.string().nullish(),
+											}),
+										)
+										.nullish(),
+								})
+								.nullish(),
 						})
 						.nullish(),
-				})
-				.nullish(),
-			drawing_answer: z
-				.looseObject({
-					media: z
+					drawing_answer: z
+						.looseObject({
+							media: z
+								.looseObject({
+									id: reference.nullish(),
+									token: z.string().nullish(),
+									filename: z.string().nullish(),
+									media_type: z.string().nullish(),
+								})
+								.nullish(),
+							attachments: z
+								.looseObject({
+									note: z.string().nullish(),
+									media: z
+										.array(
+											z.looseObject({
+												media: z
+													.looseObject({
+														id: reference.nullish(),
+														token: z.string().nullish(),
+														filename: z.string().nullish(),
+														media_type: z.string().nullish(),
+													})
+													.nullish(),
+												filename: z.string().nullish(),
+												created_at: z.string().nullish(),
+											}),
+										)
+										.nullish(),
+								})
+								.nullish(),
+						})
+						.nullish(),
+					signature_answer: z
+						.looseObject({
+							media: z
+								.looseObject({
+									id: reference.nullish(),
+									token: z.string().nullish(),
+									filename: z.string().nullish(),
+									media_type: z.string().nullish(),
+								})
+								.nullish(),
+							name: z.string().nullish(),
+							signed_at: z.string().nullish(),
+							attachments: z
+								.looseObject({
+									note: z.string().nullish(),
+									media: z
+										.array(
+											z.looseObject({
+												media: z
+													.looseObject({
+														id: reference.nullish(),
+														token: z.string().nullish(),
+														filename: z.string().nullish(),
+														media_type: z.string().nullish(),
+													})
+													.nullish(),
+												filename: z.string().nullish(),
+												created_at: z.string().nullish(),
+											}),
+										)
+										.nullish(),
+								})
+								.nullish(),
+						})
+						.nullish(),
+					temperature_answer: z
+						.looseObject({
+							answer: numeric.nullish(),
+							recorded_at: z.string().nullish(),
+							attachments: z
+								.looseObject({
+									note: z.string().nullish(),
+									media: z
+										.array(
+											z.looseObject({
+												media: z
+													.looseObject({
+														id: reference.nullish(),
+														token: z.string().nullish(),
+														filename: z.string().nullish(),
+														media_type: z.string().nullish(),
+													})
+													.nullish(),
+												filename: z.string().nullish(),
+												created_at: z.string().nullish(),
+											}),
+										)
+										.nullish(),
+								})
+								.nullish(),
+						})
+						.nullish(),
+					slider_answer: z
+						.looseObject({
+							answer: numeric.nullish(),
+							attachments: z
+								.looseObject({
+									note: z.string().nullish(),
+									media: z
+										.array(
+											z.looseObject({
+												media: z
+													.looseObject({
+														id: reference.nullish(),
+														token: z.string().nullish(),
+														filename: z.string().nullish(),
+														media_type: z.string().nullish(),
+													})
+													.nullish(),
+												filename: z.string().nullish(),
+												created_at: z.string().nullish(),
+											}),
+										)
+										.nullish(),
+								})
+								.nullish(),
+						})
+						.nullish(),
+					site_answer: z
 						.looseObject({
 							id: reference.nullish(),
-							token: z.string().nullish(),
-							filename: z.string().nullish(),
-							media_type: z.string().nullish(),
+							name: z.string().nullish(),
+							region: z.string().nullish(),
+							area: z.string().nullish(),
 						})
 						.nullish(),
-					attachments: z
+					switch_answer: z
+						.looseObject({ answer: z.boolean().nullish() })
+						.nullish(),
+					asset_answer: z
 						.looseObject({
-							note: z.string().nullish(),
-							media: z
+							asset_id: reference.nullish(),
+							attachments: z
+								.looseObject({
+									note: z.string().nullish(),
+									media: z
+										.array(
+											z.looseObject({
+												media: z
+													.looseObject({
+														id: reference.nullish(),
+														token: z.string().nullish(),
+														filename: z.string().nullish(),
+														media_type: z.string().nullish(),
+													})
+													.nullish(),
+												filename: z.string().nullish(),
+												created_at: z.string().nullish(),
+											}),
+										)
+										.nullish(),
+								})
+								.nullish(),
+						})
+						.nullish(),
+					calculation_answer: z
+						.looseObject({
+							answer: z
+								.looseObject({
+									status: z.string().nullish(),
+									error_parameters: z.array(z.string()).nullish(),
+									single_value: z
+										.looseObject({ value: z.string().nullish() })
+										.nullish(),
+									multiple_value: z
+										.looseObject({ values: z.array(z.string()).nullish() })
+										.nullish(),
+								})
+								.nullish(),
+							attachments: z
+								.looseObject({
+									note: z.string().nullish(),
+									media: z
+										.array(
+											z.looseObject({
+												media: z
+													.looseObject({
+														id: reference.nullish(),
+														token: z.string().nullish(),
+														filename: z.string().nullish(),
+														media_type: z.string().nullish(),
+													})
+													.nullish(),
+												filename: z.string().nullish(),
+												created_at: z.string().nullish(),
+											}),
+										)
+										.nullish(),
+								})
+								.nullish(),
+						})
+						.nullish(),
+					company_answer: z
+						.looseObject({
+							company_id: reference.nullish(),
+							attachments: z
+								.looseObject({
+									note: z.string().nullish(),
+									media: z
+										.array(
+											z.looseObject({
+												media: z
+													.looseObject({
+														id: reference.nullish(),
+														token: z.string().nullish(),
+														filename: z.string().nullish(),
+														media_type: z.string().nullish(),
+													})
+													.nullish(),
+												filename: z.string().nullish(),
+												created_at: z.string().nullish(),
+											}),
+										)
+										.nullish(),
+								})
+								.nullish(),
+							company_name: z.string().nullish(),
+						})
+						.nullish(),
+					table_answer: z
+						.looseObject({
+							lines: z
 								.array(
 									z.looseObject({
-										media: z
-											.looseObject({
-												id: reference.nullish(),
-												token: z.string().nullish(),
-												filename: z.string().nullish(),
-												media_type: z.string().nullish(),
-											})
-											.nullish(),
-										filename: z.string().nullish(),
-										created_at: z.string().nullish(),
-									}),
-								)
-								.nullish(),
-						})
-						.nullish(),
-				})
-				.nullish(),
-			signature_answer: z
-				.looseObject({
-					media: z
-						.looseObject({
-							id: reference.nullish(),
-							token: z.string().nullish(),
-							filename: z.string().nullish(),
-							media_type: z.string().nullish(),
-						})
-						.nullish(),
-					name: z.string().nullish(),
-					signed_at: z.string().nullish(),
-					attachments: z
-						.looseObject({
-							note: z.string().nullish(),
-							media: z
-								.array(
-									z.looseObject({
-										media: z
-											.looseObject({
-												id: reference.nullish(),
-												token: z.string().nullish(),
-												filename: z.string().nullish(),
-												media_type: z.string().nullish(),
-											})
-											.nullish(),
-										filename: z.string().nullish(),
-										created_at: z.string().nullish(),
-									}),
-								)
-								.nullish(),
-						})
-						.nullish(),
-				})
-				.nullish(),
-			temperature_answer: z
-				.looseObject({
-					answer: numeric.nullish(),
-					recorded_at: z.string().nullish(),
-					attachments: z
-						.looseObject({
-							note: z.string().nullish(),
-							media: z
-								.array(
-									z.looseObject({
-										media: z
-											.looseObject({
-												id: reference.nullish(),
-												token: z.string().nullish(),
-												filename: z.string().nullish(),
-												media_type: z.string().nullish(),
-											})
-											.nullish(),
-										filename: z.string().nullish(),
-										created_at: z.string().nullish(),
-									}),
-								)
-								.nullish(),
-						})
-						.nullish(),
-				})
-				.nullish(),
-			slider_answer: z
-				.looseObject({
-					answer: numeric.nullish(),
-					attachments: z
-						.looseObject({
-							note: z.string().nullish(),
-							media: z
-								.array(
-									z.looseObject({
-										media: z
-											.looseObject({
-												id: reference.nullish(),
-												token: z.string().nullish(),
-												filename: z.string().nullish(),
-												media_type: z.string().nullish(),
-											})
-											.nullish(),
-										filename: z.string().nullish(),
-										created_at: z.string().nullish(),
-									}),
-								)
-								.nullish(),
-						})
-						.nullish(),
-				})
-				.nullish(),
-			site_answer: z
-				.looseObject({
-					id: reference.nullish(),
-					name: z.string().nullish(),
-					region: z.string().nullish(),
-					area: z.string().nullish(),
-				})
-				.nullish(),
-			switch_answer: z.looseObject({ answer: z.boolean().nullish() }).nullish(),
-			asset_answer: z
-				.looseObject({
-					asset_id: reference.nullish(),
-					attachments: z
-						.looseObject({
-							note: z.string().nullish(),
-							media: z
-								.array(
-									z.looseObject({
-										media: z
-											.looseObject({
-												id: reference.nullish(),
-												token: z.string().nullish(),
-												filename: z.string().nullish(),
-												media_type: z.string().nullish(),
-											})
-											.nullish(),
-										filename: z.string().nullish(),
-										created_at: z.string().nullish(),
-									}),
-								)
-								.nullish(),
-						})
-						.nullish(),
-				})
-				.nullish(),
-			calculation_answer: z
-				.looseObject({
-					answer: z
-						.looseObject({
-							status: z.string().nullish(),
-							error_parameters: z.array(z.string()).nullish(),
-							single_value: z
-								.looseObject({ value: z.string().nullish() })
-								.nullish(),
-							multiple_value: z
-								.looseObject({ values: z.array(z.string()).nullish() })
-								.nullish(),
-						})
-						.nullish(),
-					attachments: z
-						.looseObject({
-							note: z.string().nullish(),
-							media: z
-								.array(
-									z.looseObject({
-										media: z
-											.looseObject({
-												id: reference.nullish(),
-												token: z.string().nullish(),
-												filename: z.string().nullish(),
-												media_type: z.string().nullish(),
-											})
-											.nullish(),
-										filename: z.string().nullish(),
-										created_at: z.string().nullish(),
-									}),
-								)
-								.nullish(),
-						})
-						.nullish(),
-				})
-				.nullish(),
-			company_answer: z
-				.looseObject({
-					company_id: reference.nullish(),
-					attachments: z
-						.looseObject({
-							note: z.string().nullish(),
-							media: z
-								.array(
-									z.looseObject({
-										media: z
-											.looseObject({
-												id: reference.nullish(),
-												token: z.string().nullish(),
-												filename: z.string().nullish(),
-												media_type: z.string().nullish(),
-											})
-											.nullish(),
-										filename: z.string().nullish(),
-										created_at: z.string().nullish(),
-									}),
-								)
-								.nullish(),
-						})
-						.nullish(),
-					company_name: z.string().nullish(),
-				})
-				.nullish(),
-			table_answer: z
-				.looseObject({
-					lines: z
-						.array(
-							z.looseObject({
-								line_id: reference.nullish(),
-								cells: z
-									.array(
-										z.looseObject({
-											repeated_section_question_id: reference.nullish(),
-											repeated_section_answer_id: reference.nullish(),
-											text_answer: z
-												.looseObject({
-													answer: z.string().nullish(),
-													attachments: z
+										line_id: reference.nullish(),
+										cells: z
+											.array(
+												z.looseObject({
+													repeated_section_question_id: reference.nullish(),
+													repeated_section_answer_id: reference.nullish(),
+													text_answer: z
 														.looseObject({
-															note: z.json().nullish(),
-															media: z.array(z.json()).nullish(),
-														})
-														.nullish(),
-												})
-												.nullish(),
-											calculation_answer: z
-												.looseObject({
-													answer: z
-														.looseObject({
-															status: z.json().nullish(),
-															error_parameters: z.array(z.json()).nullish(),
-															single_value: z
-																.looseObject({ value: z.json().nullish() })
-																.nullish(),
-															multiple_value: z
-																.looseObject({ values: z.json().nullish() })
+															answer: z.string().nullish(),
+															attachments: z
+																.looseObject({
+																	note: z.json().nullish(),
+																	media: z.array(z.json()).nullish(),
+																})
 																.nullish(),
 														})
 														.nullish(),
-													attachments: z
+													calculation_answer: z
 														.looseObject({
-															note: z.json().nullish(),
-															media: z.array(z.json()).nullish(),
+															answer: z
+																.looseObject({
+																	status: z.json().nullish(),
+																	error_parameters: z.array(z.json()).nullish(),
+																	single_value: z
+																		.looseObject({ value: z.json().nullish() })
+																		.nullish(),
+																	multiple_value: z
+																		.looseObject({ values: z.json().nullish() })
+																		.nullish(),
+																})
+																.nullish(),
+															attachments: z
+																.looseObject({
+																	note: z.json().nullish(),
+																	media: z.array(z.json()).nullish(),
+																})
+																.nullish(),
 														})
 														.nullish(),
-												})
-												.nullish(),
-											temperature_answer: z
-												.looseObject({
-													answer: numeric.nullish(),
-													recorded_at: z.string().nullish(),
-													attachments: z
+													temperature_answer: z
 														.looseObject({
-															note: z.json().nullish(),
-															media: z.array(z.json()).nullish(),
+															answer: numeric.nullish(),
+															recorded_at: z.string().nullish(),
+															attachments: z
+																.looseObject({
+																	note: z.json().nullish(),
+																	media: z.array(z.json()).nullish(),
+																})
+																.nullish(),
 														})
 														.nullish(),
-												})
-												.nullish(),
-											checkbox_answer: z
-												.looseObject({
-													answer: z.boolean().nullish(),
-													attachments: z
+													checkbox_answer: z
 														.looseObject({
-															note: z.json().nullish(),
-															media: z.array(z.json()).nullish(),
+															answer: z.boolean().nullish(),
+															attachments: z
+																.looseObject({
+																	note: z.json().nullish(),
+																	media: z.array(z.json()).nullish(),
+																})
+																.nullish(),
 														})
 														.nullish(),
-												})
-												.nullish(),
-											datetime_answer: z
-												.looseObject({
-													answer: z.string().nullish(),
-													attachments: z
+													datetime_answer: z
 														.looseObject({
-															note: z.json().nullish(),
-															media: z.array(z.json()).nullish(),
+															answer: z.string().nullish(),
+															attachments: z
+																.looseObject({
+																	note: z.json().nullish(),
+																	media: z.array(z.json()).nullish(),
+																})
+																.nullish(),
 														})
 														.nullish(),
-												})
-												.nullish(),
-											switch_answer: z
-												.looseObject({ answer: z.boolean().nullish() })
-												.nullish(),
-											media_answer: z
-												.looseObject({
-													media: z
-														.array(
-															z.looseObject({
-																media: z.json().nullish(),
-																filename: z.json().nullish(),
-																created_at: z.json().nullish(),
-															}),
-														)
+													switch_answer: z
+														.looseObject({ answer: z.boolean().nullish() })
 														.nullish(),
-													attachments: z
+													media_answer: z
 														.looseObject({
-															note: z.json().nullish(),
-															media: z.json().nullish(),
+															media: z
+																.array(
+																	z.looseObject({
+																		media: z.json().nullish(),
+																		filename: z.json().nullish(),
+																		created_at: z.json().nullish(),
+																	}),
+																)
+																.nullish(),
+															attachments: z
+																.looseObject({
+																	note: z.json().nullish(),
+																	media: z.json().nullish(),
+																})
+																.nullish(),
 														})
 														.nullish(),
-												})
-												.nullish(),
-											list_answer: z
-												.looseObject({
-													responses: z.array(z.json()).nullish(),
-													note: z.string().nullish(),
-													media: z
-														.array(
-															z.looseObject({
-																media: z.json().nullish(),
-																filename: z.json().nullish(),
-																created_at: z.json().nullish(),
-															}),
-														)
-														.nullish(),
-													attachments: z
+													list_answer: z
 														.looseObject({
-															note: z.json().nullish(),
-															media: z.array(z.json()).nullish(),
+															responses: z.array(z.json()).nullish(),
+															note: z.string().nullish(),
+															media: z
+																.array(
+																	z.looseObject({
+																		media: z.json().nullish(),
+																		filename: z.json().nullish(),
+																		created_at: z.json().nullish(),
+																	}),
+																)
+																.nullish(),
+															attachments: z
+																.looseObject({
+																	note: z.json().nullish(),
+																	media: z.array(z.json()).nullish(),
+																})
+																.nullish(),
 														})
 														.nullish(),
-												})
-												.nullish(),
-										}),
-									)
-									.nullish(),
-							}),
-						)
+												}),
+											)
+											.nullish(),
+									}),
+								)
+								.nullish(),
+						})
+						.nullish(),
+					location: z
+						.looseObject({
+							longitude: numeric.nullish(),
+							latitude: numeric.nullish(),
+							accuracy: numeric.nullish(),
+						})
+						.nullish(),
+					inactive_state: z
+						.looseObject({ inactive: z.boolean().nullish() })
 						.nullish(),
 				})
 				.nullish(),
-			location: z
+			error: z
 				.looseObject({
-					longitude: numeric.nullish(),
-					latitude: numeric.nullish(),
-					accuracy: numeric.nullish(),
+					code: numeric.nullish(),
+					message: z.string().nullish(),
+					details: z
+						.array(z.looseObject({ '@type': z.string().nullish() }))
+						.nullish(),
 				})
 				.nullish(),
-			inactive_state: z
-				.looseObject({ inactive: z.boolean().nullish() })
-				.nullish(),
-		})
-		.nullish(),
-	error: z
-		.looseObject({
-			code: numeric.nullish(),
-			message: z.string().nullish(),
-			details: z
-				.array(z.looseObject({ '@type': z.string().nullish() }))
-				.nullish(),
-		})
-		.nullish(),
+		}),
+	),
 });
 const inspectionsGetLegacyOutput = z.looseObject({
 	template_id: reference.nullish(),

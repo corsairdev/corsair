@@ -101,7 +101,7 @@ await corsair.safetyculture.api.inspections.clone({
 
 `inspections.complete`
 
-Mark an inspection as complete. Notifications and automations that wait for it start.
+Mark an inspection as complete. Every required question has to have an answer first: look with inspections.getAnswers. Notifications and automations that wait for it start.
 
 **Risk:** `destructive`
 
@@ -352,7 +352,7 @@ await corsair.safetyculture.api.inspections.getAccess({ inspection_id: '047ef3d1
 
 `inspections.getAnswers`
 
-Read the answers of an inspection.
+Read the answers of an inspection, one item for each question. For a choice it gives the ID of the option.
 
 **Risk:** `read`
 
@@ -372,19 +372,108 @@ await corsair.safetyculture.api.inspections.getAnswers({ id: '8f14e45f-ceea-467f
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `result` | `object \| null` | No | — |
-| `error` | `object \| null` | No | — |
+| `answers` | `object[]` | Yes | — |
 
 <AccordionGroup>
-<Accordion title="result full type">
+<Accordion title="answers full type">
 
 ```text
 {
-  question_id?: number | string | null,
-  modified_at?: string | null,
-  text_answer?: {
-    answer?: string | null,
-    attachments?: {
+  result?: {
+    question_id?: number | string | null,
+    modified_at?: string | null,
+    text_answer?: {
+      answer?: string | null,
+      attachments?: {
+        note?: string | null,
+        media?: {
+          media?: {
+            id?: number | string | null,
+            token?: string | null,
+            filename?: string | null,
+            media_type?: string | null
+          } | null,
+          filename?: string | null,
+          created_at?: string | null
+        }[] | null
+      } | null
+    } | null,
+    datetime_answer?: {
+      answer?: string | null,
+      attachments?: {
+        note?: string | null,
+        media?: {
+          media?: {
+            id?: number | string | null,
+            token?: string | null,
+            filename?: string | null,
+            media_type?: string | null
+          } | null,
+          filename?: string | null,
+          created_at?: string | null
+        }[] | null
+      } | null
+    } | null,
+    address_answer?: {
+      location_text?: string | null,
+      location?: {
+        name?: string | null,
+        thoroughfare?: string | null,
+        sub_thoroughfare?: string | null,
+        locality?: string | null,
+        sub_locality?: string | null,
+        administrative_area?: string | null,
+        sub_administrative_area?: string | null,
+        postal_code?: string | null,
+        country?: string | null,
+        iso_country_code?: string | null,
+        geo_position?: {
+          longitude?: number | string | null,
+          latitude?: number | string | null,
+          accuracy?: number | string | null
+        } | null
+      } | null,
+      attachments?: {
+        note?: string | null,
+        media?: {
+          media?: {
+            id?: number | string | null,
+            token?: string | null,
+            filename?: string | null,
+            media_type?: string | null
+          } | null,
+          filename?: string | null,
+          created_at?: string | null
+        }[] | null
+      } | null
+    } | null,
+    checkbox_answer?: {
+      answer?: boolean | null,
+      attachments?: {
+        note?: string | null,
+        media?: {
+          media?: {
+            id?: number | string | null,
+            token?: string | null,
+            filename?: string | null,
+            media_type?: string | null
+          } | null,
+          filename?: string | null,
+          created_at?: string | null
+        }[] | null
+      } | null
+    } | null,
+    dynamicfield_answer?: {
+      items?: {
+        id?: number | string | null,
+        children?: {
+          answer_id?: number | string | null,
+          question_id?: number | string | null
+        }[] | null
+      }[] | null
+    } | null,
+    list_answer?: {
+      responses?: string[] | null,
       note?: string | null,
       media?: {
         media?: {
@@ -395,12 +484,23 @@ await corsair.safetyculture.api.inspections.getAnswers({ id: '8f14e45f-ceea-467f
         } | null,
         filename?: string | null,
         created_at?: string | null
-      }[] | null
-    } | null
-  } | null,
-  datetime_answer?: {
-    answer?: string | null,
-    attachments?: {
+      }[] | null,
+      attachments?: {
+        note?: string | null,
+        media?: {
+          media?: {
+            id?: number | string | null,
+            token?: string | null,
+            filename?: string | null,
+            media_type?: string | null
+          } | null,
+          filename?: string | null,
+          created_at?: string | null
+        }[] | null
+      } | null
+    } | null,
+    question_answer?: {
+      responses?: string[] | null,
       note?: string | null,
       media?: {
         media?: {
@@ -411,393 +511,288 @@ await corsair.safetyculture.api.inspections.getAnswers({ id: '8f14e45f-ceea-467f
         } | null,
         filename?: string | null,
         created_at?: string | null
-      }[] | null
-    } | null
-  } | null,
-  address_answer?: {
-    location_text?: string | null,
-    location?: {
+      }[] | null,
+      attachments?: {
+        note?: string | null,
+        media?: {
+          media?: {
+            id?: number | string | null,
+            token?: string | null,
+            filename?: string | null,
+            media_type?: string | null
+          } | null,
+          filename?: string | null,
+          created_at?: string | null
+        }[] | null
+      } | null
+    } | null,
+    media_answer?: {
+      media?: {
+        media?: {
+          id?: number | string | null,
+          token?: string | null,
+          filename?: string | null,
+          media_type?: string | null
+        } | null,
+        filename?: string | null,
+        created_at?: string | null
+      }[] | null,
+      attachments?: {
+        note?: string | null,
+        media?: {
+          media?: {
+            id?: JsonValue | null,
+            token?: JsonValue | null,
+            filename?: JsonValue | null,
+            media_type?: JsonValue | null
+          } | null,
+          filename?: string | null,
+          created_at?: string | null
+        }[] | null
+      } | null
+    } | null,
+    drawing_answer?: {
+      media?: {
+        id?: number | string | null,
+        token?: string | null,
+        filename?: string | null,
+        media_type?: string | null
+      } | null,
+      attachments?: {
+        note?: string | null,
+        media?: {
+          media?: {
+            id?: number | string | null,
+            token?: string | null,
+            filename?: string | null,
+            media_type?: string | null
+          } | null,
+          filename?: string | null,
+          created_at?: string | null
+        }[] | null
+      } | null
+    } | null,
+    signature_answer?: {
+      media?: {
+        id?: number | string | null,
+        token?: string | null,
+        filename?: string | null,
+        media_type?: string | null
+      } | null,
       name?: string | null,
-      thoroughfare?: string | null,
-      sub_thoroughfare?: string | null,
-      locality?: string | null,
-      sub_locality?: string | null,
-      administrative_area?: string | null,
-      sub_administrative_area?: string | null,
-      postal_code?: string | null,
-      country?: string | null,
-      iso_country_code?: string | null,
-      geo_position?: {
-        longitude?: number | string | null,
-        latitude?: number | string | null,
-        accuracy?: number | string | null
+      signed_at?: string | null,
+      attachments?: {
+        note?: string | null,
+        media?: {
+          media?: {
+            id?: number | string | null,
+            token?: string | null,
+            filename?: string | null,
+            media_type?: string | null
+          } | null,
+          filename?: string | null,
+          created_at?: string | null
+        }[] | null
       } | null
     } | null,
-    attachments?: {
-      note?: string | null,
-      media?: {
+    temperature_answer?: {
+      answer?: number | string | null,
+      recorded_at?: string | null,
+      attachments?: {
+        note?: string | null,
         media?: {
-          id?: number | string | null,
-          token?: string | null,
+          media?: {
+            id?: number | string | null,
+            token?: string | null,
+            filename?: string | null,
+            media_type?: string | null
+          } | null,
           filename?: string | null,
-          media_type?: string | null
-        } | null,
-        filename?: string | null,
-        created_at?: string | null
-      }[] | null
-    } | null
-  } | null,
-  checkbox_answer?: {
-    answer?: boolean | null,
-    attachments?: {
-      note?: string | null,
-      media?: {
-        media?: {
-          id?: number | string | null,
-          token?: string | null,
-          filename?: string | null,
-          media_type?: string | null
-        } | null,
-        filename?: string | null,
-        created_at?: string | null
-      }[] | null
-    } | null
-  } | null,
-  dynamicfield_answer?: {
-    items?: {
-      id?: number | string | null,
-      children?: {
-        answer_id?: number | string | null,
-        question_id?: number | string | null
-      }[] | null
-    }[] | null
-  } | null,
-  list_answer?: {
-    responses?: string[] | null,
-    note?: string | null,
-    media?: {
-      media?: {
-        id?: number | string | null,
-        token?: string | null,
-        filename?: string | null,
-        media_type?: string | null
-      } | null,
-      filename?: string | null,
-      created_at?: string | null
-    }[] | null,
-    attachments?: {
-      note?: string | null,
-      media?: {
-        media?: {
-          id?: number | string | null,
-          token?: string | null,
-          filename?: string | null,
-          media_type?: string | null
-        } | null,
-        filename?: string | null,
-        created_at?: string | null
-      }[] | null
-    } | null
-  } | null,
-  question_answer?: {
-    responses?: string[] | null,
-    note?: string | null,
-    media?: {
-      media?: {
-        id?: number | string | null,
-        token?: string | null,
-        filename?: string | null,
-        media_type?: string | null
-      } | null,
-      filename?: string | null,
-      created_at?: string | null
-    }[] | null,
-    attachments?: {
-      note?: string | null,
-      media?: {
-        media?: {
-          id?: number | string | null,
-          token?: string | null,
-          filename?: string | null,
-          media_type?: string | null
-        } | null,
-        filename?: string | null,
-        created_at?: string | null
-      }[] | null
-    } | null
-  } | null,
-  media_answer?: {
-    media?: {
-      media?: {
-        id?: number | string | null,
-        token?: string | null,
-        filename?: string | null,
-        media_type?: string | null
-      } | null,
-      filename?: string | null,
-      created_at?: string | null
-    }[] | null,
-    attachments?: {
-      note?: string | null,
-      media?: {
-        media?: {
-          id?: JsonValue | null,
-          token?: JsonValue | null,
-          filename?: JsonValue | null,
-          media_type?: JsonValue | null
-        } | null,
-        filename?: string | null,
-        created_at?: string | null
-      }[] | null
-    } | null
-  } | null,
-  drawing_answer?: {
-    media?: {
-      id?: number | string | null,
-      token?: string | null,
-      filename?: string | null,
-      media_type?: string | null
-    } | null,
-    attachments?: {
-      note?: string | null,
-      media?: {
-        media?: {
-          id?: number | string | null,
-          token?: string | null,
-          filename?: string | null,
-          media_type?: string | null
-        } | null,
-        filename?: string | null,
-        created_at?: string | null
-      }[] | null
-    } | null
-  } | null,
-  signature_answer?: {
-    media?: {
-      id?: number | string | null,
-      token?: string | null,
-      filename?: string | null,
-      media_type?: string | null
-    } | null,
-    name?: string | null,
-    signed_at?: string | null,
-    attachments?: {
-      note?: string | null,
-      media?: {
-        media?: {
-          id?: number | string | null,
-          token?: string | null,
-          filename?: string | null,
-          media_type?: string | null
-        } | null,
-        filename?: string | null,
-        created_at?: string | null
-      }[] | null
-    } | null
-  } | null,
-  temperature_answer?: {
-    answer?: number | string | null,
-    recorded_at?: string | null,
-    attachments?: {
-      note?: string | null,
-      media?: {
-        media?: {
-          id?: number | string | null,
-          token?: string | null,
-          filename?: string | null,
-          media_type?: string | null
-        } | null,
-        filename?: string | null,
-        created_at?: string | null
-      }[] | null
-    } | null
-  } | null,
-  slider_answer?: {
-    answer?: number | string | null,
-    attachments?: {
-      note?: string | null,
-      media?: {
-        media?: {
-          id?: number | string | null,
-          token?: string | null,
-          filename?: string | null,
-          media_type?: string | null
-        } | null,
-        filename?: string | null,
-        created_at?: string | null
-      }[] | null
-    } | null
-  } | null,
-  site_answer?: {
-    id?: number | string | null,
-    name?: string | null,
-    region?: string | null,
-    area?: string | null
-  } | null,
-  switch_answer?: {
-    answer?: boolean | null
-  } | null,
-  asset_answer?: {
-    asset_id?: number | string | null,
-    attachments?: {
-      note?: string | null,
-      media?: {
-        media?: {
-          id?: number | string | null,
-          token?: string | null,
-          filename?: string | null,
-          media_type?: string | null
-        } | null,
-        filename?: string | null,
-        created_at?: string | null
-      }[] | null
-    } | null
-  } | null,
-  calculation_answer?: {
-    answer?: {
-      status?: string | null,
-      error_parameters?: string[] | null,
-      single_value?: {
-        value?: string | null
-      } | null,
-      multiple_value?: {
-        values?: string[] | null
+          created_at?: string | null
+        }[] | null
       } | null
     } | null,
-    attachments?: {
-      note?: string | null,
-      media?: {
+    slider_answer?: {
+      answer?: number | string | null,
+      attachments?: {
+        note?: string | null,
         media?: {
-          id?: number | string | null,
-          token?: string | null,
+          media?: {
+            id?: number | string | null,
+            token?: string | null,
+            filename?: string | null,
+            media_type?: string | null
+          } | null,
           filename?: string | null,
-          media_type?: string | null
-        } | null,
-        filename?: string | null,
-        created_at?: string | null
-      }[] | null
-    } | null
-  } | null,
-  company_answer?: {
-    company_id?: number | string | null,
-    attachments?: {
-      note?: string | null,
-      media?: {
-        media?: {
-          id?: number | string | null,
-          token?: string | null,
-          filename?: string | null,
-          media_type?: string | null
-        } | null,
-        filename?: string | null,
-        created_at?: string | null
-      }[] | null
+          created_at?: string | null
+        }[] | null
+      } | null
     } | null,
-    company_name?: string | null
-  } | null,
-  table_answer?: {
-    lines?: {
-      line_id?: number | string | null,
-      cells?: {
-        repeated_section_question_id?: number | string | null,
-        repeated_section_answer_id?: number | string | null,
-        text_answer?: {
-          answer?: string | null,
-          attachments?: {
-            note?: JsonValue | null,
-            media?: JsonValue[] | null
-          } | null
+    site_answer?: {
+      id?: number | string | null,
+      name?: string | null,
+      region?: string | null,
+      area?: string | null
+    } | null,
+    switch_answer?: {
+      answer?: boolean | null
+    } | null,
+    asset_answer?: {
+      asset_id?: number | string | null,
+      attachments?: {
+        note?: string | null,
+        media?: {
+          media?: {
+            id?: number | string | null,
+            token?: string | null,
+            filename?: string | null,
+            media_type?: string | null
+          } | null,
+          filename?: string | null,
+          created_at?: string | null
+        }[] | null
+      } | null
+    } | null,
+    calculation_answer?: {
+      answer?: {
+        status?: string | null,
+        error_parameters?: string[] | null,
+        single_value?: {
+          value?: string | null
         } | null,
-        calculation_answer?: {
-          answer?: {
-            status?: JsonValue | null,
-            error_parameters?: JsonValue[] | null,
-            single_value?: {
-              value?: JsonValue | null
-            } | null,
-            multiple_value?: {
-              values?: JsonValue | null
+        multiple_value?: {
+          values?: string[] | null
+        } | null
+      } | null,
+      attachments?: {
+        note?: string | null,
+        media?: {
+          media?: {
+            id?: number | string | null,
+            token?: string | null,
+            filename?: string | null,
+            media_type?: string | null
+          } | null,
+          filename?: string | null,
+          created_at?: string | null
+        }[] | null
+      } | null
+    } | null,
+    company_answer?: {
+      company_id?: number | string | null,
+      attachments?: {
+        note?: string | null,
+        media?: {
+          media?: {
+            id?: number | string | null,
+            token?: string | null,
+            filename?: string | null,
+            media_type?: string | null
+          } | null,
+          filename?: string | null,
+          created_at?: string | null
+        }[] | null
+      } | null,
+      company_name?: string | null
+    } | null,
+    table_answer?: {
+      lines?: {
+        line_id?: number | string | null,
+        cells?: {
+          repeated_section_question_id?: number | string | null,
+          repeated_section_answer_id?: number | string | null,
+          text_answer?: {
+            answer?: string | null,
+            attachments?: {
+              note?: JsonValue | null,
+              media?: JsonValue[] | null
             } | null
           } | null,
-          attachments?: {
-            note?: JsonValue | null,
-            media?: JsonValue[] | null
+          calculation_answer?: {
+            answer?: {
+              status?: JsonValue | null,
+              error_parameters?: JsonValue[] | null,
+              single_value?: {
+                value?: JsonValue | null
+              } | null,
+              multiple_value?: {
+                values?: JsonValue | null
+              } | null
+            } | null,
+            attachments?: {
+              note?: JsonValue | null,
+              media?: JsonValue[] | null
+            } | null
+          } | null,
+          temperature_answer?: {
+            answer?: number | string | null,
+            recorded_at?: string | null,
+            attachments?: {
+              note?: JsonValue | null,
+              media?: JsonValue[] | null
+            } | null
+          } | null,
+          checkbox_answer?: {
+            answer?: boolean | null,
+            attachments?: {
+              note?: JsonValue | null,
+              media?: JsonValue[] | null
+            } | null
+          } | null,
+          datetime_answer?: {
+            answer?: string | null,
+            attachments?: {
+              note?: JsonValue | null,
+              media?: JsonValue[] | null
+            } | null
+          } | null,
+          switch_answer?: {
+            answer?: boolean | null
+          } | null,
+          media_answer?: {
+            media?: {
+              media?: JsonValue | null,
+              filename?: JsonValue | null,
+              created_at?: JsonValue | null
+            }[] | null,
+            attachments?: {
+              note?: JsonValue | null,
+              media?: JsonValue | null
+            } | null
+          } | null,
+          list_answer?: {
+            responses?: JsonValue[] | null,
+            note?: string | null,
+            media?: {
+              media?: JsonValue | null,
+              filename?: JsonValue | null,
+              created_at?: JsonValue | null
+            }[] | null,
+            attachments?: {
+              note?: JsonValue | null,
+              media?: JsonValue[] | null
+            } | null
           } | null
-        } | null,
-        temperature_answer?: {
-          answer?: number | string | null,
-          recorded_at?: string | null,
-          attachments?: {
-            note?: JsonValue | null,
-            media?: JsonValue[] | null
-          } | null
-        } | null,
-        checkbox_answer?: {
-          answer?: boolean | null,
-          attachments?: {
-            note?: JsonValue | null,
-            media?: JsonValue[] | null
-          } | null
-        } | null,
-        datetime_answer?: {
-          answer?: string | null,
-          attachments?: {
-            note?: JsonValue | null,
-            media?: JsonValue[] | null
-          } | null
-        } | null,
-        switch_answer?: {
-          answer?: boolean | null
-        } | null,
-        media_answer?: {
-          media?: {
-            media?: JsonValue | null,
-            filename?: JsonValue | null,
-            created_at?: JsonValue | null
-          }[] | null,
-          attachments?: {
-            note?: JsonValue | null,
-            media?: JsonValue | null
-          } | null
-        } | null,
-        list_answer?: {
-          responses?: JsonValue[] | null,
-          note?: string | null,
-          media?: {
-            media?: JsonValue | null,
-            filename?: JsonValue | null,
-            created_at?: JsonValue | null
-          }[] | null,
-          attachments?: {
-            note?: JsonValue | null,
-            media?: JsonValue[] | null
-          } | null
-        } | null
+        }[] | null
       }[] | null
+    } | null,
+    location?: {
+      longitude?: number | string | null,
+      latitude?: number | string | null,
+      accuracy?: number | string | null
+    } | null,
+    inactive_state?: {
+      inactive?: boolean | null
+    } | null
+  } | null,
+  error?: {
+    code?: number | string | null,
+    message?: string | null,
+    details?: {
+      @type?: string | null
     }[] | null
-  } | null,
-  location?: {
-    longitude?: number | string | null,
-    latitude?: number | string | null,
-    accuracy?: number | string | null
-  } | null,
-  inactive_state?: {
-    inactive?: boolean | null
   } | null
-} | null
-```
-</Accordion>
-
-<Accordion title="error full type">
-
-```text
-{
-  code?: number | string | null,
-  message?: string | null,
-  details?: {
-    @type?: string | null
-  }[] | null
-} | null
+}[]
 ```
 </Accordion>
 </AccordionGroup>
@@ -1065,7 +1060,7 @@ await corsair.safetyculture.api.inspections.getDetails({ id: '8f14e45f-ceea-467f
 
 `inspections.getLegacy`
 
-Read an inspection in the older format, with the item IDs that inspections.setAnswers takes. Mitti marks this route as legacy.
+Read an inspection in the older format, with the item IDs that inspections.setAnswers takes. Mitti will remove this route some day, without a date so far.
 
 **Risk:** `read`
 
@@ -1395,7 +1390,7 @@ await corsair.safetyculture.api.inspections.revealReportLink({ audit_id: 'audit_
 
 `inspections.search`
 
-Find inspections that changed in a period. The reply has IDs, starting with audit_. To read on, search again with modified_after set to the last modified_at.
+Find inspections that changed in a period. The reply has IDs, starting with audit_. To read on, search in the order asc and set modified_after to the last modified_at.
 
 **Risk:** `read`
 
@@ -1413,7 +1408,7 @@ await corsair.safetyculture.api.inspections.search({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `field` | `(audit_id \| modified_at \| template_id)[]` | No | The fields to return. Defaults to just `audit_id`. - audit_id: Include `audit_id` in the response. - modified_at: Include `modified_at` in the response. - template_id: Include `template_id` in the response. |
+| `field` | `(audit_id \| modified_at \| template_id)[]` | No | What to return. Left out, only audit_id. |
 | `order` | `asc \| desc` | No | The order to return results in. - asc: Ascending order. - desc: Descending order. The default is asc. |
 | `modified_after` | `string` | No | Filter inspections modified after this date time. |
 | `modified_before` | `string` | No | Filter inspections modified before this date time. |
@@ -1889,7 +1884,7 @@ await corsair.safetyculture.api.inspections.setOwner({
 
 `inspections.setSite`
 
-Set the site of an inspection.
+Set the site of an inspection. If its title is built from the site, the title changes too.
 
 **Risk:** `write`
 
@@ -1934,7 +1929,7 @@ await corsair.safetyculture.api.inspections.setSite({
 
 `inspections.share`
 
-Give people or groups access to an inspection.
+Give people or groups access to an inspection. For someone who has access already nothing changes: inspections.setAccess replaces it.
 
 **Risk:** `destructive`
 

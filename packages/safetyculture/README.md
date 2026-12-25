@@ -32,7 +32,7 @@ pnpm add @corsair-dev/safetyculture
 | `actions.setTitle` | `safetyculture.api.actions.setTitle` | `write` | Change the title of an action. |
 | `assets.archive` | `safetyculture.api.assets.archive` | `write` | Move an asset to the archive. assets.restore brings it back. |
 | `assets.create` | `safetyculture.api.assets.create` | `write` | Create an asset. Its code is unique. |
-| `assets.delete` | `safetyculture.api.assets.delete` | `destructive` | Delete an asset. assets.archive only hides it. |
+| `assets.delete` | `safetyculture.api.assets.delete` | `destructive` | Delete an asset for good. assets.archive only hides it. |
 | `assets.detach` | `safetyculture.api.assets.detach` | `destructive` | Take an asset, with everything under it, out from below its parent. |
 | `assets.get` | `safetyculture.api.assets.get` | `read` | Read one asset. |
 | `assets.getByCode` | `safetyculture.api.assets.getByCode` | `read` | Read an asset by its own code, such as the one on its label. |
@@ -54,24 +54,24 @@ pnpm add @corsair-dev/safetyculture
 | `headsUps.listUsers` | `safetyculture.api.headsUps.listUsers` | `read` | List who read a Heads Up and who confirmed it. |
 | `inspections.archive` | `safetyculture.api.inspections.archive` | `write` | Move an inspection to the archive. inspections.restore brings it back. |
 | `inspections.clone` | `safetyculture.api.inspections.clone` | `write` | Copy an inspection. |
-| `inspections.complete` | `safetyculture.api.inspections.complete` | `destructive` | Mark an inspection as complete. Notifications and automations that wait for it start. |
+| `inspections.complete` | `safetyculture.api.inspections.complete` | `destructive` | Mark an inspection as complete. Every required question has to have an answer first: look with inspections.getAnswers. Notifications and automations that wait for it start. |
 | `inspections.delete` | `safetyculture.api.inspections.delete` | `destructive` | Delete an inspection. inspections.archive only hides it. |
 | `inspections.deleteReportLink` | `safetyculture.api.inspections.deleteReportLink` | `destructive` | Delete the public report link of an inspection. It stops working. |
 | `inspections.export` | `safetyculture.api.inspections.export` | `read` | Make a PDF or Word report of an inspection. The reply has its status and, when it is ready, an address to download it. Call it again until it is ready. |
 | `inspections.getAccess` | `safetyculture.api.inspections.getAccess` | `read` | Read who can open an inspection. |
-| `inspections.getAnswers` | `safetyculture.api.inspections.getAnswers` | `read` | Read the answers of an inspection. |
+| `inspections.getAnswers` | `safetyculture.api.inspections.getAnswers` | `read` | Read the answers of an inspection, one item for each question. For a choice it gives the ID of the option. |
 | `inspections.getAppLink` | `safetyculture.api.inspections.getAppLink` | `read` | Get the link that opens an inspection in the Mitti app. It needs a login. |
 | `inspections.getDetails` | `safetyculture.api.inspections.getDetails` | `read` | Read an inspection with its questions, answers and score. |
-| `inspections.getLegacy` | `safetyculture.api.inspections.getLegacy` | `read` | Read an inspection in the older format, with the item IDs that inspections.setAnswers takes. Mitti marks this route as legacy. |
+| `inspections.getLegacy` | `safetyculture.api.inspections.getLegacy` | `read` | Read an inspection in the older format, with the item IDs that inspections.setAnswers takes. Mitti will remove this route some day, without a date so far. |
 | `inspections.removeAccess` | `safetyculture.api.inspections.removeAccess` | `destructive` | Take away the access of a person to an inspection. If they own it, name a new owner. |
 | `inspections.restore` | `safetyculture.api.inspections.restore` | `write` | Bring an inspection back from the archive. |
 | `inspections.revealReportLink` | `safetyculture.api.inspections.revealReportLink` | `destructive` | Get the public web report link of an inspection. If there is none, this makes one. Anyone who has it can read the report, and it works until it is deleted. |
-| `inspections.search` | `safetyculture.api.inspections.search` | `read` | Find inspections that changed in a period. The reply has IDs, starting with audit_. To read on, search again with modified_after set to the last modified_at. |
+| `inspections.search` | `safetyculture.api.inspections.search` | `read` | Find inspections that changed in a period. The reply has IDs, starting with audit_. To read on, search in the order asc and set modified_after to the last modified_at. |
 | `inspections.setAccess` | `safetyculture.api.inspections.setAccess` | `destructive` | Replace who can open an inspection. Everyone you leave out loses access. Read inspections.getAccess first. Mitti calls this route a beta. |
 | `inspections.setAnswers` | `safetyculture.api.inspections.setAnswers` | `destructive` | Change answers of an inspection. Answers you leave out stay. The connected user becomes its author. Send archived as it is now: Mitti brings an archived inspection back when that is left out. |
 | `inspections.setOwner` | `safetyculture.api.inspections.setOwner` | `destructive` | Give an inspection another owner. |
-| `inspections.setSite` | `safetyculture.api.inspections.setSite` | `write` | Set the site of an inspection. |
-| `inspections.share` | `safetyculture.api.inspections.share` | `destructive` | Give people or groups access to an inspection. |
+| `inspections.setSite` | `safetyculture.api.inspections.setSite` | `write` | Set the site of an inspection. If its title is built from the site, the title changes too. |
+| `inspections.share` | `safetyculture.api.inspections.share` | `destructive` | Give people or groups access to an inspection. For someone who has access already nothing changes: inspections.setAccess replaces it. |
 | `inspections.start` | `safetyculture.api.inspections.start` | `write` | Start an inspection from a template, with answers if you send them. Its access rules are the ones of the template. |
 | `investigations.create` | `safetyculture.api.investigations.create` | `write` | Start an investigation, from issues if you name them. |
 | `investigations.delete` | `safetyculture.api.investigations.delete` | `destructive` | Delete an investigation. |
@@ -81,7 +81,7 @@ pnpm add @corsair-dev/safetyculture
 | `investigations.listCategories` | `safetyculture.api.investigations.listCategories` | `read` | List the categories of investigations. |
 | `investigations.listIssues` | `safetyculture.api.investigations.listIssues` | `read` | List the issues of an investigation. |
 | `issues.addAssignee` | `safetyculture.api.issues.addAssignee` | `destructive` | Assign an issue to a person or group. Mitti can notify the people on it, as each one has set. |
-| `issues.create` | `safetyculture.api.issues.create` | `write` | Report an issue. The category decides who can see it and who is notified. |
+| `issues.create` | `safetyculture.api.issues.create` | `destructive` | Report an issue. Its category decides who can see it and who is notified. |
 | `issues.createReportLink` | `safetyculture.api.issues.createReportLink` | `destructive` | Make a public link to the report of an issue. Anyone who has it can read the report. |
 | `issues.deleteMany` | `safetyculture.api.issues.deleteMany` | `destructive` | Delete up to 100 issues. |
 | `issues.get` | `safetyculture.api.issues.get` | `read` | Read one issue. |
@@ -99,7 +99,7 @@ pnpm add @corsair-dev/safetyculture
 | `maintenance.list` | `safetyculture.api.maintenance.list` | `read` | List which assets need service, and when. |
 | `maintenance.listHistory` | `safetyculture.api.maintenance.listHistory` | `read` | List the past service of an asset. |
 | `maintenance.listPrograms` | `safetyculture.api.maintenance.listPrograms` | `read` | List the maintenance programs. |
-| `media.getDownload` | `safetyculture.api.media.getDownload` | `read` | Get a short-lived address to download a photo or file. id and token come from the record the media belongs to. |
+| `media.getDownload` | `safetyculture.api.media.getDownload` | `read` | Get a short-lived address to download a photo or file. id and token come from inspections.getDetails, inspections.getAnswers, an action, an issue or a timeline. The ones of inspections.getLegacy do not work here. |
 | `permissionSets.assign` | `safetyculture.api.permissionSets.assign` | `destructive` | Give users a permission set. It decides what they may see and change. |
 | `permissionSets.list` | `safetyculture.api.permissionSets.list` | `read` | List the permission sets, the roles of users. |
 | `responseSets.addResponse` | `safetyculture.api.responseSets.addResponse` | `write` | Add an answer to a shared list. Every template that uses the list shows it. |
@@ -116,12 +116,12 @@ pnpm add @corsair-dev/safetyculture
 | `schedules.setAssignees` | `safetyculture.api.schedules.setAssignees` | `destructive` | Replace the people a schedule is assigned to. |
 | `schedules.setRecurrence` | `safetyculture.api.schedules.setRecurrence` | `destructive` | Replace when a schedule repeats. Every part of the old rule is gone, the rule for late work too. |
 | `sites.addUsers` | `safetyculture.api.sites.addUsers` | `destructive` | Make users members of sites. They get the access that members of each site have. |
-| `sites.create` | `safetyculture.api.sites.create` | `write` | Create a site or an area. |
-| `sites.delete` | `safetyculture.api.sites.delete` | `destructive` | Delete sites or areas with everything below them. |
+| `sites.create` | `safetyculture.api.sites.create` | `write` | Create a site or an area. Its kind, meta_label, cannot change later. |
+| `sites.delete` | `safetyculture.api.sites.delete` | `destructive` | Delete sites or areas with everything below them, for good. |
 | `sites.get` | `safetyculture.api.sites.get` | `read` | Read one site or area. |
 | `sites.list` | `safetyculture.api.sites.list` | `read` | List sites and the areas above them. |
 | `sites.listUsers` | `safetyculture.api.sites.listUsers` | `read` | List the members of a site. |
-| `sites.move` | `safetyculture.api.sites.move` | `destructive` | Move sites or areas, with everything in them, below another area. Who can see them can change. |
+| `sites.move` | `safetyculture.api.sites.move` | `destructive` | Move sites or areas, with everything in them, below another area. The new parent has to be on the same level as the old one. Who can see them can change. |
 | `sites.removeUsers` | `safetyculture.api.sites.removeUsers` | `destructive` | Remove members from a site. |
 | `sites.rename` | `safetyculture.api.sites.rename` | `write` | Rename a site or an area. |
 | `sites.search` | `safetyculture.api.sites.search` | `read` | Find sites and areas by name. |
@@ -137,7 +137,7 @@ pnpm add @corsair-dev/safetyculture
 | `training.listProgress` | `safetyculture.api.training.listProgress` | `read` | List how far each person is with each course. |
 | `training.setAssignments` | `safetyculture.api.training.setAssignments` | `destructive` | Assign a course to users, groups or sites, or take it away with isAssigned false. People on it can be asked to do the training. |
 | `users.getAttributes` | `safetyculture.api.users.getAttributes` | `read` | Read the custom fields of a user. |
-| `users.list` | `safetyculture.api.users.list` | `read` | List the users of the organization with their status and seat. |
+| `users.list` | `safetyculture.api.users.list` | `read` | List the active users of the organization with their status and seat. Send list_all for everyone. |
 | `users.save` | `safetyculture.api.users.save` | `destructive` | Add up to 20 users, or change the ones that exist. A new user takes a seat, which can cost money. send_email decides whether new users get a welcome email. With validate_only nothing is saved. |
 | `webhookEndpoints.create` | `safetyculture.api.webhookEndpoints.create` | `destructive` | Send events of the whole organization to an address of yours. |
 | `webhookEndpoints.delete` | `safetyculture.api.webhookEndpoints.delete` | `destructive` | Delete a webhook. Events stop. |

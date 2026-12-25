@@ -128,6 +128,32 @@ function mask(node: object, [head, ...rest]: string[]): void {
 	}
 }
 
+// Mitti sends some answers as one JSON object after the other, with no list around them.
+function readStream(text: string) {
+	const found: Unchecked[] = [];
+	let depth = 0;
+	let start = 0;
+	let quoted = false;
+	for (let i = 0; i < text.length; i++) {
+		const char = text[i];
+		if (quoted) {
+			if (char === '\\') i++;
+			else if (char === '"') quoted = false;
+		} else if (char === '"') quoted = true;
+		else if (char === '{') {
+			if (depth++ === 0) start = i;
+		} else if (char === '}' && --depth === 0)
+			found.push(JSON.parse(text.slice(start, i + 1)));
+		else if (depth === 0 && !/[\s,]/.test(char!))
+			throw new SyntaxError('stream');
+	}
+	// The stream broke off inside an object.
+	if (depth !== 0 || quoted) throw new SyntaxError('stream');
+	// An error can come after some answers. Half a list would look like all of it.
+	const failed = found.find((f) => f && typeof f === 'object' && 'error' in f);
+	return failed ?? { answers: found };
+}
+
 async function readBody(response: Response) {
 	const reader = response.body?.getReader();
 	if (!reader) return Buffer.alloc(0);
@@ -256,6 +282,7 @@ export async function send(
 				base64: bytes.toString('base64'),
 			};
 		} else if (route.accept && response.ok) value = text;
+		else if (route.stream && response.ok) value = readStream(text);
 		else if (text.trim()) value = JSON.parse(text);
 	} catch {
 		malformed = true;

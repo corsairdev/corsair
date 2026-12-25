@@ -40,6 +40,8 @@ export type Route = {
 		id?: string;
 		rel?: Readonly<Record<string, readonly [name: string, type: string]>>;
 	};
+	/** The reply is a row of JSON objects, one for each answer. */
+	stream?: true;
 	/** The reply is a file. It comes back as base64 with its type and size. */
 	binary?: true;
 };
@@ -61,7 +63,7 @@ export const routes = {
 		],
 		riskLevel: 'read',
 		description:
-			'Find inspections that changed in a period. The reply has IDs, starting with audit_. To read on, search again with modified_after set to the last modified_at.',
+			'Find inspections that changed in a period. The reply has IDs, starting with audit_. To read on, search in the order asc and set modified_after to the last modified_at.',
 		mayBeEmpty: true,
 	},
 	'inspections.getDetails': {
@@ -77,8 +79,10 @@ export const routes = {
 		path: '/inspections/v1/answers/{id}',
 		query: [],
 		riskLevel: 'read',
-		description: 'Read the answers of an inspection.',
+		description:
+			'Read the answers of an inspection, one item for each question. For a choice it gives the ID of the option.',
 		mayBeEmpty: true,
+		stream: true,
 	},
 	'inspections.getLegacy': {
 		method: 'GET',
@@ -86,7 +90,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'read',
 		description:
-			'Read an inspection in the older format, with the item IDs that inspections.setAnswers takes. Mitti marks this route as legacy.',
+			'Read an inspection in the older format, with the item IDs that inspections.setAnswers takes. Mitti will remove this route some day, without a date so far.',
 		mayBeEmpty: true,
 	},
 	'inspections.start': {
@@ -118,14 +122,15 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Mark an inspection as complete. Notifications and automations that wait for it start.',
+			'Mark an inspection as complete. Every required question has to have an answer first: look with inspections.getAnswers. Notifications and automations that wait for it start.',
 	},
 	'inspections.setSite': {
 		method: 'PUT',
 		path: '/inspections/v1/inspections/{inspection_id}/site',
 		query: [],
 		riskLevel: 'write',
-		description: 'Set the site of an inspection.',
+		description:
+			'Set the site of an inspection. If its title is built from the site, the title changes too.',
 	},
 	'inspections.setOwner': {
 		method: 'PUT',
@@ -177,7 +182,8 @@ export const routes = {
 		path: '/audits/{audit_id}/share',
 		query: [],
 		riskLevel: 'destructive',
-		description: 'Give people or groups access to an inspection.',
+		description:
+			'Give people or groups access to an inspection. For someone who has access already nothing changes: inspections.setAccess replaces it.',
 	},
 	'inspections.removeAccess': {
 		method: 'DELETE',
@@ -228,7 +234,7 @@ export const routes = {
 		query: ['token', 'download_as_attachment_name', 'media_type'],
 		riskLevel: 'read',
 		description:
-			'Get a short-lived address to download a photo or file. id and token come from the record the media belongs to.',
+			'Get a short-lived address to download a photo or file. id and token come from inspections.getDetails, inspections.getAnswers, an action, an issue or a timeline. The ones of inspections.getLegacy do not work here.',
 		mayBeEmpty: true,
 	},
 	'templates.search': {
@@ -465,9 +471,9 @@ export const routes = {
 		method: 'POST',
 		path: '/tasks/v1/incidents/submit',
 		query: [],
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			'Report an issue. The category decides who can see it and who is notified.',
+			'Report an issue. Its category decides who can see it and who is notified.',
 	},
 	'issues.setTitle': {
 		method: 'PUT',
@@ -654,7 +660,7 @@ export const routes = {
 		path: '/assets/v1/assets/{id}',
 		query: [],
 		riskLevel: 'destructive',
-		description: 'Delete an asset. assets.archive only hides it.',
+		description: 'Delete an asset for good. assets.archive only hides it.',
 	},
 	'assets.listTypes': {
 		method: 'POST',
@@ -783,7 +789,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'read',
 		description:
-			'List the users of the organization with their status and seat.',
+			'List the active users of the organization with their status and seat. Send list_all for everyone.',
 		mayBeEmpty: true,
 	},
 	'users.getAttributes': {
@@ -886,7 +892,8 @@ export const routes = {
 		path: '/directory/v1/folder',
 		query: [],
 		riskLevel: 'write',
-		description: 'Create a site or an area.',
+		description:
+			'Create a site or an area. Its kind, meta_label, cannot change later.',
 	},
 	'sites.rename': {
 		method: 'PATCH',
@@ -901,7 +908,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Move sites or areas, with everything in them, below another area. Who can see them can change.',
+			'Move sites or areas, with everything in them, below another area. The new parent has to be on the same level as the old one. Who can see them can change.',
 	},
 	'sites.search': {
 		method: 'POST',
@@ -931,7 +938,7 @@ export const routes = {
 		path: '/directory/v1/folders',
 		query: ['folder_ids'],
 		riskLevel: 'destructive',
-		description: 'Delete sites or areas with everything below them.',
+		description: 'Delete sites or areas with everything below them, for good.',
 	},
 	'investigations.list': {
 		method: 'GET',
@@ -990,7 +997,7 @@ export const routes = {
 	'investigations.get': {
 		method: 'GET',
 		path: '/incidents/v1/investigations/{investigation_id}',
-		query: ['sequence_id'],
+		query: [],
 		riskLevel: 'read',
 		description: 'Read one investigation.',
 		mayBeEmpty: true,
@@ -998,7 +1005,7 @@ export const routes = {
 	'investigations.listActions': {
 		method: 'GET',
 		path: '/incidents/v1/investigations/{investigation_id}/actions',
-		query: ['sequence_id', 'page_size', 'page_token', 'list_mode'],
+		query: ['page_size', 'page_token', 'list_mode'],
 		riskLevel: 'read',
 		description: 'List the actions of an investigation.',
 		mayBeEmpty: true,
@@ -1006,7 +1013,7 @@ export const routes = {
 	'investigations.listIssues': {
 		method: 'GET',
 		path: '/incidents/v1/investigations/{investigation_id}/issues',
-		query: ['sequence_id', 'page_size', 'page_token', 'list_mode'],
+		query: ['page_size', 'page_token', 'list_mode'],
 		riskLevel: 'read',
 		description: 'List the issues of an investigation.',
 		mayBeEmpty: true,
