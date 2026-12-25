@@ -114,6 +114,17 @@ it('keeps a picture that starts with a long comment', async () => {
 	expect(JSON.stringify(picture)).toContain('svg');
 });
 
+it('tells a picture from a page behind 100,000 comments at once', async () => {
+	const comments = '<!-- x -->'.repeat(100_000);
+	const read = () => molecules.getImage({ molecule_id: 'CHEMBL25' });
+	const start = performance.now();
+	reply(`${comments}<html></html>`);
+	await expect(read()).rejects.toThrow('did not send a picture');
+	reply(`${comments}<svg></svg>`);
+	expect(await read()).toMatchObject({ contentType: 'image/svg+xml' });
+	expect(performance.now() - start).toBeLessThan(2000);
+});
+
 it('finds what is filed under any salt of a drug', async () => {
 	reply({ page_meta, mechanisms: [] });
 	await drugs.listMechanisms({ parent_id: 'CHEMBL941' });
