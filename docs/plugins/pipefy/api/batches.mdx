@@ -1,0 +1,374 @@
+---
+title: "Pipefy API: Batches"
+sidebarTitle: "Batches"
+description: "Pipefy API reference for Batches: 6 `pipefy.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Pipefy API reference](/plugins/pipefy/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## export
+
+`batches.export`
+
+Export the cards of a pipe or the records of a database to one file, in the background. Pass a reportId or an advancedFilter. batches.get gives the file once the job is completed.
+
+**Risk:** `write`
+
+```ts
+await corsair.pipefy.api.batches.export({ repoId: 'pipe-or-table-id-here', entity: 'CARDS', format: 'csv' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `repoId` | `string \| number` | Yes | The id of the pipe or database. |
+| `entity` | `CARDS \| TABLE_RECORDS` | Yes | — |
+| `format` | `csv \| json` | Yes | — |
+| `reportId` | `string \| number` | No | — |
+| `advancedFilter` | `object` | No | — |
+| `columns` | `string[]` | No | The columns to include. All when left out. |
+| `idempotencyKey` | `string` | No | Sending the same key again returns the first job in place of a new one. |
+
+<AccordionGroup>
+<Accordion title="advancedFilter full type">
+
+```text
+{
+  groups?: JsonValue[],
+  id?: number,
+  lastId?: number,
+  operator?: and | or,
+  queries?: {
+    id?: number,
+    type?: email | number | string | group_select | select | date | boolean,
+    field: string,
+    label?: string,
+    operator?: eq | not_eq | contains | not_contains | gt | gte | lt | lte | exists | not_exists | unknown | period,
+    value?: string | number | boolean | (string | number | boolean)[]
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `batchOperation` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="batchOperation full type">
+
+```text
+{
+  id?: string | number | null,
+  status?: string | number | null,
+  operationType?: string | number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`batches.get`
+
+Get one background job with its status and the address of its result file.
+
+**Risk:** `read`
+
+```ts
+await corsair.pipefy.api.batches.get({ id: '8f3b1c9e-2a4d-4c7b-9f10-1d2e3a4b5c6d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | The id. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `operationType` | `string \| number \| null` | No | — |
+| `status` | `string \| number \| null` | No | — |
+| `totalCount` | `number \| string \| null` | No | — |
+| `resultFile` | `string \| number \| null` | No | — |
+| `createdAt` | `string \| number \| null` | No | — |
+| `finishedAt` | `string \| number \| null` | No | — |
+| `suppressAutomations` | `boolean \| number \| string \| null` | No | — |
+| `suppressWebhooks` | `boolean \| number \| string \| null` | No | — |
+| `requestedBy` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="requestedBy full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getBulkAction
+
+`batches.getBulkAction`
+
+See how a bulk action started in Pipefy itself is going. Its id is kept for two hours.
+
+**Risk:** `read`
+
+```ts
+await corsair.pipefy.api.batches.getBulkAction({ id: 'abc123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | The id. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `status` | `string \| number \| null` | No | — |
+| `numberOfBuckets` | `number \| string \| null` | No | — |
+| `processedBuckets` | `number \| string \| null` | No | — |
+| `erroredBuckets` | `number \| string \| null` | No | — |
+| `erroredRecordset` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## list
+
+`batches.list`
+
+List the background jobs of a pipe or database.
+
+**Risk:** `read`
+
+```ts
+await corsair.pipefy.api.batches.list({ repoId: '301234567' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `repoId` | `string \| number` | Yes | The id of the pipe or database. |
+| `status` | `queued \| pending \| processing \| completed \| completed_with_errors \| failed` | No | — |
+| `first` | `number` | No | How many to return, 50 at most. |
+| `after` | `string` | No | The endCursor of the previous page. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `nodes` | `object[]` | Yes | — |
+| `pageInfo` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="nodes full type">
+
+```text
+{
+  id?: string | number | null,
+  operationType?: string | number | null,
+  status?: string | number | null,
+  totalCount?: number | string | null,
+  resultFile?: string | number | null,
+  createdAt?: string | number | null,
+  finishedAt?: string | number | null,
+  suppressAutomations?: boolean | number | string | null,
+  suppressWebhooks?: boolean | number | string | null,
+  requestedBy?: {
+    id?: string | number | null,
+    name?: string | number | null
+  } | null
+}[]
+```
+</Accordion>
+
+<Accordion title="pageInfo full type">
+
+```text
+{
+  endCursor?: string | number | null,
+  hasNextPage?: boolean | number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## retry
+
+`batches.retry`
+
+Run the failed rows of a batches.upsert job again.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pipefy.api.batches.retry({ id: '8f3b1c9e-2a4d-4c7b-9f10-1d2e3a4b5c6d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | The id. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `batchOperation` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="batchOperation full type">
+
+```text
+{
+  id?: string | number | null,
+  status?: string | number | null,
+  totalCount?: number | string | null,
+  finishedAt?: string | number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## upsert
+
+`batches.upsert`
+
+Create or update many cards or records from a CSV or JSON file, in the background. Upload the file with files.upload and pass its downloadUrl. Follow the job with batches.get.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.pipefy.api.batches.upsert({
+	repoId: '301234567',
+	file: {
+		sourceFile: 'https://storage.pipefy.com/v1/signed/orgs/your-org-uuid/uploads/file-uuid/customers.csv',
+		format: 'csv',
+		startRow: 2,
+		fieldColumns: [{ fieldId: 'email', column: 'Email' }, { fieldId: 'company_name', column: 'Company' }],
+		titleColumn: 'Name',
+		dueDateColumn: 'Deadline',
+		labelsColumn: 'Labels',
+		assigneesColumn: 'Owners',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `repoId` | `string \| number` | Yes | The id of the pipe or database. |
+| `file` | `object` | Yes | — |
+| `matchBy` | `string[]` | No | — |
+| `createIfNotFound` | `boolean` | No | — |
+| `onlyActive` | `boolean` | No | — |
+| `idempotencyKey` | `string` | No | Sending the same key again returns the first job in place of a new one. |
+| `callbackUrl` | `string` | No | An address Pipefy calls when the job ends. |
+| `suppressAutomations` | `boolean` | No | — |
+| `suppressWebhooks` | `boolean` | No | — |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+{
+  sourceFile: string,
+  format: csv | json,
+  fieldColumns: {
+    fieldId: string,
+    column: string
+  }[],
+  startRow?: number,
+  recordIdColumn?: string,
+  titleColumn?: string,
+  assigneesColumn?: string,
+  dueDateColumn?: string,
+  labelsColumn?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `batchOperation` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="batchOperation full type">
+
+```text
+{
+  id?: string | number | null,
+  operationType?: string | number | null,
+  status?: string | number | null,
+  totalCount?: number | string | null,
+  resultFile?: string | number | null,
+  createdAt?: string | number | null,
+  finishedAt?: string | number | null,
+  suppressAutomations?: boolean | number | string | null,
+  suppressWebhooks?: boolean | number | string | null,
+  requestedBy?: {
+    id?: string | number | null,
+    name?: string | number | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
