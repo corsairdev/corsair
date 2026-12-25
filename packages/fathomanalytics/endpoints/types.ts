@@ -470,7 +470,7 @@ export const fathomanalyticsEndpointInputSchemas = {
 				.regex(/^\w+:(asc|desc)$/)
 				.optional()
 				.describe(
-					'A field of the report and a direction, such as pageviews:desc. With date_grouping also timestamp:asc.',
+					'A field of the report and a direction, such as conversions:desc. With date_grouping also timestamp:asc.',
 				),
 			date_from: z
 				.string()

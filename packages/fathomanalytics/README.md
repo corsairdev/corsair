@@ -25,6 +25,6 @@ const result = await corsair.fathomanalytics.api.reports.traffic({"site_id": "CD
 
 ## Good to know
 
-Fathom allows 600 requests an hour and 5 at the same time on the included API plan. Times in reports are in the timezone of the site. A report has at most 1000 rows and no further pages.
+Fathom allows 600 requests an hour and 5 at the same time on the included API plan. Times in reports are in the timezone of the site. A report with field_grouping has 500 rows without a limit and at most 1000, with no further pages.
 
 [Fathom Analytics API reference](https://usefathom.com/api/v1)
