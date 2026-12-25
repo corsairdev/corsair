@@ -13,7 +13,7 @@ pnpm add @corsair-dev/smartsuite
 | Operation | Operation ID | Risk | Description |
 |-----------|--------------|------|-------------|
 | `comments.assign` | `smartsuite.api.comments.assign` | `destructive` | Add a comment to a record and assign it to a member, who gets it as a task. |
-| `comments.create` | `smartsuite.api.comments.create` | `write` | Add a comment to a record, or answer one. Members who can see the record can read it, and its followers may get a notification. |
+| `comments.create` | `smartsuite.api.comments.create` | `destructive` | Add a comment to a record, or answer one. Members who can see the record can read it, and its followers may get a notification. |
 | `comments.list` | `smartsuite.api.comments.list` | `read` | List the comments on a record, a table or a solution. Without any of them you get all comments of the workspace. |
 | `fields.create` | `smartsuite.api.fields.create` | `write` | Add a field at the end of a table. The reply is empty: read the field with tables.get. |
 | `fields.createMany` | `smartsuite.api.fields.createMany` | `write` | Add several fields to a table. Files, formulas, checklists and some other types only work one at a time. |
@@ -29,7 +29,7 @@ pnpm add @corsair-dev/smartsuite
 | `records.delete` | `smartsuite.api.records.delete` | `destructive` | Move a record to the trash. records.restore brings it back. |
 | `records.deleteMany` | `smartsuite.api.records.deleteMany` | `destructive` | Move up to 25 records to the trash. records.restore brings them back. Compare the IDs in the reply with yours: SmartSuite skips unknown ones without an error on updates, and does not say what it does here. |
 | `records.get` | `smartsuite.api.records.get` | `read` | Read one record. Fields without a value are left out. |
-| `records.list` | `smartsuite.api.records.list` | `read` | List or search the records of a table. Filter and sort by field slug. |
+| `records.list` | `smartsuite.api.records.list` | `read` | List or search the records of a table. Filter and sort by field slug, which tables.get shows. No records can also mean a wrong slug or comparison in the filter. |
 | `records.listDeleted` | `smartsuite.api.records.listDeleted` | `read` | List the deleted records of a solution. records.restore brings one back. |
 | `records.replace` | `smartsuite.api.records.replace` | `destructive` | Replace a record. Every field you leave out is cleared. records.update keeps them. Automations of the workspace can run, and assigning someone can notify them. |
 | `records.replaceMany` | `smartsuite.api.records.replaceMany` | `destructive` | Replace up to 25 records. Every field you leave out is cleared in each of them. Compare the IDs in the reply with yours: SmartSuite skips unknown ones without an error. Automations of the workspace can run, and assigning someone can notify them. |
@@ -50,7 +50,7 @@ pnpm add @corsair-dev/smartsuite
 | `views.create` | `smartsuite.api.views.create` | `write` | Create a view of a table. is_private keeps it to yourself. |
 | `views.createShared` | `smartsuite.api.views.createShared` | `destructive` | Create a view of a table and share it by a public link without a password. Set a password in SmartSuite itself, so it is not kept with the approval. |
 | `views.listRecords` | `smartsuite.api.views.listRecords` | `read` | Read the records that a view shows, with its filter and sort. |
-| `webhooks.create` | `smartsuite.api.webhooks.create` | `destructive` | Collect record changes of a solution, and ping an address of yours. The ping only says that something changed: read it with webhooks.listEvents. |
+| `webhooks.create` | `smartsuite.api.webhooks.create` | `destructive` | Collect record changes of a solution, and ping an address of yours. If this waits for approval, the whole address is stored with the request. The ping only says that something changed: read it with webhooks.listEvents. |
 | `webhooks.delete` | `smartsuite.api.webhooks.delete` | `destructive` | Delete a webhook with all events it collected. |
 | `webhooks.get` | `smartsuite.api.webhooks.get` | `read` | Read one webhook with its state. |
 | `webhooks.list` | `smartsuite.api.webhooks.list` | `read` | List the webhooks of a solution. SmartSuite does not sign them. |

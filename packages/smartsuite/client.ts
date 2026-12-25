@@ -324,13 +324,17 @@ function withoutShareSecrets(id: string, value: Unchecked) {
 	return value;
 }
 
-// Members and teams are tables too. A plain record write there would decide who gets
-// in, so these look at the table first. Only a table seen to be another one is kept.
-const PLAIN: readonly string[] = [
+// Members and teams are tables too. A record change there would decide who gets in,
+// and an approval wouldn't show it. So these look at the table first. Only a table seen to be another one is kept.
+const CHANGES: readonly string[] = [
 	'records.create',
 	'records.createMany',
 	'records.update',
 	'records.updateMany',
+	'records.replace',
+	'records.replaceMany',
+	'records.delete',
+	'records.deleteMany',
 	'records.restore',
 	'files.attach',
 ];
@@ -341,7 +345,7 @@ async function refuseSystemTable(credential: string, id: Id, args: Fields) {
 	if (ordinary.has(table)) return;
 	const found = await send(
 		credential,
-		id,
+		'tables.get',
 		{ tableId: args.tableId, fields: ['id', 'slug'] },
 		{
 			method: 'GET',
@@ -367,7 +371,7 @@ async function refuseSystemTable(credential: string, id: Id, args: Fields) {
 				id +
 				' does not write to the table of ' +
 				slug.toLowerCase() +
-				', because it decides who gets in. Use members.update or teams.create. Nothing was changed.',
+				', because it decides who gets in. Use members.update or teams.create, or SmartSuite itself. Nothing was changed.',
 		);
 	if (ordinary.size >= 1000) ordinary.clear();
 	ordinary.add(table);
@@ -377,7 +381,7 @@ export async function sendAuthorized(
 	id: Id,
 	args: Fields,
 ): Promise<Unchecked> {
-	if (PLAIN.includes(id)) await refuseSystemTable(ctx.key, id, args);
+	if (CHANGES.includes(id)) await refuseSystemTable(ctx.key, id, args);
 	return send(ctx.key, id, args, routes[id]);
 }
 

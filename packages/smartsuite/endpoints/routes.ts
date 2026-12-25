@@ -133,7 +133,7 @@ export const routes = {
 		query: ['limit', 'offset', 'all'],
 		riskLevel: 'read',
 		description:
-			'List or search the records of a table. Filter and sort by field slug.',
+			'List or search the records of a table. Filter and sort by field slug, which tables.get shows. No records can also mean a wrong slug or comparison in the filter.',
 	},
 	'records.get': {
 		method: 'GET',
@@ -250,7 +250,7 @@ export const routes = {
 		method: 'POST',
 		path: '/comments/',
 		query: [],
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
 			'Add a comment to a record, or answer one. Members who can see the record can read it, and its followers may get a notification.',
 	},
@@ -356,7 +356,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Collect record changes of a solution, and ping an address of yours. The ping only says that something changed: read it with webhooks.listEvents.',
+			'Collect record changes of a solution, and ping an address of yours. If this waits for approval, the whole address is stored with the request. The ping only says that something changed: read it with webhooks.listEvents.',
 		host: 'https://webhooks.smartsuite.com/smartsuite.webhooks.engine.Webhooks',
 	},
 	'webhooks.update': {

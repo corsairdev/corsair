@@ -57,6 +57,10 @@ const LOOKS = [
 	'records.createMany',
 	'records.update',
 	'records.updateMany',
+	'records.replace',
+	'records.replaceMany',
+	'records.delete',
+	'records.deleteMany',
 	'records.restore',
 	'files.attach',
 ];
@@ -105,6 +109,9 @@ it.each(cases)('$id sends $method and reads the reply', async (c) => {
 	expect(String(url)).toBe(c.url);
 	expect(init?.method).toBe(c.method);
 	expect(init?.redirect).toBe('manual');
+	// The mock takes anything. A real fetch refuses a GET with a body, for example.
+	for (const [address, options] of spy.mock.calls)
+		expect(() => new Request(address, options)).not.toThrow();
 	const headers = new Headers(init?.headers);
 	expect(headers.get('Authorization')).toBe('Token ' + key);
 	expect(headers.get('ACCOUNT-ID')).toBe('sv25cxf2');
@@ -120,6 +127,7 @@ it.each(cases)('$id sends $method and reads the reply', async (c) => {
 });
 
 it('takes the request examples in the reference', () => {
+	expect(examples.requests.length).toBeGreaterThan(0);
 	for (const [id, args] of examples.requests) {
 		const { input } = endpointSchemas[id as keyof typeof endpointSchemas];
 		expect([id, input.safeParse(args).error?.issues]).toEqual([id, undefined]);
@@ -142,7 +150,18 @@ it('keeps path values inside their segment', async () => {
 	const spy = mock();
 	const c = cases.find((x) => /\{/.test(byId[x.id]!.path))!;
 	const field = /\{(\w+)\}/.exec(byId[c.id]!.path)![1]!;
-	for (const bad of ['..', 'a/b', 'a\\b', ''])
+	for (const bad of [
+		'..',
+		'a/b',
+		'a\\b',
+		'',
+		'a?b',
+		'a#b',
+		'a b',
+		'%2e%2e',
+		'a%2Fb',
+		'a%252Fb',
+	])
 		await expect(call(c.id, { ...c.args, [field]: bad })).rejects.toThrow(
 			field,
 		);
@@ -250,6 +269,7 @@ it('does not return a refusal inside a 200 as a record', async () => {
 });
 // Each of these publishes, shares, or replaces or removes something saved.
 it.each([
+	'comments.create',
 	'files.attach',
 	'records.replace',
 	'records.replaceMany',
@@ -520,6 +540,13 @@ it.each(['teams', 'members'])(
 				'records.updateMany',
 				{ tableId: at.tableId, body: { items: [{ id: '1' }] } },
 			],
+			['records.replace', { ...at, body: { role: '1' } }],
+			[
+				'records.replaceMany',
+				{ tableId: at.tableId, body: { items: [{ id: '1' }] } },
+			],
+			['records.delete', at],
+			['records.deleteMany', { tableId: at.tableId, body: { items: ['1'] } }],
 			['records.restore', at],
 			[
 				'files.attach',
@@ -574,4 +601,20 @@ it('cuts the login off a webhook address too', async () => {
 	expect(
 		JSON.stringify(await call('webhooks.get', { body: { webhook_id: '1' } })),
 	).toContain('"https://example.org/***"');
+});
+it('looks at the table with a plain GET before it attaches a file', async () => {
+	const spy = mock().mockImplementation(async () =>
+		Response.json({ id: '1', slug: 'projects' }),
+	);
+	const urls = ['https://example.org/a.png'];
+	await call('files.attach', {
+		tableId: 'files',
+		recordId: '1',
+		field: 'f',
+		urls,
+	});
+	const [look, change] = spy.mock.calls;
+	expect(look![1]).toMatchObject({ method: 'GET', body: undefined });
+	expect(change![1]?.method).toBe('PATCH');
+	expect(JSON.parse(String(change![1]?.body))).toEqual({ f: urls, id: '1' });
 });
