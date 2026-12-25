@@ -1,0 +1,344 @@
+---
+title: "Saleor API: Invoices"
+sidebarTitle: "Invoices"
+description: "Saleor API reference for Invoices: 6 `saleor.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Saleor API reference](/plugins/saleor/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`invoices.create`
+
+Add an invoice that you made elsewhere to an order, by number and address of the file.
+
+**Risk:** `write`
+
+```ts
+await corsair.saleor.api.invoices.create({
+	input: { number: '2026-1042', url: 'https://example.org/invoices/2026-1042.pdf' },
+	orderId: 'T3JkZXI6M2YxYjZjMGUtN2E1Mi00YzhkLTliMWUtMmQ0ZjZhOGMwZTEy',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `input` | `object` | Yes | Fields required when creating an invoice. |
+| `orderId` | `string` | Yes | ID of the order related to invoice. |
+
+<AccordionGroup>
+<Accordion title="input full type">
+
+```text
+{
+  number: string,
+  url: string,
+  metadata?: {
+    key: string,
+    value: string
+  }[],
+  privateMetadata?: {
+    key: string,
+    value: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `invoice` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="invoice full type">
+
+```text
+{
+  id?: string | number | null,
+  number?: string | number | null,
+  status?: string | number | null,
+  url?: string | number | null,
+  createdAt?: string | number | null,
+  updatedAt?: string | number | null,
+  message?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`invoices.delete`
+
+Delete an invoice from an order. This can't be undone.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.saleor.api.invoices.delete({ id: 'SW52b2ljZTo3Mg==' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | ID of an invoice to delete. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `invoice` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="invoice full type">
+
+```text
+{
+  id?: string | number | null,
+  number?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## request
+
+`invoices.request`
+
+Ask the invoice app of the shop to make an invoice for an order.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.saleor.api.invoices.request({ orderId: 'T3JkZXI6M2YxYjZjMGUtN2E1Mi00YzhkLTliMWUtMmQ0ZjZhOGMwZTEy', number: '2026-1042' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `number` | `string` | No | The number for the invoice. |
+| `orderId` | `string` | Yes | ID of the order related to invoice. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `invoice` | `object \| null` | No | — |
+| `order` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="invoice full type">
+
+```text
+{
+  id?: string | number | null,
+  number?: string | number | null,
+  status?: string | number | null,
+  url?: string | number | null,
+  createdAt?: string | number | null,
+  updatedAt?: string | number | null,
+  message?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="order full type">
+
+```text
+{
+  id?: string | number | null,
+  number?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## requestDeletion
+
+`invoices.requestDeletion`
+
+Ask the invoice app of the shop to delete an invoice.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.saleor.api.invoices.requestDeletion({ id: 'SW52b2ljZTo3Mg==' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | ID of an invoice to request the deletion. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `invoice` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="invoice full type">
+
+```text
+{
+  id?: string | number | null,
+  number?: string | number | null,
+  status?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## send
+
+`invoices.send`
+
+Email an invoice to the customer.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.saleor.api.invoices.send({ id: 'SW52b2ljZTo3Mg==' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | ID of an invoice to be sent. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `invoice` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="invoice full type">
+
+```text
+{
+  id?: string | number | null,
+  number?: string | number | null,
+  status?: string | number | null,
+  url?: string | number | null,
+  createdAt?: string | number | null,
+  updatedAt?: string | number | null,
+  message?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`invoices.update`
+
+Change the number or address of an invoice.
+
+**Risk:** `write`
+
+```ts
+await corsair.saleor.api.invoices.update({
+	id: 'SW52b2ljZTo3Mg==',
+	input: { number: '2026-1043' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | ID of an invoice to update. |
+| `input` | `object` | Yes | Fields to use when updating an invoice. |
+
+<AccordionGroup>
+<Accordion title="input full type">
+
+```text
+{
+  number?: string,
+  url?: string,
+  metadata?: {
+    key: string,
+    value: string
+  }[],
+  privateMetadata?: {
+    key: string,
+    value: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `invoice` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="invoice full type">
+
+```text
+{
+  id?: string | number | null,
+  number?: string | number | null,
+  status?: string | number | null,
+  url?: string | number | null,
+  createdAt?: string | number | null,
+  updatedAt?: string | number | null,
+  message?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

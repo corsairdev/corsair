@@ -1,0 +1,896 @@
+---
+title: "Saleor API: Taxes"
+sidebarTitle: "Taxes"
+description: "Saleor API reference for Taxes: 13 `saleor.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Saleor API reference](/plugins/saleor/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createClass
+
+`taxes.createClass`
+
+Create a tax class with rates per country. It counts for products that get it.
+
+**Risk:** `write`
+
+```ts
+await corsair.saleor.api.taxes.createClass({
+	input: {
+		name: 'Books',
+		createCountryRates: [{ countryCode: 'NL', rate: 9 }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `input` | `object` | Yes | Fields required to create a tax class. |
+
+<AccordionGroup>
+<Accordion title="input full type">
+
+```text
+{
+  name: string,
+  createCountryRates?: {
+    countryCode: string,
+    rate: number
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `taxClass` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="taxClass full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  countries?: {
+    country?: {
+      code?: string | number | null,
+      country?: string | number | null
+    } | null,
+    rate?: number | string | null,
+    taxClass?: {
+      id?: string | number | null,
+      name?: string | number | null
+    } | null
+  }[] | null,
+  metadata?: {
+    key?: string | number | null,
+    value?: string | number | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteClass
+
+`taxes.deleteClass`
+
+Delete a tax class. Products that have it lose it. This can't be undone.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.saleor.api.taxes.deleteClass({ id: 'VGF4Q2xhc3M6NzI=' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | ID of a tax class to delete. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `taxClass` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="taxClass full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteCountry
+
+`taxes.deleteCountry`
+
+Delete all tax rates of a country. This can't be undone.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.saleor.api.taxes.deleteCountry({ countryCode: 'NL' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `countryCode` | `string` | Yes | Country in which to update the tax class rates. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `taxCountryConfiguration` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="taxCountryConfiguration full type">
+
+```text
+{
+  country?: {
+    code?: string | number | null,
+    country?: string | number | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getClass
+
+`taxes.getClass`
+
+Get a tax class with its rate per country.
+
+**Risk:** `read`
+
+```ts
+await corsair.saleor.api.taxes.getClass({ id: 'VGF4Q2xhc3M6NzI=' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | ID of a tax class. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `name` | `string \| number \| null` | No | — |
+| `countries` | `object[] \| null` | No | — |
+| `metadata` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="countries full type">
+
+```text
+{
+  country?: {
+    code?: string | number | null,
+    country?: string | number | null
+  } | null,
+  rate?: number | string | null,
+  taxClass?: {
+    id?: string | number | null,
+    name?: string | number | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+  key?: string | number | null,
+  value?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getConfiguration
+
+`taxes.getConfiguration`
+
+Get how a channel calculates tax, with the exceptions per country.
+
+**Risk:** `read`
+
+```ts
+await corsair.saleor.api.taxes.getConfiguration({ id: 'VGF4Q29uZmlndXJhdGlvbjo3Mg==' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | ID of a tax configuration. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `channel` | `object \| null` | No | — |
+| `chargeTaxes` | `boolean \| number \| string \| null` | No | — |
+| `taxCalculationStrategy` | `string \| number \| null` | No | — |
+| `taxAppId` | `string \| number \| null` | No | — |
+| `displayGrossPrices` | `boolean \| number \| string \| null` | No | — |
+| `pricesEnteredWithTax` | `boolean \| number \| string \| null` | No | — |
+| `countries` | `object[] \| null` | No | — |
+| `metadata` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="channel full type">
+
+```text
+{
+  id?: string | number | null,
+  slug?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="countries full type">
+
+```text
+{
+  country?: {
+    code?: string | number | null,
+    country?: string | number | null
+  } | null,
+  chargeTaxes?: boolean | number | string | null,
+  taxCalculationStrategy?: string | number | null,
+  taxAppId?: string | number | null,
+  displayGrossPrices?: boolean | number | string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+  key?: string | number | null,
+  value?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getCountry
+
+`taxes.getCountry`
+
+Get the tax rates of a country.
+
+**Risk:** `read`
+
+```ts
+await corsair.saleor.api.taxes.getCountry({ countryCode: 'NL' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `countryCode` | `string` | Yes | Country for which to return tax class rates. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `country` | `object \| null` | No | — |
+| `taxClassCountryRates` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="country full type">
+
+```text
+{
+  code?: string | number | null,
+  country?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="taxClassCountryRates full type">
+
+```text
+{
+  rate?: number | string | null,
+  taxClass?: {
+    id?: string | number | null,
+    name?: string | number | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listClasses
+
+`taxes.listClasses`
+
+List tax classes with their rate per country.
+
+**Risk:** `read`
+
+```ts
+await corsair.saleor.api.taxes.listClasses({ first: 20 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sortBy` | `object` | No | The order. |
+| `filter` | `object` | No | Conditions that must all hold. |
+| `after` | `string` | No | pageInfo.endCursor of the previous part. |
+| `first` | `number` | No | How many to return, 20 when left out and 100 at most. |
+
+<AccordionGroup>
+<Accordion title="sortBy full type">
+
+```text
+{
+  direction: ASC | DESC,
+  field: NAME
+}
+```
+</Accordion>
+
+<Accordion title="filter full type">
+
+```text
+{
+  metadata?: {
+    key: string,
+    value?: string
+  }[],
+  ids?: string[],
+  countries?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `totalCount` | `number \| string \| null` | No | — |
+| `pageInfo` | `object \| null` | No | — |
+| `nodes` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="pageInfo full type">
+
+```text
+{
+  hasNextPage?: boolean | number | string | null,
+  endCursor?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="nodes full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  countries?: {
+    country?: {
+      code?: string | number | null,
+      country?: string | number | null
+    } | null,
+    rate?: number | string | null,
+    taxClass?: {
+      id?: string | number | null,
+      name?: string | number | null
+    } | null
+  }[] | null,
+  metadata?: {
+    key?: string | number | null,
+    value?: string | number | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listConfigurations
+
+`taxes.listConfigurations`
+
+List how each channel calculates tax.
+
+**Risk:** `read`
+
+```ts
+await corsair.saleor.api.taxes.listConfigurations({ first: 20 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filter` | `object` | No | Conditions that must all hold. |
+| `after` | `string` | No | pageInfo.endCursor of the previous part. |
+| `first` | `number` | No | How many to return, 20 when left out and 100 at most. |
+
+<AccordionGroup>
+<Accordion title="filter full type">
+
+```text
+{
+  metadata?: {
+    key: string,
+    value?: string
+  }[],
+  ids?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `totalCount` | `number \| string \| null` | No | — |
+| `pageInfo` | `object \| null` | No | — |
+| `nodes` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="pageInfo full type">
+
+```text
+{
+  hasNextPage?: boolean | number | string | null,
+  endCursor?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="nodes full type">
+
+```text
+{
+  id?: string | number | null,
+  channel?: {
+    id?: string | number | null,
+    slug?: string | number | null
+  } | null,
+  chargeTaxes?: boolean | number | string | null,
+  taxCalculationStrategy?: string | number | null,
+  taxAppId?: string | number | null,
+  displayGrossPrices?: boolean | number | string | null,
+  pricesEnteredWithTax?: boolean | number | string | null,
+  countries?: {
+    country?: {
+      code?: string | number | null,
+      country?: string | number | null
+    } | null,
+    chargeTaxes?: boolean | number | string | null,
+    taxCalculationStrategy?: string | number | null,
+    taxAppId?: string | number | null,
+    displayGrossPrices?: boolean | number | string | null
+  }[] | null,
+  metadata?: {
+    key?: string | number | null,
+    value?: string | number | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listCountries
+
+`taxes.listCountries`
+
+List the tax rates per country.
+
+**Risk:** `read`
+
+```ts
+await corsair.saleor.api.taxes.listCountries({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  country?: {
+    code?: string | number | null,
+    country?: string | number | null
+  } | null,
+  taxClassCountryRates?: {
+    rate?: number | string | null,
+    taxClass?: {
+      id?: string | number | null,
+      name?: string | number | null
+    } | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## setCountryRates
+
+`taxes.setCountryRates`
+
+Set the tax rates of a country per tax class. A line without taxClassId sets the default rate. A rate of null removes it. Prices follow at once.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.saleor.api.taxes.setCountryRates({
+	countryCode: 'NL',
+	updateTaxClassRates: [{ taxClassId: 'VGF4Q2xhc3M6NzI=', rate: 21 }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `countryCode` | `string` | Yes | Country in which to update the tax class rates. |
+| `updateTaxClassRates` | `object[]` | Yes | List of tax rates per tax class to update. When &#123;taxClass: id, rate: null&#125; is passed, it deletes the rate object for given taxClass ID. When &#123;rate: Int&#125; is passed without a tax class, it updates the default tax class for this country. |
+
+<AccordionGroup>
+<Accordion title="updateTaxClassRates full type">
+
+```text
+{
+  taxClassId?: string,
+  rate: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `taxCountryConfiguration` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="taxCountryConfiguration full type">
+
+```text
+{
+  country?: {
+    code?: string | number | null,
+    country?: string | number | null
+  } | null,
+  taxClassCountryRates?: {
+    rate?: number | string | null,
+    taxClass?: {
+      id?: string | number | null,
+      name?: string | number | null
+    } | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## setExemption
+
+`taxes.setExemption`
+
+Free an order or checkout from tax, or charge tax again.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.saleor.api.taxes.setExemption({ id: 'T3JkZXI6M2YxYjZjMGUtN2E1Mi00YzhkLTliMWUtMmQ0ZjZhOGMwZTEy', taxExemption: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | ID of the Checkout or Order object. |
+| `taxExemption` | `boolean` | Yes | Determines if a taxes should be exempt. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `taxableObject` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="taxableObject full type">
+
+```text
+{
+  id?: string | number | null,
+  total?: {
+    currency?: string | number | null,
+    gross?: {
+      amount?: number | string | null
+    } | null,
+    net?: {
+      amount?: number | string | null
+    } | null,
+    tax?: {
+      amount?: number | string | null
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateClass
+
+`taxes.updateClass`
+
+Change the name or rates of a tax class. A rate of null removes it for that country. Prices follow at once, and countries left out stay.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.saleor.api.taxes.updateClass({
+	id: 'VGF4Q2xhc3M6NzI=',
+	input: {
+		updateCountryRates: [{ countryCode: 'NL', rate: 9 }, { countryCode: 'BE', rate: null }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | ID of the tax class. |
+| `input` | `object` | Yes | Fields required to update a tax class. |
+
+<AccordionGroup>
+<Accordion title="input full type">
+
+```text
+{
+  name?: string,
+  updateCountryRates?: {
+    countryCode: string,
+    rate: number | null
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `taxClass` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="taxClass full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  countries?: {
+    country?: {
+      code?: string | number | null,
+      country?: string | number | null
+    } | null,
+    rate?: number | string | null,
+    taxClass?: {
+      id?: string | number | null,
+      name?: string | number | null
+    } | null
+  }[] | null,
+  metadata?: {
+    key?: string | number | null,
+    value?: string | number | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateConfiguration
+
+`taxes.updateConfiguration`
+
+Change how a channel calculates tax. This counts at once. In updateCountriesConfiguration give every field of a country, as the calculation or app is cleared when left out.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.saleor.api.taxes.updateConfiguration({
+	id: 'VGF4Q29uZmlndXJhdGlvbjo3Mg==',
+	input: { chargeTaxes: true, pricesEnteredWithTax: true },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | ID of the tax configuration. |
+| `input` | `object` | Yes | Fields required to update the tax configuration. |
+
+<AccordionGroup>
+<Accordion title="input full type">
+
+```text
+{
+  chargeTaxes?: boolean,
+  taxCalculationStrategy?: FLAT_RATES | TAX_APP,
+  displayGrossPrices?: boolean,
+  pricesEnteredWithTax?: boolean,
+  updateCountriesConfiguration?: {
+    countryCode: string,
+    chargeTaxes: boolean,
+    taxCalculationStrategy?: FLAT_RATES | TAX_APP,
+    displayGrossPrices: boolean,
+    taxAppId?: string,
+    useWeightedTaxForShipping?: boolean
+  }[],
+  useWeightedTaxForShipping?: boolean,
+  taxAppId?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `taxConfiguration` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="taxConfiguration full type">
+
+```text
+{
+  id?: string | number | null,
+  channel?: {
+    id?: string | number | null,
+    slug?: string | number | null
+  } | null,
+  chargeTaxes?: boolean | number | string | null,
+  taxCalculationStrategy?: string | number | null,
+  taxAppId?: string | number | null,
+  displayGrossPrices?: boolean | number | string | null,
+  pricesEnteredWithTax?: boolean | number | string | null,
+  countries?: {
+    country?: {
+      code?: string | number | null,
+      country?: string | number | null
+    } | null,
+    chargeTaxes?: boolean | number | string | null,
+    taxCalculationStrategy?: string | number | null,
+    taxAppId?: string | number | null,
+    displayGrossPrices?: boolean | number | string | null
+  }[] | null,
+  metadata?: {
+    key?: string | number | null,
+    value?: string | number | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

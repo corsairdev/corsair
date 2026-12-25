@@ -1,0 +1,293 @@
+---
+title: "Saleor API: Plugins"
+sidebarTitle: "Plugins"
+description: "Saleor API reference for Plugins: 3 `saleor.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Saleor API reference](/plugins/saleor/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## get
+
+`plugins.get`
+
+Get a plugin and its settings. Secret settings are not shown.
+
+**Risk:** `read`
+
+```ts
+await corsair.saleor.api.plugins.get({ id: 'UGx1Z2luOjcy' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | ID of the plugin. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `name` | `string \| number \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+| `globalConfiguration` | `object \| null` | No | — |
+| `channelConfigurations` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="globalConfiguration full type">
+
+```text
+{
+  active?: boolean | number | string | null,
+  channel?: {
+    id?: string | number | null,
+    slug?: string | number | null
+  } | null,
+  configuration?: {
+    name?: string | number | null,
+    value?: string | number | null,
+    type?: string | number | null,
+    label?: string | number | null,
+    helpText?: string | number | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="channelConfigurations full type">
+
+```text
+{
+  active?: boolean | number | string | null,
+  channel?: {
+    id?: string | number | null,
+    slug?: string | number | null
+  } | null,
+  configuration?: {
+    name?: string | number | null,
+    value?: string | number | null,
+    type?: string | number | null,
+    label?: string | number | null,
+    helpText?: string | number | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`plugins.list`
+
+List the plugins of the server and their settings. Secret settings are not shown.
+
+**Risk:** `read`
+
+```ts
+await corsair.saleor.api.plugins.list({ first: 20 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filter` | `object` | No | Conditions that must all hold. |
+| `sortBy` | `object` | No | The order. |
+| `after` | `string` | No | pageInfo.endCursor of the previous part. |
+| `first` | `number` | No | How many to return, 20 when left out and 100 at most. |
+
+<AccordionGroup>
+<Accordion title="filter full type">
+
+```text
+{
+  statusInChannels?: {
+    active: boolean,
+    channels: string[]
+  },
+  search?: string,
+  type?: PER_CHANNEL | GLOBAL
+}
+```
+</Accordion>
+
+<Accordion title="sortBy full type">
+
+```text
+{
+  direction: ASC | DESC,
+  field: NAME | IS_ACTIVE
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `totalCount` | `number \| string \| null` | No | — |
+| `pageInfo` | `object \| null` | No | — |
+| `nodes` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="pageInfo full type">
+
+```text
+{
+  hasNextPage?: boolean | number | string | null,
+  endCursor?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="nodes full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  description?: string | number | null,
+  globalConfiguration?: {
+    active?: boolean | number | string | null,
+    channel?: {
+      id?: string | number | null,
+      slug?: string | number | null
+    } | null,
+    configuration?: {
+      name?: string | number | null,
+      value?: string | number | null,
+      type?: string | number | null,
+      label?: string | number | null,
+      helpText?: string | number | null
+    }[] | null
+  } | null,
+  channelConfigurations?: {
+    active?: boolean | number | string | null,
+    channel?: {
+      id?: string | number | null,
+      slug?: string | number | null
+    } | null,
+    configuration?: {
+      name?: string | number | null,
+      value?: string | number | null,
+      type?: string | number | null,
+      label?: string | number | null,
+      helpText?: string | number | null
+    }[] | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`plugins.update`
+
+Turn a plugin on or off, or change its settings, for a channel or for the whole shop. This can change payments, tax or mail at once. Settings left out stay.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.saleor.api.plugins.update({
+	id: 'UGx1Z2luOjcy',
+	input: {
+		active: true,
+		configuration: [{ name: 'Use sandbox', value: 'true' }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `channelId` | `string` | No | The id of the channel, from channels.list. |
+| `id` | `string` | Yes | ID of plugin to update. |
+| `input` | `object` | Yes | Fields required to update a plugin configuration. |
+
+<AccordionGroup>
+<Accordion title="input full type">
+
+```text
+{
+  active?: boolean,
+  configuration?: {
+    name: string,
+    value?: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `plugin` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="plugin full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  description?: string | number | null,
+  globalConfiguration?: {
+    active?: boolean | number | string | null,
+    channel?: {
+      id?: string | number | null,
+      slug?: string | number | null
+    } | null,
+    configuration?: {
+      name?: string | number | null,
+      value?: string | number | null,
+      type?: string | number | null,
+      label?: string | number | null,
+      helpText?: string | number | null
+    }[] | null
+  } | null,
+  channelConfigurations?: {
+    active?: boolean | number | string | null,
+    channel?: {
+      id?: string | number | null,
+      slug?: string | number | null
+    } | null,
+    configuration?: {
+      name?: string | number | null,
+      value?: string | number | null,
+      type?: string | number | null,
+      label?: string | number | null,
+      helpText?: string | number | null
+    }[] | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

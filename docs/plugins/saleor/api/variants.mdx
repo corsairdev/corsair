@@ -1,0 +1,1314 @@
+---
+title: "Saleor API: Variants"
+sidebarTitle: "Variants"
+description: "Saleor API reference for Variants: 14 `saleor.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Saleor API reference](/plugins/saleor/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addMedia
+
+`variants.addMedia`
+
+Show an image or video of the product with one of its variants.
+
+**Risk:** `write`
+
+```ts
+await corsair.saleor.api.variants.addMedia({ mediaId: 'UHJvZHVjdE1lZGlhOjcy', variantId: 'UHJvZHVjdFZhcmlhbnQ6NzI=' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `mediaId` | `string` | Yes | ID of a product media to assign to a variant. |
+| `variantId` | `string` | Yes | ID of a product variant. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `productVariant` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="productVariant full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  media?: {
+    id?: string | number | null,
+    alt?: string | number | null,
+    type?: string | number | null,
+    sortOrder?: number | string | null,
+    url?: string | number | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## bulkCreate
+
+`variants.bulkCreate`
+
+Add many variants to a product, with stock and prices. Prices count at once in a published product.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.saleor.api.variants.bulkCreate({
+	product: 'UHJvZHVjdDo3Mg==',
+	variants: [{
+		attributes: [{
+			id: 'QXR0cmlidXRlOjcy',
+			dropdown: { value: 'L' },
+		}],
+		sku: 'SHIRT-L',
+		name: 'L',
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `errorPolicy` | `IGNORE_FAILED \| REJECT_EVERYTHING \| REJECT_FAILED_ROWS` | No | What a faulty row does. REJECT_EVERYTHING, used when left out, changes nothing. REJECT_FAILED_ROWS leaves out faulty rows, and IGNORE_FAILED only the faulty parts of them. |
+| `product` | `string` | Yes | ID of the product to create the variants for. |
+| `variants` | `object[]` | Yes | Input list of product variants to create. |
+
+<AccordionGroup>
+<Accordion title="variants full type">
+
+```text
+{
+  attributes: {
+    id?: string,
+    externalReference?: string,
+    dropdown?: {
+      id?: string,
+      externalReference?: string,
+      value?: string
+    },
+    swatch?: {
+      id?: string,
+      externalReference?: string,
+      value?: string
+    },
+    multiselect?: {
+      id?: string,
+      externalReference?: string,
+      value?: string
+    }[],
+    numeric?: string,
+    file?: string,
+    contentType?: string,
+    reference?: string,
+    references?: string[],
+    richText?: string,
+    plainText?: string,
+    boolean?: boolean,
+    date?: string,
+    dateTime?: string
+  }[],
+  sku?: string,
+  name?: string,
+  trackInventory?: boolean,
+  weight?: number | {
+    unit: G | LB | OZ | KG | TONNE,
+    value: number
+  } | null,
+  quantityLimitPerCustomer?: number | null,
+  metadata?: {
+    key: string,
+    value: string
+  }[],
+  privateMetadata?: {
+    key: string,
+    value: string
+  }[],
+  externalReference?: string,
+  stocks?: {
+    warehouse: string,
+    quantity: number
+  }[],
+  channelListings?: {
+    channelId: string,
+    price: number,
+    costPrice?: number | null,
+    priorPrice?: number | null,
+    isAvailableForPurchase?: boolean
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| string \| null` | No | — |
+| `results` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  productVariant?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    sku?: string | number | null
+  } | null,
+  errors?: {
+    field?: string | number | null,
+    path?: string | number | null,
+    message?: string | number | null,
+    code?: string | number | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## bulkDelete
+
+`variants.bulkDelete`
+
+Delete several variants by ids or skus. SKUs that don't exist are passed over, so compare count. This can't be undone.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.saleor.api.variants.bulkDelete({
+	ids: ['UHJvZHVjdFZhcmlhbnQ6NzI='],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ids` | `string[]` | No | List of product variant IDs to delete. The number of items is limited to 100 by default. Exceeding the limit returns an INVALID error. |
+| `skus` | `string[]` | No | List of product variant SKUs to delete. The number of items is limited to 100 by default. Exceeding the limit returns an INVALID error. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| string \| null` | No | — |
+
+
+
+---
+
+## bulkUpdate
+
+`variants.bulkUpdate`
+
+Change many variants of a product, their stock and prices. Prices and stock count at once.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.saleor.api.variants.bulkUpdate({
+	product: 'UHJvZHVjdDo3Mg==',
+	variants: [{
+		id: 'UHJvZHVjdFZhcmlhbnQ6NzI=',
+		channelListings: {
+			update: [{ channelListing: 'UHJvZHVjdFZhcmlhbnRDaGFubmVsTGlzdGluZzo3Mg==', price: 44.5 }],
+		},
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `errorPolicy` | `IGNORE_FAILED \| REJECT_EVERYTHING \| REJECT_FAILED_ROWS` | No | What a faulty row does. REJECT_EVERYTHING, used when left out, changes nothing. REJECT_FAILED_ROWS leaves out faulty rows, and IGNORE_FAILED only the faulty parts of them. |
+| `product` | `string` | Yes | ID of the product to update the variants for. |
+| `variants` | `object[]` | Yes | Input list of product variants to update. |
+
+<AccordionGroup>
+<Accordion title="variants full type">
+
+```text
+{
+  attributes?: {
+    id?: string,
+    externalReference?: string,
+    dropdown?: {
+      id?: string,
+      externalReference?: string,
+      value?: string
+    },
+    swatch?: {
+      id?: string,
+      externalReference?: string,
+      value?: string
+    },
+    multiselect?: {
+      id?: string,
+      externalReference?: string,
+      value?: string
+    }[],
+    numeric?: string,
+    file?: string,
+    contentType?: string,
+    reference?: string,
+    references?: string[],
+    richText?: string,
+    plainText?: string,
+    boolean?: boolean,
+    date?: string,
+    dateTime?: string
+  }[],
+  sku?: string,
+  name?: string,
+  trackInventory?: boolean,
+  weight?: number | {
+    unit: G | LB | OZ | KG | TONNE,
+    value: number
+  } | null,
+  quantityLimitPerCustomer?: number | null,
+  metadata?: {
+    key: string,
+    value: string
+  }[],
+  privateMetadata?: {
+    key: string,
+    value: string
+  }[],
+  externalReference?: string,
+  stocks?: {
+    create?: {
+      warehouse: string,
+      quantity: number
+    }[],
+    update?: {
+      stock: string,
+      quantity: number
+    }[],
+    remove?: string[]
+  },
+  channelListings?: {
+    create?: {
+      channelId: string,
+      price: number,
+      costPrice?: number | null,
+      priorPrice?: number | null,
+      isAvailableForPurchase?: boolean
+    }[],
+    update?: {
+      channelListing: string,
+      price?: number,
+      costPrice?: number | null,
+      priorPrice?: number | null,
+      isAvailableForPurchase?: boolean
+    }[],
+    remove?: string[]
+  },
+  id: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| string \| null` | No | — |
+| `results` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  productVariant?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    sku?: string | number | null
+  } | null,
+  errors?: {
+    field?: string | number | null,
+    path?: string | number | null,
+    message?: string | number | null,
+    code?: string | number | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`variants.create`
+
+Add a variant to a product. It can be bought once variants.updateChannels gives it a price.
+
+**Risk:** `write`
+
+```ts
+await corsair.saleor.api.variants.create({
+	input: {
+		product: 'UHJvZHVjdDo3Mg==',
+		attributes: [{
+			id: 'QXR0cmlidXRlOjcy',
+			dropdown: { value: 'M' },
+		}],
+		sku: 'SHIRT-M',
+		name: 'M',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `input` | `object` | Yes | Fields required to create a product variant. |
+
+<AccordionGroup>
+<Accordion title="input full type">
+
+```text
+{
+  attributes: {
+    id?: string,
+    externalReference?: string,
+    dropdown?: {
+      id?: string,
+      externalReference?: string,
+      value?: string
+    },
+    swatch?: {
+      id?: string,
+      externalReference?: string,
+      value?: string
+    },
+    multiselect?: {
+      id?: string,
+      externalReference?: string,
+      value?: string
+    }[],
+    numeric?: string,
+    file?: string,
+    contentType?: string,
+    reference?: string,
+    references?: string[],
+    richText?: string,
+    plainText?: string,
+    boolean?: boolean,
+    date?: string,
+    dateTime?: string
+  }[],
+  sku?: string,
+  name?: string,
+  trackInventory?: boolean,
+  weight?: number | {
+    unit: G | LB | OZ | KG | TONNE,
+    value: number
+  } | null,
+  quantityLimitPerCustomer?: number | null,
+  metadata?: {
+    key: string,
+    value: string
+  }[],
+  privateMetadata?: {
+    key: string,
+    value: string
+  }[],
+  externalReference?: string,
+  product: string,
+  stocks?: {
+    warehouse: string,
+    quantity: number
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `productVariant` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="productVariant full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  sku?: string | number | null,
+  externalReference?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`variants.delete`
+
+Delete a variant with its stock and prices, and take it out of draft orders. This can't be undone.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.saleor.api.variants.delete({ id: 'UHJvZHVjdFZhcmlhbnQ6NzI=' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `externalReference` | `string` | No | The id of the record in another system, as saved in Saleor. |
+| `id` | `string` | No | ID of a product variant to delete. |
+| `sku` | `string` | No | SKU of a product variant to delete. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `productVariant` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="productVariant full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`variants.get`
+
+Get a variant with prices per channel, stock and attributes. Give id, sku or externalReference.
+
+**Risk:** `read`
+
+```ts
+await corsair.saleor.api.variants.get({ id: 'UHJvZHVjdFZhcmlhbnQ6NzI=' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | No | ID of the product variant. |
+| `sku` | `string` | No | SKU of the product variant. |
+| `externalReference` | `string` | No | The id of the record in another system, as saved in Saleor. |
+| `channel` | `string` | No | The slug of a channel, from channels.list. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `name` | `string \| number \| null` | No | — |
+| `sku` | `string \| number \| null` | No | — |
+| `externalReference` | `string \| number \| null` | No | — |
+| `created` | `string \| number \| null` | No | — |
+| `updatedAt` | `string \| number \| null` | No | — |
+| `trackInventory` | `boolean \| number \| string \| null` | No | — |
+| `quantityLimitPerCustomer` | `number \| string \| null` | No | — |
+| `weight` | `object \| null` | No | — |
+| `product` | `object \| null` | No | — |
+| `attributes` | `object[] \| null` | No | — |
+| `media` | `object[] \| null` | No | — |
+| `channelListings` | `object[] \| null` | No | — |
+| `stocks` | `object[] \| null` | No | — |
+| `metadata` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="weight full type">
+
+```text
+{
+  unit?: string | number | null,
+  value?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="product full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  slug?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="attributes full type">
+
+```text
+{
+  attribute?: {
+    id?: string | number | null,
+    slug?: string | number | null,
+    name?: string | number | null,
+    inputType?: string | number | null
+  } | null,
+  values?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    slug?: string | number | null,
+    value?: string | number | null,
+    reference?: string | number | null,
+    plainText?: string | number | null,
+    boolean?: boolean | number | string | null,
+    date?: string | number | null,
+    dateTime?: string | number | null,
+    file?: {
+      url?: string | number | null,
+      contentType?: string | number | null
+    } | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="media full type">
+
+```text
+{
+  id?: string | number | null,
+  alt?: string | number | null,
+  type?: string | number | null,
+  sortOrder?: number | string | null,
+  url?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="channelListings full type">
+
+```text
+{
+  id?: string | number | null,
+  channel?: {
+    id?: string | number | null,
+    slug?: string | number | null,
+    currencyCode?: string | number | null
+  } | null,
+  price?: {
+    currency?: string | number | null,
+    amount?: number | string | null
+  } | null,
+  costPrice?: {
+    currency?: string | number | null,
+    amount?: number | string | null
+  } | null,
+  priorPrice?: {
+    currency?: string | number | null,
+    amount?: number | string | null
+  } | null,
+  margin?: number | string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="stocks full type">
+
+```text
+{
+  id?: string | number | null,
+  quantity?: number | string | null,
+  quantityAllocated?: number | string | null,
+  quantityReserved?: number | string | null,
+  warehouse?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    slug?: string | number | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+  key?: string | number | null,
+  value?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getPrivateMetadata
+
+`variants.getPrivateMetadata`
+
+Get the private metadata of a variant. Needs MANAGE_PRODUCTS.
+
+**Risk:** `read`
+
+```ts
+await corsair.saleor.api.variants.getPrivateMetadata({ id: 'UHJvZHVjdFZhcmlhbnQ6NzI=' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | No | ID of the product variant. |
+| `sku` | `string` | No | SKU of the product variant. |
+| `externalReference` | `string` | No | The id of the record in another system, as saved in Saleor. |
+| `channel` | `string` | No | The slug of a channel, from channels.list. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `privateMetadata` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="privateMetadata full type">
+
+```text
+{
+  key?: string | number | null,
+  value?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`variants.list`
+
+List variants of all products with prices and stock. Narrow with where, such as by sku.
+
+**Risk:** `read`
+
+```ts
+await corsair.saleor.api.variants.list({
+	where: {
+		sku: { eq: 'SHIRT-M' },
+	},
+	first: 20,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ids` | `string[]` | No | Filter product variants by given IDs. |
+| `channel` | `string` | No | The slug of a channel, from channels.list. |
+| `where` | `object` | No | Conditions that must all hold. AND and OR hold lists of more. |
+| `search` | `string` | No | Words to look for. |
+| `sortBy` | `object` | No | The order. |
+| `after` | `string` | No | pageInfo.endCursor of the previous part. |
+| `first` | `number` | No | How many to return, 20 when left out and 100 at most. |
+
+<AccordionGroup>
+<Accordion title="where full type">
+
+```text
+{
+  metadata?: {
+    key: string,
+    value?: string
+  }[],
+  ids?: string[],
+  sku?: {
+    eq?: string,
+    oneOf?: string[]
+  },
+  externalReference?: {
+    eq?: string,
+    oneOf?: string[]
+  },
+  updatedAt?: {
+    gte?: string,
+    lte?: string
+  },
+  attributes?: {
+    slug?: string,
+    value?: {
+      slug?: {
+        eq?: string,
+        oneOf?: string[]
+      },
+      name?: {
+        eq?: string,
+        oneOf?: string[]
+      },
+      numeric?: {
+        eq?: number,
+        oneOf?: number[],
+        range?: {
+          gte?: number,
+          lte?: number
+        }
+      },
+      date?: {
+        gte?: string,
+        lte?: string
+      },
+      dateTime?: {
+        gte?: string,
+        lte?: string
+      },
+      boolean?: boolean,
+      reference?: {
+        referencedIds?: {
+          containsAny?: string[],
+          containsAll?: string[]
+        },
+        pageSlugs?: {
+          containsAny?: string[],
+          containsAll?: string[]
+        },
+        productSlugs?: {
+          containsAny?: string[],
+          containsAll?: string[]
+        },
+        productVariantSkus?: {
+          containsAny?: string[],
+          containsAll?: string[]
+        },
+        categorySlugs?: {
+          containsAny?: string[],
+          containsAll?: string[]
+        },
+        collectionSlugs?: {
+          containsAny?: string[],
+          containsAll?: string[]
+        }
+      }
+    }
+  }[],
+  stockAvailability?: IN_STOCK | OUT_OF_STOCK,
+  stocks?: {
+    warehouseIds?: string[],
+    quantity?: {
+      gte?: number,
+      lte?: number
+    }
+  },
+  AND?: JsonValue[],
+  OR?: JsonValue[]
+}
+```
+</Accordion>
+
+<Accordion title="sortBy full type">
+
+```text
+{
+  direction: ASC | DESC,
+  field: LAST_MODIFIED_AT | ID
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `totalCount` | `number \| string \| null` | No | — |
+| `pageInfo` | `object \| null` | No | — |
+| `nodes` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="pageInfo full type">
+
+```text
+{
+  hasNextPage?: boolean | number | string | null,
+  endCursor?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="nodes full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  sku?: string | number | null,
+  externalReference?: string | number | null,
+  updatedAt?: string | number | null,
+  trackInventory?: boolean | number | string | null,
+  product?: {
+    id?: string | number | null,
+    name?: string | number | null
+  } | null,
+  channelListings?: {
+    id?: string | number | null,
+    channel?: {
+      id?: string | number | null,
+      slug?: string | number | null,
+      currencyCode?: string | number | null
+    } | null,
+    price?: {
+      currency?: string | number | null,
+      amount?: number | string | null
+    } | null,
+    costPrice?: {
+      currency?: string | number | null,
+      amount?: number | string | null
+    } | null,
+    priorPrice?: {
+      currency?: string | number | null,
+      amount?: number | string | null
+    } | null,
+    margin?: number | string | null
+  }[] | null,
+  stocks?: {
+    id?: string | number | null,
+    quantity?: number | string | null,
+    quantityAllocated?: number | string | null,
+    quantityReserved?: number | string | null,
+    warehouse?: {
+      id?: string | number | null,
+      name?: string | number | null,
+      slug?: string | number | null
+    } | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## removeMedia
+
+`variants.removeMedia`
+
+Stop showing an image or video with a variant. The product keeps it.
+
+**Risk:** `write`
+
+```ts
+await corsair.saleor.api.variants.removeMedia({ mediaId: 'UHJvZHVjdE1lZGlhOjcy', variantId: 'UHJvZHVjdFZhcmlhbnQ6NzI=' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `mediaId` | `string` | Yes | ID of a product media to unassign from a variant. |
+| `variantId` | `string` | Yes | ID of a product variant. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `productVariant` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="productVariant full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  media?: {
+    id?: string | number | null,
+    alt?: string | number | null,
+    type?: string | number | null,
+    sortOrder?: number | string | null,
+    url?: string | number | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## reorderAttributeValues
+
+`variants.reorderAttributeValues`
+
+Change the order of the values a variant has for one attribute.
+
+**Risk:** `write`
+
+```ts
+await corsair.saleor.api.variants.reorderAttributeValues({
+	attributeId: 'QXR0cmlidXRlOjcy',
+	moves: [{ id: 'UHJvZHVjdFZhcmlhbnQ6NzI=', sortOrder: 1 }],
+	variantId: 'UHJvZHVjdFZhcmlhbnQ6NzI=',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `attributeId` | `string` | Yes | ID of an attribute. |
+| `moves` | `object[]` | Yes | The list of reordering operations for given attribute values. |
+| `variantId` | `string` | Yes | ID of a product variant. |
+
+<AccordionGroup>
+<Accordion title="moves full type">
+
+```text
+{
+  id: string,
+  sortOrder?: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `productVariant` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="productVariant full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## setAvailability
+
+`variants.setAvailability`
+
+Turn the sale of a variant on or off per channel, without touching its price. Needs Saleor 3.23 or newer.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.saleor.api.variants.setAvailability({
+	input: [{ channelId: 'Q2hhbm5lbDo3Mg==', isAvailableForPurchase: false }],
+	id: 'UHJvZHVjdFZhcmlhbnQ6NzI=',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `externalReference` | `string` | No | The id of the record in another system, as saved in Saleor. |
+| `id` | `string` | No | ID of a product variant to update. |
+| `input` | `object[]` | Yes | List of channels to toggle the variant's availability in. Max 100 items. |
+| `sku` | `string` | No | SKU of a product variant to update. |
+
+<AccordionGroup>
+<Accordion title="input full type">
+
+```text
+{
+  channelId: string,
+  isAvailableForPurchase: boolean
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `variant` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="variant full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`variants.update`
+
+Change a variant: name, SKU, weight, limits or attributes. The store shows it at once. Attributes left out stay.
+
+**Risk:** `write`
+
+```ts
+await corsair.saleor.api.variants.update({
+	input: {
+		sku: 'SHIRT-M',
+		weight: { unit: 'KG', value: 0.3 },
+	},
+	id: 'UHJvZHVjdFZhcmlhbnQ6NzI=',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `externalReference` | `string` | No | The id of the record in another system, as saved in Saleor. |
+| `id` | `string` | No | ID of a product to update. |
+| `input` | `object` | Yes | Fields required to update a product variant. |
+| `sku` | `string` | No | SKU of a product variant to update. |
+
+<AccordionGroup>
+<Accordion title="input full type">
+
+```text
+{
+  attributes?: {
+    id?: string,
+    externalReference?: string,
+    dropdown?: {
+      id?: string,
+      externalReference?: string,
+      value?: string
+    },
+    swatch?: {
+      id?: string,
+      externalReference?: string,
+      value?: string
+    },
+    multiselect?: {
+      id?: string,
+      externalReference?: string,
+      value?: string
+    }[],
+    numeric?: string,
+    file?: string,
+    contentType?: string,
+    reference?: string,
+    references?: string[],
+    richText?: string,
+    plainText?: string,
+    boolean?: boolean,
+    date?: string,
+    dateTime?: string
+  }[],
+  sku?: string,
+  name?: string,
+  trackInventory?: boolean,
+  weight?: number | {
+    unit: G | LB | OZ | KG | TONNE,
+    value: number
+  } | null,
+  quantityLimitPerCustomer?: number | null,
+  metadata?: {
+    key: string,
+    value: string
+  }[],
+  privateMetadata?: {
+    key: string,
+    value: string
+  }[],
+  externalReference?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `productVariant` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="productVariant full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  sku?: string | number | null,
+  externalReference?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateChannels
+
+`variants.updateChannels`
+
+Set the prices of a variant per channel. Customers pay the new price at once, and a price for a new channel puts it on sale there. costPrice and priorPrice can be cleared with null.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.saleor.api.variants.updateChannels({
+	input: [{ channelId: 'Q2hhbm5lbDo3Mg==', price: 49.5, priorPrice: null }],
+	id: 'UHJvZHVjdFZhcmlhbnQ6NzI=',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `externalReference` | `string` | No | The id of the record in another system, as saved in Saleor. |
+| `id` | `string` | No | ID of a product variant to update. |
+| `input` | `object[]` | Yes | List of fields required to create or upgrade product variant channel listings. |
+| `sku` | `string` | No | SKU of a product variant to update. |
+
+<AccordionGroup>
+<Accordion title="input full type">
+
+```text
+{
+  channelId: string,
+  price: number,
+  costPrice?: number | null,
+  priorPrice?: number | null,
+  isAvailableForPurchase?: boolean
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `variant` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="variant full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  channelListings?: {
+    id?: string | number | null,
+    channel?: {
+      id?: string | number | null,
+      slug?: string | number | null,
+      currencyCode?: string | number | null
+    } | null,
+    price?: {
+      currency?: string | number | null,
+      amount?: number | string | null
+    } | null,
+    costPrice?: {
+      currency?: string | number | null,
+      amount?: number | string | null
+    } | null,
+    priorPrice?: {
+      currency?: string | number | null,
+      amount?: number | string | null
+    } | null,
+    margin?: number | string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,359 @@
+---
+title: "Saleor API: Addresses"
+sidebarTitle: "Addresses"
+description: "Saleor API reference for Addresses: 5 `saleor.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Saleor API reference](/plugins/saleor/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`addresses.create`
+
+Add an address to a customer. At 100 addresses the oldest one makes room.
+
+**Risk:** `write`
+
+```ts
+await corsair.saleor.api.addresses.create({
+	input: {
+		firstName: 'Sam',
+		lastName: 'Jansen',
+		streetAddress1: 'Keizersgracht 1',
+		city: 'Amsterdam',
+		postalCode: '1015 CJ',
+		country: 'NL',
+	},
+	userId: 'VXNlcjo3Mg==',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `input` | `object` | Yes | Fields required to create address. |
+| `userId` | `string` | Yes | ID of a user to create address for. |
+
+<AccordionGroup>
+<Accordion title="input full type">
+
+```text
+{
+  firstName?: string,
+  lastName?: string,
+  companyName?: string,
+  streetAddress1?: string,
+  streetAddress2?: string,
+  city?: string,
+  cityArea?: string,
+  postalCode?: string,
+  country?: string,
+  countryArea?: string,
+  phone?: string,
+  metadata?: {
+    key: string,
+    value: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `address` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="address full type">
+
+```text
+{
+  id?: string | number | null,
+  firstName?: string | number | null,
+  lastName?: string | number | null,
+  companyName?: string | number | null,
+  streetAddress1?: string | number | null,
+  streetAddress2?: string | number | null,
+  city?: string | number | null,
+  cityArea?: string | number | null,
+  postalCode?: string | number | null,
+  country?: {
+    code?: string | number | null,
+    country?: string | number | null
+  } | null,
+  countryArea?: string | number | null,
+  phone?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`addresses.delete`
+
+Delete an address of a customer. This can't be undone.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.saleor.api.addresses.delete({ id: 'QWRkcmVzczo3Mg==' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | ID of the address to delete. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `address` | `object \| null` | No | — |
+| `user` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="address full type">
+
+```text
+{
+  id?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="user full type">
+
+```text
+{
+  id?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`addresses.get`
+
+Get an address of a customer.
+
+**Risk:** `read`
+
+```ts
+await corsair.saleor.api.addresses.get({ id: 'QWRkcmVzczo3Mg==' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | ID of an address. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `firstName` | `string \| number \| null` | No | — |
+| `lastName` | `string \| number \| null` | No | — |
+| `companyName` | `string \| number \| null` | No | — |
+| `streetAddress1` | `string \| number \| null` | No | — |
+| `streetAddress2` | `string \| number \| null` | No | — |
+| `city` | `string \| number \| null` | No | — |
+| `cityArea` | `string \| number \| null` | No | — |
+| `postalCode` | `string \| number \| null` | No | — |
+| `country` | `object \| null` | No | — |
+| `countryArea` | `string \| number \| null` | No | — |
+| `phone` | `string \| number \| null` | No | — |
+| `isDefaultShippingAddress` | `boolean \| number \| string \| null` | No | — |
+| `isDefaultBillingAddress` | `boolean \| number \| string \| null` | No | — |
+| `metadata` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="country full type">
+
+```text
+{
+  code?: string | number | null,
+  country?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+  key?: string | number | null,
+  value?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## setDefault
+
+`addresses.setDefault`
+
+Make an address the default for billing or shipping.
+
+**Risk:** `write`
+
+```ts
+await corsair.saleor.api.addresses.setDefault({ addressId: 'QWRkcmVzczo3Mg==', type: 'BILLING', userId: 'VXNlcjo3Mg==' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `addressId` | `string` | Yes | ID of the address. |
+| `type` | `BILLING \| SHIPPING` | Yes | The kind of record externalReference is for. |
+| `userId` | `string` | Yes | ID of the user to change the address for. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="user full type">
+
+```text
+{
+  id?: string | number | null,
+  defaultShippingAddress?: {
+    id?: string | number | null
+  } | null,
+  defaultBillingAddress?: {
+    id?: string | number | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`addresses.update`
+
+Change an address of a customer. Fields left out stay. Orders keep the address they were placed with.
+
+**Risk:** `write`
+
+```ts
+await corsair.saleor.api.addresses.update({
+	id: 'QWRkcmVzczo3Mg==',
+	input: {
+		firstName: 'Sam',
+		lastName: 'Jansen',
+		streetAddress1: 'Keizersgracht 1',
+		city: 'Amsterdam',
+		postalCode: '1015 CJ',
+		country: 'NL',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | ID of the address to update. |
+| `input` | `object` | Yes | Fields required to update the address. |
+
+<AccordionGroup>
+<Accordion title="input full type">
+
+```text
+{
+  firstName?: string,
+  lastName?: string,
+  companyName?: string,
+  streetAddress1?: string,
+  streetAddress2?: string,
+  city?: string,
+  cityArea?: string,
+  postalCode?: string,
+  country?: string,
+  countryArea?: string,
+  phone?: string,
+  metadata?: {
+    key: string,
+    value: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `address` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="address full type">
+
+```text
+{
+  id?: string | number | null,
+  firstName?: string | number | null,
+  lastName?: string | number | null,
+  companyName?: string | number | null,
+  streetAddress1?: string | number | null,
+  streetAddress2?: string | number | null,
+  city?: string | number | null,
+  cityArea?: string | number | null,
+  postalCode?: string | number | null,
+  country?: {
+    code?: string | number | null,
+    country?: string | number | null
+  } | null,
+  countryArea?: string | number | null,
+  phone?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,1756 @@
+---
+title: "Saleor API: Checkouts"
+sidebarTitle: "Checkouts"
+description: "Saleor API reference for Checkouts: 23 `saleor.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Saleor API reference](/plugins/saleor/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addLines
+
+`checkouts.addLines`
+
+Add variants to a checkout. A variant that is in it already gets more pieces.
+
+**Risk:** `write`
+
+```ts
+await corsair.saleor.api.checkouts.addLines({
+	lines: [{ variantId: 'UHJvZHVjdFZhcmlhbnQ6NzI=', quantity: 1 }],
+	id: 'Q2hlY2tvdXQ6YzFkMmUzZjQtYTViNi00YzdkLThlOWYtMGExYjJjM2Q0ZTVm',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | No | The checkout's ID. |
+| `lines` | `object[]` | Yes | A list of checkout lines, each containing information about an item in the checkout. |
+
+<AccordionGroup>
+<Accordion title="lines full type">
+
+```text
+{
+  quantity: number,
+  variantId: string,
+  price?: number,
+  priceOverrideReason?: string,
+  forceNewLine?: boolean,
+  metadata?: {
+    key: string,
+    value: string
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `checkout` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="checkout full type">
+
+```text
+{
+  id?: string | number | null,
+  email?: string | number | null,
+  quantity?: number | string | null,
+  voucherCode?: string | number | null,
+  updatedAt?: string | number | null,
+  lines?: {
+    id?: string | number | null,
+    quantity?: number | string | null,
+    variant?: {
+      id?: string | number | null,
+      name?: string | number | null,
+      sku?: string | number | null
+    } | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## addPromoCode
+
+`checkouts.addPromoCode`
+
+Use a voucher code or a gift card code in a checkout.
+
+**Risk:** `write`
+
+```ts
+await corsair.saleor.api.checkouts.addPromoCode({ promoCode: 'SPRING10', id: 'Q2hlY2tvdXQ6YzFkMmUzZjQtYTViNi00YzdkLThlOWYtMGExYjJjM2Q0ZTVm' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | No | The checkout's ID. |
+| `promoCode` | `string` | Yes | Gift card code or voucher code. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `checkout` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="checkout full type">
+
+```text
+{
+  id?: string | number | null,
+  email?: string | number | null,
+  quantity?: number | string | null,
+  voucherCode?: string | number | null,
+  updatedAt?: string | number | null,
+  lines?: {
+    id?: string | number | null,
+    quantity?: number | string | null,
+    variant?: {
+      id?: string | number | null,
+      name?: string | number | null,
+      sku?: string | number | null
+    } | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## attachCustomer
+
+`checkouts.attachCustomer`
+
+Link a checkout to a customer. Its email becomes theirs.
+
+**Risk:** `write`
+
+```ts
+await corsair.saleor.api.checkouts.attachCustomer({ customerId: 'VXNlcjo3Mg==', id: 'Q2hlY2tvdXQ6YzFkMmUzZjQtYTViNi00YzdkLThlOWYtMGExYjJjM2Q0ZTVm' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customerId` | `string` | Yes | ID of customer to attach to checkout. Requires IMPERSONATE_USER permission when customerId is different than the logged-in user. |
+| `id` | `string` | No | The checkout's ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `checkout` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="checkout full type">
+
+```text
+{
+  id?: string | number | null,
+  email?: string | number | null,
+  user?: {
+    id?: string | number | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## complete
+
+`checkouts.complete`
+
+Turn a checkout into an order. This takes the stock, uses its vouchers and gift cards and tells the customer. A checkout that is completed already gives the same order. It can't be undone.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.saleor.api.checkouts.complete({ id: 'Q2hlY2tvdXQ6YzFkMmUzZjQtYTViNi00YzdkLThlOWYtMGExYjJjM2Q0ZTVm' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | No | The checkout's ID. |
+| `metadata` | `object[]` | No | Public metadata. The keys given are set, the others stay. Anyone who can read the record in the store can read it. |
+| `redirectUrl` | `string` | No | URL of a view where users should be redirected to see the order details. URL in RFC 1808 format. |
+
+<AccordionGroup>
+<Accordion title="metadata full type">
+
+```text
+{
+  key: string,
+  value: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `order` | `object \| null` | No | — |
+| `confirmationNeeded` | `boolean \| number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="order full type">
+
+```text
+{
+  id?: string | number | null,
+  number?: string | number | null,
+  status?: string | number | null,
+  paymentStatus?: string | number | null,
+  total?: {
+    currency?: string | number | null,
+    gross?: {
+      amount?: number | string | null
+    } | null,
+    net?: {
+      amount?: number | string | null
+    } | null,
+    tax?: {
+      amount?: number | string | null
+    } | null
+  } | null,
+  totalBalance?: {
+    currency?: string | number | null,
+    amount?: number | string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`checkouts.create`
+
+Create a checkout with variants, as a customer would fill a cart. Nothing is sold until checkouts.complete.
+
+**Risk:** `write`
+
+```ts
+await corsair.saleor.api.checkouts.create({
+	input: {
+		channel: 'default-channel',
+		email: 'sam@example.org',
+		lines: [{ variantId: 'UHJvZHVjdFZhcmlhbnQ6NzI=', quantity: 1 }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `input` | `object` | Yes | Fields required to create checkout. |
+
+<AccordionGroup>
+<Accordion title="input full type">
+
+```text
+{
+  channel: string,
+  lines: {
+    quantity: number,
+    variantId: string,
+    price?: number,
+    priceOverrideReason?: string,
+    forceNewLine?: boolean,
+    metadata?: {
+      key: string,
+      value: string
+    }[]
+  }[],
+  email?: string,
+  saveShippingAddress?: boolean,
+  shippingAddress?: {
+    firstName?: string,
+    lastName?: string,
+    companyName?: string,
+    streetAddress1?: string,
+    streetAddress2?: string,
+    city?: string,
+    cityArea?: string,
+    postalCode?: string,
+    country?: string,
+    countryArea?: string,
+    phone?: string,
+    metadata?: {
+      key: string,
+      value: string
+    }[]
+  },
+  saveBillingAddress?: boolean,
+  billingAddress?: {
+    firstName?: string,
+    lastName?: string,
+    companyName?: string,
+    streetAddress1?: string,
+    streetAddress2?: string,
+    city?: string,
+    cityArea?: string,
+    postalCode?: string,
+    country?: string,
+    countryArea?: string,
+    phone?: string,
+    metadata?: {
+      key: string,
+      value: string
+    }[]
+  },
+  languageCode?: string,
+  validationRules?: {
+    shippingAddress?: {
+      checkRequiredFields?: boolean,
+      checkFieldsFormat?: boolean,
+      enableFieldsNormalization?: boolean
+    },
+    billingAddress?: {
+      checkRequiredFields?: boolean,
+      checkFieldsFormat?: boolean,
+      enableFieldsNormalization?: boolean
+    }
+  },
+  metadata?: {
+    key: string,
+    value: string
+  }[],
+  privateMetadata?: {
+    key: string,
+    value: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `checkout` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="checkout full type">
+
+```text
+{
+  id?: string | number | null,
+  email?: string | number | null,
+  quantity?: number | string | null,
+  voucherCode?: string | number | null,
+  updatedAt?: string | number | null,
+  lines?: {
+    id?: string | number | null,
+    quantity?: number | string | null,
+    variant?: {
+      id?: string | number | null,
+      name?: string | number | null,
+      sku?: string | number | null
+    } | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createFromOrder
+
+`checkouts.createFromOrder`
+
+Create a checkout with the items of an earlier order, to order them again.
+
+**Risk:** `write`
+
+```ts
+await corsair.saleor.api.checkouts.createFromOrder({ id: 'T3JkZXI6M2YxYjZjMGUtN2E1Mi00YzhkLTliMWUtMmQ0ZjZhOGMwZTEy' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | ID of a order that will be used to create the checkout. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `checkout` | `object \| null` | No | — |
+| `unavailableVariants` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="checkout full type">
+
+```text
+{
+  id?: string | number | null,
+  email?: string | number | null,
+  quantity?: number | string | null,
+  voucherCode?: string | number | null,
+  updatedAt?: string | number | null,
+  lines?: {
+    id?: string | number | null,
+    quantity?: number | string | null,
+    variant?: {
+      id?: string | number | null,
+      name?: string | number | null,
+      sku?: string | number | null
+    } | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="unavailableVariants full type">
+
+```text
+{
+  message?: string | number | null,
+  code?: string | number | null,
+  variantId?: string | number | null,
+  lineId?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createOrder
+
+`checkouts.createOrder`
+
+Turn a checkout into an order without waiting for payment. This takes the stock and tells the customer. The checkout is removed unless removeCheckout is false. It can't be undone.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.saleor.api.checkouts.createOrder({ id: 'Q2hlY2tvdXQ6YzFkMmUzZjQtYTViNi00YzdkLThlOWYtMGExYjJjM2Q0ZTVm' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | ID of a checkout that will be converted to an order. |
+| `metadata` | `object[]` | No | Public metadata. The keys given are set, the others stay. Anyone who can read the record in the store can read it. |
+| `privateMetadata` | `object[]` | No | Private metadata. The keys given are set, the others stay. |
+| `removeCheckout` | `boolean` | No | Determines if checkout should be removed after creating an order. Default true. |
+
+<AccordionGroup>
+<Accordion title="metadata full type">
+
+```text
+{
+  key: string,
+  value: string
+}[]
+```
+</Accordion>
+
+<Accordion title="privateMetadata full type">
+
+```text
+{
+  key: string,
+  value: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `order` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="order full type">
+
+```text
+{
+  id?: string | number | null,
+  number?: string | number | null,
+  status?: string | number | null,
+  paymentStatus?: string | number | null,
+  total?: {
+    currency?: string | number | null,
+    gross?: {
+      amount?: number | string | null
+    } | null,
+    net?: {
+      amount?: number | string | null
+    } | null,
+    tax?: {
+      amount?: number | string | null
+    } | null
+  } | null,
+  totalBalance?: {
+    currency?: string | number | null,
+    amount?: number | string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`checkouts.delete`
+
+Delete a checkout. One with payments is refused. This can't be undone. Needs Saleor 3.23 or newer.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.saleor.api.checkouts.delete({ id: 'Q2hlY2tvdXQ6YzFkMmUzZjQtYTViNi00YzdkLThlOWYtMGExYjJjM2Q0ZTVm' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | The checkout's ID. Needs Saleor 3.23 or newer. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `done` | `boolean \| number \| string \| null` | No | — |
+
+
+
+---
+
+## deleteLines
+
+`checkouts.deleteLines`
+
+Remove lines from a checkout.
+
+**Risk:** `write`
+
+```ts
+await corsair.saleor.api.checkouts.deleteLines({
+	linesIds: ['Q2hlY2tvdXRMaW5lOmQ0YzNiMmExLTBmOWUtNGQ4Yy1iN2E2LTVmNGUzZDJjMWIwYQ=='],
+	id: 'Q2hlY2tvdXQ6YzFkMmUzZjQtYTViNi00YzdkLThlOWYtMGExYjJjM2Q0ZTVm',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | No | The checkout's ID. |
+| `linesIds` | `string[]` | Yes | A list of checkout lines. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `checkout` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="checkout full type">
+
+```text
+{
+  id?: string | number | null,
+  email?: string | number | null,
+  quantity?: number | string | null,
+  voucherCode?: string | number | null,
+  updatedAt?: string | number | null,
+  lines?: {
+    id?: string | number | null,
+    quantity?: number | string | null,
+    variant?: {
+      id?: string | number | null,
+      name?: string | number | null,
+      sku?: string | number | null
+    } | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## detachCustomer
+
+`checkouts.detachCustomer`
+
+Unlink a checkout from its customer.
+
+**Risk:** `write`
+
+```ts
+await corsair.saleor.api.checkouts.detachCustomer({ id: 'Q2hlY2tvdXQ6YzFkMmUzZjQtYTViNi00YzdkLThlOWYtMGExYjJjM2Q0ZTVm' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | No | The checkout's ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `checkout` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="checkout full type">
+
+```text
+{
+  id?: string | number | null,
+  email?: string | number | null,
+  user?: {
+    id?: string | number | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`checkouts.get`
+
+Get a checkout with its lines, addresses and discounts.
+
+**Risk:** `read`
+
+```ts
+await corsair.saleor.api.checkouts.get({ id: 'Q2hlY2tvdXQ6YzFkMmUzZjQtYTViNi00YzdkLThlOWYtMGExYjJjM2Q0ZTVm' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | No | The checkout's ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `created` | `string \| number \| null` | No | — |
+| `updatedAt` | `string \| number \| null` | No | — |
+| `email` | `string \| number \| null` | No | — |
+| `user` | `object \| null` | No | — |
+| `channel` | `object \| null` | No | — |
+| `languageCode` | `string \| number \| null` | No | — |
+| `quantity` | `number \| string \| null` | No | — |
+| `isShippingRequired` | `boolean \| number \| string \| null` | No | — |
+| `customerNote` | `string \| number \| null` | No | — |
+| `billingAddress` | `object \| null` | No | — |
+| `shippingAddress` | `object \| null` | No | — |
+| `lines` | `object[] \| null` | No | — |
+| `voucherCode` | `string \| number \| null` | No | — |
+| `discount` | `object \| null` | No | — |
+| `discountName` | `string \| number \| null` | No | — |
+| `giftCards` | `object[] \| null` | No | — |
+| `chargeStatus` | `string \| number \| null` | No | — |
+| `authorizeStatus` | `string \| number \| null` | No | — |
+| `stockReservationExpires` | `string \| number \| null` | No | — |
+| `taxExemption` | `boolean \| number \| string \| null` | No | — |
+| `metadata` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="user full type">
+
+```text
+{
+  id?: string | number | null,
+  email?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="channel full type">
+
+```text
+{
+  id?: string | number | null,
+  slug?: string | number | null,
+  name?: string | number | null,
+  currencyCode?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="billingAddress full type">
+
+```text
+{
+  id?: string | number | null,
+  firstName?: string | number | null,
+  lastName?: string | number | null,
+  companyName?: string | number | null,
+  streetAddress1?: string | number | null,
+  streetAddress2?: string | number | null,
+  city?: string | number | null,
+  cityArea?: string | number | null,
+  postalCode?: string | number | null,
+  country?: {
+    code?: string | number | null,
+    country?: string | number | null
+  } | null,
+  countryArea?: string | number | null,
+  phone?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="shippingAddress full type">
+
+```text
+{
+  id?: string | number | null,
+  firstName?: string | number | null,
+  lastName?: string | number | null,
+  companyName?: string | number | null,
+  streetAddress1?: string | number | null,
+  streetAddress2?: string | number | null,
+  city?: string | number | null,
+  cityArea?: string | number | null,
+  postalCode?: string | number | null,
+  country?: {
+    code?: string | number | null,
+    country?: string | number | null
+  } | null,
+  countryArea?: string | number | null,
+  phone?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="lines full type">
+
+```text
+{
+  id?: string | number | null,
+  quantity?: number | string | null,
+  isGift?: boolean | number | string | null,
+  requiresShipping?: boolean | number | string | null,
+  unitPrice?: {
+    currency?: string | number | null,
+    gross?: {
+      amount?: number | string | null
+    } | null,
+    net?: {
+      amount?: number | string | null
+    } | null,
+    tax?: {
+      amount?: number | string | null
+    } | null
+  } | null,
+  undiscountedUnitPrice?: {
+    currency?: string | number | null,
+    amount?: number | string | null
+  } | null,
+  totalPrice?: {
+    currency?: string | number | null,
+    gross?: {
+      amount?: number | string | null
+    } | null,
+    net?: {
+      amount?: number | string | null
+    } | null,
+    tax?: {
+      amount?: number | string | null
+    } | null
+  } | null,
+  variant?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    sku?: string | number | null,
+    product?: {
+      id?: string | number | null,
+      name?: string | number | null
+    } | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="discount full type">
+
+```text
+{
+  currency?: string | number | null,
+  amount?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="giftCards full type">
+
+```text
+{
+  id?: string | number | null,
+  last4CodeChars?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+  key?: string | number | null,
+  value?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getPrivateMetadata
+
+`checkouts.getPrivateMetadata`
+
+Get the private metadata of a checkout.
+
+**Risk:** `read`
+
+```ts
+await corsair.saleor.api.checkouts.getPrivateMetadata({ id: 'Q2hlY2tvdXQ6YzFkMmUzZjQtYTViNi00YzdkLThlOWYtMGExYjJjM2Q0ZTVm' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | No | The checkout's ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `privateMetadata` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="privateMetadata full type">
+
+```text
+{
+  key?: string | number | null,
+  value?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getTotals
+
+`checkouts.getTotals`
+
+Get what a checkout costs now. Saleor may ask the tax app of the shop to calculate it.
+
+**Risk:** `read`
+
+```ts
+await corsair.saleor.api.checkouts.getTotals({ id: 'Q2hlY2tvdXQ6YzFkMmUzZjQtYTViNi00YzdkLThlOWYtMGExYjJjM2Q0ZTVm' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | No | The checkout's ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `subtotalPrice` | `object \| null` | No | — |
+| `shippingPrice` | `object \| null` | No | — |
+| `totalPrice` | `object \| null` | No | — |
+| `totalBalance` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="subtotalPrice full type">
+
+```text
+{
+  currency?: string | number | null,
+  gross?: {
+    amount?: number | string | null
+  } | null,
+  net?: {
+    amount?: number | string | null
+  } | null,
+  tax?: {
+    amount?: number | string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="shippingPrice full type">
+
+```text
+{
+  currency?: string | number | null,
+  gross?: {
+    amount?: number | string | null
+  } | null,
+  net?: {
+    amount?: number | string | null
+  } | null,
+  tax?: {
+    amount?: number | string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="totalPrice full type">
+
+```text
+{
+  currency?: string | number | null,
+  gross?: {
+    amount?: number | string | null
+  } | null,
+  net?: {
+    amount?: number | string | null
+  } | null,
+  tax?: {
+    amount?: number | string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="totalBalance full type">
+
+```text
+{
+  currency?: string | number | null,
+  amount?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`checkouts.list`
+
+List checkouts, which are carts that were not ordered yet.
+
+**Risk:** `read`
+
+```ts
+await corsair.saleor.api.checkouts.list({ first: 20 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sortBy` | `object` | No | The order. |
+| `filter` | `object` | No | Conditions that must all hold. |
+| `channel` | `string` | No | The slug of a channel, from channels.list. |
+| `after` | `string` | No | pageInfo.endCursor of the previous part. |
+| `first` | `number` | No | How many to return, 20 when left out and 100 at most. |
+
+<AccordionGroup>
+<Accordion title="sortBy full type">
+
+```text
+{
+  direction: ASC | DESC,
+  field: CREATION_DATE | CUSTOMER | PAYMENT | RANK
+}
+```
+</Accordion>
+
+<Accordion title="filter full type">
+
+```text
+{
+  customer?: string,
+  created?: {
+    gte?: string,
+    lte?: string
+  },
+  search?: string,
+  metadata?: {
+    key: string,
+    value?: string
+  }[],
+  channels?: string[],
+  updatedAt?: {
+    gte?: string,
+    lte?: string
+  },
+  authorizeStatus?: (NONE | PARTIAL | FULL)[],
+  chargeStatus?: (NONE | PARTIAL | FULL | OVERCHARGED)[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `totalCount` | `number \| string \| null` | No | — |
+| `pageInfo` | `object \| null` | No | — |
+| `nodes` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="pageInfo full type">
+
+```text
+{
+  hasNextPage?: boolean | number | string | null,
+  endCursor?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="nodes full type">
+
+```text
+{
+  id?: string | number | null,
+  created?: string | number | null,
+  updatedAt?: string | number | null,
+  email?: string | number | null,
+  user?: {
+    id?: string | number | null
+  } | null,
+  channel?: {
+    id?: string | number | null,
+    slug?: string | number | null
+  } | null,
+  quantity?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listShippingMethods
+
+`checkouts.listShippingMethods`
+
+List how a checkout can be delivered, with prices. It needs a shipping address first. Saleor may ask the shipping apps of the shop.
+
+**Risk:** `read`
+
+```ts
+await corsair.saleor.api.checkouts.listShippingMethods({ id: 'Q2hlY2tvdXQ6YzFkMmUzZjQtYTViNi00YzdkLThlOWYtMGExYjJjM2Q0ZTVm' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | No | The checkout's ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `shippingMethods` | `object[] \| null` | No | — |
+| `availableCollectionPoints` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="shippingMethods full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  price?: {
+    currency?: string | number | null,
+    amount?: number | string | null
+  } | null,
+  minimumDeliveryDays?: number | string | null,
+  maximumDeliveryDays?: number | string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="availableCollectionPoints full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  address?: {
+    id?: string | number | null,
+    firstName?: string | number | null,
+    lastName?: string | number | null,
+    companyName?: string | number | null,
+    streetAddress1?: string | number | null,
+    streetAddress2?: string | number | null,
+    city?: string | number | null,
+    cityArea?: string | number | null,
+    postalCode?: string | number | null,
+    country?: {
+      code?: string | number | null,
+      country?: string | number | null
+    } | null,
+    countryArea?: string | number | null,
+    phone?: string | number | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## removePromoCode
+
+`checkouts.removePromoCode`
+
+Take a voucher or gift card off a checkout. Give promoCode, or promoCodeId with the id of a gift card on it.
+
+**Risk:** `write`
+
+```ts
+await corsair.saleor.api.checkouts.removePromoCode({ id: 'Q2hlY2tvdXQ6YzFkMmUzZjQtYTViNi00YzdkLThlOWYtMGExYjJjM2Q0ZTVm', promoCode: 'SPRING10' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | No | The checkout's ID. |
+| `promoCode` | `string` | No | Gift card code or voucher code. |
+| `promoCodeId` | `string` | No | Gift card or voucher ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `checkout` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="checkout full type">
+
+```text
+{
+  id?: string | number | null,
+  email?: string | number | null,
+  quantity?: number | string | null,
+  voucherCode?: string | number | null,
+  updatedAt?: string | number | null,
+  lines?: {
+    id?: string | number | null,
+    quantity?: number | string | null,
+    variant?: {
+      id?: string | number | null,
+      name?: string | number | null,
+      sku?: string | number | null
+    } | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## setBillingAddress
+
+`checkouts.setBillingAddress`
+
+Set the billing address of a checkout. saveAddress also keeps it in the customer's account.
+
+**Risk:** `write`
+
+```ts
+await corsair.saleor.api.checkouts.setBillingAddress({
+	billingAddress: {
+		firstName: 'Sam',
+		lastName: 'Jansen',
+		streetAddress1: 'Keizersgracht 1',
+		city: 'Amsterdam',
+		postalCode: '1015 CJ',
+		country: 'NL',
+	},
+	id: 'Q2hlY2tvdXQ6YzFkMmUzZjQtYTViNi00YzdkLThlOWYtMGExYjJjM2Q0ZTVm',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `billingAddress` | `object` | Yes | The billing address of the checkout. |
+| `id` | `string` | No | The checkout's ID. |
+| `saveAddress` | `boolean` | No | Indicates whether the billing address should be saved to the user’s address book upon checkout completion. If not provided, the default behavior is to save the address. |
+| `validationRules` | `object` | No | The rules for changing validation for received billing address data. |
+
+<AccordionGroup>
+<Accordion title="billingAddress full type">
+
+```text
+{
+  firstName?: string,
+  lastName?: string,
+  companyName?: string,
+  streetAddress1?: string,
+  streetAddress2?: string,
+  city?: string,
+  cityArea?: string,
+  postalCode?: string,
+  country?: string,
+  countryArea?: string,
+  phone?: string,
+  metadata?: {
+    key: string,
+    value: string
+  }[]
+}
+```
+</Accordion>
+
+<Accordion title="validationRules full type">
+
+```text
+{
+  checkRequiredFields?: boolean,
+  checkFieldsFormat?: boolean,
+  enableFieldsNormalization?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `checkout` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="checkout full type">
+
+```text
+{
+  id?: string | number | null,
+  billingAddress?: {
+    id?: string | number | null,
+    firstName?: string | number | null,
+    lastName?: string | number | null,
+    companyName?: string | number | null,
+    streetAddress1?: string | number | null,
+    streetAddress2?: string | number | null,
+    city?: string | number | null,
+    cityArea?: string | number | null,
+    postalCode?: string | number | null,
+    country?: {
+      code?: string | number | null,
+      country?: string | number | null
+    } | null,
+    countryArea?: string | number | null,
+    phone?: string | number | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## setDeliveryMethod
+
+`checkouts.setDeliveryMethod`
+
+Choose how a checkout is delivered, by the id from checkouts.listShippingMethods or a collection point. null clears the choice.
+
+**Risk:** `write`
+
+```ts
+await corsair.saleor.api.checkouts.setDeliveryMethod({ deliveryMethodId: 'U2hpcHBpbmdNZXRob2Q6NzI=', id: 'Q2hlY2tvdXQ6YzFkMmUzZjQtYTViNi00YzdkLThlOWYtMGExYjJjM2Q0ZTVm' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `deliveryMethodId` | `string \| null` | Yes | The id of a shipping method or collection point. null clears the choice. |
+| `id` | `string` | No | The checkout's ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `checkout` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="checkout full type">
+
+```text
+{
+  id?: string | number | null,
+  email?: string | number | null,
+  quantity?: number | string | null,
+  voucherCode?: string | number | null,
+  updatedAt?: string | number | null,
+  lines?: {
+    id?: string | number | null,
+    quantity?: number | string | null,
+    variant?: {
+      id?: string | number | null,
+      name?: string | number | null,
+      sku?: string | number | null
+    } | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## setEmail
+
+`checkouts.setEmail`
+
+Set the email address of a checkout, which gets the order mail.
+
+**Risk:** `write`
+
+```ts
+await corsair.saleor.api.checkouts.setEmail({ email: 'sam@example.org', id: 'Q2hlY2tvdXQ6YzFkMmUzZjQtYTViNi00YzdkLThlOWYtMGExYjJjM2Q0ZTVm' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `email` | `string` | Yes | email. |
+| `id` | `string` | No | The checkout's ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `checkout` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="checkout full type">
+
+```text
+{
+  id?: string | number | null,
+  email?: string | number | null,
+  quantity?: number | string | null,
+  voucherCode?: string | number | null,
+  updatedAt?: string | number | null,
+  lines?: {
+    id?: string | number | null,
+    quantity?: number | string | null,
+    variant?: {
+      id?: string | number | null,
+      name?: string | number | null,
+      sku?: string | number | null
+    } | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## setLanguage
+
+`checkouts.setLanguage`
+
+Set the language of a checkout and of the order mail.
+
+**Risk:** `write`
+
+```ts
+await corsair.saleor.api.checkouts.setLanguage({ languageCode: 'NL', id: 'Q2hlY2tvdXQ6YzFkMmUzZjQtYTViNi00YzdkLThlOWYtMGExYjJjM2Q0ZTVm' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | No | The checkout's ID. |
+| `languageCode` | `string` | Yes | The language code of Saleor, such as NL, EN_US or PT_BR. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `checkout` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="checkout full type">
+
+```text
+{
+  id?: string | number | null,
+  languageCode?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## setNote
+
+`checkouts.setNote`
+
+Set the customer's note on a checkout. It replaces the old one.
+
+**Risk:** `write`
+
+```ts
+await corsair.saleor.api.checkouts.setNote({ customerNote: 'Please ring the bell.', id: 'Q2hlY2tvdXQ6YzFkMmUzZjQtYTViNi00YzdkLThlOWYtMGExYjJjM2Q0ZTVm' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customerNote` | `string` | Yes | New customer note content. |
+| `id` | `string` | Yes | The checkout's ID. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `checkout` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="checkout full type">
+
+```text
+{
+  id?: string | number | null,
+  customerNote?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## setShippingAddress
+
+`checkouts.setShippingAddress`
+
+Set the shipping address of a checkout. saveAddress also keeps it in the customer's account.
+
+**Risk:** `write`
+
+```ts
+await corsair.saleor.api.checkouts.setShippingAddress({
+	shippingAddress: {
+		firstName: 'Sam',
+		lastName: 'Jansen',
+		streetAddress1: 'Keizersgracht 1',
+		city: 'Amsterdam',
+		postalCode: '1015 CJ',
+		country: 'NL',
+	},
+	id: 'Q2hlY2tvdXQ6YzFkMmUzZjQtYTViNi00YzdkLThlOWYtMGExYjJjM2Q0ZTVm',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | No | The checkout's ID. |
+| `saveAddress` | `boolean` | No | Indicates whether the shipping address should be saved to the user’s address book upon checkout completion. If not provided, the default behavior is to save the address. |
+| `shippingAddress` | `object` | Yes | The mailing address to where the checkout will be shipped. |
+| `validationRules` | `object` | No | The rules for changing validation for received shipping address data. |
+
+<AccordionGroup>
+<Accordion title="shippingAddress full type">
+
+```text
+{
+  firstName?: string,
+  lastName?: string,
+  companyName?: string,
+  streetAddress1?: string,
+  streetAddress2?: string,
+  city?: string,
+  cityArea?: string,
+  postalCode?: string,
+  country?: string,
+  countryArea?: string,
+  phone?: string,
+  metadata?: {
+    key: string,
+    value: string
+  }[]
+}
+```
+</Accordion>
+
+<Accordion title="validationRules full type">
+
+```text
+{
+  checkRequiredFields?: boolean,
+  checkFieldsFormat?: boolean,
+  enableFieldsNormalization?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `checkout` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="checkout full type">
+
+```text
+{
+  id?: string | number | null,
+  shippingAddress?: {
+    id?: string | number | null,
+    firstName?: string | number | null,
+    lastName?: string | number | null,
+    companyName?: string | number | null,
+    streetAddress1?: string | number | null,
+    streetAddress2?: string | number | null,
+    city?: string | number | null,
+    cityArea?: string | number | null,
+    postalCode?: string | number | null,
+    country?: {
+      code?: string | number | null,
+      country?: string | number | null
+    } | null,
+    countryArea?: string | number | null,
+    phone?: string | number | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateLines
+
+`checkouts.updateLines`
+
+Set the quantity of lines in a checkout, or their price. 0 removes a line.
+
+**Risk:** `write`
+
+```ts
+await corsair.saleor.api.checkouts.updateLines({
+	lines: [{ lineId: 'Q2hlY2tvdXRMaW5lOmQ0YzNiMmExLTBmOWUtNGQ4Yy1iN2E2LTVmNGUzZDJjMWIwYQ==', quantity: 2 }],
+	id: 'Q2hlY2tvdXQ6YzFkMmUzZjQtYTViNi00YzdkLThlOWYtMGExYjJjM2Q0ZTVm',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | No | The checkout's ID. |
+| `lines` | `object[]` | Yes | A list of checkout lines, each containing information about an item in the checkout. |
+
+<AccordionGroup>
+<Accordion title="lines full type">
+
+```text
+{
+  quantity?: number,
+  price?: number,
+  priceOverrideReason?: string,
+  lineId?: string,
+  metadata?: {
+    key: string,
+    value: string
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `checkout` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="checkout full type">
+
+```text
+{
+  id?: string | number | null,
+  email?: string | number | null,
+  quantity?: number | string | null,
+  voucherCode?: string | number | null,
+  updatedAt?: string | number | null,
+  lines?: {
+    id?: string | number | null,
+    quantity?: number | string | null,
+    variant?: {
+      id?: string | number | null,
+      name?: string | number | null,
+      sku?: string | number | null
+    } | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

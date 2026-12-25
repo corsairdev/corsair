@@ -1,0 +1,628 @@
+---
+title: "Saleor API: Fulfillments"
+sidebarTitle: "Fulfillments"
+description: "Saleor API reference for Fulfillments: 5 `saleor.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Saleor API reference](/plugins/saleor/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## approve
+
+`fulfillments.approve`
+
+Approve a fulfillment that waits for it. This takes the stock. With notifyCustomer the customer gets an email.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.saleor.api.fulfillments.approve({ id: 'RnVsZmlsbG1lbnQ6NzI=', notifyCustomer: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `allowStockToBeExceeded` | `boolean` | No | True if stock could be exceeded. |
+| `id` | `string` | Yes | ID of a fulfillment to approve. |
+| `notifyCustomer` | `boolean` | Yes | Whether the customer gets an email about it. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fulfillment` | `object \| null` | No | — |
+| `order` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="fulfillment full type">
+
+```text
+{
+  id?: string | number | null,
+  fulfillmentOrder?: number | string | null,
+  status?: string | number | null,
+  trackingNumber?: string | number | null,
+  created?: string | number | null,
+  warehouse?: {
+    id?: string | number | null,
+    name?: string | number | null
+  } | null,
+  lines?: {
+    id?: string | number | null,
+    quantity?: number | string | null,
+    orderLine?: {
+      id?: string | number | null,
+      productName?: string | number | null,
+      variantName?: string | number | null,
+      productSku?: string | number | null
+    } | null
+  }[] | null,
+  metadata?: {
+    key?: string | number | null,
+    value?: string | number | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="order full type">
+
+```text
+{
+  id?: string | number | null,
+  number?: string | number | null,
+  status?: string | number | null,
+  paymentStatus?: string | number | null,
+  total?: {
+    currency?: string | number | null,
+    gross?: {
+      amount?: number | string | null
+    } | null,
+    net?: {
+      amount?: number | string | null
+    } | null,
+    tax?: {
+      amount?: number | string | null
+    } | null
+  } | null,
+  totalBalance?: {
+    currency?: string | number | null,
+    amount?: number | string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## cancel
+
+`fulfillments.cancel`
+
+Cancel a fulfillment and put its items back in the stock of a warehouse. This can't be undone.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.saleor.api.fulfillments.cancel({
+	id: 'RnVsZmlsbG1lbnQ6NzI=',
+	input: { warehouseId: 'V2FyZWhvdXNlOmE5YjhjN2Q2LWU1ZjQtNGEzYi05YzJkLTFlMGY5YThiN2M2ZA==' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | ID of a fulfillment to cancel. |
+| `input` | `object` | Yes | Fields required to cancel a fulfillment. |
+
+<AccordionGroup>
+<Accordion title="input full type">
+
+```text
+{
+  warehouseId: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fulfillment` | `object \| null` | No | — |
+| `order` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="fulfillment full type">
+
+```text
+{
+  id?: string | number | null,
+  fulfillmentOrder?: number | string | null,
+  status?: string | number | null,
+  trackingNumber?: string | number | null,
+  created?: string | number | null,
+  warehouse?: {
+    id?: string | number | null,
+    name?: string | number | null
+  } | null,
+  lines?: {
+    id?: string | number | null,
+    quantity?: number | string | null,
+    orderLine?: {
+      id?: string | number | null,
+      productName?: string | number | null,
+      variantName?: string | number | null,
+      productSku?: string | number | null
+    } | null
+  }[] | null,
+  metadata?: {
+    key?: string | number | null,
+    value?: string | number | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="order full type">
+
+```text
+{
+  id?: string | number | null,
+  number?: string | number | null,
+  status?: string | number | null,
+  paymentStatus?: string | number | null,
+  total?: {
+    currency?: string | number | null,
+    gross?: {
+      amount?: number | string | null
+    } | null,
+    net?: {
+      amount?: number | string | null
+    } | null,
+    tax?: {
+      amount?: number | string | null
+    } | null
+  } | null,
+  totalBalance?: {
+    currency?: string | number | null,
+    amount?: number | string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`fulfillments.create`
+
+Record that items of an order were sent from warehouses. This takes the stock. With notifyCustomer the customer gets an email.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.saleor.api.fulfillments.create({
+	input: {
+		lines: [{
+			orderLineId: 'T3JkZXJMaW5lOjhhMmQxZjdjLTViM2UtNGY2MC05YzFhLTdlMmI0ZDZmOGExMA==',
+			stocks: [{ warehouse: 'V2FyZWhvdXNlOmE5YjhjN2Q2LWU1ZjQtNGEzYi05YzJkLTFlMGY5YThiN2M2ZA==', quantity: 1 }],
+		}],
+		notifyCustomer: false,
+		trackingNumber: '3SABCD1234567',
+	},
+	order: 'T3JkZXI6M2YxYjZjMGUtN2E1Mi00YzhkLTliMWUtMmQ0ZjZhOGMwZTEy',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `input` | `object` | Yes | Fields required to create a fulfillment. |
+| `order` | `string` | Yes | ID of the order to be fulfilled. |
+
+<AccordionGroup>
+<Accordion title="input full type">
+
+```text
+{
+  lines: {
+    orderLineId: string,
+    stocks: {
+      quantity: number,
+      warehouse: string
+    }[]
+  }[],
+  notifyCustomer: boolean,
+  allowStockToBeExceeded?: boolean,
+  trackingNumber?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fulfillments` | `object[] \| null` | No | — |
+| `order` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="fulfillments full type">
+
+```text
+{
+  id?: string | number | null,
+  fulfillmentOrder?: number | string | null,
+  status?: string | number | null,
+  trackingNumber?: string | number | null,
+  created?: string | number | null,
+  warehouse?: {
+    id?: string | number | null,
+    name?: string | number | null
+  } | null,
+  lines?: {
+    id?: string | number | null,
+    quantity?: number | string | null,
+    orderLine?: {
+      id?: string | number | null,
+      productName?: string | number | null,
+      variantName?: string | number | null,
+      productSku?: string | number | null
+    } | null
+  }[] | null,
+  metadata?: {
+    key?: string | number | null,
+    value?: string | number | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="order full type">
+
+```text
+{
+  id?: string | number | null,
+  number?: string | number | null,
+  status?: string | number | null,
+  paymentStatus?: string | number | null,
+  total?: {
+    currency?: string | number | null,
+    gross?: {
+      amount?: number | string | null
+    } | null,
+    net?: {
+      amount?: number | string | null
+    } | null,
+    tax?: {
+      amount?: number | string | null
+    } | null
+  } | null,
+  totalBalance?: {
+    currency?: string | number | null,
+    amount?: number | string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## returnProducts
+
+`fulfillments.returnProducts`
+
+Record that items came back. replace makes a draft order with new ones. No money moves, refunds.create and refunds.send do that, and stock is not raised. It can't be undone.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.saleor.api.fulfillments.returnProducts({
+	input: {
+		fulfillmentLines: [{ fulfillmentLineId: 'RnVsZmlsbG1lbnRMaW5lOjcy', quantity: 1, replace: false }],
+	},
+	order: 'T3JkZXI6M2YxYjZjMGUtN2E1Mi00YzhkLTliMWUtMmQ0ZjZhOGMwZTEy',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `input` | `object` | Yes | Fields required to return products. |
+| `order` | `string` | Yes | ID of the order to be returned. |
+
+<AccordionGroup>
+<Accordion title="input full type">
+
+```text
+{
+  orderLines?: {
+    orderLineId: string,
+    quantity: number,
+    replace?: boolean,
+    reason?: string,
+    reasonReference?: string
+  }[],
+  fulfillmentLines?: {
+    fulfillmentLineId: string,
+    quantity: number,
+    replace?: boolean,
+    reason?: string,
+    reasonReference?: string
+  }[],
+  reason?: string,
+  reasonReference?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `returnFulfillment` | `object \| null` | No | — |
+| `replaceFulfillment` | `object \| null` | No | — |
+| `order` | `object \| null` | No | — |
+| `replaceOrder` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="returnFulfillment full type">
+
+```text
+{
+  id?: string | number | null,
+  fulfillmentOrder?: number | string | null,
+  status?: string | number | null,
+  trackingNumber?: string | number | null,
+  created?: string | number | null,
+  warehouse?: {
+    id?: string | number | null,
+    name?: string | number | null
+  } | null,
+  lines?: {
+    id?: string | number | null,
+    quantity?: number | string | null,
+    orderLine?: {
+      id?: string | number | null,
+      productName?: string | number | null,
+      variantName?: string | number | null,
+      productSku?: string | number | null
+    } | null
+  }[] | null,
+  metadata?: {
+    key?: string | number | null,
+    value?: string | number | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="replaceFulfillment full type">
+
+```text
+{
+  id?: string | number | null,
+  fulfillmentOrder?: number | string | null,
+  status?: string | number | null,
+  trackingNumber?: string | number | null,
+  created?: string | number | null,
+  warehouse?: {
+    id?: string | number | null,
+    name?: string | number | null
+  } | null,
+  lines?: {
+    id?: string | number | null,
+    quantity?: number | string | null,
+    orderLine?: {
+      id?: string | number | null,
+      productName?: string | number | null,
+      variantName?: string | number | null,
+      productSku?: string | number | null
+    } | null
+  }[] | null,
+  metadata?: {
+    key?: string | number | null,
+    value?: string | number | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="order full type">
+
+```text
+{
+  id?: string | number | null,
+  number?: string | number | null,
+  status?: string | number | null,
+  paymentStatus?: string | number | null,
+  total?: {
+    currency?: string | number | null,
+    gross?: {
+      amount?: number | string | null
+    } | null,
+    net?: {
+      amount?: number | string | null
+    } | null,
+    tax?: {
+      amount?: number | string | null
+    } | null
+  } | null,
+  totalBalance?: {
+    currency?: string | number | null,
+    amount?: number | string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="replaceOrder full type">
+
+```text
+{
+  id?: string | number | null,
+  number?: string | number | null,
+  status?: string | number | null,
+  paymentStatus?: string | number | null,
+  total?: {
+    currency?: string | number | null,
+    gross?: {
+      amount?: number | string | null
+    } | null,
+    net?: {
+      amount?: number | string | null
+    } | null,
+    tax?: {
+      amount?: number | string | null
+    } | null
+  } | null,
+  totalBalance?: {
+    currency?: string | number | null,
+    amount?: number | string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## setTracking
+
+`fulfillments.setTracking`
+
+Set the tracking number of a fulfillment. An empty text clears it. With notifyCustomer the customer gets an email.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.saleor.api.fulfillments.setTracking({
+	id: 'RnVsZmlsbG1lbnQ6NzI=',
+	input: { trackingNumber: '3SABCD1234567', notifyCustomer: true },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | ID of a fulfillment to update. |
+| `input` | `object` | Yes | Fields required to update a fulfillment. |
+
+<AccordionGroup>
+<Accordion title="input full type">
+
+```text
+{
+  trackingNumber: string,
+  notifyCustomer: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `fulfillment` | `object \| null` | No | — |
+| `order` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="fulfillment full type">
+
+```text
+{
+  id?: string | number | null,
+  fulfillmentOrder?: number | string | null,
+  status?: string | number | null,
+  trackingNumber?: string | number | null,
+  created?: string | number | null,
+  warehouse?: {
+    id?: string | number | null,
+    name?: string | number | null
+  } | null,
+  lines?: {
+    id?: string | number | null,
+    quantity?: number | string | null,
+    orderLine?: {
+      id?: string | number | null,
+      productName?: string | number | null,
+      variantName?: string | number | null,
+      productSku?: string | number | null
+    } | null
+  }[] | null,
+  metadata?: {
+    key?: string | number | null,
+    value?: string | number | null
+  }[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="order full type">
+
+```text
+{
+  id?: string | number | null,
+  number?: string | number | null,
+  status?: string | number | null,
+  paymentStatus?: string | number | null,
+  total?: {
+    currency?: string | number | null,
+    gross?: {
+      amount?: number | string | null
+    } | null,
+    net?: {
+      amount?: number | string | null
+    } | null,
+    tax?: {
+      amount?: number | string | null
+    } | null
+  } | null,
+  totalBalance?: {
+    currency?: string | number | null,
+    amount?: number | string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

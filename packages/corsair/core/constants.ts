@@ -773,6 +773,7 @@ export const BaseProviders = [
 	'pipefy',
 	'plugandpay',
 	'rocketchat',
+	'saleor',
 	'samcart',
 	'sendblue',
 	'sierrainteractive',
@@ -2602,6 +2603,7 @@ export const ProviderDisplayNames = {
 	pipefy: 'Pipefy',
 	plugandpay: 'Plug&Pay',
 	rocketchat: 'Rocket.Chat',
+	saleor: 'Saleor',
 	samcart: 'SamCart',
 	sendblue: 'Sendblue',
 	sierrainteractive: 'Sierra Interactive',
@@ -4438,6 +4440,7 @@ export type AllProviders =
 	| 'pipefy'
 	| 'plugandpay'
 	| 'rocketchat'
+	| 'saleor'
 	| 'samcart'
 	| 'sendblue'
 	| 'sierrainteractive'

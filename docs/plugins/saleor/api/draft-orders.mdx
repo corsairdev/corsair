@@ -1,0 +1,674 @@
+---
+title: "Saleor API: Draft Orders"
+sidebarTitle: "Draft Orders"
+description: "Saleor API reference for Draft Orders: 6 `saleor.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Saleor API reference](/plugins/saleor/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## bulkDelete
+
+`draftOrders.bulkDelete`
+
+Delete several draft orders. When one of them is not a draft, none is deleted. This can't be undone.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.saleor.api.draftOrders.bulkDelete({
+	ids: ['T3JkZXI6M2YxYjZjMGUtN2E1Mi00YzhkLTliMWUtMmQ0ZjZhOGMwZTEy'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ids` | `string[]` | Yes | List of draft order IDs to delete. The number of items is limited to 100 by default. Exceeding the limit returns an INVALID error. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| string \| null` | No | — |
+
+
+
+---
+
+## complete
+
+`draftOrders.complete`
+
+Turn a draft order into a real order. This takes the stock and tells the customer. It can't be turned back.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.saleor.api.draftOrders.complete({ id: 'T3JkZXI6M2YxYjZjMGUtN2E1Mi00YzhkLTliMWUtMmQ0ZjZhOGMwZTEy' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | ID of the order that will be completed. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `order` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="order full type">
+
+```text
+{
+  id?: string | number | null,
+  number?: string | number | null,
+  status?: string | number | null,
+  paymentStatus?: string | number | null,
+  total?: {
+    currency?: string | number | null,
+    gross?: {
+      amount?: number | string | null
+    } | null,
+    net?: {
+      amount?: number | string | null
+    } | null,
+    tax?: {
+      amount?: number | string | null
+    } | null
+  } | null,
+  totalBalance?: {
+    currency?: string | number | null,
+    amount?: number | string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`draftOrders.create`
+
+Create a draft order for a customer. Nothing is sold or sent until draftOrders.complete.
+
+**Risk:** `write`
+
+```ts
+await corsair.saleor.api.draftOrders.create({
+	input: {
+		channelId: 'Q2hhbm5lbDo3Mg==',
+		userEmail: 'sam@example.org',
+		lines: [{ variantId: 'UHJvZHVjdFZhcmlhbnQ6NzI=', quantity: 2 }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `input` | `object` | Yes | Fields required to create an order. |
+
+<AccordionGroup>
+<Accordion title="input full type">
+
+```text
+{
+  billingAddress?: {
+    firstName?: string,
+    lastName?: string,
+    companyName?: string,
+    streetAddress1?: string,
+    streetAddress2?: string,
+    city?: string,
+    cityArea?: string,
+    postalCode?: string,
+    country?: string,
+    countryArea?: string,
+    phone?: string,
+    metadata?: {
+      key: string,
+      value: string
+    }[]
+  },
+  saveBillingAddress?: boolean,
+  user?: string,
+  userEmail?: string,
+  shippingAddress?: {
+    firstName?: string,
+    lastName?: string,
+    companyName?: string,
+    streetAddress1?: string,
+    streetAddress2?: string,
+    city?: string,
+    cityArea?: string,
+    postalCode?: string,
+    country?: string,
+    countryArea?: string,
+    phone?: string,
+    metadata?: {
+      key: string,
+      value: string
+    }[]
+  },
+  saveShippingAddress?: boolean,
+  shippingMethod?: string,
+  voucherCode?: string,
+  customerNote?: string,
+  channelId: string,
+  redirectUrl?: string,
+  externalReference?: string,
+  metadata?: {
+    key: string,
+    value: string
+  }[],
+  privateMetadata?: {
+    key: string,
+    value: string
+  }[],
+  languageCode?: string,
+  lines?: {
+    quantity: number,
+    variantId: string,
+    forceNewLine?: boolean,
+    price?: number
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `order` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="order full type">
+
+```text
+{
+  id?: string | number | null,
+  number?: string | number | null,
+  status?: string | number | null,
+  paymentStatus?: string | number | null,
+  total?: {
+    currency?: string | number | null,
+    gross?: {
+      amount?: number | string | null
+    } | null,
+    net?: {
+      amount?: number | string | null
+    } | null,
+    tax?: {
+      amount?: number | string | null
+    } | null
+  } | null,
+  totalBalance?: {
+    currency?: string | number | null,
+    amount?: number | string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`draftOrders.delete`
+
+Delete a draft order. This can't be undone.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.saleor.api.draftOrders.delete({ id: 'T3JkZXI6M2YxYjZjMGUtN2E1Mi00YzhkLTliMWUtMmQ0ZjZhOGMwZTEy' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `externalReference` | `string` | No | The id of the record in another system, as saved in Saleor. |
+| `id` | `string` | No | ID of a product to delete. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `order` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="order full type">
+
+```text
+{
+  id?: string | number | null,
+  number?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`draftOrders.list`
+
+List draft orders. orders.get gives one in full.
+
+**Risk:** `read`
+
+```ts
+await corsair.saleor.api.draftOrders.list({ first: 20 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sortBy` | `object` | No | The order. |
+| `where` | `object` | No | Conditions that must all hold. AND and OR hold lists of more. |
+| `search` | `string` | No | Words to look for. |
+| `after` | `string` | No | pageInfo.endCursor of the previous part. |
+| `first` | `number` | No | How many to return, 20 when left out and 100 at most. |
+
+<AccordionGroup>
+<Accordion title="sortBy full type">
+
+```text
+{
+  direction: ASC | DESC,
+  field: NUMBER | RANK | CREATION_DATE | CREATED_AT | LAST_MODIFIED_AT | CUSTOMER | PAYMENT | FULFILLMENT_STATUS | STATUS
+}
+```
+</Accordion>
+
+<Accordion title="where full type">
+
+```text
+{
+  metadata?: {
+    key: string,
+    value?: {
+      eq?: string,
+      oneOf?: string[]
+    }
+  },
+  ids?: string[],
+  number?: {
+    eq?: number,
+    oneOf?: number[],
+    range?: {
+      gte?: number,
+      lte?: number
+    }
+  },
+  channelId?: {
+    eq?: string,
+    oneOf?: string[]
+  },
+  createdAt?: {
+    gte?: string,
+    lte?: string
+  },
+  updatedAt?: {
+    gte?: string,
+    lte?: string
+  },
+  user?: {
+    eq?: string,
+    oneOf?: string[]
+  },
+  userEmail?: {
+    eq?: string,
+    oneOf?: string[]
+  },
+  authorizeStatus?: {
+    eq?: NONE | PARTIAL | FULL,
+    oneOf?: (NONE | PARTIAL | FULL)[]
+  },
+  chargeStatus?: {
+    eq?: NONE | PARTIAL | FULL | OVERCHARGED,
+    oneOf?: (NONE | PARTIAL | FULL | OVERCHARGED)[]
+  },
+  isClickAndCollect?: boolean,
+  voucherCode?: {
+    eq?: string,
+    oneOf?: string[]
+  },
+  lines?: {
+    metadata?: {
+      key: string,
+      value?: {
+        eq?: string,
+        oneOf?: string[]
+      }
+    }
+  }[],
+  linesCount?: {
+    eq?: number,
+    oneOf?: number[],
+    range?: {
+      gte?: number,
+      lte?: number
+    }
+  },
+  transactions?: {
+    paymentMethodDetails?: {
+      type?: {
+        eq?: CARD | OTHER | GIFT_CARD,
+        oneOf?: (CARD | OTHER | GIFT_CARD)[]
+      },
+      card?: {
+        brand?: {
+          eq?: string,
+          oneOf?: string[]
+        }
+      }
+    },
+    pspReference?: {
+      eq?: string,
+      oneOf?: string[]
+    },
+    metadata?: {
+      key: string,
+      value?: {
+        eq?: string,
+        oneOf?: string[]
+      }
+    }
+  }[],
+  totalGross?: {
+    currency?: string,
+    amount: {
+      eq?: number,
+      oneOf?: number[],
+      range?: {
+        gte?: number,
+        lte?: number
+      }
+    }
+  },
+  totalNet?: {
+    currency?: string,
+    amount: {
+      eq?: number,
+      oneOf?: number[],
+      range?: {
+        gte?: number,
+        lte?: number
+      }
+    }
+  },
+  productTypeId?: {
+    eq?: string,
+    oneOf?: string[]
+  },
+  events?: {
+    date?: {
+      gte?: string,
+      lte?: string
+    },
+    type?: {
+      eq?: string,
+      oneOf?: string[]
+    }
+  }[],
+  billingAddress?: {
+    phoneNumber?: {
+      eq?: string,
+      oneOf?: string[]
+    },
+    country?: {
+      eq?: string,
+      oneOf?: string[],
+      notOneOf?: string[]
+    }
+  },
+  shippingAddress?: {
+    phoneNumber?: {
+      eq?: string,
+      oneOf?: string[]
+    },
+    country?: {
+      eq?: string,
+      oneOf?: string[],
+      notOneOf?: string[]
+    }
+  },
+  AND?: JsonValue[],
+  OR?: JsonValue[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `totalCount` | `number \| string \| null` | No | — |
+| `pageInfo` | `object \| null` | No | — |
+| `nodes` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="pageInfo full type">
+
+```text
+{
+  hasNextPage?: boolean | number | string | null,
+  endCursor?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="nodes full type">
+
+```text
+{
+  id?: string | number | null,
+  number?: string | number | null,
+  created?: string | number | null,
+  updatedAt?: string | number | null,
+  status?: string | number | null,
+  paymentStatus?: string | number | null,
+  chargeStatus?: string | number | null,
+  authorizeStatus?: string | number | null,
+  origin?: string | number | null,
+  userEmail?: string | number | null,
+  user?: {
+    id?: string | number | null
+  } | null,
+  channel?: {
+    id?: string | number | null,
+    slug?: string | number | null
+  } | null,
+  total?: {
+    currency?: string | number | null,
+    gross?: {
+      amount?: number | string | null
+    } | null,
+    net?: {
+      amount?: number | string | null
+    } | null,
+    tax?: {
+      amount?: number | string | null
+    } | null
+  } | null,
+  totalCharged?: {
+    currency?: string | number | null,
+    amount?: number | string | null
+  } | null,
+  totalBalance?: {
+    currency?: string | number | null,
+    amount?: number | string | null
+  } | null,
+  externalReference?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`draftOrders.update`
+
+Change a draft order. An address replaces only the fields you give.
+
+**Risk:** `write`
+
+```ts
+await corsair.saleor.api.draftOrders.update({
+	input: { customerNote: 'Please ring the bell.', voucherCode: null },
+	id: 'T3JkZXI6M2YxYjZjMGUtN2E1Mi00YzhkLTliMWUtMmQ0ZjZhOGMwZTEy',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `externalReference` | `string` | No | The id of the record in another system, as saved in Saleor. |
+| `id` | `string` | No | ID of a draft order to update. |
+| `input` | `object` | Yes | Fields required to update an order. |
+
+<AccordionGroup>
+<Accordion title="input full type">
+
+```text
+{
+  billingAddress?: {
+    firstName?: string,
+    lastName?: string,
+    companyName?: string,
+    streetAddress1?: string,
+    streetAddress2?: string,
+    city?: string,
+    cityArea?: string,
+    postalCode?: string,
+    country?: string,
+    countryArea?: string,
+    phone?: string,
+    metadata?: {
+      key: string,
+      value: string
+    }[]
+  },
+  saveBillingAddress?: boolean,
+  user?: string,
+  userEmail?: string,
+  shippingAddress?: {
+    firstName?: string,
+    lastName?: string,
+    companyName?: string,
+    streetAddress1?: string,
+    streetAddress2?: string,
+    city?: string,
+    cityArea?: string,
+    postalCode?: string,
+    country?: string,
+    countryArea?: string,
+    phone?: string,
+    metadata?: {
+      key: string,
+      value: string
+    }[]
+  },
+  saveShippingAddress?: boolean,
+  shippingMethod?: string | null,
+  voucherCode?: string | null,
+  customerNote?: string,
+  channelId?: string,
+  redirectUrl?: string,
+  externalReference?: string,
+  metadata?: {
+    key: string,
+    value: string
+  }[],
+  privateMetadata?: {
+    key: string,
+    value: string
+  }[],
+  languageCode?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `order` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="order full type">
+
+```text
+{
+  id?: string | number | null,
+  number?: string | number | null,
+  status?: string | number | null,
+  paymentStatus?: string | number | null,
+  total?: {
+    currency?: string | number | null,
+    gross?: {
+      amount?: number | string | null
+    } | null,
+    net?: {
+      amount?: number | string | null
+    } | null,
+    tax?: {
+      amount?: number | string | null
+    } | null
+  } | null,
+  totalBalance?: {
+    currency?: string | number | null,
+    amount?: number | string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

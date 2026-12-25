@@ -1,0 +1,553 @@
+---
+title: "Saleor API: Shipping Methods"
+sidebarTitle: "Shipping Methods"
+description: "Saleor API reference for Shipping Methods: 7 `saleor.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Saleor API reference](/plugins/saleor/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## bulkDelete
+
+`shippingMethods.bulkDelete`
+
+Delete several shipping methods. This can't be undone.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.saleor.api.shippingMethods.bulkDelete({
+	ids: ['U2hpcHBpbmdNZXRob2RUeXBlOjcy'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ids` | `string[]` | Yes | List of shipping price IDs to delete. The number of items is limited to 100 by default. Exceeding the limit returns an INVALID error. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| string \| null` | No | — |
+
+
+
+---
+
+## create
+
+`shippingMethods.create`
+
+Create a shipping method in a zone. Customers see it once shippingMethods.updateChannels gives it a price.
+
+**Risk:** `write`
+
+```ts
+await corsair.saleor.api.shippingMethods.create({
+	input: {
+		name: 'Standard',
+		type: 'PRICE',
+		shippingZone: 'U2hpcHBpbmdab25lOjcy',
+		minimumDeliveryDays: 1,
+		maximumDeliveryDays: 3,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `input` | `object` | Yes | Fields required to create a shipping price. |
+
+<AccordionGroup>
+<Accordion title="input full type">
+
+```text
+{
+  name?: string,
+  description?: string,
+  minimumOrderWeight?: number | {
+    unit: G | LB | OZ | KG | TONNE,
+    value: number
+  } | null,
+  maximumOrderWeight?: number | {
+    unit: G | LB | OZ | KG | TONNE,
+    value: number
+  } | null,
+  maximumDeliveryDays?: number | null,
+  minimumDeliveryDays?: number | null,
+  type?: PRICE | WEIGHT,
+  shippingZone?: string,
+  addPostalCodeRules?: {
+    start: string,
+    end?: string
+  }[],
+  deletePostalCodeRules?: string[],
+  inclusionType?: INCLUDE | EXCLUDE,
+  taxClass?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `shippingMethod` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="shippingMethod full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  description?: string | number | null,
+  type?: string | number | null,
+  minimumDeliveryDays?: number | string | null,
+  maximumDeliveryDays?: number | string | null,
+  minimumOrderWeight?: {
+    unit?: string | number | null,
+    value?: number | string | null
+  } | null,
+  maximumOrderWeight?: {
+    unit?: string | number | null,
+    value?: number | string | null
+  } | null,
+  taxClass?: {
+    id?: string | number | null,
+    name?: string | number | null
+  } | null,
+  postalCodeRules?: {
+    id?: string | number | null,
+    start?: string | number | null,
+    end?: string | number | null,
+    inclusionType?: string | number | null
+  }[] | null,
+  channelListings?: {
+    id?: string | number | null,
+    channel?: {
+      id?: string | number | null,
+      slug?: string | number | null
+    } | null,
+    price?: {
+      currency?: string | number | null,
+      amount?: number | string | null
+    } | null,
+    minimumOrderPrice?: {
+      currency?: string | number | null,
+      amount?: number | string | null
+    } | null,
+    maximumOrderPrice?: {
+      currency?: string | number | null,
+      amount?: number | string | null
+    } | null
+  }[] | null,
+  metadata?: {
+    key?: string | number | null,
+    value?: string | number | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`shippingMethods.delete`
+
+Delete a shipping method. This can't be undone.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.saleor.api.shippingMethods.delete({ id: 'U2hpcHBpbmdNZXRob2RUeXBlOjcy' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | ID of a shipping price to delete. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `shippingMethod` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="shippingMethod full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## excludeProducts
+
+`shippingMethods.excludeProducts`
+
+Keep products from being sent with a shipping method.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.saleor.api.shippingMethods.excludeProducts({
+	id: 'U2hpcHBpbmdNZXRob2RUeXBlOjcy',
+	input: {
+		products: ['UHJvZHVjdDo3Mg=='],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | ID of a shipping price. |
+| `input` | `object` | Yes | Exclude products input. |
+
+<AccordionGroup>
+<Accordion title="input full type">
+
+```text
+{
+  products: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `shippingMethod` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="shippingMethod full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## includeProducts
+
+`shippingMethods.includeProducts`
+
+Let products be sent with a shipping method again.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.saleor.api.shippingMethods.includeProducts({
+	id: 'U2hpcHBpbmdNZXRob2RUeXBlOjcy',
+	products: ['UHJvZHVjdDo3Mg=='],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | ID of a shipping price. |
+| `products` | `string[]` | Yes | List of products which will be removed from excluded list. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `shippingMethod` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="shippingMethod full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`shippingMethods.update`
+
+Change a shipping method: name, delivery days, weights or postal codes. Checkouts follow at once.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.saleor.api.shippingMethods.update({
+	id: 'U2hpcHBpbmdNZXRob2RUeXBlOjcy',
+	input: { maximumDeliveryDays: 2 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | ID of a shipping price to update. |
+| `input` | `object` | Yes | Fields required to update a shipping price. |
+
+<AccordionGroup>
+<Accordion title="input full type">
+
+```text
+{
+  name?: string,
+  description?: string,
+  minimumOrderWeight?: number | {
+    unit: G | LB | OZ | KG | TONNE,
+    value: number
+  } | null,
+  maximumOrderWeight?: number | {
+    unit: G | LB | OZ | KG | TONNE,
+    value: number
+  } | null,
+  maximumDeliveryDays?: number | null,
+  minimumDeliveryDays?: number | null,
+  type?: PRICE | WEIGHT,
+  shippingZone?: string,
+  addPostalCodeRules?: {
+    start: string,
+    end?: string
+  }[],
+  deletePostalCodeRules?: string[],
+  inclusionType?: INCLUDE | EXCLUDE,
+  taxClass?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `shippingMethod` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="shippingMethod full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  description?: string | number | null,
+  type?: string | number | null,
+  minimumDeliveryDays?: number | string | null,
+  maximumDeliveryDays?: number | string | null,
+  minimumOrderWeight?: {
+    unit?: string | number | null,
+    value?: number | string | null
+  } | null,
+  maximumOrderWeight?: {
+    unit?: string | number | null,
+    value?: number | string | null
+  } | null,
+  taxClass?: {
+    id?: string | number | null,
+    name?: string | number | null
+  } | null,
+  postalCodeRules?: {
+    id?: string | number | null,
+    start?: string | number | null,
+    end?: string | number | null,
+    inclusionType?: string | number | null
+  }[] | null,
+  channelListings?: {
+    id?: string | number | null,
+    channel?: {
+      id?: string | number | null,
+      slug?: string | number | null
+    } | null,
+    price?: {
+      currency?: string | number | null,
+      amount?: number | string | null
+    } | null,
+    minimumOrderPrice?: {
+      currency?: string | number | null,
+      amount?: number | string | null
+    } | null,
+    maximumOrderPrice?: {
+      currency?: string | number | null,
+      amount?: number | string | null
+    } | null
+  }[] | null,
+  metadata?: {
+    key?: string | number | null,
+    value?: string | number | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateChannels
+
+`shippingMethods.updateChannels`
+
+Set the price of a shipping method per channel, and the order values it is for. Customers pay it at once. removeChannels ends it there.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.saleor.api.shippingMethods.updateChannels({
+	id: 'U2hpcHBpbmdNZXRob2RUeXBlOjcy',
+	input: {
+		addChannels: [{
+			channelId: 'Q2hhbm5lbDo3Mg==',
+			price: 4.95,
+			minimumOrderPrice: 0,
+			maximumOrderPrice: null,
+		}],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | ID of a shipping method to update. |
+| `input` | `object` | Yes | Fields required to update shipping method channel listings. |
+
+<AccordionGroup>
+<Accordion title="input full type">
+
+```text
+{
+  addChannels?: {
+    channelId: string,
+    price?: number,
+    minimumOrderPrice?: number | null,
+    maximumOrderPrice?: number | null
+  }[],
+  removeChannels?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `shippingMethod` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="shippingMethod full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  description?: string | number | null,
+  type?: string | number | null,
+  minimumDeliveryDays?: number | string | null,
+  maximumDeliveryDays?: number | string | null,
+  minimumOrderWeight?: {
+    unit?: string | number | null,
+    value?: number | string | null
+  } | null,
+  maximumOrderWeight?: {
+    unit?: string | number | null,
+    value?: number | string | null
+  } | null,
+  taxClass?: {
+    id?: string | number | null,
+    name?: string | number | null
+  } | null,
+  postalCodeRules?: {
+    id?: string | number | null,
+    start?: string | number | null,
+    end?: string | number | null,
+    inclusionType?: string | number | null
+  }[] | null,
+  channelListings?: {
+    id?: string | number | null,
+    channel?: {
+      id?: string | number | null,
+      slug?: string | number | null
+    } | null,
+    price?: {
+      currency?: string | number | null,
+      amount?: number | string | null
+    } | null,
+    minimumOrderPrice?: {
+      currency?: string | number | null,
+      amount?: number | string | null
+    } | null,
+    maximumOrderPrice?: {
+      currency?: string | number | null,
+      amount?: number | string | null
+    } | null
+  }[] | null,
+  metadata?: {
+    key?: string | number | null,
+    value?: string | number | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

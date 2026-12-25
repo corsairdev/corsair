@@ -1,0 +1,1097 @@
+---
+title: "Saleor API: Vouchers"
+sidebarTitle: "Vouchers"
+description: "Saleor API reference for Vouchers: 15 `saleor.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Saleor API reference](/plugins/saleor/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addItems
+
+`vouchers.addItems`
+
+Make a voucher count for more products, variants, categories or collections.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.saleor.api.vouchers.addItems({
+	input: {
+		products: ['UHJvZHVjdDo3Mg=='],
+	},
+	id: 'Vm91Y2hlcjo3Mg==',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `externalReference` | `string` | No | The id of the record in another system, as saved in Saleor. |
+| `id` | `string` | No | ID of a voucher. |
+| `input` | `object` | Yes | Fields required to modify catalogue IDs of voucher. |
+
+<AccordionGroup>
+<Accordion title="input full type">
+
+```text
+{
+  products?: string[],
+  categories?: string[],
+  collections?: string[],
+  variants?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `voucher` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="voucher full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## bulkDelete
+
+`vouchers.bulkDelete`
+
+Delete several vouchers with their codes. This can't be undone.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.saleor.api.vouchers.bulkDelete({
+	ids: ['Vm91Y2hlcjo3Mg=='],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ids` | `string[]` | Yes | List of voucher IDs to delete. The number of items is limited to 100 by default. Exceeding the limit returns an INVALID error. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| string \| null` | No | — |
+
+
+
+---
+
+## create
+
+`vouchers.create`
+
+Create a voucher with one or more codes. It gives no discount until vouchers.updateChannels sets one for a channel. An empty code makes a random one.
+
+**Risk:** `write`
+
+```ts
+await corsair.saleor.api.vouchers.create({
+	input: {
+		name: 'Spring',
+		type: 'ENTIRE_ORDER',
+		discountValueType: 'PERCENTAGE',
+		addCodes: ['SPRING10'],
+		endDate: '2027-06-01T00:00:00Z',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `input` | `object` | Yes | Fields required to create a voucher. |
+
+<AccordionGroup>
+<Accordion title="input full type">
+
+```text
+{
+  type?: SHIPPING | ENTIRE_ORDER | SPECIFIC_PRODUCT,
+  name?: string,
+  externalReference?: string,
+  addCodes?: string[],
+  startDate?: string,
+  endDate?: string | null,
+  discountValueType?: FIXED | PERCENTAGE,
+  products?: string[],
+  variants?: string[],
+  collections?: string[],
+  categories?: string[],
+  minCheckoutItemsQuantity?: number | null,
+  countries?: string[],
+  applyOncePerOrder?: boolean,
+  applyOncePerCustomer?: boolean,
+  onlyForStaff?: boolean,
+  singleUse?: boolean,
+  usageLimit?: number | null,
+  metadata?: {
+    key: string,
+    value: string
+  }[],
+  privateMetadata?: {
+    key: string,
+    value: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `voucher` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="voucher full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  code?: string | number | null,
+  type?: string | number | null,
+  discountValueType?: string | number | null,
+  usageLimit?: number | string | null,
+  used?: number | string | null,
+  startDate?: string | number | null,
+  endDate?: string | number | null,
+  applyOncePerOrder?: boolean | number | string | null,
+  applyOncePerCustomer?: boolean | number | string | null,
+  singleUse?: boolean | number | string | null,
+  onlyForStaff?: boolean | number | string | null,
+  minCheckoutItemsQuantity?: number | string | null,
+  countries?: {
+    code?: string | number | null,
+    country?: string | number | null
+  }[] | null,
+  channelListings?: {
+    id?: string | number | null,
+    channel?: {
+      id?: string | number | null,
+      slug?: string | number | null
+    } | null,
+    discountValue?: number | string | null,
+    currency?: string | number | null,
+    minSpent?: {
+      currency?: string | number | null,
+      amount?: number | string | null
+    } | null
+  }[] | null,
+  metadata?: {
+    key?: string | number | null,
+    value?: string | number | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`vouchers.delete`
+
+Delete a voucher with its codes. This can't be undone.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.saleor.api.vouchers.delete({ id: 'Vm91Y2hlcjo3Mg==' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `externalReference` | `string` | No | The id of the record in another system, as saved in Saleor. |
+| `id` | `string` | No | ID of a voucher to delete. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `voucher` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="voucher full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## deleteCodes
+
+`vouchers.deleteCodes`
+
+Delete codes of vouchers by the ids from vouchers.listCodes. Ids that don't exist are passed over, so compare count. This can't be undone.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.saleor.api.vouchers.deleteCodes({
+	ids: ['Vm91Y2hlckNvZGU6NzI='],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ids` | `string[]` | Yes | List of voucher codes IDs to delete. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| string \| null` | No | — |
+
+
+
+---
+
+## get
+
+`vouchers.get`
+
+Get a voucher. Give id or externalReference.
+
+**Risk:** `read`
+
+```ts
+await corsair.saleor.api.vouchers.get({ id: 'Vm91Y2hlcjo3Mg==' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | No | ID of the voucher. |
+| `externalReference` | `string` | No | The id of the record in another system, as saved in Saleor. |
+| `channel` | `string` | No | The slug of a channel, from channels.list. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `name` | `string \| number \| null` | No | — |
+| `code` | `string \| number \| null` | No | — |
+| `type` | `string \| number \| null` | No | — |
+| `discountValueType` | `string \| number \| null` | No | — |
+| `usageLimit` | `number \| string \| null` | No | — |
+| `used` | `number \| string \| null` | No | — |
+| `startDate` | `string \| number \| null` | No | — |
+| `endDate` | `string \| number \| null` | No | — |
+| `applyOncePerOrder` | `boolean \| number \| string \| null` | No | — |
+| `applyOncePerCustomer` | `boolean \| number \| string \| null` | No | — |
+| `singleUse` | `boolean \| number \| string \| null` | No | — |
+| `onlyForStaff` | `boolean \| number \| string \| null` | No | — |
+| `minCheckoutItemsQuantity` | `number \| string \| null` | No | — |
+| `countries` | `object[] \| null` | No | — |
+| `channelListings` | `object[] \| null` | No | — |
+| `metadata` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="countries full type">
+
+```text
+{
+  code?: string | number | null,
+  country?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="channelListings full type">
+
+```text
+{
+  id?: string | number | null,
+  channel?: {
+    id?: string | number | null,
+    slug?: string | number | null
+  } | null,
+  discountValue?: number | string | null,
+  currency?: string | number | null,
+  minSpent?: {
+    currency?: string | number | null,
+    amount?: number | string | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+  key?: string | number | null,
+  value?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`vouchers.list`
+
+List vouchers. filter.status finds the active ones.
+
+**Risk:** `read`
+
+```ts
+await corsair.saleor.api.vouchers.list({ first: 20 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filter` | `object` | No | Conditions that must all hold. |
+| `sortBy` | `object` | No | The order. |
+| `channel` | `string` | No | The slug of a channel, from channels.list. |
+| `after` | `string` | No | pageInfo.endCursor of the previous part. |
+| `first` | `number` | No | How many to return, 20 when left out and 100 at most. |
+
+<AccordionGroup>
+<Accordion title="filter full type">
+
+```text
+{
+  status?: (ACTIVE | EXPIRED | SCHEDULED)[],
+  timesUsed?: {
+    gte?: number,
+    lte?: number
+  },
+  discountType?: (FIXED | PERCENTAGE | SHIPPING)[],
+  started?: {
+    gte?: string,
+    lte?: string
+  },
+  search?: string,
+  metadata?: {
+    key: string,
+    value?: string
+  }[],
+  ids?: string[]
+}
+```
+</Accordion>
+
+<Accordion title="sortBy full type">
+
+```text
+{
+  direction: ASC | DESC,
+  field: CODE | NAME | START_DATE | END_DATE | VALUE | TYPE | USAGE_LIMIT | MINIMUM_SPENT_AMOUNT
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `totalCount` | `number \| string \| null` | No | — |
+| `pageInfo` | `object \| null` | No | — |
+| `nodes` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="pageInfo full type">
+
+```text
+{
+  hasNextPage?: boolean | number | string | null,
+  endCursor?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="nodes full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  code?: string | number | null,
+  type?: string | number | null,
+  discountValueType?: string | number | null,
+  usageLimit?: number | string | null,
+  used?: number | string | null,
+  startDate?: string | number | null,
+  endDate?: string | number | null,
+  applyOncePerOrder?: boolean | number | string | null,
+  applyOncePerCustomer?: boolean | number | string | null,
+  singleUse?: boolean | number | string | null,
+  onlyForStaff?: boolean | number | string | null,
+  minCheckoutItemsQuantity?: number | string | null,
+  countries?: {
+    code?: string | number | null,
+    country?: string | number | null
+  }[] | null,
+  channelListings?: {
+    id?: string | number | null,
+    channel?: {
+      id?: string | number | null,
+      slug?: string | number | null
+    } | null,
+    discountValue?: number | string | null,
+    currency?: string | number | null,
+    minSpent?: {
+      currency?: string | number | null,
+      amount?: number | string | null
+    } | null
+  }[] | null,
+  metadata?: {
+    key?: string | number | null,
+    value?: string | number | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listCategories
+
+`vouchers.listCategories`
+
+List the categories a voucher is for.
+
+**Risk:** `read`
+
+```ts
+await corsair.saleor.api.vouchers.listCategories({ id: 'Vm91Y2hlcjo3Mg==', first: 20 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | No | ID of the voucher. |
+| `externalReference` | `string` | No | The id of the record in another system, as saved in Saleor. |
+| `channel` | `string` | No | The slug of a channel, from channels.list. |
+| `after` | `string` | No | pageInfo.endCursor of the previous part. |
+| `first` | `number` | No | How many to return, 20 when left out and 100 at most. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `totalCount` | `number \| string \| null` | No | — |
+| `pageInfo` | `object \| null` | No | — |
+| `nodes` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="pageInfo full type">
+
+```text
+{
+  hasNextPage?: boolean | number | string | null,
+  endCursor?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="nodes full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  slug?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listCodes
+
+`vouchers.listCodes`
+
+List the codes of a voucher and how often each was used.
+
+**Risk:** `read`
+
+```ts
+await corsair.saleor.api.vouchers.listCodes({ id: 'Vm91Y2hlcjo3Mg==', first: 20 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | No | ID of the voucher. |
+| `externalReference` | `string` | No | The id of the record in another system, as saved in Saleor. |
+| `channel` | `string` | No | The slug of a channel, from channels.list. |
+| `after` | `string` | No | pageInfo.endCursor of the previous part. |
+| `first` | `number` | No | How many to return, 20 when left out and 100 at most. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `totalCount` | `number \| string \| null` | No | — |
+| `pageInfo` | `object \| null` | No | — |
+| `nodes` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="pageInfo full type">
+
+```text
+{
+  hasNextPage?: boolean | number | string | null,
+  endCursor?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="nodes full type">
+
+```text
+{
+  id?: string | number | null,
+  code?: string | number | null,
+  used?: number | string | null,
+  isActive?: boolean | number | string | null,
+  createdAt?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listCollections
+
+`vouchers.listCollections`
+
+List the collections a voucher is for.
+
+**Risk:** `read`
+
+```ts
+await corsair.saleor.api.vouchers.listCollections({ id: 'Vm91Y2hlcjo3Mg==', first: 20 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | No | ID of the voucher. |
+| `externalReference` | `string` | No | The id of the record in another system, as saved in Saleor. |
+| `channel` | `string` | No | The slug of a channel, from channels.list. |
+| `after` | `string` | No | pageInfo.endCursor of the previous part. |
+| `first` | `number` | No | How many to return, 20 when left out and 100 at most. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `totalCount` | `number \| string \| null` | No | — |
+| `pageInfo` | `object \| null` | No | — |
+| `nodes` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="pageInfo full type">
+
+```text
+{
+  hasNextPage?: boolean | number | string | null,
+  endCursor?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="nodes full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  slug?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listProducts
+
+`vouchers.listProducts`
+
+List the products a voucher is for.
+
+**Risk:** `read`
+
+```ts
+await corsair.saleor.api.vouchers.listProducts({ id: 'Vm91Y2hlcjo3Mg==', first: 20 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | No | ID of the voucher. |
+| `externalReference` | `string` | No | The id of the record in another system, as saved in Saleor. |
+| `channel` | `string` | No | The slug of a channel, from channels.list. |
+| `after` | `string` | No | pageInfo.endCursor of the previous part. |
+| `first` | `number` | No | How many to return, 20 when left out and 100 at most. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `totalCount` | `number \| string \| null` | No | — |
+| `pageInfo` | `object \| null` | No | — |
+| `nodes` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="pageInfo full type">
+
+```text
+{
+  hasNextPage?: boolean | number | string | null,
+  endCursor?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="nodes full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  slug?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listVariants
+
+`vouchers.listVariants`
+
+List the variants a voucher is for.
+
+**Risk:** `read`
+
+```ts
+await corsair.saleor.api.vouchers.listVariants({ id: 'Vm91Y2hlcjo3Mg==', first: 20 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | No | ID of the voucher. |
+| `externalReference` | `string` | No | The id of the record in another system, as saved in Saleor. |
+| `channel` | `string` | No | The slug of a channel, from channels.list. |
+| `after` | `string` | No | pageInfo.endCursor of the previous part. |
+| `first` | `number` | No | How many to return, 20 when left out and 100 at most. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `totalCount` | `number \| string \| null` | No | — |
+| `pageInfo` | `object \| null` | No | — |
+| `nodes` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="pageInfo full type">
+
+```text
+{
+  hasNextPage?: boolean | number | string | null,
+  endCursor?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="nodes full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  sku?: string | number | null,
+  product?: {
+    id?: string | number | null,
+    name?: string | number | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## removeItems
+
+`vouchers.removeItems`
+
+Stop a voucher from counting for some products, variants, categories or collections.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.saleor.api.vouchers.removeItems({
+	input: {
+		products: ['UHJvZHVjdDo3Mg=='],
+	},
+	id: 'Vm91Y2hlcjo3Mg==',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `externalReference` | `string` | No | The id of the record in another system, as saved in Saleor. |
+| `id` | `string` | No | ID of a voucher. |
+| `input` | `object` | Yes | Fields required to modify catalogue IDs of voucher. |
+
+<AccordionGroup>
+<Accordion title="input full type">
+
+```text
+{
+  products?: string[],
+  categories?: string[],
+  collections?: string[],
+  variants?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `voucher` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="voucher full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`vouchers.update`
+
+Change a voucher, or add codes to it. The new terms count at once. Products, categories, collections and countries replace the old lists. usageLimit and singleUse can't be changed once it was used.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.saleor.api.vouchers.update({
+	input: {
+		endDate: null,
+		addCodes: ['SPRING11'],
+	},
+	id: 'Vm91Y2hlcjo3Mg==',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `externalReference` | `string` | No | The id of the record in another system, as saved in Saleor. |
+| `id` | `string` | No | ID of a voucher to update. |
+| `input` | `object` | Yes | Fields required to update a voucher. |
+
+<AccordionGroup>
+<Accordion title="input full type">
+
+```text
+{
+  type?: SHIPPING | ENTIRE_ORDER | SPECIFIC_PRODUCT,
+  name?: string,
+  externalReference?: string,
+  addCodes?: string[],
+  startDate?: string,
+  endDate?: string | null,
+  discountValueType?: FIXED | PERCENTAGE,
+  products?: string[],
+  variants?: string[],
+  collections?: string[],
+  categories?: string[],
+  minCheckoutItemsQuantity?: number | null,
+  countries?: string[],
+  applyOncePerOrder?: boolean,
+  applyOncePerCustomer?: boolean,
+  onlyForStaff?: boolean,
+  singleUse?: boolean,
+  usageLimit?: number | null,
+  metadata?: {
+    key: string,
+    value: string
+  }[],
+  privateMetadata?: {
+    key: string,
+    value: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `voucher` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="voucher full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  code?: string | number | null,
+  type?: string | number | null,
+  discountValueType?: string | number | null,
+  usageLimit?: number | string | null,
+  used?: number | string | null,
+  startDate?: string | number | null,
+  endDate?: string | number | null,
+  applyOncePerOrder?: boolean | number | string | null,
+  applyOncePerCustomer?: boolean | number | string | null,
+  singleUse?: boolean | number | string | null,
+  onlyForStaff?: boolean | number | string | null,
+  minCheckoutItemsQuantity?: number | string | null,
+  countries?: {
+    code?: string | number | null,
+    country?: string | number | null
+  }[] | null,
+  channelListings?: {
+    id?: string | number | null,
+    channel?: {
+      id?: string | number | null,
+      slug?: string | number | null
+    } | null,
+    discountValue?: number | string | null,
+    currency?: string | number | null,
+    minSpent?: {
+      currency?: string | number | null,
+      amount?: number | string | null
+    } | null
+  }[] | null,
+  metadata?: {
+    key?: string | number | null,
+    value?: string | number | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateChannels
+
+`vouchers.updateChannels`
+
+Set the discount of a voucher per channel. Customers can use it at once, from its start date. removeChannels ends it there.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.saleor.api.vouchers.updateChannels({
+	input: {
+		addChannels: [{ channelId: 'Q2hhbm5lbDo3Mg==', discountValue: 10, minAmountSpent: 50 }],
+	},
+	id: 'Vm91Y2hlcjo3Mg==',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `externalReference` | `string` | No | The id of the record in another system, as saved in Saleor. |
+| `id` | `string` | No | ID of a voucher to update. |
+| `input` | `object` | Yes | Fields required to update voucher channel listings. |
+
+<AccordionGroup>
+<Accordion title="input full type">
+
+```text
+{
+  addChannels?: {
+    channelId: string,
+    discountValue: number,
+    minAmountSpent?: number | null
+  }[],
+  removeChannels?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `voucher` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="voucher full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  code?: string | number | null,
+  type?: string | number | null,
+  discountValueType?: string | number | null,
+  usageLimit?: number | string | null,
+  used?: number | string | null,
+  startDate?: string | number | null,
+  endDate?: string | number | null,
+  applyOncePerOrder?: boolean | number | string | null,
+  applyOncePerCustomer?: boolean | number | string | null,
+  singleUse?: boolean | number | string | null,
+  onlyForStaff?: boolean | number | string | null,
+  minCheckoutItemsQuantity?: number | string | null,
+  countries?: {
+    code?: string | number | null,
+    country?: string | number | null
+  }[] | null,
+  channelListings?: {
+    id?: string | number | null,
+    channel?: {
+      id?: string | number | null,
+      slug?: string | number | null
+    } | null,
+    discountValue?: number | string | null,
+    currency?: string | number | null,
+    minSpent?: {
+      currency?: string | number | null,
+      amount?: number | string | null
+    } | null
+  }[] | null,
+  metadata?: {
+    key?: string | number | null,
+    value?: string | number | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

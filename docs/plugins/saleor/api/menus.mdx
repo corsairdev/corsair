@@ -1,0 +1,523 @@
+---
+title: "Saleor API: Menus"
+sidebarTitle: "Menus"
+description: "Saleor API reference for Menus: 7 `saleor.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Saleor API reference](/plugins/saleor/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## assign
+
+`menus.assign`
+
+Make a menu the main or second navigation of the store. null leaves the place empty.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.saleor.api.menus.assign({ menu: 'TWVudTo3Mg==', navigationType: 'MAIN' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `menu` | `string \| null` | Yes | The id of the menu. null leaves the place empty. |
+| `navigationType` | `MAIN \| SECONDARY` | Yes | Type of the navigation bar to assign the menu to. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `menu` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="menu full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  slug?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## bulkDelete
+
+`menus.bulkDelete`
+
+Delete several menus with their items. This can't be undone.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.saleor.api.menus.bulkDelete({
+	ids: ['TWVudTo3Mg=='],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ids` | `string[]` | Yes | List of menu IDs to delete. The number of items is limited to 100 by default. Exceeding the limit returns an INVALID error. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| string \| null` | No | — |
+
+
+
+---
+
+## create
+
+`menus.create`
+
+Create a menu, with items if you like. The store shows it once menus.assign places it.
+
+**Risk:** `write`
+
+```ts
+await corsair.saleor.api.menus.create({
+	input: { name: 'Footer' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `input` | `object` | Yes | Fields required to create a menu. |
+
+<AccordionGroup>
+<Accordion title="input full type">
+
+```text
+{
+  name: string,
+  slug?: string,
+  items?: {
+    name?: string,
+    url?: string | null,
+    category?: string,
+    collection?: string,
+    page?: string
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `menu` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="menu full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  slug?: string | number | null,
+  items?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    level?: number | string | null,
+    url?: string | number | null,
+    category?: {
+      id?: string | number | null,
+      name?: string | number | null,
+      slug?: string | number | null
+    } | null,
+    collection?: {
+      id?: string | number | null,
+      name?: string | number | null,
+      slug?: string | number | null
+    } | null,
+    page?: {
+      id?: string | number | null,
+      title?: string | number | null,
+      slug?: string | number | null
+    } | null,
+    children?: {
+      id?: string | number | null,
+      name?: string | number | null,
+      level?: number | string | null,
+      url?: string | number | null,
+      category?: {
+        id?: string | number | null,
+        name?: string | number | null,
+        slug?: string | number | null
+      } | null,
+      collection?: {
+        id?: string | number | null,
+        name?: string | number | null,
+        slug?: string | number | null
+      } | null,
+      page?: {
+        id?: string | number | null,
+        title?: string | number | null,
+        slug?: string | number | null
+      } | null,
+      children?: {
+        id?: string | number | null,
+        name?: string | number | null,
+        level?: number | string | null,
+        url?: string | number | null,
+        category?: {
+          id?: string | number | null,
+          name?: string | number | null,
+          slug?: string | number | null
+        } | null,
+        collection?: {
+          id?: string | number | null,
+          name?: string | number | null,
+          slug?: string | number | null
+        } | null,
+        page?: {
+          id?: string | number | null,
+          title?: string | number | null,
+          slug?: string | number | null
+        } | null
+      }[] | null
+    }[] | null
+  }[] | null,
+  metadata?: {
+    key?: string | number | null,
+    value?: string | number | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`menus.delete`
+
+Delete a menu with its items. This can't be undone.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.saleor.api.menus.delete({ id: 'TWVudTo3Mg==' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | ID of a menu to delete. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `menu` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="menu full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`menus.get`
+
+Get a menu with its items, three levels deep. Give id, name or slug.
+
+**Risk:** `read`
+
+```ts
+await corsair.saleor.api.menus.get({ id: 'TWVudTo3Mg==' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `channel` | `string` | No | The slug of a channel, from channels.list. |
+| `id` | `string` | No | ID of the menu. |
+| `name` | `string` | No | The menu's name. |
+| `slug` | `string` | No | The menu's slug. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `name` | `string \| number \| null` | No | — |
+| `slug` | `string \| number \| null` | No | — |
+| `items` | `object[] \| null` | No | — |
+| `metadata` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  level?: number | string | null,
+  url?: string | number | null,
+  category?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    slug?: string | number | null
+  } | null,
+  collection?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    slug?: string | number | null
+  } | null,
+  page?: {
+    id?: string | number | null,
+    title?: string | number | null,
+    slug?: string | number | null
+  } | null,
+  children?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    level?: number | string | null,
+    url?: string | number | null,
+    category?: {
+      id?: string | number | null,
+      name?: string | number | null,
+      slug?: string | number | null
+    } | null,
+    collection?: {
+      id?: string | number | null,
+      name?: string | number | null,
+      slug?: string | number | null
+    } | null,
+    page?: {
+      id?: string | number | null,
+      title?: string | number | null,
+      slug?: string | number | null
+    } | null,
+    children?: {
+      id?: string | number | null,
+      name?: string | number | null,
+      level?: number | string | null,
+      url?: string | number | null,
+      category?: {
+        id?: string | number | null,
+        name?: string | number | null,
+        slug?: string | number | null
+      } | null,
+      collection?: {
+        id?: string | number | null,
+        name?: string | number | null,
+        slug?: string | number | null
+      } | null,
+      page?: {
+        id?: string | number | null,
+        title?: string | number | null,
+        slug?: string | number | null
+      } | null
+    }[] | null
+  }[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="metadata full type">
+
+```text
+{
+  key?: string | number | null,
+  value?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`menus.list`
+
+List the menus of the store.
+
+**Risk:** `read`
+
+```ts
+await corsair.saleor.api.menus.list({ first: 20 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `channel` | `string` | No | The slug of a channel, from channels.list. |
+| `sortBy` | `object` | No | The order. |
+| `filter` | `object` | No | Conditions that must all hold. |
+| `after` | `string` | No | pageInfo.endCursor of the previous part. |
+| `first` | `number` | No | How many to return, 20 when left out and 100 at most. |
+
+<AccordionGroup>
+<Accordion title="sortBy full type">
+
+```text
+{
+  direction: ASC | DESC,
+  field: NAME | ITEMS_COUNT
+}
+```
+</Accordion>
+
+<Accordion title="filter full type">
+
+```text
+{
+  search?: string,
+  slug?: string[],
+  metadata?: {
+    key: string,
+    value?: string
+  }[],
+  slugs?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `totalCount` | `number \| string \| null` | No | — |
+| `pageInfo` | `object \| null` | No | — |
+| `nodes` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="pageInfo full type">
+
+```text
+{
+  hasNextPage?: boolean | number | string | null,
+  endCursor?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="nodes full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  slug?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`menus.update`
+
+Change the name or slug of a menu. A store that finds the menu by its slug loses it when the slug changes.
+
+**Risk:** `write`
+
+```ts
+await corsair.saleor.api.menus.update({
+	id: 'TWVudTo3Mg==',
+	input: { name: 'Footer links' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | ID of a menu to update. |
+| `input` | `object` | Yes | Fields required to update a menu. |
+
+<AccordionGroup>
+<Accordion title="input full type">
+
+```text
+{
+  name?: string,
+  slug?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `menu` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="menu full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  slug?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

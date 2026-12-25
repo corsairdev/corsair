@@ -1,0 +1,326 @@
+---
+title: "Saleor API: Refunds"
+sidebarTitle: "Refunds"
+description: "Saleor API reference for Refunds: 3 `saleor.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Saleor API reference](/plugins/saleor/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`refunds.create`
+
+Grant a refund on an order, by amount or by lines. This records it and moves no money: refunds.send pays it out. Without amount it is the sum of the lines given.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.saleor.api.refunds.create({
+	id: 'T3JkZXI6M2YxYjZjMGUtN2E1Mi00YzhkLTliMWUtMmQ0ZjZhOGMwZTEy',
+	input: { amount: 49.5, reason: 'Arrived damaged', transactionId: 'VHJhbnNhY3Rpb25JdGVtOjVlNGQzYzJiLTFhMDktNGY4ZS05ZDdjLTZiNWE0OTM4MjcxNg==' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | ID of the order. |
+| `input` | `object` | Yes | Fields required to create a granted refund for the order. |
+
+<AccordionGroup>
+<Accordion title="input full type">
+
+```text
+{
+  amount?: number,
+  reason?: string,
+  reasonReference?: string,
+  lines?: {
+    id: string,
+    quantity: number,
+    reason?: string,
+    reasonReference?: string
+  }[],
+  grantRefundForShipping?: boolean,
+  transactionId: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `grantedRefund` | `object \| null` | No | — |
+| `order` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="grantedRefund full type">
+
+```text
+{
+  id?: string | number | null,
+  createdAt?: string | number | null,
+  updatedAt?: string | number | null,
+  amount?: {
+    currency?: string | number | null,
+    amount?: number | string | null
+  } | null,
+  reason?: string | number | null,
+  shippingCostsIncluded?: boolean | number | string | null,
+  status?: string | number | null,
+  lines?: {
+    id?: string | number | null,
+    quantity?: number | string | null,
+    reason?: string | number | null,
+    orderLine?: {
+      id?: string | number | null,
+      productName?: string | number | null
+    } | null
+  }[] | null,
+  transaction?: {
+    id?: string | number | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="order full type">
+
+```text
+{
+  id?: string | number | null,
+  number?: string | number | null,
+  status?: string | number | null,
+  paymentStatus?: string | number | null,
+  total?: {
+    currency?: string | number | null,
+    gross?: {
+      amount?: number | string | null
+    } | null,
+    net?: {
+      amount?: number | string | null
+    } | null,
+    tax?: {
+      amount?: number | string | null
+    } | null
+  } | null,
+  totalBalance?: {
+    currency?: string | number | null,
+    amount?: number | string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## send
+
+`refunds.send`
+
+Pay out a granted refund: the payment app is asked to send the money back to the customer. This can't be undone.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.saleor.api.refunds.send({ grantedRefundId: 'T3JkZXJHcmFudGVkUmVmdW5kOjcy', id: 'VHJhbnNhY3Rpb25JdGVtOjVlNGQzYzJiLTFhMDktNGY4ZS05ZDdjLTZiNWE0OTM4MjcxNg==' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `grantedRefundId` | `string` | Yes | The ID of the granted refund. |
+| `id` | `string` | No | The ID of the transaction. One of field id or token is required, if transactionItem is not already assigned to the orderGrantedRefund. If transactionItem is already assigned to the grantedRefund the field will be ignored. |
+| `token` | `string` | No | The token of the transaction. One of field id or token is required, if transactionItem is not already assigned to the orderGrantedRefund. If transactionItem is already assigned to the grantedRefund the field will be ignored. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `transaction` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="transaction full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  message?: string | number | null,
+  pspReference?: string | number | null,
+  createdAt?: string | number | null,
+  modifiedAt?: string | number | null,
+  actions?: (string | number)[] | null,
+  externalUrl?: string | number | null,
+  authorizedAmount?: {
+    currency?: string | number | null,
+    amount?: number | string | null
+  } | null,
+  authorizePendingAmount?: {
+    currency?: string | number | null,
+    amount?: number | string | null
+  } | null,
+  chargedAmount?: {
+    currency?: string | number | null,
+    amount?: number | string | null
+  } | null,
+  chargePendingAmount?: {
+    currency?: string | number | null,
+    amount?: number | string | null
+  } | null,
+  refundedAmount?: {
+    currency?: string | number | null,
+    amount?: number | string | null
+  } | null,
+  refundPendingAmount?: {
+    currency?: string | number | null,
+    amount?: number | string | null
+  } | null,
+  canceledAmount?: {
+    currency?: string | number | null,
+    amount?: number | string | null
+  } | null,
+  cancelPendingAmount?: {
+    currency?: string | number | null,
+    amount?: number | string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`refunds.update`
+
+Change a granted refund that was not paid out.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.saleor.api.refunds.update({
+	id: 'T3JkZXJHcmFudGVkUmVmdW5kOjcy',
+	input: { amount: 25 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | ID of the granted refund. |
+| `input` | `object` | Yes | Fields required to update a granted refund. |
+
+<AccordionGroup>
+<Accordion title="input full type">
+
+```text
+{
+  amount?: number,
+  reason?: string,
+  reasonReference?: string,
+  addLines?: {
+    id: string,
+    quantity: number,
+    reason?: string,
+    reasonReference?: string
+  }[],
+  removeLines?: string[],
+  grantRefundForShipping?: boolean,
+  transactionId?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `grantedRefund` | `object \| null` | No | — |
+| `order` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="grantedRefund full type">
+
+```text
+{
+  id?: string | number | null,
+  createdAt?: string | number | null,
+  updatedAt?: string | number | null,
+  amount?: {
+    currency?: string | number | null,
+    amount?: number | string | null
+  } | null,
+  reason?: string | number | null,
+  shippingCostsIncluded?: boolean | number | string | null,
+  status?: string | number | null,
+  lines?: {
+    id?: string | number | null,
+    quantity?: number | string | null,
+    reason?: string | number | null,
+    orderLine?: {
+      id?: string | number | null,
+      productName?: string | number | null
+    } | null
+  }[] | null,
+  transaction?: {
+    id?: string | number | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="order full type">
+
+```text
+{
+  id?: string | number | null,
+  number?: string | number | null,
+  status?: string | number | null,
+  paymentStatus?: string | number | null,
+  total?: {
+    currency?: string | number | null,
+    gross?: {
+      amount?: number | string | null
+    } | null,
+    net?: {
+      amount?: number | string | null
+    } | null,
+    tax?: {
+      amount?: number | string | null
+    } | null
+  } | null,
+  totalBalance?: {
+    currency?: string | number | null,
+    amount?: number | string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

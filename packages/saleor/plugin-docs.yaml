@@ -1,0 +1,1811 @@
+displayName: Saleor
+domain: saleor.io
+description: 'Run a Saleor store: products, prices and stock, orders, fulfillments and refunds, customers, checkouts,
+  promotions, vouchers, gift cards, pages, taxes and translations.'
+category: commerce
+readmeAuthLine: In the Saleor Dashboard, open Extensions, then Installed, then Add extension, and choose to add
+  it manually (Apps, then Create app, in older versions). Give it a name and choose the permissions it may use,
+  such as Manage orders. Save it and copy the token, which is shown only once. The server address is the one of
+  your Saleor API, such as https://example.saleor.cloud.
+recommendedAuth: api_key
+connect:
+  fields:
+    base_url:
+      required: true
+      label: Server address
+      placeholder: https://example.saleor.cloud
+    api_key:
+      required: true
+      label: App token
+      placeholder: Shown once, after you create the app
+  check:
+    op: apps.getCurrent
+overviewNote: 'In the Saleor Dashboard, open Extensions, then Installed, then Add extension, and choose to add it
+  manually (Apps, then Create app, in older versions). Give it a name and choose the permissions it may use, such
+  as Manage orders. Save it and copy the token, which is shown only once. The server address is the one of your
+  Saleor API, such as https://example.saleor.cloud.
+
+
+  Made for Saleor 3.21 to 3.24. The token acts as an app, within the permissions chosen for it. An error names the
+  permission that is missing, and an operation that a newer Saleor added says so in its description. Ids are long
+  texts such as T3JkZXI6MTIz: take them from a list or a search. Lists return `nodes` with `pageInfo`: pass its
+  endCursor back as `after` while hasNextPage is true, with at most 100 items a page and 20 when `first` is left
+  out. Prices, stock and visibility are set per channel or warehouse, so a new product shows up in the store only
+  after products.updateChannels and variants.updateChannels. Descriptions are JSON text of the EditorJS format.
+  A reply names the parts this app may not see in `unreadable`. Saleor and the other apps of the shop can send email
+  and run automations after any change. Secrets that are saved in Saleor, and the query values of webhook addresses,
+  are shown as [set]. To receive events, create a webhook with a secretKey and save the same value as webhook_signature.
+  Saleor sends an app only the events its permissions cover.
+
+
+  [Saleor API reference](https://docs.saleor.io/api-reference)'
+examples:
+  read:
+    path: orders.list
+    title: List the newest orders
+    args:
+      first: 10
+  write:
+    path: stocks.set
+    title: Set how many are in a warehouse
+    args:
+      stocks:
+      - warehouse: V2FyZWhvdXNlOmE5YjhjN2Q2LWU1ZjQtNGEzYi05YzJkLTFlMGY5YThiN2M2ZA==
+        quantity: 25
+      variantId: UHJvZHVjdFZhcmlhbnQ6NzI=
+apiExamples:
+  apps.getCurrent:
+    args: {}
+  shop.get:
+    args: {}
+  shop.getSettings:
+    args: {}
+  shop.listCountries:
+    args: {}
+  shop.updateSettings:
+    args:
+      input:
+        description: Clothes made to last
+        limitQuantityPerCheckout: 50
+  shop.setAddress:
+    args:
+      input:
+        firstName: Sam
+        lastName: Jansen
+        streetAddress1: Keizersgracht 1
+        city: Amsterdam
+        postalCode: 1015 CJ
+        country: NL
+  shop.getGiftCardSettings:
+    args: {}
+  shop.updateGiftCardSettings:
+    args:
+      input:
+        expiryType: EXPIRY_PERIOD
+        expiryPeriod:
+          amount: 2
+          type: YEAR
+  shop.getRefundSettings:
+    args: {}
+  shop.setRefundReasonType:
+    args:
+      input:
+        refundReasonReferenceType: UGFnZVR5cGU6NzI=
+  shop.clearRefundReasonType:
+    args: {}
+  shop.getReturnSettings:
+    args: {}
+  shop.setReturnReasonType:
+    args:
+      input:
+        returnReasonReferenceType: UGFnZVR5cGU6NzI=
+  shop.clearReturnReasonType:
+    args: {}
+  shop.getAddressRules:
+    args:
+      countryCode: NL
+  channels.list:
+    args: {}
+  channels.get:
+    args:
+      id: Q2hhbm5lbDo3Mg==
+  channels.getSettings:
+    args:
+      id: Q2hhbm5lbDo3Mg==
+  channels.create:
+    args:
+      input:
+        name: Netherlands
+        slug: nl
+        currencyCode: EUR
+        defaultCountry: NL
+  channels.update:
+    args:
+      id: Q2hhbm5lbDo3Mg==
+      input:
+        name: Benelux
+        addWarehouses:
+        - V2FyZWhvdXNlOmE5YjhjN2Q2LWU1ZjQtNGEzYi05YzJkLTFlMGY5YThiN2M2ZA==
+  channels.activate:
+    args:
+      id: Q2hhbm5lbDo3Mg==
+  channels.deactivate:
+    args:
+      id: Q2hhbm5lbDo3Mg==
+  channels.reorderWarehouses:
+    args:
+      channelId: Q2hhbm5lbDo3Mg==
+      moves:
+      - id: UHJvZHVjdFZhcmlhbnQ6NzI=
+        sortOrder: 1
+  channels.delete:
+    args:
+      id: Q2hhbm5lbDo3Mg==
+      input:
+        channelId: Q2hhbm5lbDo3Mg==
+  products.list:
+    args:
+      where:
+        updatedAt:
+          range:
+            gte: '2026-12-01T00:00:00Z'
+      channel: default-channel
+      first: 20
+  products.get:
+    args:
+      id: UHJvZHVjdDo3Mg==
+  products.listVariants:
+    args:
+      id: UHJvZHVjdDo3Mg==
+      first: 20
+  products.create:
+    args:
+      input:
+        name: Linen shirt
+        productType: UHJvZHVjdFR5cGU6NzI=
+        category: Q2F0ZWdvcnk6NzI=
+        description: '{"blocks":[{"type":"paragraph","data":{"text":"Soft linen."}}]}'
+  products.update:
+    args:
+      input:
+        name: Linen shirt
+        seo:
+          title: Linen shirt
+      id: UHJvZHVjdDo3Mg==
+  products.updateChannels:
+    args:
+      input:
+        updateChannels:
+        - channelId: Q2hhbm5lbDo3Mg==
+          isPublished: true
+          isAvailableForPurchase: true
+          visibleInListings: true
+      id: UHJvZHVjdDo3Mg==
+  products.delete:
+    args:
+      id: UHJvZHVjdDo3Mg==
+  products.bulkCreate:
+    args:
+      products:
+      - name: Linen shirt
+        productType: UHJvZHVjdFR5cGU6NzI=
+        category: Q2F0ZWdvcnk6NzI=
+        variants:
+        - attributes: []
+          sku: SHIRT-M
+          name: M
+          stocks:
+          - warehouse: V2FyZWhvdXNlOmE5YjhjN2Q2LWU1ZjQtNGEzYi05YzJkLTFlMGY5YThiN2M2ZA==
+            quantity: 25
+  products.bulkDelete:
+    args:
+      ids:
+      - UHJvZHVjdDo3Mg==
+  products.reorderVariants:
+    args:
+      moves:
+      - id: UHJvZHVjdFZhcmlhbnQ6NzI=
+        sortOrder: 1
+      productId: UHJvZHVjdDo3Mg==
+  products.setDefaultVariant:
+    args:
+      productId: UHJvZHVjdDo3Mg==
+      variantId: UHJvZHVjdFZhcmlhbnQ6NzI=
+  products.reorderAttributeValues:
+    args:
+      attributeId: QXR0cmlidXRlOjcy
+      moves:
+      - id: UHJvZHVjdFZhcmlhbnQ6NzI=
+        sortOrder: 1
+      productId: UHJvZHVjdDo3Mg==
+  products.getPrivateMetadata:
+    args:
+      id: UHJvZHVjdDo3Mg==
+  variants.list:
+    args:
+      where:
+        sku:
+          eq: SHIRT-M
+      first: 20
+  variants.get:
+    args:
+      id: UHJvZHVjdFZhcmlhbnQ6NzI=
+  variants.create:
+    args:
+      input:
+        product: UHJvZHVjdDo3Mg==
+        attributes:
+        - id: QXR0cmlidXRlOjcy
+          dropdown:
+            value: M
+        sku: SHIRT-M
+        name: M
+  variants.update:
+    args:
+      input:
+        sku: SHIRT-M
+        weight:
+          unit: KG
+          value: 0.3
+      id: UHJvZHVjdFZhcmlhbnQ6NzI=
+  variants.updateChannels:
+    args:
+      input:
+      - channelId: Q2hhbm5lbDo3Mg==
+        price: 49.5
+        priorPrice: null
+      id: UHJvZHVjdFZhcmlhbnQ6NzI=
+  variants.setAvailability:
+    args:
+      input:
+      - channelId: Q2hhbm5lbDo3Mg==
+        isAvailableForPurchase: false
+      id: UHJvZHVjdFZhcmlhbnQ6NzI=
+  variants.delete:
+    args:
+      id: UHJvZHVjdFZhcmlhbnQ6NzI=
+  variants.bulkCreate:
+    args:
+      product: UHJvZHVjdDo3Mg==
+      variants:
+      - attributes:
+        - id: QXR0cmlidXRlOjcy
+          dropdown:
+            value: L
+        sku: SHIRT-L
+        name: L
+  variants.bulkUpdate:
+    args:
+      product: UHJvZHVjdDo3Mg==
+      variants:
+      - id: UHJvZHVjdFZhcmlhbnQ6NzI=
+        channelListings:
+          update:
+          - channelListing: UHJvZHVjdFZhcmlhbnRDaGFubmVsTGlzdGluZzo3Mg==
+            price: 44.5
+  variants.bulkDelete:
+    args:
+      ids:
+      - UHJvZHVjdFZhcmlhbnQ6NzI=
+  variants.reorderAttributeValues:
+    args:
+      attributeId: QXR0cmlidXRlOjcy
+      moves:
+      - id: UHJvZHVjdFZhcmlhbnQ6NzI=
+        sortOrder: 1
+      variantId: UHJvZHVjdFZhcmlhbnQ6NzI=
+  variants.addMedia:
+    args:
+      mediaId: UHJvZHVjdE1lZGlhOjcy
+      variantId: UHJvZHVjdFZhcmlhbnQ6NzI=
+  variants.removeMedia:
+    args:
+      mediaId: UHJvZHVjdE1lZGlhOjcy
+      variantId: UHJvZHVjdFZhcmlhbnQ6NzI=
+  variants.getPrivateMetadata:
+    args:
+      id: UHJvZHVjdFZhcmlhbnQ6NzI=
+  stocks.list:
+    args:
+      first: 20
+  stocks.get:
+    args:
+      id: U3RvY2s6NzI=
+  stocks.create:
+    args:
+      stocks:
+      - warehouse: V2FyZWhvdXNlOmE5YjhjN2Q2LWU1ZjQtNGEzYi05YzJkLTFlMGY5YThiN2M2ZA==
+        quantity: 25
+      variantId: UHJvZHVjdFZhcmlhbnQ6NzI=
+  stocks.set:
+    args:
+      stocks:
+      - warehouse: V2FyZWhvdXNlOmE5YjhjN2Q2LWU1ZjQtNGEzYi05YzJkLTFlMGY5YThiN2M2ZA==
+        quantity: 25
+      variantId: UHJvZHVjdFZhcmlhbnQ6NzI=
+  stocks.bulkSet:
+    args:
+      stocks:
+      - variantId: UHJvZHVjdFZhcmlhbnQ6NzI=
+        warehouseId: V2FyZWhvdXNlOmE5YjhjN2Q2LWU1ZjQtNGEzYi05YzJkLTFlMGY5YThiN2M2ZA==
+        quantity: 25
+  stocks.delete:
+    args:
+      warehouseIds:
+      - V2FyZWhvdXNlOmE5YjhjN2Q2LWU1ZjQtNGEzYi05YzJkLTFlMGY5YThiN2M2ZA==
+      variantId: UHJvZHVjdFZhcmlhbnQ6NzI=
+  media.create:
+    args:
+      input:
+        product: UHJvZHVjdDo3Mg==
+        mediaUrl: https://example.org/shirt.jpg
+        alt: Linen shirt in blue
+  media.update:
+    args:
+      input:
+        alt: Linen shirt in blue
+      id: UHJvZHVjdE1lZGlhOjcy
+  media.reorder:
+    args:
+      mediaIds:
+      - UHJvZHVjdE1lZGlhOjcy
+      productId: UHJvZHVjdDo3Mg==
+  media.delete:
+    args:
+      id: UHJvZHVjdE1lZGlhOjcy
+  media.bulkDelete:
+    args:
+      ids:
+      - UHJvZHVjdE1lZGlhOjcy
+  productTypes.list:
+    args:
+      first: 20
+  productTypes.get:
+    args:
+      id: UHJvZHVjdFR5cGU6NzI=
+  productTypes.listAvailableAttributes:
+    args:
+      id: UHJvZHVjdFR5cGU6NzI=
+      first: 20
+  productTypes.create:
+    args:
+      input:
+        name: Shirt
+        isShippingRequired: true
+        kind: NORMAL
+  productTypes.update:
+    args:
+      id: UHJvZHVjdFR5cGU6NzI=
+      input:
+        name: Shirt
+        isShippingRequired: true
+        kind: NORMAL
+  productTypes.assignAttributes:
+    args:
+      operations:
+      - id: QXR0cmlidXRlOjcy
+        type: VARIANT
+        variantSelection: true
+      productTypeId: UHJvZHVjdFR5cGU6NzI=
+  productTypes.updateAttributes:
+    args:
+      operations:
+      - id: QXR0cmlidXRlOjcy
+        variantSelection: true
+      productTypeId: UHJvZHVjdFR5cGU6NzI=
+  productTypes.unassignAttributes:
+    args:
+      attributeIds:
+      - QXR0cmlidXRlOjcy
+      productTypeId: UHJvZHVjdFR5cGU6NzI=
+  productTypes.reorderAttributes:
+    args:
+      moves:
+      - id: UHJvZHVjdFZhcmlhbnQ6NzI=
+        sortOrder: 1
+      productTypeId: UHJvZHVjdFR5cGU6NzI=
+      type: PRODUCT
+  productTypes.delete:
+    args:
+      id: UHJvZHVjdFR5cGU6NzI=
+  productTypes.bulkDelete:
+    args:
+      ids:
+      - UHJvZHVjdFR5cGU6NzI=
+  categories.list:
+    args:
+      first: 20
+  categories.get:
+    args:
+      id: Q2F0ZWdvcnk6NzI=
+  categories.listChildren:
+    args:
+      id: Q2F0ZWdvcnk6NzI=
+      first: 20
+  categories.create:
+    args:
+      input:
+        name: Shirts
+        description: '{"blocks":[{"type":"paragraph","data":{"text":"Soft linen."}}]}'
+  categories.update:
+    args:
+      input:
+        name: Shirts
+        description: '{"blocks":[{"type":"paragraph","data":{"text":"Soft linen."}}]}'
+      id: Q2F0ZWdvcnk6NzI=
+  categories.delete:
+    args:
+      id: Q2F0ZWdvcnk6NzI=
+  categories.bulkDelete:
+    args:
+      ids:
+      - Q2F0ZWdvcnk6NzI=
+  collections.list:
+    args:
+      first: 20
+  collections.get:
+    args:
+      id: Q29sbGVjdGlvbjo3Mg==
+  collections.listProducts:
+    args:
+      id: Q29sbGVjdGlvbjo3Mg==
+      first: 20
+  collections.create:
+    args:
+      input:
+        name: Summer
+        products:
+        - UHJvZHVjdDo3Mg==
+  collections.update:
+    args:
+      input:
+        name: Summer sale
+      id: Q29sbGVjdGlvbjo3Mg==
+  collections.updateChannels:
+    args:
+      input:
+        addChannels:
+        - channelId: Q2hhbm5lbDo3Mg==
+          isPublished: true
+      id: Q29sbGVjdGlvbjo3Mg==
+  collections.addProducts:
+    args:
+      products:
+      - UHJvZHVjdDo3Mg==
+      collectionId: Q29sbGVjdGlvbjo3Mg==
+  collections.removeProducts:
+    args:
+      products:
+      - UHJvZHVjdDo3Mg==
+      collectionId: Q29sbGVjdGlvbjo3Mg==
+  collections.reorderProducts:
+    args:
+      moves:
+      - productId: UHJvZHVjdDo3Mg==
+        sortOrder: 1
+      collectionId: Q29sbGVjdGlvbjo3Mg==
+  collections.delete:
+    args:
+      id: Q29sbGVjdGlvbjo3Mg==
+  collections.bulkDelete:
+    args:
+      ids:
+      - Q29sbGVjdGlvbjo3Mg==
+  attributes.list:
+    args:
+      first: 20
+  attributes.get:
+    args:
+      id: QXR0cmlidXRlOjcy
+  attributes.listValues:
+    args:
+      id: QXR0cmlidXRlOjcy
+      first: 20
+  attributes.create:
+    args:
+      input:
+        name: Size
+        type: PRODUCT_TYPE
+        inputType: DROPDOWN
+        values:
+        - name: M
+        - name: L
+  attributes.update:
+    args:
+      input:
+        addValues:
+        - name: XL
+      id: QXR0cmlidXRlOjcy
+  attributes.reorderValues:
+    args:
+      attributeId: QXR0cmlidXRlOjcy
+      moves:
+      - id: UHJvZHVjdFZhcmlhbnQ6NzI=
+        sortOrder: 1
+  attributes.delete:
+    args:
+      id: QXR0cmlidXRlOjcy
+  attributes.bulkCreate:
+    args:
+      attributes:
+      - name: Size
+        type: PRODUCT_TYPE
+        inputType: DROPDOWN
+        values:
+        - name: M
+        - name: L
+  attributes.bulkUpdate:
+    args:
+      attributes:
+      - id: QXR0cmlidXRlOjcy
+        fields:
+          name: Size
+  attributes.bulkDelete:
+    args:
+      ids:
+      - QXR0cmlidXRlOjcy
+  attributeValues.create:
+    args:
+      attribute: QXR0cmlidXRlOjcy
+      input:
+        name: XL
+  attributeValues.update:
+    args:
+      input:
+        name: Extra large
+      id: QXR0cmlidXRlVmFsdWU6NzI=
+  attributeValues.delete:
+    args:
+      id: QXR0cmlidXRlVmFsdWU6NzI=
+  attributeValues.bulkDelete:
+    args:
+      ids:
+      - QXR0cmlidXRlVmFsdWU6NzI=
+  warehouses.list:
+    args:
+      first: 20
+  warehouses.get:
+    args:
+      id: V2FyZWhvdXNlOmE5YjhjN2Q2LWU1ZjQtNGEzYi05YzJkLTFlMGY5YThiN2M2ZA==
+  warehouses.listStocks:
+    args:
+      id: V2FyZWhvdXNlOmE5YjhjN2Q2LWU1ZjQtNGEzYi05YzJkLTFlMGY5YThiN2M2ZA==
+      first: 20
+  warehouses.create:
+    args:
+      input:
+        name: Amsterdam
+        address:
+          firstName: Sam
+          lastName: Jansen
+          streetAddress1: Keizersgracht 1
+          city: Amsterdam
+          postalCode: 1015 CJ
+          country: NL
+  warehouses.update:
+    args:
+      input:
+        clickAndCollectOption: LOCAL
+      id: V2FyZWhvdXNlOmE5YjhjN2Q2LWU1ZjQtNGEzYi05YzJkLTFlMGY5YThiN2M2ZA==
+  warehouses.assignShippingZones:
+    args:
+      id: V2FyZWhvdXNlOmE5YjhjN2Q2LWU1ZjQtNGEzYi05YzJkLTFlMGY5YThiN2M2ZA==
+      shippingZoneIds:
+      - U2hpcHBpbmdab25lOjcy
+  warehouses.unassignShippingZones:
+    args:
+      id: V2FyZWhvdXNlOmE5YjhjN2Q2LWU1ZjQtNGEzYi05YzJkLTFlMGY5YThiN2M2ZA==
+      shippingZoneIds:
+      - U2hpcHBpbmdab25lOjcy
+  warehouses.delete:
+    args:
+      id: V2FyZWhvdXNlOmE5YjhjN2Q2LWU1ZjQtNGEzYi05YzJkLTFlMGY5YThiN2M2ZA==
+  orders.list:
+    args:
+      where:
+        status:
+          oneOf:
+          - UNFULFILLED
+        createdAt:
+          gte: '2026-12-01T00:00:00Z'
+      first: 20
+  orders.get:
+    args:
+      id: T3JkZXI6M2YxYjZjMGUtN2E1Mi00YzhkLTliMWUtMmQ0ZjZhOGMwZTEy
+  orders.listEvents:
+    args:
+      id: T3JkZXI6M2YxYjZjMGUtN2E1Mi00YzhkLTliMWUtMmQ0ZjZhOGMwZTEy
+  orders.getPrivateMetadata:
+    args:
+      id: T3JkZXI6M2YxYjZjMGUtN2E1Mi00YzhkLTliMWUtMmQ0ZjZhOGMwZTEy
+  orders.update:
+    args:
+      input:
+        externalReference: ERP-4711
+      id: T3JkZXI6M2YxYjZjMGUtN2E1Mi00YzhkLTliMWUtMmQ0ZjZhOGMwZTEy
+  orders.confirm:
+    args:
+      id: T3JkZXI6M2YxYjZjMGUtN2E1Mi00YzhkLTliMWUtMmQ0ZjZhOGMwZTEy
+  orders.cancel:
+    args:
+      id: T3JkZXI6M2YxYjZjMGUtN2E1Mi00YzhkLTliMWUtMmQ0ZjZhOGMwZTEy
+  orders.bulkCancel:
+    args:
+      ids:
+      - T3JkZXI6M2YxYjZjMGUtN2E1Mi00YzhkLTliMWUtMmQ0ZjZhOGMwZTEy
+  orders.markAsPaid:
+    args:
+      id: T3JkZXI6M2YxYjZjMGUtN2E1Mi00YzhkLTliMWUtMmQ0ZjZhOGMwZTEy
+      transactionReference: BANK-2026-1042
+  orders.addNote:
+    args:
+      order: T3JkZXI6M2YxYjZjMGUtN2E1Mi00YzhkLTliMWUtMmQ0ZjZhOGMwZTEy
+      input:
+        message: Sam wants it wrapped.
+  orders.updateNote:
+    args:
+      note: T3JkZXJFdmVudDo3Mg==
+      input:
+        message: Sam wants it wrapped.
+  orders.setShipping:
+    args:
+      order: T3JkZXI6M2YxYjZjMGUtN2E1Mi00YzhkLTliMWUtMmQ0ZjZhOGMwZTEy
+      input:
+        shippingMethod: U2hpcHBpbmdNZXRob2RUeXBlOjcy
+  orders.addLines:
+    args:
+      id: T3JkZXI6M2YxYjZjMGUtN2E1Mi00YzhkLTliMWUtMmQ0ZjZhOGMwZTEy
+      input:
+      - variantId: UHJvZHVjdFZhcmlhbnQ6NzI=
+        quantity: 2
+  orders.updateLine:
+    args:
+      id: T3JkZXJMaW5lOjhhMmQxZjdjLTViM2UtNGY2MC05YzFhLTdlMmI0ZDZmOGExMA==
+      input:
+        quantity: 3
+  orders.deleteLine:
+    args:
+      id: T3JkZXJMaW5lOjhhMmQxZjdjLTViM2UtNGY2MC05YzFhLTdlMmI0ZDZmOGExMA==
+  orders.addDiscount:
+    args:
+      input:
+        valueType: PERCENTAGE
+        value: 10
+        reason: Late delivery
+      orderId: T3JkZXI6M2YxYjZjMGUtN2E1Mi00YzhkLTliMWUtMmQ0ZjZhOGMwZTEy
+  orders.updateDiscount:
+    args:
+      discountId: T3JkZXJEaXNjb3VudDoyYjNjNGQ1ZS02ZjdhLTRiOGMtOWQwZS0xZjJhM2I0YzVkNmU=
+      input:
+        valueType: PERCENTAGE
+        value: 10
+        reason: Late delivery
+  orders.deleteDiscount:
+    args:
+      discountId: T3JkZXJEaXNjb3VudDoyYjNjNGQ1ZS02ZjdhLTRiOGMtOWQwZS0xZjJhM2I0YzVkNmU=
+  orders.setLineDiscount:
+    args:
+      input:
+        valueType: PERCENTAGE
+        value: 10
+        reason: Late delivery
+      orderLineId: T3JkZXJMaW5lOjhhMmQxZjdjLTViM2UtNGY2MC05YzFhLTdlMmI0ZDZmOGExMA==
+  orders.deleteLineDiscount:
+    args:
+      orderLineId: T3JkZXJMaW5lOjhhMmQxZjdjLTViM2UtNGY2MC05YzFhLTdlMmI0ZDZmOGExMA==
+  orders.bulkCreate:
+    args:
+      orders:
+      - externalReference: OLD-1042
+        channel: default-channel
+        createdAt: '2026-11-02T09:30:00Z'
+        status: FULFILLED
+        user:
+          email: sam@example.org
+        billingAddress:
+          firstName: Sam
+          lastName: Jansen
+          streetAddress1: Keizersgracht 1
+          city: Amsterdam
+          postalCode: 1015 CJ
+          country: NL
+        currency: EUR
+        languageCode: NL
+        lines:
+        - variantSku: SHIRT-M
+          createdAt: '2026-11-02T09:30:00Z'
+          isShippingRequired: true
+          isGiftCard: false
+          quantity: 1
+          totalPrice:
+            gross: 49.5
+            net: 40.91
+          undiscountedTotalPrice:
+            gross: 49.5
+            net: 40.91
+          warehouse: V2FyZWhvdXNlOmE5YjhjN2Q2LWU1ZjQtNGEzYi05YzJkLTFlMGY5YThiN2M2ZA==
+      stockUpdatePolicy: SKIP
+  draftOrders.list:
+    args:
+      first: 20
+  draftOrders.create:
+    args:
+      input:
+        channelId: Q2hhbm5lbDo3Mg==
+        userEmail: sam@example.org
+        lines:
+        - variantId: UHJvZHVjdFZhcmlhbnQ6NzI=
+          quantity: 2
+  draftOrders.update:
+    args:
+      input:
+        customerNote: Please ring the bell.
+        voucherCode: null
+      id: T3JkZXI6M2YxYjZjMGUtN2E1Mi00YzhkLTliMWUtMmQ0ZjZhOGMwZTEy
+  draftOrders.complete:
+    args:
+      id: T3JkZXI6M2YxYjZjMGUtN2E1Mi00YzhkLTliMWUtMmQ0ZjZhOGMwZTEy
+  draftOrders.delete:
+    args:
+      id: T3JkZXI6M2YxYjZjMGUtN2E1Mi00YzhkLTliMWUtMmQ0ZjZhOGMwZTEy
+  draftOrders.bulkDelete:
+    args:
+      ids:
+      - T3JkZXI6M2YxYjZjMGUtN2E1Mi00YzhkLTliMWUtMmQ0ZjZhOGMwZTEy
+  fulfillments.create:
+    args:
+      input:
+        lines:
+        - orderLineId: T3JkZXJMaW5lOjhhMmQxZjdjLTViM2UtNGY2MC05YzFhLTdlMmI0ZDZmOGExMA==
+          stocks:
+          - warehouse: V2FyZWhvdXNlOmE5YjhjN2Q2LWU1ZjQtNGEzYi05YzJkLTFlMGY5YThiN2M2ZA==
+            quantity: 1
+        notifyCustomer: false
+        trackingNumber: 3SABCD1234567
+      order: T3JkZXI6M2YxYjZjMGUtN2E1Mi00YzhkLTliMWUtMmQ0ZjZhOGMwZTEy
+  fulfillments.approve:
+    args:
+      id: RnVsZmlsbG1lbnQ6NzI=
+      notifyCustomer: true
+  fulfillments.setTracking:
+    args:
+      id: RnVsZmlsbG1lbnQ6NzI=
+      input:
+        trackingNumber: 3SABCD1234567
+        notifyCustomer: true
+  fulfillments.cancel:
+    args:
+      id: RnVsZmlsbG1lbnQ6NzI=
+      input:
+        warehouseId: V2FyZWhvdXNlOmE5YjhjN2Q2LWU1ZjQtNGEzYi05YzJkLTFlMGY5YThiN2M2ZA==
+  fulfillments.returnProducts:
+    args:
+      input:
+        fulfillmentLines:
+        - fulfillmentLineId: RnVsZmlsbG1lbnRMaW5lOjcy
+          quantity: 1
+          replace: false
+      order: T3JkZXI6M2YxYjZjMGUtN2E1Mi00YzhkLTliMWUtMmQ0ZjZhOGMwZTEy
+  refunds.create:
+    args:
+      id: T3JkZXI6M2YxYjZjMGUtN2E1Mi00YzhkLTliMWUtMmQ0ZjZhOGMwZTEy
+      input:
+        amount: 49.5
+        reason: Arrived damaged
+        transactionId: VHJhbnNhY3Rpb25JdGVtOjVlNGQzYzJiLTFhMDktNGY4ZS05ZDdjLTZiNWE0OTM4MjcxNg==
+  refunds.update:
+    args:
+      id: T3JkZXJHcmFudGVkUmVmdW5kOjcy
+      input:
+        amount: 25
+  refunds.send:
+    args:
+      grantedRefundId: T3JkZXJHcmFudGVkUmVmdW5kOjcy
+      id: VHJhbnNhY3Rpb25JdGVtOjVlNGQzYzJiLTFhMDktNGY4ZS05ZDdjLTZiNWE0OTM4MjcxNg==
+  invoices.create:
+    args:
+      input:
+        number: 2026-1042
+        url: https://example.org/invoices/2026-1042.pdf
+      orderId: T3JkZXI6M2YxYjZjMGUtN2E1Mi00YzhkLTliMWUtMmQ0ZjZhOGMwZTEy
+  invoices.request:
+    args:
+      orderId: T3JkZXI6M2YxYjZjMGUtN2E1Mi00YzhkLTliMWUtMmQ0ZjZhOGMwZTEy
+      number: 2026-1042
+  invoices.update:
+    args:
+      id: SW52b2ljZTo3Mg==
+      input:
+        number: 2026-1043
+  invoices.send:
+    args:
+      id: SW52b2ljZTo3Mg==
+  invoices.requestDeletion:
+    args:
+      id: SW52b2ljZTo3Mg==
+  invoices.delete:
+    args:
+      id: SW52b2ljZTo3Mg==
+  transactions.list:
+    args:
+      first: 20
+  transactions.get:
+    args:
+      id: VHJhbnNhY3Rpb25JdGVtOjVlNGQzYzJiLTFhMDktNGY4ZS05ZDdjLTZiNWE0OTM4MjcxNg==
+  transactions.create:
+    args:
+      id: T3JkZXI6M2YxYjZjMGUtN2E1Mi00YzhkLTliMWUtMmQ0ZjZhOGMwZTEy
+      transaction:
+        name: Bank transfer
+        pspReference: BANK-1042
+        amountCharged:
+          currency: EUR
+          amount: 49.5
+  transactions.update:
+    args:
+      id: VHJhbnNhY3Rpb25JdGVtOjVlNGQzYzJiLTFhMDktNGY4ZS05ZDdjLTZiNWE0OTM4MjcxNg==
+      transaction:
+        amountCharged:
+          currency: EUR
+          amount: 49.5
+  transactions.reportEvent:
+    args:
+      pspReference: pi_3Ov2
+      type: CHARGE_SUCCESS
+      amount: 49.5
+      id: VHJhbnNhY3Rpb25JdGVtOjVlNGQzYzJiLTFhMDktNGY4ZS05ZDdjLTZiNWE0OTM4MjcxNg==
+  transactions.requestAction:
+    args:
+      actionType: REFUND
+      amount: 49.5
+      id: VHJhbnNhY3Rpb25JdGVtOjVlNGQzYzJiLTFhMDktNGY4ZS05ZDdjLTZiNWE0OTM4MjcxNg==
+  checkouts.list:
+    args:
+      first: 20
+  checkouts.get:
+    args:
+      id: Q2hlY2tvdXQ6YzFkMmUzZjQtYTViNi00YzdkLThlOWYtMGExYjJjM2Q0ZTVm
+  checkouts.getTotals:
+    args:
+      id: Q2hlY2tvdXQ6YzFkMmUzZjQtYTViNi00YzdkLThlOWYtMGExYjJjM2Q0ZTVm
+  checkouts.listShippingMethods:
+    args:
+      id: Q2hlY2tvdXQ6YzFkMmUzZjQtYTViNi00YzdkLThlOWYtMGExYjJjM2Q0ZTVm
+  checkouts.getPrivateMetadata:
+    args:
+      id: Q2hlY2tvdXQ6YzFkMmUzZjQtYTViNi00YzdkLThlOWYtMGExYjJjM2Q0ZTVm
+  checkouts.create:
+    args:
+      input:
+        channel: default-channel
+        email: sam@example.org
+        lines:
+        - variantId: UHJvZHVjdFZhcmlhbnQ6NzI=
+          quantity: 1
+  checkouts.createFromOrder:
+    args:
+      id: T3JkZXI6M2YxYjZjMGUtN2E1Mi00YzhkLTliMWUtMmQ0ZjZhOGMwZTEy
+  checkouts.addLines:
+    args:
+      lines:
+      - variantId: UHJvZHVjdFZhcmlhbnQ6NzI=
+        quantity: 1
+      id: Q2hlY2tvdXQ6YzFkMmUzZjQtYTViNi00YzdkLThlOWYtMGExYjJjM2Q0ZTVm
+  checkouts.updateLines:
+    args:
+      lines:
+      - lineId: Q2hlY2tvdXRMaW5lOmQ0YzNiMmExLTBmOWUtNGQ4Yy1iN2E2LTVmNGUzZDJjMWIwYQ==
+        quantity: 2
+      id: Q2hlY2tvdXQ6YzFkMmUzZjQtYTViNi00YzdkLThlOWYtMGExYjJjM2Q0ZTVm
+  checkouts.deleteLines:
+    args:
+      linesIds:
+      - Q2hlY2tvdXRMaW5lOmQ0YzNiMmExLTBmOWUtNGQ4Yy1iN2E2LTVmNGUzZDJjMWIwYQ==
+      id: Q2hlY2tvdXQ6YzFkMmUzZjQtYTViNi00YzdkLThlOWYtMGExYjJjM2Q0ZTVm
+  checkouts.setEmail:
+    args:
+      email: sam@example.org
+      id: Q2hlY2tvdXQ6YzFkMmUzZjQtYTViNi00YzdkLThlOWYtMGExYjJjM2Q0ZTVm
+  checkouts.setShippingAddress:
+    args:
+      shippingAddress:
+        firstName: Sam
+        lastName: Jansen
+        streetAddress1: Keizersgracht 1
+        city: Amsterdam
+        postalCode: 1015 CJ
+        country: NL
+      id: Q2hlY2tvdXQ6YzFkMmUzZjQtYTViNi00YzdkLThlOWYtMGExYjJjM2Q0ZTVm
+  checkouts.setBillingAddress:
+    args:
+      billingAddress:
+        firstName: Sam
+        lastName: Jansen
+        streetAddress1: Keizersgracht 1
+        city: Amsterdam
+        postalCode: 1015 CJ
+        country: NL
+      id: Q2hlY2tvdXQ6YzFkMmUzZjQtYTViNi00YzdkLThlOWYtMGExYjJjM2Q0ZTVm
+  checkouts.setDeliveryMethod:
+    args:
+      deliveryMethodId: U2hpcHBpbmdNZXRob2Q6NzI=
+      id: Q2hlY2tvdXQ6YzFkMmUzZjQtYTViNi00YzdkLThlOWYtMGExYjJjM2Q0ZTVm
+  checkouts.setLanguage:
+    args:
+      languageCode: NL
+      id: Q2hlY2tvdXQ6YzFkMmUzZjQtYTViNi00YzdkLThlOWYtMGExYjJjM2Q0ZTVm
+  checkouts.setNote:
+    args:
+      customerNote: Please ring the bell.
+      id: Q2hlY2tvdXQ6YzFkMmUzZjQtYTViNi00YzdkLThlOWYtMGExYjJjM2Q0ZTVm
+  checkouts.attachCustomer:
+    args:
+      customerId: VXNlcjo3Mg==
+      id: Q2hlY2tvdXQ6YzFkMmUzZjQtYTViNi00YzdkLThlOWYtMGExYjJjM2Q0ZTVm
+  checkouts.detachCustomer:
+    args:
+      id: Q2hlY2tvdXQ6YzFkMmUzZjQtYTViNi00YzdkLThlOWYtMGExYjJjM2Q0ZTVm
+  checkouts.addPromoCode:
+    args:
+      promoCode: SPRING10
+      id: Q2hlY2tvdXQ6YzFkMmUzZjQtYTViNi00YzdkLThlOWYtMGExYjJjM2Q0ZTVm
+  checkouts.removePromoCode:
+    args:
+      id: Q2hlY2tvdXQ6YzFkMmUzZjQtYTViNi00YzdkLThlOWYtMGExYjJjM2Q0ZTVm
+      promoCode: SPRING10
+  checkouts.complete:
+    args:
+      id: Q2hlY2tvdXQ6YzFkMmUzZjQtYTViNi00YzdkLThlOWYtMGExYjJjM2Q0ZTVm
+  checkouts.createOrder:
+    args:
+      id: Q2hlY2tvdXQ6YzFkMmUzZjQtYTViNi00YzdkLThlOWYtMGExYjJjM2Q0ZTVm
+  checkouts.delete:
+    args:
+      id: Q2hlY2tvdXQ6YzFkMmUzZjQtYTViNi00YzdkLThlOWYtMGExYjJjM2Q0ZTVm
+  customers.list:
+    args:
+      search: sam@example.org
+      first: 20
+  customers.get:
+    args:
+      id: VXNlcjo3Mg==
+  customers.listOrders:
+    args:
+      id: VXNlcjo3Mg==
+      first: 20
+  customers.listGiftCards:
+    args:
+      id: VXNlcjo3Mg==
+      first: 20
+  customers.listEvents:
+    args:
+      id: VXNlcjo3Mg==
+  customers.getPrivateMetadata:
+    args:
+      id: VXNlcjo3Mg==
+  customers.create:
+    args:
+      input:
+        email: sam@example.org
+        firstName: Sam
+        lastName: Jansen
+  customers.createAndInvite:
+    args:
+      input:
+        email: sam@example.org
+        firstName: Sam
+        redirectUrl: https://shop.example.org/set-password
+        channel: default-channel
+  customers.update:
+    args:
+      input:
+        note: Likes linen
+      id: VXNlcjo3Mg==
+  customers.updateAccess:
+    args:
+      input:
+        isActive: false
+      id: VXNlcjo3Mg==
+  customers.bulkUpdate:
+    args:
+      customers:
+      - id: VXNlcjo3Mg==
+        input:
+          note: Likes linen
+  customers.setActive:
+    args:
+      ids:
+      - VXNlcjo3Mg==
+      isActive: true
+  customers.delete:
+    args:
+      id: VXNlcjo3Mg==
+  customers.bulkDelete:
+    args:
+      ids:
+      - VXNlcjo3Mg==
+  addresses.get:
+    args:
+      id: QWRkcmVzczo3Mg==
+  addresses.create:
+    args:
+      input:
+        firstName: Sam
+        lastName: Jansen
+        streetAddress1: Keizersgracht 1
+        city: Amsterdam
+        postalCode: 1015 CJ
+        country: NL
+      userId: VXNlcjo3Mg==
+  addresses.update:
+    args:
+      id: QWRkcmVzczo3Mg==
+      input:
+        firstName: Sam
+        lastName: Jansen
+        streetAddress1: Keizersgracht 1
+        city: Amsterdam
+        postalCode: 1015 CJ
+        country: NL
+  addresses.setDefault:
+    args:
+      addressId: QWRkcmVzczo3Mg==
+      type: BILLING
+      userId: VXNlcjo3Mg==
+  addresses.delete:
+    args:
+      id: QWRkcmVzczo3Mg==
+  customerTypes.list:
+    args:
+      first: 20
+  customerTypes.get:
+    args:
+      id: Q3VzdG9tZXJUeXBlOjcy
+  customerTypes.create:
+    args:
+      input:
+        name: Wholesale
+  customerTypes.update:
+    args:
+      id: Q3VzdG9tZXJUeXBlOjcy
+      input:
+        name: Resellers
+  customerTypes.assignAttributes:
+    args:
+      attributeIds:
+      - QXR0cmlidXRlOjcy
+      customerTypeId: Q3VzdG9tZXJUeXBlOjcy
+  customerTypes.unassignAttributes:
+    args:
+      attributeIds:
+      - QXR0cmlidXRlOjcy
+      customerTypeId: Q3VzdG9tZXJUeXBlOjcy
+  customerTypes.reorderAttributes:
+    args:
+      customerTypeId: Q3VzdG9tZXJUeXBlOjcy
+      moves:
+      - id: UHJvZHVjdFZhcmlhbnQ6NzI=
+        sortOrder: 1
+  customerTypes.delete:
+    args:
+      id: Q3VzdG9tZXJUeXBlOjcy
+  giftCards.list:
+    args:
+      first: 20
+  giftCards.get:
+    args:
+      id: R2lmdENhcmQ6NzI=
+  giftCards.listCurrencies:
+    args: {}
+  giftCards.listTags:
+    args:
+      first: 20
+  giftCards.create:
+    args:
+      input:
+        balance:
+          currency: EUR
+          amount: 49.5
+        isActive: true
+        addTags:
+        - spring
+        expiryDate: '2027-12-31'
+  giftCards.bulkCreate:
+    args:
+      input:
+        count: 10
+        balance:
+          currency: EUR
+          amount: 49.5
+        isActive: false
+  giftCards.update:
+    args:
+      id: R2lmdENhcmQ6NzI=
+      input:
+        addTags:
+        - spring
+        expiryDate: null
+  giftCards.adjustBalance:
+    args:
+      amount: -10
+      id: R2lmdENhcmQ6NzI=
+  giftCards.activate:
+    args:
+      id: R2lmdENhcmQ6NzI=
+  giftCards.deactivate:
+    args:
+      id: R2lmdENhcmQ6NzI=
+  giftCards.bulkActivate:
+    args:
+      ids:
+      - R2lmdENhcmQ6NzI=
+  giftCards.bulkDeactivate:
+    args:
+      ids:
+      - R2lmdENhcmQ6NzI=
+  giftCards.resend:
+    args:
+      input:
+        id: R2lmdENhcmQ6NzI=
+        channel: default-channel
+  giftCards.assignCustomer:
+    args:
+      id: R2lmdENhcmQ6NzI=
+      userId: VXNlcjo3Mg==
+  giftCards.unassignCustomer:
+    args:
+      id: R2lmdENhcmQ6NzI=
+  giftCards.addNote:
+    args:
+      id: R2lmdENhcmQ6NzI=
+      input:
+        message: Sold at the fair
+  giftCards.delete:
+    args:
+      id: R2lmdENhcmQ6NzI=
+  giftCards.bulkDelete:
+    args:
+      ids:
+      - R2lmdENhcmQ6NzI=
+  vouchers.list:
+    args:
+      first: 20
+  vouchers.get:
+    args:
+      id: Vm91Y2hlcjo3Mg==
+  vouchers.listCodes:
+    args:
+      id: Vm91Y2hlcjo3Mg==
+      first: 20
+  vouchers.listProducts:
+    args:
+      id: Vm91Y2hlcjo3Mg==
+      first: 20
+  vouchers.listVariants:
+    args:
+      id: Vm91Y2hlcjo3Mg==
+      first: 20
+  vouchers.listCategories:
+    args:
+      id: Vm91Y2hlcjo3Mg==
+      first: 20
+  vouchers.listCollections:
+    args:
+      id: Vm91Y2hlcjo3Mg==
+      first: 20
+  vouchers.create:
+    args:
+      input:
+        name: Spring
+        type: ENTIRE_ORDER
+        discountValueType: PERCENTAGE
+        addCodes:
+        - SPRING10
+        endDate: '2027-06-01T00:00:00Z'
+  vouchers.update:
+    args:
+      input:
+        endDate: null
+        addCodes:
+        - SPRING11
+      id: Vm91Y2hlcjo3Mg==
+  vouchers.updateChannels:
+    args:
+      input:
+        addChannels:
+        - channelId: Q2hhbm5lbDo3Mg==
+          discountValue: 10
+          minAmountSpent: 50
+      id: Vm91Y2hlcjo3Mg==
+  vouchers.addItems:
+    args:
+      input:
+        products:
+        - UHJvZHVjdDo3Mg==
+      id: Vm91Y2hlcjo3Mg==
+  vouchers.removeItems:
+    args:
+      input:
+        products:
+        - UHJvZHVjdDo3Mg==
+      id: Vm91Y2hlcjo3Mg==
+  vouchers.deleteCodes:
+    args:
+      ids:
+      - Vm91Y2hlckNvZGU6NzI=
+  vouchers.delete:
+    args:
+      id: Vm91Y2hlcjo3Mg==
+  vouchers.bulkDelete:
+    args:
+      ids:
+      - Vm91Y2hlcjo3Mg==
+  promotions.list:
+    args:
+      first: 20
+  promotions.get:
+    args:
+      id: UHJvbW90aW9uOjdiNmE1OTQ4LTM3MjYtNDE1MC04ZjllLThkN2M2YjVhNDkzOA==
+  promotions.create:
+    args:
+      input:
+        name: Summer
+        type: CATALOGUE
+        startDate: '2027-06-01T00:00:00Z'
+        endDate: '2027-07-01T00:00:00Z'
+  promotions.update:
+    args:
+      input:
+        endDate: '2027-08-01T00:00:00Z'
+      id: UHJvbW90aW9uOjdiNmE1OTQ4LTM3MjYtNDE1MC04ZjllLThkN2M2YjVhNDkzOA==
+  promotions.delete:
+    args:
+      id: UHJvbW90aW9uOjdiNmE1OTQ4LTM3MjYtNDE1MC04ZjllLThkN2M2YjVhNDkzOA==
+  promotions.bulkDelete:
+    args:
+      ids:
+      - UHJvbW90aW9uOjdiNmE1OTQ4LTM3MjYtNDE1MC04ZjllLThkN2M2YjVhNDkzOA==
+  promotionRules.create:
+    args:
+      input:
+        promotion: UHJvbW90aW9uOjdiNmE1OTQ4LTM3MjYtNDE1MC04ZjllLThkN2M2YjVhNDkzOA==
+        name: Shirts
+        channels:
+        - Q2hhbm5lbDo3Mg==
+        cataloguePredicate:
+          productPredicate:
+            ids:
+            - UHJvZHVjdDo3Mg==
+        rewardValueType: PERCENTAGE
+        rewardValue: 15
+  promotionRules.update:
+    args:
+      id: UHJvbW90aW9uUnVsZToxYTJiM2M0ZC01ZTZmLTRhN2ItOGM5ZC0wZTFmMmEzYjRjNWQ=
+      input:
+        rewardValue: 20
+  promotionRules.delete:
+    args:
+      id: UHJvbW90aW9uUnVsZToxYTJiM2M0ZC01ZTZmLTRhN2ItOGM5ZC0wZTFmMmEzYjRjNWQ=
+  shippingZones.list:
+    args:
+      first: 20
+  shippingZones.get:
+    args:
+      id: U2hpcHBpbmdab25lOjcy
+  shippingZones.create:
+    args:
+      input:
+        name: Benelux
+        countries:
+        - NL
+        - BE
+        - LU
+        addChannels:
+        - Q2hhbm5lbDo3Mg==
+  shippingZones.update:
+    args:
+      id: U2hpcHBpbmdab25lOjcy
+      input:
+        default: false
+        countries:
+        - NL
+        - BE
+  shippingZones.delete:
+    args:
+      id: U2hpcHBpbmdab25lOjcy
+  shippingZones.bulkDelete:
+    args:
+      ids:
+      - U2hpcHBpbmdab25lOjcy
+  shippingMethods.create:
+    args:
+      input:
+        name: Standard
+        type: PRICE
+        shippingZone: U2hpcHBpbmdab25lOjcy
+        minimumDeliveryDays: 1
+        maximumDeliveryDays: 3
+  shippingMethods.update:
+    args:
+      id: U2hpcHBpbmdNZXRob2RUeXBlOjcy
+      input:
+        maximumDeliveryDays: 2
+  shippingMethods.updateChannels:
+    args:
+      id: U2hpcHBpbmdNZXRob2RUeXBlOjcy
+      input:
+        addChannels:
+        - channelId: Q2hhbm5lbDo3Mg==
+          price: 4.95
+          minimumOrderPrice: 0
+          maximumOrderPrice: null
+  shippingMethods.excludeProducts:
+    args:
+      id: U2hpcHBpbmdNZXRob2RUeXBlOjcy
+      input:
+        products:
+        - UHJvZHVjdDo3Mg==
+  shippingMethods.includeProducts:
+    args:
+      id: U2hpcHBpbmdNZXRob2RUeXBlOjcy
+      products:
+      - UHJvZHVjdDo3Mg==
+  shippingMethods.delete:
+    args:
+      id: U2hpcHBpbmdNZXRob2RUeXBlOjcy
+  shippingMethods.bulkDelete:
+    args:
+      ids:
+      - U2hpcHBpbmdNZXRob2RUeXBlOjcy
+  taxes.listClasses:
+    args:
+      first: 20
+  taxes.getClass:
+    args:
+      id: VGF4Q2xhc3M6NzI=
+  taxes.createClass:
+    args:
+      input:
+        name: Books
+        createCountryRates:
+        - countryCode: NL
+          rate: 9
+  taxes.updateClass:
+    args:
+      id: VGF4Q2xhc3M6NzI=
+      input:
+        updateCountryRates:
+        - countryCode: NL
+          rate: 9
+        - countryCode: BE
+          rate: null
+  taxes.deleteClass:
+    args:
+      id: VGF4Q2xhc3M6NzI=
+  taxes.listCountries:
+    args: {}
+  taxes.getCountry:
+    args:
+      countryCode: NL
+  taxes.setCountryRates:
+    args:
+      countryCode: NL
+      updateTaxClassRates:
+      - taxClassId: VGF4Q2xhc3M6NzI=
+        rate: 21
+  taxes.deleteCountry:
+    args:
+      countryCode: NL
+  taxes.listConfigurations:
+    args:
+      first: 20
+  taxes.getConfiguration:
+    args:
+      id: VGF4Q29uZmlndXJhdGlvbjo3Mg==
+  taxes.updateConfiguration:
+    args:
+      id: VGF4Q29uZmlndXJhdGlvbjo3Mg==
+      input:
+        chargeTaxes: true
+        pricesEnteredWithTax: true
+  taxes.setExemption:
+    args:
+      id: T3JkZXI6M2YxYjZjMGUtN2E1Mi00YzhkLTliMWUtMmQ0ZjZhOGMwZTEy
+      taxExemption: true
+  pages.list:
+    args:
+      first: 20
+  pages.get:
+    args:
+      id: UGFnZTo3Mg==
+  pages.create:
+    args:
+      input:
+        title: About us
+        pageType: UGFnZVR5cGU6NzI=
+        content: '{"blocks":[{"type":"paragraph","data":{"text":"Soft linen."}}]}'
+  pages.update:
+    args:
+      id: UGFnZTo3Mg==
+      input:
+        title: About our shop
+  pages.reorderAttributeValues:
+    args:
+      attributeId: QXR0cmlidXRlOjcy
+      moves:
+      - id: UHJvZHVjdFZhcmlhbnQ6NzI=
+        sortOrder: 1
+      pageId: UGFnZTo3Mg==
+  pages.setPublished:
+    args:
+      ids:
+      - UGFnZTo3Mg==
+      isPublished: true
+  pages.delete:
+    args:
+      id: UGFnZTo3Mg==
+  pages.bulkDelete:
+    args:
+      ids:
+      - UGFnZTo3Mg==
+  pageTypes.list:
+    args:
+      first: 20
+  pageTypes.get:
+    args:
+      id: UGFnZVR5cGU6NzI=
+  pageTypes.listAvailableAttributes:
+    args:
+      id: UGFnZVR5cGU6NzI=
+      first: 20
+  pageTypes.create:
+    args:
+      input:
+        name: Article
+  pageTypes.update:
+    args:
+      id: UGFnZVR5cGU6NzI=
+      input:
+        name: Story
+        addAttributes:
+        - QXR0cmlidXRlOjcy
+  pageTypes.assignAttributes:
+    args:
+      attributeIds:
+      - QXR0cmlidXRlOjcy
+      pageTypeId: UGFnZVR5cGU6NzI=
+  pageTypes.unassignAttributes:
+    args:
+      attributeIds:
+      - QXR0cmlidXRlOjcy
+      pageTypeId: UGFnZVR5cGU6NzI=
+  pageTypes.reorderAttributes:
+    args:
+      moves:
+      - id: UHJvZHVjdFZhcmlhbnQ6NzI=
+        sortOrder: 1
+      pageTypeId: UGFnZVR5cGU6NzI=
+  pageTypes.delete:
+    args:
+      id: UGFnZVR5cGU6NzI=
+  pageTypes.bulkDelete:
+    args:
+      ids:
+      - UGFnZVR5cGU6NzI=
+  menus.list:
+    args:
+      first: 20
+  menus.get:
+    args:
+      id: TWVudTo3Mg==
+  menus.create:
+    args:
+      input:
+        name: Footer
+  menus.update:
+    args:
+      id: TWVudTo3Mg==
+      input:
+        name: Footer links
+  menus.assign:
+    args:
+      menu: TWVudTo3Mg==
+      navigationType: MAIN
+  menus.delete:
+    args:
+      id: TWVudTo3Mg==
+  menus.bulkDelete:
+    args:
+      ids:
+      - TWVudTo3Mg==
+  menuItems.list:
+    args:
+      first: 20
+  menuItems.get:
+    args:
+      id: TWVudUl0ZW06NzI=
+  menuItems.create:
+    args:
+      input:
+        menu: TWVudTo3Mg==
+        name: Shirts
+        category: Q2F0ZWdvcnk6NzI=
+  menuItems.update:
+    args:
+      id: TWVudUl0ZW06NzI=
+      input:
+        name: Shirts
+        category: Q2F0ZWdvcnk6NzI=
+  menuItems.move:
+    args:
+      menu: TWVudTo3Mg==
+      moves:
+      - itemId: TWVudUl0ZW06NzI=
+        sortOrder: 1
+  menuItems.delete:
+    args:
+      id: TWVudUl0ZW06NzI=
+  menuItems.bulkDelete:
+    args:
+      ids:
+      - TWVudUl0ZW06NzI=
+  translations.list:
+    args:
+      kind: PRODUCT
+      languageCode: NL
+      first: 20
+  translations.get:
+    args:
+      id: UHJvZHVjdDo3Mg==
+      kind: PRODUCT
+      languageCode: NL
+  translations.updateProduct:
+    args:
+      input:
+        name: Linnen overhemd
+      languageCode: NL
+      id: UHJvZHVjdDo3Mg==
+  translations.updateVariant:
+    args:
+      input:
+        name: Linnen
+      languageCode: NL
+      id: UHJvZHVjdFZhcmlhbnQ6NzI=
+  translations.updateMedia:
+    args:
+      id: UHJvZHVjdE1lZGlhOjcy
+      input:
+        alt: Blauw linnen overhemd
+      languageCode: NL
+  translations.updateCategory:
+    args:
+      input:
+        name: Linnen overhemd
+      languageCode: NL
+      id: Q2F0ZWdvcnk6NzI=
+  translations.updateCollection:
+    args:
+      input:
+        name: Linnen overhemd
+      languageCode: NL
+      id: Q29sbGVjdGlvbjo3Mg==
+  translations.updateAttribute:
+    args:
+      input:
+        name: Linnen
+      languageCode: NL
+      id: QXR0cmlidXRlOjcy
+  translations.updateAttributeValue:
+    args:
+      input:
+        name: Blauw
+      languageCode: NL
+      id: QXR0cmlidXRlVmFsdWU6NzI=
+  translations.updatePage:
+    args:
+      id: UGFnZTo3Mg==
+      input:
+        title: Over ons
+      languageCode: NL
+  translations.updateMenuItem:
+    args:
+      id: TWVudUl0ZW06NzI=
+      input:
+        name: Linnen
+      languageCode: NL
+  translations.updateShippingMethod:
+    args:
+      id: U2hpcHBpbmdNZXRob2RUeXBlOjcy
+      input:
+        name: Standaard
+      languageCode: NL
+  translations.updateVoucher:
+    args:
+      input:
+        name: Linnen
+      languageCode: NL
+      id: Vm91Y2hlcjo3Mg==
+  translations.updatePromotion:
+    args:
+      input:
+        name: Zomer
+      languageCode: NL
+      id: UHJvbW90aW9uOjdiNmE1OTQ4LTM3MjYtNDE1MC04ZjllLThkN2M2YjVhNDkzOA==
+  translations.updatePromotionRule:
+    args:
+      id: UHJvbW90aW9uUnVsZToxYTJiM2M0ZC01ZTZmLTRhN2ItOGM5ZC0wZTFmMmEzYjRjNWQ=
+      input:
+        name: Overhemden
+      languageCode: NL
+  translations.updateShop:
+    args:
+      input:
+        description: Kleding die lang meegaat
+      languageCode: NL
+  translations.bulkUpdateProducts:
+    args:
+      translations:
+      - id: UHJvZHVjdDo3Mg==
+        languageCode: NL
+        translationFields:
+          name: Linnen overhemd
+  translations.bulkUpdateVariants:
+    args:
+      translations:
+      - id: UHJvZHVjdFZhcmlhbnQ6NzI=
+        languageCode: NL
+        translationFields:
+          name: Blauw
+  translations.bulkUpdateAttributes:
+    args:
+      translations:
+      - id: QXR0cmlidXRlOjcy
+        languageCode: NL
+        translationFields:
+          name: Maat
+  translations.bulkUpdateAttributeValues:
+    args:
+      translations:
+      - id: QXR0cmlidXRlVmFsdWU6NzI=
+        languageCode: NL
+        translationFields:
+          name: Blauw
+  metadata.update:
+    args:
+      input:
+      - key: erp_id
+        value: '4711'
+      id: UHJvZHVjdDo3Mg==
+  metadata.delete:
+    args:
+      keys:
+      - erp_id
+      id: UHJvZHVjdDo3Mg==
+  metadata.updatePrivate:
+    args:
+      input:
+      - key: erp_id
+        value: '4711'
+      id: UHJvZHVjdDo3Mg==
+  metadata.deletePrivate:
+    args:
+      keys:
+      - erp_id
+      id: UHJvZHVjdDo3Mg==
+  files.upload:
+    args:
+      file:
+        base64: SGVsbG8=
+        filename: hello.txt
+  webhooks.get:
+    args:
+      id: V2ViaG9vazo3Mg==
+  webhooks.listDeliveries:
+    args:
+      id: V2ViaG9vazo3Mg==
+      first: 20
+  webhooks.getSamplePayload:
+    args:
+      eventType: ORDER_CREATED
+  webhooks.create:
+    args:
+      input:
+        name: New orders
+        targetUrl: https://hooks.example.org/saleor
+        asyncEvents:
+        - ORDER_CREATED
+        query: subscription { event { ... on OrderCreated { order { id } } } }
+  webhooks.update:
+    args:
+      input:
+        isActive: false
+      id: V2ViaG9vazo3Mg==
+  webhooks.retryDelivery:
+    args:
+      id: RXZlbnREZWxpdmVyeTo3Mg==
+  webhooks.delete:
+    args:
+      id: V2ViaG9vazo3Mg==
+  apps.list:
+    args:
+      first: 20
+  apps.get:
+    args:
+      id: QXBwOjcy
+  apps.listProblems:
+    args:
+      id: QXBwOjcy
+  apps.listExtensions:
+    args:
+      first: 20
+  apps.listInstallations:
+    args: {}
+  apps.retryInstallation:
+    args:
+      id: QXBwSW5zdGFsbGF0aW9uOjcy
+  apps.deleteFailedInstallation:
+    args:
+      id: QXBwSW5zdGFsbGF0aW9uOjcy
+  apps.update:
+    args:
+      id: QXBwOjcy
+      input:
+        permissions:
+        - MANAGE_ORDERS
+        - MANAGE_PRODUCTS
+  apps.activate:
+    args:
+      id: QXBwOjcy
+  apps.deactivate:
+    args:
+      id: QXBwOjcy
+  apps.reenableSyncWebhooks:
+    args:
+      appId: QXBwOjcy
+  apps.reportProblem:
+    args:
+      input:
+        key: erp-sync
+        message: The ERP did not answer.
+  apps.dismissProblems:
+    args:
+      input:
+        byApp:
+          keys:
+          - erp-sync
+  apps.deleteToken:
+    args:
+      id: QXBwVG9rZW46NzI=
+  apps.delete:
+    args:
+      id: QXBwOjcy
+  plugins.list:
+    args:
+      first: 20
+  plugins.get:
+    args:
+      id: UGx1Z2luOjcy
+  plugins.update:
+    args:
+      id: UGx1Z2luOjcy
+      input:
+        active: true
+        configuration:
+        - name: Use sandbox
+          value: 'true'
+  staffRecipients.create:
+    args:
+      input:
+        email: orders@example.org
+        active: true
+  staffRecipients.update:
+    args:
+      id: U3RhZmZOb3RpZmljYXRpb25SZWNpcGllbnQ6NzI=
+      input:
+        email: orders@example.org
+        active: true
+  staffRecipients.delete:
+    args:
+      id: U3RhZmZOb3RpZmljYXRpb25SZWNpcGllbnQ6NzI=
+  staffRecipients.list:
+    args: {}
