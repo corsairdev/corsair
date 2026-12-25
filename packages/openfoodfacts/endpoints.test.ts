@@ -27,7 +27,7 @@ const docs: {
 const operations = Object.keys(wire) as Operation[];
 
 const plugin = openfoodfacts({
-	key: 'fixture@example.com',
+	key: 'fixture@corsair.dev',
 	permissions: { mode: 'open' },
 });
 const { api } = createCorsair({ plugins: [plugin] }).openfoodfacts;
@@ -74,7 +74,7 @@ describe.each(operations)('%s', (id) => {
 		const headers = new Headers(init?.headers);
 		expect(headers.get('accept')).toBe(wire[id].accept ?? 'application/json');
 		expect(headers.get('user-agent')).toBe(
-			'Corsair-OpenFoodFacts/0.1.0 (fixture@example.com)',
+			'Corsair-OpenFoodFacts/0.1.0 (fixture@corsair.dev)',
 		);
 	});
 	it('takes its documented example and refuses unknown inputs', () => {
@@ -108,7 +108,7 @@ describe('failures', () => {
 				Reflect.get(plugin.endpoints ?? {}, group),
 				action,
 			);
-			return run({ key: 'fixture@example.com' }, args).catch((e: Error) => e);
+			return run({ key: 'fixture@corsair.dev' }, args).catch((e: Error) => e);
 		};
 		const { handler, match } = errorHandlers.RATE_LIMIT_ERROR;
 		const short = await error('2');

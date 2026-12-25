@@ -8,7 +8,7 @@ function sdk(key?: string) {
 		plugins: [openfoodfacts({ key, permissions: { mode: 'open' } })],
 	}).openfoodfacts.api;
 }
-const api = sdk('fixture@example.com');
+const api = sdk('fixture@corsair.dev');
 function answer(body: object, init?: ResponseInit) {
 	return jest
 		.spyOn(globalThis, 'fetch')
@@ -23,8 +23,13 @@ describe('the contact address', () => {
 		undefined,
 		'',
 		'no address',
-		'a@example.com) Mozilla/5.0 (',
-		'a@example.com\r\nX-Other: 1',
+		'a@corsair.dev) Mozilla/5.0 (',
+		'a@corsair.dev\r\nX-Other: 1',
+		'you@example.com',
+		'you@mail.example.org',
+		'you@example.co.uk',
+		'you@shop.example',
+		'you@site.test',
 	])('makes no call with %j and says what to add', async (contact) => {
 		const sent = answer(found);
 		const error = await sdk(contact)
@@ -36,11 +41,11 @@ describe('the contact address', () => {
 	});
 	it('goes into the User-Agent and nowhere else', async () => {
 		const sent = answer(found);
-		await sdk(' fixture@example.com ').products.get({ barcode: '12345678' });
-		expect(address(sent).href).not.toContain('example.com');
+		await sdk(' fixture@corsair.dev ').products.get({ barcode: '12345678' });
+		expect(address(sent).href).not.toContain('corsair.dev');
 		const headers = new Headers(sent.mock.calls[0]?.[1]?.headers);
 		expect(headers.get('user-agent')).toBe(
-			'Corsair-OpenFoodFacts/0.1.0 (fixture@example.com)',
+			'Corsair-OpenFoodFacts/0.1.0 (fixture@corsair.dev)',
 		);
 	});
 });
@@ -81,6 +86,29 @@ describe('products.search', () => {
 			json: '1',
 			fields: 'code',
 			page_size: '20',
+		});
+	});
+	it('says what to check when nothing matches', async () => {
+		// The reply to a tag that does not exist, as recorded by the server's own tests.
+		answer({
+			count: 0,
+			page: 1,
+			page_count: 0,
+			page_size: 20,
+			products: [],
+			skip: 0,
+		});
+		await expect(
+			api.products.search({ labels_tags: 'en:no-such-label' }),
+		).resolves.toMatchObject({
+			count: 0,
+			note: expect.stringContaining(
+				'A tag, barcode or nutrient that does not exist',
+			),
+		});
+		answer({ count: 3, page: 2, products: [] });
+		await expect(api.products.search({ page: 2 })).resolves.toMatchObject({
+			note: expect.stringContaining('after the last product'),
 		});
 	});
 	it.each([
@@ -139,7 +167,7 @@ describe('products.get', () => {
 	});
 	// The first is recorded, the others are written in the server's code.
 	it.each([
-		[404, 'product_not_found', 'No product has this barcode'],
+		[404, 'product_not_found', 'With product_type all it also looks'],
 		[400, 'invalid_code', 'not a valid barcode'],
 		[
 			404,
@@ -158,6 +186,13 @@ describe('products.get', () => {
 		});
 		expect(String(error)).not.toContain('12345678');
 	});
+});
+it('says that a text is looked up in one language', async () => {
+	// Recorded: fraise finds nothing without lc fr.
+	answer({ status: 'success', errors: [], warnings: [], suggestions: [] });
+	await expect(
+		api.taxonomies.suggest({ list: 'categories', text: 'fraise' }),
+	).resolves.toMatchObject({ note: expect.stringContaining('Set lc') });
 });
 it('names the lists when one does not exist', async () => {
 	const error = {

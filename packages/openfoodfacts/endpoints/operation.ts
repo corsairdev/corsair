@@ -18,6 +18,8 @@ export function operation<I extends z.ZodType, O extends z.ZodType>(
 	input: I,
 	output: O,
 	route: (args: z.output<I>) => Request,
+	/** Says what to check when a reply is empty, because a mistake in the request can look the same. */
+	emptyNote?: (reply: z.output<O>) => string | undefined,
 ) {
 	const endpoint: CorsairEndpoint<
 		OpenFoodFactsContext,
@@ -35,7 +37,8 @@ export function operation<I extends z.ZodType, O extends z.ZodType>(
 			throw new Error(
 				`Open Food Facts sent an unexpected reply at ${result.error.issues[0]?.path.join('.') || 'response'}.`,
 			);
-		return result.data;
+		const note = emptyNote?.(result.data);
+		return note ? Object.assign({ note }, result.data) : result.data;
 	};
 	return { description, input, output, endpoint };
 }

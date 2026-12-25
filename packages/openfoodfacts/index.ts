@@ -97,7 +97,7 @@ export function openfoodfacts<const T extends OpenFoodFactsPluginOptions>(
 				throw new AuthMissingError(
 					'openfoodfacts',
 					'api_key',
-					'Open Food Facts asks every caller for an email address and none is saved, or it is not valid. Add your own email address to this connection.',
+					'Open Food Facts asks every caller for an email address and none is saved, or it is not valid. Add your own email address to this connection. An address at example.com is not accepted.',
 				);
 			return contact;
 		},

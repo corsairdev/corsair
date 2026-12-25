@@ -168,6 +168,7 @@ export const product = z.looseObject({
 	product: record,
 });
 export const page = z.looseObject({
+	note: text,
 	count: amount,
 	page: amount,
 	page_size: amount,
@@ -186,6 +187,7 @@ export const tag = z.looseObject({
 	}),
 });
 export const suggestions = z.looseObject({
+	note: text,
 	...answer,
 	suggestions: z.string().array(),
 	matched_synonyms: z.record(z.string(), z.string()).nullish(),

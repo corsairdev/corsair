@@ -20,7 +20,7 @@ export function explain(status: number, body: string) {
 		case 'invalid_code':
 			return 'That is not a valid barcode. Send its digits only.';
 		case 'product_not_found':
-			return 'No product has this barcode.';
+			return 'No food has this barcode. With product_type all it also looks in the sister databases for beauty, pet food and other products. Check the digits too.';
 		case 'product_found_with_a_different_product_type':
 			return 'This barcode is not a food. Set product_type to all to read it from the sister database for beauty, pet food or other products.';
 		case 'unrecognized_value':

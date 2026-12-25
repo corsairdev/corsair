@@ -69,6 +69,21 @@ const few = [
 	'nutriments',
 ];
 
+/** Open Food Facts answers a tag that does not exist in the same way as one without products. */
+const noProducts = (reply: {
+	products: object[];
+	count?: string | number | null;
+}) => {
+	if (reply.products.length) return undefined;
+	return Number(reply.count) > 0
+		? 'This page is after the last product. count says how many match.'
+		: 'No food matches every input. A tag, barcode or nutrient that does not exist gives the same answer, so check each tag with taxonomies.findTags. A product where nobody entered the information does not match either. Try fewer inputs before you say that there is none.';
+};
+const noNames = (reply: { suggestions: string[] }) =>
+	reply.suggestions.length
+		? undefined
+		: 'No name in this language contains the text. Set lc to the language of the text, or try a shorter part of it.';
+
 const tagFilters = [
 	'categories_tags',
 	'brands_tags',
@@ -121,7 +136,7 @@ function find(a: Search): Request {
 
 const operations = {
 	'products.get': operation(
-		'Read one product by its barcode: name, brand, ingredients, allergens, nutrition and scores.',
+		'Read one product by its barcode: name, brand, ingredients, allergens, nutrition and scores. An empty or missing allergens_tags, traces_tags or additives_tags means that none is recorded, not that there is none. Nutrition is for 100 g or 100 ml, with the unit at each amount, and source estimate means worked out from the ingredients. In nutriscore_score lower is better.',
 		z.strictObject({
 			barcode: z
 				.string()
@@ -142,7 +157,7 @@ const operations = {
 				.enum(['food', 'beauty', 'petfood', 'product', 'all'])
 				.optional()
 				.describe(
-					'Set all to also find barcodes of beauty, pet food and other products, which are kept in sister databases. Only food without it.',
+					'Set all to also find barcodes of beauty, pet food and other products, which are kept in sister databases. Only foods without it, so a barcode that is not found may be one of those. The sister databases get your contact address too.',
 				),
 			lc: language
 				.optional()
@@ -180,7 +195,7 @@ const operations = {
 		}),
 	),
 	'products.search': operation(
-		'Search products by words in the name or brand, and by category, brand, label, country, ingredient, allergen, score or nutrition.',
+		'Search products by words in the name or brand, and by category, brand, label, country, ingredient, allergen, score or nutrition. It covers foods only, and only what people entered: a product without the information you filter by is missing from the results, unless you leave something out. An empty reply has a note with what to check.',
 		z.strictObject({
 			text: words
 				.optional()
@@ -194,91 +209,93 @@ const operations = {
 				.min(1)
 				.max(100)
 				.optional()
-				.describe('Up to 100 barcodes, to read several products in one call.'),
+				.describe(
+					'Up to 100 barcodes, to read several products in one call. Those that are not found are missing from the reply without an error, so compare.',
+				),
 			categories_tags: filter
 				.optional()
 				.describe(
-					'Filter by a category, such as en:chocolates. A comma means AND, a pipe means OR, a leading minus leaves out.',
+					'Filter by a category, such as en:chocolates. A comma means AND, a pipe means OR, a leading minus leaves out. Leaving out also returns products where nobody entered it.',
 				),
 			brands_tags: filter
 				.optional()
 				.describe(
-					'Filter by a brand, such as ferrero. A comma means AND, a pipe means OR, a leading minus leaves out.',
+					'Filter by a brand, such as ferrero. A comma means AND, a pipe means OR, a leading minus leaves out. Leaving out also returns products where nobody entered it.',
 				),
 			labels_tags: filter
 				.optional()
 				.describe(
-					'Filter by a label, such as en:organic. A comma means AND, a pipe means OR, a leading minus leaves out.',
+					'Filter by a label, such as en:organic. A comma means AND, a pipe means OR, a leading minus leaves out. Leaving out also returns products where nobody entered it.',
 				),
 			countries_tags: filter
 				.optional()
 				.describe(
-					'Filter by a country where it is sold, such as en:france. A comma means AND, a pipe means OR, a leading minus leaves out.',
+					'Filter by a country where it is sold, such as en:france. A comma means AND, a pipe means OR, a leading minus leaves out. Leaving out also returns products where nobody entered it.',
 				),
 			ingredients_tags: filter
 				.optional()
 				.describe(
-					'Filter by an ingredient, such as en:palm-oil. A comma means AND, a pipe means OR, a leading minus leaves out.',
+					'Filter by an ingredient, such as en:palm-oil. A comma means AND, a pipe means OR, a leading minus leaves out. Leaving out also returns products whose ingredients nobody entered. It does not mean free from.',
 				),
 			ingredients_analysis_tags: filter
 				.optional()
 				.describe(
-					'Filter by en:vegan, en:vegetarian or en:palm-oil-free. A comma means AND, a pipe means OR, a leading minus leaves out.',
+					'Filter by en:vegan, en:vegetarian or en:palm-oil-free. A comma means AND, a pipe means OR, a leading minus leaves out. Leaving out also returns products whose ingredients nobody entered. It does not mean free from.',
 				),
 			additives_tags: filter
 				.optional()
 				.describe(
-					'Filter by an additive, such as en:e330. A comma means AND, a pipe means OR, a leading minus leaves out.',
+					'Filter by an additive, such as en:e330. A comma means AND, a pipe means OR, a leading minus leaves out. Leaving out also returns products whose ingredients nobody entered. It does not mean free from.',
 				),
 			allergens_tags: filter
 				.optional()
 				.describe(
-					'Filter by an allergen, such as en:milk. A comma means AND, a pipe means OR, a leading minus leaves out.',
+					'Filter by an allergen, such as en:milk. A comma means AND, a pipe means OR, a leading minus leaves out. Leaving out also returns products whose allergens nobody entered. It does not mean free from.',
 				),
 			traces_tags: filter
 				.optional()
 				.describe(
-					'Filter by a possible trace, such as en:nuts. A comma means AND, a pipe means OR, a leading minus leaves out.',
+					'Filter by a possible trace, such as en:nuts. A comma means AND, a pipe means OR, a leading minus leaves out. Leaving out also returns products whose traces nobody entered. It does not mean free from.',
 				),
 			nutrition_grades_tags: filter
 				.optional()
 				.describe(
-					'Filter by a Nutri-Score letter, a to e. A comma means AND, a pipe means OR, a leading minus leaves out.',
+					'Filter by a Nutri-Score letter, a to e. A comma means AND, a pipe means OR, a leading minus leaves out. Leaving out also returns products where nobody entered it.',
 				),
 			nova_groups_tags: filter
 				.optional()
 				.describe(
-					'Filter by a NOVA group of processing, 1 to 4. A comma means AND, a pipe means OR, a leading minus leaves out.',
+					'Filter by a NOVA group of processing, 1 to 4. A comma means AND, a pipe means OR, a leading minus leaves out. Leaving out also returns products where nobody entered it.',
 				),
 			stores_tags: filter
 				.optional()
 				.describe(
-					'Filter by a shop, such as lidl. A comma means AND, a pipe means OR, a leading minus leaves out.',
+					'Filter by a shop, such as lidl. A comma means AND, a pipe means OR, a leading minus leaves out. Leaving out also returns products where nobody entered it.',
 				),
 			origins_tags: filter
 				.optional()
 				.describe(
-					'Filter by where the ingredients come from, such as en:italy. A comma means AND, a pipe means OR, a leading minus leaves out.',
+					'Filter by where the ingredients come from, such as en:italy. A comma means AND, a pipe means OR, a leading minus leaves out. Leaving out also returns products where nobody entered it.',
 				),
 			manufacturing_places_tags: filter
 				.optional()
 				.describe(
-					'Filter by where it was made. A comma means AND, a pipe means OR, a leading minus leaves out.',
+					'Filter by where it was made. A comma means AND, a pipe means OR, a leading minus leaves out. Leaving out also returns products where nobody entered it.',
 				),
 			packaging_tags: filter
 				.optional()
 				.describe(
-					'Filter by a packaging term, such as en:glass. A comma means AND, a pipe means OR, a leading minus leaves out.',
+					'Filter by a packaging term, such as en:glass. A comma means AND, a pipe means OR, a leading minus leaves out. Leaving out also returns products where nobody entered it.',
 				),
 			emb_codes_tags: filter
 				.optional()
 				.describe(
-					'Filter by a packager code printed on the pack. A comma means AND, a pipe means OR, a leading minus leaves out.',
+					'Filter by a packager code printed on the pack. A comma means AND, a pipe means OR, a leading minus leaves out. Leaving out also returns products where nobody entered it.',
 				),
 			states_tags: filter
 				.optional()
 				.describe(
-					'Filter by the state of the record, such as en:complete. A comma means AND, a pipe means OR, a leading minus leaves out.',
+					'Filter by the state of the record, such as en:complete. A comma means AND, a pipe means OR, a leading minus leaves out. Leaving out also returns products where nobody entered it.',
 				),
 			nutrients: z
 				.record(
@@ -292,7 +309,7 @@ const operations = {
 				)
 				.optional()
 				.describe(
-					'Amounts for 100 g or 100 ml by nutrient ID, such as { "sugars": "<5", "proteins": ">=10" }. Weights are in grams, energy-kj in kJ and energy-kcal in kcal.',
+					'Amounts for 100 g or 100 ml by nutrient ID, such as { "sugars": "<5", "proteins": ">=10" }. Weights are in grams, also for salt and vitamins, energy-kj in kJ and energy-kcal in kcal. A nutrient ID that does not exist finds nothing.',
 				),
 			fields: z
 				.string()
@@ -302,7 +319,7 @@ const operations = {
 				.max(100)
 				.default(few)
 				.describe(
-					'Fields to return for each product. A short set without it. Open Food Facts asks to keep this small. This reads version 2 of the API, where nutrition is in nutriments.',
+					'Fields to return for each product. A short set without it. Open Food Facts asks to keep this small. This reads version 2 of the API, where nutrition is in nutriments: use the values that end in _100g (for 100 g or 100 ml) or _serving, in grams, kJ or kcal. A name with _unit is the unit that was typed in, not that of these values.',
 				),
 			sort_by: z
 				.enum([
@@ -319,7 +336,7 @@ const operations = {
 				])
 				.optional()
 				.describe(
-					'Order. The most popular first without it. The scores put the best first, dates the newest.',
+					'Order. The most popular first without it. The scores put the best first, dates the newest. Dates in replies are in seconds since 1970.',
 				),
 			page: z
 				.number()
@@ -345,9 +362,10 @@ const operations = {
 		}),
 		page,
 		find,
+		noProducts,
 	),
 	'tags.getPanels': operation(
-		'Read what Open Food Facts explains about one additive, category or packager code, such as what E330 is and whether it is vegan.',
+		'Read what Open Food Facts explains about one additive, category or packager code, such as what E330 is and whether it is vegan. A tag that does not exist gives the same reply as one without a text: no knowledge_panels. Check it with taxonomies.findTags.',
 		z.strictObject({
 			tag_type: listName.describe(
 				'Kind of tag, such as additives, categories or emb_codes.',
@@ -383,7 +401,7 @@ const operations = {
 		}),
 	),
 	'taxonomies.suggest': operation(
-		'Find the names in one of the lists, such as categories or labels, that contain a text.',
+		'Find the names in one of the lists, such as categories or labels, that contain a text. It looks in the language of lc only, English without it: fraise finds nothing without lc fr.',
 		z.strictObject({
 			list: listName.describe(
 				'List to use, such as categories, labels, ingredients, additives, allergens, countries, packaging_shapes or packaging_materials.',
@@ -439,9 +457,10 @@ const operations = {
 				cc: a.cc,
 			},
 		}),
+		noNames,
 	),
 	'taxonomies.findTags': operation(
-		'Turn names in one language into the tag IDs that products.search takes, such as petits pois into en:garden-peas.',
+		'Turn names in one language into the tag IDs that products.search takes, such as petits pois into en:garden-peas. exists_in_taxonomy false means that the list does not have the name, so the tag is only your text.',
 		z.strictObject({
 			list: listName.describe(
 				'List to use, such as categories, labels, ingredients, additives, allergens, countries, packaging_shapes or packaging_materials.',
@@ -462,7 +481,7 @@ const operations = {
 		}),
 	),
 	'taxonomies.translateTags': operation(
-		'Turn tag IDs into names in one language, such as en:garden-peas into petits pois.',
+		'Turn tag IDs into names in one language, such as en:garden-peas into petits pois. A tag that the list does not have comes back as its own text.',
 		z.strictObject({
 			list: listName.describe(
 				'List to use, such as categories, labels, ingredients, additives, allergens, countries, packaging_shapes or packaging_materials.',
@@ -485,7 +504,7 @@ const operations = {
 		}),
 	),
 	'nutrients.list': operation(
-		'List the nutrients with their IDs, names and units. The IDs work in the nutrients filter of products.search.',
+		'List the nutrients with their IDs, names and units. The IDs work in the nutrients filter of products.search, where weights are always in grams. unit is the one used on packs.',
 		z.strictObject({
 			lc: language
 				.optional()
@@ -540,7 +559,7 @@ const operations = {
 		(query) => ({ path: '/api/v3/external_sources', query }),
 	),
 	'countries.list': operation(
-		'List the countries with their two-letter codes.',
+		'List the countries with their two-letter codes. An empty reply to text means that no name in the language of lc contains it.',
 		z.strictObject({
 			text: z
 				.string()

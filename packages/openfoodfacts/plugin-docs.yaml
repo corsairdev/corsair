@@ -6,20 +6,24 @@ readmeAuthLine: "No account is needed. Add your own email address, which Open Fo
 recommendedAuth: api_key
 connect:
   fields:
-    api_key: { required: true, label: Your email address, example: you@example.com }
+    api_key: { required: true, label: Your email address, placeholder: you@example.com, example: fixture@corsair.dev }
   check: { op: attributes.listWeights }
 overviewNote: |
   [Open Food Facts](https://world.openfoodfacts.org/) is a free database of food products from around the world, written by volunteers. The plugin reads its [product, search and list APIs](https://openfoodfacts.github.io/openfoodfacts-server/api/).
 
-  **Add your own email address.** Open Food Facts needs no account for reading, but it asks every caller for a contact address. The plugin sends yours in the `User-Agent` of each call, and to nobody else. Without it, calls stop with an error.
+  **Add your own email address.** Open Food Facts needs no account for reading, but it asks every caller for a contact address. The plugin sends yours in the `User-Agent` of each call, and to nobody else. When `product_type` asks for more than food, its sister databases Open Beauty Facts, Open Pet Food Facts and Open Products Facts get it too. Without your address, or with one at example.com, calls stop with an error.
 
   `products.get` takes a barcode. `products.search` finds products by words, tags and nutrition. Tags have IDs such as `en:organic`: use `taxonomies.findTags` or `taxonomies.suggest` to get them. In a filter, a comma means AND, a pipe means OR, and a leading minus leaves something out: `en:chocolates,-en:dark-chocolates`.
+
+  **Leaving out does not mean free from.** `allergens_tags` with `-en:milk` also returns products whose allergens nobody entered. An empty `allergens_tags` means that none is recorded, not that there is none. Always check allergens on the pack.
+
+  Amounts are for 100 g or 100 ml, unless their name says `serving`. A search that finds nothing returns a `note` with what to check, because a tag that does not exist gives the same answer.
 
   Both return a short set of fields. Ask for others with `fields`. A search goes up to 10 pages of 100 products.
 
   Open Food Facts allows 15 product reads and 10 searches a minute for each IP address, and can block an address that goes over. Several people can share an address on a hosted service. For large jobs use its [data exports](https://world.openfoodfacts.org/data).
 
-  The data is under the [Open Database License](https://opendatacommons.org/licenses/odbl/1-0/) and the photos under [CC BY-SA](https://creativecommons.org/licenses/by-sa/3.0/). Name Open Food Facts as the source, and share a database you build from it under the same license. The data can be wrong or old, so check allergens on the pack.
+  The data is under the [Open Database License](https://opendatacommons.org/licenses/odbl/1-0/) and the photos under [CC BY-SA](https://creativecommons.org/licenses/by-sa/3.0/). Its [terms of use](https://world.openfoodfacts.org/terms-of-use) allow commercial use. Name Open Food Facts as the source with a link to https://openfoodfacts.org or the product's page, and share a database you build from it under the same license. The data can be wrong, old or incomplete, and must not be used for medical purposes.
 examples:
   read:
     path: products.get

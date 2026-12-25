@@ -18,8 +18,13 @@ const sisters = [
 	'https://world.openproductsfacts.org',
 ];
 
+/** Domains that belong to nobody, such as the one in our own example. */
+const placeholder =
+	/[@.]example(?:\.[a-z.]+)?$|\.(?:test|invalid|localhost|local)$/i;
+
 /** A plain email address, so nothing else can get into the header. */
 export const isContact = (text: string) =>
+	!placeholder.test(text) &&
 	/^[\w.+-]{1,64}@[a-z\d-]+(?:\.[a-z\d-]+)+$/i.test(text);
 
 /** One path part. An ID can't change which address is called. */
