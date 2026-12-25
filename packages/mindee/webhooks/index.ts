@@ -54,6 +54,7 @@ const normalized = z.object({
 	inferenceId: z.string(),
 	jobId: words,
 	modelId: z.string(),
+	/** Empty for an identity check. */
 	files: z.array(named),
 	/** Not given for an identity check. Which fields a result has depends on the model. */
 	result: z.record(z.string(), z.unknown()).optional(),
@@ -71,7 +72,8 @@ function read(body: z.output<typeof incoming>): Payload {
 			inferenceId: done.id,
 			jobId: done.job?.id,
 			modelId: done.model.id,
-			files: done.files ?? (done.file ? [done.file] : []),
+			// The name of a file can be the name of the person.
+			files: personal ? [] : (done.files ?? (done.file ? [done.file] : [])),
 			...(personal ? {} : { result: done.result }),
 		};
 	}

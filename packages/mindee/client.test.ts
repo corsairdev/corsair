@@ -4,6 +4,7 @@ import { mindee } from './index';
 
 const origin = 'https://api-v2.mindee.net/v2';
 const options = JSON.stringify({ key: 'md_long_key' });
+// Mock replies have different shapes, so no single stricter body type fits them all.
 const json = (body: unknown, status = 200) => Response.json(body, { status });
 const mock = jest.spyOn(globalThis, 'fetch');
 beforeEach(() => {
@@ -137,6 +138,7 @@ test('sends both sides of an identity document under one name', async () => {
 
 test('shows only the host of a webhook address', async () => {
 	const hook = (url: string) => ({ id: model_id, name: 'Orders', url });
+	// Webhooks as the server gives them, and odd ones.
 	const model = (webhooks: unknown[]) => ({
 		models: [{ id: model_id, name: 'A', model_type: 'ocr', webhooks }],
 		pagination: { page: 1, per_page: 50, total_items: 1, total_pages: 1 },

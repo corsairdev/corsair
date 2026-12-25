@@ -49,6 +49,7 @@ function hosts(reply: unknown) {
 	return reply;
 }
 
+// Any value of the arguments that is sent as JSON.
 const json = (value: unknown) =>
 	value === undefined ? undefined : JSON.stringify(value);
 

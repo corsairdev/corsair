@@ -13,7 +13,7 @@ type Id = keyof typeof routes;
 type Input<K extends Id> = z.input<(typeof inputs)[K]>;
 type Output<K extends Id> = z.output<(typeof outputs)[K]>;
 
-// Any reply: an empty one, null, {} or [].
+// The reply has not passed its output schema yet, so it can be anything: an empty one, null, {} or [].
 const blank = (raw: unknown) =>
 	raw === null || (typeof raw === 'object' && !Object.keys(raw).length);
 

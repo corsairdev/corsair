@@ -139,9 +139,11 @@ it.each(wire)('$id sends $method $path', async (c) => {
 it('covers every operation', () => {
 	expect(wire.map((c) => c.id).sort()).toEqual(
 		Object.keys(mindeeEndpointSchemas)
-			.filter((id) => !UNSENT.includes(id))
+			.filter((id) => !(id in OWN_TEST))
 			.sort(),
 	);
+	const tests = readFileSync(join(__dirname, 'client.test.ts'), 'utf8');
+	for (const name of Object.values(OWN_TEST)) expect(tests).toContain(name);
 });
 
 it('accepts every example in the API reference', () => {
@@ -359,15 +361,16 @@ const PATHS: Partial<Record<Id, readonly string[]>> = {
 // Names in a path, which can have a space or a sign in them.
 const NAMES: Partial<Record<Id, readonly string[]>> = {};
 const LISTS: readonly Id[] = ['models.list', 'ragDocuments.list'];
-// Checked in their own test file.
-const UNSENT: readonly string[] = [
-	'documents.extract',
-	'documents.classify',
-	'documents.crop',
-	'documents.split',
-	'documents.readText',
-	'documents.verifyIdentity',
-	'jobs.get',
-	'ragDocuments.upload',
-	'ragDocuments.update',
-];
+// These send more than one request, or change what they send. The test of each in client.test.ts:
+const OWN_TEST: Partial<Record<Id, string>> = {
+	'documents.extract': 'sends a file with all its options',
+	'documents.classify': 'documents.%s takes other classes',
+	'documents.crop': 'documents.%s takes other classes',
+	'documents.split': 'documents.%s takes other classes',
+	'documents.readText': 'reads text with nothing but the file and the model',
+	'documents.verifyIdentity':
+		'sends both sides of an identity document under one name',
+	'jobs.get': 'asks for a job without the redirect',
+	'ragDocuments.upload': 'uploads an example document',
+	'ragDocuments.update': 'takes an annotation back as ragDocuments.get gave it',
+};

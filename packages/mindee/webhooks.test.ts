@@ -47,7 +47,7 @@ const deliveries: [string, string, object][] = [
 			},
 		}),
 		{
-			files: [{ name: 'front.jpg' }, { name: 'back.jpg' }],
+			files: [],
 			result: undefined,
 		},
 	],
