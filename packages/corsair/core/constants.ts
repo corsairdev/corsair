@@ -1815,6 +1815,7 @@ export const BaseProviders = [
 	'vwo',
 	'waboxapp',
 	'wachete',
+	'waitwhile',
 	'waiverfile',
 	'wakatime',
 	'walmart',
@@ -3729,6 +3730,7 @@ export const ProviderDisplayNames = {
 	vwo: 'VWO',
 	waboxapp: 'Waboxapp',
 	wachete: 'Wachete',
+	waitwhile: 'Waitwhile',
 	waiverfile: 'WaiverFile',
 	wakatime: 'WakaTime',
 	walmart: 'Walmart Marketplace',
@@ -5650,6 +5652,7 @@ export type AllProviders =
 	| 'vwo'
 	| 'waboxapp'
 	| 'wachete'
+	| 'waitwhile'
 	| 'waiverfile'
 	| 'wakatime'
 	| 'walmart'
