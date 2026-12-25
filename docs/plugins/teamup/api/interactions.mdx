@@ -1,0 +1,125 @@
+---
+title: "TeamUp API: Interactions"
+sidebarTitle: "Interactions"
+description: "TeamUp API reference for Interactions: 2 `teamup.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [TeamUp API reference](/plugins/teamup/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`interactions.create`
+
+Add a note or call with a customer.
+
+**Risk:** `write`
+
+```ts
+await corsair.teamup.api.interactions.create({
+	body: { customer: 1, interaction_type: 'Call' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `provider_id` | `number \| string` | No | — |
+| `expand` | `string[]` | No | — |
+| `fields` | `string[]` | No | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  customer: number,
+  interaction_type: Call | Contacted | Email | Meeting,
+  call_outcome?: Connected | No Answer | Voicemail | null,
+  note?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `object` | `JsonValue \| null` | No | — |
+| `customer` | `number \| string \| null` | No | — |
+| `logged_by` | `number \| string \| null` | No | — |
+| `interaction_type` | `string \| null` | No | — |
+| `call_outcome` | `string \| null` | No | — |
+| `note` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+
+
+
+---
+
+## list
+
+`interactions.list`
+
+List notes and calls with customers.
+
+**Risk:** `read`
+
+```ts
+await corsair.teamup.api.interactions.list({ page: 1, page_size: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `provider_id` | `number \| string` | No | — |
+| `customer` | `number` | No | — |
+| `expand` | `string[]` | No | — |
+| `fields` | `string[]` | No | — |
+| `page` | `number` | No | — |
+| `page_size` | `number` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number \| string \| null` | No | — |
+| `next` | `string \| null` | No | — |
+| `previous` | `string \| null` | No | — |
+| `results` | `object[]` | Yes | — |
+| `page` | `number \| string \| null` | No | — |
+| `page_size` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  id?: number | string | null,
+  object?: JsonValue | null,
+  customer?: number | string | null,
+  logged_by?: number | string | null,
+  interaction_type?: string | null,
+  call_outcome?: string | null,
+  note?: string | null,
+  created_at?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

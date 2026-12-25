@@ -1,0 +1,3449 @@
+---
+title: "GetAccept API: Documents"
+sidebarTitle: "Documents"
+description: "GetAccept API reference for Documents: 25 `getaccept.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [GetAccept API reference](/plugins/getaccept/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## archiveSigned
+
+`documents.archiveSigned`
+
+Add a document that was signed somewhere else to the archive, with its dates and company.
+
+**Risk:** `write`
+
+```ts
+await corsair.getaccept.api.documents.archiveSigned({ file: 'https://example.org/signed.pdf', name: 'Signed proposal', sign_date: '2026-01-15' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `file` | `string \| object` | Yes | A file: a public URL to it, or &#123;url, filename?, contentType?&#125;, or &#123;base64, filename?, contentType?&#125; for a small one. |
+| `name` | `string` | No | — |
+| `type` | `string` | No | — |
+| `value` | `number \| string` | No | — |
+| `tags` | `string` | No | — |
+| `contract_start_date` | `string` | No | — |
+| `contract_end_date` | `string` | No | — |
+| `sign_date` | `string` | No | — |
+| `company_name` | `string` | No | — |
+| `company_number` | `string` | No | — |
+| `sender_id` | `string` | No | — |
+| `sender_email` | `string` | No | — |
+
+<AccordionGroup>
+<Accordion title="file full type">
+
+```text
+string | {
+  url: string,
+  filename?: string,
+  contentType?: string
+} | {
+  base64: string,
+  filename?: string,
+  contentType?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | No | — |
+| `file_id` | `number \| string` | No | — |
+| `job_id` | `number \| string` | No | — |
+| `video_id` | `number \| string` | No | — |
+| `file_status` | `string` | No | — |
+| `document` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="document full type">
+
+```text
+{
+  id: number | string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`documents.create`
+
+Create a draft document. Use file_ids from files.upload, or a template_id. Wait until documents.getStatus says draft, then send it with documents.send.
+
+**Risk:** `write`
+
+```ts
+await corsair.getaccept.api.documents.create({
+	body: {
+		name: 'The big proposal',
+		value: 8400,
+		file_ids: 'pvmhqx9n.pdf',
+		recipients: [{
+			first_name: 'Jane',
+			last_name: 'Doe',
+			email: 'jane@example.com',
+			role: 'signer',
+		}],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string,
+  type?: string,
+  value?: number,
+  tags?: string,
+  external_id?: number | string,
+  external_client_id?: number | string,
+  company_name?: string,
+  company_number?: string,
+  expiration_date?: number | string,
+  template_id?: number | string,
+  external_editor_type?: string,
+  external_editor_id?: number | string,
+  replace_pages?: boolean,
+  keep_fields?: boolean,
+  page_order?: string[],
+  file_name?: string,
+  file_ids?: number | string,
+  is_signing?: boolean,
+  is_selfsign?: boolean,
+  is_signing_biometric?: boolean,
+  is_signing_initials?: boolean,
+  is_signing_forward?: boolean,
+  is_signing_order?: boolean,
+  qualified_electronic_signature?: boolean,
+  external_eid_signature?: boolean,
+  external_signature_settings?: {
+    identification_stages?: string[]
+  },
+  comment_settings?: {
+    disabled?: boolean,
+    disable_after_sign?: boolean
+  },
+  sign_redirect?: string | null,
+  block_recipient_invite?: boolean,
+  sign_copy_emails?: string[] | null,
+  signing_groups?: {
+    key: string,
+    name: string,
+    required_signatures: number
+  }[] | null,
+  contract_dates_from_sign_date?: {
+    length?: {
+      years?: number,
+      months?: number,
+      days?: number
+    } | null
+  } | null,
+  omit_ip_from_certificate?: boolean,
+  verify_recipient_ssn?: boolean,
+  is_identify_recipient?: boolean,
+  sender_id?: number | string | null,
+  sender_email?: string | null,
+  email_send_subject?: string,
+  email_send_message?: string,
+  email_send_template_id?: number | string,
+  communication_template_id?: number | string,
+  role_texts?: {
+    signer?: {
+      email_subject?: string,
+      message?: string
+    },
+    approver?: {
+      email_subject?: string,
+      message?: string
+    },
+    cc?: {
+      email_subject?: string,
+      message?: string
+    }
+  },
+  is_reminder_sending?: number,
+  is_sms_sending?: number,
+  is_sms_reminder?: number,
+  reminder_opened?: number,
+  reminder_opened_days?: number,
+  reminder_signed?: number,
+  reminder_signed_days?: number,
+  reminder_repeat?: number,
+  reminder_repeat_days?: number,
+  reminder_expiration?: number,
+  reminder_expiration_days?: number,
+  reminder_weekend?: number,
+  is_auto_comment?: number,
+  auto_comment_text?: string,
+  is_private?: boolean,
+  recipients?: {
+    first_name?: string,
+    last_name?: string,
+    fullname?: string,
+    email?: string,
+    mobile?: string,
+    phone?: string,
+    title?: string,
+    company_name?: string,
+    company_number?: string,
+    company_id?: number | string,
+    thumb_url?: string,
+    note?: string,
+    role_id?: number | string,
+    role_name?: string,
+    verify_eid?: boolean,
+    verify_eid_type?: string,
+    verify_eid_number?: string,
+    verify_company_number?: string | null,
+    verify_eid_open?: boolean,
+    verify_sms?: boolean,
+    verify_sms_open?: boolean,
+    verify_sms_sign?: boolean,
+    verify_qna?: boolean,
+    verify_qna_open?: boolean,
+    verify_qna_sign?: boolean,
+    verify_qna_question?: string,
+    verify_qna_answer?: string,
+    role?: string,
+    order_num?: number,
+    signature?: string,
+    settings?: {
+      show_ssn_permission?: boolean,
+      exclude_verified_eid_signature?: boolean,
+      redact_date_of_birth?: boolean,
+      qes_allowed_methods?: string[],
+      signing_group_key?: string
+    }
+  }[],
+  custom_fields?: {
+    id?: number | string,
+    name?: string,
+    value: string | number | boolean
+  }[],
+  custom_images?: {
+    file_id: number | string,
+    name?: string,
+    id?: number | string
+  }[],
+  attachments?: {
+    id?: number | string | null,
+    title?: string,
+    description?: string,
+    type?: external | file | upload,
+    url?: string,
+    filename?: string,
+    size?: number,
+    published?: boolean,
+    library?: boolean,
+    restrict_access?: boolean,
+    require_view?: boolean
+  }[],
+  custom_data?: {
+    properties: {
+      key: string,
+      value: string | number | boolean,
+      value_type?: string | number | boolean | setValues,
+      label?: string
+    }[]
+  },
+  custom_pricing_tables?: {
+    id: number | string,
+    display_name?: string | null,
+    pre_calculated?: boolean | null,
+    summary_values?: {
+      display_name?: string | null,
+      price?: {
+        value?: string | null,
+        flat_fee?: boolean | null,
+        enabled?: boolean | null,
+        display_name?: string | null,
+        rates?: {
+          value?: string | null,
+          flat_fee?: boolean | null,
+          enabled?: boolean | null,
+          display_name?: string | null,
+          rates?: JsonValue[]
+        }[]
+      },
+      discount?: {
+        value?: string | null,
+        flat_fee?: boolean | null,
+        enabled?: boolean | null,
+        display_name?: string | null,
+        rates?: {
+          value?: string | null,
+          flat_fee?: boolean | null,
+          enabled?: boolean | null,
+          display_name?: string | null,
+          rates?: JsonValue[]
+        }[]
+      },
+      tax?: {
+        value?: string | null,
+        flat_fee?: boolean | null,
+        enabled?: boolean | null,
+        display_name?: string | null,
+        rates?: {
+          value?: string | null,
+          flat_fee?: boolean | null,
+          enabled?: boolean | null,
+          display_name?: string | null,
+          rates?: JsonValue[]
+        }[]
+      },
+      base_subtotal?: {
+        value?: string | null,
+        flat_fee?: boolean | null,
+        enabled?: boolean | null,
+        display_name?: string | null,
+        rates?: {
+          value?: string | null,
+          flat_fee?: boolean | null,
+          enabled?: boolean | null,
+          display_name?: string | null,
+          rates?: JsonValue[]
+        }[]
+      },
+      tax_breakdown?: {
+        value?: string | null,
+        flat_fee?: boolean | null,
+        enabled?: boolean | null,
+        display_name?: string | null,
+        rates?: {
+          value?: string | null,
+          flat_fee?: boolean | null,
+          enabled?: boolean | null,
+          display_name?: string | null,
+          rates?: JsonValue[]
+        }[]
+      },
+      combined_subtotal?: {
+        value?: string | null,
+        flat_fee?: boolean | null,
+        enabled?: boolean | null,
+        display_name?: string | null,
+        rates?: {
+          value?: string | null,
+          flat_fee?: boolean | null,
+          enabled?: boolean | null,
+          display_name?: string | null,
+          rates?: JsonValue[]
+        }[]
+      },
+      subtotal_before_discount?: {
+        value?: string | null,
+        flat_fee?: boolean | null,
+        enabled?: boolean | null,
+        display_name?: string | null,
+        rates?: {
+          value?: string | null,
+          flat_fee?: boolean | null,
+          enabled?: boolean | null,
+          display_name?: string | null,
+          rates?: JsonValue[]
+        }[]
+      },
+      extended_summaries?: {
+        column_id?: number | string | null,
+        display_name?: string | null,
+        enabled?: boolean,
+        name?: string | null,
+        unit?: currency | percentage | unknown | null,
+        value?: string | null
+      }[]
+    },
+    currency_settings?: {
+      currency?: string,
+      locale?: string
+    } | null,
+    external_id?: number | string | null,
+    locked?: boolean | null,
+    sections: {
+      id: number | string,
+      display_name?: string | null,
+      columns?: {
+        column_id?: number | string | null,
+        display_name?: string | null
+      }[] | null,
+      show_discount_in_price_column?: boolean,
+      section_summary?: {
+        display_name?: string | null,
+        price?: {
+          value?: string | null,
+          flat_fee?: boolean | null,
+          enabled?: boolean | null,
+          display_name?: string | null,
+          rates?: {
+            value?: string | null,
+            flat_fee?: boolean | null,
+            enabled?: boolean | null,
+            display_name?: string | null,
+            rates?: JsonValue[]
+          }[]
+        },
+        discount?: {
+          value?: string | null,
+          flat_fee?: boolean | null,
+          enabled?: boolean | null,
+          display_name?: string | null,
+          rates?: {
+            value?: string | null,
+            flat_fee?: boolean | null,
+            enabled?: boolean | null,
+            display_name?: string | null,
+            rates?: JsonValue[]
+          }[]
+        },
+        tax?: {
+          value?: string | null,
+          flat_fee?: boolean | null,
+          enabled?: boolean | null,
+          display_name?: string | null,
+          rates?: {
+            value?: string | null,
+            flat_fee?: boolean | null,
+            enabled?: boolean | null,
+            display_name?: string | null,
+            rates?: JsonValue[]
+          }[]
+        },
+        base_subtotal?: {
+          value?: string | null,
+          flat_fee?: boolean | null,
+          enabled?: boolean | null,
+          display_name?: string | null,
+          rates?: {
+            value?: string | null,
+            flat_fee?: boolean | null,
+            enabled?: boolean | null,
+            display_name?: string | null,
+            rates?: JsonValue[]
+          }[]
+        },
+        tax_breakdown?: {
+          value?: string | null,
+          flat_fee?: boolean | null,
+          enabled?: boolean | null,
+          display_name?: string | null,
+          rates?: {
+            value?: string | null,
+            flat_fee?: boolean | null,
+            enabled?: boolean | null,
+            display_name?: string | null,
+            rates?: JsonValue[]
+          }[]
+        },
+        combined_subtotal?: {
+          value?: string | null,
+          flat_fee?: boolean | null,
+          enabled?: boolean | null,
+          display_name?: string | null,
+          rates?: {
+            value?: string | null,
+            flat_fee?: boolean | null,
+            enabled?: boolean | null,
+            display_name?: string | null,
+            rates?: JsonValue[]
+          }[]
+        },
+        subtotal_before_discount?: {
+          value?: string | null,
+          flat_fee?: boolean | null,
+          enabled?: boolean | null,
+          display_name?: string | null,
+          rates?: {
+            value?: string | null,
+            flat_fee?: boolean | null,
+            enabled?: boolean | null,
+            display_name?: string | null,
+            rates?: JsonValue[]
+          }[]
+        },
+        extended_summaries?: {
+          column_id?: number | string | null,
+          display_name?: string | null,
+          enabled?: boolean,
+          name?: string | null,
+          unit?: currency | percentage | unknown | null,
+          value?: string | null
+        }[]
+      },
+      rows: {
+        values: {
+          column_id: number | string,
+          value: string | null,
+          is_image?: boolean,
+          is_markdown?: boolean
+        }[],
+        discount_flat_fee?: boolean | null,
+        discount_calculated_from?: price | totalPrice | null,
+        tax_flat_fee?: boolean | null,
+        external_id?: number | string | null,
+        optional_product?: boolean | null,
+        variable_quantity?: boolean | null
+      }[]
+    }[]
+  }[] | null,
+  video_id?: number | string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | null,
+  value?: number | string | null,
+  type?: string | null,
+  tags?: string | null,
+  thumb_url?: string | null,
+  external_id?: number | string | null,
+  external_client_id?: number | string | null,
+  external_editor_type?: string | null,
+  external_editor_id?: number | string | null,
+  company_name?: string | null,
+  company_number?: string | null,
+  company_id?: number | string | null,
+  company_logo_url?: string | null,
+  unique_id?: number | string | null,
+  is_selfsign?: boolean | null,
+  is_signing_biometric?: boolean | null,
+  is_signing_initials?: boolean | null,
+  is_signing_forward?: boolean | null,
+  is_identify_recipient?: boolean | null,
+  is_private?: boolean | null,
+  status?: string | null,
+  send_date?: string | null,
+  sign_date?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  download_url?: string | null,
+  app_url?: string | null,
+  user_id?: number | string | null,
+  sender_name?: string | null,
+  sender_thumb_url?: string | null,
+  sender_email?: string | null,
+  parent_id?: number | string | null,
+  email_send_template_id?: number | string | null,
+  email_send_subject?: string | null,
+  email_send_message?: string | null,
+  is_signing?: boolean | null,
+  is_signing_order?: boolean | null,
+  is_signed?: boolean | null,
+  expiration_date?: string | null,
+  is_scheduled_sending?: boolean | null,
+  scheduled_sending_time?: string | null,
+  is_reminder_sending?: boolean | null,
+  is_video?: boolean | null,
+  video_id?: number | string | null,
+  is_auto_comment?: boolean | null,
+  auto_comment_text?: string | null,
+  is_auto_comment_email?: boolean | null,
+  auto_comment_email?: string | null,
+  entity_auto_comment_text?: string | null,
+  entity_auto_comment_email?: string | null,
+  field_count?: number | string | null,
+  contract_start_date?: string | null,
+  contract_end_date?: string | null,
+  settings?: {
+    qualifiedElectronicSignature?: boolean | null,
+    omitIpFromCertificate?: boolean | null,
+    verifyRecipientSsn?: boolean | null,
+    externalEidSignature?: boolean | null,
+    externalSignatureSettings?: {
+      identificationStages?: string[] | null,
+      signAttachments?: boolean | null,
+      fieldCapture?: string | null
+    } | null,
+    nameTemplate?: string | null,
+    expirationDays?: number | string | null,
+    blockRecipientInvite?: boolean | null,
+    signCopyEmails?: string[] | null,
+    contextualCommenting?: boolean | null,
+    redlining?: {
+      recipientSuggestions?: boolean | null,
+      internalSuggestions?: boolean | null
+    } | null,
+    comment?: {
+      disabled?: boolean | null,
+      disableAfterSign?: boolean | null
+    } | null,
+    signingGroups?: {
+      id?: number | string | null,
+      name?: string | null,
+      role?: string | null,
+      requiredSignatures?: number | string | null
+    }[] | null,
+    signRedirect?: string | null,
+    contractDatesFromSignDate?: {
+      length?: {
+        years?: number | string | null,
+        months?: number | string | null,
+        days?: number | string | null
+      } | null
+    } | null
+  } | null,
+  preview_url?: string | null,
+  name_template?: string | null,
+  pages?: {
+    page_id?: number | string | null,
+    block_hash?: string | number | string | null,
+    video_hash?: string | number | string | null,
+    page_type?: number | string | null,
+    page_type_name?: string | null,
+    page_width?: number | string | null,
+    page_height?: number | string | null,
+    page_num?: number | string | null,
+    cropBoxW?: number | string | null,
+    cropBoxH?: number | string | null,
+    page_time?: number | string | null,
+    order_num?: number | string | null,
+    thumb_url?: string | null,
+    title?: string | null,
+    description?: string | null,
+    clicks?: number | string | null,
+    view_duration_seconds?: number | string | null
+  }[] | null,
+  page_count?: number | string | null,
+  stats?: {
+    document_page_count?: number | string | null,
+    document_recipient_count?: number | string | null,
+    document_visit_count?: number | string | null,
+    document_visit_time?: number | string | null,
+    document_page_completion?: number | string | null,
+    document_viewer_count?: number | string | null
+  } | null,
+  attachments?: {
+    document_attachment_id?: number | string | null,
+    attachment_id?: number | string | null,
+    attachment_type?: string | null,
+    attachment_title?: string | null,
+    attachment_description?: string | null,
+    attachment_extension?: string | null,
+    attachment_url?: string | null,
+    attachment_filename?: string | null,
+    restrict_access?: boolean | null,
+    access_recipient_names?: string[] | null,
+    require_view?: boolean | null,
+    preview_url?: string | null,
+    download_url?: string | null,
+    last_attachment_view?: string | null
+  }[] | null,
+  rejection_reason?: string | null,
+  recipients?: {
+    id?: number | string | null,
+    fullname?: string | null,
+    first_name?: string | null,
+    last_name?: string | null,
+    email?: string | null,
+    role?: string | null,
+    role_name?: string | null,
+    company_name?: string | null,
+    company_number?: string | null,
+    status?: string | null,
+    title?: string | null,
+    note?: string | null,
+    mobile?: string | null,
+    phone?: string | null,
+    thumb_url?: string | null,
+    order_num?: string | null,
+    document_url?: string | null,
+    contact_id?: number | string | null,
+    verify_company_number?: string | null,
+    signing_methods?: {
+      type?: string | null,
+      verified_name?: string | null,
+      verified_birthdate?: string | null,
+      verified_company_name?: string | null,
+      verified_company_number?: string | null,
+      verified_phone?: string | null,
+      signed_at?: string | null
+    }[] | null,
+    settings?: {
+      show_ssn_permission?: boolean | null,
+      exclude_verified_eid_signature?: boolean | null,
+      redact_date_of_birth?: boolean | null,
+      qes_allowed_methods?: string[] | null,
+      signing_group_id?: number | string | null
+    } | null
+  }[] | null
+} | {
+  id?: number | string | null,
+  status?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## createAndSend
+
+`documents.createAndSend`
+
+Create a document and email it to its recipients, now or at scheduled_sending_time. Use file_ids from files.upload, or a template_id.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.getaccept.api.documents.createAndSend({
+	body: {
+		name: 'The big proposal',
+		value: 8400,
+		file_ids: 'pvmhqx9n.pdf',
+		recipients: [{
+			first_name: 'Jane',
+			last_name: 'Doe',
+			email: 'jane@example.com',
+			role: 'signer',
+		}],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string,
+  type?: string,
+  value?: number,
+  tags?: string,
+  external_id?: number | string,
+  external_client_id?: number | string,
+  company_name?: string,
+  company_number?: string,
+  expiration_date?: number | string,
+  template_id?: number | string,
+  external_editor_type?: string,
+  external_editor_id?: number | string,
+  replace_pages?: boolean,
+  keep_fields?: boolean,
+  page_order?: string[],
+  file_name?: string,
+  file_ids?: number | string,
+  is_signing?: boolean,
+  is_selfsign?: boolean,
+  is_signing_biometric?: boolean,
+  is_signing_initials?: boolean,
+  is_signing_forward?: boolean,
+  is_signing_order?: boolean,
+  qualified_electronic_signature?: boolean,
+  external_eid_signature?: boolean,
+  external_signature_settings?: {
+    identification_stages?: string[]
+  },
+  comment_settings?: {
+    disabled?: boolean,
+    disable_after_sign?: boolean
+  },
+  sign_redirect?: string | null,
+  block_recipient_invite?: boolean,
+  sign_copy_emails?: string[] | null,
+  signing_groups?: {
+    key: string,
+    name: string,
+    required_signatures: number
+  }[] | null,
+  contract_dates_from_sign_date?: {
+    length?: {
+      years?: number,
+      months?: number,
+      days?: number
+    } | null
+  } | null,
+  omit_ip_from_certificate?: boolean,
+  verify_recipient_ssn?: boolean,
+  is_identify_recipient?: boolean,
+  is_scheduled_sending?: boolean,
+  scheduled_sending_time?: string,
+  sender_id?: number | string | null,
+  sender_email?: string | null,
+  email_send_subject?: string,
+  email_send_message?: string,
+  email_send_template_id?: number | string,
+  communication_template_id?: number | string,
+  role_texts?: {
+    signer?: {
+      email_subject?: string,
+      message?: string
+    },
+    approver?: {
+      email_subject?: string,
+      message?: string
+    },
+    cc?: {
+      email_subject?: string,
+      message?: string
+    }
+  },
+  is_reminder_sending?: number,
+  is_sms_sending?: number,
+  is_sms_reminder?: number,
+  reminder_opened?: number,
+  reminder_opened_days?: number,
+  reminder_signed?: number,
+  reminder_signed_days?: number,
+  reminder_repeat?: number,
+  reminder_repeat_days?: number,
+  reminder_expiration?: number,
+  reminder_expiration_days?: number,
+  reminder_weekend?: number,
+  is_auto_comment?: number,
+  auto_comment_text?: string,
+  is_private?: boolean,
+  recipients?: {
+    first_name?: string,
+    last_name?: string,
+    fullname?: string,
+    email?: string,
+    mobile?: string,
+    phone?: string,
+    title?: string,
+    company_name?: string,
+    company_number?: string,
+    company_id?: number | string,
+    thumb_url?: string,
+    note?: string,
+    role_id?: number | string,
+    role_name?: string,
+    verify_eid?: boolean,
+    verify_eid_type?: string,
+    verify_eid_number?: string,
+    verify_company_number?: string | null,
+    verify_eid_open?: boolean,
+    verify_sms?: boolean,
+    verify_sms_open?: boolean,
+    verify_sms_sign?: boolean,
+    verify_qna?: boolean,
+    verify_qna_open?: boolean,
+    verify_qna_sign?: boolean,
+    verify_qna_question?: string,
+    verify_qna_answer?: string,
+    role?: string,
+    order_num?: number,
+    signature?: string,
+    settings?: {
+      show_ssn_permission?: boolean,
+      exclude_verified_eid_signature?: boolean,
+      redact_date_of_birth?: boolean,
+      qes_allowed_methods?: string[],
+      signing_group_key?: string
+    }
+  }[],
+  custom_fields?: {
+    id?: number | string,
+    name?: string,
+    value: string | number | boolean
+  }[],
+  custom_images?: {
+    file_id: number | string,
+    name?: string,
+    id?: number | string
+  }[],
+  attachments?: {
+    id?: number | string | null,
+    title?: string,
+    description?: string,
+    type?: external | file | upload,
+    url?: string,
+    filename?: string,
+    size?: number,
+    published?: boolean,
+    library?: boolean,
+    restrict_access?: boolean,
+    require_view?: boolean
+  }[],
+  custom_data?: {
+    properties: {
+      key: string,
+      value: string | number | boolean,
+      value_type?: string | number | boolean | setValues,
+      label?: string
+    }[]
+  },
+  custom_pricing_tables?: {
+    id: number | string,
+    display_name?: string | null,
+    pre_calculated?: boolean | null,
+    summary_values?: {
+      display_name?: string | null,
+      price?: {
+        value?: string | null,
+        flat_fee?: boolean | null,
+        enabled?: boolean | null,
+        display_name?: string | null,
+        rates?: {
+          value?: string | null,
+          flat_fee?: boolean | null,
+          enabled?: boolean | null,
+          display_name?: string | null,
+          rates?: JsonValue[]
+        }[]
+      },
+      discount?: {
+        value?: string | null,
+        flat_fee?: boolean | null,
+        enabled?: boolean | null,
+        display_name?: string | null,
+        rates?: {
+          value?: string | null,
+          flat_fee?: boolean | null,
+          enabled?: boolean | null,
+          display_name?: string | null,
+          rates?: JsonValue[]
+        }[]
+      },
+      tax?: {
+        value?: string | null,
+        flat_fee?: boolean | null,
+        enabled?: boolean | null,
+        display_name?: string | null,
+        rates?: {
+          value?: string | null,
+          flat_fee?: boolean | null,
+          enabled?: boolean | null,
+          display_name?: string | null,
+          rates?: JsonValue[]
+        }[]
+      },
+      base_subtotal?: {
+        value?: string | null,
+        flat_fee?: boolean | null,
+        enabled?: boolean | null,
+        display_name?: string | null,
+        rates?: {
+          value?: string | null,
+          flat_fee?: boolean | null,
+          enabled?: boolean | null,
+          display_name?: string | null,
+          rates?: JsonValue[]
+        }[]
+      },
+      tax_breakdown?: {
+        value?: string | null,
+        flat_fee?: boolean | null,
+        enabled?: boolean | null,
+        display_name?: string | null,
+        rates?: {
+          value?: string | null,
+          flat_fee?: boolean | null,
+          enabled?: boolean | null,
+          display_name?: string | null,
+          rates?: JsonValue[]
+        }[]
+      },
+      combined_subtotal?: {
+        value?: string | null,
+        flat_fee?: boolean | null,
+        enabled?: boolean | null,
+        display_name?: string | null,
+        rates?: {
+          value?: string | null,
+          flat_fee?: boolean | null,
+          enabled?: boolean | null,
+          display_name?: string | null,
+          rates?: JsonValue[]
+        }[]
+      },
+      subtotal_before_discount?: {
+        value?: string | null,
+        flat_fee?: boolean | null,
+        enabled?: boolean | null,
+        display_name?: string | null,
+        rates?: {
+          value?: string | null,
+          flat_fee?: boolean | null,
+          enabled?: boolean | null,
+          display_name?: string | null,
+          rates?: JsonValue[]
+        }[]
+      },
+      extended_summaries?: {
+        column_id?: number | string | null,
+        display_name?: string | null,
+        enabled?: boolean,
+        name?: string | null,
+        unit?: currency | percentage | unknown | null,
+        value?: string | null
+      }[]
+    },
+    currency_settings?: {
+      currency?: string,
+      locale?: string
+    } | null,
+    external_id?: number | string | null,
+    locked?: boolean | null,
+    sections: {
+      id: number | string,
+      display_name?: string | null,
+      columns?: {
+        column_id?: number | string | null,
+        display_name?: string | null
+      }[] | null,
+      show_discount_in_price_column?: boolean,
+      section_summary?: {
+        display_name?: string | null,
+        price?: {
+          value?: string | null,
+          flat_fee?: boolean | null,
+          enabled?: boolean | null,
+          display_name?: string | null,
+          rates?: {
+            value?: string | null,
+            flat_fee?: boolean | null,
+            enabled?: boolean | null,
+            display_name?: string | null,
+            rates?: JsonValue[]
+          }[]
+        },
+        discount?: {
+          value?: string | null,
+          flat_fee?: boolean | null,
+          enabled?: boolean | null,
+          display_name?: string | null,
+          rates?: {
+            value?: string | null,
+            flat_fee?: boolean | null,
+            enabled?: boolean | null,
+            display_name?: string | null,
+            rates?: JsonValue[]
+          }[]
+        },
+        tax?: {
+          value?: string | null,
+          flat_fee?: boolean | null,
+          enabled?: boolean | null,
+          display_name?: string | null,
+          rates?: {
+            value?: string | null,
+            flat_fee?: boolean | null,
+            enabled?: boolean | null,
+            display_name?: string | null,
+            rates?: JsonValue[]
+          }[]
+        },
+        base_subtotal?: {
+          value?: string | null,
+          flat_fee?: boolean | null,
+          enabled?: boolean | null,
+          display_name?: string | null,
+          rates?: {
+            value?: string | null,
+            flat_fee?: boolean | null,
+            enabled?: boolean | null,
+            display_name?: string | null,
+            rates?: JsonValue[]
+          }[]
+        },
+        tax_breakdown?: {
+          value?: string | null,
+          flat_fee?: boolean | null,
+          enabled?: boolean | null,
+          display_name?: string | null,
+          rates?: {
+            value?: string | null,
+            flat_fee?: boolean | null,
+            enabled?: boolean | null,
+            display_name?: string | null,
+            rates?: JsonValue[]
+          }[]
+        },
+        combined_subtotal?: {
+          value?: string | null,
+          flat_fee?: boolean | null,
+          enabled?: boolean | null,
+          display_name?: string | null,
+          rates?: {
+            value?: string | null,
+            flat_fee?: boolean | null,
+            enabled?: boolean | null,
+            display_name?: string | null,
+            rates?: JsonValue[]
+          }[]
+        },
+        subtotal_before_discount?: {
+          value?: string | null,
+          flat_fee?: boolean | null,
+          enabled?: boolean | null,
+          display_name?: string | null,
+          rates?: {
+            value?: string | null,
+            flat_fee?: boolean | null,
+            enabled?: boolean | null,
+            display_name?: string | null,
+            rates?: JsonValue[]
+          }[]
+        },
+        extended_summaries?: {
+          column_id?: number | string | null,
+          display_name?: string | null,
+          enabled?: boolean,
+          name?: string | null,
+          unit?: currency | percentage | unknown | null,
+          value?: string | null
+        }[]
+      },
+      rows: {
+        values: {
+          column_id: number | string,
+          value: string | null,
+          is_image?: boolean,
+          is_markdown?: boolean
+        }[],
+        discount_flat_fee?: boolean | null,
+        discount_calculated_from?: price | totalPrice | null,
+        tax_flat_fee?: boolean | null,
+        external_id?: number | string | null,
+        optional_product?: boolean | null,
+        variable_quantity?: boolean | null
+      }[]
+    }[]
+  }[] | null,
+  video_id?: number | string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | null,
+  value?: number | string | null,
+  type?: string | null,
+  tags?: string | null,
+  thumb_url?: string | null,
+  external_id?: number | string | null,
+  external_client_id?: number | string | null,
+  external_editor_type?: string | null,
+  external_editor_id?: number | string | null,
+  company_name?: string | null,
+  company_number?: string | null,
+  company_id?: number | string | null,
+  company_logo_url?: string | null,
+  unique_id?: number | string | null,
+  is_selfsign?: boolean | null,
+  is_signing_biometric?: boolean | null,
+  is_signing_initials?: boolean | null,
+  is_signing_forward?: boolean | null,
+  is_identify_recipient?: boolean | null,
+  is_private?: boolean | null,
+  status?: string | null,
+  send_date?: string | null,
+  sign_date?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  download_url?: string | null,
+  app_url?: string | null,
+  user_id?: number | string | null,
+  sender_name?: string | null,
+  sender_thumb_url?: string | null,
+  sender_email?: string | null,
+  parent_id?: number | string | null,
+  email_send_template_id?: number | string | null,
+  email_send_subject?: string | null,
+  email_send_message?: string | null,
+  is_signing?: boolean | null,
+  is_signing_order?: boolean | null,
+  is_signed?: boolean | null,
+  expiration_date?: string | null,
+  is_scheduled_sending?: boolean | null,
+  scheduled_sending_time?: string | null,
+  is_reminder_sending?: boolean | null,
+  is_video?: boolean | null,
+  video_id?: number | string | null,
+  is_auto_comment?: boolean | null,
+  auto_comment_text?: string | null,
+  is_auto_comment_email?: boolean | null,
+  auto_comment_email?: string | null,
+  entity_auto_comment_text?: string | null,
+  entity_auto_comment_email?: string | null,
+  field_count?: number | string | null,
+  contract_start_date?: string | null,
+  contract_end_date?: string | null,
+  settings?: {
+    qualifiedElectronicSignature?: boolean | null,
+    omitIpFromCertificate?: boolean | null,
+    verifyRecipientSsn?: boolean | null,
+    externalEidSignature?: boolean | null,
+    externalSignatureSettings?: {
+      identificationStages?: string[] | null,
+      signAttachments?: boolean | null,
+      fieldCapture?: string | null
+    } | null,
+    nameTemplate?: string | null,
+    expirationDays?: number | string | null,
+    blockRecipientInvite?: boolean | null,
+    signCopyEmails?: string[] | null,
+    contextualCommenting?: boolean | null,
+    redlining?: {
+      recipientSuggestions?: boolean | null,
+      internalSuggestions?: boolean | null
+    } | null,
+    comment?: {
+      disabled?: boolean | null,
+      disableAfterSign?: boolean | null
+    } | null,
+    signingGroups?: {
+      id?: number | string | null,
+      name?: string | null,
+      role?: string | null,
+      requiredSignatures?: number | string | null
+    }[] | null,
+    signRedirect?: string | null,
+    contractDatesFromSignDate?: {
+      length?: {
+        years?: number | string | null,
+        months?: number | string | null,
+        days?: number | string | null
+      } | null
+    } | null
+  } | null,
+  preview_url?: string | null,
+  name_template?: string | null,
+  pages?: {
+    page_id?: number | string | null,
+    block_hash?: string | number | string | null,
+    video_hash?: string | number | string | null,
+    page_type?: number | string | null,
+    page_type_name?: string | null,
+    page_width?: number | string | null,
+    page_height?: number | string | null,
+    page_num?: number | string | null,
+    cropBoxW?: number | string | null,
+    cropBoxH?: number | string | null,
+    page_time?: number | string | null,
+    order_num?: number | string | null,
+    thumb_url?: string | null,
+    title?: string | null,
+    description?: string | null,
+    clicks?: number | string | null,
+    view_duration_seconds?: number | string | null
+  }[] | null,
+  page_count?: number | string | null,
+  stats?: {
+    document_page_count?: number | string | null,
+    document_recipient_count?: number | string | null,
+    document_visit_count?: number | string | null,
+    document_visit_time?: number | string | null,
+    document_page_completion?: number | string | null,
+    document_viewer_count?: number | string | null
+  } | null,
+  attachments?: {
+    document_attachment_id?: number | string | null,
+    attachment_id?: number | string | null,
+    attachment_type?: string | null,
+    attachment_title?: string | null,
+    attachment_description?: string | null,
+    attachment_extension?: string | null,
+    attachment_url?: string | null,
+    attachment_filename?: string | null,
+    restrict_access?: boolean | null,
+    access_recipient_names?: string[] | null,
+    require_view?: boolean | null,
+    preview_url?: string | null,
+    download_url?: string | null,
+    last_attachment_view?: string | null
+  }[] | null,
+  rejection_reason?: string | null,
+  recipients?: {
+    id?: number | string | null,
+    fullname?: string | null,
+    first_name?: string | null,
+    last_name?: string | null,
+    email?: string | null,
+    role?: string | null,
+    role_name?: string | null,
+    company_name?: string | null,
+    company_number?: string | null,
+    status?: string | null,
+    title?: string | null,
+    note?: string | null,
+    mobile?: string | null,
+    phone?: string | null,
+    thumb_url?: string | null,
+    order_num?: string | null,
+    document_url?: string | null,
+    contact_id?: number | string | null,
+    verify_company_number?: string | null,
+    signing_methods?: {
+      type?: string | null,
+      verified_name?: string | null,
+      verified_birthdate?: string | null,
+      verified_company_name?: string | null,
+      verified_company_number?: string | null,
+      verified_phone?: string | null,
+      signed_at?: string | null
+    }[] | null,
+    settings?: {
+      show_ssn_permission?: boolean | null,
+      exclude_verified_eid_signature?: boolean | null,
+      redact_date_of_birth?: boolean | null,
+      qes_allowed_methods?: string[] | null,
+      signing_group_id?: number | string | null
+    } | null
+  }[] | null
+} | {
+  id?: number | string | null,
+  status?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## createVersion
+
+`documents.createVersion`
+
+Make a new copy of a sent document to edit. With recall_original the old one is taken back.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.getaccept.api.documents.createVersion({
+	id: 'xy45za9',
+	body: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | — |
+| `body` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  keep_content?: boolean,
+  keep_recipients?: boolean,
+  keep_email_content?: boolean,
+  recall_original?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `parent_id` | `number \| string \| null` | No | — |
+
+
+
+---
+
+## download
+
+`documents.download`
+
+Download a document as a PDF. A signed document includes its signatures.
+
+**Risk:** `read`
+
+```ts
+await corsair.getaccept.api.documents.download({ id: 'xy45za9' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `contentBase64` | `string` | No | The file, base64-encoded. Missing when the file came back as text or contentOmitted is set. |
+| `text` | `string` | No | The file as text, in place of contentBase64, when it is a text file (CSV, JSON, Markdown, XML and the like) in UTF-8. |
+| `contentType` | `string` | Yes | Media type of the file, for example application/pdf. |
+| `byteLength` | `number` | Yes | Size of the file in bytes. |
+| `filename` | `string` | No | The file name, when known. |
+| `contentOmitted` | `not_requested \| over_limit` | No | Set when the content was left out: the caller did not ask for it, or the file was over the limit. |
+| `fileId` | `string` | No | Where the host saved the file. Over the limit it comes in place of the content; a host that keeps every file sets it beside the content too. On Corsair it is a file id (fil_…): pass it to another app wherever that app takes a file URL, or read its text a page at a time with corsair.files.api files.text. |
+| `sourceUrl` | `string` | No | The app's own short-lived link to this file, when it gives one. Anyone holding it can download the file until sourceUrlExpiresAt. |
+| `sourceUrlExpiresAt` | `string` | No | When sourceUrl stops working (ISO 8601), when the app says. Missing when the app gives no time. |
+
+
+
+---
+
+## forward
+
+`documents.forward`
+
+Send a document to another person, as a copy or with the right to sign.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.getaccept.api.documents.forward({
+	id: 'xy45za9',
+	body: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  first_name?: string,
+  last_name?: string,
+  email?: string,
+  mobile?: string,
+  transfer?: boolean,
+  recipient_id?: number | string,
+  title?: string,
+  company_name?: string,
+  company_number?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`documents.get`
+
+Read one document with its recipients and status.
+
+**Risk:** `read`
+
+```ts
+await corsair.getaccept.api.documents.get({ id: 'xy45za9' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | — |
+| `with_pages` | `string` | No | — |
+| `with_small_pages` | `string` | No | — |
+| `with_stats` | `string` | No | — |
+| `with_attachments` | `string` | No | — |
+| `in_object` | `string` | No | — |
+
+
+
+**Output:** `object \| object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | null,
+  value?: number | string | null,
+  type?: string | null,
+  tags?: string | null,
+  thumb_url?: string | null,
+  external_id?: number | string | null,
+  external_client_id?: number | string | null,
+  external_editor_type?: string | null,
+  external_editor_id?: number | string | null,
+  company_name?: string | null,
+  company_number?: string | null,
+  company_id?: number | string | null,
+  company_logo_url?: string | null,
+  unique_id?: number | string | null,
+  is_selfsign?: boolean | null,
+  is_signing_biometric?: boolean | null,
+  is_signing_initials?: boolean | null,
+  is_signing_forward?: boolean | null,
+  is_identify_recipient?: boolean | null,
+  is_private?: boolean | null,
+  status?: string | null,
+  send_date?: string | null,
+  sign_date?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  download_url?: string | null,
+  app_url?: string | null,
+  user_id?: number | string | null,
+  sender_name?: string | null,
+  sender_thumb_url?: string | null,
+  sender_email?: string | null,
+  parent_id?: number | string | null,
+  email_send_template_id?: number | string | null,
+  email_send_subject?: string | null,
+  email_send_message?: string | null,
+  is_signing?: boolean | null,
+  is_signing_order?: boolean | null,
+  is_signed?: boolean | null,
+  expiration_date?: string | null,
+  is_scheduled_sending?: boolean | null,
+  scheduled_sending_time?: string | null,
+  is_reminder_sending?: boolean | null,
+  is_video?: boolean | null,
+  video_id?: number | string | null,
+  is_auto_comment?: boolean | null,
+  auto_comment_text?: string | null,
+  is_auto_comment_email?: boolean | null,
+  auto_comment_email?: string | null,
+  entity_auto_comment_text?: string | null,
+  entity_auto_comment_email?: string | null,
+  field_count?: number | string | null,
+  contract_start_date?: string | null,
+  contract_end_date?: string | null,
+  settings?: {
+    qualifiedElectronicSignature?: boolean | null,
+    omitIpFromCertificate?: boolean | null,
+    verifyRecipientSsn?: boolean | null,
+    externalEidSignature?: boolean | null,
+    externalSignatureSettings?: {
+      identificationStages?: string[] | null,
+      signAttachments?: boolean | null,
+      fieldCapture?: string | null
+    } | null,
+    nameTemplate?: string | null,
+    expirationDays?: number | string | null,
+    blockRecipientInvite?: boolean | null,
+    signCopyEmails?: string[] | null,
+    contextualCommenting?: boolean | null,
+    redlining?: {
+      recipientSuggestions?: boolean | null,
+      internalSuggestions?: boolean | null
+    } | null,
+    comment?: {
+      disabled?: boolean | null,
+      disableAfterSign?: boolean | null
+    } | null,
+    signingGroups?: {
+      id?: number | string | null,
+      name?: string | null,
+      role?: string | null,
+      requiredSignatures?: number | string | null
+    }[] | null,
+    signRedirect?: string | null,
+    contractDatesFromSignDate?: {
+      length?: {
+        years?: number | string | null,
+        months?: number | string | null,
+        days?: number | string | null
+      } | null
+    } | null
+  } | null,
+  preview_url?: string | null,
+  name_template?: string | null,
+  recipients?: {
+    fullname?: string | null,
+    first_name?: string | null,
+    last_name?: string | null,
+    email?: string | null,
+    mobile?: string | null,
+    thumb_url?: string | null,
+    role?: string | null,
+    company_name?: string | null,
+    company_number?: string | null,
+    order_num?: string | null,
+    note?: string | null,
+    title?: string | null,
+    status?: string | null,
+    settings?: {
+      show_ssn_permission?: boolean | null,
+      exclude_verified_eid_signature?: boolean | null,
+      redact_date_of_birth?: boolean | null,
+      qes_allowed_methods?: string[] | null,
+      signing_group_id?: number | string | null
+    } | null
+  }[] | null,
+  pages?: {
+    page_id?: number | string | null,
+    block_hash?: string | number | string | null,
+    video_hash?: string | number | string | null,
+    page_type?: number | string | null,
+    page_type_name?: string | null,
+    page_width?: number | string | null,
+    page_height?: number | string | null,
+    page_num?: number | string | null,
+    cropBoxW?: number | string | null,
+    cropBoxH?: number | string | null,
+    page_time?: number | string | null,
+    order_num?: number | string | null,
+    thumb_url?: string | null,
+    title?: string | null,
+    description?: string | null,
+    clicks?: number | string | null,
+    view_duration_seconds?: number | string | null
+  }[] | null,
+  page_count?: number | string | null,
+  stats?: {
+    document_page_count?: number | string | null,
+    document_recipient_count?: number | string | null,
+    document_visit_count?: number | string | null,
+    document_visit_time?: number | string | null,
+    document_page_completion?: number | string | null,
+    document_viewer_count?: number | string | null
+  } | null,
+  attachments?: {
+    document_attachment_id?: number | string | null,
+    attachment_id?: number | string | null,
+    attachment_type?: string | null,
+    attachment_title?: string | null,
+    attachment_description?: string | null,
+    attachment_extension?: string | null,
+    attachment_url?: string | null,
+    attachment_filename?: string | null,
+    restrict_access?: boolean | null,
+    access_recipient_names?: string[] | null,
+    require_view?: boolean | null,
+    preview_url?: string | null,
+    download_url?: string | null,
+    last_attachment_view?: string | null
+  }[] | null,
+  rejection_reason?: string | null
+} | {
+  document?: {
+    id?: number | string | null,
+    name?: string | null,
+    value?: number | string | null,
+    type?: string | null,
+    tags?: string | null,
+    thumb_url?: string | null,
+    external_id?: number | string | null,
+    external_client_id?: number | string | null,
+    external_editor_type?: string | null,
+    external_editor_id?: number | string | null,
+    company_name?: string | null,
+    company_number?: string | null,
+    company_id?: number | string | null,
+    company_logo_url?: string | null,
+    unique_id?: number | string | null,
+    is_selfsign?: boolean | null,
+    is_signing_biometric?: boolean | null,
+    is_signing_initials?: boolean | null,
+    is_signing_forward?: boolean | null,
+    is_identify_recipient?: boolean | null,
+    is_private?: boolean | null,
+    status?: string | null,
+    send_date?: string | null,
+    sign_date?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    download_url?: string | null,
+    app_url?: string | null,
+    user_id?: number | string | null,
+    sender_name?: string | null,
+    sender_thumb_url?: string | null,
+    sender_email?: string | null,
+    parent_id?: number | string | null,
+    email_send_template_id?: number | string | null,
+    email_send_subject?: string | null,
+    email_send_message?: string | null,
+    is_signing?: boolean | null,
+    is_signing_order?: boolean | null,
+    is_signed?: boolean | null,
+    expiration_date?: string | null,
+    is_scheduled_sending?: boolean | null,
+    scheduled_sending_time?: string | null,
+    is_reminder_sending?: boolean | null,
+    is_video?: boolean | null,
+    video_id?: number | string | null,
+    is_auto_comment?: boolean | null,
+    auto_comment_text?: string | null,
+    is_auto_comment_email?: boolean | null,
+    auto_comment_email?: string | null,
+    entity_auto_comment_text?: string | null,
+    entity_auto_comment_email?: string | null,
+    field_count?: number | string | null,
+    contract_start_date?: string | null,
+    contract_end_date?: string | null,
+    settings?: {
+      qualifiedElectronicSignature?: boolean | null,
+      omitIpFromCertificate?: boolean | null,
+      verifyRecipientSsn?: boolean | null,
+      externalEidSignature?: boolean | null,
+      externalSignatureSettings?: {
+        identificationStages?: string[] | null,
+        signAttachments?: boolean | null,
+        fieldCapture?: string | null
+      } | null,
+      nameTemplate?: string | null,
+      expirationDays?: number | string | null,
+      blockRecipientInvite?: boolean | null,
+      signCopyEmails?: string[] | null,
+      contextualCommenting?: boolean | null,
+      redlining?: {
+        recipientSuggestions?: boolean | null,
+        internalSuggestions?: boolean | null
+      } | null,
+      comment?: {
+        disabled?: boolean | null,
+        disableAfterSign?: boolean | null
+      } | null,
+      signingGroups?: {
+        id?: number | string | null,
+        name?: string | null,
+        role?: string | null,
+        requiredSignatures?: number | string | null
+      }[] | null,
+      signRedirect?: string | null,
+      contractDatesFromSignDate?: {
+        length?: {
+          years?: number | string | null,
+          months?: number | string | null,
+          days?: number | string | null
+        } | null
+      } | null
+    } | null,
+    preview_url?: string | null,
+    name_template?: string | null,
+    recipients?: {
+      fullname?: string | null,
+      first_name?: string | null,
+      last_name?: string | null,
+      email?: string | null,
+      mobile?: string | null,
+      thumb_url?: string | null,
+      role?: string | null,
+      company_name?: string | null,
+      company_number?: string | null,
+      order_num?: string | null,
+      note?: string | null,
+      title?: string | null,
+      status?: string | null,
+      settings?: {
+        show_ssn_permission?: boolean | null,
+        exclude_verified_eid_signature?: boolean | null,
+        redact_date_of_birth?: boolean | null,
+        qes_allowed_methods?: string[] | null,
+        signing_group_id?: number | string | null
+      } | null
+    }[] | null,
+    pages?: {
+      page_id?: number | string | null,
+      block_hash?: string | number | string | null,
+      video_hash?: string | number | string | null,
+      page_type?: number | string | null,
+      page_type_name?: string | null,
+      page_width?: number | string | null,
+      page_height?: number | string | null,
+      page_num?: number | string | null,
+      cropBoxW?: number | string | null,
+      cropBoxH?: number | string | null,
+      page_time?: number | string | null,
+      order_num?: number | string | null,
+      thumb_url?: string | null,
+      title?: string | null,
+      description?: string | null,
+      clicks?: number | string | null,
+      view_duration_seconds?: number | string | null
+    }[] | null,
+    page_count?: number | string | null,
+    stats?: {
+      document_page_count?: number | string | null,
+      document_recipient_count?: number | string | null,
+      document_visit_count?: number | string | null,
+      document_visit_time?: number | string | null,
+      document_page_completion?: number | string | null,
+      document_viewer_count?: number | string | null
+    } | null,
+    attachments?: {
+      document_attachment_id?: number | string | null,
+      attachment_id?: number | string | null,
+      attachment_type?: string | null,
+      attachment_title?: string | null,
+      attachment_description?: string | null,
+      attachment_extension?: string | null,
+      attachment_url?: string | null,
+      attachment_filename?: string | null,
+      restrict_access?: boolean | null,
+      access_recipient_names?: string[] | null,
+      require_view?: boolean | null,
+      preview_url?: string | null,
+      download_url?: string | null,
+      last_attachment_view?: string | null
+    }[] | null,
+    rejection_reason?: string | null
+  } | null,
+  entity?: {
+    email_send_subject?: string | null,
+    email_send_message?: string | null,
+    sub_domain?: string | null,
+    custom_domain?: string | null
+  } | null,
+  recipient?: {
+    fullname?: string | null,
+    first_name?: string | null,
+    last_name?: string | null,
+    email?: string | null,
+    mobile?: string | null,
+    thumb_url?: string | null,
+    role?: string | null,
+    company_name?: string | null,
+    company_number?: string | null,
+    order_num?: string | null,
+    note?: string | null,
+    title?: string | null,
+    status?: string | null,
+    settings?: {
+      show_ssn_permission?: boolean | null,
+      exclude_verified_eid_signature?: boolean | null,
+      redact_date_of_birth?: boolean | null,
+      qes_allowed_methods?: string[] | null,
+      signing_group_id?: number | string | null
+    } | null
+  } | null,
+  custom_fields?: Record<string, string> | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getByExternalId
+
+`documents.getByExternalId`
+
+Read one of your own documents by the ID you gave it.
+
+**Risk:** `read`
+
+```ts
+await corsair.getaccept.api.documents.getByExternalId({ externalId: 'xy45za9' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `externalId` | `number \| string` | Yes | — |
+
+
+
+**Output:** `object \| JsonValue[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | null,
+  value?: number | string | null,
+  type?: string | null,
+  tags?: string | null,
+  thumb_url?: string | null,
+  external_id?: number | string | null,
+  external_client_id?: number | string | null,
+  external_editor_type?: string | null,
+  external_editor_id?: number | string | null,
+  company_name?: string | null,
+  company_number?: string | null,
+  company_id?: number | string | null,
+  company_logo_url?: string | null,
+  unique_id?: number | string | null,
+  is_selfsign?: boolean | null,
+  is_signing_biometric?: boolean | null,
+  is_signing_initials?: boolean | null,
+  is_signing_forward?: boolean | null,
+  is_identify_recipient?: boolean | null,
+  is_private?: boolean | null,
+  status?: string | null,
+  send_date?: string | null,
+  sign_date?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  download_url?: string | null,
+  app_url?: string | null,
+  user_id?: number | string | null,
+  sender_name?: string | null,
+  sender_thumb_url?: string | null,
+  sender_email?: string | null,
+  parent_id?: number | string | null,
+  email_send_template_id?: number | string | null,
+  email_send_subject?: string | null,
+  email_send_message?: string | null,
+  is_signing?: boolean | null,
+  is_signing_order?: boolean | null,
+  is_signed?: boolean | null,
+  expiration_date?: string | null,
+  is_scheduled_sending?: boolean | null,
+  scheduled_sending_time?: string | null,
+  is_reminder_sending?: boolean | null,
+  is_video?: boolean | null,
+  video_id?: number | string | null,
+  is_auto_comment?: boolean | null,
+  auto_comment_text?: string | null,
+  is_auto_comment_email?: boolean | null,
+  auto_comment_email?: string | null,
+  entity_auto_comment_text?: string | null,
+  entity_auto_comment_email?: string | null,
+  field_count?: number | string | null,
+  contract_start_date?: string | null,
+  contract_end_date?: string | null,
+  settings?: {
+    qualifiedElectronicSignature?: boolean | null,
+    omitIpFromCertificate?: boolean | null,
+    verifyRecipientSsn?: boolean | null,
+    externalEidSignature?: boolean | null,
+    externalSignatureSettings?: {
+      identificationStages?: string[] | null,
+      signAttachments?: boolean | null,
+      fieldCapture?: string | null
+    } | null,
+    nameTemplate?: string | null,
+    expirationDays?: number | string | null,
+    blockRecipientInvite?: boolean | null,
+    signCopyEmails?: string[] | null,
+    contextualCommenting?: boolean | null,
+    redlining?: {
+      recipientSuggestions?: boolean | null,
+      internalSuggestions?: boolean | null
+    } | null,
+    comment?: {
+      disabled?: boolean | null,
+      disableAfterSign?: boolean | null
+    } | null,
+    signingGroups?: {
+      id?: number | string | null,
+      name?: string | null,
+      role?: string | null,
+      requiredSignatures?: number | string | null
+    }[] | null,
+    signRedirect?: string | null,
+    contractDatesFromSignDate?: {
+      length?: {
+        years?: number | string | null,
+        months?: number | string | null,
+        days?: number | string | null
+      } | null
+    } | null
+  } | null,
+  preview_url?: string | null,
+  name_template?: string | null,
+  recipients?: {
+    fullname?: string | null,
+    first_name?: string | null,
+    last_name?: string | null,
+    email?: string | null,
+    mobile?: string | null,
+    thumb_url?: string | null,
+    role?: string | null,
+    company_name?: string | null,
+    company_number?: string | null,
+    order_num?: string | null,
+    note?: string | null,
+    title?: string | null,
+    status?: string | null,
+    settings?: {
+      show_ssn_permission?: boolean | null,
+      exclude_verified_eid_signature?: boolean | null,
+      redact_date_of_birth?: boolean | null,
+      qes_allowed_methods?: string[] | null,
+      signing_group_id?: number | string | null
+    } | null
+  }[] | null,
+  pages?: {
+    page_id?: number | string | null,
+    block_hash?: string | number | string | null,
+    video_hash?: string | number | string | null,
+    page_type?: number | string | null,
+    page_type_name?: string | null,
+    page_width?: number | string | null,
+    page_height?: number | string | null,
+    page_num?: number | string | null,
+    cropBoxW?: number | string | null,
+    cropBoxH?: number | string | null,
+    page_time?: number | string | null,
+    order_num?: number | string | null,
+    thumb_url?: string | null,
+    title?: string | null,
+    description?: string | null,
+    clicks?: number | string | null,
+    view_duration_seconds?: number | string | null
+  }[] | null,
+  page_count?: number | string | null,
+  stats?: {
+    document_page_count?: number | string | null,
+    document_recipient_count?: number | string | null,
+    document_visit_count?: number | string | null,
+    document_visit_time?: number | string | null,
+    document_page_completion?: number | string | null,
+    document_viewer_count?: number | string | null
+  } | null,
+  attachments?: {
+    document_attachment_id?: number | string | null,
+    attachment_id?: number | string | null,
+    attachment_type?: string | null,
+    attachment_title?: string | null,
+    attachment_description?: string | null,
+    attachment_extension?: string | null,
+    attachment_url?: string | null,
+    attachment_filename?: string | null,
+    restrict_access?: boolean | null,
+    access_recipient_names?: string[] | null,
+    require_view?: boolean | null,
+    preview_url?: string | null,
+    download_url?: string | null,
+    last_attachment_view?: string | null
+  }[] | null,
+  rejection_reason?: string | null
+} | JsonValue[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getLatest
+
+`documents.getLatest`
+
+Read the newest document.
+
+**Risk:** `read`
+
+```ts
+await corsair.getaccept.api.documents.getLatest({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filter` | `string` | No | — |
+| `in_object` | `string` | No | — |
+| `with_pages` | `string` | No | — |
+| `with_small_pages` | `string` | No | — |
+| `with_stats` | `string` | No | — |
+| `with_attachments` | `string` | No | — |
+
+
+
+**Output:** `object \| object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | null,
+  value?: number | string | null,
+  type?: string | null,
+  tags?: string | null,
+  thumb_url?: string | null,
+  external_id?: number | string | null,
+  external_client_id?: number | string | null,
+  external_editor_type?: string | null,
+  external_editor_id?: number | string | null,
+  company_name?: string | null,
+  company_number?: string | null,
+  company_id?: number | string | null,
+  company_logo_url?: string | null,
+  unique_id?: number | string | null,
+  is_selfsign?: boolean | null,
+  is_signing_biometric?: boolean | null,
+  is_signing_initials?: boolean | null,
+  is_signing_forward?: boolean | null,
+  is_identify_recipient?: boolean | null,
+  is_private?: boolean | null,
+  status?: string | null,
+  send_date?: string | null,
+  sign_date?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  download_url?: string | null,
+  app_url?: string | null,
+  user_id?: number | string | null,
+  sender_name?: string | null,
+  sender_thumb_url?: string | null,
+  sender_email?: string | null,
+  parent_id?: number | string | null,
+  email_send_template_id?: number | string | null,
+  email_send_subject?: string | null,
+  email_send_message?: string | null,
+  is_signing?: boolean | null,
+  is_signing_order?: boolean | null,
+  is_signed?: boolean | null,
+  expiration_date?: string | null,
+  is_scheduled_sending?: boolean | null,
+  scheduled_sending_time?: string | null,
+  is_reminder_sending?: boolean | null,
+  is_video?: boolean | null,
+  video_id?: number | string | null,
+  is_auto_comment?: boolean | null,
+  auto_comment_text?: string | null,
+  is_auto_comment_email?: boolean | null,
+  auto_comment_email?: string | null,
+  entity_auto_comment_text?: string | null,
+  entity_auto_comment_email?: string | null,
+  field_count?: number | string | null,
+  contract_start_date?: string | null,
+  contract_end_date?: string | null,
+  settings?: {
+    qualifiedElectronicSignature?: boolean | null,
+    omitIpFromCertificate?: boolean | null,
+    verifyRecipientSsn?: boolean | null,
+    externalEidSignature?: boolean | null,
+    externalSignatureSettings?: {
+      identificationStages?: string[] | null,
+      signAttachments?: boolean | null,
+      fieldCapture?: string | null
+    } | null,
+    nameTemplate?: string | null,
+    expirationDays?: number | string | null,
+    blockRecipientInvite?: boolean | null,
+    signCopyEmails?: string[] | null,
+    contextualCommenting?: boolean | null,
+    redlining?: {
+      recipientSuggestions?: boolean | null,
+      internalSuggestions?: boolean | null
+    } | null,
+    comment?: {
+      disabled?: boolean | null,
+      disableAfterSign?: boolean | null
+    } | null,
+    signingGroups?: {
+      id?: number | string | null,
+      name?: string | null,
+      role?: string | null,
+      requiredSignatures?: number | string | null
+    }[] | null,
+    signRedirect?: string | null,
+    contractDatesFromSignDate?: {
+      length?: {
+        years?: number | string | null,
+        months?: number | string | null,
+        days?: number | string | null
+      } | null
+    } | null
+  } | null,
+  preview_url?: string | null,
+  name_template?: string | null,
+  recipients?: {
+    fullname?: string | null,
+    first_name?: string | null,
+    last_name?: string | null,
+    email?: string | null,
+    mobile?: string | null,
+    thumb_url?: string | null,
+    role?: string | null,
+    company_name?: string | null,
+    company_number?: string | null,
+    order_num?: string | null,
+    note?: string | null,
+    title?: string | null,
+    status?: string | null,
+    settings?: {
+      show_ssn_permission?: boolean | null,
+      exclude_verified_eid_signature?: boolean | null,
+      redact_date_of_birth?: boolean | null,
+      qes_allowed_methods?: string[] | null,
+      signing_group_id?: number | string | null
+    } | null
+  }[] | null,
+  pages?: {
+    page_id?: number | string | null,
+    block_hash?: string | number | string | null,
+    video_hash?: string | number | string | null,
+    page_type?: number | string | null,
+    page_type_name?: string | null,
+    page_width?: number | string | null,
+    page_height?: number | string | null,
+    page_num?: number | string | null,
+    cropBoxW?: number | string | null,
+    cropBoxH?: number | string | null,
+    page_time?: number | string | null,
+    order_num?: number | string | null,
+    thumb_url?: string | null,
+    title?: string | null,
+    description?: string | null,
+    clicks?: number | string | null,
+    view_duration_seconds?: number | string | null
+  }[] | null,
+  page_count?: number | string | null,
+  stats?: {
+    document_page_count?: number | string | null,
+    document_recipient_count?: number | string | null,
+    document_visit_count?: number | string | null,
+    document_visit_time?: number | string | null,
+    document_page_completion?: number | string | null,
+    document_viewer_count?: number | string | null
+  } | null,
+  attachments?: {
+    document_attachment_id?: number | string | null,
+    attachment_id?: number | string | null,
+    attachment_type?: string | null,
+    attachment_title?: string | null,
+    attachment_description?: string | null,
+    attachment_extension?: string | null,
+    attachment_url?: string | null,
+    attachment_filename?: string | null,
+    restrict_access?: boolean | null,
+    access_recipient_names?: string[] | null,
+    require_view?: boolean | null,
+    preview_url?: string | null,
+    download_url?: string | null,
+    last_attachment_view?: string | null
+  }[] | null,
+  rejection_reason?: string | null
+} | {
+  document?: {
+    id?: number | string | null,
+    name?: string | null,
+    value?: number | string | null,
+    type?: string | null,
+    tags?: string | null,
+    thumb_url?: string | null,
+    external_id?: number | string | null,
+    external_client_id?: number | string | null,
+    external_editor_type?: string | null,
+    external_editor_id?: number | string | null,
+    company_name?: string | null,
+    company_number?: string | null,
+    company_id?: number | string | null,
+    company_logo_url?: string | null,
+    unique_id?: number | string | null,
+    is_selfsign?: boolean | null,
+    is_signing_biometric?: boolean | null,
+    is_signing_initials?: boolean | null,
+    is_signing_forward?: boolean | null,
+    is_identify_recipient?: boolean | null,
+    is_private?: boolean | null,
+    status?: string | null,
+    send_date?: string | null,
+    sign_date?: string | null,
+    created_at?: string | null,
+    updated_at?: string | null,
+    download_url?: string | null,
+    app_url?: string | null,
+    user_id?: number | string | null,
+    sender_name?: string | null,
+    sender_thumb_url?: string | null,
+    sender_email?: string | null,
+    parent_id?: number | string | null,
+    email_send_template_id?: number | string | null,
+    email_send_subject?: string | null,
+    email_send_message?: string | null,
+    is_signing?: boolean | null,
+    is_signing_order?: boolean | null,
+    is_signed?: boolean | null,
+    expiration_date?: string | null,
+    is_scheduled_sending?: boolean | null,
+    scheduled_sending_time?: string | null,
+    is_reminder_sending?: boolean | null,
+    is_video?: boolean | null,
+    video_id?: number | string | null,
+    is_auto_comment?: boolean | null,
+    auto_comment_text?: string | null,
+    is_auto_comment_email?: boolean | null,
+    auto_comment_email?: string | null,
+    entity_auto_comment_text?: string | null,
+    entity_auto_comment_email?: string | null,
+    field_count?: number | string | null,
+    contract_start_date?: string | null,
+    contract_end_date?: string | null,
+    settings?: {
+      qualifiedElectronicSignature?: boolean | null,
+      omitIpFromCertificate?: boolean | null,
+      verifyRecipientSsn?: boolean | null,
+      externalEidSignature?: boolean | null,
+      externalSignatureSettings?: {
+        identificationStages?: string[] | null,
+        signAttachments?: boolean | null,
+        fieldCapture?: string | null
+      } | null,
+      nameTemplate?: string | null,
+      expirationDays?: number | string | null,
+      blockRecipientInvite?: boolean | null,
+      signCopyEmails?: string[] | null,
+      contextualCommenting?: boolean | null,
+      redlining?: {
+        recipientSuggestions?: boolean | null,
+        internalSuggestions?: boolean | null
+      } | null,
+      comment?: {
+        disabled?: boolean | null,
+        disableAfterSign?: boolean | null
+      } | null,
+      signingGroups?: {
+        id?: number | string | null,
+        name?: string | null,
+        role?: string | null,
+        requiredSignatures?: number | string | null
+      }[] | null,
+      signRedirect?: string | null,
+      contractDatesFromSignDate?: {
+        length?: {
+          years?: number | string | null,
+          months?: number | string | null,
+          days?: number | string | null
+        } | null
+      } | null
+    } | null,
+    preview_url?: string | null,
+    name_template?: string | null,
+    recipients?: {
+      fullname?: string | null,
+      first_name?: string | null,
+      last_name?: string | null,
+      email?: string | null,
+      mobile?: string | null,
+      thumb_url?: string | null,
+      role?: string | null,
+      company_name?: string | null,
+      company_number?: string | null,
+      order_num?: string | null,
+      note?: string | null,
+      title?: string | null,
+      status?: string | null,
+      settings?: {
+        show_ssn_permission?: boolean | null,
+        exclude_verified_eid_signature?: boolean | null,
+        redact_date_of_birth?: boolean | null,
+        qes_allowed_methods?: string[] | null,
+        signing_group_id?: number | string | null
+      } | null
+    }[] | null,
+    pages?: {
+      page_id?: number | string | null,
+      block_hash?: string | number | string | null,
+      video_hash?: string | number | string | null,
+      page_type?: number | string | null,
+      page_type_name?: string | null,
+      page_width?: number | string | null,
+      page_height?: number | string | null,
+      page_num?: number | string | null,
+      cropBoxW?: number | string | null,
+      cropBoxH?: number | string | null,
+      page_time?: number | string | null,
+      order_num?: number | string | null,
+      thumb_url?: string | null,
+      title?: string | null,
+      description?: string | null,
+      clicks?: number | string | null,
+      view_duration_seconds?: number | string | null
+    }[] | null,
+    page_count?: number | string | null,
+    stats?: {
+      document_page_count?: number | string | null,
+      document_recipient_count?: number | string | null,
+      document_visit_count?: number | string | null,
+      document_visit_time?: number | string | null,
+      document_page_completion?: number | string | null,
+      document_viewer_count?: number | string | null
+    } | null,
+    attachments?: {
+      document_attachment_id?: number | string | null,
+      attachment_id?: number | string | null,
+      attachment_type?: string | null,
+      attachment_title?: string | null,
+      attachment_description?: string | null,
+      attachment_extension?: string | null,
+      attachment_url?: string | null,
+      attachment_filename?: string | null,
+      restrict_access?: boolean | null,
+      access_recipient_names?: string[] | null,
+      require_view?: boolean | null,
+      preview_url?: string | null,
+      download_url?: string | null,
+      last_attachment_view?: string | null
+    }[] | null,
+    rejection_reason?: string | null
+  } | null,
+  entity?: {
+    email_send_subject?: string | null,
+    email_send_message?: string | null,
+    sub_domain?: string | null,
+    custom_domain?: string | null
+  } | null,
+  recipient?: {
+    fullname?: string | null,
+    first_name?: string | null,
+    last_name?: string | null,
+    email?: string | null,
+    mobile?: string | null,
+    thumb_url?: string | null,
+    role?: string | null,
+    company_name?: string | null,
+    company_number?: string | null,
+    order_num?: string | null,
+    note?: string | null,
+    title?: string | null,
+    status?: string | null,
+    settings?: {
+      show_ssn_permission?: boolean | null,
+      exclude_verified_eid_signature?: boolean | null,
+      redact_date_of_birth?: boolean | null,
+      qes_allowed_methods?: string[] | null,
+      signing_group_id?: number | string | null
+    } | null
+  } | null,
+  custom_fields?: Record<string, string> | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getStatus
+
+`documents.getStatus`
+
+Read the status of a document, with the reason if a recipient rejected it.
+
+**Risk:** `read`
+
+```ts
+await corsair.getaccept.api.documents.getStatus({ id: 'xy45za9' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string \| null` | No | — |
+| `rejection_reason` | `string \| null` | No | — |
+
+
+
+---
+
+## list
+
+`documents.list`
+
+List documents. Set showall for the whole company and showteam for your team. Raise offset by limit to read more.
+
+**Risk:** `read`
+
+```ts
+await corsair.getaccept.api.documents.list({ offset: 1, limit: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sort_by` | `string` | No | — |
+| `sort_order` | `string` | No | — |
+| `showteam` | `string` | No | — |
+| `showall` | `string` | No | — |
+| `external_id` | `number \| string` | No | — |
+| `offset` | `number` | No | — |
+| `limit` | `number` | No | — |
+| `external_client_id` | `number \| string` | No | — |
+| `envelope_id` | `number \| string` | No | — |
+| `roles` | `string` | No | — |
+| `filter` | `string` | No | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | null,
+  type?: string | null,
+  external_id?: number | string | null,
+  envelope_id?: number | string | null,
+  is_private?: boolean | null,
+  is_signing?: boolean | null,
+  company_name?: string | null,
+  user_id?: number | string | null,
+  sender_name?: string | null,
+  sender_thumb?: string | null,
+  status?: string | null,
+  role?: string | null,
+  value?: number | string | null,
+  tags?: string | null,
+  sign_date?: string | null,
+  expiration_date?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  recipients?: {
+    first_name?: string | null,
+    last_name?: string | null,
+    email?: string | null,
+    thumb_url?: string | null,
+    status?: string | null,
+    role?: string | null,
+    company_name?: string | null,
+    note?: string | null,
+    company_number?: string | null,
+    recipient_status?: string | null
+  }[] | null,
+  thumb_url?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listEvents
+
+`documents.listEvents`
+
+List what happened to a document: sent, opened, signed and more.
+
+**Risk:** `read`
+
+```ts
+await corsair.getaccept.api.documents.listEvents({ documentId: 'xy45za9' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `documentId` | `number \| string` | Yes | — |
+
+
+
+**Output:** `object[] \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  first_name?: string | null,
+  last_name?: string | null,
+  email?: string | null,
+  thumb_url?: string | null,
+  company_name?: string | null,
+  event_name?: string | null,
+  document_name?: string | null,
+  document_status?: string | null,
+  event_meta_data?: string | null,
+  created_at?: string | null,
+  document_id?: number | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listLog
+
+`documents.listLog`
+
+Read the detailed log of a document.
+
+**Risk:** `read`
+
+```ts
+await corsair.getaccept.api.documents.listLog({ documentId: 'xy45za9' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `documentId` | `number \| string` | Yes | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  document_id?: number | string | null,
+  first_name?: string | null,
+  last_name?: string | null,
+  email?: string | null,
+  event_name?: string | null,
+  event_meta_data?: string | null,
+  geo_ip?: string | null,
+  geo_city?: string | null,
+  geo_country_name?: string | null,
+  created_at?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listPages
+
+`documents.listPages`
+
+List the pages of a document.
+
+**Risk:** `read`
+
+```ts
+await corsair.getaccept.api.documents.listPages({ documentId: 'xy45za9' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `documentId` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pages` | `object[]` | Yes | — |
+| `page_count` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="pages full type">
+
+```text
+{
+  page_id?: number | string | null,
+  block_hash?: string | number | string | null,
+  video_hash?: string | number | string | null,
+  page_type?: number | string | null,
+  page_type_name?: string | null,
+  page_width?: number | string | null,
+  page_height?: number | string | null,
+  page_num?: number | string | null,
+  cropBoxW?: number | string | null,
+  cropBoxH?: number | string | null,
+  page_time?: number | string | null,
+  order_num?: number | string | null,
+  thumb_url?: string | null,
+  title?: string | null,
+  description?: string | null,
+  clicks?: number | string | null,
+  view_duration_seconds?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listPageTimes
+
+`documents.listPageTimes`
+
+Read how many seconds each recipient spent on each page.
+
+**Risk:** `read`
+
+```ts
+await corsair.getaccept.api.documents.listPageTimes({ documentId: 'xy45za9' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `documentId` | `number \| string` | Yes | — |
+| `recipient_id` | `number \| string` | No | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pages` | `object[]` | Yes | — |
+| `page_count` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="pages full type">
+
+```text
+{
+  page_id?: number | string | null,
+  page_num?: number | string | null,
+  page_time?: number | string | null,
+  recipients?: {
+    recipient_id?: number | string | null,
+    page_time?: number | string | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## markLost
+
+`documents.markLost`
+
+Mark the deal of a document as lost.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.getaccept.api.documents.markLost({ id: 'xy45za9' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## markSigned
+
+`documents.markSigned`
+
+Mark a document as signed, with a signed file from files.upload if you have one. This cannot be undone.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.getaccept.api.documents.markSigned({
+	id: 'xy45za9',
+	body: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  file_id?: number | string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+
+## preview
+
+`documents.preview`
+
+Make a preview of a document or template with test data. Nothing is sent or saved.
+
+**Risk:** `read`
+
+```ts
+await corsair.getaccept.api.documents.preview({
+	id: 'xy45za9',
+	body: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name?: string,
+  type?: string,
+  value?: string | number,
+  external_id?: number | string,
+  company_name?: string,
+  company_number?: string,
+  recipients?: {
+    first_name?: string,
+    last_name?: string,
+    email?: string,
+    mobile?: string,
+    role?: string,
+    company_name?: string,
+    company_number?: string
+  }[],
+  custom_fields?: {
+    id?: number | string,
+    name?: string,
+    value: string | number | boolean
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `preview_url` | `string \| null` | No | — |
+
+
+
+---
+
+## publishRevision
+
+`documents.publishRevision`
+
+Show recipients the current content of a document that is already out. With send_document they get an email.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.getaccept.api.documents.publishRevision({
+	id: 'xy45za9',
+	body: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  message?: string,
+  send_document?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `Record<string, JsonValue> \| null`
+
+
+---
+
+## recallOrDelete
+
+`documents.recallOrDelete`
+
+Take back a sent document so nobody can sign it, or delete one for good if it was never sent or is already taken back.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.getaccept.api.documents.recallOrDelete({ id: 'xy45za9' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## seal
+
+`documents.seal`
+
+Lock a document and get a personal signing link for each recipient. GetAccept sends no email, so share the links yourself.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.getaccept.api.documents.seal({
+	id: 'xy45za9',
+	body: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | — |
+| `body` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  sender_id?: number | string,
+  sender_email?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `recipients` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="recipients full type">
+
+```text
+{
+  id?: number | string | null,
+  fullname?: string | null,
+  first_name?: string | null,
+  last_name?: string | null,
+  email?: string | null,
+  role?: string | null,
+  role_name?: string | null,
+  company_name?: string | null,
+  company_number?: string | null,
+  status?: string | null,
+  title?: string | null,
+  note?: string | null,
+  mobile?: string | null,
+  phone?: string | null,
+  thumb_url?: string | null,
+  order_num?: string | null,
+  document_url?: string | null,
+  contact_id?: number | string | null,
+  verify_company_number?: string | null,
+  signing_methods?: {
+    type?: string | null,
+    verified_name?: string | null,
+    verified_birthdate?: string | null,
+    verified_company_name?: string | null,
+    verified_company_number?: string | null,
+    verified_phone?: string | null,
+    signed_at?: string | null
+  }[] | null,
+  settings?: {
+    show_ssn_permission?: boolean | null,
+    exclude_verified_eid_signature?: boolean | null,
+    redact_date_of_birth?: boolean | null,
+    qes_allowed_methods?: string[] | null,
+    signing_group_id?: number | string | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## send
+
+`documents.send`
+
+Email a document to its recipients to read or sign. It must have the status draft.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.getaccept.api.documents.send({
+	id: 'xy45za9',
+	body: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | — |
+| `body` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  sender_id?: number | string,
+  sender_email?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `value` | `number \| string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `tags` | `string \| null` | No | — |
+| `thumb_url` | `string \| null` | No | — |
+| `external_id` | `number \| string \| null` | No | — |
+| `external_client_id` | `number \| string \| null` | No | — |
+| `external_editor_type` | `string \| null` | No | — |
+| `external_editor_id` | `number \| string \| null` | No | — |
+| `company_name` | `string \| null` | No | — |
+| `company_number` | `string \| null` | No | — |
+| `company_id` | `number \| string \| null` | No | — |
+| `company_logo_url` | `string \| null` | No | — |
+| `unique_id` | `number \| string \| null` | No | — |
+| `is_selfsign` | `boolean \| null` | No | — |
+| `is_signing_biometric` | `boolean \| null` | No | — |
+| `is_signing_initials` | `boolean \| null` | No | — |
+| `is_signing_forward` | `boolean \| null` | No | — |
+| `is_identify_recipient` | `boolean \| null` | No | — |
+| `is_private` | `boolean \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `send_date` | `string \| null` | No | — |
+| `sign_date` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `download_url` | `string \| null` | No | — |
+| `app_url` | `string \| null` | No | — |
+| `user_id` | `number \| string \| null` | No | — |
+| `sender_name` | `string \| null` | No | — |
+| `sender_thumb_url` | `string \| null` | No | — |
+| `sender_email` | `string \| null` | No | — |
+| `parent_id` | `number \| string \| null` | No | — |
+| `email_send_template_id` | `number \| string \| null` | No | — |
+| `email_send_subject` | `string \| null` | No | — |
+| `email_send_message` | `string \| null` | No | — |
+| `is_signing` | `boolean \| null` | No | — |
+| `is_signing_order` | `boolean \| null` | No | — |
+| `is_signed` | `boolean \| null` | No | — |
+| `expiration_date` | `string \| null` | No | — |
+| `is_scheduled_sending` | `boolean \| null` | No | — |
+| `scheduled_sending_time` | `string \| null` | No | — |
+| `is_reminder_sending` | `boolean \| null` | No | — |
+| `is_video` | `boolean \| null` | No | — |
+| `video_id` | `number \| string \| null` | No | — |
+| `is_auto_comment` | `boolean \| null` | No | — |
+| `auto_comment_text` | `string \| null` | No | — |
+| `is_auto_comment_email` | `boolean \| null` | No | — |
+| `auto_comment_email` | `string \| null` | No | — |
+| `entity_auto_comment_text` | `string \| null` | No | — |
+| `entity_auto_comment_email` | `string \| null` | No | — |
+| `field_count` | `number \| string \| null` | No | — |
+| `contract_start_date` | `string \| null` | No | — |
+| `contract_end_date` | `string \| null` | No | — |
+| `settings` | `object \| null` | No | — |
+| `preview_url` | `string \| null` | No | — |
+| `name_template` | `string \| null` | No | — |
+| `recipients` | `object[] \| null` | No | — |
+| `pages` | `object[] \| null` | No | — |
+| `page_count` | `number \| string \| null` | No | — |
+| `stats` | `object \| null` | No | — |
+| `attachments` | `object[] \| null` | No | — |
+| `rejection_reason` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="settings full type">
+
+```text
+{
+  qualifiedElectronicSignature?: boolean | null,
+  omitIpFromCertificate?: boolean | null,
+  verifyRecipientSsn?: boolean | null,
+  externalEidSignature?: boolean | null,
+  externalSignatureSettings?: {
+    identificationStages?: string[] | null,
+    signAttachments?: boolean | null,
+    fieldCapture?: string | null
+  } | null,
+  nameTemplate?: string | null,
+  expirationDays?: number | string | null,
+  blockRecipientInvite?: boolean | null,
+  signCopyEmails?: string[] | null,
+  contextualCommenting?: boolean | null,
+  redlining?: {
+    recipientSuggestions?: boolean | null,
+    internalSuggestions?: boolean | null
+  } | null,
+  comment?: {
+    disabled?: boolean | null,
+    disableAfterSign?: boolean | null
+  } | null,
+  signingGroups?: {
+    id?: number | string | null,
+    name?: string | null,
+    role?: string | null,
+    requiredSignatures?: number | string | null
+  }[] | null,
+  signRedirect?: string | null,
+  contractDatesFromSignDate?: {
+    length?: {
+      years?: number | string | null,
+      months?: number | string | null,
+      days?: number | string | null
+    } | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="recipients full type">
+
+```text
+{
+  fullname?: string | null,
+  first_name?: string | null,
+  last_name?: string | null,
+  email?: string | null,
+  mobile?: string | null,
+  thumb_url?: string | null,
+  role?: string | null,
+  company_name?: string | null,
+  company_number?: string | null,
+  order_num?: string | null,
+  note?: string | null,
+  title?: string | null,
+  status?: string | null,
+  settings?: {
+    show_ssn_permission?: boolean | null,
+    exclude_verified_eid_signature?: boolean | null,
+    redact_date_of_birth?: boolean | null,
+    qes_allowed_methods?: string[] | null,
+    signing_group_id?: number | string | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="pages full type">
+
+```text
+{
+  page_id?: number | string | null,
+  block_hash?: string | number | string | null,
+  video_hash?: string | number | string | null,
+  page_type?: number | string | null,
+  page_type_name?: string | null,
+  page_width?: number | string | null,
+  page_height?: number | string | null,
+  page_num?: number | string | null,
+  cropBoxW?: number | string | null,
+  cropBoxH?: number | string | null,
+  page_time?: number | string | null,
+  order_num?: number | string | null,
+  thumb_url?: string | null,
+  title?: string | null,
+  description?: string | null,
+  clicks?: number | string | null,
+  view_duration_seconds?: number | string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="stats full type">
+
+```text
+{
+  document_page_count?: number | string | null,
+  document_recipient_count?: number | string | null,
+  document_visit_count?: number | string | null,
+  document_visit_time?: number | string | null,
+  document_page_completion?: number | string | null,
+  document_viewer_count?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="attachments full type">
+
+```text
+{
+  document_attachment_id?: number | string | null,
+  attachment_id?: number | string | null,
+  attachment_type?: string | null,
+  attachment_title?: string | null,
+  attachment_description?: string | null,
+  attachment_extension?: string | null,
+  attachment_url?: string | null,
+  attachment_filename?: string | null,
+  restrict_access?: boolean | null,
+  access_recipient_names?: string[] | null,
+  require_view?: boolean | null,
+  preview_url?: string | null,
+  download_url?: string | null,
+  last_attachment_view?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## sendToRecipients
+
+`documents.sendToRecipients`
+
+Email a sealed document to some of its recipients.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.getaccept.api.documents.sendToRecipients({
+	id: 'xy45za9',
+	body: {
+		recipient_ids: ['b7cd8ef3'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  recipient_ids: (number | string)[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+
+## setExpiration
+
+`documents.setExpiration`
+
+Change when a document expires. Recipients get a message if you set send_notification.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.getaccept.api.documents.setExpiration({
+	id: 'xy45za9',
+	body: { expiration_date: '2026-01-15' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  expiration_date: string | number,
+  send_notification?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `number \| string \| null` | No | — |
+
+
+
+---
+
+## update
+
+`documents.update`
+
+Change a document: value, tags, dates, who can see it or who gets the signed copy. What you can change depends on its status.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.getaccept.api.documents.update({
+	id: 'xy45za9',
+	body: {},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  external_id?: number | string,
+  external_client_id?: number | string,
+  value?: number,
+  tags?: string,
+  is_private?: boolean | null,
+  comment_settings?: {
+    disabled?: boolean,
+    disable_after_sign?: boolean
+  },
+  sign_redirect?: string,
+  block_recipient_invite?: boolean,
+  sign_copy_emails?: string[] | null,
+  contract_dates_from_sign_date?: {
+    length?: {
+      years?: number,
+      months?: number,
+      days?: number
+    } | null
+  } | null,
+  contract_start_date?: number | string | null,
+  contract_end_date?: number | string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+
