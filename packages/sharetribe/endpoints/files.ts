@@ -1,5 +1,5 @@
 import type { CorsairEndpoint } from 'corsair/core';
-import { FileInputSchema, resolveFileInput } from 'corsair/http';
+import { ApiError, FileInputSchema, resolveFileInput } from 'corsair/http';
 import { z } from 'zod';
 import { sendAuthorized } from '../client';
 import type { SharetribeContext } from '../index';
@@ -136,7 +136,22 @@ export const uploadFile: CorsairEndpoint<
 			name,
 			{ body: { fileId: data.id } },
 			route('/file_uploads/create?expand=true'),
-		),
+		).catch((error) => {
+			if (!(error instanceof ApiError)) return undefined;
+			// The status decides what happens next, so it stays.
+			throw new ApiError(
+				error.request,
+				{
+					status: error.status,
+					ok: false,
+					statusText: 'Request failed',
+					url: name,
+					body: {},
+				},
+				error.message + ' File ' + data.id + ' was made, but is empty.',
+				{ retryAfter: error.retryAfter },
+			);
+		}),
 	);
 	if (!target.success)
 		throw new Error(

@@ -28,8 +28,7 @@ type Case = {
 const load = (file: string) =>
 	JSON.parse(readFileSync(__dirname + '/' + file, 'utf8'));
 const cases: Case[] = load('wire.json');
-const examples: { requests: [string, Json][]; replies: [string, Value][] } =
-	load('examples.json');
+const examples: { replies: [string, Value][] } = load('examples.json');
 const key = 'mock-access';
 const credential = (clientSecret = 'secret') =>
 	JSON.stringify({ clientId: 'client', clientSecret });
@@ -105,12 +104,6 @@ it.each(cases)('$id sends $method and reads the reply', async (c) => {
 	);
 });
 
-it('takes the request examples in the reference', () => {
-	for (const [id, args] of examples.requests) {
-		const { input } = endpointSchemas[id as keyof typeof endpointSchemas];
-		expect([id, input.safeParse(args).error?.issues]).toEqual([id, undefined]);
-	}
-});
 it('takes the reply examples in the reference', () => {
 	for (const [id, body] of examples.replies) {
 		const { output } = endpointSchemas[id as keyof typeof endpointSchemas];

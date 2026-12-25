@@ -82,6 +82,19 @@ it('says which file stayed empty when the storage refuses it', async () => {
 	expect(error.message).toContain(id + ' but did not get its content');
 	expect(error.message).not.toContain('private');
 });
+it('names the file when Sharetribe gives no address for it', async () => {
+	mock()
+		.mockResolvedValueOnce(made())
+		.mockResolvedValueOnce(Response.json({}, { status: 429 }))
+		.mockResolvedValueOnce(made())
+		.mockRejectedValueOnce(new Error('private'));
+	expect(
+		await endpoints.files.upload(ctx, { ownerId, file }).catch((e) => e),
+	).toMatchObject({ status: 429, message: expect.stringContaining(id) });
+	await expect(endpoints.files.upload(ctx, { ownerId, file })).rejects.toThrow(
+		id,
+	);
+});
 it('does not upload to an address without https', async () => {
 	const spy = mock()
 		.mockResolvedValueOnce(made())

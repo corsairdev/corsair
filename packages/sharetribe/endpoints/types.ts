@@ -11,6 +11,8 @@ const segment = identifier.refine(
 );
 // Amounts and counts come back as numbers or as decimal text.
 const numeric = z.union([z.number(), z.string()]);
+// Below, z.json() and open records stand where the reference gives no fixed shape,
+// or where the keys are the customer's own.
 // 2026-02-30 would otherwise become March 2.
 const exists = (v: string) => {
 	const date = new Date(v.slice(0, 10) + 'T00:00:00Z');
@@ -103,6 +105,15 @@ const plan = z.strictObject({
 	),
 });
 const attachments = z.array(z.strictObject({ fileId: guid }));
+// Two times with a comma between them. One of them can be left out.
+const span = z.string().refine((v) => {
+	const ends = v.split(',');
+	return (
+		ends.length === 2 &&
+		ends.some(Boolean) &&
+		ends.every((end) => !end || moment.safeParse(end).success)
+	);
+}, 'Send from,below');
 const permission = z.enum(['permission/allow', 'permission/deny']);
 const user = resource(
 	z.looseObject({
@@ -499,6 +510,7 @@ export const sharetribeEndpointInputSchemas = {
 				),
 			bounds: z
 				.string()
+				.regex(/^-?[\d.]+(,-?[\d.]+){3}$/)
 				.optional()
 				.describe(
 					'A box as NE latitude, NE longitude, SW latitude, SW longitude.',
@@ -716,6 +728,14 @@ export const sharetribeEndpointInputSchemas = {
 		listingId: guid,
 		start: moment.describe('At most 366 days back.'),
 		end: moment.describe('At most 366 days after the start.'),
+		page: z.number().int().min(1).optional(),
+		perPage: z
+			.number()
+			.int()
+			.min(1)
+			.max(100)
+			.optional()
+			.describe('100 by default.'),
 		include: names
 			.optional()
 			.describe('Related resources to return too, such as listing.'),
@@ -767,18 +787,12 @@ export const sharetribeEndpointInputSchemas = {
 			)
 			.min(1)
 			.optional(),
-		bookingStart: z
-			.string()
-			.regex(/,/)
+		bookingStart: span
 			.optional()
 			.describe(
 				'A range of times as from,below. Leave one side empty for an open end.',
 			),
-		bookingEnd: z
-			.string()
-			.regex(/,/)
-			.optional()
-			.describe('A range like bookingStart.'),
+		bookingEnd: span.optional().describe('A range like bookingStart.'),
 		protectedData: filter
 			.optional()
 			.describe(
@@ -886,6 +900,14 @@ export const sharetribeEndpointInputSchemas = {
 		listingId: guid,
 		start: moment.describe('At most 366 days back.'),
 		end: moment,
+		page: z.number().int().min(1).optional(),
+		perPage: z
+			.number()
+			.int()
+			.min(1)
+			.max(100)
+			.optional()
+			.describe('100 by default.'),
 		include: names
 			.optional()
 			.describe(

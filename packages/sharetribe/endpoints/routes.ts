@@ -222,7 +222,15 @@ export const routes = {
 	'availabilityExceptions.list': {
 		method: 'GET',
 		path: '/availability_exceptions/query',
-		query: ['listingId', 'start', 'end', 'include', 'fields'],
+		query: [
+			'listingId',
+			'start',
+			'end',
+			'page',
+			'perPage',
+			'include',
+			'fields',
+		],
 		riskLevel: 'read',
 		description:
 			'List the dates on which a listing has other seats than its plan says.',
@@ -330,7 +338,15 @@ export const routes = {
 	'stockAdjustments.list': {
 		method: 'GET',
 		path: '/stock_adjustments/query',
-		query: ['listingId', 'start', 'end', 'include', 'fields'],
+		query: [
+			'listingId',
+			'start',
+			'end',
+			'page',
+			'perPage',
+			'include',
+			'fields',
+		],
 		riskLevel: 'read',
 		description: 'List the changes to the stock of a listing, oldest first.',
 		lists: 'csv',
