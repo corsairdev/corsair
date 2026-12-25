@@ -816,6 +816,7 @@ export const BaseProviders = [
 	'mautic',
 	'memberful',
 	'memberpress',
+	'memos',
 	'meraki',
 	'metricool',
 	'nifty',
@@ -2763,6 +2764,7 @@ export const ProviderDisplayNames = {
 	mautic: 'Mautic',
 	memberful: 'Memberful',
 	memberpress: 'MemberPress',
+	memos: 'Memos',
 	meraki: 'Cisco Meraki',
 	metricool: 'Metricool',
 	nifty: 'Nifty',
@@ -4717,6 +4719,7 @@ export type AllProviders =
 	| 'mautic'
 	| 'memberful'
 	| 'memberpress'
+	| 'memos'
 	| 'meraki'
 	| 'metricool'
 	| 'nifty'
