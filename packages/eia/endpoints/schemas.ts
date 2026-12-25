@@ -54,7 +54,7 @@ export const Node = z.looseObject({
 	apiVersion: z.string().nullish(),
 });
 export const Facets = z.looseObject({
-	totalFacets: z.number().nullish(),
+	totalFacets: z.union([z.string(), z.number()]).nullish(),
 	facets: z
 		.looseObject({
 			id: z.string(),

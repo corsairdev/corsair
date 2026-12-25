@@ -22,7 +22,7 @@ pnpm add @corsair-dev/eia
 | `naturalGas.listFutures` | `eia.api.naturalGas.listFutures` | `read` | List prices of natural gas futures contracts. |
 | `outlook.listShortTerm` | `eia.api.outlook.listShortTerm` | `read` | List the Short-Term Energy Outlook: past values and the forecast of EIA for the next months. |
 | `petroleum.listSpotPrices` | `eia.api.petroleum.listSpotPrices` | `read` | List spot prices of crude oil and fuels, such as WTI crude. |
-| `series.get` | `eia.api.series.get` | `read` | Read a whole series by the ID that older EIA pages show, such as ELEC.SALES.CO-RES.A or PET.RWTC.D. |
+| `series.get` | `eia.api.series.get` | `read` | Read a series, up to 5000 rows a page, by the ID that older EIA pages show, such as ELEC.SALES.CO-RES.A or PET.RWTC.D. |
 
 ## Auth
 

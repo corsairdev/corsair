@@ -138,7 +138,7 @@ const operations = {
 		({ route, ...a }) => ({ path: `/v2/${route}/data`, query: dataQuery(a) }),
 	),
 	'series.get': operation(
-		'Read a whole series by the ID that older EIA pages show, such as ELEC.SALES.CO-RES.A or PET.RWTC.D.',
+		'Read a series, up to 5000 rows a page, by the ID that older EIA pages show, such as ELEC.SALES.CO-RES.A or PET.RWTC.D.',
 		z.strictObject({
 			series_id: z
 				.string()
@@ -148,9 +148,27 @@ const operations = {
 					'use an ID such as PET.RWTC.D',
 				)
 				.describe('ID of the series.'),
+			limit: z
+				.number()
+				.int()
+				.min(1)
+				.max(5000)
+				.default(5000)
+				.describe('Rows a page, up to 5000. The default is 5000.'),
+			offset: z
+				.number()
+				.int()
+				.min(0)
+				.optional()
+				.describe(
+					'Rows to skip, for the next page. `total` in the reply says how many rows there are.',
+				),
 		}),
 		Data,
-		({ series_id }) => ({ path: `/v2/seriesid/${series_id}` }),
+		({ series_id, limit, offset }) => ({
+			path: `/v2/seriesid/${series_id}`,
+			query: { length: limit, offset },
+		}),
 	),
 	'electricity.listRetailSales': operation(
 		'List the price, revenue, sales and number of customers of electricity by state and sector.',
