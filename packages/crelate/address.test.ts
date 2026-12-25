@@ -2,6 +2,8 @@ import { hidden, refuseHidden } from './address';
 
 test.each([
 	['https://example.org', 'https://example.org'],
+	['https://example.org/', 'https://example.org'],
+	['https://example.org/private/..', 'https://example.org'],
 	['https://example.org/hook', 'https://example.org/[set]'],
 	['https://example.org/?token=x', 'https://example.org/[set]'],
 	['https://example.org/#x', 'https://example.org/[set]'],

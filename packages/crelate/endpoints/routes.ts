@@ -1981,7 +1981,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			"Approve an application. The applicant becomes a contact and moves to the next stage. With MatchedContactId the application is merged into that contact. If the stage has an automatic email, such as a rejection, Crelate sends it at once, with no chance to edit it. The account's automations may message people.",
+			"Approve an application. The applicant becomes a contact in the pipeline of the job. With MatchedContactId the application is merged into that contact. If the stage has an automatic email, such as a rejection, Crelate sends it at once, with no chance to edit it. The account's automations may message people.",
 	},
 	'applications.block': {
 		method: 'POST',
@@ -1989,7 +1989,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			'Block an applicant. They are no longer shown, and Crelate discards any future application from them. With MatchedContactId the application is merged into that contact.',
+			'Block an applicant. They are no longer shown. The API reference says that Crelate discards any future application from them; its help pages say that those go to Manage Blocked. With MatchedContactId the application is merged into that contact.',
 	},
 	'applications.findMatches': {
 		method: 'GET',

@@ -20,6 +20,7 @@ const Metadata = {
 	Url: 'https://app.crelate.com/api3/webhooks',
 	Verb: 'GET',
 };
+// The data differs per operation, and some tests answer in a wrong shape, so no single type fits.
 const reply = (Data: unknown, Errors: object[] = [], status = 200) =>
 	mock.mockResolvedValueOnce(
 		Response.json({ Data, Errors, Metadata }, { status }),
@@ -234,8 +235,18 @@ test('refuses to save a masked value', async () => {
 		).rejects.toThrow('Crelate masks');
 	expect(mock).not.toHaveBeenCalled();
 	reply(id);
-	await api.contacts.update({ id, CustomFields: { Rating: '**' } });
-	expect(sent()).toEqual({ entity: { CustomFields: { Rating: '**' } } });
+	await api.contacts.update({ id, CustomFields: { Rating: '***' } });
+	expect(sent()).toEqual({ entity: { CustomFields: { Rating: '***' } } });
+	reply(id);
+	await api.notes.create({
+		Display: '*****',
+		ParentId: { EntityName: 'Contacts', Id: id },
+	});
+	await expect(
+		api.contacts.updateMany({
+			entities: [{ Id: id, CustomFields: { SSN: '***1234' } }],
+		}),
+	).rejects.toThrow('Crelate masks');
 });
 
 test('takes payments that add up', async () => {

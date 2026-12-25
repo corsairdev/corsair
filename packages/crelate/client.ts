@@ -40,10 +40,16 @@ function strip(value: unknown): unknown {
 	);
 }
 
+/** The custom fields in a request, also those of each record in a bulk change. */
+function customFields({ CustomFields, entities }: Loose) {
+	const rows = Array.isArray(entities) ? entities : [];
+	return [CustomFields, ...rows.map((row) => Object(row).CustomFields)];
+}
+
 /** Crelate shows a masked field as ***** or ***1234. Saving that would lose the real value. */
 // Arguments differ per operation.
 function refuseMasked(value: unknown) {
-	if (typeof value === 'string' && /^\*{3,}.{0,4}$/.test(value))
+	if (typeof value === 'string' && /^(\*{5,}|\*{3,}[^*\s]{4})$/.test(value))
 		throw new Error(
 			`${value.replace(/[^*]/g, '')} is a value that Crelate masks. Give the whole value, or leave the field out.`,
 		);
@@ -56,7 +62,7 @@ export async function send(resolved: string, id: Id, args: Loose) {
 	const { key }: { key: string } = JSON.parse(resolved);
 	const hooks = id.startsWith('webhooks.');
 	if (hooks) refuseHidden(args.url);
-	if (routes[id].riskLevel !== 'read') refuseMasked(args);
+	if (routes[id].riskLevel !== 'read') refuseMasked(customFields(args));
 	const { applicationId } = args;
 	const decision = /^applications\.(approve|reject|block)$/.test(id);
 	const reply = await run(

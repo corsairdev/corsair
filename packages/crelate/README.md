@@ -27,8 +27,8 @@ pnpm add @corsair-dev/crelate
 | `activities.list` | `crelate.api.activities.list` | `read` | List activities, such as calls, meetings and emails. |
 | `activities.update` | `crelate.api.activities.update` | `write` | Change an activity. Only what you send changes. |
 | `activityTypes.list` | `crelate.api.activityTypes.list` | `read` | List activity types. |
-| `applications.approve` | `crelate.api.applications.approve` | `destructive` | Approve an application. The applicant becomes a contact and moves to the next stage. With MatchedContactId the application is merged into that contact. If the stage has an automatic email, such as a rejection, Crelate sends it at once, with no chance to edit it. The account's automations may message people. |
-| `applications.block` | `crelate.api.applications.block` | `destructive` | Block an applicant. They are no longer shown, and Crelate discards any future application from them. With MatchedContactId the application is merged into that contact. |
+| `applications.approve` | `crelate.api.applications.approve` | `destructive` | Approve an application. The applicant becomes a contact in the pipeline of the job. With MatchedContactId the application is merged into that contact. If the stage has an automatic email, such as a rejection, Crelate sends it at once, with no chance to edit it. The account's automations may message people. |
+| `applications.block` | `crelate.api.applications.block` | `destructive` | Block an applicant. They are no longer shown. The API reference says that Crelate discards any future application from them; its help pages say that those go to Manage Blocked. With MatchedContactId the application is merged into that contact. |
 | `applications.findMatches` | `crelate.api.applications.findMatches` | `read` | Find contacts that may be the same person as an applicant. |
 | `applications.get` | `crelate.api.applications.get` | `read` | Get one application. |
 | `applications.getFields` | `crelate.api.applications.getFields` | `read` | Get the fields of job applications: which ones are required in this account, custom fields, statuses and picklist values. |

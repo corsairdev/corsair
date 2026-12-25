@@ -8231,7 +8231,7 @@ export const crelateEndpointInputSchemas = {
 			.min(1)
 			.optional()
 			.describe(
-				'Comma-separated sort options. Each option is a field name with an optional direction, e.g. "UserOpenDate desc". Default direction of ascending if not provided. A field can be sorted on when its ValidFor list in the jobs metadata (GET /jobs/info) includes "sort". When paging with offset, end with JobNum so jobs sharing a sort value are less likely to be repeated or skipped between pages, e.g.',
+				'Fields to sort by, each with an optional direction, such as "UserOpenDate desc". Without one it is ascending. When you page with offset, end with JobNum, so that jobs with the same value are less likely to be repeated or skipped. JobNum can be blank or double, so this does not fully prevent it.',
 			),
 		statuses: z
 			.array(z.string())
