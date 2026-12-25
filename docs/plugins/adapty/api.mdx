@@ -1,0 +1,2881 @@
+---
+title: "Adapty API reference"
+sidebarTitle: "API"
+description: "API reference for the Adapty plugin in Corsair: every `adapty.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Access Levels
+
+### grant
+
+`accessLevels.grant`
+
+Give a user paid access without a purchase, at once or from a date. Without expires_at it lasts for life. Adapty sends it to your webhook, not to analytics.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.adapty.api.accessLevels.grant({ access_level_id: 'premium', customer_user_id: 'user-123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `access_level_id` | `string \| number` | Yes | ID of the access level, from the Access Levels page |
+| `starts_at` | `string` | No | When the access starts, at once if you leave it out |
+| `expires_at` | `string` | No | When it ends. Leave out for access for life |
+| `customer_user_id` | `string` | No | Your own ID of the user. Give this or profile_id |
+| `profile_id` | `string` | No | Adapty ID of the profile. Give this or customer_user_id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  app_id?: string | number | null,
+  profile_id?: string | number | null,
+  customer_user_id?: string | number | null,
+  total_revenue_usd?: number | string | null,
+  segment_hash?: string | number | null,
+  timestamp?: number | string | null,
+  custom_attributes?: {
+    key?: string | number | null,
+    value?: string | number | number | string | null
+  }[] | null,
+  access_levels?: {
+    access_level_id?: string | number | null,
+    store?: string | number | null,
+    store_product_id?: string | number | null,
+    store_base_plan_id?: string | number | null,
+    store_transaction_id?: string | number | null,
+    store_original_transaction_id?: string | number | null,
+    offer?: {
+      category?: string | number | null,
+      type?: string | number | null,
+      id?: string | number | null
+    } | null,
+    starts_at?: string | number | null,
+    purchased_at?: string | number | null,
+    originally_purchased_at?: string | number | null,
+    expires_at?: string | number | null,
+    renewal_cancelled_at?: string | number | null,
+    billing_issue_detected_at?: string | number | null,
+    is_in_grace_period?: boolean | number | string | null,
+    cancellation_reason?: string | number | null
+  }[] | null,
+  subscriptions?: {
+    store?: string | number | null,
+    store_product_id?: string | number | null,
+    store_base_plan_id?: string | number | null,
+    store_transaction_id?: string | number | null,
+    store_original_transaction_id?: string | number | null,
+    offer?: {
+      category?: string | number | null,
+      type?: string | number | null,
+      id?: string | number | null
+    } | null,
+    environment?: string | number | null,
+    purchased_at?: string | number | null,
+    originally_purchased_at?: string | number | null,
+    expires_at?: string | number | null,
+    renewal_cancelled_at?: string | number | null,
+    billing_issue_detected_at?: string | number | null,
+    is_in_grace_period?: boolean | number | string | null,
+    cancellation_reason?: string | number | null,
+    commitment?: {
+      will_renew?: boolean | number | string | null,
+      billing_period_number?: number | string | null,
+      total_billing_periods?: number | string | null,
+      expires_at?: string | number | null
+    } | null
+  }[] | null,
+  non_subscriptions?: {
+    purchase_id?: string | number | null,
+    store?: string | number | null,
+    store_product_id?: string | number | null,
+    store_base_plan_id?: string | number | null,
+    store_transaction_id?: string | number | null,
+    store_original_transaction_id?: string | number | null,
+    purchased_at?: string | number | null,
+    environment?: string | number | null,
+    is_refund?: boolean | number | string | null,
+    is_consumable?: boolean | number | string | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### revoke
+
+`accessLevels.revoke`
+
+Take a paid access level from a user, at once unless you give revoke_at. The store keeps billing the user, and the next renewal gives the access back.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.adapty.api.accessLevels.revoke({ access_level_id: 'premium', customer_user_id: 'user-123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `access_level_id` | `string \| number` | Yes | ID of the access level, from the Access Levels page |
+| `revoke_at` | `string` | No | When the access ends. Leave out to end it now |
+| `customer_user_id` | `string` | No | Your own ID of the user. Give this or profile_id |
+| `profile_id` | `string` | No | Adapty ID of the profile. Give this or customer_user_id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  app_id?: string | number | null,
+  profile_id?: string | number | null,
+  customer_user_id?: string | number | null,
+  total_revenue_usd?: number | string | null,
+  segment_hash?: string | number | null,
+  timestamp?: number | string | null,
+  custom_attributes?: {
+    key?: string | number | null,
+    value?: string | number | number | string | null
+  }[] | null,
+  access_levels?: {
+    access_level_id?: string | number | null,
+    store?: string | number | null,
+    store_product_id?: string | number | null,
+    store_base_plan_id?: string | number | null,
+    store_transaction_id?: string | number | null,
+    store_original_transaction_id?: string | number | null,
+    offer?: {
+      category?: string | number | null,
+      type?: string | number | null,
+      id?: string | number | null
+    } | null,
+    starts_at?: string | number | null,
+    purchased_at?: string | number | null,
+    originally_purchased_at?: string | number | null,
+    expires_at?: string | number | null,
+    renewal_cancelled_at?: string | number | null,
+    billing_issue_detected_at?: string | number | null,
+    is_in_grace_period?: boolean | number | string | null,
+    cancellation_reason?: string | number | null
+  }[] | null,
+  subscriptions?: {
+    store?: string | number | null,
+    store_product_id?: string | number | null,
+    store_base_plan_id?: string | number | null,
+    store_transaction_id?: string | number | null,
+    store_original_transaction_id?: string | number | null,
+    offer?: {
+      category?: string | number | null,
+      type?: string | number | null,
+      id?: string | number | null
+    } | null,
+    environment?: string | number | null,
+    purchased_at?: string | number | null,
+    originally_purchased_at?: string | number | null,
+    expires_at?: string | number | null,
+    renewal_cancelled_at?: string | number | null,
+    billing_issue_detected_at?: string | number | null,
+    is_in_grace_period?: boolean | number | string | null,
+    cancellation_reason?: string | number | null,
+    commitment?: {
+      will_renew?: boolean | number | string | null,
+      billing_period_number?: number | string | null,
+      total_billing_periods?: number | string | null,
+      expires_at?: string | number | null
+    } | null
+  }[] | null,
+  non_subscriptions?: {
+    purchase_id?: string | number | null,
+    store?: string | number | null,
+    store_product_id?: string | number | null,
+    store_base_plan_id?: string | number | null,
+    store_transaction_id?: string | number | null,
+    store_original_transaction_id?: string | number | null,
+    purchased_at?: string | number | null,
+    environment?: string | number | null,
+    is_refund?: boolean | number | string | null,
+    is_consumable?: boolean | number | string | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Analytics
+
+### getChart
+
+`analytics.getChart`
+
+Get one chart: revenue, MRR, subscriptions, trials, refunds, installs and more. Revenue counts on the day of the transaction. For revenue by install day use analytics.getCohorts. Adapty allows two reports a second.
+
+**Risk:** `read`
+
+```ts
+await corsair.adapty.api.analytics.getChart({
+	chart_id: 'revenue',
+	filters: {
+		date: ['2026-11-01', '2026-11-30'],
+		country: ['us'],
+	},
+	timezone: 'Europe/Berlin',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `chart_id` | `revenue \| mrr \| arr \| arppu \| subscriptions_active \| subscriptions_new \| subscriptions_renewal_cancelled \| subscriptions_expired \| trials_active \| trials_new \| trials_renewal_cancelled \| trials_expired \| grace_period \| billing_issue \| refund_events \| refund_money \| non_subscriptions \| arpu \| installs` | Yes | Chart |
+| `filters` | `object` | Yes | date is one day, or the first and last day. store_product_id needs the store in front, such as app_store:premium_monthly. placement_id, audience_id, paywall_id, flow_id and segment_id are the UUIDs in dashboard addresses |
+| `period_unit` | `month \| day \| week \| quarter \| year` | No | Size of one step |
+| `date_type` | `purchase_date \| profile_install_date` | No | Count by the day of the purchase or by the day of the install |
+| `segmentation` | `period \| renewal_status \| cancellation_reason \| store_product_id \| country \| store \| paywall_id \| audience_id \| placement_id \| flow_id \| flow_screen_id \| segment_id \| duration \| offer_category \| offer_type \| offer_id \| attribution_source \| attribution_status \| attribution_channel \| attribution_campaign \| attribution_adgroup \| attribution_adset \| attribution_creative \| day \| week \| month \| year` | No | Split into one series per value of this |
+| `timezone` | `string` | No | Time zone that days are counted in, such as Europe/Berlin |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  date: string[],
+  compare_date?: string[],
+  country?: string[],
+  store?: string[],
+  store_product_id?: string[],
+  duration?: string[],
+  virtual_currency?: string[],
+  attribution_source?: string[],
+  attribution_status?: string[],
+  attribution_channel?: string[],
+  attribution_campaign?: string[],
+  attribution_adgroup?: string[],
+  attribution_adset?: string[],
+  attribution_creative?: string[],
+  offer_category?: string[],
+  offer_type?: string[],
+  offer_id?: string[],
+  flow_screen_id?: string[],
+  placement_id?: string[],
+  audience_id?: string[],
+  paywall_id?: string[],
+  flow_id?: string[],
+  segment_id?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+Record<string, {
+  data?: Record<string, JsonValue>[] | null,
+  value?: number | string | null,
+  value_from?: number | string | null,
+  value_to?: number | string | null,
+  compare_value_from?: number | string | null,
+  compare_value_to?: number | string | null,
+  title?: string | number | null,
+  type?: string | number | null,
+  default_aggregation?: string | number | null,
+  description?: string | number | null,
+  metric_name?: string | number | null,
+  is_json?: boolean | number | string | null,
+  unit?: string | number | null,
+  recommended_period?: {
+    date_from?: string | number | null,
+    date_to?: string | number | null,
+    period_unit?: string | number | null
+  } | null
+}>
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### getCohorts
+
+`analytics.getCohorts`
+
+Follow groups of users by install date: revenue, proceeds, subscribers and averages per period. Revenue counts on the day of the install, as in ad managers. Adapty allows two reports a second.
+
+**Risk:** `read`
+
+```ts
+await corsair.adapty.api.analytics.getCohorts({
+	filters: {
+		date: ['2026-11-01', '2026-11-30'],
+		country: ['us'],
+	},
+	timezone: 'Europe/Berlin',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filters` | `object` | Yes | date is one day, or the first and last day. store_product_id needs the store in front, such as app_store:premium_monthly. placement_id, audience_id, paywall_id, flow_id and segment_id are the UUIDs in dashboard addresses |
+| `period_unit` | `month \| day \| week \| quarter \| year` | No | Size of one step |
+| `period_type` | `renewals \| days` | No | Count by renewals or by days |
+| `value_type` | `absolute \| relative` | No | How values are shown |
+| `value_field` | `revenue \| arppu \| arpu \| arpas \| subscribers \| subscriptions` | No | Value |
+| `accounting_type` | `revenue \| proceeds \| net_revenue` | No | proceeds is after store fees, net_revenue after fees and taxes |
+| `renewal_days` | `number[]` | No | Days since the install, for period_type days |
+| `prediction_months` | `3 \| 6 \| 9 \| 12 \| 18 \| 24` | No | Months to predict |
+| `timezone` | `string` | No | Time zone that days are counted in, such as Europe/Berlin |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  date: string[],
+  compare_date?: string[],
+  country?: string[],
+  store?: string[],
+  store_product_id?: string[],
+  duration?: string[],
+  virtual_currency?: string[],
+  attribution_source?: string[],
+  attribution_status?: string[],
+  attribution_channel?: string[],
+  attribution_campaign?: string[],
+  attribution_adgroup?: string[],
+  attribution_adset?: string[],
+  attribution_creative?: string[],
+  offer_category?: string[],
+  offer_type?: string[],
+  offer_id?: string[],
+  flow_screen_id?: string[],
+  placement_id?: string[],
+  audience_id?: string[],
+  paywall_id?: string[],
+  flow_id?: string[],
+  segment_id?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  segment_start_date?: string | number | null,
+  type?: string | number | null,
+  title?: string | number | null,
+  total_installs?: number | string | null,
+  total_subscriptions?: number | string | null,
+  total_paid_subscribers?: number | string | null,
+  total_revenue_usd?: number | string | null,
+  total_proceeds_usd?: number | string | null,
+  total_net_revenue_usd?: number | string | null,
+  total_anrpas_usd?: number | string | null,
+  total_appas_usd?: number | string | null,
+  total_arpas_usd?: number | string | null,
+  total_anrppu_usd?: number | string | null,
+  total_apppu_usd?: number | string | null,
+  total_arppu_usd?: number | string | null,
+  total_anrpu_usd?: number | string | null,
+  total_appu_usd?: number | string | null,
+  total_arpu_usd?: number | string | null,
+  predict?: Record<string, JsonValue> | null,
+  values?: {
+    arpas_usd?: number | string | null,
+    appas_usd?: number | string | null,
+    anrpas_usd?: number | string | null,
+    anrppu_usd?: number | string | null,
+    apppu_usd?: number | string | null,
+    arppu_usd?: number | string | null,
+    anrpu_usd?: number | string | null,
+    appu_usd?: number | string | null,
+    arpu_usd?: number | string | null,
+    installs?: number | string | null,
+    period?: number | string | null,
+    revenue_usd?: number | string | null,
+    proceeds_usd?: number | string | null,
+    net_revenue_usd?: number | string | null,
+    revenue_relative?: number | string | null,
+    proceeds_relative?: number | string | null,
+    net_revenue_relative?: number | string | null,
+    subscriptions?: number | string | null,
+    subscriptions_relative?: number | string | null,
+    subscribers?: number | string | null,
+    subscribers_relative?: number | string | null,
+    currently_active_period?: boolean | number | string | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### getConversion
+
+`analytics.getConversion`
+
+Get the conversion rate between two subscription states. Adapty allows two reports a second.
+
+**Risk:** `read`
+
+```ts
+await corsair.adapty.api.analytics.getConversion({
+	filters: {
+		date: ['2026-11-01', '2026-11-30'],
+		country: ['us'],
+	},
+	from_period: '1',
+	to_period: '6+',
+	timezone: 'Europe/Berlin',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filters` | `object` | Yes | date is one day, or the first and last day. store_product_id needs the store in front, such as app_store:premium_monthly. placement_id, audience_id, paywall_id, flow_id and segment_id are the UUIDs in dashboard addresses |
+| `from_period` | `string \| null` | Yes | State to start from, as the Conversion page of Adapty numbers it. 1 is the first payment. Adapty lists no other values |
+| `to_period` | `string` | Yes | State to reach, such as 6+ for more than 6 periods |
+| `period_unit` | `day \| week \| month \| quarter \| year` | No | Size of one step |
+| `date_type` | `purchase_date \| profile_install_date` | No | Count by the day of the purchase or by the day of the install |
+| `segmentation` | `period \| renewal_status \| cancellation_reason \| store_product_id \| country \| store \| paywall_id \| audience_id \| placement_id \| flow_id \| flow_screen_id \| segment_id \| duration \| offer_category \| offer_type \| offer_id \| attribution_source \| attribution_status \| attribution_channel \| attribution_campaign \| attribution_adgroup \| attribution_adset \| attribution_creative \| day \| week \| month \| year` | No | Split into one series per value of this |
+| `timezone` | `string` | No | Time zone that days are counted in, such as Europe/Berlin |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  date: string[],
+  compare_date?: string[],
+  country?: string[],
+  store?: string[],
+  store_product_id?: string[],
+  duration?: string[],
+  virtual_currency?: string[],
+  attribution_source?: string[],
+  attribution_status?: string[],
+  attribution_channel?: string[],
+  attribution_campaign?: string[],
+  attribution_adgroup?: string[],
+  attribution_adset?: string[],
+  attribution_creative?: string[],
+  offer_category?: string[],
+  offer_type?: string[],
+  offer_id?: string[],
+  flow_screen_id?: string[],
+  placement_id?: string[],
+  audience_id?: string[],
+  paywall_id?: string[],
+  flow_id?: string[],
+  segment_id?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `Record<string, JsonValue>[] \| null` | No | — |
+| `value` | `number \| string` | Yes | — |
+| `value_from` | `number \| string \| null` | No | — |
+| `value_to` | `number \| string \| null` | No | — |
+| `compare_value_from` | `number \| string \| null` | No | — |
+| `compare_value_to` | `number \| string \| null` | No | — |
+| `title` | `string \| number \| null` | No | — |
+| `type` | `string \| number \| null` | No | — |
+| `default_aggregation` | `string \| number \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+| `metric_name` | `string \| number \| null` | No | — |
+| `is_json` | `boolean \| number \| string \| null` | No | — |
+| `unit` | `string \| number \| null` | No | — |
+| `recommended_period` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="recommended_period full type">
+
+```text
+{
+  date_from?: string | number | null,
+  date_to?: string | number | null,
+  period_unit?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### getFunnel
+
+`analytics.getFunnel`
+
+Get the funnel from install and paywall to trial, payment and renewals, with drop-off and churn reasons. Adapty allows two reports a second.
+
+**Risk:** `read`
+
+```ts
+await corsair.adapty.api.analytics.getFunnel({
+	filters: {
+		date: ['2026-11-01', '2026-11-30'],
+		country: ['us'],
+	},
+	timezone: 'Europe/Berlin',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filters` | `object` | Yes | date is one day, or the first and last day. store_product_id needs the store in front, such as app_store:premium_monthly. placement_id, audience_id, paywall_id, flow_id and segment_id are the UUIDs in dashboard addresses |
+| `show_value_as` | `both \| absolute \| relative` | No | How values are shown |
+| `segmentation` | `period \| renewal_status \| cancellation_reason \| store_product_id \| country \| store \| paywall_id \| audience_id \| placement_id \| flow_id \| flow_screen_id \| segment_id \| duration \| offer_category \| offer_type \| offer_id \| attribution_source \| attribution_status \| attribution_channel \| attribution_campaign \| attribution_adgroup \| attribution_adset \| attribution_creative \| day \| week \| month \| year` | No | Split into one series per value of this |
+| `timezone` | `string` | No | Time zone that days are counted in, such as Europe/Berlin |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  date: string[],
+  compare_date?: string[],
+  country?: string[],
+  store?: string[],
+  store_product_id?: string[],
+  duration?: string[],
+  virtual_currency?: string[],
+  attribution_source?: string[],
+  attribution_status?: string[],
+  attribution_channel?: string[],
+  attribution_campaign?: string[],
+  attribution_adgroup?: string[],
+  attribution_adset?: string[],
+  attribution_creative?: string[],
+  offer_category?: string[],
+  offer_type?: string[],
+  offer_id?: string[],
+  flow_screen_id?: string[],
+  placement_id?: string[],
+  audience_id?: string[],
+  paywall_id?: string[],
+  flow_id?: string[],
+  segment_id?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  title?: string | number | null,
+  type?: string | number | null,
+  values?: {
+    period?: number | string | null,
+    title?: string | number | null,
+    value?: number | string | null,
+    value_relative?: number | string | null,
+    relative_changes?: number | string | null,
+    following_changes?: {
+      title?: string | number | null,
+      value?: number | string | null,
+      value_relative?: number | string | null
+    } | null,
+    churn_reason_title?: string | number | null,
+    churn_reasons?: Record<string, JsonValue>[] | null,
+    values?: Record<string, JsonValue>[] | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### getLtv
+
+`analytics.getLtv`
+
+Get the lifetime value of customers as revenue, proceeds and net revenue. Adapty allows two reports a second.
+
+**Risk:** `read`
+
+```ts
+await corsair.adapty.api.analytics.getLtv({
+	filters: {
+		date: ['2026-11-01', '2026-11-30'],
+		country: ['us'],
+	},
+	timezone: 'Europe/Berlin',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filters` | `object` | Yes | date is one day, or the first and last day. store_product_id needs the store in front, such as app_store:premium_monthly. placement_id, audience_id, paywall_id, flow_id and segment_id are the UUIDs in dashboard addresses |
+| `period_unit` | `month \| day \| week \| quarter \| year` | No | Size of one step |
+| `period_type` | `renewals \| days` | No | Count by renewals or by days |
+| `segmentation` | `period \| renewal_status \| cancellation_reason \| store_product_id \| country \| store \| paywall_id \| audience_id \| placement_id \| flow_id \| flow_screen_id \| segment_id \| duration \| offer_category \| offer_type \| offer_id \| attribution_source \| attribution_status \| attribution_channel \| attribution_campaign \| attribution_adgroup \| attribution_adset \| attribution_creative \| day \| week \| month \| year` | No | Split into one series per value of this |
+| `timezone` | `string` | No | Time zone that days are counted in, such as Europe/Berlin |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  date: string[],
+  compare_date?: string[],
+  country?: string[],
+  store?: string[],
+  store_product_id?: string[],
+  duration?: string[],
+  virtual_currency?: string[],
+  attribution_source?: string[],
+  attribution_status?: string[],
+  attribution_channel?: string[],
+  attribution_campaign?: string[],
+  attribution_adgroup?: string[],
+  attribution_adset?: string[],
+  attribution_creative?: string[],
+  offer_category?: string[],
+  offer_type?: string[],
+  offer_id?: string[],
+  flow_screen_id?: string[],
+  placement_id?: string[],
+  audience_id?: string[],
+  paywall_id?: string[],
+  flow_id?: string[],
+  segment_id?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `revenue` | `object \| null` | No | — |
+| `proceeds` | `object \| null` | No | — |
+| `net_revenue` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="revenue full type">
+
+```text
+{
+  data?: {
+    title?: string | number | null,
+    type?: string | number | null,
+    value?: number | string | null,
+    values?: Record<string, JsonValue>[] | null,
+    cohort_size?: number | string | null
+  }[] | null,
+  description?: string | number | null,
+  value?: number | string | null,
+  unit?: string | number | null,
+  title?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="proceeds full type">
+
+```text
+{
+  data?: {
+    title?: string | number | null,
+    type?: string | number | null,
+    value?: number | string | null,
+    values?: Record<string, JsonValue>[] | null,
+    cohort_size?: number | string | null
+  }[] | null,
+  description?: string | number | null,
+  value?: number | string | null,
+  unit?: string | number | null,
+  title?: string | number | null
+} | null
+```
+</Accordion>
+
+<Accordion title="net_revenue full type">
+
+```text
+{
+  data?: {
+    title?: string | number | null,
+    type?: string | number | null,
+    value?: number | string | null,
+    values?: Record<string, JsonValue>[] | null,
+    cohort_size?: number | string | null
+  }[] | null,
+  description?: string | number | null,
+  value?: number | string | null,
+  unit?: string | number | null,
+  title?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### getRetention
+
+`analytics.getRetention`
+
+See how many subscribers stay over time. Adapty allows two reports a second.
+
+**Risk:** `read`
+
+```ts
+await corsair.adapty.api.analytics.getRetention({
+	filters: {
+		date: ['2026-11-01', '2026-11-30'],
+		country: ['us'],
+	},
+	timezone: 'Europe/Berlin',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `filters` | `object` | Yes | date is one day, or the first and last day. store_product_id needs the store in front, such as app_store:premium_monthly. placement_id, audience_id, paywall_id, flow_id and segment_id are the UUIDs in dashboard addresses |
+| `segmentation` | `period \| renewal_status \| cancellation_reason \| store_product_id \| country \| store \| paywall_id \| audience_id \| placement_id \| flow_id \| flow_screen_id \| segment_id \| duration \| offer_category \| offer_type \| offer_id \| attribution_source \| attribution_status \| attribution_channel \| attribution_campaign \| attribution_adgroup \| attribution_adset \| attribution_creative \| day \| week \| month \| year` | No | Split into one series per value of this |
+| `use_trial` | `boolean` | No | Start from the trial |
+| `timezone` | `string` | No | Time zone that days are counted in, such as Europe/Berlin |
+
+<AccordionGroup>
+<Accordion title="filters full type">
+
+```text
+{
+  date: string[],
+  compare_date?: string[],
+  country?: string[],
+  store?: string[],
+  store_product_id?: string[],
+  duration?: string[],
+  virtual_currency?: string[],
+  attribution_source?: string[],
+  attribution_status?: string[],
+  attribution_channel?: string[],
+  attribution_campaign?: string[],
+  attribution_adgroup?: string[],
+  attribution_adset?: string[],
+  attribution_creative?: string[],
+  offer_category?: string[],
+  offer_type?: string[],
+  offer_id?: string[],
+  flow_screen_id?: string[],
+  placement_id?: string[],
+  audience_id?: string[],
+  paywall_id?: string[],
+  flow_id?: string[],
+  segment_id?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `Record<string, JsonValue>[]` | Yes | — |
+| `title` | `string \| number \| null` | No | — |
+| `metric_name` | `string \| number \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+| `value_type` | `string \| number \| null` | No | — |
+
+
+
+---
+
+### listPlacements
+
+`analytics.listPlacements`
+
+List the placements of one type with their audiences, segments, A/B tests and what each audience gets. Adapty allows two reports a second.
+
+**Risk:** `read`
+
+```ts
+await corsair.adapty.api.analytics.listPlacements({ placement_type: 'paywall' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `placement_type` | `paywall \| onboarding \| flow` | Yes | Type of placement |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `paywall_placements` | `object[] \| null` | No | — |
+| `onboarding_placements` | `object[] \| null` | No | — |
+| `flow_placements` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="paywall_placements full type">
+
+```text
+{
+  developer_id?: string | number | null,
+  placement_name?: string | number | null,
+  audience_name?: string | number | null,
+  segment_name?: string | number | null,
+  cross_placement_ab_test_name?: string | number | null,
+  ab_test_name?: string | number | null,
+  paywall_name?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="onboarding_placements full type">
+
+```text
+{
+  developer_id?: string | number | null,
+  placement_name?: string | number | null,
+  audience_name?: string | number | null,
+  segment_name?: string | number | null,
+  cross_placement_ab_test_name?: string | number | null,
+  ab_test_name?: string | number | null,
+  onboarding_name?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="flow_placements full type">
+
+```text
+{
+  developer_id?: string | number | null,
+  placement_name?: string | number | null,
+  audience_name?: string | number | null,
+  segment_name?: string | number | null,
+  cross_placement_ab_test_name?: string | number | null,
+  ab_test_name?: string | number | null,
+  flow_name?: string | number | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Currency
+
+### createTransaction
+
+`currency.createTransaction`
+
+Add virtual currency to a user with a positive amount, or take it with a negative one. All items are applied, or none. Give an idempotency_key: after an unclear outcome, the same key within an hour does not count twice.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.adapty.api.currency.createTransaction({
+	items: [{ currency_code: 'COINS', amount: 500 }],
+	customer_user_id: 'user-123',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | Up to 20 changes, one per currency. A positive amount adds, a negative one takes away |
+| `operation` | `reward \| top_up \| refund \| spend \| spend_reversal \| reward_reversal \| exchange \| expiry \| migration \| adjustment` | No | What it means. Adapty needs this for its currency analytics |
+| `feature` | `string` | No | What it was spent on or given for: one word, or two with a dot between |
+| `customer_placement_id` | `string` | No | Screen of your app where it happened, your own ID |
+| `reference_id` | `string` | No | ID in your own system, such as a support ticket. No personal data |
+| `metadata` | `Record<string, string>` | No | Up to 5 notes of your own |
+| `is_sandbox` | `boolean` | No | true for a test |
+| `store` | `string` | No | Store of the purchase this belongs to. If that purchase is refunded, Adapty takes the currency back, except in a custom store. Give it with store_transaction_id |
+| `store_transaction_id` | `string` | No | Transaction ID of that purchase |
+| `customer_user_id` | `string` | No | Your own ID of the user. Give this or profile_id |
+| `profile_id` | `string` | No | Adapty ID of the profile. Give this or customer_user_id |
+| `idempotency_key` | `string` | No | A new random UUID v4 for this change. Use the same one only to repeat it |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  currency_code: string,
+  amount: number
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `transaction_id` | `string \| number` | Yes | — |
+| `transaction_type` | `string \| number \| null` | No | — |
+| `items` | `object[] \| null` | No | — |
+| `metadata` | `Record<string, string \| number> \| null` | No | — |
+| `operation` | `string \| number \| null` | No | — |
+| `feature` | `string \| number \| null` | No | — |
+| `customer_placement_id` | `string \| number \| null` | No | — |
+| `reference_id` | `string \| number \| null` | No | — |
+| `is_sandbox` | `boolean \| number \| string \| null` | No | — |
+| `store` | `string \| number \| null` | No | — |
+| `store_transaction_id` | `string \| number \| null` | No | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `response_created_at` | `number \| string \| null` | No | — |
+| `balances` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  currency_code?: string | number | null,
+  amount?: number | string | null,
+  balance_after?: number | string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="balances full type">
+
+```text
+{
+  code?: string | number | null,
+  name?: string | number | null,
+  balance?: number | string | null,
+  held?: number | string | null,
+  available?: number | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### listBalances
+
+`currency.listBalances`
+
+Read the balance of every virtual currency for a user, with what expires when.
+
+**Risk:** `read`
+
+```ts
+await corsair.adapty.api.currency.listBalances({ customer_user_id: 'user-123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customer_user_id` | `string` | No | Your own ID of the user. Give this or profile_id |
+| `profile_id` | `string` | No | Adapty ID of the profile. Give this or customer_user_id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `response_created_at` | `number \| string \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  code?: string | number | null,
+  name?: string | number | null,
+  balance?: number | string | null,
+  held?: number | string | null,
+  available?: number | string | null,
+  expiry?: {
+    non_expiring?: number | string | null,
+    expiring?: {
+      amount?: number | string | null,
+      expires_at?: string | number | null
+    }[] | null,
+    expiring_later?: number | string | null,
+    expired?: number | string | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### listTransactions
+
+`currency.listTransactions`
+
+List the virtual currency history of a user, newest first. Go on with pagination.next_cursor until it is null.
+
+**Risk:** `read`
+
+```ts
+await corsair.adapty.api.currency.listTransactions({ customer_user_id: 'user-123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `currency_code` | `string` | No | Only this currency |
+| `cursor` | `string` | No | From pagination.next_cursor of the last reply |
+| `limit` | `number` | No | How many to return |
+| `customer_user_id` | `string` | No | Your own ID of the user. Give this or profile_id |
+| `profile_id` | `string` | No | Adapty ID of the profile. Give this or customer_user_id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `pagination` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  transaction_id?: string | number | null,
+  transaction_type?: string | number | null,
+  items?: {
+    currency_code?: string | number | null,
+    amount?: number | string | null,
+    balance_after?: number | string | null
+  }[] | null,
+  metadata?: Record<string, string | number> | null,
+  operation?: string | number | null,
+  feature?: string | number | null,
+  customer_placement_id?: string | number | null,
+  reference_id?: string | number | null,
+  is_sandbox?: boolean | number | string | null,
+  store?: string | number | null,
+  store_transaction_id?: string | number | null,
+  created_at?: string | number | null
+}[]
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  next_cursor?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Integration Ids
+
+### get
+
+`integrationIds.get`
+
+Read the IDs this user has in other tools, such as Amplitude, AppsFlyer, Mixpanel and Firebase.
+
+**Risk:** `read`
+
+```ts
+await corsair.adapty.api.integrationIds.get({ customer_user_id: 'user-123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customer_user_id` | `string` | No | Your own ID of the user. Give this or profile_id |
+| `profile_id` | `string` | No | Adapty ID of the profile. Give this or customer_user_id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `adjust_device_id` | `string \| number \| null` | No | — |
+| `airbridge_device_id` | `string \| number \| null` | No | — |
+| `amplitude_device_id` | `string \| number \| null` | No | — |
+| `amplitude_user_id` | `string \| number \| null` | No | — |
+| `appmetrica_device_id` | `string \| number \| null` | No | — |
+| `appmetrica_profile_id` | `string \| number \| null` | No | — |
+| `appsflyer_id` | `string \| number \| null` | No | — |
+| `branch_id` | `string \| number \| null` | No | — |
+| `facebook_anonymous_id` | `string \| number \| null` | No | — |
+| `firebase_app_instance_id` | `string \| number \| null` | No | — |
+| `mixpanel_user_id` | `string \| number \| null` | No | — |
+| `one_signal_player_id` | `string \| number \| null` | No | — |
+| `one_signal_subscription_id` | `string \| number \| null` | No | — |
+| `posthog_distinct_user_id` | `string \| number \| null` | No | — |
+| `pushwoosh_hwid` | `string \| number \| null` | No | — |
+| `tenjin_analytics_installation_id` | `string \| number \| null` | No | — |
+
+
+
+---
+
+### set
+
+`integrationIds.set`
+
+Save the IDs this user has in other tools. Adapty uses them when it sends events there.
+
+**Risk:** `write`
+
+```ts
+await corsair.adapty.api.integrationIds.set({ mixpanel_user_id: 'mixpanel-123', customer_user_id: 'user-123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `adjust_device_id` | `string \| number` | No | Adjust device ID |
+| `airbridge_device_id` | `string \| number` | No | Airbridge device ID |
+| `amplitude_device_id` | `string \| number` | No | Amplitude device ID |
+| `amplitude_user_id` | `string \| number` | No | Amplitude user ID |
+| `appmetrica_device_id` | `string \| number` | No | AppMetrica device ID |
+| `appmetrica_profile_id` | `string \| number` | No | AppMetrica profile ID |
+| `appsflyer_id` | `string \| number` | No | AppsFlyer ID |
+| `branch_id` | `string \| number` | No | Branch ID |
+| `facebook_anonymous_id` | `string \| number` | No | Facebook anonymous ID |
+| `firebase_app_instance_id` | `string \| number` | No | Firebase app instance ID |
+| `mixpanel_user_id` | `string \| number` | No | Mixpanel user ID |
+| `one_signal_player_id` | `string \| number` | No | OneSignal player ID, the older kind |
+| `one_signal_subscription_id` | `string \| number` | No | OneSignal subscription ID |
+| `posthog_distinct_user_id` | `string \| number` | No | PostHog distinct ID |
+| `pushwoosh_hwid` | `string` | No | Pushwoosh hardware ID |
+| `tenjin_analytics_installation_id` | `string \| number` | No | Tenjin installation ID |
+| `customer_user_id` | `string` | No | Your own ID of the user. Give this or profile_id |
+| `profile_id` | `string` | No | Adapty ID of the profile. Give this or customer_user_id |
+
+
+
+**Output:** `null`
+
+
+---
+
+## Mail
+
+### deleteProfile
+
+`mail.deleteProfile`
+
+Erase the personal data of one person in Adapty Mail and cancel their scheduled emails. It cannot be taken back. Adapty Mail looks by external_profile_id first, then customer_user_id, then email. The address is not blocked afterwards.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.adapty.api.mail.deleteProfile({ external_profile_id: 'user_12345' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `external_profile_id` | `string \| number` | No | Stable ID of the user in your app. Never a per-install ID |
+| `customer_user_id` | `string \| number` | No | ID of the user in your own system, if Adapty knows it too |
+| `email` | `string` | No | Email address |
+
+
+
+**Output:** `null`
+
+
+---
+
+### saveProfile
+
+`mail.saveProfile`
+
+Add or update a person in Adapty Mail. This can start email sequences: a person without email_consent gets marketing email. The email address is fixed once saved.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.adapty.api.mail.saveProfile({ external_profile_id: 'user_12345', external_created_at: '2026-06-01T10:30:00Z', email: 'jane@example.com' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `external_profile_id` | `string \| number` | Yes | Stable ID of the user in your app. Never a per-install ID |
+| `external_created_at` | `string` | Yes | When the user was created |
+| `email` | `string` | Yes | Email address. Later saves do not change it |
+| `customer_user_id` | `string \| number` | No | ID of the user in your own system, if Adapty knows it too |
+| `first_name` | `string` | No | First name |
+| `last_name` | `string` | No | Last name |
+| `gender` | `string` | No | Gender |
+| `birthday` | `string` | No | Birthday, for birthday emails |
+| `country` | `string` | No | Country, two letters |
+| `store_country` | `string` | No | Country of the app store account |
+| `email_consent` | `boolean` | No | What the person answered about marketing email: true for yes, false for no. Never guess it. Left out, the stored answer stays |
+| `custom_attributes` | `Record<string, string \| number>` | No | Attributes for segments |
+| `device_info` | `object` | No | Device. locale picks the language of emails, timezone the hour |
+
+<AccordionGroup>
+<Accordion title="device_info full type">
+
+```text
+{
+  platform: string,
+  device?: string,
+  os?: string,
+  locale?: string,
+  timezone?: string,
+  app_version?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `JsonValue \| null`
+
+
+---
+
+### sendCustomEvent
+
+`mail.sendCustomEvent`
+
+Tell Adapty Mail that something happened in your app. This starts or stops the email sequences that wait for this event. The reply does not say whether one started.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.adapty.api.mail.sendCustomEvent({
+	event_type: 'onboarding_completed',
+	event_id: 'evt_def456',
+	event_datetime: '2026-12-12T18:45:00Z',
+	external_profile_id: 'user_12345',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_type` | `string` | Yes | Name of the event, as in the rule of the purpose |
+| `event_id` | `string` | Yes | Your own ID of this event. Adapty Mail ignores one it already has |
+| `event_datetime` | `string` | Yes | When it happened |
+| `external_profile_id` | `string \| number` | Yes | Stable ID of the user in your app. Never a per-install ID |
+| `customer_user_id` | `string \| number` | No | ID of the user in your own system, if Adapty knows it too |
+| `email` | `string` | No | Email address |
+| `source` | `string` | No | Where the event comes from |
+| `payload` | `Record<string, string>` | No | Data to show in emails, all as text |
+
+
+
+**Output:** `null`
+
+
+---
+
+### sendTransactionEvent
+
+`mail.sendTransactionEvent`
+
+Tell Adapty Mail about a purchase or a change of a subscription. This can start emails to the person, such as for a failed payment.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.adapty.api.mail.sendTransactionEvent({
+	event_type: 'subscription_started',
+	event_id: 'evt_abc123',
+	event_datetime: '2026-12-10T14:20:05Z',
+	external_profile_id: 'user_12345',
+	store: 'app_store',
+	store_product_id: 'premium_monthly',
+	store_transaction_id: '1000000123456789',
+	store_original_transaction_id: '1000000123456789',
+	purchased_at: '2026-12-10T14:20:00Z',
+	originally_purchased_at: '2026-12-10T14:20:00Z',
+	expires_at: '2027-01-10T14:20:00Z',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_type` | `subscription_started \| subscription_renewed \| subscription_renewal_cancelled \| subscription_renewal_reactivated \| billing_issue_detected \| entered_grace_period \| subscription_refunded \| subscription_expired \| non_subscription_purchase \| non_subscription_purchase_refunded` | Yes | What happened |
+| `event_id` | `string \| number` | Yes | Your own ID of this event. Use a new one for each event |
+| `event_datetime` | `string` | Yes | When it was recorded |
+| `external_profile_id` | `string \| number` | Yes | Stable ID of the user in your app. Never a per-install ID |
+| `customer_user_id` | `string \| number` | No | ID of the user in your own system, if Adapty knows it too |
+| `email` | `string` | No | Email address, only to find the person |
+| `store` | `string` | Yes | Store, such as app_store, play_store or stripe |
+| `store_product_id` | `string \| number` | Yes | Product ID in the store |
+| `store_transaction_id` | `string \| number` | Yes | Transaction ID in the store |
+| `store_original_transaction_id` | `string \| number` | Yes | ID of the first transaction of the chain |
+| `purchased_at` | `string` | Yes | When this transaction was made |
+| `originally_purchased_at` | `string` | Yes | When the subscription first started |
+| `price_usd` | `string` | No | Amount in USD as text |
+| `expires_at` | `string` | No | When the paid period ends. Required for subscription events |
+| `offer` | `object` | No | Offer of the purchase |
+| `payment_context` | `object` | No | What was paid and how, for emails that show it |
+
+<AccordionGroup>
+<Accordion title="offer full type">
+
+```text
+{
+  category: introductory | promotional | offer_code | win_back,
+  offer_type: free_trial | pay_as_you_go | pay_up_front,
+  offer_id?: string
+}
+```
+</Accordion>
+
+<Accordion title="payment_context full type">
+
+```text
+{
+  amount: number,
+  currency: string,
+  tax_amount?: number,
+  method: {
+    type: card | apple_pay | google_pay | paypal | pix | other,
+    brand?: visa | mastercard | amex | discover | jcb | unionpay | other,
+    last4?: string
+  },
+  product_name: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `JsonValue \| null`
+
+
+---
+
+## Paywalls
+
+### get
+
+`paywalls.get`
+
+Get one paywall with its products and the remote config of every language.
+
+**Risk:** `read`
+
+```ts
+await corsair.adapty.api.paywalls.get({ paywall_id: 'fd891d4f-5906-45b9-97c1-13cc3dc665df' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `paywall_id` | `string` | Yes | Paywall ID, from paywalls.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `title` | `string \| number \| null` | No | — |
+| `paywall_id` | `string \| number` | Yes | — |
+| `use_paywall_builder` | `boolean \| number \| string \| null` | No | — |
+| `use_paywall_builder_legacy` | `boolean \| number \| string \| null` | No | — |
+| `updated_at` | `string \| number \| null` | No | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `state` | `string \| number \| null` | No | — |
+| `is_deleted` | `boolean \| number \| string \| null` | No | — |
+| `web_purchase_url` | `string \| number \| null` | No | — |
+| `products` | `object[] \| null` | No | — |
+| `remote_configs` | `object[] \| null` | No | — |
+| `main_screenshot` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="products full type">
+
+```text
+{
+  product_id?: string | number | null,
+  title?: string | number | null,
+  product_set?: string | number | null,
+  offer?: {
+    product_offer_id?: string | number | null,
+    title?: string | number | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="remote_configs full type">
+
+```text
+{
+  locale?: string | number | null,
+  data?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="main_screenshot full type">
+
+```text
+{
+  image_id?: string | number | null,
+  url?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`paywalls.list`
+
+List the paywalls of the app with state and products. meta.pagination.pages says how many pages there are.
+
+**Risk:** `read`
+
+```ts
+await corsair.adapty.api.paywalls.list({ page: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | Page, from 1 |
+| `page_size` | `number` | No | How many on a page, 20 if you leave it out |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `meta` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  title?: string | number | null,
+  paywall_id?: string | number | null,
+  use_paywall_builder?: boolean | number | string | null,
+  use_paywall_builder_legacy?: boolean | number | string | null,
+  updated_at?: string | number | null,
+  created_at?: string | number | null,
+  state?: string | number | null,
+  is_deleted?: boolean | number | string | null,
+  web_purchase_url?: string | number | null,
+  products?: {
+    product_id?: string | number | null,
+    title?: string | number | null,
+    product_set?: string | number | null,
+    offer?: {
+      product_offer_id?: string | number | null,
+      title?: string | number | null
+    } | null
+  }[] | null
+}[]
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  pagination?: {
+    count?: number | string | null,
+    page?: number | string | null,
+    pages?: number | string | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### updateRemoteConfigs
+
+`paywalls.updateRemoteConfigs`
+
+Replace all remote configs of a paywall. Languages you leave out are deleted, and users of a live paywall see the change. Read the paywall first and give every language back.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.adapty.api.paywalls.updateRemoteConfigs({
+	paywall_id: 'fd891d4f-5906-45b9-97c1-13cc3dc665df',
+	remote_configs: [{ locale: 'en', data: '{"title":"Premium Features"}' }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `paywall_id` | `string` | Yes | Paywall ID, from paywalls.list |
+| `remote_configs` | `object[]` | Yes | Every remote config the paywall must have. data is the config as JSON text |
+
+<AccordionGroup>
+<Accordion title="remote_configs full type">
+
+```text
+{
+  locale: string,
+  data: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `title` | `string \| number \| null` | No | — |
+| `paywall_id` | `string \| number \| null` | No | — |
+| `use_paywall_builder` | `boolean \| number \| string \| null` | No | — |
+| `use_paywall_builder_legacy` | `boolean \| number \| string \| null` | No | — |
+| `updated_at` | `string \| number \| null` | No | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `state` | `string \| number \| null` | No | — |
+| `is_deleted` | `boolean \| number \| string \| null` | No | — |
+| `web_purchase_url` | `string \| number \| null` | No | — |
+| `products` | `object[]` | Yes | — |
+| `remote_configs` | `object[] \| null` | No | — |
+| `main_screenshot` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="products full type">
+
+```text
+{
+  product_id?: string | number | null,
+  title?: string | number | null,
+  product_set?: string | number | null,
+  offer?: {
+    product_offer_id?: string | number | null,
+    title?: string | number | null
+  } | null
+}[]
+```
+</Accordion>
+
+<Accordion title="remote_configs full type">
+
+```text
+{
+  locale?: string | number | null,
+  data?: string | number | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="main_screenshot full type">
+
+```text
+{
+  image_id?: string | number | null,
+  url?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Profiles
+
+### create
+
+`profiles.create`
+
+Create the profile of a user in Adapty. For a user who uses the app with the Adapty SDK, the SDK makes the profile.
+
+**Risk:** `write`
+
+```ts
+await corsair.adapty.api.profiles.create({
+	installation_meta: {
+		device_id: '3fa85f64-5717-4562-b3fc-2c963f66afa6',
+		platform: 'iOS',
+		locale: 'en',
+		timezone: 'Europe/Rome',
+	},
+	customer_user_id: 'user-123',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `first_name` | `string` | No | First name |
+| `last_name` | `string` | No | Last name |
+| `gender` | `f \| m \| o` | No | Gender |
+| `email` | `string` | No | Email address |
+| `phone_number` | `string` | No | Phone number |
+| `birthday` | `string` | No | Birthday |
+| `ip_country` | `string` | No | Country the user is in, two letters |
+| `ip_v4_address` | `string` | No | IPv4 address |
+| `store_country` | `string` | No | Country of the app store account, two letters |
+| `store` | `app_store \| play_store \| stripe \| adapty \| paddle` | No | Where the user makes purchases |
+| `store_account_token` | `string` | No | Store account token |
+| `att_status` | `0 \| 1 \| 2 \| 3` | No | App Tracking Transparency: 0 not determined, 1 restricted, 2 denied, 3 authorized |
+| `analytics_disabled` | `boolean` | No | true opts the user out of external analytics. Ask before you change it |
+| `custom_attributes` | `object[]` | No | Up to 30 attributes of your own. A value is text up to 50 characters, or a number |
+| `installation_meta` | `object` | Yes | Installation of the app. device_id is the UUID of the user device in your own data, so ask for it if you have none |
+| `customer_user_id` | `string` | No | Your own ID of the user. Give this or profile_id |
+| `profile_id` | `string` | No | Adapty ID of the profile. Give this or customer_user_id |
+| `platform` | `iOS \| macOS \| iPadOS \| visionOS \| Android \| web` | No | Platform the user has the app on |
+
+<AccordionGroup>
+<Accordion title="custom_attributes full type">
+
+```text
+{
+  key: string,
+  value: string | number
+}[]
+```
+</Accordion>
+
+<Accordion title="installation_meta full type">
+
+```text
+{
+  device_id: string,
+  device?: string,
+  locale?: string,
+  os?: string,
+  platform?: iOS | macOS | iPadOS | Android | visionOS | web,
+  timezone?: string,
+  user_agent?: string,
+  app_build?: string,
+  app_version?: string,
+  adapty_sdk_version?: string,
+  idfa?: string,
+  idfv?: string,
+  advertising_id?: string,
+  android_id?: string,
+  android_app_set_id?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  app_id?: string | number | null,
+  profile_id?: string | number | null,
+  customer_user_id?: string | number | null,
+  total_revenue_usd?: number | string | null,
+  segment_hash?: string | number | null,
+  timestamp?: number | string | null,
+  custom_attributes?: {
+    key?: string | number | null,
+    value?: string | number | number | string | null
+  }[] | null,
+  access_levels?: {
+    access_level_id?: string | number | null,
+    store?: string | number | null,
+    store_product_id?: string | number | null,
+    store_base_plan_id?: string | number | null,
+    store_transaction_id?: string | number | null,
+    store_original_transaction_id?: string | number | null,
+    offer?: {
+      category?: string | number | null,
+      type?: string | number | null,
+      id?: string | number | null
+    } | null,
+    starts_at?: string | number | null,
+    purchased_at?: string | number | null,
+    originally_purchased_at?: string | number | null,
+    expires_at?: string | number | null,
+    renewal_cancelled_at?: string | number | null,
+    billing_issue_detected_at?: string | number | null,
+    is_in_grace_period?: boolean | number | string | null,
+    cancellation_reason?: string | number | null
+  }[] | null,
+  subscriptions?: {
+    store?: string | number | null,
+    store_product_id?: string | number | null,
+    store_base_plan_id?: string | number | null,
+    store_transaction_id?: string | number | null,
+    store_original_transaction_id?: string | number | null,
+    offer?: {
+      category?: string | number | null,
+      type?: string | number | null,
+      id?: string | number | null
+    } | null,
+    environment?: string | number | null,
+    purchased_at?: string | number | null,
+    originally_purchased_at?: string | number | null,
+    expires_at?: string | number | null,
+    renewal_cancelled_at?: string | number | null,
+    billing_issue_detected_at?: string | number | null,
+    is_in_grace_period?: boolean | number | string | null,
+    cancellation_reason?: string | number | null,
+    commitment?: {
+      will_renew?: boolean | number | string | null,
+      billing_period_number?: number | string | null,
+      total_billing_periods?: number | string | null,
+      expires_at?: string | number | null
+    } | null
+  }[] | null,
+  non_subscriptions?: {
+    purchase_id?: string | number | null,
+    store?: string | number | null,
+    store_product_id?: string | number | null,
+    store_base_plan_id?: string | number | null,
+    store_transaction_id?: string | number | null,
+    store_original_transaction_id?: string | number | null,
+    purchased_at?: string | number | null,
+    environment?: string | number | null,
+    is_refund?: boolean | number | string | null,
+    is_consumable?: boolean | number | string | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### delete
+
+`profiles.delete`
+
+Erase a user: personal data, attributes, integration identifiers, subscriptions, purchases, access levels and integration events. Transactions stay without a profile. It cannot be taken back. The store keeps billing the subscription, and apps that already received the data keep it.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.adapty.api.profiles.delete({ customer_user_id: 'user-123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customer_user_id` | `string` | No | Your own ID of the user. Give this or profile_id |
+| `profile_id` | `string` | No | Adapty ID of the profile. Give this or customer_user_id |
+
+
+
+**Output:** `null`
+
+
+---
+
+### get
+
+`profiles.get`
+
+Get one user of the app: details, attributes, access levels, subscriptions, other purchases and total revenue in USD. The reply holds personal data.
+
+**Risk:** `read`
+
+```ts
+await corsair.adapty.api.profiles.get({ customer_user_id: 'user-123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customer_user_id` | `string` | No | Your own ID of the user. Give this or profile_id |
+| `profile_id` | `string` | No | Adapty ID of the profile. Give this or customer_user_id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  app_id?: string | number | null,
+  profile_id?: string | number | null,
+  customer_user_id?: string | number | null,
+  total_revenue_usd?: number | string | null,
+  segment_hash?: string | number | null,
+  timestamp?: number | string | null,
+  custom_attributes?: {
+    key?: string | number | null,
+    value?: string | number | number | string | null
+  }[] | null,
+  access_levels?: {
+    access_level_id?: string | number | null,
+    store?: string | number | null,
+    store_product_id?: string | number | null,
+    store_base_plan_id?: string | number | null,
+    store_transaction_id?: string | number | null,
+    store_original_transaction_id?: string | number | null,
+    offer?: {
+      category?: string | number | null,
+      type?: string | number | null,
+      id?: string | number | null
+    } | null,
+    starts_at?: string | number | null,
+    purchased_at?: string | number | null,
+    originally_purchased_at?: string | number | null,
+    expires_at?: string | number | null,
+    renewal_cancelled_at?: string | number | null,
+    billing_issue_detected_at?: string | number | null,
+    is_in_grace_period?: boolean | number | string | null,
+    cancellation_reason?: string | number | null
+  }[] | null,
+  subscriptions?: {
+    store?: string | number | null,
+    store_product_id?: string | number | null,
+    store_base_plan_id?: string | number | null,
+    store_transaction_id?: string | number | null,
+    store_original_transaction_id?: string | number | null,
+    offer?: {
+      category?: string | number | null,
+      type?: string | number | null,
+      id?: string | number | null
+    } | null,
+    environment?: string | number | null,
+    purchased_at?: string | number | null,
+    originally_purchased_at?: string | number | null,
+    expires_at?: string | number | null,
+    renewal_cancelled_at?: string | number | null,
+    billing_issue_detected_at?: string | number | null,
+    is_in_grace_period?: boolean | number | string | null,
+    cancellation_reason?: string | number | null,
+    commitment?: {
+      will_renew?: boolean | number | string | null,
+      billing_period_number?: number | string | null,
+      total_billing_periods?: number | string | null,
+      expires_at?: string | number | null
+    } | null
+  }[] | null,
+  non_subscriptions?: {
+    purchase_id?: string | number | null,
+    store?: string | number | null,
+    store_product_id?: string | number | null,
+    store_base_plan_id?: string | number | null,
+    store_transaction_id?: string | number | null,
+    store_original_transaction_id?: string | number | null,
+    purchased_at?: string | number | null,
+    environment?: string | number | null,
+    is_refund?: boolean | number | string | null,
+    is_consumable?: boolean | number | string | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### update
+
+`profiles.update`
+
+Change details of a user. Only the fields you give are sent. Adapty does not say whether custom_attributes replace the ones the profile has, so read the profile first and give all that must stay.
+
+**Risk:** `write`
+
+```ts
+await corsair.adapty.api.profiles.update({ first_name: 'Jane', customer_user_id: 'user-123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `first_name` | `string` | No | First name |
+| `last_name` | `string` | No | Last name |
+| `gender` | `f \| m \| o` | No | Gender |
+| `email` | `string` | No | Email address |
+| `phone_number` | `string` | No | Phone number |
+| `birthday` | `string` | No | Birthday |
+| `ip_country` | `string` | No | Country the user is in, two letters |
+| `ip_v4_address` | `string` | No | IPv4 address |
+| `store_country` | `string` | No | Country of the app store account, two letters |
+| `store` | `app_store \| play_store \| stripe \| adapty \| paddle` | No | Where the user makes purchases |
+| `store_account_token` | `string` | No | Store account token |
+| `att_status` | `0 \| 1 \| 2 \| 3` | No | App Tracking Transparency: 0 not determined, 1 restricted, 2 denied, 3 authorized |
+| `analytics_disabled` | `boolean` | No | true opts the user out of external analytics. Ask before you change it |
+| `custom_attributes` | `object[]` | No | Up to 30 attributes of your own. A value is text up to 50 characters, or a number |
+| `installation_meta` | `object` | No | Installation of the app. Adapty documents it as required here too: if a change is refused without it, ask the user for the device_id, a UUID |
+| `customer_user_id` | `string` | No | Your own ID of the user. Give this or profile_id |
+| `profile_id` | `string` | No | Adapty ID of the profile. Give this or customer_user_id |
+| `platform` | `iOS \| macOS \| iPadOS \| visionOS \| Android \| web` | No | Platform the user has the app on |
+
+<AccordionGroup>
+<Accordion title="custom_attributes full type">
+
+```text
+{
+  key: string,
+  value: string | number
+}[]
+```
+</Accordion>
+
+<Accordion title="installation_meta full type">
+
+```text
+{
+  device_id: string,
+  device?: string,
+  locale?: string,
+  os?: string,
+  platform?: iOS | macOS | iPadOS | Android | visionOS | web,
+  timezone?: string,
+  user_agent?: string,
+  app_build?: string,
+  app_version?: string,
+  adapty_sdk_version?: string,
+  idfa?: string,
+  idfv?: string,
+  advertising_id?: string,
+  android_id?: string,
+  android_app_set_id?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  app_id?: string | number | null,
+  profile_id?: string | number | null,
+  customer_user_id?: string | number | null,
+  total_revenue_usd?: number | string | null,
+  segment_hash?: string | number | null,
+  timestamp?: number | string | null,
+  custom_attributes?: {
+    key?: string | number | null,
+    value?: string | number | number | string | null
+  }[] | null,
+  access_levels?: {
+    access_level_id?: string | number | null,
+    store?: string | number | null,
+    store_product_id?: string | number | null,
+    store_base_plan_id?: string | number | null,
+    store_transaction_id?: string | number | null,
+    store_original_transaction_id?: string | number | null,
+    offer?: {
+      category?: string | number | null,
+      type?: string | number | null,
+      id?: string | number | null
+    } | null,
+    starts_at?: string | number | null,
+    purchased_at?: string | number | null,
+    originally_purchased_at?: string | number | null,
+    expires_at?: string | number | null,
+    renewal_cancelled_at?: string | number | null,
+    billing_issue_detected_at?: string | number | null,
+    is_in_grace_period?: boolean | number | string | null,
+    cancellation_reason?: string | number | null
+  }[] | null,
+  subscriptions?: {
+    store?: string | number | null,
+    store_product_id?: string | number | null,
+    store_base_plan_id?: string | number | null,
+    store_transaction_id?: string | number | null,
+    store_original_transaction_id?: string | number | null,
+    offer?: {
+      category?: string | number | null,
+      type?: string | number | null,
+      id?: string | number | null
+    } | null,
+    environment?: string | number | null,
+    purchased_at?: string | number | null,
+    originally_purchased_at?: string | number | null,
+    expires_at?: string | number | null,
+    renewal_cancelled_at?: string | number | null,
+    billing_issue_detected_at?: string | number | null,
+    is_in_grace_period?: boolean | number | string | null,
+    cancellation_reason?: string | number | null,
+    commitment?: {
+      will_renew?: boolean | number | string | null,
+      billing_period_number?: number | string | null,
+      total_billing_periods?: number | string | null,
+      expires_at?: string | number | null
+    } | null
+  }[] | null,
+  non_subscriptions?: {
+    purchase_id?: string | number | null,
+    store?: string | number | null,
+    store_product_id?: string | number | null,
+    store_base_plan_id?: string | number | null,
+    store_transaction_id?: string | number | null,
+    store_original_transaction_id?: string | number | null,
+    purchased_at?: string | number | null,
+    environment?: string | number | null,
+    is_refund?: boolean | number | string | null,
+    is_consumable?: boolean | number | string | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Purchases
+
+### importPaddle
+
+`purchases.importPaddle`
+
+Check a Paddle purchase with the Paddle account set up in Adapty. If it is valid, Adapty imports the whole transaction history, gives the access and makes the profile if there is none.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.adapty.api.purchases.importPaddle({ customer_user_id: 'user-123', paddle_token: 'sub_01hv8x29kz0t586xy6zn1a62ny' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customer_user_id` | `string \| number` | Yes | Your own ID of the user |
+| `paddle_token` | `string` | Yes | Paddle ID of the transaction (txn_) or the subscription (sub_) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  app_id?: string | number | null,
+  profile_id?: string | number | null,
+  customer_user_id?: string | number | null,
+  total_revenue_usd?: number | string | null,
+  segment_hash?: string | number | null,
+  timestamp?: number | string | null,
+  custom_attributes?: {
+    key?: string | number | null,
+    value?: string | number | number | string | null
+  }[] | null,
+  access_levels?: {
+    access_level_id?: string | number | null,
+    store?: string | number | null,
+    store_product_id?: string | number | null,
+    store_base_plan_id?: string | number | null,
+    store_transaction_id?: string | number | null,
+    store_original_transaction_id?: string | number | null,
+    offer?: {
+      category?: string | number | null,
+      type?: string | number | null,
+      id?: string | number | null
+    } | null,
+    starts_at?: string | number | null,
+    purchased_at?: string | number | null,
+    originally_purchased_at?: string | number | null,
+    expires_at?: string | number | null,
+    renewal_cancelled_at?: string | number | null,
+    billing_issue_detected_at?: string | number | null,
+    is_in_grace_period?: boolean | number | string | null,
+    cancellation_reason?: string | number | null
+  }[] | null,
+  subscriptions?: {
+    store?: string | number | null,
+    store_product_id?: string | number | null,
+    store_base_plan_id?: string | number | null,
+    store_transaction_id?: string | number | null,
+    store_original_transaction_id?: string | number | null,
+    offer?: {
+      category?: string | number | null,
+      type?: string | number | null,
+      id?: string | number | null
+    } | null,
+    environment?: string | number | null,
+    purchased_at?: string | number | null,
+    originally_purchased_at?: string | number | null,
+    expires_at?: string | number | null,
+    renewal_cancelled_at?: string | number | null,
+    billing_issue_detected_at?: string | number | null,
+    is_in_grace_period?: boolean | number | string | null,
+    cancellation_reason?: string | number | null,
+    commitment?: {
+      will_renew?: boolean | number | string | null,
+      billing_period_number?: number | string | null,
+      total_billing_periods?: number | string | null,
+      expires_at?: string | number | null
+    } | null
+  }[] | null,
+  non_subscriptions?: {
+    purchase_id?: string | number | null,
+    store?: string | number | null,
+    store_product_id?: string | number | null,
+    store_base_plan_id?: string | number | null,
+    store_transaction_id?: string | number | null,
+    store_original_transaction_id?: string | number | null,
+    purchased_at?: string | number | null,
+    environment?: string | number | null,
+    is_refund?: boolean | number | string | null,
+    is_consumable?: boolean | number | string | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### importStripe
+
+`purchases.importStripe`
+
+Check a Stripe purchase with the Stripe account set up in Adapty. If it is valid, Adapty imports the whole transaction history, gives the access and makes the profile if there is none. Imported transactions count towards the tracked revenue Adapty bills by.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.adapty.api.purchases.importStripe({ customer_user_id: 'user-123', stripe_token: 'sub_1JY8xLLy6P12345a' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customer_user_id` | `string \| number` | Yes | Your own ID of the user |
+| `stripe_token` | `string` | Yes | Stripe ID of the subscription (sub_) or the payment intent (pi_) |
+
+
+
+**Output:** `JsonValue \| null`
+
+
+---
+
+### recordOneTime
+
+`purchases.recordOneTime`
+
+Record a one-time purchase of a user and give the access that comes with the product. It counts in analytics and goes to every connected app. No money moves.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.adapty.api.purchases.recordOneTime({
+	store: 'stripe',
+	environment: 'Production',
+	store_product_id: 'premium_monthly',
+	store_transaction_id: '1000000123456789',
+	store_original_transaction_id: '1000000123456789',
+	price: { country: 'US', currency: 'USD', value: 9.99 },
+	purchased_at: '2026-12-15T10:30:00Z',
+	customer_user_id: 'user-123',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `store` | `string` | Yes | app_store, play_store, stripe, paddle, or the ID of a custom store |
+| `environment` | `Production \| Sandbox` | Yes | Production counts in revenue. Sandbox is for tests |
+| `store_product_id` | `string \| number` | Yes | Product ID in the store |
+| `store_transaction_id` | `string` | Yes | ID of this transaction in the store. A new ID counts as a new transaction |
+| `store_original_transaction_id` | `string \| number` | Yes | ID of the first transaction of the chain. The same as store_transaction_id for a first purchase |
+| `is_family_shared` | `boolean` | No | Bought through family sharing |
+| `price` | `object` | Yes | What the user paid, tax included, in whole units of the currency such as 9.99. fee_amount is what the store keeps, tax_amount the tax: give both or neither |
+| `purchased_at` | `string` | Yes | When the purchase was made |
+| `variation_id` | `string \| number` | No | Variation of the A/B test |
+| `offer` | `object` | No | Offer the user bought with |
+| `refunded_at` | `string` | No | When the purchase was refunded. This records a refund, it does not make one |
+| `cancellation_reason` | `billing_error \| cancelled_by_developer \| new_subscription_replace \| price_increase \| product_was_not_available \| refund \| unknown \| upgraded \| voluntarily_cancelled \| adapty_revoked` | No | Why it was cancelled |
+| `customer_user_id` | `string` | No | Your own ID of the user. Give this or profile_id |
+| `profile_id` | `string` | No | Adapty ID of the profile. Give this or customer_user_id |
+
+<AccordionGroup>
+<Accordion title="price full type">
+
+```text
+{
+  country: string,
+  currency: string,
+  value: number,
+  fee_amount?: number,
+  tax_amount?: number
+}
+```
+</Accordion>
+
+<Accordion title="offer full type">
+
+```text
+{
+  category: introductory | promotional | offer_code | win_back | retention,
+  type: free_trial | pay_as_you_go | pay_up_front,
+  id?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  app_id?: string | number | null,
+  profile_id?: string | number | null,
+  customer_user_id?: string | number | null,
+  total_revenue_usd?: number | string | null,
+  segment_hash?: string | number | null,
+  timestamp?: number | string | null,
+  custom_attributes?: {
+    key?: string | number | null,
+    value?: string | number | number | string | null
+  }[] | null,
+  access_levels?: {
+    access_level_id?: string | number | null,
+    store?: string | number | null,
+    store_product_id?: string | number | null,
+    store_base_plan_id?: string | number | null,
+    store_transaction_id?: string | number | null,
+    store_original_transaction_id?: string | number | null,
+    offer?: {
+      category?: string | number | null,
+      type?: string | number | null,
+      id?: string | number | null
+    } | null,
+    starts_at?: string | number | null,
+    purchased_at?: string | number | null,
+    originally_purchased_at?: string | number | null,
+    expires_at?: string | number | null,
+    renewal_cancelled_at?: string | number | null,
+    billing_issue_detected_at?: string | number | null,
+    is_in_grace_period?: boolean | number | string | null,
+    cancellation_reason?: string | number | null
+  }[] | null,
+  subscriptions?: {
+    store?: string | number | null,
+    store_product_id?: string | number | null,
+    store_base_plan_id?: string | number | null,
+    store_transaction_id?: string | number | null,
+    store_original_transaction_id?: string | number | null,
+    offer?: {
+      category?: string | number | null,
+      type?: string | number | null,
+      id?: string | number | null
+    } | null,
+    environment?: string | number | null,
+    purchased_at?: string | number | null,
+    originally_purchased_at?: string | number | null,
+    expires_at?: string | number | null,
+    renewal_cancelled_at?: string | number | null,
+    billing_issue_detected_at?: string | number | null,
+    is_in_grace_period?: boolean | number | string | null,
+    cancellation_reason?: string | number | null,
+    commitment?: {
+      will_renew?: boolean | number | string | null,
+      billing_period_number?: number | string | null,
+      total_billing_periods?: number | string | null,
+      expires_at?: string | number | null
+    } | null
+  }[] | null,
+  non_subscriptions?: {
+    purchase_id?: string | number | null,
+    store?: string | number | null,
+    store_product_id?: string | number | null,
+    store_base_plan_id?: string | number | null,
+    store_transaction_id?: string | number | null,
+    store_original_transaction_id?: string | number | null,
+    purchased_at?: string | number | null,
+    environment?: string | number | null,
+    is_refund?: boolean | number | string | null,
+    is_consumable?: boolean | number | string | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### recordSubscription
+
+`purchases.recordSubscription`
+
+Record a subscription payment or change of a user and give the access that comes with it. It counts in analytics and goes to every connected app. No money moves. A new store_transaction_id is a renewal; to change dates only, use the ID that exists.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.adapty.api.purchases.recordSubscription({
+	store: 'stripe',
+	environment: 'Production',
+	store_product_id: 'premium_monthly',
+	store_transaction_id: '1000000123456789',
+	store_original_transaction_id: '1000000123456789',
+	price: { country: 'US', currency: 'USD', value: 9.99 },
+	purchased_at: '2026-12-15T10:30:00Z',
+	originally_purchased_at: '2026-12-15T10:30:00Z',
+	expires_at: '2027-01-15T10:30:00Z',
+	renew_status: true,
+	customer_user_id: 'user-123',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `store` | `string` | Yes | app_store, play_store, stripe, paddle, or the ID of a custom store |
+| `environment` | `Production \| Sandbox` | Yes | Production counts in revenue. Sandbox is for tests |
+| `store_product_id` | `string \| number` | Yes | Product ID in the store |
+| `store_transaction_id` | `string` | Yes | ID of this transaction in the store. A new ID counts as a new transaction |
+| `store_original_transaction_id` | `string \| number` | Yes | ID of the first transaction of the chain. The same as store_transaction_id for a first purchase |
+| `is_family_shared` | `boolean` | No | Bought through family sharing |
+| `price` | `object` | Yes | What the user paid, tax included, in whole units of the currency such as 9.99. fee_amount is what the store keeps, tax_amount the tax: give both or neither |
+| `purchased_at` | `string` | Yes | When the purchase was made |
+| `variation_id` | `string \| number` | No | Variation of the A/B test |
+| `offer` | `object` | No | Offer the user bought with |
+| `refunded_at` | `string` | No | When the purchase was refunded. This records a refund, it does not make one |
+| `cancellation_reason` | `billing_error \| cancelled_by_developer \| new_subscription_replace \| price_increase \| product_was_not_available \| refund \| unknown \| upgraded \| voluntarily_cancelled \| adapty_revoked` | No | Why it was cancelled |
+| `originally_purchased_at` | `string` | Yes | When the subscription first started |
+| `expires_at` | `string` | Yes | When the paid period ends |
+| `renew_status` | `boolean` | Yes | Whether it will renew |
+| `renew_status_changed_at` | `string` | No | When renew_status changed |
+| `billing_issue_detected_at` | `string` | No | When a payment failed |
+| `grace_period_expires_at` | `string` | No | When the grace period ends |
+| `customer_user_id` | `string` | No | Your own ID of the user. Give this or profile_id |
+| `profile_id` | `string` | No | Adapty ID of the profile. Give this or customer_user_id |
+
+<AccordionGroup>
+<Accordion title="price full type">
+
+```text
+{
+  country: string,
+  currency: string,
+  value: number,
+  fee_amount?: number,
+  tax_amount?: number
+}
+```
+</Accordion>
+
+<Accordion title="offer full type">
+
+```text
+{
+  category: introductory | promotional | offer_code | win_back | retention,
+  type: free_trial | pay_as_you_go | pay_up_front,
+  id?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  app_id?: string | number | null,
+  profile_id?: string | number | null,
+  customer_user_id?: string | number | null,
+  total_revenue_usd?: number | string | null,
+  segment_hash?: string | number | null,
+  timestamp?: number | string | null,
+  custom_attributes?: {
+    key?: string | number | null,
+    value?: string | number | number | string | null
+  }[] | null,
+  access_levels?: {
+    access_level_id?: string | number | null,
+    store?: string | number | null,
+    store_product_id?: string | number | null,
+    store_base_plan_id?: string | number | null,
+    store_transaction_id?: string | number | null,
+    store_original_transaction_id?: string | number | null,
+    offer?: {
+      category?: string | number | null,
+      type?: string | number | null,
+      id?: string | number | null
+    } | null,
+    starts_at?: string | number | null,
+    purchased_at?: string | number | null,
+    originally_purchased_at?: string | number | null,
+    expires_at?: string | number | null,
+    renewal_cancelled_at?: string | number | null,
+    billing_issue_detected_at?: string | number | null,
+    is_in_grace_period?: boolean | number | string | null,
+    cancellation_reason?: string | number | null
+  }[] | null,
+  subscriptions?: {
+    store?: string | number | null,
+    store_product_id?: string | number | null,
+    store_base_plan_id?: string | number | null,
+    store_transaction_id?: string | number | null,
+    store_original_transaction_id?: string | number | null,
+    offer?: {
+      category?: string | number | null,
+      type?: string | number | null,
+      id?: string | number | null
+    } | null,
+    environment?: string | number | null,
+    purchased_at?: string | number | null,
+    originally_purchased_at?: string | number | null,
+    expires_at?: string | number | null,
+    renewal_cancelled_at?: string | number | null,
+    billing_issue_detected_at?: string | number | null,
+    is_in_grace_period?: boolean | number | string | null,
+    cancellation_reason?: string | number | null,
+    commitment?: {
+      will_renew?: boolean | number | string | null,
+      billing_period_number?: number | string | null,
+      total_billing_periods?: number | string | null,
+      expires_at?: string | number | null
+    } | null
+  }[] | null,
+  non_subscriptions?: {
+    purchase_id?: string | number | null,
+    store?: string | number | null,
+    store_product_id?: string | number | null,
+    store_base_plan_id?: string | number | null,
+    store_transaction_id?: string | number | null,
+    store_original_transaction_id?: string | number | null,
+    purchased_at?: string | number | null,
+    environment?: string | number | null,
+    is_refund?: boolean | number | string | null,
+    is_consumable?: boolean | number | string | null
+  }[] | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Refund Saver
+
+### get
+
+`refundSaver.get`
+
+Read what Adapty asks the store to do with refund requests of this user, and whether the user agreed to share data with Apple.
+
+**Risk:** `read`
+
+```ts
+await corsair.adapty.api.refundSaver.get({ customer_user_id: 'user-123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customer_user_id` | `string` | No | Your own ID of the user. Give this or profile_id |
+| `profile_id` | `string` | No | Adapty ID of the profile. Give this or customer_user_id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `profile_id` | `string \| number \| null` | No | — |
+| `settings` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="settings full type">
+
+```text
+{
+  consent?: boolean | number | string | null,
+  custom_preference?: string | number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### update
+
+`refundSaver.update`
+
+Choose what Adapty asks the App Store and Google Play to do with refund requests of this user, or record their consent. This can decide whether the user gets money back.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.adapty.api.refundSaver.update({ custom_preference: 'no_preference', customer_user_id: 'user-123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `custom_preference` | `no_preference \| grant \| grant_prorated \| decline` | No | grant: approve every request. grant_prorated: approve the part not used yet, App Store only. no_preference: leave it to the store. decline: ask the store to refuse |
+| `consent` | `boolean` | No | true only if this user agreed to share their data with Apple |
+| `customer_user_id` | `string` | No | Your own ID of the user. Give this or profile_id |
+| `profile_id` | `string` | No | Adapty ID of the profile. Give this or customer_user_id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `profile_id` | `string \| number \| null` | No | — |
+| `settings` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="settings full type">
+
+```text
+{
+  consent?: boolean | number | string | null,
+  custom_preference?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Web
+
+### addAttribution
+
+`web.addAttribution`
+
+Save which marketing brought a user. Needs the public SDK key.
+
+**Risk:** `write`
+
+```ts
+await corsair.adapty.api.web.addAttribution({ status: 'organic', customer_user_id: 'user-123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `organic \| non_organic \| unknown` | Yes | Whether marketing brought the user |
+| `attribution_user_id` | `string \| number` | No | ID the attribution source gave the user |
+| `channel` | `string` | No | Channel |
+| `campaign` | `string` | No | Campaign |
+| `ad_group` | `string` | No | Ad group |
+| `ad_set` | `string` | No | Ad set |
+| `creative` | `string` | No | Creative |
+| `customer_user_id` | `string \| number` | No | Your own ID of the user. Give this or profile_id |
+| `profile_id` | `string` | No | Adapty ID of the profile. Give this or customer_user_id |
+
+
+
+**Output:** `JsonValue \| null`
+
+
+---
+
+### getPaywall
+
+`web.getPaywall`
+
+Get the paywall a user would see at a placement on the web, with its products. Needs the public SDK key.
+
+**Risk:** `read`
+
+```ts
+await corsair.adapty.api.web.getPaywall({ store: 'stripe', placement_id: 'onboarding', customer_user_id: 'user-123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `store` | `string` | Yes | app_store, play_store, stripe, or the ID of a custom store |
+| `locale` | `string` | No | Language, such as en or pt-br |
+| `placement_id` | `string \| number` | Yes | Placement ID as in the dashboard |
+| `customer_user_id` | `string \| number` | No | Your own ID of the user. Give this or profile_id |
+| `profile_id` | `string` | No | Adapty ID of the profile. Give this or customer_user_id |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `placement_id` | `string \| number \| null` | No | — |
+| `variation_id` | `string \| number \| null` | No | — |
+| `paywall_id` | `string \| number` | Yes | — |
+| `ab_test_name` | `string \| number \| null` | No | — |
+| `paywall_name` | `string \| number \| null` | No | — |
+| `products` | `object[] \| null` | No | — |
+| `remote_config` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="products full type">
+
+```text
+{
+  title?: string | number | null,
+  is_consumable?: boolean | number | string | null,
+  adapty_product_id?: string | number | null,
+  vendor_product_id?: string | number | null,
+  introductory_offer_eligibility?: boolean | number | string | null,
+  promotional_offer_eligibility?: boolean | number | string | null,
+  base_plan_id?: string | number | null,
+  offer?: {
+    category?: string | number | null,
+    type?: string | number | null,
+    id?: string | number | null
+  } | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="remote_config full type">
+
+```text
+{
+  lang?: string | number | null,
+  data?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### recordPaywallView
+
+`web.recordPaywallView`
+
+Record that a user saw a paywall on the web. It counts in conversion analytics. Needs the public SDK key.
+
+**Risk:** `write`
+
+```ts
+await corsair.adapty.api.web.recordPaywallView({ store: 'stripe', variation_id: 'd76feea0-c0cf-4942-bef5-84ed701fc6db', customer_user_id: 'user-123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `store` | `string` | Yes | app_store, play_store, stripe, or the ID of a custom store |
+| `variation_id` | `string` | Yes | variation_id, from web.getPaywall |
+| `visited_at` | `string` | No | When the user saw it |
+| `customer_user_id` | `string \| number` | No | Your own ID of the user. Give this or profile_id |
+| `profile_id` | `string` | No | Adapty ID of the profile. Give this or customer_user_id |
+
+
+
+**Output:** `JsonValue \| null`
+
+
+---
+

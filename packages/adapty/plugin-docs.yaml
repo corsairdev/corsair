@@ -1,0 +1,255 @@
+displayName: Adapty
+domain: adapty.io
+description: 'Run in-app subscriptions with Adapty: customer profiles, access levels, purchases, paywalls, virtual
+  currency, revenue analytics and emails to subscribers.'
+category: analytics
+readmeAuthLine: In Adapty, open App settings > General, find the API keys card and copy a key from Secret keys.
+  It starts with secret_live_. Each app has its own keys.
+recommendedAuth: api_key
+connect:
+  fields:
+    api_key:
+      required: true
+      label: Secret API key
+      placeholder: secret_live_… from App settings > General
+    mail_key:
+      optional: true
+      label: Adapty Mail secret key
+      placeholder: Only for the mail operations, from Settings in Adapty Mail
+    public_key:
+      optional: true
+      label: Public SDK key
+      placeholder: Only for the web operations, public_live_…
+  check:
+    op: paywalls.list
+    args:
+      page: 1
+      page_size: 1
+overviewNote: 'In Adapty, open App settings > General, find the API keys card and copy a key from Secret keys. It
+  starts with secret_live_. Each app has its own keys.
+
+
+  One connection covers one app. The secret key is enough for profiles, purchases, paywalls and analytics. Two other
+  keys are optional: the Adapty Mail secret key for the mail operations, and the public SDK key for the web operations.
+  Name a user by customer_user_id, your own ID, or by profile_id, the ID Adapty gave. Purchases are recorded, never
+  charged. refundSaver.update decides what Adapty asks the stores to do with refund requests. Access levels, transactions
+  and virtual currency change what a real user can use.
+
+
+  [Adapty API reference](https://adapty.io/docs/api-adapty)'
+examples:
+  read:
+    path: profiles.get
+    title: See what a user has bought and can use
+    args:
+      customer_user_id: user-123
+  write:
+    path: accessLevels.grant
+    title: Give a user premium access until a date
+    args:
+      customer_user_id: user-123
+      access_level_id: premium
+      expires_at: '2027-12-31T23:59:59Z'
+apiExamples:
+  profiles.get:
+    args:
+      customer_user_id: user-123
+  profiles.create:
+    args:
+      installation_meta:
+        device_id: 3fa85f64-5717-4562-b3fc-2c963f66afa6
+        platform: iOS
+        locale: en
+        timezone: Europe/Rome
+      customer_user_id: user-123
+  profiles.update:
+    args:
+      first_name: Jane
+      customer_user_id: user-123
+  profiles.delete:
+    args:
+      customer_user_id: user-123
+  accessLevels.grant:
+    args:
+      access_level_id: premium
+      customer_user_id: user-123
+  accessLevels.revoke:
+    args:
+      access_level_id: premium
+      customer_user_id: user-123
+  purchases.recordOneTime:
+    args:
+      store: stripe
+      environment: Production
+      store_product_id: premium_monthly
+      store_transaction_id: '1000000123456789'
+      store_original_transaction_id: '1000000123456789'
+      price:
+        country: US
+        currency: USD
+        value: 9.99
+      purchased_at: '2026-12-15T10:30:00Z'
+      customer_user_id: user-123
+  purchases.recordSubscription:
+    args:
+      store: stripe
+      environment: Production
+      store_product_id: premium_monthly
+      store_transaction_id: '1000000123456789'
+      store_original_transaction_id: '1000000123456789'
+      price:
+        country: US
+        currency: USD
+        value: 9.99
+      purchased_at: '2026-12-15T10:30:00Z'
+      originally_purchased_at: '2026-12-15T10:30:00Z'
+      expires_at: '2027-01-15T10:30:00Z'
+      renew_status: true
+      customer_user_id: user-123
+  purchases.importStripe:
+    args:
+      customer_user_id: user-123
+      stripe_token: sub_1JY8xLLy6P12345a
+  purchases.importPaddle:
+    args:
+      customer_user_id: user-123
+      paddle_token: sub_01hv8x29kz0t586xy6zn1a62ny
+  refundSaver.get:
+    args:
+      customer_user_id: user-123
+  refundSaver.update:
+    args:
+      custom_preference: no_preference
+      customer_user_id: user-123
+  integrationIds.get:
+    args:
+      customer_user_id: user-123
+  integrationIds.set:
+    args:
+      mixpanel_user_id: mixpanel-123
+      customer_user_id: user-123
+  paywalls.list:
+    args:
+      page: 1
+  paywalls.get:
+    args:
+      paywall_id: fd891d4f-5906-45b9-97c1-13cc3dc665df
+  paywalls.updateRemoteConfigs:
+    args:
+      paywall_id: fd891d4f-5906-45b9-97c1-13cc3dc665df
+      remote_configs:
+      - locale: en
+        data: '{"title":"Premium Features"}'
+  currency.listBalances:
+    args:
+      customer_user_id: user-123
+  currency.listTransactions:
+    args:
+      customer_user_id: user-123
+  currency.createTransaction:
+    args:
+      items:
+      - currency_code: COINS
+        amount: 500
+      customer_user_id: user-123
+  analytics.getChart:
+    args:
+      chart_id: revenue
+      filters:
+        date:
+        - '2026-11-01'
+        - '2026-11-30'
+        country:
+        - us
+      timezone: Europe/Berlin
+  analytics.getCohorts:
+    args:
+      filters:
+        date:
+        - '2026-11-01'
+        - '2026-11-30'
+        country:
+        - us
+      timezone: Europe/Berlin
+  analytics.getConversion:
+    args:
+      filters:
+        date:
+        - '2026-11-01'
+        - '2026-11-30'
+        country:
+        - us
+      from_period: '1'
+      to_period: 6+
+      timezone: Europe/Berlin
+  analytics.getFunnel:
+    args:
+      filters:
+        date:
+        - '2026-11-01'
+        - '2026-11-30'
+        country:
+        - us
+      timezone: Europe/Berlin
+  analytics.getLtv:
+    args:
+      filters:
+        date:
+        - '2026-11-01'
+        - '2026-11-30'
+        country:
+        - us
+      timezone: Europe/Berlin
+  analytics.getRetention:
+    args:
+      filters:
+        date:
+        - '2026-11-01'
+        - '2026-11-30'
+        country:
+        - us
+      timezone: Europe/Berlin
+  analytics.listPlacements:
+    args:
+      placement_type: paywall
+  mail.saveProfile:
+    args:
+      external_profile_id: user_12345
+      external_created_at: '2026-06-01T10:30:00Z'
+      email: jane@example.com
+  mail.deleteProfile:
+    args:
+      external_profile_id: user_12345
+  mail.sendTransactionEvent:
+    args:
+      event_type: subscription_started
+      event_id: evt_abc123
+      event_datetime: '2026-12-10T14:20:05Z'
+      external_profile_id: user_12345
+      store: app_store
+      store_product_id: premium_monthly
+      store_transaction_id: '1000000123456789'
+      store_original_transaction_id: '1000000123456789'
+      purchased_at: '2026-12-10T14:20:00Z'
+      originally_purchased_at: '2026-12-10T14:20:00Z'
+      expires_at: '2027-01-10T14:20:00Z'
+  mail.sendCustomEvent:
+    args:
+      event_type: onboarding_completed
+      event_id: evt_def456
+      event_datetime: '2026-12-12T18:45:00Z'
+      external_profile_id: user_12345
+  web.getPaywall:
+    args:
+      store: stripe
+      placement_id: onboarding
+      customer_user_id: user-123
+  web.recordPaywallView:
+    args:
+      store: stripe
+      variation_id: d76feea0-c0cf-4942-bef5-84ed701fc6db
+      customer_user_id: user-123
+  web.addAttribution:
+    args:
+      status: organic
+      customer_user_id: user-123
