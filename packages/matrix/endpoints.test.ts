@@ -107,11 +107,20 @@ it('prefers stored credentials and keeps options to the default connection', asy
 		key: 'stored',
 		baseUrl: 'https://own.example',
 	});
-	// Half of a stored sign-in is never completed from the options.
-	for (const getter of getters)
-		await expect(
-			build({ hasExplicitAccount: false, keys: Object.fromEntries([getter]) }),
-		).rejects.toThrow();
+	const fieldOf: Record<string, string> = {
+		get_api_key: 'key',
+		get_base_url: 'baseUrl',
+	};
+	// Each field falls back on its own, and only on the default connection.
+	for (const [name, getter] of getters) {
+		const keys = { [name]: getter };
+		const mixed = JSON.parse(await build({ hasExplicitAccount: false, keys }));
+		expect(mixed).toMatchObject({
+			...options,
+			[fieldOf[name]!]: await getter(),
+		});
+		await expect(build({ hasExplicitAccount: true, keys })).rejects.toThrow();
+	}
 	for (const scope of [
 		{},
 		{ hasExplicitAccount: true },

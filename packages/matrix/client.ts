@@ -200,6 +200,20 @@ function maskAddress(address: string) {
 	);
 }
 
+/** True when an input is an address that still carries the mark of a hidden part. */
+function hasHiddenAddress(value: unknown): boolean {
+	if (typeof value === 'string') {
+		const address = value.trim();
+		return (
+			/^https?:\/\//i.test(address) &&
+			!/\s/.test(address) &&
+			/(?:\*|%2a){3}/i.test(address)
+		);
+	}
+	if (Array.isArray(value)) return value.some(hasHiddenAddress);
+	return isRecord(value) && Object.values(value).some(hasHiddenAddress);
+}
+
 function maskAddresses(on: true | undefined, data: unknown): unknown {
 	if (!on) return data;
 	if (typeof data === 'string') return maskAddress(data);
@@ -269,6 +283,10 @@ async function refuseEncrypted(auth: Auth, room: unknown) {
 			error.message.includes('(404, M_NOT_FOUND)')
 		)
 			return;
+		if (error instanceof Error)
+			error.message =
+				'Nothing was sent, because the check for encryption did not work. ' +
+				error.message;
 		throw error;
 	}
 	throw new Error(
@@ -282,7 +300,7 @@ export async function send(
 	args: Args,
 ): Promise<unknown> {
 	const route: Route = routes[id];
-	if (route.mask && /https?:\/\/[^\s"]*\*\*\*/i.test(JSON.stringify(args)))
+	if (route.mask && hasHiddenAddress(args))
 		throw new Error(
 			'Matrix ' +
 				id +

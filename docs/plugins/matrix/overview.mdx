@@ -14,7 +14,7 @@ Everything runs as that user. For a bot, make an account for it first.
 
 Encrypted rooms don't work here. This plugin can't read their messages, and it refuses to send to them, because the server would show the text to everyone unencrypted. New direct messages are encrypted in most apps, so use rooms without encryption.
 
-Messages, invitations, bans, reports and changes to permissions ask for approval. Reactions, room names, read receipts and your own settings don't.
+Messages, invitations, bans, reports and changes to permissions are destructive. Reactions, room names and read receipts are not. A new room starts with you as its only member and admin: `rooms.invite` adds people and `rooms.setPowerLevels` gives them rights.
 
 `messages.send` takes `m.relates_to` for a reply, a thread or an edit. To send a file, upload it with `media.upload` and pass its `mxc://` address as `url`.
 
@@ -24,13 +24,13 @@ This plugin needs version 1.11 of the Matrix API or later. Lists take `limit` an
 
 Encryption keys, passwords, sign-in calls and closing an account are left out.
 
-In your own code, no call needs approval by default. With `permissions: { mode: 'cautious' }` on the plugin, a destructive call throws `PermissionRequiredError` until someone approves it. The mode `strict` does that for every write and refuses destructive calls. Approvals are kept in the `database` of `createCorsair`. Without one, a call that needs approval is refused.
+In your own code, no call needs approval by default. With `permissions: { mode: 'cautious' }` on the plugin, a destructive call throws `PermissionRequiredError` until someone approves it. The mode `strict` does that for every write and refuses destructive calls. To make a call wait for the answer instead, set `mode: 'synchronous'` in the `permissions` of `createCorsair`. Approvals are kept in its `database`. Without one, a call that needs approval is refused.
 
 [API reference](https://spec.matrix.org/latest/client-server-api/)
 
 **What you get:**
 
-- 109 typed API operations
+- 111 typed API operations
 
 ## Setup
 

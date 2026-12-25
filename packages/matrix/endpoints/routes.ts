@@ -81,9 +81,10 @@ export const routes = {
 		method: 'POST',
 		path: '/_matrix/client/v3/createRoom',
 		description:
-			'Create a room or space with you as the only member. Invite people with rooms.invite. People can only join with an invitation. rooms.setState opens it to others.',
+			'Create a private room or space with you as the only member and admin. Invite people with rooms.invite. People can only join with an invitation. rooms.setState opens it to others.',
 		riskLevel: 'write',
 		type: 'application/json',
+		fixed: { preset: 'private_chat' },
 	},
 	'rooms.createDirect': {
 		method: 'POST',
@@ -92,7 +93,16 @@ export const routes = {
 			'Create a direct message room and invite people to it. They get an invitation.',
 		riskLevel: 'destructive',
 		type: 'application/json',
-		fixed: { is_direct: true },
+		fixed: { is_direct: true, preset: 'private_chat' },
+	},
+	'rooms.createDirectWithAdmins': {
+		method: 'POST',
+		path: '/_matrix/client/v3/createRoom',
+		description:
+			'Create a direct message room and give everyone you invite the same full rights as you.',
+		riskLevel: 'destructive',
+		type: 'application/json',
+		fixed: { is_direct: true, preset: 'trusted_private_chat' },
 	},
 	'rooms.join': {
 		method: 'POST',
@@ -130,7 +140,8 @@ export const routes = {
 	'rooms.invite': {
 		method: 'POST',
 		path: '/_matrix/client/v3/rooms/{roomId}/invite',
-		description: 'Invite a person to a room.',
+		description:
+			'Invite a person to a room. With the usual settings they can also read the messages sent before they joined.',
 		riskLevel: 'destructive',
 		type: 'application/json',
 	},
@@ -183,6 +194,14 @@ export const routes = {
 		description: 'Read one setting of a room, such as m.room.power_levels.',
 		riskLevel: 'read',
 		query: ['format'],
+	},
+	'rooms.setPowerLevels': {
+		method: 'PUT',
+		path: '/_matrix/client/v3/rooms/{roomId}/state/m.room.power_levels/',
+		description:
+			'Set who is admin or moderator of a room and what each level may do. Everything is replaced, so read it first with rooms.getState and m.room.power_levels.',
+		riskLevel: 'destructive',
+		type: 'application/json',
 	},
 	'rooms.setState': {
 		method: 'PUT',
@@ -409,7 +428,8 @@ export const routes = {
 	'delayedEvents.send': {
 		method: 'POST',
 		path: '/_matrix/client/v1/delayed_events/{delayId}/send',
-		description: 'Send a scheduled event now.',
+		description:
+			'Send a scheduled event now. It goes out as plain text, also when the room was encrypted after you scheduled it.',
 		riskLevel: 'destructive',
 		type: 'application/json',
 	},
@@ -610,8 +630,9 @@ export const routes = {
 	'pushRules.set': {
 		method: 'PUT',
 		path: '/_matrix/client/v3/pushrules/global/{kind}/{ruleId}',
-		description: 'Add a notification rule, or replace one of yours.',
-		riskLevel: 'write',
+		description:
+			'Add a notification rule, or replace the whole rule with this ID.',
+		riskLevel: 'destructive',
 		query: ['before', 'after'],
 		type: 'application/json',
 	},
@@ -644,7 +665,8 @@ export const routes = {
 	'pushRules.setActions': {
 		method: 'PUT',
 		path: '/_matrix/client/v3/pushrules/global/{kind}/{ruleId}/actions',
-		description: 'Set what a notification rule does.',
+		description:
+			'Set what a notification rule does. The actions you give replace the ones before.',
 		riskLevel: 'write',
 		type: 'application/json',
 	},

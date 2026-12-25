@@ -249,19 +249,29 @@ export const matrixEndpointInputSchemas = {
 			.string()
 			.optional()
 			.describe('Room version. The server chooses if left out.'),
-		creation_content: map
+		creation_content: z
+			.strictObject({
+				type: z
+					.string()
+					.optional()
+					.describe('Kind of the room. m.space makes a space.'),
+				'm.federate': z
+					.boolean()
+					.optional()
+					.describe('False keeps people of other servers out'),
+			})
 			.optional()
-			.describe('Extra creation settings. {"type":"m.space"} makes a space.'),
+			.describe('Settings that can never be changed later'),
 		initial_state: z
 			.array(
 				z.strictObject({
 					type: z
 						.string()
 						.regex(
-							/^(?!m\.room\.(?:member|third_party_invite|join_rules|history_visibility|guest_access)$)/,
+							/^(?!m\.room\.(?:member|third_party_invite|join_rules|history_visibility|guest_access|power_levels)$)/,
 						)
 						.describe(
-							'Name of the setting. For people use rooms.invite. Who can join or read is set with rooms.setState.',
+							'Name of the setting. For people use rooms.invite. Who can join or read is set with rooms.setState, rights with rooms.setPowerLevels.',
 						),
 					state_key: z
 						.string()
@@ -272,26 +282,16 @@ export const matrixEndpointInputSchemas = {
 			)
 			.optional()
 			.describe('Settings to start with, such as m.room.avatar'),
-		preset: z
-			.enum(['private_chat', 'trusted_private_chat'])
-			.optional()
-			.describe(
-				'private_chat, or trusted_private_chat to give everyone you invite your rights',
-			),
-		power_level_content_override: map
-			.optional()
-			.describe('Permissions that differ from the usual ones'),
 	}),
 	'rooms.createDirect': z.strictObject({
 		invite: z.array(z.string()).describe('User IDs of the people to invite'),
 		name: z.string().optional().describe('Name of the room'),
 		topic: z.string().optional().describe('Topic of the room'),
-		preset: z
-			.enum(['private_chat', 'trusted_private_chat'])
-			.optional()
-			.describe(
-				'private_chat, or trusted_private_chat to give everyone your rights',
-			),
+	}),
+	'rooms.createDirectWithAdmins': z.strictObject({
+		invite: z.array(z.string()).describe('User IDs of the people to invite'),
+		name: z.string().optional().describe('Name of the room'),
+		topic: z.string().optional().describe('Topic of the room'),
 	}),
 	'rooms.join': z.strictObject({
 		roomIdOrAlias: z
@@ -399,6 +399,59 @@ export const matrixEndpointInputSchemas = {
 			.enum(['content', 'event'])
 			.optional()
 			.describe('content for the setting alone, event with sender and time'),
+	}),
+	'rooms.setPowerLevels': z.strictObject({
+		roomId: z.string().min(1).describe('Room ID, such as !abc:example.com'),
+		users: z
+			.record(z.string(), z.number().int())
+			.describe(
+				'Level of each user ID. 100 is an admin, 50 a moderator. Keep yourself in it, or you lose your rights.',
+			),
+		users_default: z
+			.number()
+			.int()
+			.optional()
+			.describe('Level of everyone else, 0 if left out'),
+		events: z
+			.record(z.string(), z.number().int())
+			.optional()
+			.describe(
+				'Level needed to send each event type, such as {"m.room.power_levels":100}',
+			),
+		events_default: z
+			.number()
+			.int()
+			.optional()
+			.describe('Level needed to send a message, 0 if left out'),
+		state_default: z
+			.number()
+			.int()
+			.optional()
+			.describe('Level needed to change a setting, 50 if left out'),
+		invite: z
+			.number()
+			.int()
+			.optional()
+			.describe('Level needed to invite, 0 if left out'),
+		kick: z
+			.number()
+			.int()
+			.optional()
+			.describe('Level needed to remove people, 50 if left out'),
+		ban: z
+			.number()
+			.int()
+			.optional()
+			.describe('Level needed to ban, 50 if left out'),
+		redact: z
+			.number()
+			.int()
+			.optional()
+			.describe('Level needed to remove messages of others, 50 if left out'),
+		notifications: z
+			.record(z.string(), z.number().int())
+			.optional()
+			.describe('Level needed to notify everyone, as {"room":50}'),
 	}),
 	'rooms.setState': z.strictObject({
 		roomId: z.string().min(1).describe('Room ID, such as !abc:example.com'),
@@ -516,7 +569,6 @@ export const matrixEndpointInputSchemas = {
 		roomId: z.string().min(1).describe('Room ID, such as !abc:example.com'),
 		visibility: z
 			.enum(['private', 'public'])
-			.optional()
 			.describe('public to list the room, private to take it out'),
 	}),
 	'messages.list': z.strictObject({
@@ -1553,6 +1605,7 @@ export const matrixEndpointOutputSchemas = {
 	}),
 	'rooms.create': z.looseObject({ room_id: z.string() }),
 	'rooms.createDirect': z.looseObject({ room_id: z.string() }),
+	'rooms.createDirectWithAdmins': z.looseObject({ room_id: z.string() }),
 	'rooms.join': z.looseObject({ room_id: z.string() }),
 	'rooms.knock': z.looseObject({ room_id: z.string() }),
 	'rooms.leave': map,
@@ -1577,6 +1630,7 @@ export const matrixEndpointOutputSchemas = {
 			state_key: z.string().nullish(),
 		}),
 	]),
+	'rooms.setPowerLevels': z.looseObject({ event_id: z.string() }),
 	'rooms.setState': z.looseObject({ event_id: z.string() }),
 	'rooms.setName': z.looseObject({ event_id: z.string() }),
 	'rooms.setTopic': z.looseObject({ event_id: z.string() }),

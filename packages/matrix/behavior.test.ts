@@ -347,3 +347,67 @@ it('waits as long as the server says before it reads again', async () => {
 	).rejects.toThrow('(429, M_LIMIT_EXCEEDED)');
 	expect(mock).toHaveBeenCalledTimes(3);
 });
+
+it('gives nobody else rights when it creates a room', async () => {
+	const refused: Record<string, unknown> = {
+		creation_content: { additional_creators: ['@kim:example.com'] },
+		power_level_content_override: {
+			users: { '@kim:example.com': 100 },
+			users_default: 100,
+		},
+		initial_state: [
+			{
+				type: 'm.room.power_levels',
+				state_key: '',
+				content: { users_default: 100 },
+			},
+		],
+		preset: 'trusted_private_chat',
+	};
+	for (const [name, value] of Object.entries(refused))
+		await expect(
+			api.rooms.create({ name: 'x', [name]: value }),
+		).rejects.toThrow(name);
+	const invite = ['@kim:example.com'];
+	const trusted = { invite, preset: 'trusted_private_chat' };
+	await expect(api.rooms.createDirect(trusted)).rejects.toThrow('preset');
+	expect(mock).not.toHaveBeenCalled();
+	reply({ room_id: roomId });
+	await api.rooms.create({ name: 'x', creation_content: { type: 'm.space' } });
+	expect(json(0)).toEqual({
+		preset: 'private_chat',
+		name: 'x',
+		creation_content: { type: 'm.space' },
+	});
+	reply({ room_id: roomId });
+	await api.rooms.createDirect({ invite });
+	expect(json(1)).toEqual({ is_direct: true, preset: 'private_chat', invite });
+	reply({ room_id: roomId });
+	await api.rooms.createDirectWithAdmins({ invite });
+	expect(json(2).preset).toBe('trusted_private_chat');
+	reply({ event_id: '$1' });
+	await api.rooms.setPowerLevels({ roomId, users: { '@me:example.com': 100 } });
+	expect(sent(3).url.pathname).toContain('/state/m.room.power_levels');
+	for (const id of [
+		'rooms.createDirectWithAdmins',
+		'rooms.setPowerLevels',
+		'pushRules.set',
+	] as const)
+		expect([id, endpointMeta[id].riskLevel]).toEqual([id, 'destructive']);
+});
+
+it('never lists a room in public because a value was left out', async () => {
+	const forgotten = { roomId } as { roomId: string; visibility: 'private' };
+	await expect(api.directory.setVisibility(forgotten)).rejects.toThrow(
+		'visibility',
+	);
+	expect(mock).not.toHaveBeenCalled();
+});
+
+it('says that a message was not sent when the check for encryption fails', async () => {
+	reply({ errcode: 'M_FORBIDDEN' }, 403);
+	const message = api.messages.send({ roomId, msgtype: 'm.text', body: 'Hi' });
+	await expect(message).rejects.toThrow('Nothing was sent');
+	await expect(message).rejects.toMatchObject({ status: 403 });
+	expect(mock).toHaveBeenCalledTimes(1);
+});

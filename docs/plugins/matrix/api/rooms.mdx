@@ -1,7 +1,7 @@
 ---
 title: "Matrix API: Rooms"
 sidebarTitle: "Rooms"
-description: "Matrix API reference for Rooms: 23 `matrix.api.*` operations with input and output types."
+description: "Matrix API reference for Rooms: 25 `matrix.api.*` operations with input and output types."
 robots: "noindex"
 ---
 
@@ -40,12 +40,12 @@ await corsair.matrix.api.rooms.ban({ roomId: '!636q39766251:example.com', user_i
 
 `rooms.create`
 
-Create a room or space with you as the only member. Invite people with rooms.invite. People can only join with an invitation. rooms.setState opens it to others.
+Create a private room or space with you as the only member and admin. Invite people with rooms.invite. People can only join with an invitation. rooms.setState opens it to others.
 
 **Risk:** `write`
 
 ```ts
-await corsair.matrix.api.rooms.create({ name: 'Launch plan', topic: 'Dates and tasks', preset: 'private_chat' });
+await corsair.matrix.api.rooms.create({ name: 'Launch plan', topic: 'Dates and tasks' });
 ```
 
 **Input**
@@ -56,12 +56,20 @@ await corsair.matrix.api.rooms.create({ name: 'Launch plan', topic: 'Dates and t
 | `name` | `string` | No | Name of the room |
 | `topic` | `string` | No | Topic of the room |
 | `room_version` | `string` | No | Room version. The server chooses if left out. |
-| `creation_content` | `Record<string, JsonValue>` | No | Extra creation settings. &#123;"type":"m.space"&#125; makes a space. |
+| `creation_content` | `object` | No | Settings that can never be changed later |
 | `initial_state` | `object[]` | No | Settings to start with, such as m.room.avatar |
-| `preset` | `private_chat \| trusted_private_chat` | No | private_chat, or trusted_private_chat to give everyone you invite your rights |
-| `power_level_content_override` | `Record<string, JsonValue>` | No | Permissions that differ from the usual ones |
 
 <AccordionGroup>
+<Accordion title="creation_content full type">
+
+```text
+{
+  type?: string,
+  m.federate?: boolean
+}
+```
+</Accordion>
+
 <Accordion title="initial_state full type">
 
 ```text
@@ -97,7 +105,6 @@ Create a direct message room and invite people to it. They get an invitation.
 ```ts
 await corsair.matrix.api.rooms.createDirect({
 	invite: ['@kim:example.com'],
-	preset: 'trusted_private_chat',
 });
 ```
 
@@ -108,7 +115,40 @@ await corsair.matrix.api.rooms.createDirect({
 | `invite` | `string[]` | Yes | User IDs of the people to invite |
 | `name` | `string` | No | Name of the room |
 | `topic` | `string` | No | Topic of the room |
-| `preset` | `private_chat \| trusted_private_chat` | No | private_chat, or trusted_private_chat to give everyone your rights |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `room_id` | `string` | Yes | — |
+
+
+
+---
+
+## createDirectWithAdmins
+
+`rooms.createDirectWithAdmins`
+
+Create a direct message room and give everyone you invite the same full rights as you.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.matrix.api.rooms.createDirectWithAdmins({
+	invite: ['@kim:example.com'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `invite` | `string[]` | Yes | User IDs of the people to invite |
+| `name` | `string` | No | Name of the room |
+| `topic` | `string` | No | Topic of the room |
 
 
 
@@ -246,7 +286,7 @@ await corsair.matrix.api.rooms.getSummary({
 
 `rooms.invite`
 
-Invite a person to a room.
+Invite a person to a room. With the usual settings they can also read the messages sent before they joined.
 
 **Risk:** `destructive`
 
@@ -698,6 +738,51 @@ await corsair.matrix.api.rooms.setName({ roomId: '!636q39766251:example.com', na
 |------|------|----------|-------------|
 | `roomId` | `string` | Yes | Room ID, such as !abc:example.com |
 | `name` | `string` | Yes | New name |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `event_id` | `string` | Yes | — |
+
+
+
+---
+
+## setPowerLevels
+
+`rooms.setPowerLevels`
+
+Set who is admin or moderator of a room and what each level may do. Everything is replaced, so read it first with rooms.getState and m.room.power_levels.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.matrix.api.rooms.setPowerLevels({
+	roomId: '!636q39766251:example.com',
+	users: { '@me:example.com': 100, '@kim:example.com': 50 },
+	events: { 'm.room.power_levels': 100 },
+	invite: 50,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `roomId` | `string` | Yes | Room ID, such as !abc:example.com |
+| `users` | `Record<string, number>` | Yes | Level of each user ID. 100 is an admin, 50 a moderator. Keep yourself in it, or you lose your rights. |
+| `users_default` | `number` | No | Level of everyone else, 0 if left out |
+| `events` | `Record<string, number>` | No | Level needed to send each event type, such as &#123;"m.room.power_levels":100&#125; |
+| `events_default` | `number` | No | Level needed to send a message, 0 if left out |
+| `state_default` | `number` | No | Level needed to change a setting, 50 if left out |
+| `invite` | `number` | No | Level needed to invite, 0 if left out |
+| `kick` | `number` | No | Level needed to remove people, 50 if left out |
+| `ban` | `number` | No | Level needed to ban, 50 if left out |
+| `redact` | `number` | No | Level needed to remove messages of others, 50 if left out |
+| `notifications` | `Record<string, number>` | No | Level needed to notify everyone, as &#123;"room":50&#125; |
 
 
 
