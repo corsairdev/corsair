@@ -1,24 +1,23 @@
 import { z } from 'zod';
 
 // Some custom fields and future response attributes have no fixed shape in the API.
-const identifier = z.union([z.string().min(1), z.number()]);
+// JavaScript rounds whole numbers above 2^53, and a rounded ID is the ID of something else. Those have to come as text.
+const identifier = z.union([z.string().min(1), z.number().int()]);
+// An ID is one part of the address. It is checked here and encoded once, so nothing in it can lead to another address.
+const safePart = (value: string | number) =>
+	!/^\.{1,2}$|[/\\%?#]|[^\S ]|^ | $|[\x00-\x1f\x7f]/.test(String(value));
 const segment = identifier.refine(
-	(value) =>
-		!['.', '..'].includes(String(value)) &&
-		!/[\\/\x00-\x1f\x7f]/.test(String(value)),
+	(value) => safePart(value) && !String(value).includes(' '),
 );
+// This one can hold a slash, which goes out encoded.
+const pathKey = z
+	.string()
+	.min(1)
+	.refine((value) => value.split('/').every(safePart));
+const recordId = z.union([z.string().min(1), z.number()]);
 // Vendors send an empty ID where there is none.
 const anyId = z.union([z.string(), z.number()]);
 const dateTime = z.iso.datetime({ offset: true });
-// Goes into the address as one encoded part, so a slash in it is safe.
-const pathId = z
-	.string()
-	.min(1)
-	.refine(
-		(value) =>
-			!value.split('/').some((part) => part === '.' || part === '..') &&
-			!/[\\\x00-\x1f\x7f]/.test(value),
-	);
 
 const awsRecord = z.looseObject({ user_arn: z.string().nullish() });
 const azureRecord = z.looseObject({
@@ -887,14 +886,26 @@ const userGroupRoleGrantRecord = z.looseObject({
 	group_roles: z.array(builtInFromGroupsRecord).nullish(),
 	user_id: anyId.nullish(),
 });
-const resourceInput = z.strictObject({
-	id: identifier.optional(),
-	type: z
-		.enum(['ORGANIZATION', 'CLUSTER', 'FOLDER'])
-		.describe(
-			'- ORGANIZATION: An organization. - CLUSTER: A cluster resource. - FOLDER: Preview: A folder resource.',
-		),
-});
+const resourceInput = z
+	.strictObject({
+		id: anyId
+			.optional()
+			.describe(
+				'The cluster or folder. Leave it out or empty only for a role on the whole organization. An empty string is fine there.',
+			),
+		type: z
+			.enum(['ORGANIZATION', 'CLUSTER', 'FOLDER'])
+			.describe(
+				'- ORGANIZATION: An organization. - CLUSTER: A cluster resource. - FOLDER: Preview: A folder resource.',
+			),
+	})
+	.refine(
+		(resource) => resource.type === 'ORGANIZATION' || Boolean(resource.id),
+		{
+			message:
+				'Give the id of the cluster or folder. Only a role on the whole organization goes without.',
+		},
+	);
 const builtInRoleInput = z.strictObject({
 	name: z
 		.enum([
@@ -1178,20 +1189,13 @@ export const cockroachdbEndpointInputSchemas = {
 	}),
 	'clusters.updateLabels': z.strictObject({
 		cluster_id: segment,
-		body: z
-			.strictObject({
-				labels: z
-					.record(z.string(), z.string())
-					.optional()
-					.describe(
-						'labels are key-value pairs used to organize and categorize resources. If the labels field is included in the request, any existing labels on the cluster that are not included are removed, and any new labels specified are added. If the labels field is omitted from the request entirely, all existing labels remain unchanged.',
-					),
-			})
-			.required()
-			.refine(
-				(body) => Object.values(body).some((value) => value !== undefined),
-				'Give at least one field to change.',
-			),
+		body: z.strictObject({
+			labels: z
+				.record(z.string(), z.string())
+				.describe(
+					'labels are key-value pairs used to organize and categorize resources. If the labels field is included in the request, any existing labels on the cluster that are not included are removed, and any new labels specified are added. If the labels field is omitted from the request entirely, all existing labels remain unchanged.',
+				),
+		}),
 	}),
 	'clusters.remove': z.strictObject({ cluster_id: segment }),
 	'clusters.getVersionDeferral': z.strictObject({ cluster_id: segment }),
@@ -1251,10 +1255,10 @@ export const cockroachdbEndpointInputSchemas = {
 	}),
 	'databases.rename': z.strictObject({
 		cluster_id: segment,
-		name: pathId,
+		name: pathKey,
 		body: z.strictObject({ name: z.string(), new_name: z.string() }),
 	}),
-	'databases.remove': z.strictObject({ cluster_id: segment, name: pathId }),
+	'databases.remove': z.strictObject({ cluster_id: segment, name: pathKey }),
 	'sqlUsers.list': z.strictObject({
 		cluster_id: segment,
 		page: z.string().optional(),
@@ -1273,10 +1277,10 @@ export const cockroachdbEndpointInputSchemas = {
 	}),
 	'sqlUsers.setPassword': z.strictObject({
 		cluster_id: segment,
-		name: pathId,
+		name: pathKey,
 		body: z.strictObject({ password: z.string() }),
 	}),
-	'sqlUsers.remove': z.strictObject({ cluster_id: segment, name: pathId }),
+	'sqlUsers.remove': z.strictObject({ cluster_id: segment, name: pathKey }),
 	'backups.list': z.strictObject({
 		cluster_id: segment.describe(
 			'The cluster associated with the backups being retrieved.',
@@ -1478,7 +1482,7 @@ export const cockroachdbEndpointInputSchemas = {
 			})
 			.refine(
 				(body) => Object.values(body).some((value) => value !== undefined),
-				'Give at least one field to change.',
+				'Say which failures to simulate, or send an empty regional_disruptor_specifications to end the test.',
 			),
 	}),
 	'allowlist.list': z.strictObject({
@@ -1673,7 +1677,7 @@ export const cockroachdbEndpointInputSchemas = {
 		cluster_id: segment.describe(
 			'cluster_id is the id of the cluster from which the private endpoint connection will be removed.',
 		),
-		endpoint_id: pathId.describe(
+		endpoint_id: pathKey.describe(
 			"endpoint_id is the id of the private endpoint associated with a cluster's private endpoint service.",
 		),
 	}),
@@ -2132,19 +2136,11 @@ export const cockroachdbEndpointInputSchemas = {
 	}),
 	'folders.move': z.strictObject({
 		folder_id: segment,
-		body: z
-			.strictObject({
-				parent_id: anyId
-					.optional()
-					.describe(
-						'The folder to move into. An empty string or "root" moves it to the top level.',
-					),
-			})
-			.required()
-			.refine(
-				(body) => Object.values(body).some((value) => value !== undefined),
-				'Give at least one field to change.',
+		body: z.strictObject({
+			parent_id: anyId.describe(
+				'The folder to move into. An empty string or "root" moves it to the top level.',
 			),
+		}),
 	}),
 	'folders.remove': z.strictObject({ folder_id: segment }),
 	'invoices.list': z.strictObject({
@@ -2753,7 +2749,7 @@ export const cockroachdbEndpointOutputSchemas = {
 		cockroach_cloud_service_principals:
 			cockroachCloudServicePrincipalsRecord.nullish(),
 		created_at: z.string().nullish(),
-		id: identifier,
+		id: recordId,
 		label: z.string().nullish(),
 		name: z.string().nullish(),
 	}),
@@ -2780,7 +2776,7 @@ export const cockroachdbEndpointOutputSchemas = {
 		edition: z.string().nullish(),
 		egress_private_endpoint_principal: z.string().nullish(),
 		egress_traffic_policy: z.string().nullish(),
-		id: identifier,
+		id: recordId,
 		labels: z.record(z.string(), z.string()).nullish(),
 		name: z.string().nullish(),
 		network_visibility: z.string().nullish(),
@@ -2824,7 +2820,7 @@ export const cockroachdbEndpointOutputSchemas = {
 		edition: z.string().nullish(),
 		egress_private_endpoint_principal: z.string().nullish(),
 		egress_traffic_policy: z.string().nullish(),
-		id: identifier,
+		id: recordId,
 		labels: z.record(z.string(), z.string()).nullish(),
 		name: z.string().nullish(),
 		network_visibility: z.string().nullish(),
@@ -2852,7 +2848,7 @@ export const cockroachdbEndpointOutputSchemas = {
 		edition: z.string().nullish(),
 		egress_private_endpoint_principal: z.string().nullish(),
 		egress_traffic_policy: z.string().nullish(),
-		id: identifier,
+		id: recordId,
 		labels: z.record(z.string(), z.string()).nullish(),
 		name: z.string().nullish(),
 		network_visibility: z.string().nullish(),
@@ -2880,7 +2876,7 @@ export const cockroachdbEndpointOutputSchemas = {
 		edition: z.string().nullish(),
 		egress_private_endpoint_principal: z.string().nullish(),
 		egress_traffic_policy: z.string().nullish(),
-		id: identifier,
+		id: recordId,
 		labels: z.record(z.string(), z.string()).nullish(),
 		name: z.string().nullish(),
 		network_visibility: z.string().nullish(),
@@ -2908,7 +2904,7 @@ export const cockroachdbEndpointOutputSchemas = {
 		edition: z.string().nullish(),
 		egress_private_endpoint_principal: z.string().nullish(),
 		egress_traffic_policy: z.string().nullish(),
-		id: identifier,
+		id: recordId,
 		labels: z.record(z.string(), z.string()).nullish(),
 		name: z.string().nullish(),
 		network_visibility: z.string().nullish(),
@@ -2986,7 +2982,7 @@ export const cockroachdbEndpointOutputSchemas = {
 		crdb_job_id: anyId.nullish(),
 		created_at: z.string().nullish(),
 		destination_cluster_name: z.string().nullish(),
-		id: identifier,
+		id: recordId,
 		objects: z.array(restoreItemRecord).nullish(),
 		pause_reason: z.string().nullish(),
 		restore_opts: restoreOptsRecord.nullish(),
@@ -3004,7 +3000,7 @@ export const cockroachdbEndpointOutputSchemas = {
 		crdb_job_id: anyId.nullish(),
 		created_at: z.string().nullish(),
 		destination_cluster_name: z.string().nullish(),
-		id: identifier,
+		id: recordId,
 		objects: z.array(restoreItemRecord).nullish(),
 		pause_reason: z.string().nullish(),
 		restore_opts: restoreOptsRecord.nullish(),
@@ -3031,25 +3027,25 @@ export const cockroachdbEndpointOutputSchemas = {
 	'maintenance.getBlackout': z.looseObject({
 		cluster_id: anyId.nullish(),
 		end_time: z.string().nullish(),
-		id: identifier,
+		id: recordId,
 		start_time: z.string().nullish(),
 	}),
 	'maintenance.createBlackout': z.looseObject({
 		cluster_id: anyId.nullish(),
 		end_time: z.string().nullish(),
-		id: identifier,
+		id: recordId,
 		start_time: z.string().nullish(),
 	}),
 	'maintenance.updateBlackout': z.looseObject({
 		cluster_id: anyId.nullish(),
 		end_time: z.string().nullish(),
-		id: identifier,
+		id: recordId,
 		start_time: z.string().nullish(),
 	}),
 	'maintenance.removeBlackout': z.looseObject({
 		cluster_id: anyId.nullish(),
 		end_time: z.string().nullish(),
-		id: identifier,
+		id: recordId,
 		start_time: z.string().nullish(),
 	}),
 	'disruptions.get': z.looseObject({
@@ -3150,7 +3146,7 @@ export const cockroachdbEndpointOutputSchemas = {
 		domain_names_state: z.string().nullish(),
 		endpoint_address: z.string().nullish(),
 		endpoint_connection_id: anyId.nullish(),
-		id: identifier,
+		id: recordId,
 		region: z.string().nullish(),
 		state: z.string().nullish(),
 		target_service_identifier: z.string().nullish(),
@@ -3161,7 +3157,7 @@ export const cockroachdbEndpointOutputSchemas = {
 		domain_names_state: z.string().nullish(),
 		endpoint_address: z.string().nullish(),
 		endpoint_connection_id: anyId.nullish(),
-		id: identifier,
+		id: recordId,
 		region: z.string().nullish(),
 		state: z.string().nullish(),
 		target_service_identifier: z.string().nullish(),
@@ -3172,7 +3168,7 @@ export const cockroachdbEndpointOutputSchemas = {
 		domain_names_state: z.string().nullish(),
 		endpoint_address: z.string().nullish(),
 		endpoint_connection_id: anyId.nullish(),
-		id: identifier,
+		id: recordId,
 		region: z.string().nullish(),
 		state: z.string().nullish(),
 		target_service_identifier: z.string().nullish(),
@@ -3323,7 +3319,7 @@ export const cockroachdbEndpointOutputSchemas = {
 		created_at: z.string().nullish(),
 		deployed_region: z.string().nullish(),
 		health: z.string().nullish(),
-		id: identifier,
+		id: recordId,
 		last_error: z.string().nullish(),
 		password: z.string().nullish(),
 		status: z.string().nullish(),
@@ -3337,7 +3333,7 @@ export const cockroachdbEndpointOutputSchemas = {
 		created_at: z.string().nullish(),
 		deployed_region: z.string().nullish(),
 		health: z.string().nullish(),
-		id: identifier,
+		id: recordId,
 		last_error: z.string().nullish(),
 		password: z.string().nullish(),
 		status: z.string().nullish(),
@@ -3351,7 +3347,7 @@ export const cockroachdbEndpointOutputSchemas = {
 		created_at: z.string().nullish(),
 		deployed_region: z.string().nullish(),
 		health: z.string().nullish(),
-		id: identifier,
+		id: recordId,
 		last_error: z.string().nullish(),
 		password: z.string().nullish(),
 		status: z.string().nullish(),
@@ -3461,7 +3457,7 @@ export const cockroachdbEndpointOutputSchemas = {
 		creator_name: z.string().nullish(),
 		description: z.string().nullish(),
 		group_roles: z.array(builtInFromGroupsRecord).nullish(),
-		id: identifier,
+		id: recordId,
 		name: z.string().nullish(),
 		roles: z.array(builtInRoleRecord).nullish(),
 	}),
@@ -3470,7 +3466,7 @@ export const cockroachdbEndpointOutputSchemas = {
 		creator_name: z.string().nullish(),
 		description: z.string().nullish(),
 		group_roles: z.array(builtInFromGroupsRecord).nullish(),
-		id: identifier,
+		id: recordId,
 		name: z.string().nullish(),
 		roles: z.array(builtInRoleRecord).nullish(),
 	}),
@@ -3479,7 +3475,7 @@ export const cockroachdbEndpointOutputSchemas = {
 		creator_name: z.string().nullish(),
 		description: z.string().nullish(),
 		group_roles: z.array(builtInFromGroupsRecord).nullish(),
-		id: identifier,
+		id: recordId,
 		name: z.string().nullish(),
 		roles: z.array(builtInRoleRecord).nullish(),
 	}),
@@ -3488,7 +3484,7 @@ export const cockroachdbEndpointOutputSchemas = {
 		creator_name: z.string().nullish(),
 		description: z.string().nullish(),
 		group_roles: z.array(builtInFromGroupsRecord).nullish(),
-		id: identifier,
+		id: recordId,
 		name: z.string().nullish(),
 		roles: z.array(builtInRoleRecord).nullish(),
 	}),
@@ -3504,7 +3500,7 @@ export const cockroachdbEndpointOutputSchemas = {
 		description: z.string().nullish(),
 		disabled_at: z.string().nullish(),
 		expires_at: z.string().nullish(),
-		id: identifier,
+		id: recordId,
 		name: z.string().nullish(),
 		service_account_id: anyId.nullish(),
 	}),
@@ -3516,7 +3512,7 @@ export const cockroachdbEndpointOutputSchemas = {
 		description: z.string().nullish(),
 		disabled_at: z.string().nullish(),
 		expires_at: z.string().nullish(),
-		id: identifier,
+		id: recordId,
 		name: z.string().nullish(),
 		service_account_id: anyId.nullish(),
 	}),
@@ -3551,7 +3547,7 @@ export const cockroachdbEndpointOutputSchemas = {
 	}),
 	'apiKeys.get': z.looseObject({
 		created_at: z.string().nullish(),
-		id: identifier,
+		id: recordId,
 		name: z.string().nullish(),
 		service_account_id: anyId.nullish(),
 	}),
@@ -3565,13 +3561,13 @@ export const cockroachdbEndpointOutputSchemas = {
 		}),
 	'apiKeys.rename': z.looseObject({
 		created_at: z.string().nullish(),
-		id: identifier,
+		id: recordId,
 		name: z.string().nullish(),
 		service_account_id: anyId.nullish(),
 	}),
 	'apiKeys.remove': z.looseObject({
 		created_at: z.string().nullish(),
-		id: identifier,
+		id: recordId,
 		name: z.string().nullish(),
 		service_account_id: anyId.nullish(),
 	}),
@@ -3582,7 +3578,7 @@ export const cockroachdbEndpointOutputSchemas = {
 	'jwtIssuers.get': z.looseObject({
 		audience: z.string().nullish(),
 		claim: z.string().nullish(),
-		id: identifier,
+		id: recordId,
 		identity_map: z.array(jWTIssuerIdentityMapEntryRecord).nullish(),
 		issuer_url: z.string().nullish(),
 		jwks: z.string().nullish(),
@@ -3590,7 +3586,7 @@ export const cockroachdbEndpointOutputSchemas = {
 	'jwtIssuers.create': z.looseObject({
 		audience: z.string().nullish(),
 		claim: z.string().nullish(),
-		id: identifier,
+		id: recordId,
 		identity_map: z.array(jWTIssuerIdentityMapEntryRecord).nullish(),
 		issuer_url: z.string().nullish(),
 		jwks: z.string().nullish(),
@@ -3598,7 +3594,7 @@ export const cockroachdbEndpointOutputSchemas = {
 	'jwtIssuers.update': z.looseObject({
 		audience: z.string().nullish(),
 		claim: z.string().nullish(),
-		id: identifier,
+		id: recordId,
 		identity_map: z.array(jWTIssuerIdentityMapEntryRecord).nullish(),
 		issuer_url: z.string().nullish(),
 		jwks: z.string().nullish(),
@@ -3606,7 +3602,7 @@ export const cockroachdbEndpointOutputSchemas = {
 	'jwtIssuers.remove': z.looseObject({
 		audience: z.string().nullish(),
 		claim: z.string().nullish(),
-		id: identifier,
+		id: recordId,
 		identity_map: z.array(jWTIssuerIdentityMapEntryRecord).nullish(),
 		issuer_url: z.string().nullish(),
 		jwks: z.string().nullish(),
@@ -3620,7 +3616,7 @@ export const cockroachdbEndpointOutputSchemas = {
 		canceled_at: z.string().nullish(),
 		created_at: z.string().nullish(),
 		failover_at: z.string().nullish(),
-		id: identifier,
+		id: recordId,
 		primary_cluster_id: anyId.nullish(),
 		replicated_time: z.string().nullish(),
 		replication_lag_seconds: z.union([z.number(), z.string()]).nullish(),
@@ -3633,7 +3629,7 @@ export const cockroachdbEndpointOutputSchemas = {
 		canceled_at: z.string().nullish(),
 		created_at: z.string().nullish(),
 		failover_at: z.string().nullish(),
-		id: identifier,
+		id: recordId,
 		primary_cluster_id: anyId.nullish(),
 		replicated_time: z.string().nullish(),
 		replication_lag_seconds: z.union([z.number(), z.string()]).nullish(),
@@ -3646,7 +3642,7 @@ export const cockroachdbEndpointOutputSchemas = {
 		canceled_at: z.string().nullish(),
 		created_at: z.string().nullish(),
 		failover_at: z.string().nullish(),
-		id: identifier,
+		id: recordId,
 		primary_cluster_id: anyId.nullish(),
 		replicated_time: z.string().nullish(),
 		replication_lag_seconds: z.union([z.number(), z.string()]).nullish(),
@@ -3664,7 +3660,7 @@ export const cockroachdbEndpointOutputSchemas = {
 		default_virtual_cpu_burst_limit: z
 			.union([z.number(), z.string()])
 			.nullish(),
-		id: identifier,
+		id: recordId,
 		name: z.string().nullish(),
 		regions: z.array(z.string().nullable()).nullish(),
 		updated_at: z.string().nullish(),
@@ -3675,7 +3671,7 @@ export const cockroachdbEndpointOutputSchemas = {
 		default_virtual_cpu_burst_limit: z
 			.union([z.number(), z.string()])
 			.nullish(),
-		id: identifier,
+		id: recordId,
 		name: z.string().nullish(),
 		regions: z.array(z.string().nullable()).nullish(),
 		updated_at: z.string().nullish(),
@@ -3695,7 +3691,7 @@ export const cockroachdbEndpointOutputSchemas = {
 		edition: z.string().nullish(),
 		egress_private_endpoint_principal: z.string().nullish(),
 		egress_traffic_policy: z.string().nullish(),
-		id: identifier,
+		id: recordId,
 		labels: z.record(z.string(), z.string()).nullish(),
 		name: z.string().nullish(),
 		network_visibility: z.string().nullish(),
@@ -3723,7 +3719,7 @@ export const cockroachdbEndpointOutputSchemas = {
 		edition: z.string().nullish(),
 		egress_private_endpoint_principal: z.string().nullish(),
 		egress_traffic_policy: z.string().nullish(),
-		id: identifier,
+		id: recordId,
 		labels: z.record(z.string(), z.string()).nullish(),
 		name: z.string().nullish(),
 		network_visibility: z.string().nullish(),

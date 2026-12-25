@@ -3,6 +3,7 @@ import { join } from 'node:path';
 import { createCorsair } from 'corsair/core';
 import { ApiError } from 'corsair/http';
 import { endpointMeta } from './endpoints';
+import { routes } from './endpoints/routes';
 import { cockroachdb, cockroachdbEndpointSchemas as schemas } from './index';
 
 type Id = keyof typeof schemas;
@@ -258,6 +259,35 @@ it('gives and takes a role only where it was meant to be', async () => {
 			);
 	expect(mock).not.toHaveBeenCalled();
 });
+it('asks for the scope of a role in every call that gives one', async () => {
+	const mock = intercept();
+	mock.mockImplementation(async () =>
+		Response.json(wire.find((t) => t.id === 'roles.replace')!.response),
+	);
+	for (const type of ['CLUSTER', 'FOLDER'])
+		for (const resource of [{ type }, { type, id: '' }]) {
+			const roles = [{ name: 'CLUSTER_ADMIN', resource }];
+			await expect(
+				call('roles.replace', { user_id: 'u1', body: { roles } }),
+			).rejects.toThrow('Invalid CockroachDB roles.replace');
+			await expect(
+				call('serviceAccounts.create', {
+					body: { name: 'x', description: 'y', roles },
+				}),
+			).rejects.toThrow('Invalid CockroachDB serviceAccounts.create');
+		}
+	expect(mock).not.toHaveBeenCalled();
+	for (const resource of [
+		{ type: 'ORGANIZATION' },
+		{ type: 'ORGANIZATION', id: '' },
+		{ type: 'CLUSTER', id: 'c1' },
+	])
+		await call('roles.replace', {
+			user_id: 'u1',
+			body: { roles: [{ name: 'ORG_MEMBER', resource }] },
+		});
+	expect(mock).toHaveBeenCalledTimes(3);
+});
 it('removes an Azure private connection, whose ID is a path', async () => {
 	const mock = intercept();
 	const sample = wire.find(
@@ -274,7 +304,7 @@ it('removes an Azure private connection, whose ID is a path', async () => {
 		'https://cockroachlabs.cloud/api/v1/clusters/c1/networking/private-endpoint-connections/' +
 			encodeURIComponent(endpoint_id),
 	);
-	for (const bad of ['', '..', 'a/../b'])
+	for (const bad of ['', '..', 'a/../b', 'a/%2e%2e/b'])
 		await expect(
 			call('privateEndpoints.removeConnection', {
 				cluster_id: 'c1',
@@ -405,4 +435,78 @@ it('keeps a finished change apart from a failed one, whatever the reply looks li
 		await expect(reply(t, '[[]]')).rejects.toThrow(
 			/ accepted .+Check the outcome before retrying/,
 		);
+});
+
+it('refuses an ID that could reach another address, whatever way it is written', async () => {
+	const mock = intercept();
+	const slash = new Set<string>([
+		'databases.remove.name',
+		'databases.rename.name',
+		'privateEndpoints.removeConnection.endpoint_id',
+		'sqlUsers.remove.name',
+		'sqlUsers.setPassword.name',
+	]);
+	let checked = 0;
+	for (const t of wire)
+		for (const [, name] of routes[t.id].path.matchAll(/\{([\w-]+)\}/g)) {
+			if (!name || !(name in t.args)) continue;
+			checked++;
+			for (const bad of [
+				'',
+				'.',
+				'..',
+				'%2e%2e',
+				'%252e%252e',
+				'%2E.',
+				'a/b',
+				'../a',
+				'a\\b',
+				'a%2Fb',
+				'a%252Fb',
+				'a%5Cb',
+				'a?b=1',
+				'a#b',
+				' ',
+				'a\tb',
+				'a\nb',
+				' a',
+			])
+				if (!(bad === 'a/b' && slash.has(t.id + '.' + name)))
+					await expect(call(t.id, { ...t.args, [name]: bad })).rejects.toThrow(
+						'Invalid ',
+					);
+		}
+	expect(checked).toBeGreaterThan(20);
+	expect(mock).not.toHaveBeenCalled();
+});
+it("never names the customer's own keys in an error", async () => {
+	// The fixtures mix records and lists, so each is walked as a tree.
+	const spoil = (node: unknown, at: string[] = []): object[][] =>
+		node && typeof node === 'object'
+			? [
+					[{ at }],
+					...Object.entries(node).flatMap(([key, item]) =>
+						spoil(item, [...at, key]),
+					),
+				]
+			: [];
+	const mock = intercept();
+	let checked = 0;
+	for (const t of wire)
+		for (const [spot] of spoil(t.args)) {
+			const args = structuredClone(t.args);
+			const { at } = spot as { at: string[] };
+			let node: object = args;
+			for (const key of at) node = Reflect.get(node, key);
+			// No JSON value, so an open field refuses it as well.
+			Reflect.set(node, 'alice@example.org', Symbol('bad'));
+			checked++;
+			const said = await call(t.id, args).then(
+				() => '',
+				(err: Error) => err.message,
+			);
+			expect(said).not.toContain('alice');
+		}
+	expect(checked).toBeGreaterThan(wire.length);
+	mock.mockRestore();
 });

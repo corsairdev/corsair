@@ -98,7 +98,7 @@ pnpm add @corsair-dev/cockroachdb
 | `metricExport.enableOtlp` | `cockroachdb.api.metricExport.enableOtlp` | `destructive` | Send a cluster's metrics by OpenTelemetry. |
 | `metricExport.enablePrometheus` | `cockroachdb.api.metricExport.enablePrometheus` | `destructive` | Turn on addresses where Prometheus can fetch a cluster's metrics. |
 | `metricExport.getCloudWatch` | `cockroachdb.api.metricExport.getCloudWatch` | `read` | Read a cluster's metric export to Amazon CloudWatch. |
-| `metricExport.getDatadog` | `cockroachdb.api.metricExport.getDatadog` | `read` | Read a cluster's metric export to Datadog. |
+| `metricExport.getDatadog` | `cockroachdb.api.metricExport.getDatadog` | `read` | Read a cluster's metric export to Datadog. The Datadog key is left out. |
 | `metricExport.getOtlp` | `cockroachdb.api.metricExport.getOtlp` | `read` | Read a cluster's OpenTelemetry metric export. |
 | `metricExport.getPrometheus` | `cockroachdb.api.metricExport.getPrometheus` | `read` | Read the addresses where Prometheus can fetch a cluster's metrics. |
 | `migrationAssistant.create` | `cockroachdb.api.migrationAssistant.create` | `destructive` | Start a Migration Assistant for a dedicated cluster, for moving data into it. |

@@ -756,9 +756,11 @@ export const routes = {
 		method: 'GET',
 		path: '/api/v1/clusters/{cluster_id}/metricexport/datadog',
 		query: [],
-		description: "Read a cluster's metric export to Datadog.",
+		description:
+			"Read a cluster's metric export to Datadog. The Datadog key is left out.",
 		riskLevel: 'read',
 		empty: false,
+		hide: ['api_key'],
 	},
 	'metricExport.enableDatadog': {
 		method: 'POST',
@@ -767,6 +769,7 @@ export const routes = {
 		description: "Send a cluster's metrics to Datadog with a Datadog API key.",
 		riskLevel: 'destructive',
 		empty: false,
+		hide: ['api_key'],
 	},
 	'metricExport.disableDatadog': {
 		method: 'DELETE',
@@ -775,6 +778,7 @@ export const routes = {
 		description: 'Stop sending metrics to Datadog.',
 		riskLevel: 'destructive',
 		empty: false,
+		hide: ['api_key'],
 	},
 	'metricExport.getOtlp': {
 		method: 'GET',
