@@ -1624,6 +1624,7 @@ export const BaseProviders = [
 	'toggl',
 	'tokenmetrics',
 	'toneden',
+	'toodledo',
 	'tpscheck',
 	'trackingmore',
 	'trakt',
@@ -3427,6 +3428,7 @@ export const ProviderDisplayNames = {
 	toggl: 'Toggl',
 	tokenmetrics: 'Token Metrics',
 	toneden: 'ToneDen',
+	toodledo: 'Toodledo',
 	tpscheck: 'TPSCheck',
 	trackingmore: 'TrackingMore',
 	trakt: 'Trakt',
@@ -5237,6 +5239,7 @@ export type AllProviders =
 	| 'toggl'
 	| 'tokenmetrics'
 	| 'toneden'
+	| 'toodledo'
 	| 'tpscheck'
 	| 'trackingmore'
 	| 'trakt'
