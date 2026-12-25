@@ -4,6 +4,7 @@ import {
 	batchItem,
 	broadcastConfig,
 	EVENT,
+	emailDefinition,
 	journeyDefinition,
 	segmentDefinition,
 	templateDefinition,
@@ -14,7 +15,8 @@ import {
 const segment = z
 	.union([z.string().min(1), z.number()])
 	.refine(
-		(value) => !/^\.{1,2}$|[\\/\u0000-\u001f\u007f]/.test(String(value)),
+		(value) =>
+			!/^\.{1,2}$|[\\/%?#;\s\u0000-\u001f\u007f]|\[set\]/i.test(String(value)),
 		'Not a valid id',
 	);
 /** Ids are accepted as text or as a number, so one read from a reply works as it is. */
@@ -449,6 +451,12 @@ export const dittofeedEndpointInputSchemas = {
 				.boolean()
 				.optional()
 				.describe('Whether one user can be in it more than once at a time.'),
+			ignoreSubscriptions: z
+				.boolean()
+				.optional()
+				.describe(
+					'Has to be true for steps without subscriptionGroupId, which also write to people who unsubscribed.',
+				),
 		})
 		.refine(
 			({ id: _, ...rest }) => Object.values(rest).some((v) => v !== undefined),
@@ -457,6 +465,12 @@ export const dittofeedEndpointInputSchemas = {
 	'journeys.setStatus': z.strictObject({
 		id: id.describe('Id of the journey, from journeys.list.'),
 		status: z.enum(['Running', 'Paused']),
+		ignoreSubscriptions: z
+			.boolean()
+			.optional()
+			.describe(
+				'Has to be true for steps without subscriptionGroupId, which also write to people who unsubscribed.',
+			),
 	}),
 	'journeys.delete': z.strictObject({
 		id: id.describe('Id of the journey, from journeys.list.'),
@@ -654,14 +668,14 @@ export const dittofeedEndpointInputSchemas = {
 		config: broadcastConfig
 			.optional()
 			.describe(
-				'How it is sent. For an email: {"type": "V2", "message": {"type": "Email"}}. rateLimit is messages a second. scheduledAt needs defaultTimezone, such as Europe/Paris.',
+				'How it is sent. For an email: {"type": "V2", "message": {"type": "Email"}}. rateLimit is messages a second, above 0. scheduledAt needs defaultTimezone, such as Europe/Paris.',
 			),
 		scheduledAt: z
 			.string()
 			.regex(/^\d{4}-\d{2}-\d{2}[ T]\d{2}:\d{2}(:\d{2})?$/)
 			.optional()
 			.describe(
-				'Local time in defaultTimezone to send it at once it is started, such as 2027-01-15T09:00:00.',
+				'Local time in defaultTimezone to send it at once it is started, such as 2027-01-15T09:00:00. A time that has passed is refused at the start.',
 			),
 	}),
 	'broadcasts.update': z
@@ -685,7 +699,7 @@ export const dittofeedEndpointInputSchemas = {
 			config: broadcastConfig
 				.optional()
 				.describe(
-					'How it is sent. For an email: {"type": "V2", "message": {"type": "Email"}}. rateLimit is messages a second. scheduledAt needs defaultTimezone, such as Europe/Paris.',
+					'How it is sent. For an email: {"type": "V2", "message": {"type": "Email"}}. rateLimit is messages a second, above 0. scheduledAt needs defaultTimezone, such as Europe/Paris.',
 				),
 			scheduledAt: z
 				.string()
@@ -693,7 +707,7 @@ export const dittofeedEndpointInputSchemas = {
 				.nullable()
 				.optional()
 				.describe(
-					'Local time in defaultTimezone to send it at once it is started, such as 2027-01-15T09:00:00.',
+					'Local time in defaultTimezone to send it at once it is started, such as 2027-01-15T09:00:00. A time that has passed is refused at the start.',
 				),
 		})
 		.refine(
@@ -714,6 +728,12 @@ export const dittofeedEndpointInputSchemas = {
 	}),
 	'broadcasts.resume': z.strictObject({
 		broadcastId: id.describe('Id of the broadcast, from broadcasts.list.'),
+		everyone: z
+			.boolean()
+			.optional()
+			.describe(
+				'Has to be true when the broadcast has no segment, as the rest then goes to everyone in the subscription group.',
+			),
 	}),
 	'broadcasts.cancel': z.strictObject({
 		broadcastId: id.describe('Id of the broadcast, from broadcasts.list.'),
@@ -725,18 +745,29 @@ export const dittofeedEndpointInputSchemas = {
 	'broadcasts.recomputeSegment': z.strictObject({
 		broadcastId: id.describe('Id of the broadcast, from broadcasts.list.'),
 	}),
-	'broadcasts.execute': z.strictObject({
-		broadcastName: z.string().min(1),
-		segmentDefinition: segmentDefinition.describe(
-			'Who gets it. entryNode is the condition, and nodes has the conditions that And and Or name in children. For users on the plan pro: {"entryNode": {"type": "Trait", "id": "1", "path": "plan", "operator": {"type": "Equals", "value": "pro"}}, "nodes": []}. A list you fill yourself has {"type": "Manual", "id": "1", "version": 1} as its entryNode.',
+	'broadcasts.execute': z
+		.strictObject({
+			broadcastName: z.string().min(1),
+			segmentDefinition: segmentDefinition.describe(
+				'Who gets it. entryNode is the condition, and nodes has the conditions that And and Or name in children. For users on the plan pro: {"entryNode": {"type": "Trait", "id": "1", "path": "plan", "operator": {"type": "Equals", "value": "pro"}}, "nodes": []}. A list you fill yourself has {"type": "Manual", "id": "1", "version": 1} as its entryNode.',
+			),
+			messageTemplateDefinition: emailDefinition.describe(
+				'What they get. For example: {"type": "Email", "from": "team@example.org", "subject": "Hi {{ user.firstName }}", "body": " ... "}.',
+			),
+			subscriptionGroupId: id.describe(
+				'Only people subscribed to this group get it, from subscriptionGroups.list.',
+			),
+			everyone: z
+				.boolean()
+				.optional()
+				.describe('Has to be true for a segment of the type Everyone.'),
+		})
+		.refine(
+			(v) =>
+				(v.segmentDefinition.entryNode.type === 'Everyone') ===
+				(v.everyone === true),
+			'Set everyone to true for a segment of the type Everyone, and only for that',
 		),
-		messageTemplateDefinition: templateDefinition.describe(
-			'What they get. For an email: {"type": "Email", "from": "team@example.org", "subject": "Hi {{ user.firstName }}", "body": " ... "}. The body of a Webhook template is JSON text with config and secret. Refer to keys as {{ secrets.name }} there, as others can read the template.',
-		),
-		subscriptionGroupId: id.describe(
-			'Only people subscribed to this group get it, from subscriptionGroups.list.',
-		),
-	}),
 	'deliveries.list': z.strictObject({
 		userId: z
 			.array(id)

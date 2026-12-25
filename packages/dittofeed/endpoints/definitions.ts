@@ -49,8 +49,8 @@ const MESSAGE_EVENTS = [
 
 const conditions = [
 	z.strictObject({ type: z.literal('Trait'), id, path: z.string(), operator }),
-	z.strictObject({ type: z.literal('And'), id, children: z.array(id) }),
-	z.strictObject({ type: z.literal('Or'), id, children: z.array(id) }),
+	z.strictObject({ type: z.literal('And'), id, children: z.array(id).min(1) }),
+	z.strictObject({ type: z.literal('Or'), id, children: z.array(id).min(1) }),
 	z.strictObject({
 		type: z.literal('Performed'),
 		id,
@@ -97,7 +97,22 @@ const conditions = [
 	}),
 ] as const;
 
-export const segmentDefinition = z.strictObject({
+type Node = { id: string; type: string; children?: string[] };
+/**
+ * Dittofeed drops a condition it cannot find and goes on with the others, so a
+ * typo would let more people in.
+ */
+function whole({ entryNode, nodes }: { entryNode: Node; nodes: Node[] }) {
+	const ids = nodes.map((node) => node.id);
+	const used = [entryNode, ...nodes].flatMap((node) => node.children ?? []);
+	return (
+		new Set([entryNode.id, ...ids]).size === ids.length + 1 &&
+		used.every((child) => ids.includes(child)) &&
+		ids.every((one) => used.includes(one))
+	);
+}
+
+const conditionsOf = z.strictObject({
 	entryNode: z.discriminatedUnion('type', [
 		...conditions,
 		z.strictObject({
@@ -124,6 +139,10 @@ export const segmentDefinition = z.strictObject({
 	]),
 	nodes: z.array(z.discriminatedUnion('type', conditions)),
 });
+export const segmentDefinition = conditionsOf.refine(
+	whole,
+	'Each id in children has to be the id of one of nodes, each of nodes has to be in children, and no id can come twice',
+);
 
 const matching = z
 	.array(
@@ -199,7 +218,7 @@ const email = {
 	attachmentUserProperties: z.array(z.string()).optional(),
 };
 
-export const templateDefinition = z.union([
+const emails = [
 	z.strictObject({
 		...email,
 		emailContentsType: z.literal('Code').optional(),
@@ -211,6 +230,11 @@ export const templateDefinition = z.union([
 		// The document of Dittofeed's visual editor, which nests freely.
 		body: z.record(z.string(), z.unknown()),
 	}),
+] as const;
+/** Sending in one go is only built for email in Dittofeed. */
+export const emailDefinition = z.union(emails);
+export const templateDefinition = z.union([
+	...emails,
 	z.strictObject({ type: z.literal('Sms'), body: z.string() }),
 	z.strictObject({
 		type: z.literal('MobilePush'),
@@ -363,6 +387,14 @@ export const journeyDefinition = z.strictObject({
 	),
 });
 
+/** With a zone it does not know, Dittofeed sends nothing and says Completed. */
+function zone(name: string) {
+	try {
+		return Boolean(new Intl.DateTimeFormat('en', { timeZone: name }));
+	} catch {
+		return false;
+	}
+}
 export const broadcastConfig = z.strictObject({
 	type: z.literal('V2'),
 	message: z.union([
@@ -373,10 +405,10 @@ export const broadcastConfig = z.strictObject({
 		...sms,
 		z.strictObject({ type: z.literal('Webhook') }),
 	]),
-	rateLimit: z.number().min(0).optional(),
+	// Dittofeed cancels a broadcast with a limit of 0.
+	rateLimit: z.number().positive().optional(),
 	batchSize: z.number().int().min(1).optional(),
-	defaultTimezone: z.string().min(1).optional(),
-	useIndividualTimezone: z.boolean().optional(),
+	defaultTimezone: z.string().refine(zone, 'No such time zone').optional(),
 	errorHandling: z.enum(['PauseOnError', 'SkipOnError']).optional(),
 });
 

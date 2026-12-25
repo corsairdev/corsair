@@ -162,6 +162,41 @@ export async function send(resolved: string, id: Id, args: Loose) {
 			refuse(`the broadcast has to be ${statuses.join(' or ')}.`);
 		return one;
 	};
+	/**
+	 * Once a segment is deleted, its broadcasts read as "no segment", which means
+	 * everyone. A group that is gone is not checked, so who unsubscribed gets
+	 * messages again. Any status this does not know counts as still to be sent.
+	 */
+	const unsent = async (field: string, words: string) => {
+		const over = ['Draft', 'Completed', 'Cancelled', 'Failed'];
+		const old = ['NotStarted', 'Triggered'];
+		for (const one of await all('broadcasts'))
+			if (
+				one[field] === args.id &&
+				![...over, ...old].includes(String(one.status))
+			)
+				refuse(
+					`the broadcast ${one.id} still uses it and ${words} Cancel it first.`,
+				);
+	};
+	/** The steps of a saved journey that write to people. */
+	const letters = (definition: unknown) => {
+		const { nodes } = Object(definition);
+		if (!Array.isArray(nodes))
+			refuse('the steps of the journey could not be read.');
+		return list(nodes).filter((one) => one.type === 'MessageNode');
+	};
+	/** Without a group, or with one that is gone, a step writes to everyone. */
+	const consent = async (definition: unknown) => {
+		const steps = letters(definition);
+		const open = steps.filter((one) => !one.subscriptionGroupId);
+		if (open.length && args.ignoreSubscriptions !== true)
+			refuse(
+				`the steps ${open.map((one) => one.id).join(', ')} have no subscriptionGroupId, so they also write to people who unsubscribed. Add one, or set ignoreSubscriptions to true if that is meant.`,
+			);
+		const named = steps.flatMap((one) => one.subscriptionGroupId || []);
+		if (named.length) await groups(named);
+	};
 	/** Events go to the public routes, which want a write key in place of the API key. */
 	const event = async (body: Loose) => {
 		const [found] = await all('writeKeys');
@@ -231,8 +266,17 @@ export async function send(resolved: string, id: Id, args: Loose) {
 			return call({ name, ...given(args) });
 		}
 		case 'segments.setStatus':
+			await segment(args.id);
+			return call();
 		case 'segments.delete':
 			await segment(args.id);
+			await unsent('segmentId', 'would go to everyone without it.');
+			return call();
+		case 'users.list':
+		case 'users.count':
+			// A group Dittofeed does not know is no filter at all.
+			if (Array.isArray(args.subscriptionGroupFilter))
+				await groups(args.subscriptionGroupFilter);
 			return call();
 		case 'segments.addUsers':
 		case 'segments.replaceUsers':
@@ -251,9 +295,17 @@ export async function send(resolved: string, id: Id, args: Loose) {
 			await fresh('journeys', args.name);
 			return call({ ...args, status: 'NotStarted' });
 		case 'journeys.update':
-		case 'journeys.setStatus':
-			await find('journeys', args.id);
-			return call();
+		case 'journeys.setStatus': {
+			const { status, definition } = await find('journeys', args.id);
+			// Steps go live with the start, or at once when it is running.
+			const live = args.status
+				? args.status === 'Running'
+				: status === 'Running';
+			if (live && (args.status || args.definition))
+				await consent(args.definition ?? definition);
+			const { ignoreSubscriptions: _, ...rest } = args;
+			return call(rest);
+		}
 		case 'templates.create':
 			await fresh('templates', args.name);
 			return call();
@@ -291,6 +343,22 @@ export async function send(resolved: string, id: Id, args: Loose) {
 		case 'subscriptionGroups.delete':
 			// The server deletes by id alone, in any workspace.
 			await find('subscriptionGroups', args.id);
+			await unsent(
+				'subscriptionGroupId',
+				'would go to people who unsubscribed without it.',
+			);
+			for (const one of await all('journeys')) {
+				// 'Broadcast' is what broadcasts.execute leaves behind once it has sent.
+				if (['NotStarted', 'Broadcast'].includes(String(one.status))) continue;
+				if (
+					letters(one.definition).some(
+						(step) => step.subscriptionGroupId === args.id,
+					)
+				)
+					refuse(
+						`the journey ${one.id} still uses it and would write to people who unsubscribed without it. Give its steps another group, or delete it first.`,
+					);
+			}
 			return call();
 		case 'broadcasts.create':
 			await fresh('broadcasts', args.name);
@@ -309,30 +377,65 @@ export async function send(resolved: string, id: Id, args: Loose) {
 						? 'the broadcast has a segment, so leave out everyone.'
 						: 'without a segment it goes to everyone in the subscription group. Set everyone to true if that is meant.',
 				);
-			if (one.scheduledAt && !Object(one.config).defaultTimezone)
-				refuse(
-					'scheduledAt needs a defaultTimezone in config, or nothing is sent.',
+			await groups([subscriptionGroupId]);
+			if (one.scheduledAt) {
+				const { defaultTimezone, useIndividualTimezone } = Object(one.config);
+				const now = clock(defaultTimezone);
+				if (!now)
+					refuse(
+						'scheduledAt needs a defaultTimezone in config that exists, or nothing is sent.',
+					);
+				if (useIndividualTimezone)
+					refuse(
+						'Dittofeed cannot send in the time zone of each person yet, so nothing would be sent. Take useIndividualTimezone out of config.',
+					);
+				if (minute(one.scheduledAt) < minute(now))
+					refuse(
+						'scheduledAt has passed, so it would be sent at once. Set a later time, or null to send it now.',
+					);
+			}
+			const answer = await call({ broadcastId: args.broadcastId });
+			// Until the status changes, nothing can tell that this one is on its way, and
+			// a delete of its segment would send it to everyone.
+			for (let i = 0; i < 10; i++) {
+				const now = await find('broadcasts', args.broadcastId).catch(
+					() => null,
 				);
-			return call({ broadcastId: args.broadcastId });
+				if (now && now.status !== 'Draft') return answer;
+				await new Promise((done) => setTimeout(done, 1000));
+			}
+			return {
+				message:
+					'The broadcast was started but does not show it yet. Do not change it or delete its segment, subscription group or template until broadcasts.list shows another status than Draft.',
+			};
 		}
 		case 'broadcasts.pause':
 			await broadcast('Running');
 			return call();
-		case 'broadcasts.resume':
-			await broadcast('Paused');
-			return call();
+		case 'broadcasts.resume': {
+			const { segmentId, subscriptionGroupId } = await broadcast('Paused');
+			// Its segment or group can have been deleted in the dashboard since.
+			if (!segmentId && args.everyone !== true)
+				refuse(
+					'the broadcast has no segment any more, so the rest goes to everyone in the subscription group. Set everyone to true if that is meant.',
+				);
+			await groups([subscriptionGroupId]);
+			return call({ broadcastId: args.broadcastId });
+		}
 		case 'broadcasts.cancel':
 			await broadcast('Scheduled', 'Running', 'Paused');
 			return call();
 		case 'broadcasts.recomputeSegment':
 			await find('broadcasts', args.broadcastId);
 			return call();
-		case 'broadcasts.execute':
+		case 'broadcasts.execute': {
+			const { everyone: _, ...rest } = args;
 			await Promise.all([
 				fresh('broadcasts', args.broadcastName),
 				groups([args.subscriptionGroupId]),
 			]);
-			return call();
+			return call(rest);
+		}
 		case 'deliveries.list':
 		case 'deliveries.count':
 		case 'deliveries.export': {
@@ -370,6 +473,21 @@ export async function send(resolved: string, id: Id, args: Loose) {
 			return call();
 		default:
 			return call();
+	}
+}
+
+const minute = (time: unknown) => String(time).replace('T', ' ').slice(0, 16);
+/** The time in a zone now, such as 2027-01-15 09:00. Nothing when there is no such zone. */
+export function clock(timeZone: unknown) {
+	if (!timeZone) return undefined;
+	try {
+		const parts = { dateStyle: 'short', timeStyle: 'short' } as const;
+		return new Intl.DateTimeFormat('sv-SE', {
+			timeZone: String(timeZone),
+			...parts,
+		}).format();
+	} catch {
+		return undefined;
 	}
 }
 

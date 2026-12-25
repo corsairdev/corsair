@@ -176,7 +176,7 @@ export const routes = {
 		own: true,
 		riskLevel: 'destructive',
 		description:
-			'Rename a segment or change its conditions. Who is in it is worked out again, and journeys that start with it can write to the users who enter.',
+			'Rename a segment or change its conditions. Who is in it is worked out again, and journeys that start with it can write to the users who enter. A scheduled broadcast goes to who is in it by then.',
 	},
 	'segments.setStatus': {
 		method: 'PATCH',
@@ -250,7 +250,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			'Delete a segment. Journeys and broadcasts that use it no longer find it.',
+			'Delete a segment. Refused while a broadcast that uses it is scheduled, being sent or paused, as that would go to everyone. It cannot tell when a broadcast was started a moment ago and still shows as Draft, so wait for its status in broadcasts.list. A draft loses its segment. Journeys that use it no longer find it.',
 	},
 	'journeys.list': {
 		method: 'GET',
@@ -268,7 +268,7 @@ export const routes = {
 		own: true,
 		riskLevel: 'write',
 		description:
-			'Add a journey, the steps that send messages. It is off until journeys.setStatus starts it. A name that exists is refused.',
+			'Add a journey, the steps that send messages. It is off until journeys.setStatus starts it. A name that exists is refused. A step without subscriptionGroupId also writes to people who unsubscribed.',
 	},
 	'journeys.update': {
 		method: 'PUT',
@@ -277,7 +277,7 @@ export const routes = {
 		own: true,
 		riskLevel: 'destructive',
 		description:
-			'Change a journey. Values that are not given stay. New steps are live at once when it is running, and drop a draft made in the dashboard.',
+			'Change a journey. Values that are not given stay. New steps are live at once when it is running, and drop a draft made in the dashboard. Steps without subscriptionGroupId then need ignoreSubscriptions.',
 	},
 	'journeys.setStatus': {
 		method: 'PUT',
@@ -286,7 +286,7 @@ export const routes = {
 		own: true,
 		riskLevel: 'destructive',
 		description:
-			'Start or pause a journey. A running one writes to people. When it starts with a segment, that includes the users who are in it already.',
+			'Start or pause a journey. A running one writes to people. When it starts with a segment, that includes the users who are in it already, except for a Manual segment, whose users only enter when they are added afterwards. Refused when a step has no subscriptionGroupId, unless ignoreSubscriptions is true.',
 	},
 	'journeys.delete': {
 		method: 'DELETE',
@@ -321,7 +321,8 @@ export const routes = {
 		body: 'json',
 		own: true,
 		riskLevel: 'write',
-		description: 'Add a message template. A name that exists is refused.',
+		description:
+			'Add a message template. A name that exists is refused, but one saved in the same moment by someone else would be changed.',
 	},
 	'templates.update': {
 		method: 'PUT',
@@ -402,7 +403,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			'Delete a subscription group with its segments. Who had unsubscribed from it is no longer known.',
+			'Delete a subscription group. Who had unsubscribed from it is no longer known. Refused while a started journey or a broadcast that is scheduled, being sent or paused uses it, as those would write to people who unsubscribed. A broadcast that was started or sent with broadcasts.execute some seconds ago may not show yet, so wait for it. Its segments stay behind without a group.',
 	},
 	'subscriptionGroups.setSubscriptions': {
 		method: 'PUT',
@@ -457,7 +458,7 @@ export const routes = {
 		own: true,
 		riskLevel: 'destructive',
 		description:
-			'Send a broadcast that is a draft to its segment, now or at scheduledAt. This cannot be taken back for messages that went out. Look at the status in broadcasts.list afterwards.',
+			'Send a broadcast that is a draft to its segment, now or at scheduledAt. This cannot be taken back for messages that went out. The answer waits up to 10 seconds for the status to change and says when it has not. Until then leave the broadcast, its segment and its subscription group alone.',
 	},
 	'broadcasts.pause': {
 		method: 'POST',
@@ -510,7 +511,7 @@ export const routes = {
 		own: true,
 		riskLevel: 'destructive',
 		description:
-			'Make a segment, a template and a broadcast in one go and send it right away. A name that exists is refused. It cannot be paused.',
+			'Make a segment, a template and a broadcast in one go and send it right away. A name that exists is refused. It cannot be paused. Only for email.',
 	},
 	'deliveries.list': {
 		method: 'GET',

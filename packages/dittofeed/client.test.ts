@@ -15,7 +15,7 @@ const other = '9c220c4d-14f5-4bb8-ae7d-068ce5a815f7';
 const json = (body: unknown, status = 200) => Response.json(body, { status });
 const none = () => new Response(null, { status: 204 });
 
-let replies: Record<string, Response> = {};
+let replies: Record<string, Response | (() => Response)> = {};
 let calls: { at: string; init: RequestInit }[] = [];
 const mock = jest.spyOn(globalThis, 'fetch');
 beforeEach(() => {
@@ -26,7 +26,7 @@ beforeEach(() => {
 		calls.push({ at, init: init ?? {} });
 		const reply = replies[at];
 		if (!reply) throw new Error(`offline ${at}`);
-		return reply;
+		return typeof reply === 'function' ? reply() : reply;
 	});
 });
 afterAll(() => {
@@ -332,23 +332,68 @@ const cast = {
 	config: { type: 'V2' },
 };
 const START = 'POST /api/admin/broadcasts/start';
-const start = (row: object, args = {}) => {
+const begun = () => seen().includes(START);
+const start = (
+	row: object,
+	args = {},
+	later: object = { status: 'Running' },
+) => {
+	calls = [];
 	replies = {
-		[CASTS]: json([{ ...cast, ...row }]),
+		[CASTS]: () => json([{ ...cast, ...row, ...(begun() ? later : {}) }]),
+		[GROUPS]: json([{ id: other }]),
 		[START]: json({ message: 'ok' }),
 	};
 	return send(options, 'broadcasts.start', { broadcastId: id, ...args });
 };
 test('starts a broadcast that is ready', async () => {
-	await start({});
-	expect(body()).toEqual({ broadcastId: id, workspaceId });
-	await start({ segmentId: null }, { everyone: true });
-	expect(body()).toEqual({ broadcastId: id, workspaceId });
-	await start({
-		scheduledAt: '2027-01-15 09:00',
-		config: { type: 'V2', defaultTimezone: 'Europe/Paris' },
-	});
-	expect(calls).toHaveLength(6);
+	for (const [row, args] of [
+		[{}, {}],
+		[{ segmentId: null }, { everyone: true }],
+		[
+			{
+				scheduledAt: '2027-01-15 09:00',
+				config: { type: 'V2', defaultTimezone: 'Europe/Paris' },
+			},
+			{},
+		],
+	]) {
+		await expect(start(row!, args)).resolves.toEqual({ message: 'ok' });
+		expect(seen()).toEqual([CASTS, GROUPS, START, CASTS]);
+		expect(JSON.parse(String(calls[2]?.init.body))).toEqual({
+			broadcastId: id,
+			workspaceId,
+		});
+	}
+});
+test('waits until a started broadcast shows it, and says when it does not', async () => {
+	jest.useFakeTimers();
+	try {
+		let looks = 0;
+		const slow = start({});
+		replies[CASTS] = () =>
+			json([
+				{ ...cast, status: begun() && ++looks > 3 ? 'Scheduled' : 'Draft' },
+			]);
+		await jest.advanceTimersByTimeAsync(20_000);
+		await expect(slow).resolves.toEqual({ message: 'ok' });
+		expect(looks).toBe(4);
+		const never = start({}, {}, {});
+		await jest.advanceTimersByTimeAsync(20_000);
+		await expect(never).resolves.toEqual({
+			message: expect.stringContaining('does not show it yet'),
+		});
+		expect(seen().filter((at) => at === START)).toHaveLength(1);
+		// The start is done, so a look that fails afterwards is no failed start.
+		const lost = start({});
+		replies[CASTS] = () => json(begun() ? { error: 'x' } : [cast]);
+		await jest.advanceTimersByTimeAsync(20_000);
+		await expect(lost).resolves.toEqual({
+			message: expect.stringContaining('was started'),
+		});
+	} finally {
+		jest.useRealTimers();
+	}
 });
 test.each([
 	[{ status: 'Running' }, {}, 'the broadcast has to be Draft.'],
@@ -379,13 +424,42 @@ test.each([
 	[
 		{ scheduledAt: '2027-01-15 09:00' },
 		{},
-		'scheduledAt needs a defaultTimezone in config, or nothing is sent.',
+		'scheduledAt needs a defaultTimezone in config that exists, or nothing is sent.',
+	],
+	[
+		{
+			scheduledAt: '2027-01-15 09:00',
+			config: { defaultTimezone: 'Europe/Pariss' },
+		},
+		{},
+		'scheduledAt needs a defaultTimezone in config that exists, or nothing is sent.',
+	],
+	[
+		{
+			scheduledAt: '2027-01-15 09:00',
+			config: { defaultTimezone: 'Europe/Paris', useIndividualTimezone: true },
+		},
+		{},
+		'Take useIndividualTimezone out of config.',
+	],
+	[
+		{
+			scheduledAt: '2020-01-15T09:00',
+			config: { defaultTimezone: 'Europe/Paris' },
+		},
+		{},
+		'Set a later time, or null to send it now.',
+	],
+	[
+		{ subscriptionGroupId: id },
+		{},
+		'there is no such group in subscriptionGroups.list.',
 	],
 ])(
 	'does not start a broadcast that reads %j with %j',
 	async (row, args, words) => {
 		await refused(start(row, args), words);
-		expect(seen()).toEqual([CASTS]);
+		expect(seen()).not.toContain(START);
 	},
 );
 test.each([
@@ -408,10 +482,175 @@ test.each([
 			: `POST /api/admin/${op.replace('.', '/')}`;
 	replies = {
 		[CASTS]: json([{ ...cast, status: right }]),
+		[GROUPS]: json([{ id: other }]),
 		[at]: json({ message: 'ok' }),
 	};
 	await send(options, op, args);
 	expect(body()).toEqual({ ...args, workspaceId });
+});
+
+const WIDE = ['Scheduled', 'Running', 'Paused', 'SomethingNew'];
+test('deletes no segment a waiting broadcast would do without', async () => {
+	const DELETE = `DELETE /api/admin/segments/v2?${W}&id=${id}`;
+	const ready = (row: object) => {
+		calls = [];
+		replies = {
+			[SEGMENTS]: segments({ id, name: 'Pro' }),
+			[CASTS]: json([{ ...cast, segmentId: id, ...row }]),
+			[DELETE]: none(),
+		};
+		return send(options, 'segments.delete', { id });
+	};
+	for (const status of WIDE) {
+		await expect(ready({ status })).rejects.toThrow(
+			/still uses it and would go to everyone without it\. Cancel it first\. Nothing was changed/,
+		);
+		expect(seen()).toEqual([SEGMENTS, CASTS]);
+	}
+	for (const row of [
+		{ status: 'Draft' },
+		{ status: 'Cancelled' },
+		{ status: 'Running', segmentId: other },
+	]) {
+		await ready(row);
+		expect(seen()).toEqual([SEGMENTS, CASTS, DELETE]);
+	}
+});
+test('asks before a paused broadcast goes on to everyone', async () => {
+	const RESUME = 'POST /api/admin/broadcasts/resume';
+	const resume = (row: object, args = {}) => {
+		calls = [];
+		replies = {
+			[CASTS]: json([{ ...cast, status: 'Paused', ...row }]),
+			[GROUPS]: json([{ id: other }]),
+			[RESUME]: json({ message: 'ok' }),
+		};
+		return send(options, 'broadcasts.resume', { broadcastId: id, ...args });
+	};
+	await refused(
+		resume({ segmentId: null }),
+		'Set everyone to true if that is meant.',
+	);
+	await refused(
+		resume({ subscriptionGroupId: id }),
+		'there is no such group in subscriptionGroups.list.',
+	);
+	expect(seen()).not.toContain(RESUME);
+	await resume({ segmentId: null }, { everyone: true });
+	expect(body()).toEqual({ broadcastId: id, workspaceId });
+});
+
+const JOURNEYS = get('/journeys/');
+const letter = (subscriptionGroupId?: string) => ({
+	entryNode: {},
+	nodes: [
+		{ id: 'wait', type: 'DelayNode' },
+		{ id: 'thanks', type: 'MessageNode', subscriptionGroupId },
+	],
+});
+const journeys = (...rows: object[]) => json({ journeys: rows });
+test('deletes no subscription group a live journey or a waiting broadcast needs', async () => {
+	const DELETE = 'DELETE /api/admin/subscription-groups/';
+	const ready = (journey: object, row: object = {}) => {
+		calls = [];
+		replies = {
+			[GROUPS]: json([{ id }]),
+			[CASTS]: json([{ ...cast, ...row }]),
+			[JOURNEYS]: journeys({
+				id: other,
+				status: 'NotStarted',
+				definition: letter(id),
+				...journey,
+			}),
+			[DELETE]: none(),
+		};
+		return send(options, 'subscriptionGroups.delete', { id });
+	};
+	for (const status of ['Running', 'Paused'])
+		await expect(ready({ status })).rejects.toThrow(
+			'would write to people who unsubscribed without it',
+		);
+	await expect(ready({ status: 'Running', definition: null })).rejects.toThrow(
+		'the steps of the journey could not be read',
+	);
+	for (const status of WIDE)
+		await expect(
+			ready({}, { status, subscriptionGroupId: id }),
+		).rejects.toThrow('would go to people who unsubscribed without it');
+	expect(seen()).not.toContain(DELETE);
+	await ready({});
+	await ready({ status: 'Running', definition: letter(other) });
+	await ready({ status: 'Broadcast' });
+	expect(seen()).toContain(DELETE);
+});
+test('starts a journey that writes past the subscriptions only when that is said', async () => {
+	const PUT = 'PUT /api/admin/journeys/';
+	const change = (
+		row: object,
+		args: object,
+		op: 'journeys.setStatus' | 'journeys.update' = 'journeys.setStatus',
+	) => {
+		calls = [];
+		replies = {
+			[JOURNEYS]: journeys({ id, status: 'NotStarted', ...row }),
+			[GROUPS]: json([{ id: other }]),
+			[PUT]: json({ id }),
+		};
+		return send(options, op, { id, ...args });
+	};
+	const on = { status: 'Running' };
+	await expect(change({ definition: letter() }, on)).rejects.toThrow(
+		'the steps thanks have no subscriptionGroupId, so they also write to people who unsubscribed',
+	);
+	await expect(
+		change({ definition: letter() }, { ...on, ignoreSubscriptions: false }),
+	).rejects.toThrow('Nothing was changed');
+	await expect(change({ definition: letter(id) }, on)).rejects.toThrow(
+		'there is no such group',
+	);
+	await expect(change({}, on)).rejects.toThrow('could not be read');
+	await expect(
+		change(
+			{ ...on, definition: letter(other) },
+			{ definition: letter() },
+			'journeys.update',
+		),
+	).rejects.toThrow('have no subscriptionGroupId');
+	expect(seen()).not.toContain(PUT);
+	await change({ definition: letter() }, { ...on, ignoreSubscriptions: true });
+	expect(body()).toEqual({ id, status: 'Running', workspaceId });
+	await change({ definition: letter(other) }, on);
+	expect(body()).toEqual({ id, status: 'Running', workspaceId });
+	await change({ ...on, definition: letter() }, { status: 'Paused' });
+	await change(
+		{ ...on, definition: letter() },
+		{ name: 'b' },
+		'journeys.update',
+	);
+	await change(
+		{ definition: letter() },
+		{ definition: letter() },
+		'journeys.update',
+	);
+	expect(seen()).toEqual([JOURNEYS, PUT]);
+});
+test('counts nobody for a subscription group that does not exist', async () => {
+	for (const [op, path, reply] of [
+		['users.list', '/users/', { users: [] }],
+		['users.count', '/users/count', { userCount: 0 }],
+	] as const) {
+		const POST = `POST /api/admin${path}`;
+		replies = { [GROUPS]: json([{ id }]), [POST]: json(reply) };
+		await refused(
+			send(options, op, { subscriptionGroupFilter: [id, other] }),
+			'there is no such group in subscriptionGroups.list.',
+		);
+		expect(seen()).not.toContain(POST);
+		replies = { [GROUPS]: json([{ id }]), [POST]: json(reply) };
+		await expect(
+			send(options, op, { subscriptionGroupFilter: [id] }),
+		).resolves.toEqual(reply);
+	}
 });
 
 const request = {
@@ -546,7 +785,58 @@ test('refuses unclear input before any call', async () => {
 		],
 	}).dittofeed;
 	const users = [{ id: 'u1' }];
+	const trait = (one: string) => ({
+		type: 'Trait' as const,
+		id: one,
+		path: one,
+		operator: { type: 'Exists' as const },
+	});
+	const both = (children: string[], ...nodes: string[]) => ({
+		entryNode: { type: 'And' as const, id: '1', children },
+		nodes: nodes.map(trait),
+	});
+	const mail = {
+		type: 'Email' as const,
+		from: 'a@example.org',
+		subject: 'a',
+		body: 'a',
+	};
+	const now = {
+		broadcastName: 'a',
+		subscriptionGroupId: id,
+		messageTemplateDefinition: mail,
+		segmentDefinition: both(['a', 'b'], 'a', 'b'),
+	};
+	const all = { entryNode: { type: 'Everyone' as const, id: '1' }, nodes: [] };
+	const config = { type: 'V2' as const, message: { type: 'Email' as const } };
+	const cast = (more: object) => () =>
+		api.broadcasts.create({
+			name: 'a',
+			subscriptionGroupId: id,
+			config: { ...config, ...more },
+		});
 	const wrong = [
+		...[
+			both(['a', 'typo'], 'a'),
+			both([]),
+			both(['a'], 'a', 'b'),
+			both(['a', 'a'], 'a', 'a'),
+			both(['1'], '1'),
+		].flatMap((definition) => [
+			() => api.segments.create({ name: 'a', definition }),
+			() => api.segments.update({ id, definition }),
+			() => api.broadcasts.execute({ ...now, segmentDefinition: definition }),
+		]),
+		() =>
+			api.broadcasts.execute({
+				...now,
+				messageTemplateDefinition: { type: 'Sms', body: 'a' },
+			} as never),
+		() => api.broadcasts.execute({ ...now, segmentDefinition: all }),
+		() => api.broadcasts.execute({ ...now, everyone: true }),
+		cast({ rateLimit: 0 }),
+		cast({ defaultTimezone: 'Europe/Pariss' }),
+		cast({ useIndividualTimezone: true }),
 		() => api.events.track({ event: 'a' }),
 		() => api.events.track({ userId: 'u1', anonymousId: 'v1', event: 'a' }),
 		() => api.events.track({ userId: 'u1', event: 'DFSubscriptionChange' }),
@@ -584,4 +874,16 @@ test('refuses unclear input before any call', async () => {
 	];
 	for (const call of wrong) await expect(call()).rejects.toThrow();
 	expect(seen()).toEqual([]);
+	// The same calls with nothing wrong get past the input.
+	for (const call of [
+		() => api.broadcasts.execute(now),
+		() =>
+			api.broadcasts.execute({
+				...now,
+				segmentDefinition: all,
+				everyone: true,
+			}),
+		cast({ rateLimit: 0.5, defaultTimezone: 'Europe/Paris' }),
+	])
+		await expect(call()).rejects.toThrow('no answer from the server');
 });

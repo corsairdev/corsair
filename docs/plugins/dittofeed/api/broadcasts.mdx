@@ -99,8 +99,8 @@ await corsair.dittofeed.api.broadcasts.create({
 | `segmentId` | `string \| number` | No | Who gets it, from segments.list. |
 | `messageTemplateId` | `string \| number` | No | What they get, from templates.list. |
 | `subscriptionGroupId` | `string \| number` | Yes | Only people subscribed to this group get it, from subscriptionGroups.list. |
-| `config` | `object` | No | How it is sent. For an email: &#123;"type": "V2", "message": &#123;"type": "Email"&#125;&#125;. rateLimit is messages a second. scheduledAt needs defaultTimezone, such as Europe/Paris. |
-| `scheduledAt` | `string` | No | Local time in defaultTimezone to send it at once it is started, such as 2027-01-15T09:00:00. |
+| `config` | `object` | No | How it is sent. For an email: &#123;"type": "V2", "message": &#123;"type": "Email"&#125;&#125;. rateLimit is messages a second, above 0. scheduledAt needs defaultTimezone, such as Europe/Paris. |
+| `scheduledAt` | `string` | No | Local time in defaultTimezone to send it at once it is started, such as 2027-01-15T09:00:00. A time that has passed is refused at the start. |
 
 <AccordionGroup>
 <Accordion title="config full type">
@@ -138,7 +138,6 @@ await corsair.dittofeed.api.broadcasts.create({
   rateLimit?: number,
   batchSize?: number,
   defaultTimezone?: string,
-  useIndividualTimezone?: boolean,
   errorHandling?: PauseOnError | SkipOnError
 }
 ```
@@ -175,7 +174,7 @@ await corsair.dittofeed.api.broadcasts.create({
 
 `broadcasts.execute`
 
-Make a segment, a template and a broadcast in one go and send it right away. A name that exists is refused. It cannot be paused.
+Make a segment, a template and a broadcast in one go and send it right away. A name that exists is refused. It cannot be paused. Only for email.
 
 **Risk:** `destructive`
 
@@ -207,8 +206,9 @@ await corsair.dittofeed.api.broadcasts.execute({
 |------|------|----------|-------------|
 | `broadcastName` | `string` | Yes | — |
 | `segmentDefinition` | `object` | Yes | Who gets it. entryNode is the condition, and nodes has the conditions that And and Or name in children. For users on the plan pro: &#123;"entryNode": &#123;"type": "Trait", "id": "1", "path": "plan", "operator": &#123;"type": "Equals", "value": "pro"&#125;&#125;, "nodes": []&#125;. A list you fill yourself has &#123;"type": "Manual", "id": "1", "version": 1&#125; as its entryNode. |
-| `messageTemplateDefinition` | `object` | Yes | What they get. For an email: &#123;"type": "Email", "from": "team@example.org", "subject": "Hi &#123;&#123; user.firstName &#125;&#125;", "body": " ... "&#125;. The body of a Webhook template is JSON text with config and secret. Refer to keys as &#123;&#123; secrets.name &#125;&#125; there, as others can read the template. |
+| `messageTemplateDefinition` | `object` | Yes | What they get. For example: &#123;"type": "Email", "from": "team@example.org", "subject": "Hi &#123;&#123; user.firstName &#125;&#125;", "body": " ... "&#125;. |
 | `subscriptionGroupId` | `string \| number` | Yes | Only people subscribed to this group get it, from subscriptionGroups.list. |
+| `everyone` | `boolean` | No | Has to be true for a segment of the type Everyone. |
 
 <AccordionGroup>
 <Accordion title="segmentDefinition full type">
@@ -625,23 +625,6 @@ await corsair.dittofeed.api.broadcasts.execute({
   attachmentUserProperties?: string[],
   emailContentsType: LowCode,
   body: Record<string, any>
-} | {
-  type: Sms,
-  body: string
-} | {
-  type: MobilePush,
-  title?: string,
-  body?: string,
-  imageUrl?: string,
-  android?: {
-    notification: {
-      channelId?: string
-    }
-  }
-} | {
-  type: Webhook,
-  identifierKey: string,
-  body: string
 }
 ```
 </Accordion>
@@ -782,6 +765,7 @@ await corsair.dittofeed.api.broadcasts.resume({ broadcastId: 'a2cdf1f3-718c-418c
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `broadcastId` | `string \| number` | Yes | Id of the broadcast, from broadcasts.list. |
+| `everyone` | `boolean` | No | Has to be true when the broadcast has no segment, as the rest then goes to everyone in the subscription group. |
 
 
 
@@ -799,7 +783,7 @@ await corsair.dittofeed.api.broadcasts.resume({ broadcastId: 'a2cdf1f3-718c-418c
 
 `broadcasts.start`
 
-Send a broadcast that is a draft to its segment, now or at scheduledAt. This cannot be taken back for messages that went out. Look at the status in broadcasts.list afterwards.
+Send a broadcast that is a draft to its segment, now or at scheduledAt. This cannot be taken back for messages that went out. The answer waits up to 10 seconds for the status to change and says when it has not. Until then leave the broadcast, its segment and its subscription group alone.
 
 **Risk:** `destructive`
 
@@ -847,8 +831,8 @@ await corsair.dittofeed.api.broadcasts.update({ id: 'a2cdf1f3-718c-418c-a4a1-bd6
 | `segmentId` | `string \| number \| null` | No | Who gets it, from segments.list. |
 | `messageTemplateId` | `string \| number \| null` | No | What they get, from templates.list. |
 | `subscriptionGroupId` | `string \| number \| null` | No | Only people subscribed to this group get it, from subscriptionGroups.list. |
-| `config` | `object` | No | How it is sent. For an email: &#123;"type": "V2", "message": &#123;"type": "Email"&#125;&#125;. rateLimit is messages a second. scheduledAt needs defaultTimezone, such as Europe/Paris. |
-| `scheduledAt` | `string \| null` | No | Local time in defaultTimezone to send it at once it is started, such as 2027-01-15T09:00:00. |
+| `config` | `object` | No | How it is sent. For an email: &#123;"type": "V2", "message": &#123;"type": "Email"&#125;&#125;. rateLimit is messages a second, above 0. scheduledAt needs defaultTimezone, such as Europe/Paris. |
+| `scheduledAt` | `string \| null` | No | Local time in defaultTimezone to send it at once it is started, such as 2027-01-15T09:00:00. A time that has passed is refused at the start. |
 
 <AccordionGroup>
 <Accordion title="config full type">
@@ -886,7 +870,6 @@ await corsair.dittofeed.api.broadcasts.update({ id: 'a2cdf1f3-718c-418c-a4a1-bd6
   rateLimit?: number,
   batchSize?: number,
   defaultTimezone?: string,
-  useIndividualTimezone?: boolean,
   errorHandling?: PauseOnError | SkipOnError
 }
 ```
