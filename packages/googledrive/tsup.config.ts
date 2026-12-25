@@ -11,5 +11,6 @@ export default defineConfig({
 	minify: true,
 	outDir: 'dist',
 	external: ['corsair', 'zod'],
-	entry: ['index.ts'],
+	// The plugin for agents apart: it needs a newer corsair than the rest.
+	entry: ['index.ts', 'mcp/index.ts'],
 });

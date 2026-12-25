@@ -372,7 +372,7 @@ export const move: GoogleDriveEndpoints['filesMove'] = async (ctx, input) => {
 	return result;
 };
 
-const GOOGLE_TYPE_PREFIX = 'application/vnd.google-apps.';
+export const GOOGLE_TYPE_PREFIX = 'application/vnd.google-apps.';
 
 // What files.export returns when the caller names no format: the one an agent
 // can read most easily. Drive exports a spreadsheet's first sheet only as CSV.
@@ -433,10 +433,42 @@ async function fileMeta(
 }
 
 /** "Q3 plan" exported as text/markdown is "Q3 plan.md"; a name that already ends in it stays. */
-function exportName(name: string, exportType: string): string {
+export function exportName(name: string, exportType: string): string {
 	const extension = EXPORT_EXTENSIONS[exportType];
 	if (!extension || name.toLowerCase().endsWith(`.${extension}`)) return name;
 	return `${name}.${extension}`;
+}
+
+/** Google's own files have no bytes to download, only exports. */
+export function assertDownloadable(mimeType: string | undefined): void {
+	if (mimeType?.startsWith(GOOGLE_TYPE_PREFIX)) {
+		throw new Error(
+			`This file is a Google file (${mimeType}), which Drive cannot download as it is. Use files.export with the same fileId to get it as Markdown, CSV, PDF or another format.`,
+		);
+	}
+}
+
+/** The format an export comes in: the one asked for, or the easiest to read for this kind of file. */
+export function exportTypeFor(sourceType: string, asked?: string): string {
+	if (!sourceType.startsWith(GOOGLE_TYPE_PREFIX)) {
+		throw new Error(
+			`This file is not a Google Docs, Sheets, Slides or Drawings file (${sourceType || 'unknown type'}). Use files.download to get it as it is.`,
+		);
+	}
+	// Checked before the format, so a named mimeType doesn't send a Form or a
+	// Site on to Drive.
+	if (sourceType === VIDS_TYPE) {
+		throw new Error(
+			'Drive does not export Google Vids files, and this plugin cannot download them yet.',
+		);
+	}
+	const defaultType = DEFAULT_EXPORT_TYPES[sourceType];
+	if (!defaultType) {
+		throw new Error(
+			`Drive cannot export a ${sourceType} file. Docs, Sheets, Slides, Drawings and Apps Script files can be exported.`,
+		);
+	}
+	return asked ?? defaultType;
 }
 
 export const download: GoogleDriveEndpoints['filesDownload'] = async (
@@ -447,11 +479,7 @@ export const download: GoogleDriveEndpoints['filesDownload'] = async (
 	// keep it. Drive answers a Docs, Sheets or Slides file with a 403 that
 	// doesn't say what to do instead, so that case is refused here first.
 	const meta = await fileMeta(ctx, input.fileId);
-	if (meta.mimeType?.startsWith(GOOGLE_TYPE_PREFIX)) {
-		throw new Error(
-			`This file is a Google file (${meta.mimeType}), which Drive cannot download as it is. Use files.export with the same fileId to get it as Markdown, CSV, PDF or another format.`,
-		);
-	}
+	assertDownloadable(meta.mimeType);
 
 	// Read as bytes: decoding a PDF or image as text replaces every byte that
 	// isn't valid UTF-8. toFileOutput returns a text file as text.
@@ -486,26 +514,7 @@ export const exportFile: GoogleDriveEndpoints['filesExport'] = async (
 	input,
 ) => {
 	const meta = await fileMeta(ctx, input.fileId);
-	const sourceType = meta.mimeType ?? '';
-	if (!sourceType.startsWith(GOOGLE_TYPE_PREFIX)) {
-		throw new Error(
-			`This file is not a Google Docs, Sheets, Slides or Drawings file (${sourceType || 'unknown type'}). Use files.download to get it as it is.`,
-		);
-	}
-	// Checked before the format, so a named mimeType doesn't send a Form or a
-	// Site on to Drive.
-	if (sourceType === VIDS_TYPE) {
-		throw new Error(
-			'Drive does not export Google Vids files, and this plugin cannot download them yet.',
-		);
-	}
-	const defaultType = DEFAULT_EXPORT_TYPES[sourceType];
-	if (!defaultType) {
-		throw new Error(
-			`Drive cannot export a ${sourceType} file. Docs, Sheets, Slides, Drawings and Apps Script files can be exported.`,
-		);
-	}
-	const exportType = input.mimeType ?? defaultType;
+	const exportType = exportTypeFor(meta.mimeType ?? '', input.mimeType);
 
 	const { bytes, contentType } =
 		await makeAuthenticatedGoogleDriveRequest<BinaryResponse>(
@@ -561,10 +570,17 @@ export const share: GoogleDriveEndpoints['filesShare'] = async (ctx, input) => {
 	return result;
 };
 
-const GOOGLE_DOC_MIME_TYPE = 'application/vnd.google-apps.document';
+export const GOOGLE_DOC_MIME_TYPE = 'application/vnd.google-apps.document';
 const EXPORT_TEXT_FIELDS =
 	'id,name,mimeType,createdTime,modifiedTime,webViewLink';
 const EXPORT_TEXT_MAX_CHARS = 500_000;
+
+/** At most that many characters, never half of one. */
+export function cutText(text: string): string {
+	const cut = text.slice(0, EXPORT_TEXT_MAX_CHARS);
+	const last = cut.charCodeAt(cut.length - 1);
+	return last >= 0xd800 && last <= 0xdbff ? cut.slice(0, -1) : cut;
+}
 
 type DocsParagraphElement = {
 	textRun?: { content?: string };
@@ -664,9 +680,7 @@ export const exportText: GoogleDriveEndpoints['filesExportText'] = async (
 		throw error;
 	}
 
-	let text = tabsText(doc.tabs).join('\n').slice(0, EXPORT_TEXT_MAX_CHARS);
-	const last = text.charCodeAt(text.length - 1);
-	if (last >= 0xd800 && last <= 0xdbff) text = text.slice(0, -1);
+	const text = cutText(tabsText(doc.tabs).join('\n'));
 
 	const result = GoogleDriveEndpointOutputSchemas.filesExportText.parse({
 		id: meta.id ?? input.fileId,
