@@ -20,7 +20,9 @@ const reply = (body: unknown, status = 200) =>
 // Any call that should fail, whatever it returns.
 const failed = (call: Promise<unknown>) =>
 	call.then(
-		() => new Error('no failure'),
+		() => {
+			throw new Error('The call did not fail.');
+		},
 		(error: Error) => error,
 	);
 const form = () => [
@@ -199,6 +201,23 @@ test('a refused unsubscribe or delete is not done', async () => {
 	}
 	mock.mockResolvedValueOnce(new Response(null, { status: 200 }));
 	await expect(api.subscribers.unsubscribe(who)).resolves.toBeNull();
+});
+
+test('the key of an email goes into its status as it comes', async () => {
+	const email = {
+		from_email: 'a@example.org',
+		to_email: 'b@example.org',
+		subject: 'c',
+		body: 'd',
+	};
+	for (const send of [api.emails.send, api.emails.sendCertified])
+		for (const key of [91823, 'abc123emailkey']) {
+			reply(key);
+			const email_key = await send(email);
+			reply(1);
+			await expect(api.emails.getStatus({ email_key })).resolves.toBe(1);
+			expect(Object.fromEntries(form()).email_key).toBe(String(key));
+		}
 });
 
 test('a list can have a field called error', async () => {

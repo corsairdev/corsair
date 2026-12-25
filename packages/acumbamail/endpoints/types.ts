@@ -556,7 +556,9 @@ export const acumbamailEndpointInputSchemas = {
 			},
 		),
 	'emails.getStatus': z.strictObject({
-		email_key: z.string().describe('Key of the email, from emails.send.'),
+		email_key: z
+			.union([z.string().min(1), z.number().int().positive()])
+			.describe('Key of the email, from emails.send.'),
 	}),
 	'webhooks.setForList': z.strictObject({
 		list_id: id.describe('ID of the list.'),
@@ -680,7 +682,7 @@ export const acumbamailEndpointOutputSchemas = {
 	]),
 	'subscribers.addMany': z.array(open),
 	'subscribers.updateMany': z.array(open),
-	'subscribers.delete': z.looseObject({ email: text.nullish() }).nullable(),
+	'subscribers.delete': z.looseObject({ email: text }).nullable(),
 	'subscribers.deleteMany': done,
 	'subscribers.unsubscribe': z.null(),
 	'subscribers.list': z.union([
