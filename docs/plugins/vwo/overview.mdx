@@ -1,0 +1,141 @@
+---
+title: "VWO plugin"
+sidebarTitle: "Overview"
+description: "Run website experiments with VWO: A/B tests and their results, goals, variations, feature flags, custom widgets, page insights and visitor lists."
+---
+
+Use **VWO** through Corsair: one client, typed API calls.
+
+Sign in to VWO, open app.wingify.com/#/developers/tokens, make a token and copy it. A token does not expire until you revoke it.
+
+Changes to a running campaign, a feature flag, a global widget or the settings of the VWO code reach real visitors at once. A token belongs to one workspace: account_id is current for that one, or the ID of another workspace of the same account. VWO answers one request a second for each token. IDs of goals and variations count from 1 inside each campaign. Moments are seconds since 1970. VWO also calls itself Wingify.
+
+[VWO API reference](https://developers.wingify.com/reference/introduction-1)
+
+**What you get:**
+
+- 77 typed API operations
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/vwo better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/vwo better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/vwo better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/vwo better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { vwo } from '@corsair-dev/vwo';
+
+export const corsair = createCorsair({
+	plugins: [
+		vwo({
+			authType: 'api_key',
+		}),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="API Key (Recommended)">
+
+Before the first authenticated call, store the VWO credentials for the selected tenant and account. Supply `api_key`. With Hub, enter the values together on the connect page. Keep secrets out of shell arguments. See [API key auth](/concepts/api-key).
+
+```ts
+vwo({
+	authType: 'api_key',
+})
+```
+
+More: [API Key](/concepts/api-key)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'vwo',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**Read the results of a test**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.vwo.api.campaigns.get({ account_id: 'current', campaign_id: 7 });
+```
+
+
+**Pause a campaign**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.vwo.api.campaigns.setStatus({
+	account_id: 'current',
+	ids: [7],
+	status: 'PAUSED',
+});
+```
+
+
+See the full list on the [API](/plugins/vwo/api) page.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/vwo/api">
+    Every `vwo.api.*` operation with input and output types.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>

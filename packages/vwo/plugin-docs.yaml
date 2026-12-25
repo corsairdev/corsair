@@ -1,0 +1,426 @@
+displayName: VWO
+domain: vwo.com
+description: 'Run website experiments with VWO: A/B tests and their results, goals, variations, feature flags, custom
+  widgets, page insights and visitor lists.'
+category: analytics
+readmeAuthLine: Sign in to VWO, open app.wingify.com/#/developers/tokens, make a token and copy it. A token does
+  not expire until you revoke it.
+recommendedAuth: api_key
+connect:
+  fields:
+    api_key:
+      required: true
+      label: API token
+      placeholder: From app.wingify.com/#/developers/tokens
+  check:
+    op: workspaces.get
+    args:
+      account_id: current
+overviewNote: 'Sign in to VWO, open app.wingify.com/#/developers/tokens, make a token and copy it. A token does
+  not expire until you revoke it.
+
+
+  Changes to a running campaign, a feature flag, a global widget or the settings of the VWO code reach real visitors
+  at once. A token belongs to one workspace: account_id is current for that one, or the ID of another workspace
+  of the same account. VWO answers one request a second for each token. IDs of goals and variations count from 1
+  inside each campaign. Moments are seconds since 1970. VWO also calls itself Wingify.
+
+
+  [VWO API reference](https://developers.wingify.com/reference/introduction-1)'
+examples:
+  read:
+    path: campaigns.get
+    title: Read the results of a test
+    args:
+      account_id: current
+      campaign_id: 7
+  write:
+    path: campaigns.setStatus
+    title: Pause a campaign
+    args:
+      account_id: current
+      ids:
+      - 7
+      status: PAUSED
+apiExamples:
+  workspaces.list:
+    args: {}
+  workspaces.create:
+    args:
+      name: Example shop
+  workspaces.get:
+    args:
+      account_id: current
+  workspaces.update:
+    args:
+      account_id: current
+      name: Example shop
+  workspaces.setEnabled:
+    args:
+      account_id: 916
+      enabled: true
+  workspaces.listActivity:
+    args:
+      account_id: current
+  drafts.list:
+    args:
+      account_id: current
+  drafts.get:
+    args:
+      account_id: current
+      draft_id: 14597
+  drafts.update:
+    args:
+      account_id: current
+      draft_id: 14597
+      body:
+        draftId: 14597
+        type: ab
+        name: Campaign 142
+        variations:
+        - id: 1
+          name: Control
+  drafts.delete:
+    args:
+      account_id: current
+      draft_id: 14597
+  campaigns.list:
+    args:
+      account_id: current
+  campaigns.create:
+    args:
+      account_id: current
+      type: ab
+      urls:
+      - type: url
+        value: https://example.org/
+      primaryUrl: https://example.org/
+      goals:
+      - name: Thank you page
+        type: visitPage
+        urls:
+        - type: url
+          value: https://example.org/thanks
+  campaigns.get:
+    args:
+      account_id: current
+      campaign_id: 7
+  campaigns.update:
+    args:
+      account_id: current
+      campaign_id: 7
+      name: Homepage headline
+  campaigns.setStatus:
+    args:
+      account_id: current
+      ids:
+      - 14
+      - 15
+      status: PAUSED
+  goals.list:
+    args:
+      account_id: current
+      campaign_id: 7
+  goals.create:
+    args:
+      account_id: current
+      campaign_id: 7
+      name: Thank you page
+      type: visitPage
+      urls:
+      - type: url
+        value: https://example.org/
+  goals.get:
+    args:
+      account_id: current
+      campaign_id: 7
+      goal_id: 2
+  goals.update:
+    args:
+      account_id: current
+      campaign_id: 7
+      goal_id: 2
+      name: Thank you page
+  goals.delete:
+    args:
+      account_id: current
+      campaign_id: 7
+      goal_id: 2
+  variations.list:
+    args:
+      account_id: current
+      campaign_id: 7
+  variations.create:
+    args:
+      account_id: current
+      campaign_id: 7
+      name: Shorter headline
+  variations.get:
+    args:
+      account_id: current
+      campaign_id: 7
+      variation_id: '2'
+  variations.update:
+    args:
+      account_id: current
+      campaign_id: 7
+      variation_id: '2'
+      name: Shorter headline
+  variations.delete:
+    args:
+      account_id: current
+      campaign_id: 7
+      variation_id: '2'
+  sections.list:
+    args:
+      account_id: current
+      campaign_id: 7
+  sections.create:
+    args:
+      account_id: current
+      campaign_id: 7
+      name: Headline
+      cssSelector: '#hero h1'
+  sections.get:
+    args:
+      account_id: current
+      campaign_id: 7
+      section_id: 1
+  sections.rename:
+    args:
+      account_id: current
+      campaign_id: 7
+      section_id: 1
+      name: Headline
+  sections.delete:
+    args:
+      account_id: current
+      campaign_id: 7
+      section_id: 1
+  labels.list:
+    args:
+      account_id: current
+      campaign_id: 7
+  labels.add:
+    args:
+      account_id: current
+      campaign_id: 7
+      labels:
+      - name: Homepage
+  labels.remove:
+    args:
+      account_id: current
+      campaign_id: 7
+      label_id: 1
+  metricReports.list:
+    args:
+      account_id: current
+  metricReports.get:
+    args:
+      account_id: current
+      report_id: 30
+  widgets.list:
+    args:
+      account_id: current
+  widgets.create:
+    args:
+      account_id: current
+      name: Pop-up
+      isGlobal: false
+      code:
+        html: <div class="note">Hello</div>
+        css: .note{padding:8px}
+  widgets.get:
+    args:
+      account_id: current
+      widget_id: 1
+  widgets.update:
+    args:
+      account_id: current
+      widget_id: 1
+      code:
+        html: <div class="note">Hello</div>
+        css: .note{padding:8px}
+        js:
+          data: ''
+  widgets.delete:
+    args:
+      account_id: current
+      widget_id: 1
+  widgets.listCampaigns:
+    args:
+      account_id: current
+      widget_id: 1
+  widgets.createMany:
+    args:
+      account_id: current
+      widgets:
+      - name: Pop-up
+        isGlobal: false
+        code:
+          html: <div class="note">Hello</div>
+          css: .note{padding:8px}
+  flags.list:
+    args:
+      account_id: current
+  flags.create:
+    args:
+      account_id: current
+      name: New checkout
+      featureKey: new_checkout
+      featureType: TEMPORARY
+      goals:
+      - metricId: 5
+  flags.get:
+    args:
+      account_id: current
+      feature: featureflag1
+  flags.update:
+    args:
+      account_id: current
+      feature: featureflag1
+      description: Shorter checkout
+  flags.delete:
+    args:
+      account_id: current
+      feature: featureflag1
+  flags.setEnabled:
+    args:
+      account_id: current
+      environment: '1'
+      feature: featureflag1
+      isEnabled: true
+  projects.list:
+    args:
+      account_id: current
+  flagRules.list:
+    args:
+      account_id: current
+      environment: '1'
+      feature: featureflag1
+  flagRules.create:
+    args:
+      account_id: current
+      environment: '1'
+      feature: featureflag1
+      name: Rollout 1
+      key: rollout1
+      type: FLAG_ROLLOUT
+      campaignData:
+        percentSplit: 10
+  flagRules.get:
+    args:
+      account_id: current
+      environment: '1'
+      feature: featureflag1
+      rule: rollout1
+  flagRules.update:
+    args:
+      account_id: current
+      environment: '1'
+      feature: featureflag1
+      rule: rollout1
+      campaignData:
+        percentSplit: 10
+        variations:
+        - featureVariationId: 1
+  flagRules.delete:
+    args:
+      account_id: current
+      environment: '1'
+      feature: featureflag1
+      rule: rollout1
+  flagRules.setEnabled:
+    args:
+      account_id: current
+      environment: '1'
+      feature: featureflag1
+      rule: rollout1
+      isEnabled: true
+  websites.list:
+    args:
+      account_id: current
+  websites.get:
+    args:
+      account_id: current
+      website_id: 1
+  websites.getCode:
+    args:
+      account_id: current
+      website_id: 1
+  websites.getCodeSettings:
+    args:
+      account_id: current
+      website_id: 1
+  websites.updateCodeSettings:
+    args:
+      account_id: current
+      website_id: 1
+      settingsTimeout: 2000
+  workspaces.getCode:
+    args:
+      account_id: current
+  pageInsights.get:
+    args:
+      account_id: current
+      from: 1796083200
+      to: 1796688000
+      pageUrl: https://example.org/
+  users.list:
+    args:
+      account_id: current
+  users.get:
+    args:
+      account_id: current
+      user_id: 874
+  users.update:
+    args:
+      account_id: current
+      user_id: 874
+      title: Designer
+  users.setPermission:
+    args:
+      account_id: current
+      user_id: 874
+      permission: Browse
+  users.delete:
+    args:
+      account_id: current
+      user_id: 874
+  thresholds.get:
+    args:
+      account_id: current
+  thresholds.update:
+    args:
+      account_id: current
+      winningPercent: 95
+  integrations.list:
+    args:
+      account_id: current
+  integrations.delete:
+    args:
+      account_id: current
+      connection_id: c-123
+  billing.get:
+    args: {}
+  billing.listCycles:
+    args: {}
+  billing.getInvoice:
+    args:
+      billing-cycle: 1
+  partners.get:
+    args: {}
+  attributeLists.create:
+    args:
+      account_id: current
+      name: Loyal customers
+      values:
+      - user_1
+      - user_2
+  attributeLists.replace:
+    args:
+      account_id: current
+      list_id: 880
+      values:
+      - user_1
+      - user_2

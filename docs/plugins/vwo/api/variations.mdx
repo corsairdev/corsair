@@ -1,0 +1,250 @@
+---
+title: "VWO API: Variations"
+sidebarTitle: "Variations"
+description: "VWO API reference for Variations: 5 `vwo.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [VWO API reference](/plugins/vwo/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`variations.create`
+
+Add a variation to a campaign. VWO then shares the traffic equally among all variations. In a running campaign visitors can get it at once.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.vwo.api.variations.create({ account_id: 'current', campaign_id: 7, name: 'Shorter headline' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `current \| number` | Yes | Workspace ID from workspaces.list, or current for the workspace of the token |
+| `campaign_id` | `number` | Yes | Campaign ID, from campaigns.list |
+| `name` | `string` | Yes | Name |
+| `changes` | `string` | No | JavaScript or CSS that makes the change on the page. It runs in the browser of every visitor who gets this variation |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="_data full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  isControl?: boolean | number | string | null,
+  isDisabled?: boolean | number | string | null,
+  percentSplit?: number | string | null,
+  editorData?: JsonValue | null,
+  sectionId?: string | number | null,
+  heatmapThumbUrl?: string | number | null,
+  screenshots?: JsonValue | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`variations.delete`
+
+Delete a variation. The later ones move up: after deleting 2 of 1, 2 and 3, the old 3 is now 2. Read variations.list again before the next change.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.vwo.api.variations.delete({ account_id: 'current', campaign_id: 7, variation_id: '2' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `current \| number` | Yes | Workspace ID from workspaces.list, or current for the workspace of the token |
+| `campaign_id` | `number` | Yes | Campaign ID, from campaigns.list |
+| `variation_id` | `string` | Yes | Variation ID. For a multivariate campaign give section and variation, such as 1,2 |
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`variations.get`
+
+Get one variation.
+
+**Risk:** `read`
+
+```ts
+await corsair.vwo.api.variations.get({ account_id: 'current', campaign_id: 7, variation_id: '2' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `current \| number` | Yes | Workspace ID from workspaces.list, or current for the workspace of the token |
+| `campaign_id` | `number` | Yes | Campaign ID, from campaigns.list |
+| `variation_id` | `string` | Yes | Variation ID. For a multivariate campaign give section and variation, such as 1,2 |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="_data full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  isControl?: boolean | number | string | null,
+  isDisabled?: boolean | number | string | null,
+  percentSplit?: number | string | null,
+  editorData?: JsonValue | null,
+  sectionId?: string | number | null,
+  heatmapThumbUrl?: string | number | null,
+  screenshots?: JsonValue | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`variations.list`
+
+List the variations of a campaign with their share of the traffic.
+
+**Risk:** `read`
+
+```ts
+await corsair.vwo.api.variations.list({ account_id: 'current', campaign_id: 7 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `current \| number` | Yes | Workspace ID from workspaces.list, or current for the workspace of the token |
+| `campaign_id` | `number` | Yes | Campaign ID, from campaigns.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="_data full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  isControl?: boolean | number | string | null,
+  isDisabled?: boolean | number | string | null,
+  percentSplit?: number | string | null,
+  editorData?: JsonValue | null,
+  sectionId?: string | number | null,
+  heatmapThumbUrl?: string | number | null,
+  screenshots?: JsonValue | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`variations.update`
+
+Change a variation. changes replaces all earlier changes of this variation. percentSplit 0 switches it off.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.vwo.api.variations.update({
+	account_id: 'current',
+	campaign_id: 7,
+	variation_id: '2',
+	name: 'Shorter headline',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `current \| number` | Yes | Workspace ID from workspaces.list, or current for the workspace of the token |
+| `campaign_id` | `number` | Yes | Campaign ID, from campaigns.list |
+| `variation_id` | `string` | Yes | Variation ID. For a multivariate campaign give section and variation, such as 1,2 |
+| `name` | `string` | No | Name |
+| `percentSplit` | `number` | No | Percent of the traffic |
+| `changes` | `string` | No | JavaScript or CSS that makes the change on the page. It runs in the browser of every visitor who gets this variation |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="_data full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  isControl?: boolean | number | string | null,
+  isDisabled?: boolean | number | string | null,
+  percentSplit?: number | string | null,
+  editorData?: JsonValue | null,
+  sectionId?: string | number | null,
+  heatmapThumbUrl?: string | number | null,
+  screenshots?: JsonValue | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

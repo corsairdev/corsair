@@ -1,0 +1,304 @@
+---
+title: "VWO API: Widgets"
+sidebarTitle: "Widgets"
+description: "VWO API reference for Widgets: 7 `vwo.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [VWO API reference](/plugins/vwo/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`widgets.create`
+
+Create a custom widget. With isGlobal, later changes to the widget reach every running campaign that uses it.
+
+**Risk:** `write`
+
+```ts
+await corsair.vwo.api.widgets.create({
+	account_id: 'current',
+	name: 'Pop-up',
+	isGlobal: false,
+	code: { html: '<div class="note">Hello</div>', css: '.note{padding:8px}' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `current \| number` | Yes | Workspace ID from workspaces.list, or current for the workspace of the token |
+| `name` | `string` | Yes | Name |
+| `description` | `string` | No | What it does |
+| `isGlobal` | `boolean` | Yes | Changes to a global widget reach all campaigns that use it |
+| `code` | `object` | Yes | HTML, with JavaScript in js.data and CSS if needed. A global widget can have 500 KB |
+
+<AccordionGroup>
+<Accordion title="code full type">
+
+```text
+{
+  html: string,
+  js?: {
+    data: string
+  },
+  css?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `JsonValue \| null`
+
+
+---
+
+## createMany
+
+`widgets.createMany`
+
+Create up to 25 custom widgets at once.
+
+**Risk:** `write`
+
+```ts
+await corsair.vwo.api.widgets.createMany({
+	account_id: 'current',
+	widgets: [{
+		name: 'Pop-up',
+		isGlobal: false,
+		code: { html: '<div class="note">Hello</div>', css: '.note{padding:8px}' },
+	}],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `current \| number` | Yes | Workspace ID from workspaces.list, or current for the workspace of the token |
+| `widgets` | `object[]` | Yes | Widgets to create |
+
+<AccordionGroup>
+<Accordion title="widgets full type">
+
+```text
+{
+  name: string,
+  description?: string,
+  isGlobal: boolean,
+  code: {
+    html: string,
+    js?: {
+      data: string
+    },
+    css?: string
+  }
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="_data full type">
+
+```text
+{
+  id?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`widgets.delete`
+
+Delete a custom widget. Every running campaign that uses a global widget is affected. See them with widgets.listCampaigns.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.vwo.api.widgets.delete({ account_id: 'current', widget_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `current \| number` | Yes | Workspace ID from workspaces.list, or current for the workspace of the token |
+| `widget_id` | `number` | Yes | Widget ID, from widgets.list |
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`widgets.get`
+
+Get one custom widget with its HTML, JavaScript and CSS.
+
+**Risk:** `read`
+
+```ts
+await corsair.vwo.api.widgets.get({ account_id: 'current', widget_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `current \| number` | Yes | Workspace ID from workspaces.list, or current for the workspace of the token |
+| `widget_id` | `number` | Yes | Widget ID, from widgets.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_data` | `JsonValue` | Yes | — |
+
+
+
+---
+
+## list
+
+`widgets.list`
+
+List the custom widgets of a workspace.
+
+**Risk:** `read`
+
+```ts
+await corsair.vwo.api.widgets.list({ account_id: 'current' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `current \| number` | Yes | Workspace ID from workspaces.list, or current for the workspace of the token |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_data` | `JsonValue` | Yes | — |
+
+
+
+---
+
+## listCampaigns
+
+`widgets.listCampaigns`
+
+List the campaigns that use a widget.
+
+**Risk:** `read`
+
+```ts
+await corsair.vwo.api.widgets.listCampaigns({ account_id: 'current', widget_id: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `current \| number` | Yes | Workspace ID from workspaces.list, or current for the workspace of the token |
+| `widget_id` | `number` | Yes | Widget ID, from widgets.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_data` | `JsonValue` | Yes | — |
+
+
+
+---
+
+## update
+
+`widgets.update`
+
+Change a custom widget. code replaces all code of the widget, so give HTML, JavaScript and CSS together. A global widget changes in every running campaign that uses it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.vwo.api.widgets.update({
+	account_id: 'current',
+	widget_id: 1,
+	code: {
+		html: '<div class="note">Hello</div>',
+		css: '.note{padding:8px}',
+		js: { data: '' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `current \| number` | Yes | Workspace ID from workspaces.list, or current for the workspace of the token |
+| `widget_id` | `number` | Yes | Widget ID, from widgets.list |
+| `description` | `string` | No | What it does |
+| `isGlobal` | `boolean` | No | true makes it global |
+| `code` | `object` | No | All code of the widget. js and css must be given too, empty text for none |
+
+<AccordionGroup>
+<Accordion title="code full type">
+
+```text
+{
+  html: string,
+  js: {
+    data: string
+  },
+  css: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_data` | `JsonValue` | Yes | — |
+
+
+
+---
+

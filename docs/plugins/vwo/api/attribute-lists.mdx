@@ -1,0 +1,98 @@
+---
+title: "VWO API: Attribute Lists"
+sidebarTitle: "Attribute Lists"
+description: "VWO API reference for Attribute Lists: 2 `vwo.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [VWO API reference](/plugins/vwo/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`attributeLists.create`
+
+Create a list of values to target visitors by. Campaigns match against new values once a day, at the hour the list was made.
+
+**Risk:** `write`
+
+```ts
+await corsair.vwo.api.attributeLists.create({
+	account_id: 'current',
+	name: 'Loyal customers',
+	values: ['user_1', 'user_2'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `current \| number` | Yes | Workspace ID from workspaces.list, or current for the workspace of the token |
+| `name` | `string` | Yes | Name, up to 25 characters |
+| `description` | `string` | No | What it holds, up to 50 characters |
+| `values` | `string[]` | Yes | Values, one per user or item. No email addresses, phone numbers or names: VWO asks for hashed or anonymous IDs |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="_data full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  description?: string | number | null,
+  createdOn?: number | string | null,
+  updatedOn?: number | string | null,
+  source?: string | number | null,
+  status?: string | number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## replace
+
+`attributeLists.replace`
+
+Replace all values of a list. Values you leave out are gone, and running campaigns that target by the list follow within a day.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.vwo.api.attributeLists.replace({
+	account_id: 'current',
+	list_id: 880,
+	values: ['user_1', 'user_2'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `current \| number` | Yes | Workspace ID from workspaces.list, or current for the workspace of the token |
+| `list_id` | `number` | Yes | ID of the list, from attributeLists.create |
+| `name` | `string` | No | New name, up to 25 characters |
+| `description` | `string` | No | What it holds, up to 50 characters |
+| `values` | `string[]` | Yes | Values, one per user or item. No email addresses, phone numbers or names: VWO asks for hashed or anonymous IDs |
+
+
+
+**Output:** `JsonValue \| null`
+
+
+---
+

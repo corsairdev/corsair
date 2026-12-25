@@ -1,0 +1,356 @@
+---
+title: "VWO API: Workspaces"
+sidebarTitle: "Workspaces"
+description: "VWO API reference for Workspaces: 7 `vwo.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [VWO API reference](/plugins/vwo/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`workspaces.create`
+
+Add a workspace to the VWO account.
+
+**Risk:** `write`
+
+```ts
+await corsair.vwo.api.workspaces.create({ name: 'Example shop' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string` | Yes | Name of the workspace |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="_data full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  createdOn?: number | string | null,
+  timezone?: string | number | null,
+  enabled?: boolean | number | string | null,
+  company?: Record<string, JsonValue> | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`workspaces.get`
+
+Get one workspace: name, time zone and company.
+
+**Risk:** `read`
+
+```ts
+await corsair.vwo.api.workspaces.get({ account_id: 'current' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `current \| number` | Yes | Workspace ID from workspaces.list, or current for the workspace of the token |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="_data full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  createdOn?: number | string | null,
+  timezone?: string | number | null,
+  enabled?: boolean | number | string | null,
+  company?: Record<string, JsonValue> | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getCode
+
+`workspaces.getCode`
+
+Get the VWO code of a workspace, for loading at once (sync) and beside the page (async).
+
+**Risk:** `read`
+
+```ts
+await corsair.vwo.api.workspaces.getCode({ account_id: 'current' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `current \| number` | Yes | Workspace ID from workspaces.list, or current for the workspace of the token |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="_data full type">
+
+```text
+{
+  sync?: string | number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`workspaces.list`
+
+List the other workspaces of this VWO account. With includeCurrent the workspace of the token is in the list too.
+
+**Risk:** `read`
+
+```ts
+await corsair.vwo.api.workspaces.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `includeCurrent` | `boolean` | No | Also the workspace of the token |
+| `status` | `all \| active \| disabled` | No | Which ones |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="_data full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  createdOn?: number | string | null,
+  timezone?: string | number | null,
+  enabled?: boolean | number | string | null,
+  company?: Record<string, JsonValue> | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listActivity
+
+`workspaces.listActivity`
+
+See what happened in a workspace and who did it, newest first.
+
+**Risk:** `read`
+
+```ts
+await corsair.vwo.api.workspaces.listActivity({ account_id: 'current' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `current \| number` | Yes | Workspace ID from workspaces.list, or current for the workspace of the token |
+| `limit` | `number` | No | How many to return |
+| `offset` | `number` | No | How many to skip |
+| `startTime` | `number` | No | From this moment, in seconds since 1970 |
+| `endTime` | `number` | No | Until this moment, in seconds since 1970 |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="_data full type">
+
+```text
+{
+  id?: string | number | null,
+  type?: string | number | null,
+  what?: string | number | null,
+  when?: JsonValue | null,
+  who?: {
+    name?: string | number | null
+  } | null,
+  campaign?: {
+    id?: string | number | null,
+    name?: string | number | null,
+    platform?: string | number | null,
+    type?: string | number | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## setEnabled
+
+`workspaces.setEnabled`
+
+Switch a workspace on or off. VWO asks to use this with caution: a workspace that is off is disabled for everyone in it. Name it by its ID.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.vwo.api.workspaces.setEnabled({ account_id: 916, enabled: true });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `number` | Yes | Workspace ID, from workspaces.list |
+| `enabled` | `boolean` | Yes | false switches it off |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="_data full type">
+
+```text
+{
+  name?: string | number | null,
+  timezone?: string | number | null,
+  enabled?: boolean | number | string | null,
+  company?: Record<string, JsonValue> | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`workspaces.update`
+
+Change the name, time zone or company details of a workspace.
+
+**Risk:** `write`
+
+```ts
+await corsair.vwo.api.workspaces.update({ account_id: 'current', name: 'Example shop' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `current \| number` | Yes | Workspace ID from workspaces.list, or current for the workspace of the token |
+| `name` | `string` | No | Name |
+| `timezone` | `string` | No | Time zone such as Asia/Kolkata |
+| `company` | `object` | No | Company the workspace belongs to |
+
+<AccordionGroup>
+<Accordion title="company full type">
+
+```text
+{
+  name?: string,
+  website?: string,
+  size?: 1-200 | 201-500 | 501-1000 | 1001-2000 | 2000+,
+  industry?: {
+    type: ecommerce | saas | media | agency | travel | ngo | entertainment | banking | businessConsulting | health | education | telecom
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="_data full type">
+
+```text
+{
+  name?: string | number | null,
+  timezone?: string | number | null,
+  enabled?: boolean | number | string | null,
+  company?: Record<string, JsonValue> | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

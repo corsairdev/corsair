@@ -1,0 +1,246 @@
+---
+title: "VWO API: Flag Rules"
+sidebarTitle: "Flag Rules"
+description: "VWO API reference for Flag Rules: 6 `vwo.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [VWO API reference](/plugins/vwo/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`flagRules.create`
+
+Add a rule that gives a feature flag to part of the users: a rollout, a personalization, an A/B test or a multivariate test. It can reach real users at once.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.vwo.api.flagRules.create({
+	account_id: 'current',
+	environment: '1',
+	feature: 'featureflag1',
+	name: 'Rollout 1',
+	key: 'rollout1',
+	type: 'FLAG_ROLLOUT',
+	campaignData: { percentSplit: 10 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `current \| number` | Yes | Workspace ID from workspaces.list, or current for the workspace of the token |
+| `environment` | `number \| string` | Yes | ID or key of the environment, from projects.list |
+| `feature` | `number \| string` | Yes | ID or key of the feature flag |
+| `name` | `string` | Yes | Name |
+| `key` | `string` | Yes | Key of the rule |
+| `type` | `FLAG_ROLLOUT \| FLAG_PERSONALIZE \| FLAG_TESTING \| FLAG_MULTIVARIATE` | Yes | Kind of rule |
+| `campaignData` | `object` | Yes | percentSplit is the percent of users who get it. variations are IDs from flags.get |
+
+<AccordionGroup>
+<Accordion title="campaignData full type">
+
+```text
+{
+  percentSplit: number,
+  variations?: {
+    featureVariationId: number
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `JsonValue \| null`
+
+
+---
+
+## delete
+
+`flagRules.delete`
+
+Delete a rule of a feature flag. Users it reached no longer get the feature through it.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.vwo.api.flagRules.delete({
+	account_id: 'current',
+	environment: '1',
+	feature: 'featureflag1',
+	rule: 'rollout1',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `current \| number` | Yes | Workspace ID from workspaces.list, or current for the workspace of the token |
+| `environment` | `number \| string` | Yes | ID or key of the environment, from projects.list |
+| `feature` | `number \| string` | Yes | ID or key of the feature flag |
+| `rule` | `number \| string` | Yes | ID or key of the rule, from flagRules.list |
+
+
+
+**Output:** `JsonValue \| null`
+
+
+---
+
+## get
+
+`flagRules.get`
+
+Get one rule of a feature flag.
+
+**Risk:** `read`
+
+```ts
+await corsair.vwo.api.flagRules.get({
+	account_id: 'current',
+	environment: '1',
+	feature: 'featureflag1',
+	rule: 'rollout1',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `current \| number` | Yes | Workspace ID from workspaces.list, or current for the workspace of the token |
+| `environment` | `number \| string` | Yes | ID or key of the environment, from projects.list |
+| `feature` | `number \| string` | Yes | ID or key of the feature flag |
+| `rule` | `number \| string` | Yes | ID or key of the rule, from flagRules.list |
+
+
+
+**Output:** `JsonValue`
+
+
+---
+
+## list
+
+`flagRules.list`
+
+List the rules that decide who gets a feature flag in one environment.
+
+**Risk:** `read`
+
+```ts
+await corsair.vwo.api.flagRules.list({ account_id: 'current', environment: '1', feature: 'featureflag1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `current \| number` | Yes | Workspace ID from workspaces.list, or current for the workspace of the token |
+| `environment` | `number \| string` | Yes | ID or key of the environment, from projects.list |
+| `feature` | `number \| string` | Yes | ID or key of the feature flag |
+| `limit` | `number` | No | How many to return |
+| `offset` | `number` | No | How many to skip |
+
+
+
+**Output:** `JsonValue`
+
+
+---
+
+## setEnabled
+
+`flagRules.setEnabled`
+
+Switch one rule of a feature flag on or off.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.vwo.api.flagRules.setEnabled({
+	account_id: 'current',
+	environment: '1',
+	feature: 'featureflag1',
+	rule: 'rollout1',
+	isEnabled: true,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `current \| number` | Yes | Workspace ID from workspaces.list, or current for the workspace of the token |
+| `environment` | `number \| string` | Yes | ID or key of the environment, from projects.list |
+| `feature` | `number \| string` | Yes | ID or key of the feature flag |
+| `rule` | `number \| string` | Yes | ID or key of the rule, from flagRules.list |
+| `isEnabled` | `boolean` | Yes | true switches it on |
+
+
+
+**Output:** `JsonValue \| null`
+
+
+---
+
+## update
+
+`flagRules.update`
+
+Change how many users a rule reaches and with which variations. Real users get the change at once.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.vwo.api.flagRules.update({
+	account_id: 'current',
+	environment: '1',
+	feature: 'featureflag1',
+	rule: 'rollout1',
+	campaignData: {
+		percentSplit: 10,
+		variations: [{ featureVariationId: 1 }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `current \| number` | Yes | Workspace ID from workspaces.list, or current for the workspace of the token |
+| `environment` | `number \| string` | Yes | ID or key of the environment, from projects.list |
+| `feature` | `number \| string` | Yes | ID or key of the feature flag |
+| `rule` | `number \| string` | Yes | ID or key of the rule, from flagRules.list |
+| `campaignData` | `object` | Yes | percentSplit is the percent of users who get it. variations are IDs from flags.get |
+
+<AccordionGroup>
+<Accordion title="campaignData full type">
+
+```text
+{
+  percentSplit: number,
+  variations?: {
+    featureVariationId: number
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `JsonValue \| null`
+
+
+---
+

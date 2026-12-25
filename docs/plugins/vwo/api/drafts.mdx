@@ -1,0 +1,189 @@
+---
+title: "VWO API: Drafts"
+sidebarTitle: "Drafts"
+description: "VWO API reference for Drafts: 4 `vwo.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [VWO API reference](/plugins/vwo/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## delete
+
+`drafts.delete`
+
+Delete an unfinished campaign.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.vwo.api.drafts.delete({ account_id: 'current', draft_id: 14597 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `current \| number` | Yes | Workspace ID from workspaces.list, or current for the workspace of the token |
+| `draft_id` | `number` | Yes | Draft ID, from drafts.list |
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`drafts.get`
+
+Get one unfinished campaign with its pages, variations, goals and settings.
+
+**Risk:** `read`
+
+```ts
+await corsair.vwo.api.drafts.get({ account_id: 'current', draft_id: 14597 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `current \| number` | Yes | Workspace ID from workspaces.list, or current for the workspace of the token |
+| `draft_id` | `number` | Yes | Draft ID, from drafts.list |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="_data full type">
+
+```text
+{
+  draftId?: string | number | null,
+  type?: string | number | null,
+  status?: string | number | null,
+  platform?: string | number | null,
+  name?: string | number | null,
+  urls?: JsonValue | null,
+  variations?: JsonValue | null,
+  goals?: JsonValue | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`drafts.list`
+
+List the unfinished campaigns of a workspace.
+
+**Risk:** `read`
+
+```ts
+await corsair.vwo.api.drafts.list({ account_id: 'current' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `current \| number` | Yes | Workspace ID from workspaces.list, or current for the workspace of the token |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="_data full type">
+
+```text
+{
+  draftId?: string | number | null,
+  type?: string | number | null,
+  status?: string | number | null,
+  platform?: string | number | null,
+  createdOn?: number | string | null,
+  currentDraftStepIndex?: number | string | null,
+  name?: string | number | null,
+  urls?: JsonValue | null,
+  createdBy?: JsonValue | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`drafts.update`
+
+Save an unfinished campaign. VWO shows the whole draft in the request and does not say what happens to parts left out, so read the draft with drafts.get, change it, and give all of it back.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.vwo.api.drafts.update({
+	account_id: 'current',
+	draft_id: 14597,
+	body: {
+		draftId: 14597,
+		type: 'ab',
+		name: 'Campaign 142',
+		variations: [{ id: 1, name: 'Control' }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `current \| number` | Yes | Workspace ID from workspaces.list, or current for the workspace of the token |
+| `draft_id` | `number` | Yes | Draft ID, from drafts.list |
+| `body` | `Record<string, JsonValue>` | Yes | The whole draft, as _data of drafts.get returned it, with your changes |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `_data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="_data full type">
+
+```text
+{
+  draftId?: string | number | null,
+  createdOn?: number | string | null,
+  createdBy?: JsonValue | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

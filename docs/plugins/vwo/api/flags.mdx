@@ -1,0 +1,249 @@
+---
+title: "VWO API: Flags"
+sidebarTitle: "Flags"
+description: "VWO API reference for Flags: 6 `vwo.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [VWO API reference](/plugins/vwo/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`flags.create`
+
+Create a feature flag. Who gets it is set with flagRules.create and flags.setEnabled.
+
+**Risk:** `write`
+
+```ts
+await corsair.vwo.api.flags.create({
+	account_id: 'current',
+	name: 'New checkout',
+	featureKey: 'new_checkout',
+	featureType: 'TEMPORARY',
+	goals: [{ metricId: 5 }],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `current \| number` | Yes | Workspace ID from workspaces.list, or current for the workspace of the token |
+| `name` | `string` | Yes | Name |
+| `featureKey` | `string` | Yes | Key your code asks for. It cannot be changed later |
+| `description` | `string` | No | What it is for |
+| `featureType` | `TEMPORARY \| PERMANENT` | Yes | TEMPORARY for a release, PERMANENT for a setting that stays |
+| `goals` | `object[]` | Yes | Metrics to measure, at least one |
+| `variables` | `object[]` | No | Variables. The default must match the type |
+
+<AccordionGroup>
+<Accordion title="goals full type">
+
+```text
+{
+  metricId: number
+}[]
+```
+</Accordion>
+
+<Accordion title="variables full type">
+
+```text
+{
+  variableName: string,
+  dataType: string | int | float | boolean | json,
+  defaultValue: JsonValue
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `JsonValue \| null`
+
+
+---
+
+## delete
+
+`flags.delete`
+
+Delete a feature flag. Apps that still ask for it no longer get it.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.vwo.api.flags.delete({ account_id: 'current', feature: 'featureflag1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `current \| number` | Yes | Workspace ID from workspaces.list, or current for the workspace of the token |
+| `feature` | `number \| string` | Yes | ID or key of the feature flag |
+
+
+
+**Output:** `JsonValue \| null`
+
+
+---
+
+## get
+
+`flags.get`
+
+Get one feature flag with its variables, variations and metrics.
+
+**Risk:** `read`
+
+```ts
+await corsair.vwo.api.flags.get({ account_id: 'current', feature: 'featureflag1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `current \| number` | Yes | Workspace ID from workspaces.list, or current for the workspace of the token |
+| `feature` | `number \| string` | Yes | ID or key of the feature flag |
+
+
+
+**Output:** `JsonValue`
+
+
+---
+
+## list
+
+`flags.list`
+
+List the feature flags of a workspace, 10 at a time.
+
+**Risk:** `read`
+
+```ts
+await corsair.vwo.api.flags.list({ account_id: 'current' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `current \| number` | Yes | Workspace ID from workspaces.list, or current for the workspace of the token |
+| `limit` | `number` | No | How many to return |
+| `offset` | `number` | No | How many to skip |
+
+
+
+**Output:** `JsonValue`
+
+
+---
+
+## setEnabled
+
+`flags.setEnabled`
+
+Switch a feature flag on or off in one environment. In production this changes the live app at once.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.vwo.api.flags.setEnabled({
+	account_id: 'current',
+	environment: '1',
+	feature: 'featureflag1',
+	isEnabled: true,
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `current \| number` | Yes | Workspace ID from workspaces.list, or current for the workspace of the token |
+| `environment` | `number \| string` | Yes | ID or key of the environment, from projects.list |
+| `feature` | `number \| string` | Yes | ID or key of the feature flag |
+| `isEnabled` | `boolean` | Yes | true switches it on |
+
+
+
+**Output:** `JsonValue \| null`
+
+
+---
+
+## update
+
+`flags.update`
+
+Change a feature flag. Apps that use it get the new values. VWO does not say what happens to variables, variations and metrics you leave out of a list, so read the flag first and give the whole list.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.vwo.api.flags.update({ account_id: 'current', feature: 'featureflag1', description: 'Shorter checkout' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `current \| number` | Yes | Workspace ID from workspaces.list, or current for the workspace of the token |
+| `feature` | `number \| string` | Yes | ID or key of the feature flag |
+| `name` | `string` | No | Name |
+| `description` | `string` | No | What it is for |
+| `goals` | `object[]` | No | Metrics to measure, at least one |
+| `variables` | `object[]` | No | Variables. The default must match the type |
+| `variations` | `object[]` | No | Variations with their variable values |
+
+<AccordionGroup>
+<Accordion title="goals full type">
+
+```text
+{
+  metricId: number
+}[]
+```
+</Accordion>
+
+<Accordion title="variables full type">
+
+```text
+{
+  variableName: string,
+  dataType: string | int | float | boolean | json,
+  defaultValue: JsonValue
+}[]
+```
+</Accordion>
+
+<Accordion title="variations full type">
+
+```text
+{
+  name: string,
+  key: string,
+  variables?: {
+    variableId: number,
+    value: JsonValue
+  }[]
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `JsonValue \| null`
+
+
+---
+
