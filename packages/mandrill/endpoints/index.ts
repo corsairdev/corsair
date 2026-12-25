@@ -66,8 +66,13 @@ function operation<K extends Op>(
 				throw new Error('Missing Mandrill account selection.');
 			const { targetAccountId, ...payload } = checked.data;
 			if (!(await matchesWriteTarget(ctx, targetAccountId)))
-				throw new Error(
-					'Mandrill write target does not match the selected account. Check the connection before requesting approval again.',
+				// Nothing was sent. The status says so, which keeps the approval usable
+				// from the account it was given for.
+				throw Object.assign(
+					new Error(
+						'Mandrill write target does not match the selected account. Check the connection before requesting approval again.',
+					),
+					{ status: 409 },
 				);
 			request = payload;
 		}
