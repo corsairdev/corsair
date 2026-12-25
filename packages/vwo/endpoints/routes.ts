@@ -100,7 +100,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'write',
 		description:
-			'Create a campaign. It does not start: use campaigns.setStatus for that. A split test needs two or more variations with their own urls.',
+			'Create a campaign. It does not start: use campaigns.setStatus for that. A split test needs two or more variations with their own urls. VWO does not say how many visitors take part without percentTraffic; its examples show 100, so give it when only a part should.',
 	},
 	'campaigns.get': {
 		method: 'GET',
@@ -188,7 +188,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			'Change a variation. changes replaces all earlier changes of this variation. percentSplit 0 switches it off.',
+			'Change a variation. changes replaces all earlier changes of this variation. percentSplit 0 switches it off. VWO does not say what a new percentSplit does to the share of the other variations, so read variations.list afterwards.',
 	},
 	'variations.delete': {
 		method: 'DELETE',
@@ -262,7 +262,7 @@ export const routes = {
 		path: '/accounts/{account_id}/insights-metrics',
 		query: ['limit', 'offset', 'status'],
 		riskLevel: 'read',
-		description: 'List the metric reports of a workspace.',
+		description: 'List the metric reports of a workspace, 25 at a time.',
 	},
 	'metricReports.get': {
 		method: 'GET',
@@ -351,7 +351,7 @@ export const routes = {
 		empty: true,
 		riskLevel: 'destructive',
 		description:
-			'Change a feature flag. Apps that use it get the new values. VWO does not say what happens to variables, variations and metrics you leave out of a list, so read the flag first and give the whole list.',
+			'Change a feature flag. Apps that use it get the new values. VWO does not say what happens to variables, variations and metrics you leave out of a list, so read the flag first and give the whole list, each entry with its id.',
 	},
 	'flags.delete': {
 		method: 'DELETE',
@@ -384,7 +384,7 @@ export const routes = {
 		query: ['limit', 'offset'],
 		riskLevel: 'read',
 		description:
-			'List the rules that decide who gets a feature flag in one environment.',
+			'List the rules that decide who gets a feature flag in one environment, 10 at a time. For all of them, go on with offset until a page has fewer.',
 	},
 	'flagRules.create': {
 		method: 'POST',
@@ -408,7 +408,7 @@ export const routes = {
 		empty: true,
 		riskLevel: 'destructive',
 		description:
-			'Change how many users a rule reaches and with which variations. Real users get the change at once.',
+			'Change how many users a rule reaches and with which variations. Real users get the change at once. VWO does not say what happens to variations you leave out, so read the rule with flagRules.get first and give all of them.',
 	},
 	'flagRules.delete': {
 		method: 'DELETE',
@@ -531,7 +531,8 @@ export const routes = {
 		method: 'GET',
 		path: '/accounts/{account_id}/integrations',
 		riskLevel: 'read',
-		description: 'See which other tools a workspace is connected to.',
+		description:
+			'See which other tools a workspace is connected to. Keys, tokens and web addresses in the settings of a connection show as [set].',
 	},
 	'integrations.delete': {
 		method: 'DELETE',

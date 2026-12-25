@@ -6,12 +6,14 @@ export const errorHandlers = {
 	RATE_LIMIT: {
 		match: (error: Error) => error instanceof ApiError && error.status === 429,
 		// Only reads are sent again, and only after a short wait. A write may have gone through.
+		// VWO asks to wait at least 60 seconds, so a quick second try is lost.
 		handler: async (error?: Error) => {
 			if (
 				!(error instanceof ApiError) ||
 				!Object.hasOwn(routes, error.request.url) ||
 				routes[error.request.url as keyof typeof routes].riskLevel !== 'read' ||
-				(error.retryAfter ?? 0) > 60_000
+				error.retryAfter === undefined ||
+				error.retryAfter > 60_000
 			)
 				return { maxRetries: 0 };
 			return {

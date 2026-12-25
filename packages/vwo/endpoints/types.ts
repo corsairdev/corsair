@@ -1,13 +1,22 @@
 import { FileOutputSchema } from 'corsair/http';
 import { z } from 'zod';
 
-/** One part of a path: refuses what would leave the part, such as a slash or "..". */
+/** One part of a path: refuses what would leave the part or is encoded already, such as a slash, ".." or %2F. */
 const segment = z
 	.union([z.string().min(1), z.number()])
 	.refine(
-		(value) => !/^\.{1,2}$|[\\/\u0000-\u001f\u007f]/.test(String(value)),
+		(value) =>
+			!/^\.{1,2}$|\[set\]|[\\/%?#\s\u0000-\u001f\u007f]/.test(String(value)),
 		'Not a valid id',
 	);
+/** The reply of a change that may also stay blank. It has to carry one of the names the API documents. */
+const told = <S extends z.ZodRawShape>(shape: S) =>
+	z
+		.looseObject(shape)
+		.refine(
+			(value) => Object.keys(shape).some((name) => name in value),
+			'Not a documented reply',
+		);
 /** Ids are accepted as text or as a number, so one read from a reply works as it is. */
 const id = z.union([z.string().min(1), z.number()]);
 // Replies: a number or text is accepted where the API documents either, so a loose field never hides a result.
@@ -33,6 +42,10 @@ const page = () =>
 	});
 const GOAL_NEEDS =
 	'clickElement needs cssSelectors, engagement needs neither, every other goal needs urls';
+/** At least one of the values is given. */
+const anySet = (value: object) =>
+	Object.values(value).some((one) => one !== undefined);
+// urls and cssSelectors are only asked whether they are there, so their type does not matter.
 /** What VWO needs beside the type of a goal. */
 const complete = (one: {
 	type?: string;
@@ -71,9 +84,11 @@ const fullCode = () =>
 		js: z.strictObject({ data: z.string() }),
 		css: z.string(),
 	});
+// A value can be anything here; each line says which values fit a type.
 const FITS: Record<string, (value: unknown) => boolean> = {
 	string: (value) => typeof value === 'string',
 	int: (value) => Number.isInteger(value),
+	integer: (value) => Number.isInteger(value),
 	float: (value) => typeof value === 'number',
 	boolean: (value) => typeof value === 'boolean',
 	json: (value) => typeof value === 'object' && value !== null,
@@ -86,19 +101,33 @@ const attributeValue = () =>
 			(value) => Boolean(value.trim()) && !/[\r\n]/.test(value),
 			'Give one line of text per value',
 		);
-/** Variables that exist already have an id, which variations refer to. */
-const variable = (saved = false) =>
-	z
-		.strictObject({
-			...(saved ? { id: z.number().int().positive().optional() } : {}),
-			variableName: z.string().min(1),
-			dataType: z.enum(['string', 'int', 'float', 'boolean', 'json']),
-			defaultValue: z.json(),
-		})
-		.refine(
-			(one) => FITS[one.dataType]?.(one.defaultValue),
-			'defaultValue does not match dataType',
-		);
+const VARIABLE = {
+	variableName: z.string().min(1),
+	// VWO lists int, and its samples write integer.
+	dataType: z.enum(['string', 'int', 'integer', 'float', 'boolean', 'json']),
+	defaultValue: z.json(),
+};
+/** Something flags.get returned: its id and other fields go back as they are. */
+const saved = <S extends z.ZodRawShape>(shape: S) =>
+	z.looseObject({ id: z.number().int().positive().optional(), ...shape });
+const savedVariation = () =>
+	saved({
+		name: z.string().min(1),
+		key: z.string().min(1),
+		variables: z
+			.array(
+				z.looseObject({
+					variableId: z.number().int().positive(),
+					value: z.json(),
+				}),
+			)
+			.optional(),
+	});
+const variable = (old = false) =>
+	(old ? saved(VARIABLE) : z.strictObject(VARIABLE)).refine(
+		(one) => FITS[one.dataType]?.(one.defaultValue),
+		'defaultValue does not match dataType',
+	);
 const inOrder = (first?: number, last?: number) =>
 	first === undefined || last === undefined || first <= last;
 
@@ -162,6 +191,7 @@ export const vwoEndpointInputSchemas = {
 						})
 						.optional(),
 				})
+				.refine(anySet, 'Give at least one detail')
 				.optional()
 				.describe('Company the workspace belongs to'),
 		})
@@ -249,6 +279,10 @@ export const vwoEndpointInputSchemas = {
 				(draft) =>
 					typeof draft.type === 'string' && Array.isArray(draft.variations),
 				'Give the whole draft, as drafts.get returned it',
+			)
+			.refine(
+				(draft) => draft.status === undefined || draft.status === 'draft',
+				'A draft keeps the status draft. Use campaigns.setStatus to start a campaign',
 			)
 			.describe(
 				'The whole draft, as _data of drafts.get returned it, with your changes',
@@ -344,7 +378,7 @@ export const vwoEndpointInputSchemas = {
 				.min(1)
 				.describe('Pages the campaign runs on'),
 			primaryUrl: z
-				.url({ protocol: /^https$/ })
+				.url({ protocol: /^https?$/ })
 				.describe('Page the test is made on'),
 			goals: z
 				.array(goal())
@@ -472,7 +506,7 @@ export const vwoEndpointInputSchemas = {
 				.optional()
 				.describe('All pages it must not run on'),
 			primaryUrl: z
-				.url({ protocol: /^https$/ })
+				.url({ protocol: /^https?$/ })
 				.optional()
 				.describe('Page the test is made on'),
 			thresholds: z
@@ -481,6 +515,7 @@ export const vwoEndpointInputSchemas = {
 					losingPercent: z.number().min(0).max(1).optional(),
 					visitors: z.number().int().min(0).optional(),
 				})
+				.refine(anySet, 'Give at least one threshold')
 				.optional()
 				.describe(
 					'When a variation counts as a winner or loser. Here 0.95 means 95 percent',
@@ -1099,35 +1134,24 @@ export const vwoEndpointInputSchemas = {
 			name: z.string().min(1).optional().describe('Name'),
 			description: z.string().min(1).optional().describe('What it is for'),
 			goals: z
-				.array(z.strictObject({ metricId: z.number().int().positive() }))
+				.array(z.looseObject({ metricId: z.number().int().positive() }))
 				.min(1)
 				.optional()
-				.describe('Metrics to measure, at least one'),
+				.describe('All metrics to measure, each as flags.get gave it'),
 			variables: z
 				.array(variable(true))
 				.min(1)
 				.optional()
 				.describe(
-					'All variables, each with the id that flags.get gave. A new one has none. The default must match the type',
+					'All variables, each as flags.get gave it, with its id. A new one has none. The default must match the type',
 				),
 			variations: z
-				.array(
-					z.strictObject({
-						name: z.string().min(1),
-						key: z.string().min(1),
-						variables: z
-							.array(
-								z.strictObject({
-									variableId: z.number().int().positive(),
-									value: z.json(),
-								}),
-							)
-							.optional(),
-					}),
-				)
+				.array(savedVariation())
 				.min(1)
 				.optional()
-				.describe('Variations with their variable values'),
+				.describe(
+					'All variations with their variable values, each as flags.get gave it, with its id: rules point to that id. A new one has none',
+				),
 		})
 		.refine(
 			(value) =>
@@ -1470,7 +1494,7 @@ export const vwoEndpointInputSchemas = {
 				.int()
 				.positive()
 				.describe('Last moment, in seconds since 1970'),
-			pageUrl: z.url({ protocol: /^https$/ }).describe('Page to look at'),
+			pageUrl: z.url({ protocol: /^https?$/ }).describe('Page to look at'),
 		})
 		.refine((value) => inOrder(value.from, value.to), 'to is before from'),
 	'users.list': z.strictObject({
@@ -1989,7 +2013,10 @@ export const vwoEndpointOutputSchemas = {
 		}),
 	}),
 	'widgets.list': z.looseObject({ _data: open }),
-	'widgets.create': open.nullable(),
+	'widgets.create': told({
+		id: count.nullish(),
+		_data: open.nullish(),
+	}).nullable(),
 	'widgets.get': z.looseObject({ _data: open }),
 	'widgets.update': z.looseObject({ _data: open }),
 	'widgets.delete': z.null(),
@@ -1998,11 +2025,11 @@ export const vwoEndpointOutputSchemas = {
 		_data: z.array(z.looseObject({ id: id.nullish() })),
 	}),
 	'flags.list': open,
-	'flags.create': open.nullable(),
+	'flags.create': told({ _data: open.nullish() }).nullable(),
 	'flags.get': open,
-	'flags.update': open.nullable(),
-	'flags.delete': open.nullable(),
-	'flags.setEnabled': open.nullable(),
+	'flags.update': told({ _data: open.nullish() }).nullable(),
+	'flags.delete': told({ success: z.literal('ok') }).nullable(),
+	'flags.setEnabled': told({ _data: open.nullish() }).nullable(),
 	'projects.list': z.looseObject({
 		_data: z.array(
 			z.looseObject({
@@ -2016,11 +2043,11 @@ export const vwoEndpointOutputSchemas = {
 		),
 	}),
 	'flagRules.list': open,
-	'flagRules.create': open.nullable(),
+	'flagRules.create': told({ _data: open.nullish() }).nullable(),
 	'flagRules.get': open,
-	'flagRules.update': open.nullable(),
-	'flagRules.delete': open.nullable(),
-	'flagRules.setEnabled': open.nullable(),
+	'flagRules.update': told({ _data: open.nullish() }).nullable(),
+	'flagRules.delete': told({ _data: open.nullish() }).nullable(),
+	'flagRules.setEnabled': told({ _data: open.nullish() }).nullable(),
 	'websites.list': z.looseObject({
 		_data: z.array(
 			z.looseObject({
@@ -2160,7 +2187,7 @@ export const vwoEndpointOutputSchemas = {
 		}),
 	}),
 	'integrations.list': z.looseObject({ _data: open }),
-	'integrations.delete': open.nullable(),
+	'integrations.delete': told({ _data: open.nullish() }).nullable(),
 	'billing.get': z.looseObject({
 		_data: z.looseObject({
 			paymentProcessor: text.nullish(),
@@ -2195,5 +2222,5 @@ export const vwoEndpointOutputSchemas = {
 			status: text.nullish(),
 		}),
 	}),
-	'attributeLists.replace': open.nullable(),
+	'attributeLists.replace': told({ _data: open.nullish() }).nullable(),
 };

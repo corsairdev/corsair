@@ -19,6 +19,7 @@ const flag = {
 	featureType: 'TEMPORARY',
 	goals: [{ metricId: 1 }],
 };
+// Also values that do not fit the type.
 const holds = (dataType: string, defaultValue: unknown) => ({
 	...flag,
 	variables: [{ variableName: 'a', dataType, defaultValue }],
@@ -40,6 +41,20 @@ test.each([
 	],
 	['goals.create', goal({ type: 'engagement' })],
 	['goals.create', goal({ type: 'clickElement', cssSelectors: ['#a'] })],
+	// The example of VWO.
+	['campaigns.create', { ...test1, primaryUrl: 'http://wingify.com' }],
+	['campaigns.update', { campaign_id: 1, primaryUrl: 'http://wingify.com' }],
+	['pageInsights.get', { from: 1, to: 2, pageUrl: 'http://wingify.com' }],
+	[
+		'drafts.update',
+		{ draft_id: 1, body: { type: 'ab', status: 'draft', variations: [] } },
+	],
+	['flags.create', holds('integer', 10)],
+	['flags.create', holds('int', 10)],
+	[
+		'flags.update',
+		{ feature: 'a', variations: [{ id: 1, name: 'a', key: 'a' }] },
+	],
 	['flags.create', holds('float', 1.5)],
 	['flags.create', holds('json', { a: 1 })],
 	['variations.get', { campaign_id: 1, variation_id: '1,2' }],
@@ -74,8 +89,16 @@ test.each([
 	['goals.create', goal({ type: 'visitPage' })],
 	['goals.create', goal({ type: 'clickElement', urls })],
 	['drafts.update', { draft_id: 1, body: { name: 'only this' } }],
+	[
+		'drafts.update',
+		{ draft_id: 1, body: { type: 'ab', status: 'RUNNING', variations: [] } },
+	],
+	['campaigns.update', { campaign_id: 1, thresholds: {} }],
+	['workspaces.update', { company: {} }],
+	['campaigns.create', { ...test1, primaryUrl: 'ftp://wingify.com' }],
 	['widgets.update', { widget_id: 1, code: { html: '<p>a</p>' } }],
 	['flags.create', holds('int', '10')],
+	['flags.create', holds('integer', 1.5)],
 	['flags.create', holds('json', 'a')],
 	['flags.update', { feature: 'a' }],
 	[

@@ -45,19 +45,26 @@ it('refuses to save a draft or flag with a hidden value in it', async () => {
 	expect(mock).toHaveBeenCalledTimes(1);
 });
 
-it('sends variables back as a read gave them, with their id', async () => {
+it('sends variables and variations back as a read gave them, with their id', async () => {
 	const variables = [
+		{ id: 1, variableName: 'a', dataType: 'integer' as const, defaultValue: 3 },
+	];
+	const variations = [
 		{
-			id: 1,
-			variableName: 'a',
-			dataType: 'string' as const,
-			defaultValue: 'b',
+			id: 4,
+			name: 'A',
+			key: 'a',
+			isControl: true,
+			variables: [{ variableId: 1, value: 5 }],
 		},
 	];
+	const goals = [{ metricId: 5, name: 'Orders' }];
 	mock.mockResolvedValueOnce(Response.json({ _data: { id: 1 } }));
-	await app.flags.update({ ...at, feature: 'a', variables });
+	await app.flags.update({ ...at, feature: 'a', goals, variables, variations });
 	expect(JSON.parse(String(mock.mock.calls[0]![1]?.body))).toEqual({
+		goals,
 		variables,
+		variations,
 	});
 });
 
@@ -93,4 +100,76 @@ it('reports a wrong token as 401 and an error in a good status', async () => {
 	await expect(
 		app.campaigns.setStatus({ ...at, ids: [1], status: 'RUNNING' }),
 	).rejects.toThrow('reports an error 401. Check the outcome');
+});
+
+it('hides what opens another tool, and only that', async () => {
+	const settings = {
+		enabled: true,
+		slot: 4,
+		connectionId: 'c-1',
+		accessToken: 'a1',
+		client_secret: 'a2',
+		refresh_token: 'a3',
+		writeKey: 'a4',
+		credentials: { user: 'a5' },
+		url: 'https://hooks.slack.com/services/a6',
+		targets: ['https://example.org/a7'],
+	};
+	const shown = {
+		enabled: true,
+		slot: 4,
+		connectionId: 'c-1',
+		accessToken: '[set]',
+		client_secret: '[set]',
+		refresh_token: '[set]',
+		writeKey: '[set]',
+		credentials: '[set]',
+		url: '[set]',
+		targets: ['[set]'],
+	};
+	mock.mockImplementation(async () =>
+		Response.json({ _data: { slack: settings, isGaPremium: false } }),
+	);
+	const reply = { _data: { slack: shown, isGaPremium: false } };
+	expect(await app.integrations.list(at)).toEqual(reply);
+	expect(
+		await app.integrations.delete({ ...at, connection_id: 'c-1' }),
+	).toEqual(reply);
+});
+
+it('takes the mark as a name, not as a value', async () => {
+	const flag = (defaultValue: { [name: string]: string | boolean }) =>
+		app.flags.update({
+			...at,
+			feature: 'a',
+			variables: [{ variableName: 'a', dataType: 'json', defaultValue }],
+		});
+	mock.mockResolvedValueOnce(Response.json({}));
+	await flag({ '[set]': true });
+	expect(mock).toHaveBeenCalledTimes(1);
+	await expect(flag({ deep: '[set]' })).rejects.toThrow('Nothing was changed');
+	expect(mock).toHaveBeenCalledTimes(1);
+});
+
+it.each(['Failed', 'false', '{"status":"rejected"}', '{"success":"failed"}'])(
+	'does not take %s for a done change',
+	async (body) => {
+		mock.mockImplementation(async () => new Response(body));
+		const feature = { ...at, feature: 'a' };
+		for (const change of [
+			() => app.flags.delete(feature),
+			() =>
+				app.flags.setEnabled({ ...feature, environment: 1, isEnabled: true }),
+			() => app.goals.delete({ ...at, campaign_id: 1, goal_id: 1 }),
+		])
+			await expect(change()).rejects.toThrow('Check the outcome');
+	},
+);
+
+it('takes the documented answers of a change', async () => {
+	const feature = { ...at, feature: 'a' };
+	mock.mockResolvedValueOnce(new Response('{}'));
+	await app.flags.setEnabled({ ...feature, environment: 1, isEnabled: false });
+	mock.mockResolvedValueOnce(new Response('{"success":"ok"}'));
+	expect(await app.flags.delete(feature)).toEqual({ success: 'ok' });
 });

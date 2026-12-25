@@ -13,6 +13,13 @@ function problem(_status: number, body: unknown): Problem {
 }
 
 const MARK = '[set]';
+/** Whether a value anywhere in it is the mark. A name that looks like the mark is fine. */
+// Drafts and flags hold any JSON.
+const marked = (value: unknown): boolean =>
+	value === MARK ||
+	(typeof value === 'object' &&
+		value !== null &&
+		Object.values(value).some(marked));
 /** The name VWO wraps the values of a change in. */
 const WRAP: Partial<Record<Id, string>> = {
 	'campaigns.update': 'campaigns',
@@ -26,7 +33,7 @@ const WRAP: Partial<Record<Id, string>> = {
 };
 
 function prepare(id: Id, args: Loose): Loose {
-	if (routes[id].method !== 'GET' && JSON.stringify(args).includes(`"${MARK}"`))
+	if (routes[id].method !== 'GET' && marked(args))
 		throw new Error(
 			`VWO ${id}: ${MARK} stands for a value this plugin does not show, so saving it would replace the real one. Nothing was changed.`,
 		);
@@ -66,6 +73,7 @@ function prepare(id: Id, args: Loose): Loose {
 	return args;
 }
 
+// A reply can be anything.
 /** SDK keys of environments let an app read every flag, so they stay out. */
 function closed(value: unknown): unknown {
 	if (Array.isArray(value)) return value.map(closed);
@@ -78,6 +86,24 @@ function closed(value: unknown): unknown {
 			inner
 				? MARK
 				: closed(inner),
+		]),
+	);
+}
+
+const SECRET = /key|secret|token|pass|credential|auth|hook|signature/i;
+// VWO does not document what a connection holds, so it can be anything.
+/** The settings of other tools, without what opens them: anything named like a secret and every web address. */
+function connections(value: unknown): unknown {
+	if (Array.isArray(value)) return value.map(connections);
+	if (typeof value === 'string')
+		return /^https?:\/\//i.test(value) ? MARK : value;
+	if (!value || typeof value !== 'object') return value;
+	return Object.fromEntries(
+		Object.entries(value).map(([name, inner]) => [
+			name,
+			SECRET.test(name) && inner && typeof inner !== 'boolean'
+				? MARK
+				: connections(inner),
 		]),
 	);
 }
@@ -103,5 +129,5 @@ export async function send(resolved: string, id: Id, args: Loose) {
 		const { changeBillingUrl: _, ...shown } = Object(_data);
 		return { ...rest, _data: shown };
 	}
-	return closed(reply);
+	return id.startsWith('integrations.') ? connections(reply) : closed(reply);
 }
