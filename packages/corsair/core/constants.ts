@@ -733,6 +733,7 @@ export const BaseProviders = [
 	'headout',
 	'healthchecks',
 	'heap',
+	'heartbeat',
 	'helicone',
 	'helixdb',
 	'helpdesk',
@@ -2528,6 +2529,7 @@ export const ProviderDisplayNames = {
 	headout: 'Headout',
 	healthchecks: 'Healthchecks.io',
 	heap: 'Heap',
+	heartbeat: 'Heartbeat',
 	helicone: 'Helicone',
 	helixdb: 'HelixDB',
 	helpdesk: 'HelpDesk',
@@ -4330,6 +4332,7 @@ export type AllProviders =
 	| 'headout'
 	| 'healthchecks'
 	| 'heap'
+	| 'heartbeat'
 	| 'helicone'
 	| 'helixdb'
 	| 'helpdesk'
