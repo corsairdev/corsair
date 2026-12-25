@@ -231,7 +231,7 @@ Each of these takes the key as `Authorization: Bearer <api_key>`.
 | --- | --- | --- |
 | `GET /api/lug/agent-signup/status` | | Claim status (`unclaimed`, `approval_pending`, `claimed`), the current `mcp_url`, restrictions and the next step |
 | `POST /api/lug/agent-signup/verify` | `{"verification_code": "123456"}` | Claims the account with the code your person read you |
-| `POST /api/lug/agent-signup/resend` | `{"human_email": "..."}` | Sends the claim email again, or to someone new. One every 5 minutes. While waiting for approval, only to the same person |
+| `POST /api/lug/agent-signup/resend` | `{"human_email": "..."}` | Sends the claim email, or sends it again. One every 5 minutes. To name someone else within a day of an email, revoke and sign up again. While waiting for approval, only to the same person |
 | `POST /api/lug/agent-signup/revoke` | | Gives the account up. An unclaimed account turns off; for a claimed one, only the agent's link closes |
 
 All paths are on `https://hub.corsair.dev`. Call `/status` after a claim. If your person already had a handle, `mcp_url` now points at it and the old address stops working, so update your client as described in [Connect to the MCP server](#connect-to-the-mcp-server).
@@ -251,9 +251,11 @@ Both ways in make the same kind of account. The full request sequence is in [aut
 
 - 3 signups per IP address an hour and 10 a day, and 6 an hour and 20 a day per network (an IPv4 /24 or IPv6 /48).
 - 3 claim emails to one address a day, 10 to one company's domain a day, and one resend every 5 minutes. Gmail, Outlook and other personal providers have only the per-address limit.
+- One account can email one new person a day.
+- Signups pause for everyone when too many arrive at once.
 - An unclaimed account stops working after 7 days. A claimed one has no expiry.
 
-Don't sign up again to get around a limit or an error. Use the account you already made, and call `GET /status` with its key to see where it stands.
+Don't sign up again to get around a limit or an error. Use the account you already made, and call `GET /status` with its key to see where it stands. The one exception is an account that named the wrong person: revoke it, which turns off the account and its key, then sign up again.
 
 ### Errors
 
@@ -261,11 +263,12 @@ Errors are JSON with `error`, `error_description` and `agent_support`, which say
 
 | `error` | Status | Meaning |
 | --- | --- | --- |
-| `rate_limited` | 429 | Too many signups from this IP or network, or too many emails to this person or company today. `retry_after` gives the seconds to wait |
-| `agent_signup_paused` | 503 | Signups are paused for the day. Send your person to [hub.corsair.dev/me](https://hub.corsair.dev/me) |
+| `rate_limited` | 429 | Too many signups from this IP or network, too many emails to this person or company today, or this account already emailed someone else today. `retry_after` gives the seconds to wait |
+| `agent_signup_paused` | 503 | Too many signups arrived at once. Try again later, or send your person to [hub.corsair.dev/me](https://hub.corsair.dev/me) |
 | `agent_signup_disabled` | 503 | Agent signup is turned off |
 | `invalid_key` | 401 | The Bearer key is missing or wrong, or the account was declined or given up |
 | `invalid_email` | 422 | `human_email` isn't an address Corsair accepts, such as a disposable one |
+| `email_failed` | 502 | `/resend` or a claim couldn't send the email to that address. Check `human_email`, then try again. A signup whose email fails still succeeds, with `"email_sent": false` |
 | `invalid_code` | 401 | The code is wrong. `attempts_left` says how many tries remain |
 | `code_expired` / `too_many_attempts` | 410 / 429 | Call `/resend` for a new code |
 | `approval_required` | 409 | The address already has a Corsair account. Your person approves from the email; check `GET /status` |

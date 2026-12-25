@@ -1,0 +1,412 @@
+---
+title: "Sakari API: Templates"
+sidebarTitle: "Templates"
+description: "Sakari API reference for Templates: 5 `sakari.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Sakari API reference](/plugins/sakari/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`templates.create`
+
+Save a message template.
+
+**Risk:** `write`
+
+```ts
+await corsair.sakari.api.templates.create({ name: 'Welcome', template: 'Hi {{{firstName}}}, welcome to Acme.', type: 'SMS' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string \| number` | No | Id of the account. Without it, the one from the connection is used |
+| `name` | `string` | Yes | Name of the template |
+| `template` | `string` | Yes | Text. &#123;&#123;&#123;firstName&#125;&#125;&#125; is filled in for each contact |
+| `type` | `SMS \| Web` | Yes | — |
+| `media` | `object[]` | No | Files to send along, by public address. files.share makes one |
+
+<AccordionGroup>
+<Accordion title="media full type">
+
+```text
+{
+  url: string,
+  type?: string,
+  name?: string,
+  filename?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| number \| string \| null` | No | — |
+| `pagination` | `object \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="pagination full type">
+
+```text
+{
+  limit?: number | string | null,
+  offset?: number | string | null,
+  hasNext?: boolean | number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  type?: string | number | null,
+  template?: string | number | null,
+  media?: {
+    url?: string | number | null,
+    type?: string | number | null,
+    name?: string | number | null,
+    filename?: string | number | null
+  }[] | null,
+  created?: {
+    at?: string | number | null,
+    by?: {
+      id?: string | number | null,
+      name?: string | number | null,
+      firstName?: string | number | null,
+      lastName?: string | number | null,
+      email?: string | number | null,
+      source?: string | number | null,
+      subSource?: string | number | null
+    } | null
+  } | null,
+  updated?: {
+    at?: string | number | null,
+    by?: {
+      id?: string | number | null,
+      name?: string | number | null,
+      firstName?: string | number | null,
+      lastName?: string | number | null,
+      email?: string | number | null,
+      source?: string | number | null,
+      subSource?: string | number | null
+    } | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`templates.delete`
+
+Delete a message template.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.sakari.api.templates.delete({ templateId: 'abc123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `templateId` | `string \| number` | Yes | Id of the template, from templates.list |
+| `accountId` | `string \| number` | No | Id of the account. Without it, the one from the connection is used |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| number \| string` | Yes | — |
+
+
+
+---
+
+## get
+
+`templates.get`
+
+Get one message template.
+
+**Risk:** `read`
+
+```ts
+await corsair.sakari.api.templates.get({ templateId: 'abc123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `templateId` | `string \| number` | Yes | Id of the template, from templates.list |
+| `accountId` | `string \| number` | No | Id of the account. Without it, the one from the connection is used |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| number \| string \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  type?: string | number | null,
+  template?: string | number | null,
+  media?: {
+    url?: string | number | null,
+    type?: string | number | null,
+    name?: string | number | null,
+    filename?: string | number | null
+  }[] | null,
+  created?: {
+    at?: string | number | null,
+    by?: {
+      id?: string | number | null,
+      name?: string | number | null,
+      firstName?: string | number | null,
+      lastName?: string | number | null,
+      email?: string | number | null,
+      source?: string | number | null,
+      subSource?: string | number | null
+    } | null
+  } | null,
+  updated?: {
+    at?: string | number | null,
+    by?: {
+      id?: string | number | null,
+      name?: string | number | null,
+      firstName?: string | number | null,
+      lastName?: string | number | null,
+      email?: string | number | null,
+      source?: string | number | null,
+      subSource?: string | number | null
+    } | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`templates.list`
+
+List message templates, or find them by name.
+
+**Risk:** `read`
+
+```ts
+await corsair.sakari.api.templates.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountId` | `string \| number` | No | Id of the account. Without it, the one from the connection is used |
+| `name` | `string` | No | All or a part of it |
+| `limit` | `number` | No | How many to return |
+| `offset` | `number` | No | How many to skip. Go on by limit while pagination.hasNext is true |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| number \| string \| null` | No | — |
+| `pagination` | `object \| null` | No | — |
+| `data` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="pagination full type">
+
+```text
+{
+  limit?: number | string | null,
+  offset?: number | string | null,
+  hasNext?: boolean | number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  type?: string | number | null,
+  template?: string | number | null,
+  media?: {
+    url?: string | number | null,
+    type?: string | number | null,
+    name?: string | number | null,
+    filename?: string | number | null
+  }[] | null,
+  created?: {
+    at?: string | number | null,
+    by?: {
+      id?: string | number | null,
+      name?: string | number | null,
+      firstName?: string | number | null,
+      lastName?: string | number | null,
+      email?: string | number | null,
+      source?: string | number | null,
+      subSource?: string | number | null
+    } | null
+  } | null,
+  updated?: {
+    at?: string | number | null,
+    by?: {
+      id?: string | number | null,
+      name?: string | number | null,
+      firstName?: string | number | null,
+      lastName?: string | number | null,
+      email?: string | number | null,
+      source?: string | number | null,
+      subSource?: string | number | null
+    } | null
+  } | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`templates.update`
+
+Change a message template. Give every value you want to keep, also media, as Sakari does not say whether left-out ones stay.
+
+**Risk:** `write`
+
+```ts
+await corsair.sakari.api.templates.update({
+	templateId: 'abc123',
+	name: 'Welcome',
+	template: 'Hi {{{firstName}}}, welcome to Acme.',
+	type: 'SMS',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `templateId` | `string \| number` | Yes | Id of the template, from templates.list |
+| `accountId` | `string \| number` | No | Id of the account. Without it, the one from the connection is used |
+| `name` | `string` | Yes | Name of the template |
+| `template` | `string` | Yes | Text. &#123;&#123;&#123;firstName&#125;&#125;&#125; is filled in for each contact |
+| `type` | `SMS \| Web` | Yes | — |
+| `media` | `object[]` | No | Files to send along, by public address. files.share makes one |
+
+<AccordionGroup>
+<Accordion title="media full type">
+
+```text
+{
+  url: string,
+  type?: string,
+  name?: string,
+  filename?: string
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| number \| string \| null` | No | — |
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | number | null,
+  type?: string | number | null,
+  template?: string | number | null,
+  media?: {
+    url?: string | number | null,
+    type?: string | number | null,
+    name?: string | number | null,
+    filename?: string | number | null
+  }[] | null,
+  created?: {
+    at?: string | number | null,
+    by?: {
+      id?: string | number | null,
+      name?: string | number | null,
+      firstName?: string | number | null,
+      lastName?: string | number | null,
+      email?: string | number | null,
+      source?: string | number | null,
+      subSource?: string | number | null
+    } | null
+  } | null,
+  updated?: {
+    at?: string | number | null,
+    by?: {
+      id?: string | number | null,
+      name?: string | number | null,
+      firstName?: string | number | null,
+      lastName?: string | number | null,
+      email?: string | number | null,
+      source?: string | number | null,
+      subSource?: string | number | null
+    } | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

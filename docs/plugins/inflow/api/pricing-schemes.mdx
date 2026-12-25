@@ -1,0 +1,227 @@
+---
+title: "inFlow Inventory API: Pricing Schemes"
+sidebarTitle: "Pricing Schemes"
+description: "inFlow Inventory API reference for Pricing Schemes: 4 `inflow.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [inFlow Inventory API reference](/plugins/inflow/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`pricingSchemes.create`
+
+Add a pricing scheme. pricingSchemes.update sets its prices.
+
+**Risk:** `write`
+
+```ts
+await corsair.inflow.api.pricingSchemes.create({
+	body: { name: 'Example' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  currencyId?: string | null,
+  isActive?: boolean,
+  isTaxInclusive?: boolean,
+  name: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `currencyId` | `string \| null` | No | — |
+| `isActive` | `boolean \| null` | No | — |
+| `isDefault` | `boolean \| null` | No | — |
+| `isTaxInclusive` | `boolean \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `pricingSchemeId` | `string \| null` | No | — |
+| `timestamp` | `string \| null` | No | — |
+| `currency` | `Record<string, JsonValue> \| null` | No | — |
+| `productPrices` | `Record<string, JsonValue>[] \| null` | No | — |
+
+
+
+---
+
+## get
+
+`pricingSchemes.get`
+
+Read one pricing scheme.
+
+**Risk:** `read`
+
+```ts
+await corsair.inflow.api.pricingSchemes.get({
+	id: '8f14e45f-ceea-467f-ab4a-1f5f3f6d1c22',
+	include: ['currency', 'productPrices'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `include` | `string[]` | No | Related records: currency, productPrices. A dot goes deeper. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `currencyId` | `string \| null` | No | — |
+| `isActive` | `boolean \| null` | No | — |
+| `isDefault` | `boolean \| null` | No | — |
+| `isTaxInclusive` | `boolean \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `pricingSchemeId` | `string \| null` | No | — |
+| `timestamp` | `string \| null` | No | — |
+| `currency` | `Record<string, JsonValue> \| null` | No | — |
+| `productPrices` | `Record<string, JsonValue>[] \| null` | No | — |
+
+
+
+---
+
+## list
+
+`pricingSchemes.list`
+
+List pricing schemes.
+
+**Risk:** `read`
+
+```ts
+await corsair.inflow.api.pricingSchemes.list({
+	count: 50,
+	include: ['currency'],
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `count` | `number` | No | 100 if you leave it out, the most inFlow returns at once. Defaults to 100. |
+| `after` | `string` | No | The ID of the last record you have, for the next page. |
+| `before` | `string` | No | — |
+| `skip` | `number` | No | — |
+| `sort` | `string` | No | The field to sort by. |
+| `sortDesc` | `boolean` | No | — |
+| `include` | `string[]` | No | Related records: currency, productPrices. A dot goes deeper. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  currencyId?: string | null,
+  isActive?: boolean | null,
+  isDefault?: boolean | null,
+  isTaxInclusive?: boolean | null,
+  name?: string | null,
+  pricingSchemeId?: string | null,
+  timestamp?: string | null,
+  currency?: Record<string, JsonValue> | null,
+  productPrices?: Record<string, JsonValue>[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`pricingSchemes.update`
+
+Change a pricing scheme. Orders with this scheme use the new settings, and isDefault makes it the scheme of the whole company. Only the fields you send change.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.inflow.api.pricingSchemes.update({
+	id: '8f14e45f-ceea-467f-ab4a-1f5f3f6d1c22',
+	body: { name: 'New name' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  currencyId?: string | null,
+  isActive?: boolean,
+  isDefault?: boolean,
+  isTaxInclusive?: boolean,
+  name?: string,
+  timestamp?: string,
+  productPrices?: {
+    fixedMarkup?: string | number | null,
+    priceType?: FixedPrice | FixedMarkup,
+    pricingSchemeId?: string | null,
+    productId?: string | null,
+    productPriceId?: string | null,
+    timestamp?: string,
+    unitPrice?: string | number | null
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `currencyId` | `string \| null` | No | — |
+| `isActive` | `boolean \| null` | No | — |
+| `isDefault` | `boolean \| null` | No | — |
+| `isTaxInclusive` | `boolean \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `pricingSchemeId` | `string \| null` | No | — |
+| `timestamp` | `string \| null` | No | — |
+| `currency` | `Record<string, JsonValue> \| null` | No | — |
+| `productPrices` | `Record<string, JsonValue>[] \| null` | No | — |
+
+
+
+---
+

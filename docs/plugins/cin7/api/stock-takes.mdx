@@ -1,0 +1,1026 @@
+---
+title: "Cin7 Core API: Stock Takes"
+sidebarTitle: "Stock Takes"
+description: "Cin7 Core API reference for Stock Takes: 7 `cin7.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Cin7 Core API reference](/plugins/cin7/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`stockTakes.create`
+
+Write a stock take. Cin7 starts it with the status IN PROGRESS. With the status COMPLETED, stock is set to what was counted.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cin7.api.stockTakes.create({
+	body: {
+		EffectiveDate: '2018-04-27T00:00:00',
+		Account: '403',
+		LocationID: '9558f49c-ba8c-484a-8a14-5e83048cce90',
+		Location: 'Main Warehouse',
+		Tags: ['bread', 'AutoCost', 'beaded'],
+		Categories: [{ ID: 'ae180bfb-802f-4d5a-9a04-af3aebfc3d4a', Name: 'Other' }],
+		Reference: '',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  EffectiveDate: string | null,
+  StocktakeNumber?: string | null,
+  Status?: DRAFT | IN PROGRESS | COMPLETED | VOIDED | null,
+  Account: string | null,
+  LocationID?: string | null,
+  Location?: string | null,
+  Tags?: string[],
+  PickZones?: string[],
+  StockLocators?: string[],
+  Categories?: {
+    ID?: string | null,
+    Name?: string | null
+  }[],
+  Brands?: {
+    ID?: string | null,
+    Name?: string | null
+  }[],
+  Bins?: {
+    ID?: string | null,
+    Name?: string | null
+  }[],
+  Reference?: string | null,
+  NonZeroStockOnHandProducts?: {
+    ProductID?: string | null,
+    SKU?: string | null,
+    ProductName?: string | null,
+    QuantityOnHand?: number | null,
+    Available?: number | null,
+    Adjustment?: number | null,
+    LocationID?: string | null,
+    Location?: string | null,
+    BatchSN?: string | null,
+    ExpiryDate?: string | null,
+    Comments?: string | null,
+    WeightUnits?: string | null,
+    DimensionsUnits?: string | null,
+    Image?: {
+      ID?: string | null,
+      ContentType?: string | null,
+      IsDefault?: boolean | null,
+      FileName?: string | null,
+      DownloadUrl?: string | null
+    }
+  }[],
+  ZeroStockOnHandProducts?: {
+    ProductID?: string | null,
+    SKU?: string | null,
+    ProductName?: string | null,
+    Quantity?: number | null,
+    UnitCost?: number | null,
+    LocationID?: string | null,
+    Location?: string | null,
+    BatchSN?: string | null,
+    ExpiryDate?: string | null,
+    ReceivedDate?: string | null,
+    Comments?: string | null,
+    WeightUnits?: string | null,
+    DimensionsUnits?: string | null,
+    Image?: {
+      ID?: string | null,
+      ContentType?: string | null,
+      IsDefault?: boolean | null,
+      FileName?: string | null,
+      DownloadUrl?: string | null
+    }
+  }[],
+  Transactions?: {
+    ID?: string | null,
+    Debit?: string | null,
+    Credit?: string | null,
+    Amount?: number | null,
+    EffectiveDate?: string | null
+  }[],
+  UseRelativeQuantity?: boolean | number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `TaskID` | `string \| null` | No | — |
+| `EffectiveDate` | `string \| null` | No | — |
+| `StocktakeNumber` | `string \| null` | No | — |
+| `Status` | `string \| null` | No | — |
+| `Account` | `string \| null` | No | — |
+| `LocationID` | `string \| null` | No | — |
+| `Location` | `string \| null` | No | — |
+| `Tags` | `string[] \| null` | No | — |
+| `PickZones` | `JsonValue[] \| null` | No | — |
+| `StockLocators` | `JsonValue[] \| null` | No | — |
+| `Categories` | `object[] \| null` | No | — |
+| `Brands` | `JsonValue[] \| null` | No | — |
+| `Bins` | `JsonValue[] \| null` | No | — |
+| `Reference` | `JsonValue \| null` | No | — |
+| `NonZeroStockOnHandProducts` | `object[] \| null` | No | — |
+| `ZeroStockOnHandProducts` | `JsonValue[] \| null` | No | — |
+| `Transactions` | `JsonValue[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="Categories full type">
+
+```text
+{
+  ID?: string | null,
+  Name?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="NonZeroStockOnHandProducts full type">
+
+```text
+{
+  ProductID?: string | null,
+  SKU?: string | null,
+  ProductName?: string | null,
+  QuantityOnHand?: number | string | null,
+  Available?: number | string | null,
+  Adjustment?: number | string | null,
+  LocationID?: string | null,
+  Location?: string | null,
+  BatchSN?: JsonValue | null,
+  ExpiryDate?: JsonValue | null,
+  Comments?: JsonValue | null,
+  ProductLength?: number | string | null,
+  ProductWidth?: number | string | null,
+  ProductHeight?: number | string | null,
+  ProductWeight?: number | string | null,
+  WeightUnits?: string | null,
+  DimensionsUnits?: string | null,
+  ProductCustomField1?: string | null,
+  ProductCustomField2?: string | null,
+  ProductCustomField3?: string | null,
+  ProductCustomField4?: string | null,
+  ProductCustomField5?: string | null,
+  ProductCustomField6?: string | null,
+  ProductCustomField7?: string | null,
+  ProductCustomField8?: string | null,
+  ProductCustomField9?: string | null,
+  ProductCustomField10?: string | null,
+  Image?: {
+    ID?: string | null,
+    ContentType?: string | null,
+    FileName?: string | null,
+    DownloadUrl?: string | null
+  } | null,
+  Barcode?: string | null,
+  StockLocator?: string | null,
+  Unit?: string | null,
+  CostingMethod?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## createDraft
+
+`stockTakes.createDraft`
+
+Start a stock take. Cin7 says that a new one gets the status IN PROGRESS, so it may not stay a draft. Stock stays as it is until the stock take is completed.
+
+**Risk:** `write`
+
+```ts
+await corsair.cin7.api.stockTakes.createDraft({
+	body: {
+		EffectiveDate: '2018-04-27T00:00:00',
+		Account: '403',
+		LocationID: '9558f49c-ba8c-484a-8a14-5e83048cce90',
+		Location: 'Main Warehouse',
+		Tags: ['bread', 'AutoCost', 'beaded'],
+		Categories: [{ ID: 'ae180bfb-802f-4d5a-9a04-af3aebfc3d4a', Name: 'Other' }],
+		Reference: '',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  EffectiveDate: string | null,
+  StocktakeNumber?: string | null,
+  Account: string | null,
+  LocationID?: string | null,
+  Location?: string | null,
+  Tags?: string[],
+  PickZones?: string[],
+  StockLocators?: string[],
+  Categories?: {
+    ID?: string | null,
+    Name?: string | null
+  }[],
+  Brands?: {
+    ID?: string | null,
+    Name?: string | null
+  }[],
+  Bins?: {
+    ID?: string | null,
+    Name?: string | null
+  }[],
+  Reference?: string | null,
+  NonZeroStockOnHandProducts?: {
+    ProductID?: string | null,
+    SKU?: string | null,
+    ProductName?: string | null,
+    QuantityOnHand?: number | null,
+    Available?: number | null,
+    Adjustment?: number | null,
+    LocationID?: string | null,
+    Location?: string | null,
+    BatchSN?: string | null,
+    ExpiryDate?: string | null,
+    Comments?: string | null,
+    WeightUnits?: string | null,
+    DimensionsUnits?: string | null,
+    Image?: {
+      ID?: string | null,
+      ContentType?: string | null,
+      IsDefault?: boolean | null,
+      FileName?: string | null,
+      DownloadUrl?: string | null
+    }
+  }[],
+  ZeroStockOnHandProducts?: {
+    ProductID?: string | null,
+    SKU?: string | null,
+    ProductName?: string | null,
+    Quantity?: number | null,
+    UnitCost?: number | null,
+    LocationID?: string | null,
+    Location?: string | null,
+    BatchSN?: string | null,
+    ExpiryDate?: string | null,
+    ReceivedDate?: string | null,
+    Comments?: string | null,
+    WeightUnits?: string | null,
+    DimensionsUnits?: string | null,
+    Image?: {
+      ID?: string | null,
+      ContentType?: string | null,
+      IsDefault?: boolean | null,
+      FileName?: string | null,
+      DownloadUrl?: string | null
+    }
+  }[],
+  Transactions?: {
+    ID?: string | null,
+    Debit?: string | null,
+    Credit?: string | null,
+    Amount?: number | null,
+    EffectiveDate?: string | null
+  }[],
+  UseRelativeQuantity?: boolean | number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `TaskID` | `string \| null` | No | — |
+| `EffectiveDate` | `string \| null` | No | — |
+| `StocktakeNumber` | `string \| null` | No | — |
+| `Status` | `string \| null` | No | — |
+| `Account` | `string \| null` | No | — |
+| `LocationID` | `string \| null` | No | — |
+| `Location` | `string \| null` | No | — |
+| `Tags` | `string[] \| null` | No | — |
+| `PickZones` | `JsonValue[] \| null` | No | — |
+| `StockLocators` | `JsonValue[] \| null` | No | — |
+| `Categories` | `object[] \| null` | No | — |
+| `Brands` | `JsonValue[] \| null` | No | — |
+| `Bins` | `JsonValue[] \| null` | No | — |
+| `Reference` | `JsonValue \| null` | No | — |
+| `NonZeroStockOnHandProducts` | `object[] \| null` | No | — |
+| `ZeroStockOnHandProducts` | `JsonValue[] \| null` | No | — |
+| `Transactions` | `JsonValue[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="Categories full type">
+
+```text
+{
+  ID?: string | null,
+  Name?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="NonZeroStockOnHandProducts full type">
+
+```text
+{
+  ProductID?: string | null,
+  SKU?: string | null,
+  ProductName?: string | null,
+  QuantityOnHand?: number | string | null,
+  Available?: number | string | null,
+  Adjustment?: number | string | null,
+  LocationID?: string | null,
+  Location?: string | null,
+  BatchSN?: JsonValue | null,
+  ExpiryDate?: JsonValue | null,
+  Comments?: JsonValue | null,
+  ProductLength?: number | string | null,
+  ProductWidth?: number | string | null,
+  ProductHeight?: number | string | null,
+  ProductWeight?: number | string | null,
+  WeightUnits?: string | null,
+  DimensionsUnits?: string | null,
+  ProductCustomField1?: string | null,
+  ProductCustomField2?: string | null,
+  ProductCustomField3?: string | null,
+  ProductCustomField4?: string | null,
+  ProductCustomField5?: string | null,
+  ProductCustomField6?: string | null,
+  ProductCustomField7?: string | null,
+  ProductCustomField8?: string | null,
+  ProductCustomField9?: string | null,
+  ProductCustomField10?: string | null,
+  Image?: {
+    ID?: string | null,
+    ContentType?: string | null,
+    FileName?: string | null,
+    DownloadUrl?: string | null
+  } | null,
+  Barcode?: string | null,
+  StockLocator?: string | null,
+  Unit?: string | null,
+  CostingMethod?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`stockTakes.get`
+
+Read a stock take with its lines.
+
+**Risk:** `read`
+
+```ts
+await corsair.cin7.api.stockTakes.get({ TaskID: '0bd90aa9-72f9-4f9c-bb0d-9f7cc406b07a' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `TaskID` | `string` | Yes | Returns detailed info of a particular Stock Take |
+| `includeAUOM` | `boolean` | No | When true, include additional units of measure on the stock take lines. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `TaskID` | `string \| null` | No | — |
+| `EffectiveDate` | `string \| null` | No | — |
+| `StocktakeNumber` | `string \| null` | No | — |
+| `Status` | `string \| null` | No | — |
+| `Account` | `string \| null` | No | — |
+| `LocationID` | `string \| null` | No | — |
+| `Location` | `string \| null` | No | — |
+| `Tags` | `string[] \| null` | No | — |
+| `PickZones` | `JsonValue[] \| null` | No | — |
+| `StockLocators` | `JsonValue[] \| null` | No | — |
+| `Categories` | `object[] \| null` | No | — |
+| `Brands` | `JsonValue[] \| null` | No | — |
+| `Bins` | `JsonValue[] \| null` | No | — |
+| `Reference` | `string \| null` | No | — |
+| `NonZeroStockOnHandProducts` | `object[] \| null` | No | — |
+| `ZeroStockOnHandProducts` | `object[] \| null` | No | — |
+| `Transactions` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="Categories full type">
+
+```text
+{
+  ID?: string | null,
+  Name?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="NonZeroStockOnHandProducts full type">
+
+```text
+{
+  ProductID?: string | null,
+  SKU?: string | null,
+  ProductName?: string | null,
+  QuantityOnHand?: number | string | null,
+  Available?: number | string | null,
+  Adjustment?: number | string | null,
+  LocationID?: string | null,
+  Location?: string | null,
+  BatchSN?: string | null,
+  ExpiryDate?: string | null,
+  Comments?: JsonValue | null,
+  ProductLength?: number | string | null,
+  ProductWidth?: number | string | null,
+  ProductHeight?: number | string | null,
+  ProductWeight?: number | string | null,
+  WeightUnits?: string | null,
+  DimensionsUnits?: string | null,
+  ProductCustomField1?: JsonValue | null,
+  ProductCustomField2?: JsonValue | null,
+  ProductCustomField3?: JsonValue | null,
+  ProductCustomField4?: JsonValue | null,
+  ProductCustomField5?: JsonValue | null,
+  ProductCustomField6?: JsonValue | null,
+  ProductCustomField7?: JsonValue | null,
+  ProductCustomField8?: JsonValue | null,
+  ProductCustomField9?: JsonValue | null,
+  ProductCustomField10?: JsonValue | null,
+  Image?: {
+    ID?: string | null,
+    ContentType?: string | null,
+    FileName?: string | null,
+    DownloadUrl?: string | null
+  } | null,
+  Barcode?: string | null,
+  StockLocator?: string | null,
+  Unit?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="ZeroStockOnHandProducts full type">
+
+```text
+{
+  ProductID?: string | null,
+  SKU?: string | null,
+  ProductName?: string | null,
+  Quantity?: number | string | null,
+  UnitCost?: number | string | null,
+  LocationID?: string | null,
+  Location?: string | null,
+  BatchSN?: JsonValue | null,
+  ExpiryDate?: JsonValue | null,
+  ReceivedDate?: string | null,
+  Comments?: string | null,
+  ProductLength?: number | string | null,
+  ProductWidth?: number | string | null,
+  ProductHeight?: number | string | null,
+  ProductWeight?: number | string | null,
+  WeightUnits?: string | null,
+  DimensionsUnits?: string | null,
+  ProductCustomField1?: JsonValue | null,
+  ProductCustomField2?: JsonValue | null,
+  ProductCustomField3?: JsonValue | null,
+  ProductCustomField4?: JsonValue | null,
+  ProductCustomField5?: JsonValue | null,
+  ProductCustomField6?: JsonValue | null,
+  ProductCustomField7?: JsonValue | null,
+  ProductCustomField8?: JsonValue | null,
+  ProductCustomField9?: JsonValue | null,
+  ProductCustomField10?: JsonValue | null,
+  Image?: {
+    ID?: string | null,
+    ContentType?: string | null,
+    FileName?: string | null,
+    DownloadUrl?: string | null
+  } | null,
+  Barcode?: string | null,
+  StockLocator?: string | null,
+  Unit?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="Transactions full type">
+
+```text
+{
+  ID?: string | null,
+  Debit?: string | null,
+  Credit?: string | null,
+  Amount?: number | string | null,
+  EffectiveDate?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`stockTakes.list`
+
+List stock takes.
+
+**Risk:** `read`
+
+```ts
+await corsair.cin7.api.stockTakes.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Page` | `number` | No | Page |
+| `Limit` | `number` | No | Specifies the page size for pagination. Default page size is 100. |
+| `Status` | `string` | No | Only return stock take with specified status |
+| `Search` | `string` | No | Only return stock takes with search value contained in one of these fields: StocktakeNumber, LastUpdatedBy, Reference |
+| `LocationID` | `string` | No | Only return stock takes with specified location |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `Total` | `number \| string \| null` | No | — |
+| `Page` | `number \| string \| null` | No | — |
+| `StockAdjustmentList` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="StockAdjustmentList full type">
+
+```text
+{
+  TaskID?: string | null,
+  EffectiveDate?: string | null,
+  StocktakeNumber?: string | null,
+  Status?: string | null,
+  Account?: string | null,
+  LocationID?: string | null,
+  Location?: string | null,
+  Tags?: string | null,
+  PickZones?: string | null,
+  StockLocators?: string | null,
+  Categories?: string | null,
+  Brands?: string | null,
+  Bins?: string | null,
+  Reference?: string | null,
+  CreatedDate?: string | null,
+  LastUpdatedDate?: string | null,
+  LastUpdatedBy?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## undo
+
+`stockTakes.undo`
+
+Undo a stock take. Cin7 does not say what happens to stock and accounts, so read it again afterwards.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cin7.api.stockTakes.undo({ ID: '0bd90aa9-72f9-4f9c-bb0d-9f7cc406b07a' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ID` | `string` | Yes | ID of Stock Transfer to Void |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `TaskID` | `string \| null` | No | — |
+| `EffectiveDate` | `string \| null` | No | — |
+| `StocktakeNumber` | `string \| null` | No | — |
+| `Status` | `string \| null` | No | — |
+| `Account` | `string \| null` | No | — |
+| `LocationID` | `string \| null` | No | — |
+| `Location` | `string \| null` | No | — |
+| `Tags` | `string[] \| null` | No | — |
+| `PickZones` | `JsonValue[] \| null` | No | — |
+| `StockLocators` | `JsonValue[] \| null` | No | — |
+| `Categories` | `object[] \| null` | No | — |
+| `Brands` | `JsonValue[] \| null` | No | — |
+| `Bins` | `JsonValue[] \| null` | No | — |
+| `Reference` | `string \| null` | No | — |
+| `NonZeroStockOnHandProducts` | `JsonValue[] \| null` | No | — |
+| `ZeroStockOnHandProducts` | `JsonValue[] \| null` | No | — |
+| `Transactions` | `JsonValue[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="Categories full type">
+
+```text
+{
+  ID?: string | null,
+  Name?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`stockTakes.update`
+
+Change a stock take, or complete it, and then stock is set to what was counted. Lines you send replace the lines it has, so send all of them.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cin7.api.stockTakes.update({
+	body: {
+		TaskID: '328c0f87-d87f-4f87-b503-251e820f4b3c',
+		EffectiveDate: '2018-04-27T00:00:00',
+		Status: 'COMPLETED',
+		Account: '403',
+		LocationID: '9558f49c-ba8c-484a-8a14-5e83048cce90',
+		Location: 'Main Warehouse',
+		UseRelativeQuantity: 1,
+		Tags: ['bread', 'AutoCost', 'beaded'],
+		PickZones: [],
+		StockLocators: [],
+		Categories: [{ ID: 'ae180bfb-802f-4d5a-9a04-af3aebfc3d4a', Name: 'Other' }],
+		Brands: [],
+		Bins: [],
+		NonZeroStockOnHandProducts: [{
+			ProductID: '3bfdf57a-bbc7-4f09-ba28-9768a09e0a60',
+			SKU: 'Bread',
+			Adjustment: 500,
+			LocationID: '9558f49c-ba8c-484a-8a14-5e83048cce90',
+			Location: 'Main Warehouse',
+			BatchSN: null,
+			ExpiryDate: null,
+		}],
+		ZeroStockOnHandProducts: [{
+			ProductID: 'e52e36d5-8aa5-4868-9226-106c617e1e32',
+			SKU: 'GB1-White',
+			ProductName: 'Golf balls - white single',
+			Quantity: 15,
+			UnitCost: 5,
+			LocationID: '9558f49c-ba8c-484a-8a14-5e83048cce90',
+			Location: 'Main Warehouse',
+			BatchSN: null,
+			ExpiryDate: null,
+			ReceivedDate: '2017-12-01T00:00:00',
+			Comments: '',
+		}],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  TaskID: string,
+  EffectiveDate: string | null,
+  StocktakeNumber?: string | null,
+  Status: DRAFT | IN PROGRESS | COMPLETED | VOIDED,
+  Account: string | null,
+  LocationID?: string | null,
+  Location?: string | null,
+  Tags?: string[],
+  PickZones?: string[],
+  StockLocators?: string[],
+  Categories?: {
+    ID?: string | null,
+    Name?: string | null
+  }[],
+  Brands?: {
+    ID?: string | null,
+    Name?: string | null
+  }[],
+  Bins?: {
+    ID?: string | null,
+    Name?: string | null
+  }[],
+  Reference?: string | null,
+  NonZeroStockOnHandProducts?: {
+    ProductID?: string | null,
+    SKU?: string | null,
+    ProductName?: string | null,
+    QuantityOnHand?: number | null,
+    Available?: number | null,
+    Adjustment?: number | null,
+    LocationID?: string | null,
+    Location?: string | null,
+    BatchSN?: string | null,
+    ExpiryDate?: string | null,
+    Comments?: string | null,
+    WeightUnits?: string | null,
+    DimensionsUnits?: string | null,
+    Image?: {
+      ID?: string | null,
+      ContentType?: string | null,
+      IsDefault?: boolean | null,
+      FileName?: string | null,
+      DownloadUrl?: string | null
+    }
+  }[],
+  ZeroStockOnHandProducts?: {
+    ProductID?: string | null,
+    SKU?: string | null,
+    ProductName?: string | null,
+    Quantity?: number | null,
+    UnitCost?: number | null,
+    LocationID?: string | null,
+    Location?: string | null,
+    BatchSN?: string | null,
+    ExpiryDate?: string | null,
+    ReceivedDate?: string | null,
+    Comments?: string | null,
+    WeightUnits?: string | null,
+    DimensionsUnits?: string | null,
+    Image?: {
+      ID?: string | null,
+      ContentType?: string | null,
+      IsDefault?: boolean | null,
+      FileName?: string | null,
+      DownloadUrl?: string | null
+    }
+  }[],
+  Transactions?: {
+    ID?: string | null,
+    Debit?: string | null,
+    Credit?: string | null,
+    Amount?: number | null,
+    EffectiveDate?: string | null
+  }[],
+  UseRelativeQuantity?: boolean | number | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `TaskID` | `string \| null` | No | — |
+| `EffectiveDate` | `string \| null` | No | — |
+| `StocktakeNumber` | `string \| null` | No | — |
+| `Status` | `string \| null` | No | — |
+| `Account` | `string \| null` | No | — |
+| `LocationID` | `string \| null` | No | — |
+| `Location` | `string \| null` | No | — |
+| `Tags` | `string[] \| null` | No | — |
+| `PickZones` | `JsonValue[] \| null` | No | — |
+| `StockLocators` | `JsonValue[] \| null` | No | — |
+| `Categories` | `object[] \| null` | No | — |
+| `Brands` | `JsonValue[] \| null` | No | — |
+| `Bins` | `JsonValue[] \| null` | No | — |
+| `Reference` | `JsonValue \| null` | No | — |
+| `NonZeroStockOnHandProducts` | `object[] \| null` | No | — |
+| `ZeroStockOnHandProducts` | `object[] \| null` | No | — |
+| `Transactions` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="Categories full type">
+
+```text
+{
+  ID?: string | null,
+  Name?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="NonZeroStockOnHandProducts full type">
+
+```text
+{
+  ProductID?: string | null,
+  SKU?: string | null,
+  ProductName?: string | null,
+  QuantityOnHand?: number | string | null,
+  Available?: number | string | null,
+  Adjustment?: number | string | null,
+  LocationID?: string | null,
+  Location?: string | null,
+  BatchSN?: JsonValue | null,
+  ExpiryDate?: JsonValue | null,
+  Comments?: JsonValue | null,
+  ProductLength?: number | string | null,
+  ProductWidth?: number | string | null,
+  ProductHeight?: number | string | null,
+  ProductWeight?: number | string | null,
+  WeightUnits?: string | null,
+  DimensionsUnits?: string | null,
+  ProductCustomField1?: string | null,
+  ProductCustomField2?: string | null,
+  ProductCustomField3?: string | null,
+  ProductCustomField4?: string | null,
+  ProductCustomField5?: string | null,
+  ProductCustomField6?: string | null,
+  ProductCustomField7?: string | null,
+  ProductCustomField8?: string | null,
+  ProductCustomField9?: string | null,
+  ProductCustomField10?: string | null,
+  Image?: {
+    ID?: string | null,
+    ContentType?: string | null,
+    FileName?: string | null,
+    DownloadUrl?: string | null
+  } | null,
+  Barcode?: string | null,
+  StockLocator?: string | null,
+  Unit?: string | null,
+  CostingMethod?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="ZeroStockOnHandProducts full type">
+
+```text
+{
+  ProductID?: string | null,
+  SKU?: string | null,
+  ProductName?: string | null,
+  Quantity?: number | string | null,
+  UnitCost?: number | string | null,
+  LocationID?: string | null,
+  Location?: string | null,
+  BatchSN?: JsonValue | null,
+  ExpiryDate?: JsonValue | null,
+  Comments?: string | null,
+  ProductLength?: number | string | null,
+  ProductWidth?: number | string | null,
+  ProductHeight?: number | string | null,
+  ProductWeight?: number | string | null,
+  WeightUnits?: string | null,
+  DimensionsUnits?: string | null,
+  ProductCustomField1?: string | null,
+  ProductCustomField2?: string | null,
+  ProductCustomField3?: string | null,
+  ProductCustomField4?: string | null,
+  ProductCustomField5?: string | null,
+  ProductCustomField6?: string | null,
+  ProductCustomField7?: string | null,
+  ProductCustomField8?: string | null,
+  ProductCustomField9?: string | null,
+  ProductCustomField10?: string | null,
+  Image?: {
+    ID?: string | null,
+    ContentType?: string | null,
+    FileName?: string | null,
+    DownloadUrl?: string | null
+  } | null,
+  Barcode?: string | null,
+  StockLocator?: string | null,
+  Unit?: string | null,
+  CostingMethod?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="Transactions full type">
+
+```text
+{
+  ID?: string | null,
+  Debit?: string | null,
+  Credit?: string | null,
+  Amount?: number | string | null,
+  EffectiveDate?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## void
+
+`stockTakes.void`
+
+Void a stock take. Cin7 does not say what happens to stock and accounts, so read it again afterwards.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cin7.api.stockTakes.void({ ID: '0bd90aa9-72f9-4f9c-bb0d-9f7cc406b07a' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `ID` | `string` | Yes | ID of Stock Transfer to Void |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `TaskID` | `string \| null` | No | — |
+| `EffectiveDate` | `string \| null` | No | — |
+| `StocktakeNumber` | `string \| null` | No | — |
+| `Status` | `string \| null` | No | — |
+| `Account` | `string \| null` | No | — |
+| `LocationID` | `string \| null` | No | — |
+| `Location` | `string \| null` | No | — |
+| `Tags` | `string[] \| null` | No | — |
+| `PickZones` | `JsonValue[] \| null` | No | — |
+| `StockLocators` | `JsonValue[] \| null` | No | — |
+| `Categories` | `object[] \| null` | No | — |
+| `Brands` | `JsonValue[] \| null` | No | — |
+| `Bins` | `JsonValue[] \| null` | No | — |
+| `Reference` | `string \| null` | No | — |
+| `NonZeroStockOnHandProducts` | `JsonValue[] \| null` | No | — |
+| `ZeroStockOnHandProducts` | `JsonValue[] \| null` | No | — |
+| `Transactions` | `JsonValue[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="Categories full type">
+
+```text
+{
+  ID?: string | null,
+  Name?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

@@ -1,0 +1,812 @@
+---
+title: "Axonaut API: Quotes"
+sidebarTitle: "Quotes"
+description: "Axonaut API reference for Quotes: 7 `axonaut.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Axonaut API reference](/plugins/axonaut/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## accept
+
+`quotes.accept`
+
+Record that the customer accepted a quote. Axonaut makes the order by itself and returns its contract_id. Bill that order with orderForecasts.create, and do not add another. The account's automations may message the customer.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.axonaut.api.quotes.accept({ quotationId: 55 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `quotationId` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `number` | `string \| null` | No | — |
+| `title` | `string \| null` | No | — |
+| `date` | `string \| null` | No | — |
+| `expiry_date` | `string \| null` | No | — |
+| `sent_date` | `string \| null` | No | — |
+| `last_update_date` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `date_customer_answer` | `string \| null` | No | — |
+| `user_id` | `string \| number \| null` | No | — |
+| `company_id` | `string \| number \| null` | No | — |
+| `company_name` | `string \| null` | No | — |
+| `project_id` | `string \| number \| null` | No | — |
+| `contract_id` | `string \| number \| null` | No | — |
+| `global_discount_amount` | `number \| string \| null` | No | — |
+| `global_discount_amount_with_tax` | `number \| string \| null` | No | — |
+| `global_discount_unit_is_percent` | `boolean \| null` | No | — |
+| `pre_tax_amount` | `number \| string \| null` | No | — |
+| `tax_amount` | `number \| string \| null` | No | — |
+| `total_amount` | `number \| string \| null` | No | — |
+| `margin` | `number \| string \| null` | No | — |
+| `payments_to_display_in_pdf` | `object[] \| null` | No | — |
+| `electronic_signature_date` | `string \| null` | No | — |
+| `global_discount_comments` | `string \| null` | No | — |
+| `public_path` | `string \| null` | No | — |
+| `customer_portal_url` | `string \| null` | No | — |
+| `quotation_lines` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="payments_to_display_in_pdf full type">
+
+```text
+{
+  amount?: number | string | null,
+  payment_nature_id?: string | number | null,
+  payment_nature_name?: string | null,
+  reference?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="quotation_lines full type">
+
+```text
+{
+  product_id?: string | number | null,
+  product_internal_id?: string | number | null,
+  product_code?: string | null,
+  product_name?: string | null,
+  title?: string | null,
+  details?: string | null,
+  quantity?: number | string | null,
+  unit?: string | null,
+  price?: number | string | null,
+  tax_rates?: {
+    rate?: number | string | null,
+    name?: string | null
+  }[] | null,
+  chapter?: string | null,
+  line_discount_amount?: number | string | null,
+  line_discount_amount_with_tax?: number | string | null,
+  line_discount_unit_is_percent?: boolean | null,
+  tax_amount?: number | string | null,
+  pre_tax_amount?: number | string | null,
+  total_amount?: number | string | null,
+  margin?: number | string | null,
+  unit_job_costing?: number | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`quotes.create`
+
+Write a quote. It is not sent. A line without id and internal_id makes a new product, also when its product_code exists. To let the customer pay it online, use quotes.update afterwards.
+
+**Risk:** `write`
+
+```ts
+await corsair.axonaut.api.quotes.create({
+	body: {
+		company_id: 33,
+		company_address_id: 63,
+		business_manager: 'johndoe@email.com',
+		project_id: 43,
+		opportunity_id: 123,
+		theme_id: 53,
+		date: '2022-05-28T18:05:35+02:00',
+		expiry_date: '2022-05-28T18:05:35+02:00',
+		global_discount_amount: 10,
+		global_discount_unit_is_percent: true,
+		global_discount_comments: 'Remise fidélité 10%',
+		deposit_percent: 30,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  company_id: string | number | null,
+  company_address_id?: string | number | null,
+  business_manager?: string | null,
+  project_id?: string | number | null,
+  opportunity_id?: string | number | null,
+  theme_id?: string | number | null,
+  comments?: string | null,
+  mandatory_mentions?: string | null,
+  payment_terms?: string | null,
+  date?: string,
+  expiry_date?: string,
+  global_discount_amount?: number | null,
+  global_discount_unit_is_percent?: boolean | null,
+  global_discount_comments?: string | null,
+  deposit_percent?: number | null,
+  products?: {
+    id?: string | number | null,
+    internal_id?: string | number | null,
+    product_code?: string | null,
+    name?: string | null,
+    price?: number | null,
+    tax_rate?: number | null,
+    tax_rate_ids?: number[] | null,
+    quantity?: number | null,
+    unit?: string | null,
+    description?: string | null,
+    unit_job_costing?: number | null,
+    chapter?: string | null,
+    discount_percent?: number | null,
+    discount_flat?: number | null
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `number` | `string \| null` | No | — |
+| `title` | `string \| null` | No | — |
+| `date` | `string \| null` | No | — |
+| `expiry_date` | `string \| null` | No | — |
+| `sent_date` | `string \| null` | No | — |
+| `last_update_date` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `date_customer_answer` | `string \| null` | No | — |
+| `user_id` | `string \| number \| null` | No | — |
+| `company_id` | `string \| number \| null` | No | — |
+| `company_name` | `string \| null` | No | — |
+| `project_id` | `string \| number \| null` | No | — |
+| `contract_id` | `string \| number \| null` | No | — |
+| `global_discount_amount` | `number \| string \| null` | No | — |
+| `global_discount_amount_with_tax` | `number \| string \| null` | No | — |
+| `global_discount_unit_is_percent` | `boolean \| null` | No | — |
+| `pre_tax_amount` | `number \| string \| null` | No | — |
+| `tax_amount` | `number \| string \| null` | No | — |
+| `total_amount` | `number \| string \| null` | No | — |
+| `margin` | `number \| string \| null` | No | — |
+| `payments_to_display_in_pdf` | `object[] \| null` | No | — |
+| `electronic_signature_date` | `string \| null` | No | — |
+| `global_discount_comments` | `string \| null` | No | — |
+| `public_path` | `string \| null` | No | — |
+| `customer_portal_url` | `string \| null` | No | — |
+| `quotation_lines` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="payments_to_display_in_pdf full type">
+
+```text
+{
+  amount?: number | string | null,
+  payment_nature_id?: string | number | null,
+  payment_nature_name?: string | null,
+  reference?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="quotation_lines full type">
+
+```text
+{
+  product_id?: string | number | null,
+  product_internal_id?: string | number | null,
+  product_code?: string | null,
+  product_name?: string | null,
+  title?: string | null,
+  details?: string | null,
+  quantity?: number | string | null,
+  unit?: string | null,
+  price?: number | string | null,
+  tax_rates?: {
+    rate?: number | string | null,
+    name?: string | null
+  }[] | null,
+  chapter?: string | null,
+  line_discount_amount?: number | string | null,
+  line_discount_amount_with_tax?: number | string | null,
+  line_discount_unit_is_percent?: boolean | null,
+  tax_amount?: number | string | null,
+  pre_tax_amount?: number | string | null,
+  total_amount?: number | string | null,
+  margin?: number | string | null,
+  unit_job_costing?: number | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`quotes.get`
+
+Get one quote with its lines.
+
+**Risk:** `read`
+
+```ts
+await corsair.axonaut.api.quotes.get({ quotationId: 55 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `quotationId` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `number` | `string \| null` | No | — |
+| `title` | `string \| null` | No | — |
+| `date` | `string \| null` | No | — |
+| `expiry_date` | `string \| null` | No | — |
+| `sent_date` | `string \| null` | No | — |
+| `last_update_date` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `date_customer_answer` | `string \| null` | No | — |
+| `user_id` | `string \| number \| null` | No | — |
+| `company_id` | `string \| number \| null` | No | — |
+| `company_name` | `string \| null` | No | — |
+| `project_id` | `string \| number \| null` | No | — |
+| `contract_id` | `string \| number \| null` | No | — |
+| `global_discount_amount` | `number \| string \| null` | No | — |
+| `global_discount_amount_with_tax` | `number \| string \| null` | No | — |
+| `global_discount_unit_is_percent` | `boolean \| null` | No | — |
+| `pre_tax_amount` | `number \| string \| null` | No | — |
+| `tax_amount` | `number \| string \| null` | No | — |
+| `total_amount` | `number \| string \| null` | No | — |
+| `margin` | `number \| string \| null` | No | — |
+| `payments_to_display_in_pdf` | `object[] \| null` | No | — |
+| `electronic_signature_date` | `string \| null` | No | — |
+| `global_discount_comments` | `string \| null` | No | — |
+| `public_path` | `string \| null` | No | — |
+| `customer_portal_url` | `string \| null` | No | — |
+| `quotation_lines` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="payments_to_display_in_pdf full type">
+
+```text
+{
+  amount?: number | string | null,
+  payment_nature_id?: string | number | null,
+  payment_nature_name?: string | null,
+  reference?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="quotation_lines full type">
+
+```text
+{
+  product_id?: string | number | null,
+  product_internal_id?: string | number | null,
+  product_code?: string | null,
+  product_name?: string | null,
+  title?: string | null,
+  details?: string | null,
+  quantity?: number | string | null,
+  unit?: string | null,
+  price?: number | string | null,
+  tax_rates?: {
+    rate?: number | string | null,
+    name?: string | null
+  }[] | null,
+  chapter?: string | null,
+  line_discount_amount?: number | string | null,
+  line_discount_amount_with_tax?: number | string | null,
+  line_discount_unit_is_percent?: boolean | null,
+  tax_amount?: number | string | null,
+  pre_tax_amount?: number | string | null,
+  total_amount?: number | string | null,
+  margin?: number | string | null,
+  unit_job_costing?: number | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`quotes.list`
+
+List quotes, which Axonaut calls quotations, by status, customer, date or number.
+
+**Risk:** `read`
+
+```ts
+await corsair.axonaut.api.quotes.list({ status: 'pending', date_after: '2026-12-01' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sort` | `id \| updatetime` | No | Order of the returned data |
+| `status` | `accepted \| refused \| pending \| all` | No | Filters the Quotations status |
+| `company_id` | `string \| number` | No | Filters the Quotations by Company id |
+| `search` | `string` | No | Partial, case-insensitive match on the Quotation number or title |
+| `date_before` | `string` | No | Quotation date on or before the given date (format YYYY-MM-DD). An invalid date returns a 400 error. |
+| `date_after` | `string` | No | Quotation date on or after the given date (format YYYY-MM-DD). An invalid date returns a 400 error. |
+| `page` | `number` | No | Page number, from 1. An empty page means the last one was before it. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  number?: string | null,
+  title?: string | null,
+  date?: string | null,
+  expiry_date?: string | null,
+  sent_date?: string | null,
+  last_update_date?: string | null,
+  status?: string | null,
+  date_customer_answer?: string | null,
+  user_id?: string | number | null,
+  company_id?: string | number | null,
+  company_name?: string | null,
+  project_id?: string | number | null,
+  contract_id?: string | number | null,
+  global_discount_amount?: number | string | null,
+  global_discount_amount_with_tax?: number | string | null,
+  global_discount_unit_is_percent?: boolean | null,
+  pre_tax_amount?: number | string | null,
+  tax_amount?: number | string | null,
+  total_amount?: number | string | null,
+  margin?: number | string | null,
+  payments_to_display_in_pdf?: {
+    amount?: number | string | null,
+    payment_nature_id?: string | number | null,
+    payment_nature_name?: string | null,
+    reference?: string | null
+  }[] | null,
+  electronic_signature_date?: string | null,
+  global_discount_comments?: string | null,
+  public_path?: string | null,
+  customer_portal_url?: string | null,
+  quotation_lines?: {
+    product_id?: string | number | null,
+    product_internal_id?: string | number | null,
+    product_code?: string | null,
+    product_name?: string | null,
+    title?: string | null,
+    details?: string | null,
+    quantity?: number | string | null,
+    unit?: string | null,
+    price?: number | string | null,
+    tax_rates?: {
+      rate?: number | string | null,
+      name?: string | null
+    }[] | null,
+    chapter?: string | null,
+    line_discount_amount?: number | string | null,
+    line_discount_amount_with_tax?: number | string | null,
+    line_discount_unit_is_percent?: boolean | null,
+    tax_amount?: number | string | null,
+    pre_tax_amount?: number | string | null,
+    total_amount?: number | string | null,
+    margin?: number | string | null,
+    unit_job_costing?: number | string | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listByCompany
+
+`quotes.listByCompany`
+
+List the quotes of one company.
+
+**Risk:** `read`
+
+```ts
+await corsair.axonaut.api.quotes.listByCompany({ companyId: 55 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `sort` | `id \| updatetime` | No | Order of the returned data |
+| `status` | `accepted \| refused \| pending \| all` | No | Filters the Quotations status |
+| `companyId` | `string \| number` | Yes | — |
+| `page` | `number` | No | Page number, from 1. An empty page means the last one was before it. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  number?: string | null,
+  title?: string | null,
+  date?: string | null,
+  expiry_date?: string | null,
+  sent_date?: string | null,
+  last_update_date?: string | null,
+  status?: string | null,
+  date_customer_answer?: string | null,
+  user_id?: string | number | null,
+  company_id?: string | number | null,
+  company_name?: string | null,
+  project_id?: string | number | null,
+  contract_id?: string | number | null,
+  global_discount_amount?: number | string | null,
+  global_discount_amount_with_tax?: number | string | null,
+  global_discount_unit_is_percent?: boolean | null,
+  pre_tax_amount?: number | string | null,
+  tax_amount?: number | string | null,
+  total_amount?: number | string | null,
+  margin?: number | string | null,
+  payments_to_display_in_pdf?: {
+    amount?: number | string | null,
+    payment_nature_id?: string | number | null,
+    payment_nature_name?: string | null,
+    reference?: string | null
+  }[] | null,
+  electronic_signature_date?: string | null,
+  global_discount_comments?: string | null,
+  public_path?: string | null,
+  customer_portal_url?: string | null,
+  quotation_lines?: {
+    product_id?: string | number | null,
+    product_internal_id?: string | number | null,
+    product_code?: string | null,
+    product_name?: string | null,
+    title?: string | null,
+    details?: string | null,
+    quantity?: number | string | null,
+    unit?: string | null,
+    price?: number | string | null,
+    tax_rates?: {
+      rate?: number | string | null,
+      name?: string | null
+    }[] | null,
+    chapter?: string | null,
+    line_discount_amount?: number | string | null,
+    line_discount_amount_with_tax?: number | string | null,
+    line_discount_unit_is_percent?: boolean | null,
+    tax_amount?: number | string | null,
+    pre_tax_amount?: number | string | null,
+    total_amount?: number | string | null,
+    margin?: number | string | null,
+    unit_job_costing?: number | string | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## refuse
+
+`quotes.refuse`
+
+Record that the customer refused a quote. An accepted quote can not be refused. The account's automations may message the customer.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.axonaut.api.quotes.refuse({ quotationId: 55 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `quotationId` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `number` | `string \| null` | No | — |
+| `title` | `string \| null` | No | — |
+| `date` | `string \| null` | No | — |
+| `expiry_date` | `string \| null` | No | — |
+| `sent_date` | `string \| null` | No | — |
+| `last_update_date` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `date_customer_answer` | `string \| null` | No | — |
+| `user_id` | `string \| number \| null` | No | — |
+| `company_id` | `string \| number \| null` | No | — |
+| `company_name` | `string \| null` | No | — |
+| `project_id` | `string \| number \| null` | No | — |
+| `contract_id` | `string \| number \| null` | No | — |
+| `global_discount_amount` | `number \| string \| null` | No | — |
+| `global_discount_amount_with_tax` | `number \| string \| null` | No | — |
+| `global_discount_unit_is_percent` | `boolean \| null` | No | — |
+| `pre_tax_amount` | `number \| string \| null` | No | — |
+| `tax_amount` | `number \| string \| null` | No | — |
+| `total_amount` | `number \| string \| null` | No | — |
+| `margin` | `number \| string \| null` | No | — |
+| `payments_to_display_in_pdf` | `object[] \| null` | No | — |
+| `electronic_signature_date` | `string \| null` | No | — |
+| `global_discount_comments` | `string \| null` | No | — |
+| `public_path` | `string \| null` | No | — |
+| `customer_portal_url` | `string \| null` | No | — |
+| `quotation_lines` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="payments_to_display_in_pdf full type">
+
+```text
+{
+  amount?: number | string | null,
+  payment_nature_id?: string | number | null,
+  payment_nature_name?: string | null,
+  reference?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="quotation_lines full type">
+
+```text
+{
+  product_id?: string | number | null,
+  product_internal_id?: string | number | null,
+  product_code?: string | null,
+  product_name?: string | null,
+  title?: string | null,
+  details?: string | null,
+  quantity?: number | string | null,
+  unit?: string | null,
+  price?: number | string | null,
+  tax_rates?: {
+    rate?: number | string | null,
+    name?: string | null
+  }[] | null,
+  chapter?: string | null,
+  line_discount_amount?: number | string | null,
+  line_discount_amount_with_tax?: number | string | null,
+  line_discount_unit_is_percent?: boolean | null,
+  tax_amount?: number | string | null,
+  pre_tax_amount?: number | string | null,
+  total_amount?: number | string | null,
+  margin?: number | string | null,
+  unit_job_costing?: number | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`quotes.update`
+
+Change a pending quote, also one the customer already has. Axonaut resets that it was sent and its electronic signature and makes a new PDF, so send it to the customer again. It works only without an order, invoice or electronic signature. products replaces all lines and chapters. online_payment lets the customer pay it online, if the theme allows it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.axonaut.api.quotes.update({
+	quotationId: 55,
+	body: {
+		company_address_id: 63,
+		business_manager: 'johndoe@email.com',
+		project_id: 43,
+		opportunity_id: 123,
+		theme_id: 53,
+		global_discount_amount: 10,
+		global_discount_unit_is_percent: true,
+		global_discount_comments: 'Remise fidélité 10%',
+		deposit_percent: 30,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `quotationId` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  company_address_id?: string | number | null,
+  business_manager?: string | null,
+  project_id?: string | number | null,
+  opportunity_id?: string | number | null,
+  theme_id?: string | number | null,
+  online_payment?: boolean | null,
+  comments?: string | null,
+  mandatory_mentions?: string | null,
+  payment_terms?: string | null,
+  date?: string | string,
+  expiry_date?: string | string,
+  global_discount_amount?: number | null,
+  global_discount_unit_is_percent?: boolean | null,
+  global_discount_comments?: string | null,
+  deposit_percent?: number | null,
+  transfer_payment?: boolean | null,
+  products?: {
+    id?: string | number | null,
+    internal_id?: string | number | null,
+    product_code?: string | null,
+    name?: string | null,
+    price?: number | null,
+    tax_rate?: number | null,
+    tax_rate_ids?: number[] | null,
+    quantity?: number | null,
+    unit?: string | null,
+    description?: string | null,
+    unit_job_costing?: number | null,
+    chapter?: string | null,
+    discount_percent?: number | null,
+    discount_flat?: number | null
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `number` | `string \| null` | No | — |
+| `title` | `string \| null` | No | — |
+| `date` | `string \| null` | No | — |
+| `expiry_date` | `string \| null` | No | — |
+| `sent_date` | `string \| null` | No | — |
+| `last_update_date` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `date_customer_answer` | `string \| null` | No | — |
+| `user_id` | `string \| number \| null` | No | — |
+| `company_id` | `string \| number \| null` | No | — |
+| `company_name` | `string \| null` | No | — |
+| `project_id` | `string \| number \| null` | No | — |
+| `contract_id` | `string \| number \| null` | No | — |
+| `global_discount_amount` | `number \| string \| null` | No | — |
+| `global_discount_amount_with_tax` | `number \| string \| null` | No | — |
+| `global_discount_unit_is_percent` | `boolean \| null` | No | — |
+| `pre_tax_amount` | `number \| string \| null` | No | — |
+| `tax_amount` | `number \| string \| null` | No | — |
+| `total_amount` | `number \| string \| null` | No | — |
+| `margin` | `number \| string \| null` | No | — |
+| `payments_to_display_in_pdf` | `object[] \| null` | No | — |
+| `electronic_signature_date` | `string \| null` | No | — |
+| `global_discount_comments` | `string \| null` | No | — |
+| `public_path` | `string \| null` | No | — |
+| `customer_portal_url` | `string \| null` | No | — |
+| `quotation_lines` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="payments_to_display_in_pdf full type">
+
+```text
+{
+  amount?: number | string | null,
+  payment_nature_id?: string | number | null,
+  payment_nature_name?: string | null,
+  reference?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="quotation_lines full type">
+
+```text
+{
+  product_id?: string | number | null,
+  product_internal_id?: string | number | null,
+  product_code?: string | null,
+  product_name?: string | null,
+  title?: string | null,
+  details?: string | null,
+  quantity?: number | string | null,
+  unit?: string | null,
+  price?: number | string | null,
+  tax_rates?: {
+    rate?: number | string | null,
+    name?: string | null
+  }[] | null,
+  chapter?: string | null,
+  line_discount_amount?: number | string | null,
+  line_discount_amount_with_tax?: number | string | null,
+  line_discount_unit_is_percent?: boolean | null,
+  tax_amount?: number | string | null,
+  pre_tax_amount?: number | string | null,
+  total_amount?: number | string | null,
+  margin?: number | string | null,
+  unit_job_costing?: number | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

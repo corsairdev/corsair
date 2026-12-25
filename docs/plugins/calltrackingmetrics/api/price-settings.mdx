@@ -1,0 +1,298 @@
+---
+title: "CallTrackingMetrics API: Price Settings"
+sidebarTitle: "Price Settings"
+description: "CallTrackingMetrics API reference for Price Settings: 5 `calltrackingmetrics.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [CallTrackingMetrics API reference](/plugins/calltrackingmetrics/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`priceSettings.create`
+
+Make a price setting. It can apply to people who sign up through your pages.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.calltrackingmetrics.api.priceSettings.create({
+	body: {
+		price_setting: {
+			name: 'Standard',
+			billing_style: 'usage',
+			cost_sms_markup: { charges_enabled: '1', price_type: 'cpt', cost_per_call_in_cents: '2' },
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  price_setting: {
+    name: string,
+    description?: string,
+    billing_style: usage | usage_plus_stripe,
+    stripe_plan?: string,
+    signup_pages?: string,
+    cost_call_markup?: {
+      charges_enabled: 0 | 1,
+      price_type?: mmp | cpc | fcm,
+      markup_percentage?: string,
+      cost_per_call?: string,
+      cost_per_call_length?: string,
+      fixed_price?: string
+    },
+    cost_number_markup?: {
+      charges_enabled: 0 | 1,
+      price_type?: fcn | cpn | nmp,
+      markup_percentage?: string,
+      cost_per_call_in_cents?: string
+    },
+    cost_sms_markup?: {
+      charges_enabled: 0 | 1,
+      price_type?: cpt | tmp,
+      markup_percentage?: string,
+      cost_per_call_in_cents?: string
+    },
+    cost_user_license_markup?: {
+      charges_enabled: 0 | 1,
+      price_type?: lmp,
+      markup_percentage?: string,
+      cost_per_call_in_cents?: string
+    },
+    cost_transcription_markup?: {
+      charges_enabled: 0 | 1,
+      price_type?: fcm | mmp,
+      markup_percentage?: string,
+      fixed_price?: string
+    },
+    cost_spam_markup?: {
+      charges_enabled: 0 | 1,
+      price_type?: fpl | ppl,
+      markup_percentage?: string,
+      fixed_price?: string
+    },
+    cost_lookup_markup?: {
+      charges_enabled: 0 | 1,
+      price_type?: fpl | ppl,
+      markup_percentage?: string,
+      fixed_price?: string
+    }
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object \| JsonValue[] \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  status?: string | boolean | null
+} | JsonValue[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`priceSettings.get`
+
+Get one price setting.
+
+**Risk:** `read`
+
+```ts
+await corsair.calltrackingmetrics.api.priceSettings.get({ price_setting_id: '14' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `price_setting_id` | `string \| number` | Yes | — |
+
+
+
+**Output:** `object \| JsonValue[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | null
+} | JsonValue[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`priceSettings.list`
+
+List price settings. Needs agency keys.
+
+**Risk:** `read`
+
+```ts
+await corsair.calltrackingmetrics.api.priceSettings.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | Page number, from 1. |
+| `per_page` | `number` | No | Records on a page. 10 without it, 100 at most. |
+
+
+
+**Output:** `object \| JsonValue[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | null
+} | JsonValue[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## remove
+
+`priceSettings.remove`
+
+Delete a price setting.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.calltrackingmetrics.api.priceSettings.remove({ price_setting_id: '14' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `price_setting_id` | `string \| number` | Yes | — |
+
+
+
+**Output:** `object \| JsonValue[] \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  status?: string | boolean | null
+} | JsonValue[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## update
+
+`priceSettings.update`
+
+Change a price setting and the accounts it charges.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.calltrackingmetrics.api.priceSettings.update({
+	price_setting_id: '14',
+	body: {
+		price_setting: {
+			start_date: '2026-12-01',
+			type: 'CostCallMarkup',
+			price_type: 'mmp',
+			markup_percentage: 1,
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `price_setting_id` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  price_setting: {
+    start_date?: string,
+    type?: string,
+    price_type?: string,
+    markup_percentage?: number | null,
+    cost_per_call_in_cents?: number | null,
+    local_cost_per_number_in_cents?: number | null,
+    tollfree_cost_per_number_in_cents?: number | null,
+    cost_per_text_in_cents?: number | null,
+    accounts?: (string | number)[]
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object \| JsonValue[] \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  status?: string | boolean | null
+} | JsonValue[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

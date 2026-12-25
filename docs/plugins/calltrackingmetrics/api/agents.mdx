@@ -1,0 +1,430 @@
+---
+title: "CallTrackingMetrics API: Agents"
+sidebarTitle: "Agents"
+description: "CallTrackingMetrics API reference for Agents: 8 `calltrackingmetrics.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [CallTrackingMetrics API reference](/plugins/calltrackingmetrics/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## assignCall
+
+`agents.assignCall`
+
+Assign an agent to a call. Nobody may be able to answer a call that waits in a queue afterwards.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.calltrackingmetrics.api.agents.assignCall({ agent_id: 'USR043E46722529BCB5', call_id: '629' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string \| number` | No | Account to use. Leave it out for the account you connected. |
+| `agent_id` | `string \| number` | Yes | USR ID. |
+| `call_id` | `string \| number` | Yes | — |
+
+
+
+**Output:** `object \| JsonValue[] \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  status?: string | boolean | null
+} | JsonValue[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getStatus
+
+`agents.getStatus`
+
+Get whether an agent is online and on a call.
+
+**Risk:** `read`
+
+```ts
+await corsair.calltrackingmetrics.api.agents.getStatus({ agent_id: 'USR043E46722529BCB5' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string \| number` | No | Account to use. Leave it out for the account you connected. |
+| `agent_id` | `string \| number` | Yes | USR ID. |
+
+
+
+**Output:** `object \| JsonValue[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | null
+} | JsonValue[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## getUtilization
+
+`agents.getUtilization`
+
+Get how much time agents spent in each status.
+
+**Risk:** `read`
+
+```ts
+await corsair.calltrackingmetrics.api.agents.getUtilization({ start_time: 1592752204, end_time: 1592838604 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string \| number` | No | Account to use. Leave it out for the account you connected. |
+| `start_time` | `number` | Yes | Unix time in seconds. |
+| `end_time` | `number` | Yes | Unix time in seconds. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `excluded_users` | `JsonValue[] \| null` | No | — |
+| `included_users` | `(number \| string \| null)[] \| null` | No | — |
+| `start_time` | `number \| string \| null` | No | — |
+| `end_time` | `number \| string \| null` | No | — |
+| `events` | `object[]` | Yes | — |
+| `users` | `object \| null` | No | — |
+| `metrics` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="events full type">
+
+```text
+{
+  event?: string | null,
+  user_id?: string | number | null,
+  count?: number | string | null,
+  average?: number | string | null,
+  total?: number | string | null,
+  last_time?: number | string | null,
+  active_total?: number | string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="users full type">
+
+```text
+Record<string, {
+  name?: string | null,
+  email?: string | null,
+  pic_url?: JsonValue | null,
+  initials?: string | null
+} | {
+  name?: string | null,
+  email?: string | null,
+  pic_url?: string | null,
+  initials?: string | null
+} | null> | null
+```
+</Accordion>
+
+<Accordion title="metrics full type">
+
+```text
+{
+  inbound_calls?: {
+    user_id?: string | number | null,
+    total?: number | string | null
+  }[] | null,
+  outbound_calls?: {
+    user_id?: string | number | null,
+    total?: number | string | null
+  }[] | null,
+  chats?: {
+    user_id?: string | number | null,
+    total?: number | string | null
+  }[] | null,
+  time_to_connect?: {
+    time?: number | string | null,
+    user_id?: string | number | null,
+    total?: number | string | null
+  }[] | null,
+  time_to_answer?: {
+    time?: number | string | null,
+    user_id?: string | number | null,
+    total?: number | string | null
+  }[] | null,
+  talk_time?: {
+    time?: number | string | null,
+    user_id?: string | number | null,
+    total?: number | string | null
+  }[] | null,
+  chat_time?: {
+    time?: number | string | null,
+    user_id?: string | number | null,
+    total?: number | string | null
+  }[] | null,
+  wrapup_time?: JsonValue[] | null,
+  handle_time?: {
+    time?: number | string | null,
+    user_id?: string | number | null,
+    total?: number | string | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`agents.list`
+
+List the people who take calls.
+
+**Risk:** `read`
+
+```ts
+await corsair.calltrackingmetrics.api.agents.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string \| number` | No | Account to use. Leave it out for the account you connected. |
+| `page` | `number` | No | Page number, from 1. |
+| `per_page` | `number` | No | Records on a page. 10 without it, 100 at most. |
+
+
+
+**Output:** `object \| JsonValue[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | null
+} | JsonValue[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listByStatus
+
+`agents.listByStatus`
+
+List agents by status, or the status of everyone.
+
+**Risk:** `read`
+
+```ts
+await corsair.calltrackingmetrics.api.agents.listByStatus({ status: 'online,lunch' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string \| number` | No | Account to use. Leave it out for the account you connected. |
+| `status` | `string` | No | Statuses with a comma between them. |
+
+
+
+**Output:** `object \| JsonValue[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | null
+} | JsonValue[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listEvents
+
+`agents.listEvents`
+
+List what agents did in a period.
+
+**Risk:** `read`
+
+```ts
+await corsair.calltrackingmetrics.api.agents.listEvents({ start_time: 1592798400, end_time: 1592884740 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string \| number` | No | Account to use. Leave it out for the account you connected. |
+| `start_time` | `number` | Yes | Unix time in seconds. |
+| `end_time` | `number` | Yes | Unix time in seconds. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `start_time` | `number \| string \| null` | No | — |
+| `result_end_time` | `number \| string \| null` | No | — |
+| `end_time` | `number \| string \| null` | No | — |
+| `events` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="events full type">
+
+```text
+{
+  event?: string | null,
+  time?: number | string | null,
+  what_id?: string | number | null,
+  what_type?: string | null,
+  user_id?: string | number | null,
+  data?: {
+    ip?: string | null
+  } | null,
+  class?: string | null,
+  icon?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## setStatus
+
+`agents.setStatus`
+
+Set the status of an agent. It decides whether calls reach them.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.calltrackingmetrics.api.agents.setStatus({
+	agent_id: 'USR043E46722529BCB5',
+	body: { status: 'lunch' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string \| number` | No | Account to use. Leave it out for the account you connected. |
+| `agent_id` | `string \| number` | Yes | USR ID. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  status: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object \| JsonValue[] \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  status?: string | boolean | null
+} | JsonValue[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## unassignCall
+
+`agents.unassignCall`
+
+Take an agent off a call.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.calltrackingmetrics.api.agents.unassignCall({ agent_id: 'USR043E46722529BCB5', call_id: '629' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string \| number` | No | Account to use. Leave it out for the account you connected. |
+| `agent_id` | `string \| number` | Yes | USR ID. |
+| `call_id` | `string \| number` | Yes | — |
+
+
+
+**Output:** `object \| JsonValue[] \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  status?: string | boolean | null
+} | JsonValue[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

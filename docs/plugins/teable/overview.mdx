@@ -1,0 +1,168 @@
+---
+title: "Teable plugin"
+sidebarTitle: "Overview"
+description: "Read and change the tables, records, fields, views, comments and automations in Teable."
+---
+
+Use **Teable** through Corsair: one client, typed API calls.
+
+Connect in one of two ways.
+
+- **Personal access token.** In Teable, open Settings, then Developer tools, then Personal access tokens. Choose **Edit data** to work with records or **Build** to change tables, fields and automations. Inviting people and deleting spaces needs **Full access**. Teable shows the token once.
+- **OAuth app.** Under Developer tools, open **OAuth apps** and create an app with the redirect URL from Corsair. Teable doesn't let OAuth apps ask for rights on spaces, public view links or the change history. Those operations say that they need a personal access token.
+
+Start with bases.list, pass a base ID to tables.list, and a table ID to fields.list and records.list. In Teable's app a base is called a project. Records use field names unless you set `fieldKeyType` to `id`. Filters, sorting and grouping always take field IDs.
+
+Read big tables in pages of 100 with `take` and `skip`. This plugin works with Teable Cloud at app.teable.ai, not with a server of your own.
+
+Scopes for an OAuth application: `base|create`, `base|delete`, `base|read`, `base|read_all`, `base|update`, `table|create`, `table|delete`, `table|read`, `table|update`, `table|trash_read`, `table|trash_update`, `view|create`, `view|delete`, `view|read`, `view|update`, `field|create`, `field|delete`, `field|read`, `field|update`, `record|comment`, `record|create`, `record|delete`, `record|read`, `record|update`, `automation|delete`, `automation|read`, `automation|update`, `routine|read`, `routine|update`, `user|email_read`, `user|notifications_send`.
+
+**What you get:**
+
+- 114 typed API operations
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/teable better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/teable better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/teable better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/teable better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { teable } from '@corsair-dev/teable';
+
+export const corsair = createCorsair({
+	plugins: [
+		teable({
+			authType: 'api_key',
+		}),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="API Key (Recommended)">
+
+Before the first authenticated call, store the Teable credentials for the selected tenant and account. Supply `api_key`. With Hub, enter the values together on the connect page. Keep secrets out of shell arguments. See [API key auth](/concepts/api-key).
+
+```ts
+teable({
+	authType: 'api_key',
+})
+```
+
+More: [API Key](/concepts/api-key)
+
+</Tab>
+<Tab title="Managed OAuth">
+
+Managed sign-in requires a Corsair app registration and a Hub provider for teable. Until both are enabled, use your own OAuth app.
+
+```ts
+teable({
+	authType: 'managed',
+})
+```
+
+More: [Managed OAuth](/concepts/auth#managed)
+
+</Tab>
+<Tab title="OAuth 2.0">
+
+In Teable, open Settings, then Developer tools, then OAuth apps, and create an app with your Corsair redirect URL. Choose the scopes listed in the overview, generate a client secret, and copy the client ID and the secret.
+
+```ts
+teable()
+```
+
+More: [OAuth 2.0](/concepts/oauth)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'teable',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**Read the user this connection acts as**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.teable.api.account.get({});
+```
+
+
+**Create an empty project in a space**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.teable.api.bases.create({
+	body: { spaceId: 'spcR8kT2pVqXyZ1aBcD', name: 'Launch plan' },
+});
+```
+
+
+See the full list on the [API](/plugins/teable/api) page.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/teable/api">
+    Every `teable.api.*` operation with input and output types.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>

@@ -1,0 +1,154 @@
+---
+title: "Vast.ai API: Files"
+sidebarTitle: "Files"
+description: "Vast.ai API reference for Files: 4 `vastai.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Vast.ai API reference](/plugins/vastai/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## cancelCloudCopy
+
+`files.cancelCloudCopy`
+
+Stop a copy with cloud storage. It can't go on later, only start again.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.vastai.api.files.cancelCloudCopy({ dst_id: 12345678 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dst_id` | `number` | Yes | The destination instance ID of the sync operation to cancel. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| number \| string \| null` | No | — |
+| `msg` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## cancelCopy
+
+`files.cancelCopy`
+
+Stop a copy to an instance. The files can be half there.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.vastai.api.files.cancelCopy({ dst_id: 23456789 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `dst_id` | `number` | Yes | Instance that receives the copy |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| number \| string` | Yes | — |
+
+
+
+---
+
+## copy
+
+`files.copy`
+
+Copy a folder from one instance to another. Files with the same name at the target can be replaced.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.vastai.api.files.copy({
+	src_id: 12345678,
+	dst_id: 23456789,
+	src_path: '/workspace/data',
+	dst_path: '/workspace/data',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `src_id` | `number` | Yes | Instance to copy from |
+| `dst_id` | `number` | Yes | Instance to copy to |
+| `src_path` | `string` | Yes | Folder to copy, such as /workspace/data |
+| `dst_path` | `string` | Yes | Folder to copy to. Vast.ai warns against / and /root: it can break SSH access |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| number \| string \| null` | No | — |
+| `msg` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## copyCloud
+
+`files.copyCloud`
+
+Copy files between an instance and your cloud storage. Files with the same name at the target can be replaced, and traffic can cost money.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.vastai.api.files.copyCloud({
+	instance_id: 12345678,
+	src: '/workspace/results',
+	dst: '/backups/results',
+	selected: 1001,
+	transfer: 'Instance To Cloud',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `instance_id` | `number` | Yes | Instance ID |
+| `src` | `string` | Yes | Source path for the copy operation. |
+| `dst` | `string` | Yes | Destination path for the copy operation. |
+| `selected` | `number` | Yes | Cloud connection ID, from cloudConnections.list |
+| `transfer` | `Instance To Cloud \| Cloud To Instance` | Yes | Direction of the copy |
+| `flags` | `(--dry-run \| --size-only \| --ignore-existing \| --update \| --delete-excluded)[]` | No | --dry-run copies nothing. --ignore-existing keeps files that are there. --update skips files that are newer at the target. --delete-excluded deletes files at the target |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `success` | `boolean \| number \| string \| null` | No | — |
+| `msg` | `string \| number \| null` | No | — |
+| `result_url` | `string \| number \| null` | No | — |
+
+
+
+---
+

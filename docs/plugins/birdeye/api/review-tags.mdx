@@ -1,0 +1,258 @@
+---
+title: "Birdeye API: Review Tags"
+sidebarTitle: "Review Tags"
+description: "Birdeye API reference for Review Tags: 6 `birdeye.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Birdeye API reference](/plugins/birdeye/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## assign
+
+`reviewTags.assign`
+
+Put a tag on reviews, chosen by ID or by a filter. A filter can match many reviews, so check it with reviews.list first. The tag has to exist.
+
+**Risk:** `write`
+
+```ts
+await corsair.birdeye.api.reviewTags.assign({
+	businessId: '12345678',
+	tag: 'urgent',
+	body: {
+		reviewIds: ['3943351204239963055'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `businessId` | `string \| number` | Yes | Id of the Business. |
+| `tag` | `string` | Yes | List of tags. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  reviewIds?: (string | number)[],
+  fromDate?: string,
+  toDate?: string,
+  updateFromDate?: string,
+  updateToDate?: string,
+  sources?: string[],
+  ratings?: number[],
+  keywords?: string[],
+  searchStr?: string,
+  subBusinessIds?: (string | number)[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+
+## create
+
+`reviewTags.create`
+
+Add review tags that every location can use.
+
+**Risk:** `write`
+
+```ts
+await corsair.birdeye.api.reviewTags.create({
+	businessId: '12345678',
+	body: {
+		tags: ['positive', 'spam'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `businessId` | `string \| number` | Yes | Id of the Business. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  tags?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## list
+
+`reviewTags.list`
+
+List the review tags of the account.
+
+**Risk:** `read`
+
+```ts
+await corsair.birdeye.api.reviewTags.list({ businessId: '12345678' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `businessId` | `string \| number` | Yes | Business Number. |
+
+
+
+**Output:** `(string \| null)[]`
+
+
+---
+
+## remove
+
+`reviewTags.remove`
+
+Delete a review tag. It disappears from every review that has it.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.birdeye.api.reviewTags.remove({ businessId: '12345678', tag: 'positive2022' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `businessId` | `string \| number` | Yes | Business Number. |
+| `tag` | `string \| number` | Yes | Tag name to be deleted. |
+
+
+
+**Output:** `null`
+
+
+---
+
+## unassign
+
+`reviewTags.unassign`
+
+Take a tag off reviews, chosen by ID or by a filter. A filter can match many reviews, so check it with reviews.list first.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.birdeye.api.reviewTags.unassign({
+	businessId: '12345678',
+	tag: 'urgent',
+	body: {
+		fromDate: '04/01/2026',
+		sources: ['google'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `businessId` | `string \| number` | Yes | Id of the Business. |
+| `tag` | `string` | Yes | List of tags to be removed from reviews. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  reviewIds?: (string | number)[],
+  fromDate?: string,
+  toDate?: string,
+  updateFromDate?: string,
+  updateToDate?: string,
+  sources?: string[],
+  ratings?: number[],
+  keywords?: string[],
+  searchStr?: string,
+  subBusinessIds?: (string | number)[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+
+## unassignAll
+
+`reviewTags.unassignAll`
+
+Take tags off every review of the account.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.birdeye.api.reviewTags.unassignAll({
+	businessId: '12345678',
+	body: {
+		tags: ['happy', 'good', 'smile'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `businessId` | `string \| number` | Yes | Id of the Business. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  tags: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+

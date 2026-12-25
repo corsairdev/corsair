@@ -1,0 +1,497 @@
+---
+title: "Birdeye API: Social"
+sidebarTitle: "Social"
+description: "Birdeye API reference for Social: 8 `birdeye.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Birdeye API reference](/plugins/birdeye/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## createPost
+
+`social.createPost`
+
+Publish a post on a connected channel, or schedule it. Without scheduleTimestamp it goes live after about 5 minutes. The reply can have the trackingId that the other post operations need. If it has none, look in Birdeye before you post again.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.birdeye.api.social.createPost({
+	accountNumber: 169744180007807,
+	body: {
+		text: 'Check out the latest collection',
+		socialSite: 'GOOGLEMYBUSINESS',
+		subBusinessNumbers: [123456780, 123456781],
+		scheduleTimestamp: 1677759962528,
+		media: [{ type: 'IMAGE', mediaUrl: 'https://upload.wikimedia.org/wikipedia/commons/5/53/Google_Logo.png' }, { type: 'IMAGE', mediaUrl: 'https://upload.wikimedia.org/wikipedia/commons/5/53/Google_Logo.png' }],
+		additionalMetaData: { callToActionType: 'LEARN_MORE', callToActionUrl: 'https://app.birdeye.com/' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountNumber` | `string \| number` | Yes | Long business number. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  text: string,
+  socialSite: GOOGLEMYBUSINESS | FACEBOOK | INSTAGRAM | LINKEDIN | TWITTER,
+  subBusinessNumbers?: (string | number)[],
+  scheduleTimestamp?: number,
+  media?: {
+    type: IMAGE | VIDEO | REEL,
+    mediaUrl: string
+  }[],
+  additionalMetaData?: {
+    callToActionType?: LEARN_MORE | BOOK | ORDER | SHOP | SIGN_UP | CALL,
+    callToActionUrl?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `trackingId` | `string \| null` | No | — |
+
+
+
+---
+
+## getMediaUpload
+
+`social.getMediaUpload`
+
+Check a media upload. Repeat until pending_count is 0.
+
+**Risk:** `read`
+
+```ts
+await corsair.birdeye.api.social.getMediaUpload({ batchId: 'e0de3eeb-1f52-45bd-9110-fb6b5cb966ad' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `businessNumber` | `string \| number` | No | Long business number. Leave it out to use the one saved with the connection. |
+| `batchId` | `string \| number` | Yes | The batch ID returned from the Upload Social Media endpoint. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `batch_id` | `string \| number \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `accepted_count` | `number \| string \| null` | No | — |
+| `success_count` | `number \| string \| null` | No | — |
+| `failed_count` | `number \| string \| null` | No | — |
+| `pending_count` | `number \| string \| null` | No | — |
+| `items` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  source_url?: string | null,
+  status?: string | null,
+  asset_id?: string | number | null,
+  cdn_url?: string | null,
+  failure_reason?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getPerformance
+
+`social.getPerformance`
+
+Get reach, engagement and other results of each social channel in a period.
+
+**Risk:** `read`
+
+```ts
+await corsair.birdeye.api.social.getPerformance({
+	body: {
+		startDate: '02/03/2021',
+		endDate: '02/10/2026',
+		sourceNames: ['Instagram', 'Tiktok', 'Facebook', 'Linkedin'],
+		businessNumbers: [],
+		comparisonFilter: { startDate: '01/01/2020', endDate: '01/10/2020' },
+		page: 1,
+		size: 50,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `businessNumber` | `string \| number` | No | Long business number. Leave it out to use the one saved with the connection. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  startDate: string,
+  endDate: string,
+  sourceNames?: string[],
+  businessNumbers?: (string | number)[],
+  comparisonFilter?: {
+    startDate?: string,
+    endDate?: string
+  },
+  page?: number,
+  size?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `summary` | `object \| null` | No | — |
+| `dataPoints` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="summary full type">
+
+```text
+{
+  actual?: {
+    impressions?: number | string | null,
+    engagements?: number | string | null,
+    engRate?: number | string | null,
+    postCount?: number | string | null,
+    channelWiseData?: Record<string, JsonValue> | null,
+    totalRecords?: number | string | null,
+    postCountGrowthPercent?: number | string | null,
+    engRateGrowthPercent?: number | string | null,
+    engagementGrowthPercent?: number | string | null
+  } | null,
+  compare?: {
+    impressions?: number | string | null,
+    engagements?: number | string | null,
+    engRate?: number | string | null,
+    postCount?: number | string | null,
+    channelWiseData?: Record<string, JsonValue> | null,
+    totalRecords?: number | string | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="dataPoints full type">
+
+```text
+{
+  actual?: {
+    label?: string | null,
+    startDate?: string | null,
+    endDate?: string | null,
+    locationId?: string | number | null,
+    businessNumber?: string | number | null,
+    externalReferenceId?: string | number | null,
+    channelWiseData?: Record<string, JsonValue> | null
+  } | null,
+  compare?: {
+    label?: string | null,
+    startDate?: string | null,
+    endDate?: string | null,
+    locationId?: string | number | null,
+    businessNumber?: string | number | null,
+    externalReferenceId?: string | number | null,
+    channelWiseData?: Record<string, JsonValue> | null
+  } | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getPost
+
+`social.getPost`
+
+Get the status of a post at each location by its tracking ID.
+
+**Risk:** `read`
+
+```ts
+await corsair.birdeye.api.social.getPost({ accountNumber: 169744180007807, trackingId: 'abcdefdhs' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountNumber` | `string \| number` | Yes | Long business number. |
+| `trackingId` | `string \| number` | Yes | The tracking ID to track the status of the post. + Error message: Tracking Id not present in System |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `trackingId` | `string \| number \| null` | No | — |
+| `accountNumber` | `string \| number \| null` | No | — |
+| `socialSite` | `string \| null` | No | — |
+| `subBusinessNumbers` | `(string \| number \| null)[] \| null` | No | — |
+| `socialPostDetails` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="socialPostDetails full type">
+
+```text
+{
+  locationName?: string | null,
+  locationNumber?: string | null,
+  status?: {
+    status?: string | null,
+    failureReason?: string | null
+  } | null,
+  publishedTimestamp?: number | string | null,
+  socialSitePostId?: string | number | null,
+  socialSitePostUrl?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## removePost
+
+`social.removePost`
+
+Delete a post that this API created, scheduled or live. A live one can only be deleted on Facebook, Google and LinkedIn.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.birdeye.api.social.removePost({
+	accountNumber: 169744180007807,
+	body: {
+		trackingId: '4ece211b82162d1101d2d82a24876a92',
+		subBusinessNumbers: [123456780, 123456781],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountNumber` | `string \| number` | Yes | Long business number. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  trackingId: string,
+  subBusinessNumbers: (string | number)[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+
+## updatePublishedPost
+
+`social.updatePublishedPost`
+
+Change the text of a live post that this API created. Facebook, Google and LinkedIn only.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.birdeye.api.social.updatePublishedPost({
+	accountNumber: 169744180007807,
+	body: {
+		trackingId: '4ece211b82162d1101d2d82a24876a92',
+		text: 'Check out the latest collection',
+		socialSite: 'GOOGLEMYBUSINESS',
+		subBusinessNumbers: [123456780, 123456781],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountNumber` | `string \| number` | Yes | Long business number. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  trackingId: string,
+  text: string,
+  socialSite: GOOGLEMYBUSINESS | FACEBOOK | LINKEDIN,
+  subBusinessNumbers: (string | number)[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+
+## updateScheduledPost
+
+`social.updateScheduledPost`
+
+Change a scheduled post that this API created. Locations you add get the post too, and it is taken off the schedule at locations you leave out.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.birdeye.api.social.updateScheduledPost({
+	accountNumber: 169744180007807,
+	body: {
+		trackingId: '4ece211b82162d1101d2d82a24876a92',
+		text: 'Check out the latest collection',
+		socialSite: 'GOOGLEMYBUSINESS',
+		subBusinessNumbers: [123456780, 123456781],
+		scheduleTimestamp: 1677759962528,
+		media: [{ type: 'IMAGE', mediaUrl: 'https://upload.wikimedia.org/wikipedia/commons/5/53/Google_Logo.png' }, { type: 'IMAGE', mediaUrl: 'https://upload.wikimedia.org/wikipedia/commons/5/53/Google_Logo.png' }],
+		additionalMetaData: { callToActionType: 'LEARN_MORE', callToActionUrl: 'https://app.birdeye.com/' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `accountNumber` | `string \| number` | Yes | Long business number. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  trackingId: string,
+  text: string,
+  socialSite: GOOGLEMYBUSINESS | FACEBOOK | INSTAGRAM | LINKEDIN,
+  subBusinessNumbers: (string | number)[],
+  scheduleTimestamp?: number,
+  media?: {
+    type: IMAGE | VIDEO | REEL,
+    mediaUrl: string
+  }[],
+  additionalMetaData?: {
+    callToActionType?: LEARN_MORE | BOOK | ORDER | SHOP | SIGN_UP | CALL,
+    callToActionUrl?: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+
+## uploadMedia
+
+`social.uploadMedia`
+
+Copy 1 to 50 images or videos from public links into the media library. It returns a batch ID for social.getMediaUpload.
+
+**Risk:** `write`
+
+```ts
+await corsair.birdeye.api.social.uploadMedia({
+	body: {
+		media_urls: ['https://example.com/video.mp4'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `businessNumber` | `string \| number` | No | Long business number. Leave it out to use the one saved with the connection. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  media_urls: string[],
+  folder_id?: string | number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `batch_id` | `string \| number \| null` | No | — |
+| `accepted_count` | `number \| string \| null` | No | — |
+
+
+
+---
+

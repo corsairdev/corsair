@@ -1,0 +1,213 @@
+---
+title: "CallTrackingMetrics API: Schedules"
+sidebarTitle: "Schedules"
+description: "CallTrackingMetrics API reference for Schedules: 4 `calltrackingmetrics.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [CallTrackingMetrics API reference](/plugins/calltrackingmetrics/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`schedules.create`
+
+Make a schedule. Times are minutes after midnight, so 550 is 9:10.
+
+**Risk:** `write`
+
+```ts
+await corsair.calltrackingmetrics.api.schedules.create({
+	body: {
+		schedule: {
+			name: 'Office',
+			timezone: 'Eastern Time (US & Canada)',
+			times: [{
+				start_time: '540',
+				end_time: '1080',
+				position: '0',
+				days: {
+					mon: true,
+					tue: true,
+					wed: true,
+					thu: true,
+					fri: true,
+					sat: false,
+					sun: false,
+				},
+			}],
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string \| number` | No | Account to use. Leave it out for the account you connected. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  schedule: {
+    name: string,
+    timezone: string,
+    times: {
+      start_time: string,
+      end_time: string,
+      position?: string,
+      days: {
+        sun: boolean,
+        mon: boolean,
+        tue: boolean,
+        wed: boolean,
+        thu: boolean,
+        fri: boolean,
+        sat: boolean
+      }
+    }[]
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object \| JsonValue[] \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  status?: string | boolean | null
+} | JsonValue[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`schedules.get`
+
+Get one schedule.
+
+**Risk:** `read`
+
+```ts
+await corsair.calltrackingmetrics.api.schedules.get({ schedule_id: 'SCH0123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string \| number` | No | Account to use. Leave it out for the account you connected. |
+| `schedule_id` | `string \| number` | Yes | — |
+
+
+
+**Output:** `object \| JsonValue[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | null
+} | JsonValue[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## list
+
+`schedules.list`
+
+List schedules, such as opening hours.
+
+**Risk:** `read`
+
+```ts
+await corsair.calltrackingmetrics.api.schedules.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string \| number` | No | Account to use. Leave it out for the account you connected. |
+| `page` | `number` | No | Page number, from 1. |
+| `per_page` | `number` | No | Records on a page. 10 without it, 100 at most. |
+
+
+
+**Output:** `object \| JsonValue[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | null
+} | JsonValue[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## remove
+
+`schedules.remove`
+
+Delete a schedule.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.calltrackingmetrics.api.schedules.remove({ schedule_id: 'SCH0123' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string \| number` | No | Account to use. Leave it out for the account you connected. |
+| `schedule_id` | `string \| number` | Yes | — |
+
+
+
+**Output:** `object \| JsonValue[] \| null`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  status?: string | boolean | null
+} | JsonValue[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+

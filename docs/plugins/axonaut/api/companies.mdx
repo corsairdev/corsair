@@ -1,0 +1,833 @@
+---
+title: "Axonaut API: Companies"
+sidebarTitle: "Companies"
+description: "Axonaut API reference for Companies: 9 `axonaut.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Axonaut API reference](/plugins/axonaut/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`companies.create`
+
+Add a customer or prospect with its contacts. With isB2C true, send one contact in employees: Axonaut then replaces the name of the company with the name of that contact. Search first, because Axonaut documents no check for duplicates. Set bank details with companies.updateBilling and who gets invoices with contacts.setBillingContact.
+
+**Risk:** `write`
+
+```ts
+await corsair.axonaut.api.companies.create({
+	body: {
+		name: 'foo',
+		address_contact_name: 'Claire Rousseau',
+		address_street: '5 rue de la gare',
+		address_zip_code: 31500,
+		address_city: 'Toulouse',
+		address_country: 'France',
+		currency: 'EUR',
+		language: 'fr',
+		thirdparty_code: 411000,
+		intracommunity_number: 'FR1X123456789',
+		siret: 1234567891012,
+		custom_fields: { myCustomField: 1 },
+		internal_id: 'A254-5851-486H-HEA5',
+		business_manager: 'robert@mycompany.com',
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string,
+  address_contact_name?: string,
+  address_street?: string,
+  address_zip_code?: string | number,
+  address_city?: string,
+  address_country?: string,
+  is_prospect?: boolean,
+  is_customer?: boolean,
+  isB2C?: boolean,
+  employees?: {
+    firstname?: string,
+    lastname?: string,
+    email?: string,
+    phoneNumber?: string,
+    cellphoneNumber?: string,
+    job?: string,
+    custom_fields?: Record<string, JsonValue>
+  }[],
+  currency?: string,
+  language?: string,
+  thirdparty_code?: string | number,
+  intracommunity_number?: string,
+  siret?: string | number,
+  comments?: string,
+  custom_fields?: Record<string, JsonValue>,
+  categories?: string[],
+  internal_id?: string | number,
+  business_manager?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `name` | `string \| null` | No | — |
+| `creation_date` | `string \| null` | No | — |
+| `address_street` | `string \| null` | No | — |
+| `address_zip_code` | `number \| string \| null` | No | — |
+| `address_city` | `string \| null` | No | — |
+| `address_country` | `string \| null` | No | — |
+| `comments` | `string \| null` | No | — |
+| `is_prospect` | `boolean \| null` | No | — |
+| `is_customer` | `boolean \| null` | No | — |
+| `currency` | `string \| null` | No | — |
+| `language` | `string \| null` | No | — |
+| `thirdparty_code` | `number \| string \| null` | No | — |
+| `supplier_thirdparty_code` | `number \| string \| null` | No | — |
+| `supplier_expense_accounting_code` | `number \| string \| null` | No | — |
+| `intracommunity_number` | `string \| null` | No | — |
+| `iban` | `string \| null` | No | — |
+| `bic` | `string \| null` | No | — |
+| `siret` | `number \| string \| null` | No | — |
+| `internal_id` | `string \| number \| null` | No | — |
+| `isB2C` | `boolean \| null` | No | — |
+| `is_disabled` | `boolean \| null` | No | — |
+| `business_manager` | `object \| null` | No | — |
+| `custom_fields` | `Record<string, JsonValue> \| JsonValue[] \| null` | No | — |
+| `categories` | `object \| null` | No | — |
+| `employees` | `object[] \| null` | No | — |
+| `documents` | `(number \| string \| null)[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="business_manager full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | null,
+  email?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="categories full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="employees full type">
+
+```text
+{
+  id?: string | number | null,
+  gender?: number | string | null,
+  firstname?: string | null,
+  lastname?: string | null,
+  email?: string | null,
+  phone_number?: string | null,
+  cellphone_number?: string | null,
+  job?: string | null,
+  is_billing_contact?: boolean | null,
+  company_id?: string | number | null,
+  custom_fields?: Record<string, JsonValue> | JsonValue[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`companies.get`
+
+Get one company with its contacts, categories and custom fields.
+
+**Risk:** `read`
+
+```ts
+await corsair.axonaut.api.companies.get({ companyId: 55 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companyId` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `name` | `string \| null` | No | — |
+| `creation_date` | `string \| null` | No | — |
+| `address_street` | `string \| null` | No | — |
+| `address_zip_code` | `number \| string \| null` | No | — |
+| `address_city` | `string \| null` | No | — |
+| `address_country` | `string \| null` | No | — |
+| `comments` | `string \| null` | No | — |
+| `is_prospect` | `boolean \| null` | No | — |
+| `is_customer` | `boolean \| null` | No | — |
+| `currency` | `string \| null` | No | — |
+| `language` | `string \| null` | No | — |
+| `thirdparty_code` | `number \| string \| null` | No | — |
+| `supplier_thirdparty_code` | `number \| string \| null` | No | — |
+| `supplier_expense_accounting_code` | `number \| string \| null` | No | — |
+| `intracommunity_number` | `string \| null` | No | — |
+| `iban` | `string \| null` | No | — |
+| `bic` | `string \| null` | No | — |
+| `siret` | `number \| string \| null` | No | — |
+| `internal_id` | `string \| number \| null` | No | — |
+| `isB2C` | `boolean \| null` | No | — |
+| `is_disabled` | `boolean \| null` | No | — |
+| `business_manager` | `object \| null` | No | — |
+| `custom_fields` | `Record<string, JsonValue> \| JsonValue[] \| null` | No | — |
+| `categories` | `object \| null` | No | — |
+| `employees` | `object[] \| null` | No | — |
+| `documents` | `(number \| string \| null)[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="business_manager full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | null,
+  email?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="categories full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="employees full type">
+
+```text
+{
+  id?: string | number | null,
+  gender?: number | string | null,
+  firstname?: string | null,
+  lastname?: string | null,
+  email?: string | null,
+  phone_number?: string | null,
+  cellphone_number?: string | null,
+  job?: string | null,
+  is_billing_contact?: boolean | null,
+  company_id?: string | number | null,
+  custom_fields?: Record<string, JsonValue> | JsonValue[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getMandateLink
+
+`companies.getMandateLink`
+
+Get the link where a customer signs a SEPA direct debit mandate. Whoever has the link can open it. Needs an Axonaut Pro Account.
+
+**Risk:** `read`
+
+```ts
+await corsair.axonaut.api.companies.getMandateLink({ companyId: 55 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companyId` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `company_id` | `string \| number \| null` | No | — |
+| `mandate_signature_url` | `string \| null` | No | — |
+| `has_active_mandate` | `boolean \| null` | No | — |
+
+
+
+---
+
+## list
+
+`companies.list`
+
+List customers, prospects and suppliers. Search by name, place, SIRET, type or custom field.
+
+**Risk:** `read`
+
+```ts
+await corsair.axonaut.api.companies.list({
+	search: 'foo',
+	type: 'customer',
+	custom_fields: { Segment: 'VIP' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `search` | `string` | No | Filters Companies whose name contains the specified character string |
+| `internal_id` | `string \| number` | No | Search for the Company whose internal id is the specified character string |
+| `type` | `customer \| prospect \| supplier \| all` | No | Filters the Company type |
+| `siret` | `string` | No | Filters the SIRET identifier of the Company |
+| `address_city` | `string` | No | Filters the city of the Company |
+| `address_zipcode` | `string` | No | Filters the zip code of the Company |
+| `is_prospect` | `boolean` | No | Filters all prospects (true or false) |
+| `is_customer` | `boolean` | No | Filters all customers (true or false) |
+| `is_supplier` | `boolean` | No | Filters all suppliers (true or false) |
+| `is_disabled` | `boolean` | No | Filters disabled (archived) companies. Defaults to false (only active companies) |
+| `custom_fields` | `Record<string, JsonValue>` | No | Filter by custom fields. Key: custom field name exactly as returned in "custom_fields" (case and accents included). Value: exact value (multiple choice field: contains the value). Example: custom_fields[field_name]=value |
+| `sort` | `id \| name \| address_city` | No | Order of the returned data |
+| `page` | `number` | No | Page number, from 1. An empty page means the last one was before it. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | null,
+  creation_date?: string | null,
+  address_street?: string | null,
+  address_zip_code?: number | string | null,
+  address_city?: string | null,
+  address_country?: string | null,
+  comments?: string | null,
+  is_prospect?: boolean | null,
+  is_customer?: boolean | null,
+  currency?: string | null,
+  language?: string | null,
+  thirdparty_code?: number | string | null,
+  supplier_thirdparty_code?: number | string | null,
+  supplier_expense_accounting_code?: number | string | null,
+  intracommunity_number?: string | null,
+  iban?: string | null,
+  bic?: string | null,
+  siret?: number | string | null,
+  internal_id?: string | number | null,
+  isB2C?: boolean | null,
+  is_disabled?: boolean | null,
+  business_manager?: {
+    id?: string | number | null,
+    name?: string | null,
+    email?: string | null
+  } | null,
+  custom_fields?: Record<string, JsonValue> | JsonValue[] | null,
+  categories?: {
+    id?: string | number | null,
+    name?: string | null
+  } | null,
+  employees?: {
+    id?: string | number | null,
+    gender?: number | string | null,
+    firstname?: string | null,
+    lastname?: string | null,
+    email?: string | null,
+    phone_number?: string | null,
+    cellphone_number?: string | null,
+    job?: string | null,
+    is_billing_contact?: boolean | null,
+    company_id?: string | number | null,
+    custom_fields?: Record<string, JsonValue> | JsonValue[] | null
+  }[] | null,
+  documents?: (number | string | null)[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## listMandates
+
+`companies.listMandates`
+
+List the direct debit mandates of a customer.
+
+**Risk:** `read`
+
+```ts
+await corsair.axonaut.api.companies.listMandates({ companyId: 55 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companyId` | `string \| number` | Yes | — |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  provider?: string | null,
+  id?: string | number | null,
+  provider_id?: string | number | null,
+  status?: string | null,
+  provider_status?: string | null,
+  creation_date?: string | null,
+  activation_date?: string | null,
+  iban_last4?: string | null,
+  debtor_name?: string | null,
+  document_url?: string | null,
+  last_direct_debit_date?: string | null,
+  next_direct_debit_date?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## remove
+
+`companies.remove`
+
+Delete a company.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.axonaut.api.companies.remove({ companyId: 55 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companyId` | `string \| number` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## replaceCategories
+
+`companies.replaceCategories`
+
+Set the exact list of categories of a company. Categories you leave out are removed, and an empty list removes them all.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.axonaut.api.companies.replaceCategories({
+	companyId: 55,
+	body: {
+		categories: ['VIP'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companyId` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  categories: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `name` | `string \| null` | No | — |
+| `creation_date` | `string \| null` | No | — |
+| `address_street` | `string \| null` | No | — |
+| `address_zip_code` | `number \| string \| null` | No | — |
+| `address_city` | `string \| null` | No | — |
+| `address_country` | `string \| null` | No | — |
+| `comments` | `string \| null` | No | — |
+| `is_prospect` | `boolean \| null` | No | — |
+| `is_customer` | `boolean \| null` | No | — |
+| `currency` | `string \| null` | No | — |
+| `language` | `string \| null` | No | — |
+| `thirdparty_code` | `number \| string \| null` | No | — |
+| `supplier_thirdparty_code` | `number \| string \| null` | No | — |
+| `supplier_expense_accounting_code` | `number \| string \| null` | No | — |
+| `intracommunity_number` | `string \| null` | No | — |
+| `iban` | `string \| null` | No | — |
+| `bic` | `string \| null` | No | — |
+| `siret` | `number \| string \| null` | No | — |
+| `internal_id` | `string \| number \| null` | No | — |
+| `isB2C` | `boolean \| null` | No | — |
+| `is_disabled` | `boolean \| null` | No | — |
+| `business_manager` | `object \| null` | No | — |
+| `custom_fields` | `Record<string, JsonValue> \| JsonValue[] \| null` | No | — |
+| `categories` | `object \| null` | No | — |
+| `employees` | `object[] \| null` | No | — |
+| `documents` | `(number \| string \| null)[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="business_manager full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | null,
+  email?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="categories full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="employees full type">
+
+```text
+{
+  id?: string | number | null,
+  gender?: number | string | null,
+  firstname?: string | null,
+  lastname?: string | null,
+  email?: string | null,
+  phone_number?: string | null,
+  cellphone_number?: string | null,
+  job?: string | null,
+  is_billing_contact?: boolean | null,
+  company_id?: string | number | null,
+  custom_fields?: Record<string, JsonValue> | JsonValue[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`companies.update`
+
+Change the notes, language, custom fields or manager of a company. Categories are added to the ones it has. For its name, address, bank and tax details, use companies.updateBilling.
+
+**Risk:** `write`
+
+```ts
+await corsair.axonaut.api.companies.update({
+	companyId: 55,
+	body: { comments: 'Prefers email', language: 'fr' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companyId` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  language?: string,
+  comments?: string,
+  custom_fields?: Record<string, JsonValue>,
+  categories?: string[],
+  internal_id?: string | number,
+  business_manager?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `name` | `string \| null` | No | — |
+| `creation_date` | `string \| null` | No | — |
+| `address_street` | `string \| null` | No | — |
+| `address_zip_code` | `number \| string \| null` | No | — |
+| `address_city` | `string \| null` | No | — |
+| `address_country` | `string \| null` | No | — |
+| `comments` | `string \| null` | No | — |
+| `is_prospect` | `boolean \| null` | No | — |
+| `is_customer` | `boolean \| null` | No | — |
+| `currency` | `string \| null` | No | — |
+| `language` | `string \| null` | No | — |
+| `thirdparty_code` | `number \| string \| null` | No | — |
+| `supplier_thirdparty_code` | `number \| string \| null` | No | — |
+| `supplier_expense_accounting_code` | `number \| string \| null` | No | — |
+| `intracommunity_number` | `string \| null` | No | — |
+| `iban` | `string \| null` | No | — |
+| `bic` | `string \| null` | No | — |
+| `siret` | `number \| string \| null` | No | — |
+| `internal_id` | `string \| number \| null` | No | — |
+| `isB2C` | `boolean \| null` | No | — |
+| `is_disabled` | `boolean \| null` | No | — |
+| `business_manager` | `object \| null` | No | — |
+| `custom_fields` | `Record<string, JsonValue> \| JsonValue[] \| null` | No | — |
+| `categories` | `object \| null` | No | — |
+| `employees` | `object[] \| null` | No | — |
+| `documents` | `(number \| string \| null)[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="business_manager full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | null,
+  email?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="categories full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="employees full type">
+
+```text
+{
+  id?: string | number | null,
+  gender?: number | string | null,
+  firstname?: string | null,
+  lastname?: string | null,
+  email?: string | null,
+  phone_number?: string | null,
+  cellphone_number?: string | null,
+  job?: string | null,
+  is_billing_contact?: boolean | null,
+  company_id?: string | number | null,
+  custom_fields?: Record<string, JsonValue> | JsonValue[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## updateBilling
+
+`companies.updateBilling`
+
+Change the name, address, bank account, SIRET, VAT number, accounting code or currency of a company. Direct debits and new invoices use them.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.axonaut.api.companies.updateBilling({
+	companyId: 55,
+	body: {
+		name: 'foo',
+		address_contact_name: 'Claire Rousseau',
+		address_street: '5 rue de la gare',
+		address_zip_code: 31500,
+		address_city: 'Toulouse',
+		address_country: 'France',
+		currency: 'EUR',
+		thirdparty_code: 411000,
+		intracommunity_number: 'FR1X123456789',
+		iban: 'FR1420041010050500013M02606',
+		bic: 'AGRIFRPP',
+		siret: 1234567891012,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `companyId` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name?: string,
+  address_contact_name?: string,
+  address_street?: string,
+  address_zip_code?: string | number,
+  address_city?: string,
+  address_country?: string,
+  currency?: string,
+  thirdparty_code?: string | number,
+  intracommunity_number?: string,
+  iban?: string,
+  bic?: string,
+  siret?: string | number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `name` | `string \| null` | No | — |
+| `creation_date` | `string \| null` | No | — |
+| `address_street` | `string \| null` | No | — |
+| `address_zip_code` | `number \| string \| null` | No | — |
+| `address_city` | `string \| null` | No | — |
+| `address_country` | `string \| null` | No | — |
+| `comments` | `string \| null` | No | — |
+| `is_prospect` | `boolean \| null` | No | — |
+| `is_customer` | `boolean \| null` | No | — |
+| `currency` | `string \| null` | No | — |
+| `language` | `string \| null` | No | — |
+| `thirdparty_code` | `number \| string \| null` | No | — |
+| `supplier_thirdparty_code` | `number \| string \| null` | No | — |
+| `supplier_expense_accounting_code` | `number \| string \| null` | No | — |
+| `intracommunity_number` | `string \| null` | No | — |
+| `iban` | `string \| null` | No | — |
+| `bic` | `string \| null` | No | — |
+| `siret` | `number \| string \| null` | No | — |
+| `internal_id` | `string \| number \| null` | No | — |
+| `isB2C` | `boolean \| null` | No | — |
+| `is_disabled` | `boolean \| null` | No | — |
+| `business_manager` | `object \| null` | No | — |
+| `custom_fields` | `Record<string, JsonValue> \| JsonValue[] \| null` | No | — |
+| `categories` | `object \| null` | No | — |
+| `employees` | `object[] \| null` | No | — |
+| `documents` | `(number \| string \| null)[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="business_manager full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | null,
+  email?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="categories full type">
+
+```text
+{
+  id?: string | number | null,
+  name?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="employees full type">
+
+```text
+{
+  id?: string | number | null,
+  gender?: number | string | null,
+  firstname?: string | null,
+  lastname?: string | null,
+  email?: string | null,
+  phone_number?: string | null,
+  cellphone_number?: string | null,
+  job?: string | null,
+  is_billing_contact?: boolean | null,
+  company_id?: string | number | null,
+  custom_fields?: Record<string, JsonValue> | JsonValue[] | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

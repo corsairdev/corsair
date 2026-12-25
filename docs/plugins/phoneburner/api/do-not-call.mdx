@@ -1,0 +1,303 @@
+---
+title: "PhoneBurner API: Do Not Call"
+sidebarTitle: "Do Not Call"
+description: "PhoneBurner API reference for Do Not Call: 6 `phoneburner.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [PhoneBurner API reference](/plugins/phoneburner/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## add
+
+`doNotCall.add`
+
+Put a number on your Do Not Call list, so the dialer skips it.
+
+**Risk:** `write`
+
+```ts
+await corsair.phoneburner.api.doNotCall.add({
+	body: { phone: '5125550143' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  phone: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `phone` | `string \| number \| null` | No | — |
+| `added` | `boolean \| number \| string \| null` | No | — |
+
+
+
+---
+
+## addMany
+
+`doNotCall.addMany`
+
+Put up to 500 numbers on your Do Not Call list. The reply says what happened to each.
+
+**Risk:** `write`
+
+```ts
+await corsair.phoneburner.api.doNotCall.addMany({
+	body: {
+		numbers: ['5125550143', '5125550199'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  numbers: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `Record<string \| number, string \| number> \| null` | No | — |
+
+
+
+---
+
+## check
+
+`doNotCall.check`
+
+Check whether a number is on your Do Not Call list or on the list PhoneBurner keeps for everyone.
+
+**Risk:** `read`
+
+```ts
+await corsair.phoneburner.api.doNotCall.check({ phone: '5125550143' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `phone` | `string` | Yes | Digits only, such as 5125550143. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `phone` | `string \| number \| null` | No | — |
+| `is_global_dnc` | `boolean \| number \| string \| null` | No | — |
+| `created` | `string \| number \| null` | No | — |
+| `_links` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="_links full type">
+
+```text
+{
+  self?: {
+    href?: string | number | null
+  } | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## checkMany
+
+`doNotCall.checkMany`
+
+Check up to 500 numbers. false also comes back for a number that is too short to check.
+
+**Risk:** `read`
+
+```ts
+await corsair.phoneburner.api.doNotCall.checkMany({
+	body: {
+		numbers: ['5125550143'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  numbers: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `Record<string \| number, boolean \| number \| string> \| null` | No | — |
+
+
+
+---
+
+## list
+
+`doNotCall.list`
+
+List the numbers on your Do Not Call list.
+
+**Risk:** `read`
+
+```ts
+await corsair.phoneburner.api.doNotCall.list({ page: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | — |
+| `per_page` | `number` | No | How many to return. The default is 100. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `string \| number \| null` | No | — |
+| `per_page` | `string \| number \| null` | No | — |
+| `total` | `string \| number \| null` | No | — |
+| `total_pages` | `string \| number \| null` | No | — |
+| `include_global` | `boolean \| number \| string \| null` | No | — |
+| `_links` | `object \| null` | No | — |
+| `_embedded` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="_links full type">
+
+```text
+{
+  self?: {
+    href?: string | number | null
+  } | null,
+  first?: {
+    href?: string | number | null
+  } | null,
+  last?: {
+    href?: string | number | null
+  } | null,
+  next?: {
+    href?: string | number | null
+  } | null,
+  prev?: {
+    href?: string | number | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="_embedded full type">
+
+```text
+{
+  entries?: {
+    phone?: string | number | null,
+    is_global_dnc?: boolean | number | string | null,
+    created?: string | number | null,
+    _links?: {
+      self?: {
+        href?: string | number | null
+      } | null
+    } | null
+  }[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## remove
+
+`doNotCall.remove`
+
+Take a number off your Do Not Call list, so the dialer can call it again. It also comes off the contacts of the owner of the list that have this number. Someone who asked not to be called may be called. PhoneBurner refuses with 409 if the person opted out themselves. still_blocked true means that it still must not be called.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.phoneburner.api.doNotCall.remove({ phone: '5125550143' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `phone` | `string` | Yes | Digits only, such as 5125550143. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `phone` | `string \| number \| null` | No | — |
+| `removed` | `boolean \| number \| string \| null` | No | — |
+| `still_blocked` | `boolean \| number \| string \| null` | No | — |
+
+
+
+---
+

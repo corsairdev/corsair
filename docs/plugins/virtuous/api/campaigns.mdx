@@ -1,0 +1,388 @@
+---
+title: "Virtuous API: Campaigns"
+sidebarTitle: "Campaigns"
+description: "Virtuous API reference for Campaigns: 6 `virtuous.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Virtuous API reference](/plugins/virtuous/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`campaigns.create`
+
+Creates a campaign. name must be unique within the organization, and ownerId must resolve to an organization user — use organizations.getCurrent to look up the id of the API user. Optionally pass projectTypeNames to auto-create a communication for each recognized channel type on the new campaign; unrecognized names are skipped.
+
+**Risk:** `write`
+
+```ts
+await corsair.virtuous.api.campaigns.create({
+	body: {
+		name: 'Bruce Wayne',
+		startDate: '2026-12-01',
+		endDate: '2026-12-01',
+		description: 'Clean water for 200 homes',
+		givingGoal: 25.5,
+		newGiverGoal: 1,
+		totalGiftGoal: 1,
+		hashtag: '#cleanwater',
+		googleAnalyticsViewId: 1,
+		googleAnalyticsCampaign: 'clean-water',
+		ownerId: 1,
+		projectTypeNames: ['Program'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string,
+  startDate: string | string,
+  endDate: string | string,
+  description?: string,
+  givingGoal?: number,
+  newGiverGoal?: number,
+  totalGiftGoal?: number,
+  hashtag?: string,
+  googleAnalyticsViewId?: string | number,
+  googleAnalyticsCampaign?: string,
+  ownerId: string | number,
+  projectTypeNames?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaignId` | `string \| number \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+| `startDateTimeUtc` | `string \| number \| null` | No | — |
+| `endDateTimeUtc` | `string \| number \| null` | No | — |
+| `givingGoal` | `number \| string \| number \| null` | No | — |
+| `newGiverGoal` | `number \| string \| number \| null` | No | — |
+| `totalGiftGoal` | `number \| string \| number \| null` | No | — |
+| `hashtag` | `string \| number \| null` | No | — |
+| `googleAnalyticsViewId` | `string \| number \| null` | No | — |
+| `googleAnalyticsCampaign` | `string \| number \| null` | No | — |
+| `ownerId` | `string \| number \| null` | No | — |
+| `isArchived` | `boolean \| string \| null` | No | — |
+| `createDateTimeUtc` | `string \| number \| null` | No | — |
+| `createdByUser` | `string \| number \| null` | No | — |
+| `modifiedDateTimeUtc` | `string \| number \| null` | No | — |
+| `modifiedByUser` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## get
+
+`campaigns.get`
+
+Returns a single campaign, including its date range and its giving, new giver, and total gift goals.
+
+**Risk:** `read`
+
+```ts
+await corsair.virtuous.api.campaigns.get({ campaignId: 4821 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaignId` | `string \| number` | Yes | The campaign identifier. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaignId` | `string \| number \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+| `startDateTimeUtc` | `string \| number \| null` | No | — |
+| `endDateTimeUtc` | `string \| number \| null` | No | — |
+| `givingGoal` | `number \| string \| number \| null` | No | — |
+| `newGiverGoal` | `number \| string \| number \| null` | No | — |
+| `totalGiftGoal` | `number \| string \| number \| null` | No | — |
+| `hashtag` | `string \| number \| null` | No | — |
+| `googleAnalyticsViewId` | `string \| number \| null` | No | — |
+| `googleAnalyticsCampaign` | `string \| number \| null` | No | — |
+| `ownerId` | `string \| number \| null` | No | — |
+| `isArchived` | `boolean \| string \| null` | No | — |
+| `createDateTimeUtc` | `string \| number \| null` | No | — |
+| `createdByUser` | `string \| number \| null` | No | — |
+| `modifiedDateTimeUtc` | `string \| number \| null` | No | — |
+| `modifiedByUser` | `string \| number \| null` | No | — |
+
+
+
+---
+
+## getQueryOptions
+
+`campaigns.getQueryOptions`
+
+Returns the fields, operators, and values you can use when building a campaign query. Use it to build the groups and conditions you send to campaigns.query.
+
+**Risk:** `read`
+
+```ts
+await corsair.virtuous.api.campaigns.getQueryOptions({});
+```
+
+**Input:** _empty object_
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `options` | `object[] \| null` | No | — |
+| `operatorOptions` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="options full type">
+
+```text
+{
+  parameter?: string | number | null,
+  type?: string | number | null,
+  operatorOptions?: {
+    operator?: string | number | null,
+    multipleValuesAllowed?: boolean | string | null,
+    valueRequired?: boolean | string | null
+  }[] | null,
+  valueOptions?: (string | number | null)[] | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="operatorOptions full type">
+
+```text
+{
+  operator?: string | number | null,
+  multipleValuesAllowed?: boolean | string | null,
+  valueRequired?: boolean | string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listSteps
+
+`campaigns.listSteps`
+
+Returns the steps defined for the campaign, in the order they run. Steps group the communications that make up a multi-touch campaign.
+
+**Risk:** `read`
+
+```ts
+await corsair.virtuous.api.campaigns.listSteps({ campaignId: 4821 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaignId` | `string \| number` | Yes | The campaign identifier. |
+
+
+
+**Output:** `(string \| number \| null)[]`
+
+
+---
+
+## query
+
+`campaigns.query`
+
+To see which options can be sent, use campaigns.getQueryOptions. If requests are timing out, you may be asking for too many items at once. The max take is 1,000.
+
+**Risk:** `read`
+
+```ts
+await corsair.virtuous.api.campaigns.query({
+	skip: 0,
+	take: 25,
+	body: { sortBy: 'Id', descending: true },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `skip` | `number` | No | How many records to skip. |
+| `take` | `number` | No | How many records to return, at most 1,000. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  groups?: {
+    conditions: {
+      parameter: string,
+      operator: string,
+      value?: string,
+      secondaryValue?: string,
+      values?: string[]
+    }[]
+  }[],
+  sortBy?: string,
+  descending?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `list` | `object[]` | Yes | — |
+| `total` | `number \| string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="list full type">
+
+```text
+{
+  campaignId?: string | number | null,
+  name?: string | number | null,
+  description?: string | number | null,
+  startDateTimeUtc?: string | number | null,
+  endDateTimeUtc?: string | number | null,
+  givingGoal?: number | string | number | null,
+  newGiverGoal?: number | string | number | null,
+  totalGiftGoal?: number | string | number | null,
+  hashtag?: string | number | null,
+  googleAnalyticsViewId?: string | number | null,
+  googleAnalyticsCampaign?: string | number | null,
+  ownerId?: string | number | null,
+  isArchived?: boolean | string | null,
+  createDateTimeUtc?: string | number | null,
+  createdByUser?: string | number | null,
+  modifiedDateTimeUtc?: string | number | null,
+  modifiedByUser?: string | number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## replace
+
+`campaigns.replace`
+
+Write a whole campaign. Every field you leave out is cleared, so read it first and send each value you want to keep. The read calls the dates startDateTimeUtc and endDateTimeUtc. Send them as startDate and endDate.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.virtuous.api.campaigns.replace({
+	campaignId: 4821,
+	body: {
+		name: 'Bruce Wayne',
+		startDate: '2026-12-01',
+		endDate: '2026-12-01',
+		description: 'Clean water for 200 homes',
+		givingGoal: 25.5,
+		newGiverGoal: 1,
+		totalGiftGoal: 1,
+		hashtag: '#cleanwater',
+		googleAnalyticsViewId: 1,
+		googleAnalyticsCampaign: 'clean-water',
+		ownerId: 1,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaignId` | `string \| number` | Yes | The campaign identifier. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string,
+  startDate: string | string,
+  endDate: string | string,
+  description?: string | null,
+  givingGoal?: number | null,
+  newGiverGoal?: number | null,
+  totalGiftGoal?: number | null,
+  hashtag?: string | null,
+  googleAnalyticsViewId?: string | number | null,
+  googleAnalyticsCampaign?: string | null,
+  ownerId: string | number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `campaignId` | `string \| number \| null` | No | — |
+| `name` | `string \| number \| null` | No | — |
+| `description` | `string \| number \| null` | No | — |
+| `startDateTimeUtc` | `string \| number \| null` | No | — |
+| `endDateTimeUtc` | `string \| number \| null` | No | — |
+| `givingGoal` | `number \| string \| number \| null` | No | — |
+| `newGiverGoal` | `number \| string \| number \| null` | No | — |
+| `totalGiftGoal` | `number \| string \| number \| null` | No | — |
+| `hashtag` | `string \| number \| null` | No | — |
+| `googleAnalyticsViewId` | `string \| number \| null` | No | — |
+| `googleAnalyticsCampaign` | `string \| number \| null` | No | — |
+| `ownerId` | `string \| number \| null` | No | — |
+| `isArchived` | `boolean \| string \| null` | No | — |
+| `createDateTimeUtc` | `string \| number \| null` | No | — |
+| `createdByUser` | `string \| number \| null` | No | — |
+| `modifiedDateTimeUtc` | `string \| number \| null` | No | — |
+| `modifiedByUser` | `string \| number \| null` | No | — |
+
+
+
+---
+

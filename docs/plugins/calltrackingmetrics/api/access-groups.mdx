@@ -1,0 +1,425 @@
+---
+title: "CallTrackingMetrics API: Access Groups"
+sidebarTitle: "Access Groups"
+description: "CallTrackingMetrics API reference for Access Groups: 5 `calltrackingmetrics.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [CallTrackingMetrics API reference](/plugins/calltrackingmetrics/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`accessGroups.create`
+
+Make an access group. It changes what its users can see.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.calltrackingmetrics.api.accessGroups.create({
+	body: {
+		name: 'Sales',
+		tracking_numbers: ['+13236939222'],
+		users: ['jane@example.org'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string \| number` | No | Account to use. Leave it out for the account you connected. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string,
+  tracking_numbers?: string[],
+  users?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string` | Yes | — |
+| `access_group` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="access_group full type">
+
+```text
+{
+  name?: string | null,
+  id?: string | number | null,
+  tracking_numbers?: (string | null)[] | null,
+  tracking_sources?: JsonValue[] | null,
+  schedules?: JsonValue[] | null,
+  users?: (string | null)[] | null,
+  accounts?: JsonValue[] | null,
+  call_log_columns?: {
+    caller_edit_actions_column?: boolean | null,
+    caller_can_callback?: boolean | null,
+    caller_cannot_see_profile?: boolean | null,
+    caller_column?: boolean | null,
+    caller_cannot_see_tags?: boolean | null,
+    caller_cannot_write_tags?: boolean | null,
+    caller_message_body?: boolean | null,
+    caller_source_column?: boolean | null,
+    caller_source_name_hidden?: boolean | null,
+    caller_source_detail_column?: boolean | null,
+    caller_csr_column?: boolean | null,
+    caller_cannot_write_score?: boolean | null,
+    caller_audio_column?: boolean | null,
+    caller_audio_playback_visible?: boolean | null,
+    caller_audio_hide_download_links?: boolean | null,
+    caller_metrics_column?: boolean | null,
+    caller_called_column?: boolean | null,
+    caller_call_flow_column?: boolean | null,
+    caller_actions_column?: boolean | null,
+    caller_can_email?: boolean | null,
+    caller_can_block?: boolean | null,
+    caller_can_exclude?: boolean | null,
+    caller_view_direction?: boolean | null
+  } | null,
+  receiving_numbers?: JsonValue[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`accessGroups.get`
+
+Get one access group.
+
+**Risk:** `read`
+
+```ts
+await corsair.calltrackingmetrics.api.accessGroups.get({ access_group_id: 'ACS2B62EBDF764D40D0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string \| number` | No | Account to use. Leave it out for the account you connected. |
+| `access_group_id` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `name` | `string \| null` | No | — |
+| `id` | `string \| number` | Yes | — |
+| `tracking_numbers` | `(string \| null)[] \| null` | No | — |
+| `tracking_sources` | `JsonValue[] \| null` | No | — |
+| `schedules` | `JsonValue[] \| null` | No | — |
+| `users` | `(string \| null)[]` | Yes | — |
+| `accounts` | `JsonValue[]` | Yes | — |
+| `call_log_columns` | `object \| null` | No | — |
+| `receiving_numbers` | `JsonValue[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="call_log_columns full type">
+
+```text
+{
+  caller_edit_actions_column?: boolean | null,
+  caller_can_callback?: boolean | null,
+  caller_cannot_see_profile?: boolean | null,
+  caller_column?: boolean | null,
+  caller_cannot_see_tags?: boolean | null,
+  caller_cannot_write_tags?: boolean | null,
+  caller_message_body?: boolean | null,
+  caller_source_column?: boolean | null,
+  caller_source_name_hidden?: boolean | null,
+  caller_source_detail_column?: boolean | null,
+  caller_csr_column?: boolean | null,
+  caller_cannot_write_score?: boolean | null,
+  caller_audio_column?: boolean | null,
+  caller_audio_playback_visible?: boolean | null,
+  caller_audio_hide_download_links?: boolean | null,
+  caller_metrics_column?: boolean | null,
+  caller_called_column?: boolean | null,
+  caller_call_flow_column?: boolean | null,
+  caller_actions_column?: boolean | null,
+  caller_can_email?: boolean | null,
+  caller_can_block?: boolean | null,
+  caller_can_exclude?: boolean | null,
+  caller_view_direction?: boolean | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`accessGroups.list`
+
+List access groups, which limit what people see.
+
+**Risk:** `read`
+
+```ts
+await corsair.calltrackingmetrics.api.accessGroups.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string \| number` | No | Account to use. Leave it out for the account you connected. |
+| `page` | `number` | No | Page number, from 1. |
+| `per_page` | `number` | No | Records on a page. 10 without it, 100 at most. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number \| string \| null` | No | — |
+| `per_page` | `number \| string \| null` | No | — |
+| `total_entries` | `number \| string \| null` | No | — |
+| `total_pages` | `number \| string \| null` | No | — |
+| `next_page` | `JsonValue \| null` | No | — |
+| `previous_page` | `JsonValue \| null` | No | — |
+| `access_groups` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="access_groups full type">
+
+```text
+{
+  name?: string | null,
+  id?: string | number | null,
+  tracking_numbers?: (string | null)[] | null,
+  tracking_sources?: JsonValue[] | null,
+  schedules?: JsonValue[] | null,
+  users?: (string | null)[] | null,
+  accounts?: JsonValue[] | null,
+  call_log_columns?: {
+    caller_edit_actions_column?: boolean | null,
+    caller_can_callback?: boolean | null,
+    caller_cannot_see_profile?: boolean | null,
+    caller_column?: boolean | null,
+    caller_cannot_see_tags?: boolean | null,
+    caller_cannot_write_tags?: boolean | null,
+    caller_message_body?: boolean | null,
+    caller_source_column?: boolean | null,
+    caller_source_name_hidden?: boolean | null,
+    caller_source_detail_column?: boolean | null,
+    caller_csr_column?: boolean | null,
+    caller_cannot_write_score?: boolean | null,
+    caller_audio_column?: boolean | null,
+    caller_audio_playback_visible?: boolean | null,
+    caller_audio_hide_download_links?: boolean | null,
+    caller_metrics_column?: boolean | null,
+    caller_called_column?: boolean | null,
+    caller_call_flow_column?: boolean | null,
+    caller_actions_column?: boolean | null,
+    caller_can_email?: boolean | null,
+    caller_can_block?: boolean | null,
+    caller_can_exclude?: boolean | null,
+    caller_view_direction?: boolean | null
+  } | null,
+  receiving_numbers?: JsonValue[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## remove
+
+`accessGroups.remove`
+
+Delete an access group. Its limits no longer apply.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.calltrackingmetrics.api.accessGroups.remove({ access_group_id: 'ACS2B62EBDF764D40D0' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string \| number` | No | Account to use. Leave it out for the account you connected. |
+| `access_group_id` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string` | Yes | — |
+| `access_group` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="access_group full type">
+
+```text
+{
+  name?: string | null,
+  id?: string | number | null,
+  tracking_numbers?: (string | null)[] | null,
+  tracking_sources?: JsonValue[] | null,
+  schedules?: JsonValue[] | null,
+  users?: (string | null)[] | null,
+  accounts?: JsonValue[] | null,
+  call_log_columns?: {
+    caller_edit_actions_column?: boolean | null,
+    caller_can_callback?: boolean | null,
+    caller_cannot_see_profile?: boolean | null,
+    caller_column?: boolean | null,
+    caller_cannot_see_tags?: boolean | null,
+    caller_cannot_write_tags?: boolean | null,
+    caller_message_body?: boolean | null,
+    caller_source_column?: boolean | null,
+    caller_source_name_hidden?: boolean | null,
+    caller_source_detail_column?: boolean | null,
+    caller_csr_column?: boolean | null,
+    caller_cannot_write_score?: boolean | null,
+    caller_audio_column?: boolean | null,
+    caller_audio_playback_visible?: boolean | null,
+    caller_audio_hide_download_links?: boolean | null,
+    caller_metrics_column?: boolean | null,
+    caller_called_column?: boolean | null,
+    caller_call_flow_column?: boolean | null,
+    caller_actions_column?: boolean | null,
+    caller_can_email?: boolean | null,
+    caller_can_block?: boolean | null,
+    caller_can_exclude?: boolean | null,
+    caller_view_direction?: boolean | null
+  } | null,
+  receiving_numbers?: JsonValue[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`accessGroups.update`
+
+Change an access group. Send the whole list of numbers or users, because it can replace the saved one.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.calltrackingmetrics.api.accessGroups.update({
+	access_group_id: 'ACS2B62EBDF764D40D0',
+	body: { name: 'Sales' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string \| number` | No | Account to use. Leave it out for the account you connected. |
+| `access_group_id` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name?: string,
+  tracking_numbers?: string[],
+  users?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `status` | `string` | Yes | — |
+| `access_group` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="access_group full type">
+
+```text
+{
+  name?: string | null,
+  id?: string | number | null,
+  tracking_numbers?: (string | null)[] | null,
+  tracking_sources?: JsonValue[] | null,
+  schedules?: JsonValue[] | null,
+  users?: (string | null)[] | null,
+  accounts?: JsonValue[] | null,
+  call_log_columns?: {
+    caller_edit_actions_column?: boolean | null,
+    caller_can_callback?: boolean | null,
+    caller_cannot_see_profile?: boolean | null,
+    caller_column?: boolean | null,
+    caller_cannot_see_tags?: boolean | null,
+    caller_cannot_write_tags?: boolean | null,
+    caller_message_body?: boolean | null,
+    caller_source_column?: boolean | null,
+    caller_source_name_hidden?: boolean | null,
+    caller_source_detail_column?: boolean | null,
+    caller_csr_column?: boolean | null,
+    caller_cannot_write_score?: boolean | null,
+    caller_audio_column?: boolean | null,
+    caller_audio_playback_visible?: boolean | null,
+    caller_audio_hide_download_links?: boolean | null,
+    caller_metrics_column?: boolean | null,
+    caller_called_column?: boolean | null,
+    caller_call_flow_column?: boolean | null,
+    caller_actions_column?: boolean | null,
+    caller_can_email?: boolean | null,
+    caller_can_block?: boolean | null,
+    caller_can_exclude?: boolean | null,
+    caller_view_direction?: boolean | null
+  } | null,
+  receiving_numbers?: JsonValue[] | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

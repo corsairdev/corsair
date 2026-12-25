@@ -1,0 +1,409 @@
+---
+title: "Prefect API: Teams"
+sidebarTitle: "Teams"
+description: "Prefect API reference for Teams: 7 `prefect.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Prefect API reference](/plugins/prefect/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addMembers
+
+`teams.addMembers`
+
+Add people or service accounts to a team, which gives them the team's access.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.prefect.api.teams.addMembers({
+	id: '9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d',
+	body: {
+		members: [{ member_id: '3b1f8e40-2f4c-4d57-8f43-5ad0f2e7c911', member_type: 'user' }],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  members: {
+    member_id: string | number,
+    member_type: user | service_account
+  }[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `JsonValue`
+
+
+---
+
+## create
+
+`teams.create`
+
+Create an empty team.
+
+**Risk:** `write`
+
+```ts
+await corsair.prefect.api.teams.create({
+	body: { name: 'Data platform', description: 'Runs the pipelines' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string,
+  description?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `created` | `string \| null \| null` | No | — |
+| `updated` | `string \| null \| null` | No | — |
+| `account_id` | `string \| number \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `description` | `string \| null \| null` | No | — |
+| `workos_directory_group_id` | `string \| number \| null \| null` | No | — |
+| `memberships` | `object[] \| null` | No | — |
+| `workspaces` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="memberships full type">
+
+```text
+{
+  id?: string | number | null,
+  handle?: string | null,
+  name?: string | null,
+  email?: string | null | null,
+  type?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="workspaces full type">
+
+```text
+{
+  workspace_id?: string | number | null,
+  workspace_handle?: string | null,
+  workspace_role_id?: string | number | null,
+  workspace_role_name?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## get
+
+`teams.get`
+
+Get one team with its members.
+
+**Risk:** `read`
+
+```ts
+await corsair.prefect.api.teams.get({ id: '9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `created` | `string \| null \| null` | No | — |
+| `updated` | `string \| null \| null` | No | — |
+| `account_id` | `string \| number \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `description` | `string \| null \| null` | No | — |
+| `workos_directory_group_id` | `string \| number \| null \| null` | No | — |
+| `memberships` | `object[] \| null` | No | — |
+| `workspaces` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="memberships full type">
+
+```text
+{
+  id?: string | number | null,
+  handle?: string | null,
+  name?: string | null,
+  email?: string | null | null,
+  type?: string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="workspaces full type">
+
+```text
+{
+  workspace_id?: string | number | null,
+  workspace_handle?: string | null,
+  workspace_role_id?: string | number | null,
+  workspace_role_name?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`teams.list`
+
+List teams. Uses limit and offset.
+
+**Risk:** `read`
+
+```ts
+await corsair.prefect.api.teams.list({
+	body: { limit: 50, offset: 0 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | No | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  teams?: {
+    id?: {
+      any_?: string[] | null
+    } | null,
+    name?: {
+      any_?: string[] | null,
+      like_?: string | null
+    } | null,
+    directory_id?: {
+      any_?: string[] | null
+    } | null,
+    workspace_id?: {
+      any_?: string[] | null
+    } | null,
+    workspace_role_id?: {
+      any_?: string[] | null
+    } | null,
+    member_id?: {
+      any_?: string[] | null
+    } | null
+  },
+  users?: {
+    id?: {
+      any_?: string[] | null,
+      not_any_?: string[] | null
+    } | null,
+    email?: {
+      any_?: string[] | null,
+      like_?: string | null
+    } | null,
+    handle?: {
+      any_?: string[] | null,
+      like_?: string | null
+    } | null,
+    name?: {
+      like_?: string | null
+    } | null
+  },
+  bots?: {
+    id?: {
+      any_?: string[] | null
+    } | null,
+    name?: {
+      any_?: string[] | null,
+      like_?: string | null
+    } | null
+  },
+  sort?: NAME_ASC | NAME_DESC | CREATED_ASC | CREATED_DESC | null,
+  limit?: number,
+  offset?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | number | null,
+  created?: string | null | null,
+  updated?: string | null | null,
+  account_id?: string | number | null,
+  name?: string | null,
+  description?: string | null | null,
+  workos_directory_group_id?: string | number | null | null,
+  memberships?: {
+    id?: string | number | null,
+    handle?: string | null,
+    name?: string | null,
+    email?: string | null | null,
+    type?: string | null
+  }[] | null,
+  workspaces?: {
+    workspace_id?: string | number | null,
+    workspace_handle?: string | null,
+    workspace_role_id?: string | number | null,
+    workspace_role_name?: string | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## remove
+
+`teams.remove`
+
+Delete a team. Its members lose the access the team gave them.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.prefect.api.teams.remove({ id: '9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## removeMember
+
+`teams.removeMember`
+
+Take someone out of a team. They lose the team's access.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.prefect.api.teams.removeMember({ team_id: '9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d', actor_id: '3b1f8e40-2f4c-4d57-8f43-5ad0f2e7c911' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `team_id` | `string \| number` | Yes | — |
+| `actor_id` | `string \| number` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## update
+
+`teams.update`
+
+Rename a team or change its description. Send both. Prefect does not document whether a description you leave out stays.
+
+**Risk:** `write`
+
+```ts
+await corsair.prefect.api.teams.update({
+	id: '9f8b7c6d-5e4f-4a2b-9c0d-9e8f7a6b5c4d',
+	body: { name: 'Data platform', description: 'Runs the pipelines' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| number` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string,
+  description?: string | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `JsonValue`
+
+
+---
+

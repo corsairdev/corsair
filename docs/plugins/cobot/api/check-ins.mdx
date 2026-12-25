@@ -1,0 +1,233 @@
+---
+title: "Cobot API: Check Ins"
+sidebarTitle: "Check Ins"
+description: "Cobot API reference for Check Ins: 3 `cobot.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Cobot API reference](/plugins/cobot/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## checkOut
+
+`checkIns.checkOut`
+
+Check a member out of a space.
+
+**Risk:** `write`
+
+```ts
+await corsair.cobot.api.checkIns.checkOut({ check_in_id: '99da6cb66b5e6b39007690854fd66df9' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `check_in_id` | `string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  type?: string | null,
+  id?: number | string | null,
+  attributes?: {
+    validFrom?: string | null,
+    validUntil?: string | null
+  } | null,
+  relationships?: {
+    space?: {
+      data?: {
+        id?: number | string | null,
+        type?: string | null
+      } | null
+    } | null,
+    membership?: {
+      data?: {
+        id?: number | string | null,
+        type?: string | null
+      } | null
+    } | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## create
+
+`checkIns.create`
+
+Check a member in at a space with their check-in token. It can use up one of their time passes.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.cobot.api.checkIns.create({
+	body: { checkInToken: '0815', space_id: '99da6cb66b5e6b39007690854fd66df9' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  checkInToken: string,
+  space_id: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  type?: string | null,
+  id?: number | string | null,
+  attributes?: {
+    validFrom?: string | null,
+    validUntil?: string | null
+  } | null,
+  relationships?: {
+    space?: {
+      data?: {
+        id?: number | string | null,
+        type?: string | null
+      } | null
+    } | null,
+    membership?: {
+      data?: {
+        id?: number | string | null,
+        type?: string | null
+      } | null
+    } | null
+  } | null
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## getCurrent
+
+`checkIns.getCurrent`
+
+Read the current check-in that belongs to a check-in token.
+
+**Risk:** `read`
+
+```ts
+await corsair.cobot.api.checkIns.getCurrent({ space_id: '99da6cb66b5e6b39007690854fd66df9', check_in_token: '0815', page_size: 50 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `space_id` | `string` | Yes | — |
+| `check_in_token` | `string` | Yes | A check-in token of the membership the check-ins belong to. Check-in tokens are created via the check-in token API and are typically MAC addresses or RFID tokens. |
+| `page_size` | `number` | No | How many to return. The default is 72. |
+| `page_number` | `number` | No | The next page while currentPage is below totalPages in meta. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `meta` | `object \| null` | No | — |
+| `links` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  type?: string | null,
+  id?: number | string | null,
+  attributes?: {
+    validFrom?: string | null,
+    validUntil?: string | null
+  } | null,
+  relationships?: {
+    space?: {
+      data?: {
+        id?: number | string | null,
+        type?: string | null
+      } | null
+    } | null,
+    membership?: {
+      data?: {
+        id?: number | string | null,
+        type?: string | null
+      } | null
+    } | null
+  } | null
+}[]
+```
+</Accordion>
+
+<Accordion title="meta full type">
+
+```text
+{
+  totalPages?: number | string | null,
+  currentPage?: number | string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="links full type">
+
+```text
+{
+  first?: string | null,
+  prev?: string | null,
+  self?: string | null,
+  next?: string | null,
+  last?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+

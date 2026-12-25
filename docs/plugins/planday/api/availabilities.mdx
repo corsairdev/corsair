@@ -1,0 +1,285 @@
+---
+title: "Planday API: Availabilities"
+sidebarTitle: "Availabilities"
+description: "Planday API reference for Availabilities: 5 `planday.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Planday API reference](/plugins/planday/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`availabilities.create`
+
+Set whether an employee can work on a day. It replaces the entry that the day already has, also one the employee made. Look with availabilities.listForEmployee first.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.planday.api.availabilities.create({ employeeId: 614517, status: 'Unavailable', date: '2027-03-01' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `employeeId` | `string \| number` | Yes | Employee Id |
+| `status` | `Unavailable \| Available` | Yes | Whether the employee is available or unavailable |
+| `description` | `string \| null` | No | Description. When the portal uses interval availability, it must be one of the portal's allowed descriptions |
+| `startTime` | `string \| null` | No | Start time. Only allowed when the portal uses time-based availability. Use HH:mm format |
+| `endTime` | `string \| null` | No | End time. Only allowed when the portal uses time-based availability. Use HH:mm format |
+| `date` | `string` | Yes | Date of the availability. Use yyyy-mm-dd format |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  employeeId?: string | number | null,
+  date?: string | number | null,
+  status?: string | number | null,
+  startTime?: string | number | null,
+  endTime?: string | number | null,
+  description?: string | number | null,
+  locked?: boolean | number | string | null,
+  alreadyWorking?: boolean | number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`availabilities.delete`
+
+Delete an availability entry of an employee.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.planday.api.availabilities.delete({ employeeId: 614517, availabilityId: 4410 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `employeeId` | `string \| number` | Yes | Employee Id |
+| `availabilityId` | `string \| number` | Yes | Availability Id |
+
+
+
+**Output:** `null`
+
+
+---
+
+## list
+
+`availabilities.list`
+
+List when employees can and cannot work.
+
+**Risk:** `read`
+
+```ts
+await corsair.planday.api.availabilities.list({ from: '2027-03-01', to: '2027-03-07' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `departmentId` | `(string \| number)[]` | No | Return records for employees in the given departments (at most 50; every value must be a whole number). When omitted, all departments where the caller can edit shifts are included |
+| `isAvailable` | `boolean` | No | Return only available (true) or only unavailable (false) records |
+| `hasShift` | `boolean` | No | Return only records on dates where the employee already has (true) or has no (false) shift |
+| `from` | `string` | Yes | Return records from given date (inclusive). Use yyyy-mm-dd format |
+| `to` | `string` | Yes | Return records till given date (inclusive). Use yyyy-mm-dd format. The period can be at most 31 days |
+| `offset` | `number` | No | Skip first "offset" records (for paging purposes) |
+| `limit` | `number` | No | Return no more than "limit" records. Maximum of 50 records per request |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `paging` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  employeeId?: string | number | null,
+  date?: string | number | null,
+  status?: string | number | null,
+  startTime?: string | number | null,
+  endTime?: string | number | null,
+  description?: string | number | null,
+  locked?: boolean | number | string | null,
+  alreadyWorking?: boolean | number | string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="paging full type">
+
+```text
+{
+  offset?: number | string | null,
+  limit?: number | string | null,
+  total?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listForEmployee
+
+`availabilities.listForEmployee`
+
+List when one employee can and cannot work.
+
+**Risk:** `read`
+
+```ts
+await corsair.planday.api.availabilities.listForEmployee({ employeeId: 614517, from: '2027-03-01', to: '2027-03-07' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `employeeId` | `string \| number` | Yes | Employee Id |
+| `from` | `string` | Yes | Return records from given date (inclusive). Use yyyy-mm-dd format |
+| `to` | `string` | Yes | Return records till given date (inclusive). Use yyyy-mm-dd format. The period can be at most 31 days |
+| `offset` | `number` | No | Skip first "offset" records (for paging purposes) |
+| `limit` | `number` | No | Return no more than "limit" records. Maximum of 50 records per request |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `paging` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  employeeId?: string | number | null,
+  date?: string | number | null,
+  status?: string | number | null,
+  startTime?: string | number | null,
+  endTime?: string | number | null,
+  description?: string | number | null,
+  locked?: boolean | number | string | null,
+  alreadyWorking?: boolean | number | string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="paging full type">
+
+```text
+{
+  offset?: number | string | null,
+  limit?: number | string | null,
+  total?: number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`availabilities.update`
+
+Replace whether an employee can work on a day, with the description and times. null clears one of them. The lock stays unless locked is given.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.planday.api.availabilities.update({
+	employeeId: 614517,
+	availabilityId: 4410,
+	status: 'Available',
+	description: null,
+	startTime: '08:00',
+	endTime: '16:00',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `employeeId` | `string \| number` | Yes | Employee Id |
+| `availabilityId` | `string \| number` | Yes | Availability Id |
+| `status` | `Unavailable \| Available` | Yes | Whether the employee is available or unavailable |
+| `description` | `string \| null` | Yes | Description. When the portal uses interval availability, it must be one of the portal's allowed descriptions |
+| `startTime` | `string \| null` | Yes | Start time. Only allowed when the portal uses time-based availability. Use HH:mm format |
+| `endTime` | `string \| null` | Yes | End time. Only allowed when the portal uses time-based availability. Use HH:mm format |
+| `locked` | `boolean \| null` | No | Whether the availability is locked. When omitted, the current lock state is kept |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object \| null` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  id?: string | number | null,
+  employeeId?: string | number | null,
+  date?: string | number | null,
+  status?: string | number | null,
+  startTime?: string | number | null,
+  endTime?: string | number | null,
+  description?: string | number | null,
+  locked?: boolean | number | string | null,
+  alreadyWorking?: boolean | number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
