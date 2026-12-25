@@ -217,6 +217,7 @@ it.each(['nodes.delete', 'nodes.deleteMirror'] as const)(
 	},
 );
 it.each<[string, Json, string]>([
+	['nodes.mirror', { id: '1', body: { parent_id: 'inbox' } }, 'body.parent_id'],
 	['nodes.update', { id: '1', body: {} }, 'body'],
 	['nodes.create', { body: { name: 'a', position: -1 } }, 'body.position'],
 	['nodes.move', { id: '1', body: {} }, 'body.parent_id'],

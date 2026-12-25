@@ -11,6 +11,8 @@ const segment = identifier.refine(
 );
 // Amounts and counts come back as numbers or as decimal text.
 const numeric = z.union([z.number(), z.string()]);
+// Below, z.json() and open records stand where the reference gives no fixed shape,
+// or where the keys are the customer's own.
 // A pasted address of a node, such as https://workflowy.com/#/d8754237b505, names
 // it by the last part.
 const nodeId = z
@@ -97,9 +99,11 @@ export const workflowyEndpointInputSchemas = {
 	'nodes.mirror': z.strictObject({
 		id: nodeId,
 		body: z.strictObject({
-			parent_id: nodeId.describe(
-				'The full ID of a node. Words such as inbox do not work here.',
-			),
+			parent_id: z
+				.guid()
+				.describe(
+					'The full ID of a node. Words such as inbox do not work here.',
+				),
 			position: z.enum(['top', 'bottom']).optional(),
 		}),
 	}),
