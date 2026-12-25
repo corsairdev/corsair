@@ -761,6 +761,7 @@ export const BaseProviders = [
 	'meraki',
 	'metricool',
 	'onepagecrm',
+	'onfleet',
 	'ontraport',
 	'ovhcloud',
 	'pipefy',
@@ -2582,6 +2583,7 @@ export const ProviderDisplayNames = {
 	meraki: 'Cisco Meraki',
 	metricool: 'Metricool',
 	onepagecrm: 'OnePageCRM',
+	onfleet: 'Onfleet',
 	ontraport: 'Ontraport',
 	ovhcloud: 'OVHcloud',
 	pipefy: 'Pipefy',
@@ -4410,6 +4412,7 @@ export type AllProviders =
 	| 'meraki'
 	| 'metricool'
 	| 'onepagecrm'
+	| 'onfleet'
 	| 'ontraport'
 	| 'ovhcloud'
 	| 'pipefy'
