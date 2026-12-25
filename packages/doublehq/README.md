@@ -27,7 +27,7 @@ pnpm add @corsair-dev/doublehq
 | `clients.listSummaries` | `doublehq.api.clients.listSummaries` | `read` | List clients with their custom columns and open questions. |
 | `clients.replaceDetails` | `doublehq.api.clients.replaceDetails` | `destructive` | Replace the details page of a client with new HTML. Read it with clients.getDetails first, since the old text is gone. |
 | `closes.count` | `doublehq.api.closes.count` | `read` | Count month-end closes. |
-| `closes.create` | `doublehq.api.closes.create` | `write` | Open a close for a client, for the month in monthDate. |
+| `closes.create` | `doublehq.api.closes.create` | `write` | Open a close for a client. Without monthDate it is the next period of the client. |
 | `closes.list` | `doublehq.api.closes.list` | `read` | List month-end closes with their status, people, due date and progress. |
 | `closes.listForClient` | `doublehq.api.closes.listForClient` | `read` | List the closes of one client, or find one by year and month. |
 | `comments.count` | `doublehq.api.comments.count` | `read` | Count comments. |

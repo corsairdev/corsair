@@ -69,7 +69,8 @@ export const routes = {
 		path: '/api/clients/{clientId}/end-closes',
 		body: 'json',
 		riskLevel: 'write',
-		description: 'Open a close for a client, for the month in monthDate.',
+		description:
+			'Open a close for a client. Without monthDate it is the next period of the client.',
 	},
 	'files.listWithLinks': {
 		method: 'GET',

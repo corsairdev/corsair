@@ -811,6 +811,7 @@ export const doublehqEndpointInputSchemas = {
 				/^(0[1-9]|1[0-2])-\d{4}$/,
 				'Give the month as MM-YYYY, such as 05-2027',
 			)
+			.optional()
 			.describe(
 				"The period to create the close for, in MM-YYYY format. Cannot be more than one month in the future for monthly clients, one quarter in the future for quarterly clients, or one year in the future for annual clients. Defaults to the next period based on the client's fiscal settings. For quarterly clients, must also fall on a valid quarter-end month.",
 			),
@@ -1332,7 +1333,18 @@ export const doublehqEndpointInputSchemas = {
 			name: z.string(),
 			type: z.enum(['number', 'formula']),
 			values: z
-				.record(z.string(), z.number())
+				.record(
+					z
+						.string()
+						.regex(
+							/^\d{4}-(0[1-9]|1[0-2])-01$/,
+							'Give each month by its first day, such as 2027-05-01',
+						),
+					z.number(),
+				)
+				.describe(
+					'Values by month, keyed by the first day of the month, such as 2027-05-01.',
+				)
 				.optional()
 				.describe('Month values keyed by first-of-month dates (YYYY-MM-01).'),
 			formula: z.string().optional().describe('Required for type formula.'),
@@ -1357,7 +1369,20 @@ export const doublehqEndpointInputSchemas = {
 			),
 			name: z.string().optional(),
 			type: z.enum(['number', 'formula']).optional(),
-			values: z.record(z.string(), z.number()).optional(),
+			values: z
+				.record(
+					z
+						.string()
+						.regex(
+							/^\d{4}-(0[1-9]|1[0-2])-01$/,
+							'Give each month by its first day, such as 2027-05-01',
+						),
+					z.number(),
+				)
+				.describe(
+					'Values by month, keyed by the first day of the month, such as 2027-05-01.',
+				)
+				.optional(),
 			formula: z.string().optional(),
 			showZeroIfError: z.boolean().optional(),
 			style: z.enum(['regular', 'bold']).optional(),

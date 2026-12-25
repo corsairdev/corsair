@@ -300,3 +300,25 @@ test('says what a refusal means without repeating it', async () => {
 	expect(String(error)).toContain('(409 Conflict): it exists already');
 	expect(String(error)).not.toContain('ana@');
 });
+
+test('months are given the way Double keys them', () => {
+	const close = inputs['closes.create'];
+	expect(close.safeParse({ clientId: 1 }).success).toBe(true);
+	expect(close.safeParse({ clientId: 1, monthDate: '05-2027' }).success).toBe(
+		true,
+	);
+	expect(close.safeParse({ clientId: 1, monthDate: '13-2027' }).success).toBe(
+		false,
+	);
+	const values = (month: string) =>
+		inputs['metrics.createVariable'].safeParse({
+			clientId: 1,
+			tabId: 'a',
+			name: 'A',
+			type: 'number',
+			values: { [month]: 1 },
+		}).success;
+	expect(values('2027-05-01')).toBe(true);
+	expect(values('2027-05')).toBe(false);
+	expect(values('2027-05-31')).toBe(false);
+});
