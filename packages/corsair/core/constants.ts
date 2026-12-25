@@ -826,6 +826,7 @@ export const BaseProviders = [
 	'teamupcalendar',
 	'temporal',
 	'tidio',
+	'trengo',
 	'typesense',
 	'unifi',
 	'hevy',
@@ -2719,6 +2720,7 @@ export const ProviderDisplayNames = {
 	teamupcalendar: 'Teamup Calendar',
 	temporal: 'Temporal',
 	tidio: 'Tidio',
+	trengo: 'Trengo',
 	typesense: 'Typesense',
 	unifi: 'UniFi',
 	hevy: 'Hevy',
@@ -4619,6 +4621,7 @@ export type AllProviders =
 	| 'teamupcalendar'
 	| 'temporal'
 	| 'tidio'
+	| 'trengo'
 	| 'typesense'
 	| 'unifi'
 	| 'hevy'
