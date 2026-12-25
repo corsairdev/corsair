@@ -104,7 +104,7 @@ export const routes = {
 		body: 'form',
 		riskLevel: 'write',
 		description:
-			'Add a person to a list. No confirmation email is asked for, so add only people who agreed. It does not ask Acumbamail to change someone who is there. Automations of the account may message the person.',
+			'Add a person to a list. No confirmation email is asked for, so add only people who agreed. It does not ask Acumbamail to change someone who is there. Acumbamail does not say what this does for someone who unsubscribed. Automations of the account may message the person.',
 	},
 	'subscribers.addWithConfirmation': {
 		method: 'POST',
@@ -112,7 +112,7 @@ export const routes = {
 		body: 'form',
 		riskLevel: 'destructive',
 		description:
-			'Add a person to a list and send them an email to confirm it. Automations of the account may message the person.',
+			'Add a person to a list and send them an email to confirm it. Acumbamail does not say what this does for someone who unsubscribed. Automations of the account may message the person.',
 	},
 	'subscribers.update': {
 		method: 'POST',
@@ -128,7 +128,7 @@ export const routes = {
 		body: 'form',
 		riskLevel: 'write',
 		description:
-			'Add up to 1000 people to a list. The reply gives an ID or an error for each one. It does not ask Acumbamail to change people who are there. Add only people who agreed. Automations of the account may message them.',
+			'Add up to 1000 people to a list. The reply gives an ID or an error for each one. It does not ask Acumbamail to change people who are there. Add only people who agreed. Acumbamail does not say what this does for someone who unsubscribed. Automations of the account may message them.',
 	},
 	'subscribers.updateMany': {
 		method: 'POST',
@@ -136,7 +136,7 @@ export const routes = {
 		body: 'form',
 		riskLevel: 'destructive',
 		description:
-			'Change the fields of up to 1000 people on a list. The reply gives an ID or an error for each one. People who are not there are added, and automations of the account may message them.',
+			'Change the fields of up to 1000 people on a list. The reply gives an ID or an error for each one. People who are not there are added, and automations of the account may message them. Acumbamail does not say what this does for someone who unsubscribed.',
 	},
 	'subscribers.delete': {
 		method: 'POST',
@@ -208,7 +208,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			'Send an email campaign to whole lists or segments, at once or at date_send.',
+			'Send an email campaign to whole lists or segments, at once or at date_send. Above the plan or the credits, Acumbamail charges by itself for each extra email, at least 1 euro.',
 	},
 	'campaigns.sendTemplate': {
 		method: 'POST',
@@ -217,7 +217,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			'Send an email campaign with a saved template to whole lists or segments, at once or at date_send.',
+			'Send an email campaign with a saved template to whole lists or segments, at once or at date_send. Above the plan or the credits, Acumbamail charges by itself for each extra email, at least 1 euro.',
 	},
 	'campaigns.list': {
 		method: 'POST',
@@ -394,7 +394,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			'Send one transactional email, at once or at program_date. The reply is the key of the email, for emails.getStatus.',
+			'Send one transactional email, at once or at program_date. The reply is the key of the email, for emails.getStatus. Above the plan or the credits, Acumbamail charges by itself for each extra email, at least 1 euro.',
 	},
 	'emails.sendCertified': {
 		method: 'POST',
@@ -403,7 +403,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			'Send a certified email, at once or at program_date. The reply is the key of the email, for emails.getStatus.',
+			'Send a certified email, at once or at program_date. The reply is the key of the email, for emails.getStatus. Above the plan or the credits, Acumbamail charges by itself for each extra email, at least 1 euro.',
 	},
 	'emails.sendMany': {
 		method: 'POST',
@@ -412,7 +412,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			'Send several transactional emails with one call. The reply has the key of each email.',
+			'Send several transactional emails with one call. The reply has the key of each email. A sentence in place of a key means that this email may not have been sent. Above the plan or the credits, Acumbamail charges by itself for each extra email, at least 1 euro.',
 	},
 	'emails.getStatus': {
 		method: 'POST',
@@ -428,7 +428,7 @@ export const routes = {
 		body: 'form',
 		riskLevel: 'destructive',
 		description:
-			'Set the web address that gets the events of a list. It takes the place of the one there. Acumbamail does not sign what it sends. Give every kind of event: Acumbamail does not say what happens to those you leave out.',
+			'Set the web address that gets the events of a list. It takes the place of the one there. Acumbamail does not sign what it sends. Say true or false for every kind of event: Acumbamail does not say what happens to one that is left out.',
 	},
 	'webhooks.setForEmail': {
 		method: 'POST',
@@ -436,7 +436,7 @@ export const routes = {
 		body: 'form',
 		riskLevel: 'destructive',
 		description:
-			'Set the web address that gets the events of transactional email. It takes the place of the one there. Acumbamail does not sign what it sends. Give every kind of event: Acumbamail does not say what happens to those you leave out.',
+			'Set the web address that gets the events of transactional email. It takes the place of the one there. Acumbamail does not sign what it sends. Say true or false for every kind of event: Acumbamail does not say what happens to one that is left out.',
 	},
 	'webhooks.getForList': {
 		method: 'POST',
@@ -481,14 +481,15 @@ export const routes = {
 		body: 'form',
 		riskLevel: 'destructive',
 		description:
-			'Turn an automation on. From then on it messages the people it applies to.',
+			'Turn an automation on. From then on it messages the people it applies to. The reply is true when it is on now. false means that it is not on: it needs a paid account, room in the plan and a published version.',
 	},
 	'automations.pause': {
 		method: 'POST',
 		path: '/api/1/pauseAutomation/',
 		body: 'form',
 		riskLevel: 'destructive',
-		description: 'Turn an automation off.',
+		description:
+			'Turn an automation off. The reply is false when it is off now.',
 	},
 	'automations.removePerson': {
 		method: 'POST',

@@ -133,14 +133,72 @@ test('does not take a message for the ID of a campaign', async () => {
 			lists: [7],
 		}),
 	);
+	expect(error.message).toContain('a message came back in place of an ID');
 	expect(error.message).toContain('Check the outcome before retrying');
 	expect(error.message).not.toContain('private');
+	reply('The sender is not verified');
+	const refused = await failed(
+		api.emails.send({
+			from_email: 'a@example.org',
+			to_email: 'b@example.org',
+			subject: 'c',
+			body: 'd',
+		}),
+	);
+	expect(refused.message).toContain('in place of the key of the email');
+	expect(refused.message).not.toContain('verified');
 	for (const id of [9876543, '9876543', { id: 9876543 }]) {
 		reply(id);
 		await expect(
 			api.templates.create({ template_name: 'a', html_content: 'b' }),
 		).resolves.toEqual(id);
 	}
+});
+
+test('says whether an automation is on, and takes nothing else for an answer', async () => {
+	const one = { automation_id: 7 };
+	for (const state of [true, false]) {
+		reply(state);
+		await expect(api.automations.activate(one)).resolves.toBe(state);
+		reply(state);
+		await expect(api.automations.pause(one)).resolves.toBe(state);
+	}
+	reply(0);
+	await expect(
+		api.automations.removePerson({ ...one, identity: 'ann@example.org' }),
+	).resolves.toBe(0);
+	// Three different operations, whatever they return.
+	const calls: (() => Promise<unknown>)[] = [
+		() => api.automations.activate(one),
+		() => api.automations.pause(one),
+		() => api.automations.removePerson({ ...one, identity: 'a' }),
+	];
+	for (const call of calls)
+		for (const answer of [null, 'Failed', {}, []]) {
+			reply(answer);
+			expect((await failed(call())).message).toContain(
+				'Check the outcome before retrying.',
+			);
+		}
+});
+
+test('a refused unsubscribe or delete is not done', async () => {
+	const who = { list_id: 7, email: 'ann@example.org' };
+	for (const answer of ['Subscriber not found', 'Unauthorized', false, 0]) {
+		// Two different operations, whatever they return.
+		const calls: (() => Promise<unknown>)[] = [
+			() => api.subscribers.unsubscribe(who),
+			() => api.lists.delete({ list_id: 7 }),
+		];
+		for (const call of calls) {
+			reply(answer);
+			expect((await failed(call())).message).toContain(
+				'Check the outcome before retrying.',
+			);
+		}
+	}
+	mock.mockResolvedValueOnce(new Response(null, { status: 200 }));
+	await expect(api.subscribers.unsubscribe(who)).resolves.toBeNull();
 });
 
 test('a list can have a field called error', async () => {
@@ -172,6 +230,12 @@ test('shows only the host of a webhook and refuses the mark', async () => {
 	const error = await failed(
 		api.webhooks.setForEmail({
 			callback_url: 'https://example.com/***',
+			delivered: true,
+			hard_bounce: true,
+			soft_bounce: true,
+			complain: true,
+			opens: false,
+			click: false,
 			active: true,
 		}),
 	);
@@ -218,6 +282,11 @@ test('refuses dates that do not exist and content given twice', async () => {
 			bee_json: '{}',
 		}),
 		api.subscribers.deleteMany({ list_id: 7, email_list: [] }),
+		// The kinds of event are missing.
+		api.webhooks.setForEmail({
+			callback_url: 'https://example.com/a',
+			active: true,
+		} as never),
 	];
 	for (const call of calls)
 		expect((await failed(call)).message).toContain('Invalid Acumbamail');

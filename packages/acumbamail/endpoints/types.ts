@@ -1,10 +1,10 @@
 import { z } from 'zod';
 
-/** One part of a path: refuses what would leave the part, such as a slash or "..". */
+/** One part of a path: refuses what would leave the part, such as a slash, "..", or either of them encoded. */
 const segment = z
 	.union([z.string().min(1), z.number()])
 	.refine(
-		(value) => !/^\.{1,2}$|[\\/\u0000-\u001f\u007f]/.test(String(value)),
+		(value) => !/^\.{1,2}$|[\\/%?#\s\u0000-\u001f\u007f]/.test(String(value)),
 		'Not a valid id',
 	);
 /** Ids are accepted as text or as a number, so one read from a reply works as it is. */
@@ -15,6 +15,12 @@ const count = z.union([z.number(), z.string()]);
 const flag = z.union([z.boolean(), z.number(), z.string()]);
 // The API reference describes these replies in words and gives no example, and lists keep fields of their own, so they are checked only as JSON.
 const open = z.json();
+// The API reference does not say what comes back. false, 0 or a word is not taken for a finished change.
+const done = z.union([
+	z.record(z.string(), z.json()),
+	z.array(z.json()),
+	z.literal(true),
+]);
 // The API reference describes these replies in words and gives no example, and lists keep fields of their own, so they are checked only as JSON.
 const map = z.record(z.string(), z.json());
 
@@ -51,7 +57,15 @@ const dayFirstSecond = z
 		'write it as 01/06/2027 09:30:00, day first',
 	);
 /** The ID of something that was made. Acumbamail can answer with a message in its place when it refused. */
-const madeId = z.union([z.number(), z.string().regex(/^\d+$/)]);
+const madeId = z.union([
+	z.number().int().positive(),
+	z.string().regex(/^[1-9]\d*$/),
+]);
+/** The key of an email. A sentence or a single short word, such as Failed, is not a key. */
+const emailKey = z.union([
+	z.number().int().positive(),
+	z.string().regex(/^(?![a-z]{1,15}$)\S+$/i),
+]);
 
 export const acumbamailEndpointInputSchemas = {
 	'lists.list': z.strictObject({}),
@@ -218,7 +232,7 @@ export const acumbamailEndpointInputSchemas = {
 		date_send: minute
 			.optional()
 			.describe(
-				'When it goes out. It goes out at once when you leave this out.',
+				'When it goes out. It goes out at once when you leave this out. Acumbamail does not say in which time zone it reads this, or what it does with a time that has passed.',
 			),
 		https: z
 			.boolean()
@@ -246,7 +260,7 @@ export const acumbamailEndpointInputSchemas = {
 		date_send: minute
 			.optional()
 			.describe(
-				'When it goes out. It goes out at once when you leave this out.',
+				'When it goes out. It goes out at once when you leave this out. Acumbamail does not say in which time zone it reads this, or what it does with a time that has passed.',
 			),
 		https: z
 			.boolean()
@@ -410,8 +424,12 @@ export const acumbamailEndpointInputSchemas = {
 		end_date: day.optional().describe('Only campaigns made until this day.'),
 	}),
 	'sms.listQuickRecipients': z.strictObject({
-		start_date: minute.describe('From.'),
-		end_date: minute.describe('Until.'),
+		start_date: minute.describe(
+			'From. Acumbamail does not say in which time zone it reads this.',
+		),
+		end_date: minute.describe(
+			'Until. Acumbamail does not say in which time zone it reads this.',
+		),
 	}),
 	'sms.get': z.strictObject({ sms_id: id.describe('ID of the text message.') }),
 	'sms.listCampaignRecipients': z.strictObject({
@@ -421,9 +439,11 @@ export const acumbamailEndpointInputSchemas = {
 		messages: z
 			.array(
 				z.strictObject({
-					recipient: z.string(),
-					body: z.string(),
-					sender: z.string(),
+					recipient: z
+						.string()
+						.describe('Phone number with + and country code.'),
+					body: z.string().describe('Text.'),
+					sender: z.string().describe('Name or number the text comes from.'),
 				}),
 			)
 			.min(1)
@@ -452,7 +472,7 @@ export const acumbamailEndpointInputSchemas = {
 			program_date: dayFirstSecond
 				.optional()
 				.describe(
-					'When it goes out. It goes out at once when you leave this out.',
+					'When it goes out. It goes out at once when you leave this out. Acumbamail does not say in which time zone it reads this, or what it does with a time that has passed.',
 				),
 		})
 		.refine((v) => (v.body === undefined) !== (v.template_id === undefined), {
@@ -482,7 +502,7 @@ export const acumbamailEndpointInputSchemas = {
 			program_date: dayFirstSecond
 				.optional()
 				.describe(
-					'When it goes out. It goes out at once when you leave this out.',
+					'When it goes out. It goes out at once when you leave this out. Acumbamail does not say in which time zone it reads this, or what it does with a time that has passed.',
 				),
 		})
 		.refine((v) => (v.body === undefined) !== (v.template_id === undefined), {
@@ -494,18 +514,32 @@ export const acumbamailEndpointInputSchemas = {
 			messages: z
 				.array(
 					z.strictObject({
-						from_email: z.string(),
-						to_email: z.string(),
-						cc_email: z.string().optional(),
-						bcc_email: z.string().optional(),
-						subject: z.string(),
-						body: z.string().optional(),
-						template_id: id.optional(),
+						from_email: z.string().describe('Address of the sender.'),
+						to_email: z.string().describe('Address of the recipient.'),
+						cc_email: z
+							.string()
+							.optional()
+							.describe('Address that gets a copy.'),
+						bcc_email: z
+							.string()
+							.optional()
+							.describe('Address that gets a hidden copy.'),
+						subject: z.string().describe('Subject.'),
+						body: z
+							.string()
+							.optional()
+							.describe('HTML of the email. Give this or template_id.'),
+						template_id: id.optional().describe('ID of the template to send.'),
 						merge_tags: z
 							.record(z.string(), z.union([z.string(), z.number()]))
-							.optional(),
-						category: z.string().optional(),
-						program_date: dayFirstSecond.optional(),
+							.optional()
+							.describe('Values for the tags in the template.'),
+						category: z.string().optional().describe('Category.'),
+						program_date: dayFirstSecond
+							.optional()
+							.describe(
+								'When it goes out. It goes out at once when you leave this out. Acumbamail does not say in which time zone it reads this, or what it does with a time that has passed.',
+							),
 					}),
 				)
 				.min(1)
@@ -527,23 +561,23 @@ export const acumbamailEndpointInputSchemas = {
 	'webhooks.setForList': z.strictObject({
 		list_id: id.describe('ID of the list.'),
 		callback_url: z.string().describe('HTTPS address that gets the events.'),
-		subscribes: z.boolean().optional().describe('People who subscribe.'),
-		unsubscribes: z.boolean().optional().describe('People who unsubscribe.'),
-		hard_bounce: z.boolean().optional().describe('Hard bounces.'),
-		soft_bounce: z.boolean().optional().describe('Soft bounces.'),
-		complain: z.boolean().optional().describe('Complaints.'),
-		opens: z.boolean().optional().describe('Opens.'),
-		click: z.boolean().optional().describe('Clicks.'),
+		subscribes: z.boolean().describe('People who subscribe.'),
+		unsubscribes: z.boolean().describe('People who unsubscribe.'),
+		hard_bounce: z.boolean().describe('Hard bounces.'),
+		soft_bounce: z.boolean().describe('Soft bounces.'),
+		complain: z.boolean().describe('Complaints.'),
+		opens: z.boolean().describe('Opens.'),
+		click: z.boolean().describe('Clicks.'),
 		active: z.boolean().describe('true turns the webhook on, false off.'),
 	}),
 	'webhooks.setForEmail': z.strictObject({
 		callback_url: z.string().describe('HTTPS address that gets the events.'),
-		delivered: z.boolean().optional().describe('Emails that arrive.'),
-		hard_bounce: z.boolean().optional().describe('Hard bounces.'),
-		soft_bounce: z.boolean().optional().describe('Soft bounces.'),
-		complain: z.boolean().optional().describe('Complaints.'),
-		opens: z.boolean().optional().describe('Opens.'),
-		click: z.boolean().optional().describe('Clicks.'),
+		delivered: z.boolean().describe('Emails that arrive.'),
+		hard_bounce: z.boolean().describe('Hard bounces.'),
+		soft_bounce: z.boolean().describe('Soft bounces.'),
+		complain: z.boolean().describe('Complaints.'),
+		opens: z.boolean().describe('Opens.'),
+		click: z.boolean().describe('Clicks.'),
 		active: z.boolean().describe('true turns the webhook on, false off.'),
 	}),
 	'webhooks.getForList': z.strictObject({
@@ -647,7 +681,7 @@ export const acumbamailEndpointOutputSchemas = {
 	'subscribers.addMany': z.array(open),
 	'subscribers.updateMany': z.array(open),
 	'subscribers.delete': z.looseObject({ email: text.nullish() }).nullable(),
-	'subscribers.deleteMany': open,
+	'subscribers.deleteMany': done,
 	'subscribers.unsubscribe': z.null(),
 	'subscribers.list': z.union([
 		z.record(
@@ -752,8 +786,8 @@ export const acumbamailEndpointOutputSchemas = {
 			}),
 		),
 	}),
-	'emails.send': z.string().min(1),
-	'emails.sendCertified': z.string().min(1),
+	'emails.send': emailKey,
+	'emails.sendCertified': emailKey,
 	'emails.sendMany': z.array(open),
 	'emails.getStatus': open,
 	'webhooks.setForList': z.union([madeId, z.looseObject({ id: madeId })]),
@@ -795,7 +829,7 @@ export const acumbamailEndpointOutputSchemas = {
 	'automations.list': open,
 	'automations.get': open,
 	'automations.getPersonHistory': open,
-	'automations.activate': open,
-	'automations.pause': open,
-	'automations.removePerson': open,
+	'automations.activate': z.boolean(),
+	'automations.pause': z.boolean(),
+	'automations.removePerson': z.number().int(),
 };

@@ -32,6 +32,20 @@ const SETTINGS: Partial<Record<Id, Loose>> = {
 	'subscribers.updateMany': { update_subscriber: true },
 };
 
+/** Acumbamail answers some refusals with a good status and a message where the ID should be. The message can hold customer data, so it is not repeated. */
+const ID = { what: 'an ID', message: /\D/ };
+const KEY = { what: 'the key of the email', message: /\s|^[a-z]{1,15}$/i };
+const MADE: Partial<Record<Id, typeof ID>> = {
+	'lists.create': ID,
+	'campaigns.send': ID,
+	'campaigns.sendTemplate': ID,
+	'templates.create': ID,
+	'templates.replace': ID,
+	'templates.duplicate': ID,
+	'emails.send': KEY,
+	'emails.sendCertified': KEY,
+};
+
 /** How a form carries a value here: flags as 1 and 0, lists of plain values by number, lists of records as JSON text. */
 // Arguments are typed per operation; here they are looked up by name.
 function written(name: string, value: unknown): unknown {
@@ -75,6 +89,11 @@ export async function send(resolved: string, id: Id, args: Loose) {
 		),
 		problem,
 	);
+	const made = MADE[id];
+	if (made && typeof reply === 'string' && made.message.test(reply))
+		throw new Error(
+			`Acumbamail ${id}: a message came back in place of ${made.what}, so it may have been refused. Check the outcome before retrying.`,
+		);
 	return id.startsWith('webhooks.get')
 		? JSON.parse(JSON.stringify(reply), (name, value) =>
 				name === 'url' || name === 'callback_url' ? hostOnly(value) : value,

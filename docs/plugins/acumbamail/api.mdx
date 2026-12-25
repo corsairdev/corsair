@@ -14,7 +14,7 @@ description: "API reference for the Acumbamail plugin in Corsair: every `acumbam
 
 `automations.activate`
 
-Turn an automation on. From then on it messages the people it applies to.
+Turn an automation on. From then on it messages the people it applies to. The reply is true when it is on now. false means that it is not on: it needs a paid account, room in the plan and a published version.
 
 **Risk:** `destructive`
 
@@ -30,7 +30,7 @@ await corsair.acumbamail.api.automations.activate({ automation_id: 25 });
 
 
 
-**Output:** `JsonValue`
+**Output:** `boolean`
 
 
 ---
@@ -118,7 +118,7 @@ await corsair.acumbamail.api.automations.list({});
 
 `automations.pause`
 
-Turn an automation off.
+Turn an automation off. The reply is false when it is off now.
 
 **Risk:** `destructive`
 
@@ -135,7 +135,7 @@ await corsair.acumbamail.api.automations.pause({ automation_id: 25 });
 
 
 
-**Output:** `JsonValue`
+**Output:** `boolean`
 
 
 ---
@@ -162,7 +162,7 @@ await corsair.acumbamail.api.automations.removePerson({ automation_id: 25, ident
 
 
 
-**Output:** `JsonValue`
+**Output:** `number`
 
 
 ---
@@ -499,7 +499,7 @@ await corsair.acumbamail.api.campaigns.listSoftBounces({ campaign_id: 25 });
 
 `campaigns.send`
 
-Send an email campaign to whole lists or segments, at once or at date_send.
+Send an email campaign to whole lists or segments, at once or at date_send. Above the plan or the credits, Acumbamail charges by itself for each extra email, at least 1 euro.
 
 **Risk:** `destructive` · **Irreversible**
 
@@ -523,7 +523,7 @@ await corsair.acumbamail.api.campaigns.send({
 | `from_email` | `string` | Yes | Address of the sender. |
 | `subject` | `string` | Yes | Subject. |
 | `lists` | `(number \| string)[]` | Yes | IDs of the lists. For a segment write s and its ID, such as s123. Not a list and a segment of it, and not two segments of one list. |
-| `date_send` | `string` | No | When it goes out. It goes out at once when you leave this out. |
+| `date_send` | `string` | No | When it goes out. It goes out at once when you leave this out. Acumbamail does not say in which time zone it reads this, or what it does with a time that has passed. |
 | `https` | `boolean` | No | true uses https in tracking links. It needs a DNS record for the IP address of Acumbamail first. |
 | `content` | `string` | Yes | HTML of the email. |
 | `tracking_urls` | `boolean` | No | Track clicks on links. true when left out. |
@@ -550,7 +550,7 @@ number | string | {
 
 `campaigns.sendTemplate`
 
-Send an email campaign with a saved template to whole lists or segments, at once or at date_send.
+Send an email campaign with a saved template to whole lists or segments, at once or at date_send. Above the plan or the credits, Acumbamail charges by itself for each extra email, at least 1 euro.
 
 **Risk:** `destructive` · **Irreversible**
 
@@ -574,7 +574,7 @@ await corsair.acumbamail.api.campaigns.sendTemplate({
 | `from_email` | `string` | Yes | Address of the sender. |
 | `subject` | `string` | Yes | Subject. |
 | `lists` | `(number \| string)[]` | Yes | IDs of the lists. For a segment write s and its ID, such as s123. Not a list and a segment of it, and not two segments of one list. |
-| `date_send` | `string` | No | When it goes out. It goes out at once when you leave this out. |
+| `date_send` | `string` | No | When it goes out. It goes out at once when you leave this out. Acumbamail does not say in which time zone it reads this, or what it does with a time that has passed. |
 | `https` | `boolean` | No | true uses https in tracking links. It needs a DNS record for the IP address of Acumbamail first. |
 | `template_id` | `string \| number` | Yes | ID of the template. |
 
@@ -647,7 +647,7 @@ await corsair.acumbamail.api.emails.getStatus({ email_key: 'abc123emailkey' });
 
 `emails.send`
 
-Send one transactional email, at once or at program_date. The reply is the key of the email, for emails.getStatus.
+Send one transactional email, at once or at program_date. The reply is the key of the email, for emails.getStatus. Above the plan or the credits, Acumbamail charges by itself for each extra email, at least 1 euro.
 
 **Risk:** `destructive` · **Irreversible**
 
@@ -673,11 +673,11 @@ await corsair.acumbamail.api.emails.send({
 | `template_id` | `string \| number` | No | ID of the template to send. |
 | `merge_tags` | `Record<string, string \| number>` | No | Values for the tags in the template. |
 | `category` | `string` | No | Category. |
-| `program_date` | `string` | No | When it goes out. It goes out at once when you leave this out. |
+| `program_date` | `string` | No | When it goes out. It goes out at once when you leave this out. Acumbamail does not say in which time zone it reads this, or what it does with a time that has passed. |
 
 
 
-**Output:** `string`
+**Output:** `number \| string`
 
 
 ---
@@ -686,7 +686,7 @@ await corsair.acumbamail.api.emails.send({
 
 `emails.sendCertified`
 
-Send a certified email, at once or at program_date. The reply is the key of the email, for emails.getStatus.
+Send a certified email, at once or at program_date. The reply is the key of the email, for emails.getStatus. Above the plan or the credits, Acumbamail charges by itself for each extra email, at least 1 euro.
 
 **Risk:** `destructive` · **Irreversible**
 
@@ -712,11 +712,11 @@ await corsair.acumbamail.api.emails.sendCertified({
 | `template_id` | `string \| number` | No | ID of the template to send. |
 | `merge_tags` | `Record<string, string \| number>` | No | Values for the tags in the template. |
 | `category` | `string` | No | Category. |
-| `program_date` | `string` | No | When it goes out. It goes out at once when you leave this out. |
+| `program_date` | `string` | No | When it goes out. It goes out at once when you leave this out. Acumbamail does not say in which time zone it reads this, or what it does with a time that has passed. |
 
 
 
-**Output:** `string`
+**Output:** `number \| string`
 
 
 ---
@@ -725,7 +725,7 @@ await corsair.acumbamail.api.emails.sendCertified({
 
 `emails.sendMany`
 
-Send several transactional emails with one call. The reply has the key of each email.
+Send several transactional emails with one call. The reply has the key of each email. A sentence in place of a key means that this email may not have been sent. Above the plan or the credits, Acumbamail charges by itself for each extra email, at least 1 euro.
 
 **Risk:** `destructive` · **Irreversible**
 
@@ -1288,8 +1288,8 @@ await corsair.acumbamail.api.sms.listQuickRecipients({ start_date: '2027-06-01 0
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `start_date` | `string` | Yes | From. |
-| `end_date` | `string` | Yes | Until. |
+| `start_date` | `string` | Yes | From. Acumbamail does not say in which time zone it reads this. |
+| `end_date` | `string` | Yes | Until. Acumbamail does not say in which time zone it reads this. |
 
 
 
@@ -1363,7 +1363,7 @@ await corsair.acumbamail.api.sms.send({
 
 `subscribers.add`
 
-Add a person to a list. No confirmation email is asked for, so add only people who agreed. It does not ask Acumbamail to change someone who is there. Automations of the account may message the person.
+Add a person to a list. No confirmation email is asked for, so add only people who agreed. It does not ask Acumbamail to change someone who is there. Acumbamail does not say what this does for someone who unsubscribed. Automations of the account may message the person.
 
 **Risk:** `write`
 
@@ -1404,7 +1404,7 @@ number | string | {
 
 `subscribers.addMany`
 
-Add up to 1000 people to a list. The reply gives an ID or an error for each one. It does not ask Acumbamail to change people who are there. Add only people who agreed. Automations of the account may message them.
+Add up to 1000 people to a list. The reply gives an ID or an error for each one. It does not ask Acumbamail to change people who are there. Add only people who agreed. Acumbamail does not say what this does for someone who unsubscribed. Automations of the account may message them.
 
 **Risk:** `write`
 
@@ -1433,7 +1433,7 @@ await corsair.acumbamail.api.subscribers.addMany({
 
 `subscribers.addWithConfirmation`
 
-Add a person to a list and send them an email to confirm it. Automations of the account may message the person.
+Add a person to a list and send them an email to confirm it. Acumbamail does not say what this does for someone who unsubscribed. Automations of the account may message the person.
 
 **Risk:** `destructive`
 
@@ -1525,7 +1525,7 @@ await corsair.acumbamail.api.subscribers.deleteMany({
 
 
 
-**Output:** `JsonValue`
+**Output:** `Record<string, JsonValue> \| JsonValue[] \| true`
 
 
 ---
@@ -1750,7 +1750,7 @@ number | string | {
 
 `subscribers.updateMany`
 
-Change the fields of up to 1000 people on a list. The reply gives an ID or an error for each one. People who are not there are added, and automations of the account may message them.
+Change the fields of up to 1000 people on a list. The reply gives an ID or an error for each one. People who are not there are added, and automations of the account may message them. Acumbamail does not say what this does for someone who unsubscribed.
 
 **Risk:** `destructive`
 
@@ -2031,20 +2031,20 @@ await corsair.acumbamail.api.webhooks.getForList({ list_id: 25 });
 
 `webhooks.setForEmail`
 
-Set the web address that gets the events of transactional email. It takes the place of the one there. Acumbamail does not sign what it sends. Give every kind of event: Acumbamail does not say what happens to those you leave out.
+Set the web address that gets the events of transactional email. It takes the place of the one there. Acumbamail does not sign what it sends. Say true or false for every kind of event: Acumbamail does not say what happens to one that is left out.
 
 **Risk:** `destructive`
 
 ```ts
 await corsair.acumbamail.api.webhooks.setForEmail({
 	callback_url: 'https://example.org/hook',
-	active: true,
 	delivered: true,
 	hard_bounce: true,
 	soft_bounce: false,
 	complain: true,
 	opens: false,
 	click: false,
+	active: true,
 });
 ```
 
@@ -2053,12 +2053,12 @@ await corsair.acumbamail.api.webhooks.setForEmail({
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `callback_url` | `string` | Yes | HTTPS address that gets the events. |
-| `delivered` | `boolean` | No | Emails that arrive. |
-| `hard_bounce` | `boolean` | No | Hard bounces. |
-| `soft_bounce` | `boolean` | No | Soft bounces. |
-| `complain` | `boolean` | No | Complaints. |
-| `opens` | `boolean` | No | Opens. |
-| `click` | `boolean` | No | Clicks. |
+| `delivered` | `boolean` | Yes | Emails that arrive. |
+| `hard_bounce` | `boolean` | Yes | Hard bounces. |
+| `soft_bounce` | `boolean` | Yes | Soft bounces. |
+| `complain` | `boolean` | Yes | Complaints. |
+| `opens` | `boolean` | Yes | Opens. |
+| `click` | `boolean` | Yes | Clicks. |
 | `active` | `boolean` | Yes | true turns the webhook on, false off. |
 
 
@@ -2083,7 +2083,7 @@ number | string | {
 
 `webhooks.setForList`
 
-Set the web address that gets the events of a list. It takes the place of the one there. Acumbamail does not sign what it sends. Give every kind of event: Acumbamail does not say what happens to those you leave out.
+Set the web address that gets the events of a list. It takes the place of the one there. Acumbamail does not sign what it sends. Say true or false for every kind of event: Acumbamail does not say what happens to one that is left out.
 
 **Risk:** `destructive`
 
@@ -2091,7 +2091,6 @@ Set the web address that gets the events of a list. It takes the place of the on
 await corsair.acumbamail.api.webhooks.setForList({
 	list_id: 25,
 	callback_url: 'https://example.org/hook',
-	active: true,
 	subscribes: true,
 	unsubscribes: true,
 	hard_bounce: true,
@@ -2099,6 +2098,7 @@ await corsair.acumbamail.api.webhooks.setForList({
 	complain: true,
 	opens: false,
 	click: false,
+	active: true,
 });
 ```
 
@@ -2108,13 +2108,13 @@ await corsair.acumbamail.api.webhooks.setForList({
 |------|------|----------|-------------|
 | `list_id` | `string \| number` | Yes | ID of the list. |
 | `callback_url` | `string` | Yes | HTTPS address that gets the events. |
-| `subscribes` | `boolean` | No | People who subscribe. |
-| `unsubscribes` | `boolean` | No | People who unsubscribe. |
-| `hard_bounce` | `boolean` | No | Hard bounces. |
-| `soft_bounce` | `boolean` | No | Soft bounces. |
-| `complain` | `boolean` | No | Complaints. |
-| `opens` | `boolean` | No | Opens. |
-| `click` | `boolean` | No | Clicks. |
+| `subscribes` | `boolean` | Yes | People who subscribe. |
+| `unsubscribes` | `boolean` | Yes | People who unsubscribe. |
+| `hard_bounce` | `boolean` | Yes | Hard bounces. |
+| `soft_bounce` | `boolean` | Yes | Soft bounces. |
+| `complain` | `boolean` | Yes | Complaints. |
+| `opens` | `boolean` | Yes | Opens. |
+| `click` | `boolean` | Yes | Clicks. |
 | `active` | `boolean` | Yes | true turns the webhook on, false off. |
 
 
