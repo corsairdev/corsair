@@ -7,6 +7,7 @@ type Id = keyof typeof routes;
 export async function send(
 	saved: string,
 	id: Id,
+	// Every operation has its own fields, and its schema has checked them. This shared code knows them by name only.
 	args: Record<string, unknown>,
 ) {
 	const route = routes[id];
@@ -252,6 +253,7 @@ async function read(response: Response) {
 // Posts go out in one bulk envelope, and its state decides what happens to them.
 async function payload(
 	route: (typeof routes)[Id],
+	// Every operation has its own fields, and its schema has checked them. This shared code knows them by name only.
 	args: Record<string, unknown>,
 ) {
 	if ('bulk' in route)

@@ -3,11 +3,8 @@ import { z } from 'zod';
 
 // Some custom fields and future response attributes have no fixed shape in the API.
 const identifier = z.union([z.string().min(1), z.number()]);
-const segment = identifier.refine(
-	(value) =>
-		!['.', '..'].includes(String(value)) &&
-		!/[\\/\x00-\x1f\x7f]/.test(String(value)),
-);
+// An ID is a part of the address, so only the form the vendor uses gets through. It is encoded once, and never decoded.
+const segment = identifier.refine((value) => /^[\w-]+$/.test(String(value)));
 const workspaceId = z.union([z.string().min(1), z.number()]);
 const when = z.iso.datetime({ offset: true });
 // Publer's own examples also leave out the seconds.
@@ -1070,10 +1067,7 @@ export const publerEndpointInputSchemas = {
 								.enum(['Day', 'Week', 'Month'])
 								.optional()
 								.describe('Frequency of the gap'),
-							start_date: z
-								.string()
-								.optional()
-								.describe('Start date for recycling'),
+							start_date: day.optional().describe('Start date for recycling'),
 							expire_count: z
 								.union([
 									z.number().int().min(1),
@@ -1081,8 +1075,7 @@ export const publerEndpointInputSchemas = {
 								])
 								.optional()
 								.describe('Number of times to recycle'),
-							expire_date: z
-								.string()
+							expire_date: day
 								.optional()
 								.describe('Date when recycling expires'),
 						})
@@ -1093,6 +1086,11 @@ export const publerEndpointInputSchemas = {
 								message:
 									'Set expire_count or expire_date, or the post repeats without an end.',
 							},
+						)
+						.refine(
+							(v) =>
+								!v.start_date || !v.expire_date || v.start_date < v.expire_date,
+							{ message: 'expire_date must be after start_date.' },
 						)
 						.optional()
 						.describe('Publish the post again and again.'),
@@ -1430,6 +1428,7 @@ export const publerEndpointInputSchemas = {
 									.describe('Required for multimedia posts'),
 								caption: z
 									.string()
+									.nullable()
 									.optional()
 									.describe('Alt text for the photo'),
 							}),

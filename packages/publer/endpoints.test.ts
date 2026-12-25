@@ -3,13 +3,16 @@ import { join } from 'node:path';
 import { createCorsair } from 'corsair/core';
 import { ApiError } from 'corsair/http';
 import { endpointMeta } from './endpoints';
+import { routes } from './endpoints/routes';
 import { publer, publerEndpointSchemas as schemas } from './index';
 
 type Id = keyof typeof schemas;
 // The fixtures span different operations. Each uses its own schema below.
 type Sample = {
 	id: Id;
+	// Every operation takes its own fields. Its input schema checks them when the test calls it.
 	args: Record<string, unknown>;
+	// Every operation has its own reply, which its output schema checks.
 	response: unknown;
 	// What the caller gets, where the plugin leaves a part of the reply out. Its shape differs per operation too.
 	expected?: unknown;
@@ -238,15 +241,20 @@ it('takes back the media of a post as it was read', async () => {
 						id: 'm1',
 						type: 'photo',
 						path: 'https://example.com/photo.jpg',
-						caption: 'Updated',
+						caption: null,
 					},
 				],
 			},
 		},
 	});
 	expect(
-		JSON.parse(String(mock.mock.calls.at(-1)![1]?.body)).post.media[0].path,
-	).toBe('https://example.com/photo.jpg');
+		JSON.parse(String(mock.mock.calls.at(-1)![1]?.body)).post.media[0],
+	).toEqual({
+		id: 'm1',
+		type: 'photo',
+		path: 'https://example.com/photo.jpg',
+		caption: null,
+	});
 });
 it('never publishes at another time, on other accounts or without an end by accident', async () => {
 	const post = (more: object = {}, account: object = {}) => ({
@@ -278,6 +286,21 @@ it('never publishes at another time, on other accounts or without an end by acci
 		['posts.schedule', [post(), other]],
 		['posts.saveDrafts', [post(), other]],
 		['posts.schedule', [post({ recycling: { gap: 1, gap_freq: 'Week' } })]],
+		...['', 'soon', '2027-02-30', '2020-01-01'].map(
+			(expire_date): [Id, object[]] => [
+				'posts.schedule',
+				[
+					post({
+						recycling: {
+							gap: 1,
+							gap_freq: 'Week',
+							start_date: '2026-06-01',
+							expire_date,
+						},
+					}),
+				],
+			],
+		),
 		[
 			'posts.schedule',
 			[post({ recycling: { gap: 0, gap_freq: 'Week', expire_count: 3 } })],
@@ -455,4 +478,39 @@ it('does not take an error in a success reply for a finished change', async () =
 		mock.mockResolvedValueOnce(Response.json(body));
 		await expect(call(t.id, t.args)).rejects.toThrow();
 	}
+});
+
+it('refuses an ID that could reach another address, whatever way it is written', async () => {
+	const mock = intercept();
+	const before = mock.mock.calls.length;
+	let checked = 0;
+	for (const t of wire)
+		for (const [, name] of routes[t.id].path.matchAll(/\{([\w-]+)\}/g)) {
+			checked++;
+			for (const bad of [
+				'',
+				'.',
+				'..',
+				'%2e%2e',
+				'%252e%252e',
+				'%2E.',
+				'a/b',
+				'../a',
+				'a\\b',
+				'a%2Fb',
+				'a%252Fb',
+				'a%5Cb',
+				'a?b=1',
+				'a#b',
+				' ',
+				'a\tb',
+				'a\nb',
+				' a',
+			])
+				await expect(call(t.id, { ...t.args, [name!]: bad })).rejects.toThrow(
+					'Invalid ',
+				);
+		}
+	expect(checked).toBeGreaterThan(0);
+	expect(mock.mock.calls).toHaveLength(before);
 });
