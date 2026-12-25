@@ -766,6 +766,7 @@ export const BaseProviders = [
 	'ovhcloud',
 	'pipefy',
 	'plugandpay',
+	'productive',
 	'rocketchat',
 	'samcart',
 	'sierrainteractive',
@@ -2588,6 +2589,7 @@ export const ProviderDisplayNames = {
 	ovhcloud: 'OVHcloud',
 	pipefy: 'Pipefy',
 	plugandpay: 'Plug&Pay',
+	productive: 'Productive',
 	rocketchat: 'Rocket.Chat',
 	samcart: 'SamCart',
 	sierrainteractive: 'Sierra Interactive',
@@ -4417,6 +4419,7 @@ export type AllProviders =
 	| 'ovhcloud'
 	| 'pipefy'
 	| 'plugandpay'
+	| 'productive'
 	| 'rocketchat'
 	| 'samcart'
 	| 'sierrainteractive'

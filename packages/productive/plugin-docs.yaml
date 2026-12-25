@@ -1,0 +1,1732 @@
+displayName: Productive
+domain: productive.io
+description: 'Run an agency in Productive: projects, tasks, time, budgets, invoices, people, resource planning and reports.'
+category: projects
+readmeAuthLine: In Productive, open Settings, then API integrations, and click Generate new token. The organization ID is
+  the number after app.productive.io/ in the address bar.
+recommendedAuth: api_key
+connect:
+  fields:
+    api_key:
+      label: API token
+      required: true
+    organization_id:
+      label: Organization ID
+      required: true
+      example: "12345"
+  check:
+    op: organizationMemberships.list
+overviewNote: 'In Productive, open Settings, then API integrations, and click Generate new token. The organization ID is the
+  number after app.productive.io/ in the address bar.
+
+
+  A token sees what its user may see. `organizationMemberships.list` shows which user and organization it belongs to.
+
+
+  Productive keeps deals and budgets in one place: a budget is a deal with `budget` true. A service is a line in a deal or
+  budget that people log time on. Time is always in minutes.
+
+
+  Create and update calls take plain fields. Links to other records end in `_id` or `_ids`, such as `project_id`.
+
+
+  **Reading lists.** `filter` takes field names with a value, a list of values, or an operator: `{"project_id": 12, "due_date":
+  {"lt": "2026-12-31"}}`. The operators are eq, not_eq, contains, not_contain, gt, gt_eq, lt and lt_eq. For "or", number the
+  conditions: `{"$op": "or", "0": {"status": 1}, "1": {"assignee_id": 5}}`.
+
+
+  To read a whole list, send `after` as an empty text, then pass `links.next` back as `nextLink` until there is none. Use
+  `page` instead when you need the total.
+
+
+  **Limits.** 100 requests in 10 seconds, 10 reports in 30 seconds, and 30 minutes of server time an hour for the whole organization.
+  Filter reports by date, because wide ones use up that time.
+
+
+  **Events.** Webhooks need the Ultimate plan. Corsair can set them up with your token. A delivery tells which record changed
+  and how it looks now, but not which event it was.
+
+
+  [API reference](https://developer.productive.io)'
+examples:
+  read:
+    path: organizationMemberships.list
+    title: Check the connection
+    args: {}
+apiExamples:
+  projects.list:
+    args:
+      pageSize: 50
+  projects.get:
+    args:
+      id: "120"
+  projects.create:
+    args:
+      body:
+        name: Website redesign
+        project_type_id: 2
+        company_id: "55"
+  projects.update:
+    args:
+      id: "120"
+      body:
+        custom_fields:
+          "1234": Gold
+  projects.remove:
+    args:
+      id: "120"
+  projects.archive:
+    args:
+      id: "120"
+  projects.restore:
+    args:
+      id: "120"
+  projects.changeWorkflow:
+    args:
+      id: "120"
+      body:
+        map:
+          "101": "201"
+  projects.copy:
+    args:
+      body:
+        name: Website redesign
+        project_type_id: 1
+        template_id: "12"
+  projects.subscribe:
+    args:
+      id: "120"
+  projects.unsubscribe:
+    args:
+      id: "120"
+  tasks.list:
+    args:
+      pageSize: 50
+  tasks.get:
+    args:
+      id: "120"
+  tasks.create:
+    args:
+      body:
+        due_date: "2026-06-15"
+        title: Draft the launch plan
+        task_list_id: "7781"
+        workflow_status_id: "101"
+        project_id: "31002"
+  tasks.update:
+    args:
+      id: "120"
+      body:
+        custom_fields:
+          "1234": Gold
+  tasks.remove:
+    args:
+      id: "120"
+  tasks.setPrivacy:
+    args:
+      id: "120"
+      body:
+        private: true
+  tasks.reposition:
+    args:
+      id: "120"
+      body:
+        move_after_id: 555
+  tasks.moveDependent:
+    args:
+      id: "120"
+      body:
+        days_count: 60
+  tasks.copy:
+    args:
+      body:
+        title: Draft the launch plan
+        project_id: "12"
+        template_id: "12"
+        workflow_status_id: "12"
+  taskLists.list:
+    args:
+      pageSize: 50
+  taskLists.get:
+    args:
+      id: "120"
+  taskLists.create:
+    args:
+      body:
+        name: Design
+        folder_id: "9"
+        project_id: "31002"
+  taskLists.update:
+    args:
+      id: "120"
+      body:
+        name: Website redesign
+  taskLists.archive:
+    args:
+      id: "120"
+  taskLists.restore:
+    args:
+      id: "120"
+  taskLists.reposition:
+    args:
+      id: "120"
+      body:
+        move_after_id: 555
+  taskLists.move:
+    args:
+      id: "120"
+      body:
+        map: {}
+  taskLists.copy:
+    args:
+      body:
+        name: Website redesign
+        folder_id: "12"
+        project_id: "12"
+        template_id: "12"
+  folders.list:
+    args:
+      pageSize: 50
+  folders.get:
+    args:
+      id: "120"
+  folders.create:
+    args:
+      body:
+        name: Launch
+        project_id: "31002"
+  folders.update:
+    args:
+      id: "120"
+      body:
+        hidden: true
+  folders.archive:
+    args:
+      id: "120"
+  folders.restore:
+    args:
+      id: "120"
+  folders.reposition:
+    args:
+      id: "120"
+      body:
+        move_after_id: 555
+  folders.move:
+    args:
+      id: "120"
+      body:
+        map: {}
+  taskDependencies.list:
+    args:
+      pageSize: 50
+  taskDependencies.get:
+    args:
+      id: "120"
+  taskDependencies.create:
+    args:
+      body:
+        type_id: 1
+  taskDependencies.update:
+    args:
+      id: "120"
+      body:
+        type_id: 1
+  taskDependencies.remove:
+    args:
+      id: "120"
+  todos.list:
+    args:
+      pageSize: 50
+  todos.get:
+    args:
+      id: "120"
+  todos.create:
+    args:
+      body:
+        description: Send the draft
+        task_id: "120501"
+  todos.update:
+    args:
+      id: "120"
+      body:
+        closed: true
+  todos.remove:
+    args:
+      id: "120"
+  milestones.list:
+    args:
+      pageSize: 50
+  milestones.get:
+    args:
+      id: "120"
+  milestones.create:
+    args:
+      body:
+        date: "2026-03-15"
+        icon_id: sample
+        title: Draft the launch plan
+  milestones.update:
+    args:
+      id: "120"
+      body:
+        color_id: sample
+  milestones.remove:
+    args:
+      id: "120"
+  workflows.list:
+    args:
+      pageSize: 50
+  workflows.get:
+    args:
+      id: "120"
+  workflows.create:
+    args:
+      body:
+        name: Website redesign
+  workflows.update:
+    args:
+      id: "120"
+      body:
+        name: Website redesign
+  workflows.archive:
+    args:
+      id: "120"
+  workflows.restore:
+    args:
+      id: "120"
+  workflowStatuses.list:
+    args:
+      pageSize: 50
+  workflowStatuses.get:
+    args:
+      id: "120"
+  workflowStatuses.create:
+    args:
+      body:
+        category_id: 1
+  workflowStatuses.update:
+    args:
+      id: "120"
+      body:
+        category_id: 1
+  workflowStatuses.remove:
+    args:
+      id: "120"
+  comments.list:
+    args:
+      pageSize: 50
+  comments.get:
+    args:
+      id: "120"
+  comments.create:
+    args:
+      body:
+        body: <p>The draft is ready.</p>
+        task_id: "120501"
+  comments.update:
+    args:
+      id: "120"
+      body:
+        body: <p>Hello</p>
+  comments.remove:
+    args:
+      id: "120"
+  comments.createDraft:
+    args:
+      body:
+        body: <p>The draft is ready.</p>
+        task_id: "120501"
+  comments.addReaction:
+    args:
+      id: "120"
+      body:
+        reaction: 👍
+  comments.removeReaction:
+    args:
+      id: "120"
+      body:
+        reaction: 👍
+  comments.pin:
+    args:
+      id: "120"
+  comments.unpin:
+    args:
+      id: "120"
+  discussions.list:
+    args:
+      pageSize: 50
+  discussions.get:
+    args:
+      id: "120"
+  discussions.create:
+    args:
+      body:
+        anchor:
+          end: 60
+          exact: sample
+          prefix: sample
+          start: 60
+          suffix: sample
+  discussions.update:
+    args:
+      id: "120"
+      body:
+        excerpt: sample
+  discussions.remove:
+    args:
+      id: "120"
+  discussions.resolve:
+    args:
+      id: "120"
+  discussions.reopen:
+    args:
+      id: "120"
+  docs.list:
+    args:
+      pageSize: 50
+  docs.get:
+    args:
+      id: "120"
+  docs.remove:
+    args:
+      id: "120"
+  docs.appendMarkdown:
+    args:
+      id: "120"
+      body:
+        markdown: '## Notes
+
+
+          Kickoff summary.'
+  docs.appendHtml:
+    args:
+      id: "120"
+      body:
+        html: <h2>Notes</h2>
+  docs.replaceMarkdown:
+    args:
+      id: "120"
+      body:
+        markdown: '## Notes'
+  docs.replaceHtml:
+    args:
+      id: "120"
+      body:
+        html: <h2>Notes</h2>
+  docs.create:
+    args:
+      body:
+        markdown: '## Agenda'
+        title: Kickoff
+        project_id: "31002"
+  docs.copy:
+    args:
+      body:
+        template_id: "12"
+  docs.move:
+    args:
+      id: "120"
+      body:
+        target_doc_id: "12"
+  docs.publish:
+    args:
+      id: "120"
+  docs.unpublish:
+    args:
+      id: "120"
+  attachments.list:
+    args:
+      pageSize: 50
+  attachments.get:
+    args:
+      id: "120"
+  attachments.remove:
+    args:
+      id: "120"
+  activities.list:
+    args:
+      pageSize: 50
+  activities.get:
+    args:
+      id: "120"
+  timeEntries.list:
+    args:
+      pageSize: 50
+  timeEntries.get:
+    args:
+      id: "120"
+  timeEntries.create:
+    args:
+      body:
+        date: "2026-03-15"
+        note: Kickoff call
+        time: 60
+        person_id: "12"
+        service_id: "20"
+  timeEntries.update:
+    args:
+      id: "120"
+      body:
+        billable_time: 60
+  timeEntries.remove:
+    args:
+      id: "120"
+  timeEntries.approve:
+    args:
+      id: "120"
+      body:
+        note: sample
+  timeEntries.unapprove:
+    args:
+      id: "120"
+  timeEntries.reject:
+    args:
+      id: "120"
+      body:
+        note: sample
+  timeEntries.unreject:
+    args:
+      id: "120"
+      body:
+        note: sample
+  timeEntries.start:
+    args:
+      id: "120"
+  timeEntries.stop:
+    args:
+      id: "120"
+  timers.list:
+    args:
+      pageSize: 50
+  timers.get:
+    args:
+      id: "120"
+  timers.create:
+    args:
+      body:
+        service_id: "20"
+  timers.stop:
+    args:
+      id: "120"
+  timesheets.list:
+    args:
+      pageSize: 50
+  timesheets.get:
+    args:
+      id: "120"
+  timesheets.create:
+    args:
+      body:
+        date: "2026-03-15"
+        person_id: "12"
+  timesheets.remove:
+    args:
+      id: "120"
+  approvals.list:
+    args:
+      pageSize: 50
+  approvals.get:
+    args:
+      id: "120"
+  approvals.approve:
+    args:
+      id: "120"
+      body:
+        note: sample
+  approvals.reject:
+    args:
+      id: "120"
+      body:
+        note: sample
+  companies.list:
+    args:
+      pageSize: 50
+  companies.get:
+    args:
+      id: "120"
+  companies.create:
+    args:
+      body:
+        name: Acme
+  companies.update:
+    args:
+      id: "120"
+      body:
+        avatar_url: sample
+  companies.archive:
+    args:
+      id: "120"
+  companies.restore:
+    args:
+      id: "120"
+  companies.updateBilling:
+    args:
+      id: "120"
+      body:
+        billing_name: sample
+  people.list:
+    args:
+      pageSize: 50
+  people.get:
+    args:
+      id: "120"
+  people.create:
+    args:
+      body:
+        company_id: "55"
+        first_name: Jane
+        last_name: Doe
+  people.update:
+    args:
+      id: "120"
+      body:
+        color_id: sample
+  people.updateEmail:
+    args:
+      id: "120"
+      body:
+        email: jane@example.org
+  people.invite:
+    args:
+      id: "120"
+      body:
+        custom_role_id: "3"
+  people.resendInvitation:
+    args:
+      id: "120"
+  people.activate:
+    args:
+      id: "120"
+  people.deactivate:
+    args:
+      id: "120"
+  people.archive:
+    args:
+      id: "120"
+  people.restore:
+    args:
+      id: "120"
+  contactEntries.list:
+    args:
+      pageSize: 50
+  contactEntries.get:
+    args:
+      id: "120"
+  contactEntries.create:
+    args:
+      body:
+        email: hello@example.org
+        type: email
+        company_id: "55"
+  contactEntries.update:
+    args:
+      id: "120"
+      body:
+        address: sample
+  contactEntries.remove:
+    args:
+      id: "120"
+  contactEntries.updateBilling:
+    args:
+      id: "120"
+      body:
+        billing_address: true
+  teams.list:
+    args:
+      pageSize: 50
+  teams.get:
+    args:
+      id: "120"
+  teams.create:
+    args:
+      body:
+        name: Website redesign
+  teams.update:
+    args:
+      id: "120"
+      body:
+        color_id: 60
+  teams.remove:
+    args:
+      id: "120"
+  teamMemberships.list:
+    args:
+      pageSize: 50
+  teamMemberships.get:
+    args:
+      id: "120"
+  teamMemberships.create:
+    args:
+      body:
+        person_id: "12"
+        team_id: "12"
+  teamMemberships.remove:
+    args:
+      id: "120"
+  memberships.list:
+    args:
+      pageSize: 50
+  memberships.get:
+    args:
+      id: "120"
+  memberships.create:
+    args:
+      body:
+        access_type_id: 1
+        type_id: 1
+        person_id: "12"
+        project_id: "31002"
+  memberships.update:
+    args:
+      id: "120"
+      body:
+        access_type_id: 1
+  memberships.remove:
+    args:
+      id: "120"
+  organizationMemberships.list:
+    args:
+      pageSize: 50
+  organizationMemberships.get:
+    args:
+      id: "120"
+  organizations.list:
+    args:
+      pageSize: 50
+  organizations.get:
+    args:
+      id: "120"
+  subsidiaries.list:
+    args:
+      pageSize: 50
+  subsidiaries.get:
+    args:
+      id: "120"
+  roles.list:
+    args:
+      pageSize: 50
+  roles.get:
+    args:
+      id: "120"
+  customFields.list:
+    args:
+      pageSize: 50
+  customFields.get:
+    args:
+      id: "120"
+  customFields.create:
+    args:
+      body:
+        customizable_type: companies
+        data_type_id: 3
+        name: Tier
+  customFields.update:
+    args:
+      id: "120"
+      body:
+        aggregation_type_id: 1
+  customFields.archive:
+    args:
+      id: "120"
+  customFieldOptions.list:
+    args:
+      pageSize: 50
+  customFieldOptions.get:
+    args:
+      id: "120"
+  customFieldOptions.create:
+    args:
+      body:
+        name: Website redesign
+        custom_field_id: "12"
+  customFieldOptions.update:
+    args:
+      id: "120"
+      body:
+        color_id: 60
+  customFieldOptions.archive:
+    args:
+      id: "120"
+  tags.list:
+    args:
+      pageSize: 50
+  tags.get:
+    args:
+      id: "120"
+  deals.list:
+    args:
+      pageSize: 50
+  deals.get:
+    args:
+      id: "120"
+  deals.create:
+    args:
+      body:
+        budget: false
+        currency: EUR
+        date: "2026-03-15"
+        name: Website redesign
+        company_id: "55"
+        deal_status_id: "4"
+  deals.update:
+    args:
+      id: "120"
+      body:
+        budget: true
+  deals.remove:
+    args:
+      id: "120"
+  deals.updateFinancials:
+    args:
+      id: "120"
+      body:
+        currency: EUR
+  deals.setClientAccess:
+    args:
+      id: "120"
+      body:
+        client_access: true
+  deals.close:
+    args:
+      id: "120"
+      body:
+        delivered_on: "2026-03-15"
+  deals.open:
+    args:
+      id: "120"
+  deals.copy:
+    args:
+      body:
+        name: Website redesign
+  deals.createBudgetFromDeal:
+    args:
+      body:
+        budget_warning: 60
+  pipelines.list:
+    args:
+      pageSize: 50
+  pipelines.get:
+    args:
+      id: "120"
+  pipelines.create:
+    args:
+      body:
+        icon_id: sample
+  pipelines.update:
+    args:
+      id: "120"
+      body:
+        icon_id: sample
+  dealStatuses.list:
+    args:
+      pageSize: 50
+  dealStatuses.get:
+    args:
+      id: "120"
+  dealStatuses.create:
+    args:
+      body:
+        name: Website redesign
+  dealStatuses.update:
+    args:
+      id: "120"
+      body:
+        booking_tracking_enabled: true
+  lostReasons.list:
+    args:
+      pageSize: 50
+  lostReasons.get:
+    args:
+      id: "120"
+  lostReasons.create:
+    args:
+      body:
+        name: Website redesign
+  lostReasons.update:
+    args:
+      id: "120"
+      body:
+        name: Website redesign
+  services.list:
+    args:
+      pageSize: 50
+  services.get:
+    args:
+      id: "120"
+  services.create:
+    args:
+      body:
+        limitation_type: no_limitation
+        name: Design
+        deal_id: "77"
+        service_type_id: "5"
+  services.update:
+    args:
+      id: "120"
+      body:
+        billing_method: service
+  services.remove:
+    args:
+      id: "120"
+  services.move:
+    args:
+      id: "120"
+      body:
+        target_id: "78"
+  serviceTypes.list:
+    args:
+      pageSize: 50
+  serviceTypes.get:
+    args:
+      id: "120"
+  serviceTypes.create:
+    args:
+      body:
+        name: Website redesign
+  serviceTypes.update:
+    args:
+      id: "120"
+      body:
+        description: sample
+  serviceTypes.archive:
+    args:
+      id: "120"
+  serviceTypes.restore:
+    args:
+      id: "120"
+  serviceAssignments.list:
+    args:
+      pageSize: 50
+  serviceAssignments.get:
+    args:
+      id: "120"
+  serviceAssignments.create:
+    args:
+      body:
+        person_id: "12"
+        service_id: "20"
+  serviceAssignments.remove:
+    args:
+      id: "120"
+  sections.list:
+    args:
+      pageSize: 50
+  sections.get:
+    args:
+      id: "120"
+  sections.create:
+    args:
+      body:
+        deal_id: "12"
+  sections.update:
+    args:
+      id: "120"
+      body:
+        description: sample
+  sections.remove:
+    args:
+      id: "120"
+  rateCards.list:
+    args:
+      pageSize: 50
+  rateCards.get:
+    args:
+      id: "120"
+  rateCards.create:
+    args:
+      body:
+        name: "2026 rates"
+        company_id: "55"
+  rateCards.update:
+    args:
+      id: "120"
+      body:
+        name: Website redesign
+  rateCards.remove:
+    args:
+      id: "120"
+  rateCards.archive:
+    args:
+      id: "120"
+  rateCards.restore:
+    args:
+      id: "120"
+  prices.list:
+    args:
+      pageSize: 50
+  prices.get:
+    args:
+      id: "120"
+  prices.create:
+    args:
+      body:
+        currency: EUR
+        name: Design
+        rate: 12000
+        rate_card_id: "8"
+        service_type_id: "5"
+  prices.update:
+    args:
+      id: "120"
+      body:
+        position: 60
+  prices.remove:
+    args:
+      id: "120"
+  proposals.list:
+    args:
+      pageSize: 50
+  proposals.get:
+    args:
+      id: "120"
+  proposals.create:
+    args:
+      body:
+        name: Website redesign
+        deal_id: "77"
+  proposals.update:
+    args:
+      id: "120"
+      body:
+        decline_reason: sample
+  proposals.remove:
+    args:
+      id: "120"
+  proposals.send:
+    args:
+      id: "120"
+      body:
+        bcc:
+        - sample
+  proposals.publish:
+    args:
+      id: "120"
+      body:
+        link_status: active
+  proposals.approve:
+    args:
+      id: "120"
+      body:
+        approver_id: 60
+  proposals.reject:
+    args:
+      id: "120"
+      body:
+        approver_id: 60
+  invoices.list:
+    args:
+      pageSize: 50
+  invoices.get:
+    args:
+      id: "120"
+  invoices.create:
+    args:
+      body:
+        invoiced_on: "2026-03-15"
+        subject: Website redesign
+        currency: EUR
+        company_id: "55"
+        document_type_id: "2"
+  invoices.update:
+    args:
+      id: "120"
+      body:
+        bank_account_details: {}
+  invoices.remove:
+    args:
+      id: "120"
+  invoices.finalize:
+    args:
+      id: "120"
+      body:
+        number: "2026-001"
+  invoices.send:
+    args:
+      id: "120"
+      body:
+        bcc: sample
+  invoices.createCreditNote:
+    args:
+      body:
+        parent_invoice_id: "12"
+  invoices.copy:
+    args:
+      body:
+        template_id: "12"
+  lineItems.list:
+    args:
+      pageSize: 50
+  lineItems.get:
+    args:
+      id: "120"
+  lineItems.create:
+    args:
+      body:
+        description: Design
+        quantity: 10
+        unit_price: 12000
+        invoice_id: "99"
+  lineItems.update:
+    args:
+      id: "120"
+      body:
+        description: sample
+  lineItems.remove:
+    args:
+      id: "120"
+  payments.list:
+    args:
+      pageSize: 50
+  payments.get:
+    args:
+      id: "120"
+  payments.create:
+    args:
+      body:
+        amount: 50000
+        paid_on: "2026-03-20"
+        invoice_id: "99"
+  payments.update:
+    args:
+      id: "120"
+      body:
+        amount: 60
+  payments.remove:
+    args:
+      id: "120"
+  invoiceAttributions.list:
+    args:
+      pageSize: 50
+  invoiceAttributions.get:
+    args:
+      id: "120"
+  invoiceAttributions.create:
+    args:
+      body:
+        amount: 60
+  invoiceAttributions.update:
+    args:
+      id: "120"
+      body:
+        amount: 60
+  invoiceAttributions.remove:
+    args:
+      id: "120"
+  paymentReminders.list:
+    args:
+      pageSize: 50
+  paymentReminders.get:
+    args:
+      id: "120"
+  paymentReminders.create:
+    args:
+      body:
+        bcc:
+        - sample
+  paymentReminders.update:
+    args:
+      id: "120"
+      body:
+        bcc:
+        - sample
+  paymentReminders.remove:
+    args:
+      id: "120"
+  paymentReminderSequences.list:
+    args:
+      pageSize: 50
+  paymentReminderSequences.get:
+    args:
+      id: "120"
+  automaticInvoicingRules.list:
+    args:
+      pageSize: 50
+  automaticInvoicingRules.get:
+    args:
+      id: "120"
+  automaticInvoicingRules.create:
+    args:
+      body:
+        creation_offset: 60
+  automaticInvoicingRules.update:
+    args:
+      id: "120"
+      body:
+        creation_offset: 60
+  automaticInvoicingRules.remove:
+    args:
+      id: "120"
+  taxRates.list:
+    args:
+      pageSize: 50
+  taxRates.get:
+    args:
+      id: "120"
+  taxRates.create:
+    args:
+      body:
+        name: Website redesign
+        subsidiary_id: "12"
+  taxRates.update:
+    args:
+      id: "120"
+      body:
+        name: Website redesign
+  taxRates.archive:
+    args:
+      id: "120"
+  taxRates.restore:
+    args:
+      id: "120"
+  documentTypes.list:
+    args:
+      pageSize: 50
+  documentTypes.get:
+    args:
+      id: "120"
+  bankAccounts.list:
+    args:
+      pageSize: 50
+  bankAccounts.get:
+    args:
+      id: "120"
+  exchangeRates.list:
+    args:
+      pageSize: 50
+  expenses.list:
+    args:
+      pageSize: 50
+  expenses.get:
+    args:
+      id: "120"
+  expenses.create:
+    args:
+      body:
+        amount: 8900
+        currency: EUR
+        date: "2026-03-15"
+        name: Train to Berlin
+        person_id: "12"
+        service_id: "20"
+  expenses.update:
+    args:
+      id: "120"
+      body:
+        amount: 60
+  expenses.remove:
+    args:
+      id: "120"
+  expenses.approve:
+    args:
+      id: "120"
+      body:
+        note: sample
+  expenses.unapprove:
+    args:
+      id: "120"
+  expenses.reject:
+    args:
+      id: "120"
+      body:
+        note: sample
+  expenses.unreject:
+    args:
+      id: "120"
+      body:
+        note: sample
+  bills.list:
+    args:
+      pageSize: 50
+  bills.get:
+    args:
+      id: "120"
+  bills.create:
+    args:
+      body:
+        date: "2026-03-15"
+  bills.update:
+    args:
+      id: "120"
+      body:
+        date: "2026-03-15"
+  bills.remove:
+    args:
+      id: "120"
+  purchaseOrders.list:
+    args:
+      pageSize: 50
+  purchaseOrders.get:
+    args:
+      id: "120"
+  purchaseOrders.create:
+    args:
+      body:
+        currency: EUR
+        subject: Photos
+        deal_id: "77"
+        vendor_id: "56"
+  purchaseOrders.update:
+    args:
+      id: "120"
+      body:
+        currency: EUR
+  purchaseOrders.remove:
+    args:
+      id: "120"
+  purchaseOrders.send:
+    args:
+      id: "120"
+      body:
+        bcc:
+        - sample
+  bookings.list:
+    args:
+      pageSize: 50
+  bookings.get:
+    args:
+      id: "120"
+  bookings.create:
+    args:
+      body:
+        ended_on: "2026-03-20"
+        started_on: "2026-03-15"
+        time: 240
+        person_id: "12"
+        service_id: "20"
+  bookings.update:
+    args:
+      id: "120"
+      body:
+        autotracking: true
+  bookings.remove:
+    args:
+      id: "120"
+  resourceRequests.list:
+    args:
+      pageSize: 50
+  resourceRequests.get:
+    args:
+      id: "120"
+  resourceRequests.create:
+    args:
+      body:
+        booking_method_id: 1
+        currency: EUR
+        ended_on: "2026-03-29"
+        started_on: "2026-03-15"
+        title: Designer for two weeks
+        service_id: "20"
+  resourceRequests.update:
+    args:
+      id: "120"
+      body:
+        booking_method_id: 1
+  resourceRequests.remove:
+    args:
+      id: "120"
+  resourceRequests.resolve:
+    args:
+      id: "120"
+      body:
+        bookings:
+        - person_id: 12
+          time: 240
+  resourceRequests.reject:
+    args:
+      id: "120"
+      body:
+        rejected_reason: sample
+  resourceRequests.cancel:
+    args:
+      id: "120"
+      body:
+        rejected_reason: sample
+  absenceTypes.list:
+    args:
+      pageSize: 50
+  absenceTypes.get:
+    args:
+      id: "120"
+  entitlements.list:
+    args:
+      pageSize: 50
+  entitlements.get:
+    args:
+      id: "120"
+  entitlements.create:
+    args:
+      body:
+        allocated: 60
+        end_date: "2026-03-15"
+        start_date: "2026-03-15"
+        person_id: "12"
+  entitlements.update:
+    args:
+      id: "120"
+      body:
+        allocated: 60
+  entitlements.remove:
+    args:
+      id: "120"
+  jobRoles.list:
+    args:
+      pageSize: 50
+  jobRoles.get:
+    args:
+      id: "120"
+  holidayCalendars.list:
+    args:
+      pageSize: 50
+  holidayCalendars.get:
+    args:
+      id: "120"
+  holidays.list:
+    args:
+      pageSize: 50
+  holidays.get:
+    args:
+      id: "120"
+  holidays.create:
+    args:
+      body:
+        date: "2026-03-15"
+        name: Website redesign
+        holiday_calendar_id: "12"
+  holidays.update:
+    args:
+      id: "120"
+      body:
+        date: "2026-03-15"
+  holidays.remove:
+    args:
+      id: "120"
+  salaries.list:
+    args:
+      pageSize: 50
+  salaries.get:
+    args:
+      id: "120"
+  salaries.create:
+    args:
+      body:
+        cost: 350000
+        currency: EUR
+        salary_type_id: 1
+        working_hours:
+        - 8
+        - 8
+        - 8
+        - 8
+        - 8
+        - 0
+        - 0
+        - 8
+        - 8
+        - 8
+        - 8
+        - 8
+        - 0
+        - 0
+        person_id: "12"
+  salaries.update:
+    args:
+      id: "120"
+      body:
+        alternating_hours: true
+  salaries.remove:
+    args:
+      id: "120"
+  surveys.list:
+    args:
+      pageSize: 50
+  surveys.get:
+    args:
+      id: "120"
+  surveys.create:
+    args:
+      body:
+        title: Draft the launch plan
+  surveys.update:
+    args:
+      id: "120"
+      body:
+        description: sample
+  surveys.remove:
+    args:
+      id: "120"
+  surveys.updateAccess:
+    args:
+      id: "120"
+      body:
+        anonymous_responses: true
+  surveyFields.list:
+    args:
+      pageSize: 50
+  surveyFields.get:
+    args:
+      id: "120"
+  surveyResponses.list:
+    args:
+      pageSize: 50
+  surveyResponses.get:
+    args:
+      id: "120"
+  notifications.list:
+    args:
+      pageSize: 50
+  notifications.get:
+    args:
+      id: "120"
+  notifications.markRead:
+    args:
+      id: "120"
+  notifications.markUnread:
+    args:
+      id: "120"
+  webhooks.list:
+    args:
+      pageSize: 50
+  webhooks.get:
+    args:
+      id: "120"
+  webhooks.create:
+    args:
+      body:
+        event_id: 1
+        name: Tasks
+        target_url: https://example.org/hook
+        type_id: 1
+  webhooks.update:
+    args:
+      id: "120"
+      body:
+        event_id: 1
+  webhooks.remove:
+    args:
+      id: "120"
+  webhooks.activate:
+    args:
+      id: "120"
+  webhooks.deactivate:
+    args:
+      id: "120"
+  webhookLogs.list:
+    args:
+      pageSize: 50
+  reports.automation:
+    args:
+      filter:
+        date:
+          gt_eq: "2026-01-01"
+      pageSize: 50
+      group: project
+  reports.balancingHour:
+    args:
+      filter:
+        date:
+          gt_eq: "2026-01-01"
+      pageSize: 50
+      group: person
+  reports.bill:
+    args:
+      filter:
+        date:
+          gt_eq: "2026-01-01"
+      pageSize: 50
+      group: project
+  reports.booking:
+    args:
+      filter:
+        date:
+          gt_eq: "2026-01-01"
+      pageSize: 50
+      group: person
+  reports.budget:
+    args:
+      filter:
+        date:
+          gt_eq: "2026-01-01"
+      pageSize: 50
+      group: month
+  reports.company:
+    args:
+      filter:
+        date:
+          gt_eq: "2026-01-01"
+      pageSize: 50
+      group: month
+  reports.dealFunnel:
+    args:
+      filter:
+        date:
+          gt_eq: "2026-01-01"
+      pageSize: 50
+      group: project
+  reports.deal:
+    args:
+      filter:
+        date:
+          gt_eq: "2026-01-01"
+      pageSize: 50
+      group: month
+  reports.entitlement:
+    args:
+      filter:
+        date:
+          gt_eq: "2026-01-01"
+      pageSize: 50
+      group: person
+  reports.expenseLineItem:
+    args:
+      filter:
+        date:
+          gt_eq: "2026-01-01"
+      pageSize: 50
+      group: person
+  reports.expense:
+    args:
+      filter:
+        date:
+          gt_eq: "2026-01-01"
+      pageSize: 50
+      group: person
+  reports.financialItem:
+    args:
+      filter:
+        date:
+          gt_eq: "2026-01-01"
+      pageSize: 50
+      group: person
+  reports.invoice:
+    args:
+      filter:
+        date:
+          gt_eq: "2026-01-01"
+      pageSize: 50
+      group: month
+  reports.lineItem:
+    args:
+      filter:
+        date:
+          gt_eq: "2026-01-01"
+      pageSize: 50
+      group: project
+  reports.page:
+    args:
+      filter:
+        date:
+          gt_eq: "2026-01-01"
+      pageSize: 50
+      group: project
+  reports.payment:
+    args:
+      filter:
+        date:
+          gt_eq: "2026-01-01"
+      pageSize: 50
+      group: month
+  reports.payrollItem:
+    args:
+      filter:
+        date:
+          gt_eq: "2026-01-01"
+      pageSize: 50
+      group: person
+  reports.person:
+    args:
+      filter:
+        date:
+          gt_eq: "2026-01-01"
+      pageSize: 50
+      group: person
+  reports.price:
+    args:
+      filter:
+        date:
+          gt_eq: "2026-01-01"
+      pageSize: 50
+      group: project
+  reports.projectMilestone:
+    args:
+      filter:
+        date:
+          gt_eq: "2026-01-01"
+      pageSize: 50
+      group: project
+  reports.project:
+    args:
+      filter:
+        date:
+          gt_eq: "2026-01-01"
+      pageSize: 50
+      group: month
+  reports.proposal:
+    args:
+      filter:
+        date:
+          gt_eq: "2026-01-01"
+      pageSize: 50
+      group: project
+  reports.purchaseOrder:
+    args:
+      filter:
+        date:
+          gt_eq: "2026-01-01"
+      pageSize: 50
+      group: project
+  reports.resourceRequest:
+    args:
+      filter:
+        date:
+          gt_eq: "2026-01-01"
+      pageSize: 50
+      group: project
+  reports.salary:
+    args:
+      filter:
+        date:
+          gt_eq: "2026-01-01"
+      pageSize: 50
+      group: person
+  reports.service:
+    args:
+      filter:
+        date:
+          gt_eq: "2026-01-01"
+      pageSize: 50
+      group: project
+  reports.survey:
+    args:
+      filter:
+        date:
+          gt_eq: "2026-01-01"
+      pageSize: 50
+      group: project
+  reports.task:
+    args:
+      filter:
+        date:
+          gt_eq: "2026-01-01"
+      pageSize: 50
+      group: month
+  reports.timeEntry:
+    args:
+      filter:
+        date:
+          gt_eq: "2026-01-01"
+      pageSize: 50
+      group: person
+  reports.time:
+    args:
+      filter:
+        date:
+          gt_eq: "2026-01-01"
+      pageSize: 50
+      group: person
+  reports.timesheet:
+    args:
+      filter:
+        date:
+          gt_eq: "2026-01-01"
+      pageSize: 50
+      group: person

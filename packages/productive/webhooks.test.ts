@@ -1,0 +1,344 @@
+import { createHmac, randomBytes } from 'node:crypto';
+import { processWebhook } from 'corsair';
+import { createCorsair } from 'corsair/core';
+import { productive } from './index';
+import { webhookContract as contract, webhookSchemas } from './webhooks';
+
+const secret = randomBytes(24).toString('hex');
+it('checks the documented signature before running hooks', async () => {
+	const after = jest.fn();
+	const app = createCorsair({
+		plugins: [
+			productive({
+				webhookSecret: secret,
+				webhookHooks: { task: { changed: { after } } },
+			}),
+		],
+	});
+
+	const rawBody = JSON.stringify({
+		object: {
+			data: {
+				id: '77',
+				type: 'tasks',
+				attributes: {
+					title: 'private@example.org',
+					created_at: '2026-11-20T10:00:00Z',
+					updated_at: '2026-11-22T10:00:00Z',
+				},
+				relationships: {},
+			},
+		},
+	});
+	const headers = {
+		'Productive-Signature':
+			't=1629793288,s=' +
+			createHmac('sha256', secret)
+				.update('1629793288.' + rawBody)
+				.digest('hex'),
+	};
+	const expected = {
+		kind: 'tasks',
+		id: '77',
+		createdAt: '2026-11-20T10:00:00Z',
+		updatedAt: '2026-11-22T10:00:00Z',
+	};
+
+	const req = { headers, rawBody, query: {}, url: 'https://example.org/hook' };
+	expect(await contract.verify(req, secret)).toBe(true);
+	expect(await contract.verify(req, 'wrong')).toBe(false);
+	expect(contract.eventName(req)).toBe('task.changed');
+	const result = await processWebhook(app, headers, rawBody);
+	expect(result.response).toMatchObject({ success: true });
+	expect(after).toHaveBeenCalledTimes(1);
+	expect(after.mock.calls[0]![1]).toMatchObject({ data: expected });
+	expect(JSON.stringify(after.mock.calls[0]![1].data)).not.toContain(
+		'private@example.org',
+	);
+});
+const deliver = (body: object, key = secret, gap = ',') => {
+	const rawBody = JSON.stringify(body);
+	return {
+		headers: {
+			'productive-signature':
+				't=1629793288' +
+				gap +
+				's=' +
+				createHmac('sha256', key)
+					.update('1629793288.' + rawBody)
+					.digest('hex'),
+		},
+		rawBody,
+		query: {},
+		url: 'https://example.org',
+	};
+};
+const task = { object: { data: { id: '77', type: 'tasks', attributes: {} } } };
+it('accepts any of the saved secrets, with a comma or a space in the header', async () => {
+	for (const gap of [',', ' '])
+		expect(await contract.verify(deliver(task, 'b', gap), 'a b c')).toBe(true);
+	expect(await contract.verify(deliver(task, 'd'), 'a b c')).toBe(false);
+	expect(await contract.verify(deliver(task), '')).toBe(false);
+	const req = deliver(task);
+	expect(
+		await contract.verify({ ...req, rawBody: req.rawBody + ' ' }, secret),
+	).toBe(false);
+});
+it('tells budgets from deals and ignores other records', () => {
+	const name = (data: object) =>
+		contract.eventName(
+			deliver({ object: { data: { id: 1, attributes: {}, ...data } } }),
+		);
+	expect(name({ type: 'deals', attributes: { budget: false } })).toBe(
+		'deal.changed',
+	);
+	expect(name({ type: 'deals', attributes: { budget: true } })).toBe(
+		'budget.changed',
+	);
+	expect(name({ type: 'constructor' })).toBeNull();
+	expect(contract.eventName(deliver({ data: { id: 1 } }))).toBeNull();
+});
+describe('webhook setup', () => {
+	const key = JSON.stringify({ key: 'fixture', organizationId: '42' }),
+		target = 'https://hub.example.org/hook?c=1';
+	const req = { target, secret: 'unused', resource: '' };
+	const hook = (id: number, event_id: number, more = {}) => ({
+		id: String(id),
+		type: 'webhooks',
+		attributes: {
+			event_id,
+			target_url: target,
+			signature_token: 's' + id,
+			deactivated_at: null,
+			...more,
+		},
+	});
+	// A small stand-in for the vendor. failAt makes one create fail.
+	const vendor = (have: ReturnType<typeof hook>[], failAt = 0) => {
+		let next = 100;
+		return jest
+			.spyOn(globalThis, 'fetch')
+			.mockImplementation(async (url, init) => {
+				const path = new URL(String(url)).pathname
+					.split('/')
+					.slice(4)
+					.join('/');
+				if (init?.method === 'GET')
+					return Response.json({ data: have, links: {} });
+				if (init?.method === 'POST') {
+					if (failAt && next - 99 === failAt)
+						return Response.json(
+							{ errors: [{ status: '403', title: 'Access Denied' }] },
+							{ status: 403 },
+						);
+					return Response.json(
+						{
+							data: hook(
+								next,
+								JSON.parse(String(init.body)).data.attributes.event_id,
+							),
+						},
+						{ status: 201, headers: { x: String(next++) } },
+					);
+				}
+				return init?.method === 'DELETE'
+					? new Response(null, { status: 204 })
+					: Response.json({ data: hook(Number(path), 1) });
+			});
+	};
+	const calls = (mock: ReturnType<typeof vendor>, method: string) =>
+		mock.mock.calls.filter(([, init]) => init?.method === method);
+	afterEach(() => {
+		jest.restoreAllMocks();
+	});
+	it('makes one webhook for each event and saves every secret', async () => {
+		const mock = vendor([]);
+		const made = await contract.subscribe!({ key }, req);
+		const events = calls(mock, 'POST').map(
+			([, init]) => JSON.parse(String(init?.body)).data.attributes.event_id,
+		);
+		expect(new Set(events).size).toBe(33);
+		expect(made.vendorId.split(',')).toHaveLength(33);
+		expect(made.secret!.split(' ')[0]).toBe('s100');
+	});
+	it('keeps what works, turns on what stopped and makes only what is missing', async () => {
+		const mock = vendor([
+			hook(1, 1),
+			hook(2, 24, { deactivated_at: '2026-01-01T00:00:00Z' }),
+			hook(3, 2, { target_url: 'https://other.example.org' }),
+		]);
+		const made = await contract.subscribe!({ key }, req);
+		expect(calls(mock, 'POST')).toHaveLength(31);
+		expect(calls(mock, 'PATCH').map(([url]) => String(url))).toEqual([
+			'https://api.productive.io/api/v2/webhooks/2/activate',
+		]);
+		expect(calls(mock, 'DELETE')).toHaveLength(0);
+		expect(made.vendorId.startsWith('1,2,100')).toBe(true);
+		expect(made.secret!.startsWith('s1 s2 s100')).toBe(true);
+	});
+	it('removes only the new ones after a failure and says what is needed', async () => {
+		const mock = vendor([hook(1, 1)], 3);
+		await expect(contract.subscribe!({ key }, req)).rejects.toMatchObject({
+			code: 'needs_admin',
+		});
+		expect(
+			calls(mock, 'DELETE').map(([url]) => String(url).split('/').at(-1)),
+		).toEqual(['100', '101']);
+	});
+	it('counts webhooks that are gone as removed', async () => {
+		const mock = jest
+			.spyOn(globalThis, 'fetch')
+			.mockImplementation(async () =>
+				Response.json(
+					{ errors: [{ status: '404', title: 'Record Not Found' }] },
+					{ status: 404 },
+				),
+			);
+		await contract.unsubscribe!({ key }, { vendorId: '1,2', resource: '' });
+		expect(mock).toHaveBeenCalledTimes(2);
+		mock.mockImplementation(async () => Response.json({}, { status: 500 }));
+		await expect(
+			contract.unsubscribe!({ key }, { vendorId: '1', resource: '' }),
+		).rejects.toThrow();
+	});
+});
+
+it('publishes the record a before hook receives, for every event', async () => {
+	const bodies = [
+		{
+			object: {
+				data: {
+					id: '1',
+					type: 'tasks',
+					attributes: { budget: false, updated_at: '2026-11-22T10:00:00Z' },
+				},
+			},
+		},
+		{
+			object: {
+				data: {
+					id: '1',
+					type: 'projects',
+					attributes: { budget: false, updated_at: '2026-11-22T10:00:00Z' },
+				},
+			},
+		},
+		{
+			object: {
+				data: {
+					id: '1',
+					type: 'deals',
+					attributes: { budget: false, updated_at: '2026-11-22T10:00:00Z' },
+				},
+			},
+		},
+		{
+			object: {
+				data: {
+					id: '1',
+					type: 'deals',
+					attributes: { budget: true, updated_at: '2026-11-22T10:00:00Z' },
+				},
+			},
+		},
+		{
+			object: {
+				data: {
+					id: '1',
+					type: 'invoices',
+					attributes: { budget: false, updated_at: '2026-11-22T10:00:00Z' },
+				},
+			},
+		},
+		{
+			object: {
+				data: {
+					id: '1',
+					type: 'payments',
+					attributes: { budget: false, updated_at: '2026-11-22T10:00:00Z' },
+				},
+			},
+		},
+		{
+			object: {
+				data: {
+					id: '1',
+					type: 'time_entries',
+					attributes: { budget: false, updated_at: '2026-11-22T10:00:00Z' },
+				},
+			},
+		},
+		{
+			object: {
+				data: {
+					id: '1',
+					type: 'bookings',
+					attributes: { budget: false, updated_at: '2026-11-22T10:00:00Z' },
+				},
+			},
+		},
+		{
+			object: {
+				data: {
+					id: '1',
+					type: 'expenses',
+					attributes: { budget: false, updated_at: '2026-11-22T10:00:00Z' },
+				},
+			},
+		},
+		{
+			object: {
+				data: {
+					id: '1',
+					type: 'people',
+					attributes: { budget: false, updated_at: '2026-11-22T10:00:00Z' },
+				},
+			},
+		},
+		{
+			object: {
+				data: {
+					id: '1',
+					type: 'companies',
+					attributes: { budget: false, updated_at: '2026-11-22T10:00:00Z' },
+				},
+			},
+		},
+	];
+	const seen = new Set<string>();
+	for (const body of bodies) {
+		const rawBody = JSON.stringify(body);
+		const path = contract.eventName({
+			headers: {},
+			rawBody,
+			query: {},
+			url: 'https://example.org',
+		})!;
+		const [group, action] = path.split('.');
+		const before = jest.fn(async (ctx, args) => ({ ctx, args }));
+		const app = createCorsair({
+			plugins: [
+				productive({
+					webhookSecret: secret,
+					webhookHooks: { [group!]: { [action!]: { before } } },
+				}),
+			],
+		});
+		const { response } = await processWebhook(
+			app,
+			{
+				'Productive-Signature':
+					't=1629793288 s=' +
+					createHmac('sha256', secret)
+						.update('1629793288.' + rawBody)
+						.digest('hex'),
+			},
+			rawBody,
+		);
+		expect(response).toMatchObject({ success: true });
+		const { payload } = before.mock.calls[0]![1];
+		expect(webhookSchemas[path]!.payload.parse(payload)).toEqual(payload);
+		seen.add(path);
+	}
+	expect([...seen].sort()).toEqual(Object.keys(webhookSchemas).sort());
+});
