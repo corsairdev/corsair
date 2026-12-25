@@ -295,7 +295,8 @@ export async function run(
 	}
 	const text = bytes.toString('utf8');
 	if (route.reply === 'text') return text;
-	if (route.empty && !text.trim()) return null;
+	// No body and an empty object both say that it is done, without a record.
+	if (route.empty && /^\s*(\{\s*\})?\s*$/.test(text)) return null;
 	const data = parse(text);
 	if (data === undefined)
 		throw new Error(

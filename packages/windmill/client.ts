@@ -78,13 +78,26 @@ const SECRET =
 const CODE = /^(content|raw_code|code|lock|raw_lock|expr|schema)$/;
 
 /** Takes logins out of addresses, and secrets out of a text such as a log. */
+const covered = (_: string, name: string, value: string) => {
+	const quote = /^\\?["']/.exec(value)?.[0] ?? '';
+	return `${name}${quote}${HIDDEN}${quote}`;
+};
 const redact = (text: string) =>
 	text
-		.replace(/\b([a-z][a-z0-9+.-]*:\/\/)[^\s/@]+@/gi, `$1${HIDDEN}@`)
-		.replace(/(\bBearer\s+)\S+/gi, `$1${HIDDEN}`)
 		.replace(
-			/([\w-]*(?:pass(?:word|wd|phrase)?|secret|token|(?:api|access|private)[-_]?key)[\w-]*["']?\s*[=:]\s*["']?)[^\s"',}]+/gi,
-			`$1${HIDDEN}`,
+			/-----BEGIN [A-Z ]{0,40}PRIVATE KEY-----[\s\S]*?(?:-----END [A-Z ]{0,40}PRIVATE KEY-----|$)/g,
+			HIDDEN,
+		)
+		.replace(/\b([a-z][a-z0-9+.-]{0,30}:\/\/)[^\s/@]+@/gi, `$1${HIDDEN}@`)
+		.replace(/(\bBearer\s+)\S+/gi, `$1${HIDDEN}`)
+		// A name is read once from its start, so that a long log takes no longer than its length.
+		.replace(
+			/(?<![\w-])([\w-]{0,200}?(?:pass(?:word|wd|phrase)?|secret|token|(?:api|access|private)[-_]?key)[\w-]{0,200}(?:\\?["'])?\s{0,9}[=:]\s{0,9})(\\["'].*?\\["']|"(?:\\.|[^"\\\n])*"?|'(?:\\.|[^'\\\n])*'?|[^\s"',}]+)/gi,
+			covered,
+		)
+		.replace(
+			/(--[\w-]{0,200}?(?:pass(?:word|wd|phrase)?|secret|token|key)[\w-]{0,200}\s+)(\\["'].*?\\["']|"(?:\\.|[^"\\\n])*"?|'(?:\\.|[^'\\\n])*'?|\S+)/gi,
+			covered,
 		);
 
 /** A reference such as $var:f/shop/key names a secret, but is none. */
@@ -148,8 +161,18 @@ function show(id: Id, reply: unknown): unknown {
 		case 'jobs.runCode':
 		case 'jobs.runFlowSteps':
 			return { jobId: String(reply).trim() };
-		case 'jobs.rerun':
-			return { jobIds: String(reply).split('\n').filter(Boolean) };
+		case 'jobs.rerun': {
+			const lines = String(reply)
+				.split('\n')
+				.map((line) => line.trim())
+				.filter(Boolean);
+			const jobIds = lines.filter((line) => UUID.test(line));
+			if (!jobIds.length || jobIds.length < lines.length)
+				throw new Error(
+					`Windmill jobs.rerun: not every run was started. Started: ${jobIds.join(', ') || 'none that the server named'}. Check the outcome before retrying.`,
+				);
+			return { jobIds };
+		}
 		case 'jobs.cancelMany':
 			return { cancelled: reply };
 		case 'jobs.resolve':
@@ -168,6 +191,21 @@ function show(id: Id, reply: unknown): unknown {
 		case 'scripts.create':
 		case 'scripts.update':
 			return { hash: String(reply).trim() };
+		case 'scripts.archiveVersion': {
+			// The answer is the whole version, with its code.
+			const version = pick(JSON.parse(String(reply)), [
+				'hash',
+				'path',
+				'archived',
+			]);
+			if (version.archived !== true)
+				throw new Error(
+					'Windmill scripts.archiveVersion: the reply does not show it archived. Check the outcome before retrying.',
+				);
+			return version;
+		}
+		case 'scripts.delete':
+			return { message: JSON.parse(String(reply)) };
 		case 'inputs.create':
 			return { id: String(reply).trim().replace(/^"|"$/g, '') };
 		case 'variables.getSecret':
@@ -177,8 +215,11 @@ function show(id: Id, reply: unknown): unknown {
 			return { taken: reply };
 	}
 	if (id.endsWith('.exists')) return { exists: reply };
-	if (table[id].riskLevel !== 'read' && typeof reply === 'string')
-		return { message: reply.trim() || 'Done' };
+	if (
+		table[id].riskLevel !== 'read' &&
+		(typeof reply === 'string' || (DONE[id] && !reply))
+	)
+		return { message: String(reply ?? '').trim() || 'Done' };
 	return clean(reply);
 }
 
@@ -294,6 +335,88 @@ const ROUTE = [
 	'labels',
 ];
 
+const UUID = /^"?[0-9a-f]{8}(-[0-9a-f]{4}){3}-[0-9a-f]{12}"?$/;
+const HASH = /^[0-9a-f]{16}$/;
+const PATH = /^"?[ufg]\/[^\s"]+"?$/;
+const BLANK = /^$/;
+// What the server answers when a change is done. It sends every status with a text.
+const DONE: Partial<Record<Id, RegExp>> = {
+	'trash.restore': / restored$/,
+	'trash.delete': /^permanently deleted$/,
+	'trash.empty': /^\d+ items permanently deleted$/,
+	'users.update': /^user .* updated$/,
+	'users.remove': /^username .* deleted$/,
+	'users.invite': /^user .* invited$/,
+	'users.add': /^user .* added$/,
+	'users.revokeInvite': /^invite .* deleted$/,
+	'tokens.delete': /^deleted [1-9]\d* tokens/,
+	'variables.create': /^variable .* created$/,
+	'variables.delete': /^variable .* deleted$/,
+	'variables.update': /^variable .* updated( \(npath: .*\))?$/,
+	'resources.create': /^resource .* created$/,
+	'resources.delete': /^resource .* deleted$/,
+	'resources.update': /^resource .* updated( \(npath: .*\))?$/,
+	'resources.restoreVersion': /^resource .* restored to version \d+$/,
+	'resources.createType': /^resource_type .* created$/,
+	'resources.deleteType': /^resource_type .* deleted$/,
+	'resources.updateType': /^resource_type .* updated$/,
+	'scripts.create': HASH,
+	'scripts.update': HASH,
+	'scripts.archive': BLANK,
+	'scripts.archiveVersion': /^\{.*\}$/s,
+	'scripts.delete': /^"[ufg]\/[^\s"]+"$/,
+	'scripts.setVersionNote': BLANK,
+	'flows.setVersionNote': BLANK,
+	'flows.create': PATH,
+	'flows.update': PATH,
+	'flows.setArchived': /^Flow .* (un)?archived$/,
+	'flows.delete': /^Flow .* deleted$/,
+	'apps.delete': /^app .* deleted$/,
+	'jobs.runScript': UUID,
+	'jobs.runScriptVersion': UUID,
+	'jobs.runFlow': UUID,
+	'jobs.runCode': UUID,
+	'jobs.runFlowSteps': UUID,
+	'jobs.startNow': UUID,
+	'jobs.cancel': UUID,
+	'jobs.forceCancel': UUID,
+	'approvals.answer': BLANK,
+	'schedules.create': PATH,
+	'schedules.update': PATH,
+	'schedules.setEnabled': / to status (true|false)$/,
+	'schedules.delete': /^schedule .* deleted$/,
+	'httpRoutes.create': PATH,
+	'httpRoutes.update': /^Trigger .* updated$/,
+	'httpRoutes.delete': /^Trigger .* deleted$/,
+	'httpRoutes.setMode': /^Trigger .* (enabled|disabled|suspended)$/,
+	'groups.create': /^Created group /,
+	'groups.update': /^Edited group /,
+	'groups.delete': /^delete group /,
+	'groups.addUser': /^Added .* to group /,
+	'groups.removeUser': /^Removed .* to group /,
+	'folders.create': /^Created folder /,
+	'folders.update': /^Updated folder /,
+	'folders.delete': /^delete folder /,
+	'folders.addOwner': /^Added .* to folder /,
+	'folders.removeOwner': /^Removed .* to folder /,
+	'sharing.add': /^Successfully /,
+	'sharing.remove': /^Successfully /,
+	'inputs.create': UUID,
+	'inputs.update': UUID,
+	'inputs.delete': UUID,
+};
+/** Takes a change for done only when the server says it in its own words. */
+// The reply has passed no schema yet.
+function confirm(id: Id, reply: unknown) {
+	const words = DONE[id];
+	const text = reply === null || reply === undefined ? '' : reply;
+	if (words && (typeof text !== 'string' || !words.test(text.trim())))
+		throw new Error(
+			`Windmill ${id}: the server did not say that it is done. Check the outcome before retrying.`,
+		);
+	return reply;
+}
+
 const pause = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
 export async function send(resolved: string, id: Id, args: Loose) {
@@ -344,7 +467,7 @@ export async function send(resolved: string, id: Id, args: Loose) {
 			throw new Error(
 				'You have no token that starts like this. Nothing was deleted.',
 			);
-		return show(id, reply);
+		return show(id, confirm(id, reply));
 	};
 	/** Windmill gives rights to any name, also of nobody, so the name is looked up first. */
 	const known = async (owner: string) => {
@@ -409,6 +532,10 @@ export async function send(resolved: string, id: Id, args: Loose) {
 				}),
 			});
 		}
+		// The server says "archived" also when it brings the flow back.
+		case 'flows.setArchived':
+			await finish(args);
+			return { archived: args.archived };
 		case 'schedules.update':
 			return finish({
 				...pick(await current('schedules.get'), SCHEDULE),
@@ -485,7 +612,7 @@ export async function send(resolved: string, id: Id, args: Loose) {
 				);
 			if (!(await there()))
 				throw new Error('There is no such saved input that you can see.');
-			await call(id, args);
+			confirm(id, await call(id, args));
 			if (id === 'inputs.update')
 				return {
 					message:

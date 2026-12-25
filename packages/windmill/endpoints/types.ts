@@ -212,7 +212,8 @@ export const windmillEndpointInputSchemas = {
 			.optional()
 			.describe('Longer description, in Markdown'),
 		labels: z
-			.array(open)
+			.array(z.string().min(1).max(50))
+			.max(50)
 			.optional()
 			.describe('Labels. They replace the ones it had'),
 		value_valid_until: z.iso
@@ -239,7 +240,8 @@ export const windmillEndpointInputSchemas = {
 				.optional()
 				.describe('Longer description, in Markdown'),
 			labels: z
-				.array(open)
+				.array(z.string().min(1).max(50))
+				.max(50)
 				.optional()
 				.describe('Labels. They replace the ones it had'),
 			value_valid_until: z.iso
@@ -294,7 +296,7 @@ export const windmillEndpointInputSchemas = {
 		resource_type: plainName.describe(
 			'Resource type, from resources.listTypes',
 		),
-		value: map.describe(
+		value: values.describe(
 			'Fields of that type, see resources.getType. For a secret, save a variable and write $var:',
 		),
 		description: z
@@ -302,7 +304,8 @@ export const windmillEndpointInputSchemas = {
 			.optional()
 			.describe('Longer description, in Markdown'),
 		labels: z
-			.array(open)
+			.array(z.string().min(1).max(50))
+			.max(50)
 			.optional()
 			.describe('Labels. They replace the ones it had'),
 	}),
@@ -312,7 +315,9 @@ export const windmillEndpointInputSchemas = {
 	'resources.update': z
 		.strictObject({
 			path: itemPath.describe('Resource, from resources.list'),
-			set: map.optional().describe('Fields to add or change. The others stay'),
+			set: values
+				.optional()
+				.describe('Fields to add or change. The others stay'),
 			remove: z
 				.array(z.string().min(1))
 				.min(1)
@@ -323,7 +328,8 @@ export const windmillEndpointInputSchemas = {
 				.optional()
 				.describe('Longer description, in Markdown'),
 			labels: z
-				.array(open)
+				.array(z.string().min(1).max(50))
+				.max(50)
 				.optional()
 				.describe('Labels. They replace the ones it had'),
 		})
@@ -375,7 +381,7 @@ export const windmillEndpointInputSchemas = {
 	}),
 	'resources.createType': z.strictObject({
 		name: plainName.describe('Name. Your own types start with c_'),
-		schema: map.describe('JSON Schema of the fields'),
+		schema: values.describe('JSON Schema of the fields'),
 		description: z
 			.string()
 			.optional()
@@ -387,7 +393,7 @@ export const windmillEndpointInputSchemas = {
 	'resources.updateType': z
 		.strictObject({
 			name: plainName.describe('Resource type, from resources.listTypes'),
-			schema: map
+			schema: values
 				.optional()
 				.describe('The whole new JSON Schema of the fields'),
 			description: z
@@ -483,7 +489,7 @@ export const windmillEndpointInputSchemas = {
 			.string()
 			.optional()
 			.describe('Longer description, in Markdown'),
-		schema: map
+		schema: values
 			.optional()
 			.describe(
 				'JSON Schema of the arguments. Left out, Windmill reads it from the code',
@@ -504,7 +510,8 @@ export const windmillEndpointInputSchemas = {
 			.optional()
 			.describe('Longest run time in seconds'),
 		labels: z
-			.array(open)
+			.array(z.string().min(1).max(50))
+			.max(50)
 			.optional()
 			.describe('Labels. They replace the ones it had'),
 		deployment_message: z
@@ -552,7 +559,7 @@ export const windmillEndpointInputSchemas = {
 				.string()
 				.optional()
 				.describe('Longer description, in Markdown'),
-			schema: map
+			schema: values
 				.optional()
 				.describe(
 					'JSON Schema of the arguments. Left out, Windmill reads it from the code',
@@ -571,7 +578,8 @@ export const windmillEndpointInputSchemas = {
 				.optional()
 				.describe('Longest run time in seconds. null removes the limit'),
 			labels: z
-				.array(open)
+				.array(z.string().min(1).max(50))
+				.max(50)
 				.optional()
 				.describe('Labels. They replace the ones it had'),
 			deployment_message: z
@@ -648,7 +656,7 @@ export const windmillEndpointInputSchemas = {
 			.optional()
 			.describe('Run at this time instead of now'),
 		tag: z.string().min(1).optional().describe('Worker tag'),
-		args: map
+		args: values
 			.optional()
 			.describe(
 				'Arguments by name. A value such as $var:f/shop/key or $res:f/shop/db is filled in by Windmill',
@@ -758,19 +766,24 @@ export const windmillEndpointInputSchemas = {
 	'flows.create': z.strictObject({
 		path: itemPath.describe('Path to save it at'),
 		summary: z.string().min(1).describe('Short title'),
-		value: map.describe('The steps, as modules, and settings of the flow'),
+		value: flowValue.describe(
+			'The steps, as modules, and settings of the flow',
+		),
 		description: z
 			.string()
 			.optional()
 			.describe('Longer description, in Markdown'),
-		schema: map.optional().describe('JSON Schema of the arguments of the flow'),
+		schema: values
+			.optional()
+			.describe('JSON Schema of the arguments of the flow'),
 		tag: z
 			.string()
 			.min(1)
 			.optional()
 			.describe('Worker tag that decides which workers run it'),
 		labels: z
-			.array(open)
+			.array(z.string().min(1).max(50))
+			.max(50)
 			.optional()
 			.describe('Labels. They replace the ones it had'),
 		deployment_message: z
@@ -783,7 +796,8 @@ export const windmillEndpointInputSchemas = {
 		.strictObject({
 			path: itemPath.describe('Flow, from flows.list'),
 			summary: z.string().min(1).optional().describe('Short title'),
-			value: map
+			value: flowValue
+				.partial()
 				.optional()
 				.describe(
 					'Parts of the flow to replace. modules replaces all the steps, a part left out stays',
@@ -792,7 +806,7 @@ export const windmillEndpointInputSchemas = {
 				.string()
 				.optional()
 				.describe('Longer description, in Markdown'),
-			schema: map
+			schema: values
 				.optional()
 				.describe('JSON Schema of the arguments of the flow'),
 			tag: z
@@ -802,7 +816,8 @@ export const windmillEndpointInputSchemas = {
 				.optional()
 				.describe('Worker tag. null goes back to the default'),
 			labels: z
-				.array(open)
+				.array(z.string().min(1).max(50))
+				.max(50)
 				.optional()
 				.describe('Labels. They replace the ones it had'),
 			deployment_message: z
@@ -877,14 +892,18 @@ export const windmillEndpointInputSchemas = {
 			.optional()
 			.describe('Run at this time instead of now'),
 		tag: z.string().min(1).optional().describe('Worker tag'),
-		args: map
+		args: values
 			.optional()
 			.describe(
 				'Arguments by name. A value such as $var:f/shop/key or $res:f/shop/db is filled in by Windmill',
 			),
 	}),
 	'jobs.rerun': z.strictObject({
-		job_ids: z.array(open).describe('Finished runs to start again, up to 100'),
+		job_ids: z
+			.array(z.guid())
+			.min(1)
+			.max(100)
+			.describe('Finished runs to start again, up to 100'),
 	}),
 	'jobs.runScriptVersion': z.strictObject({
 		hash: z
@@ -896,7 +915,7 @@ export const windmillEndpointInputSchemas = {
 			.optional()
 			.describe('Run at this time instead of now'),
 		tag: z.string().min(1).optional().describe('Worker tag'),
-		args: map
+		args: values
 			.optional()
 			.describe(
 				'Arguments by name. A value such as $var:f/shop/key or $res:f/shop/db is filled in by Windmill',
@@ -931,7 +950,7 @@ export const windmillEndpointInputSchemas = {
 				'nu',
 			])
 			.describe('Language. bun is TypeScript'),
-		args: map
+		args: values
 			.optional()
 			.describe(
 				'Arguments by name. A value such as $var:f/shop/key or $res:f/shop/db is filled in by Windmill',
@@ -939,8 +958,8 @@ export const windmillEndpointInputSchemas = {
 		tag: z.string().min(1).optional().describe('Worker tag to run it on'),
 	}),
 	'jobs.runFlowSteps': z.strictObject({
-		value: map.describe('The flow to run. It is not saved'),
-		args: map
+		value: flowValue.describe('The flow to run. It is not saved'),
+		args: values
 			.optional()
 			.describe(
 				'Arguments by name. A value such as $var:f/shop/key or $res:f/shop/db is filled in by Windmill',
@@ -1015,7 +1034,11 @@ export const windmillEndpointInputSchemas = {
 		id: z.guid().describe('Run, from jobs.list'),
 	}),
 	'jobs.cancelMany': z.strictObject({
-		job_ids: z.array(open).describe('Runs to stop, up to 100'),
+		job_ids: z
+			.array(z.guid())
+			.min(1)
+			.max(100)
+			.describe('Runs to stop, up to 100'),
 	}),
 	'jobs.listRecent': z.strictObject({
 		folder: plainName.optional().describe('Only items in this folder'),
@@ -1133,11 +1156,19 @@ export const windmillEndpointInputSchemas = {
 		id: z.guid().describe('Run, from jobs.list'),
 	}),
 	'jobs.resolve': z.strictObject({
-		job_ids: z.array(open).describe('Failed or cancelled runs, up to 100'),
+		job_ids: z
+			.array(z.guid())
+			.min(1)
+			.max(100)
+			.describe('Failed or cancelled runs, up to 100'),
 		note: z.string().min(1).optional().describe('What was done about it'),
 	}),
 	'jobs.unresolve': z.strictObject({
-		job_ids: z.array(open).describe('Runs to mark as open again, up to 100'),
+		job_ids: z
+			.array(z.guid())
+			.min(1)
+			.max(100)
+			.describe('Runs to mark as open again, up to 100'),
 	}),
 	'jobs.cancel': z.strictObject({
 		id: z.guid().describe('Run, from jobs.list'),
@@ -1150,7 +1181,7 @@ export const windmillEndpointInputSchemas = {
 	'approvals.answer': z.strictObject({
 		id: z.guid().describe('Run, from jobs.list'),
 		approved: z.boolean().describe('true lets the flow go on, false ends it'),
-		payload: map
+		payload: values
 			.optional()
 			.describe(
 				'What to give to the next step, as the form of the approval asks',
@@ -1174,7 +1205,7 @@ export const windmillEndpointInputSchemas = {
 		script_path: itemPath.describe('Script or flow it runs'),
 		is_flow: z.boolean().describe('Whether script_path is a flow'),
 		enabled: z.boolean().describe('Start at once. false saves it switched off'),
-		args: map
+		args: values
 			.optional()
 			.describe(
 				'Arguments of every run. They replace all the arguments it had',
@@ -1205,7 +1236,8 @@ export const windmillEndpointInputSchemas = {
 				'What to run when a run fails, with script/ or flow/ before the path. null removes it',
 			),
 		labels: z
-			.array(open)
+			.array(z.string().min(1).max(50))
+			.max(50)
 			.optional()
 			.describe('Labels. They replace the ones it had'),
 	}),
@@ -1218,7 +1250,7 @@ export const windmillEndpointInputSchemas = {
 					'When it runs, in six fields that start with seconds. Weekdays are written as MON to SUN',
 				),
 			timezone: timezone.optional().describe('Timezone the schedule is in'),
-			args: map
+			args: values
 				.optional()
 				.describe(
 					'Arguments of every run. They replace all the arguments it had',
@@ -1249,7 +1281,8 @@ export const windmillEndpointInputSchemas = {
 					'What to run when a run fails, with script/ or flow/ before the path. null removes it',
 				),
 			labels: z
-				.array(open)
+				.array(z.string().min(1).max(50))
+				.max(50)
 				.optional()
 				.describe('Labels. They replace the ones it had'),
 		})
@@ -1370,7 +1403,8 @@ export const windmillEndpointInputSchemas = {
 				.optional()
 				.describe('Also give the request body as text, as raw_string'),
 			labels: z
-				.array(open)
+				.array(z.string().min(1).max(50))
+				.max(50)
 				.optional()
 				.describe('Labels. They replace the ones it had'),
 		})
@@ -1441,7 +1475,8 @@ export const windmillEndpointInputSchemas = {
 				.optional()
 				.describe('Also give the request body as text, as raw_string'),
 			labels: z
-				.array(open)
+				.array(z.string().min(1).max(50))
+				.max(50)
 				.optional()
 				.describe('Labels. They replace the ones it had'),
 		})
@@ -1654,7 +1689,7 @@ export const windmillEndpointInputSchemas = {
 		runnable_id: itemPath.describe('Path of the script or flow'),
 		runnable_type: z.enum(['ScriptPath', 'FlowPath']).describe('Kind of item'),
 		name: z.string().min(1).describe('Name'),
-		args: map.describe('Arguments by name'),
+		args: values.describe('Arguments by name'),
 	}),
 	'inputs.update': z.strictObject({
 		id: z.guid().describe('Saved input, from inputs.list'),
@@ -1765,9 +1800,9 @@ export const windmillEndpointOutputSchemas = {
 		operator: flag.nullish(),
 		disabled: flag.nullish(),
 		role: text.nullish(),
-		folders_read: z.array(text).nullish(),
-		folders: z.array(text).nullish(),
-		folders_owners: z.array(text).nullish(),
+		folders_read: z.array(open).nullish(),
+		folders: z.array(open).nullish(),
+		folders_owners: z.array(open).nullish(),
 		name: text.nullish(),
 		is_service_account: flag.nullish(),
 		non_member: flag.nullish(),
@@ -1931,7 +1966,11 @@ export const windmillEndpointOutputSchemas = {
 	'scripts.update': z.looseObject({ hash: text }),
 	'workers.listTags': z.array(text),
 	'scripts.archive': z.looseObject({ message: text }),
-	'scripts.archiveVersion': z.looseObject({ message: text }),
+	'scripts.archiveVersion': z.looseObject({
+		hash: text.nullish(),
+		path: text.nullish(),
+		archived: flag,
+	}),
 	'scripts.delete': z.looseObject({ message: text }),
 	'scripts.get': z.looseObject({
 		workspace_id: text.nullish(),
@@ -2048,7 +2087,6 @@ export const windmillEndpointOutputSchemas = {
 				has_deploy_errors: flag.nullish(),
 			}),
 		),
-		next_cursor: text.nullish(),
 	}),
 	'flows.list': z.array(
 		z.looseObject({
@@ -2126,7 +2164,7 @@ export const windmillEndpointOutputSchemas = {
 	'flows.exists': z.looseObject({ exists: flag }),
 	'flows.create': z.looseObject({ message: text }),
 	'flows.update': z.looseObject({ message: text }),
-	'flows.setArchived': z.looseObject({ message: text }),
+	'flows.setArchived': z.looseObject({ archived: flag }),
 	'flows.delete': z.looseObject({ message: text }),
 	'apps.list': z.array(
 		z.looseObject({
@@ -2188,7 +2226,6 @@ export const windmillEndpointOutputSchemas = {
 			priority: count.nullish(),
 			workspace_id: text.nullish(),
 			started_at: text.nullish(),
-			schedule_path: text.nullish(),
 		}),
 	),
 	'jobs.countQueue': z.looseObject({
@@ -2587,11 +2624,7 @@ export const windmillEndpointOutputSchemas = {
 			workers: count.nullish(),
 		}),
 	),
-	'sharing.get': z.looseObject({
-		'u/admin': flag.nullish(),
-		'g/finmy2todjo': flag.nullish(),
-		'u/kimmy2todjo': flag.nullish(),
-	}),
+	'sharing.get': z.record(z.string(), flag),
 	'sharing.add': z.looseObject({ message: text }),
 	'sharing.remove': z.looseObject({ message: text }),
 	'inputs.listUsed': z.array(

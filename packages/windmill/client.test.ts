@@ -379,7 +379,7 @@ const route = {
 	retry: null,
 };
 test('an HTTP route keeps the settings that are left out', async () => {
-	replies = [json(route), text('ok')];
+	replies = [json(route), text("Trigger 'f/shop/new_order' updated")];
 	await send(options, 'httpRoutes.update', {
 		path: 'f/shop/hook',
 		request_type: 'async',
@@ -464,7 +464,7 @@ test('an invitation is withdrawn with the role it was made with', async () => {
 			workspace_id: 'shop',
 		},
 	];
-	replies = [json(open), text('invite deleted')];
+	replies = [json(open), text('invite to email kim@example.org deleted')];
 	await send(options, 'users.revokeInvite', { email: 'lee@example.org' });
 	expect(calls[1]?.body).toEqual({
 		email: 'Lee@example.org',
@@ -479,7 +479,7 @@ test('an invitation is withdrawn with the role it was made with', async () => {
 });
 
 test('rights go only to names that exist', async () => {
-	replies = [json([{ username: 'kim' }]), text('Added')];
+	replies = [json([{ username: 'kim' }]), text('Added kim to group finance')];
 	await send(options, 'groups.addUser', { name: 'finance', username: 'kim' });
 	expect(calls[1]).toEqual({
 		method: 'POST',
@@ -490,7 +490,10 @@ test('rights go only to names that exist', async () => {
 	await expect(
 		send(options, 'groups.addUser', { name: 'finance', username: 'lee' }),
 	).rejects.toThrow('no member lee');
-	replies = [json([{ name: 'finance' }]), text('Added')];
+	replies = [
+		json([{ name: 'finance' }]),
+		text('Added g/finance to folder shop'),
+	];
 	await send(options, 'folders.addOwner', { name: 'shop', owner: 'g/finance' });
 	expect(calls.at(-1)).toMatchObject({
 		url: 'folders/addowner/shop',
@@ -519,7 +522,10 @@ test('a person who is not in the group is not reported as removed', async () => 
 	await expect(
 		send(options, 'groups.removeUser', { name: 'finance', username: 'kim' }),
 	).rejects.toThrow('could not be read');
-	replies = [json({ name: 'finance', members: ['kim'] }), text('Removed')];
+	replies = [
+		json({ name: 'finance', members: ['kim'] }),
+		text('Removed kim to group finance'),
+	];
 	await send(options, 'groups.removeUser', {
 		name: 'finance',
 		username: 'kim',
@@ -752,3 +758,173 @@ test.each(examples)(
 		});
 	},
 );
+
+test('an archived version comes back without its code', async () => {
+	const HASH = 'b3bd7b5b838651ad';
+	replies = [
+		text(
+			JSON.stringify({
+				hash: HASH,
+				path: 'f/shop/hello',
+				archived: true,
+				content: 'const key = 1',
+			}),
+		),
+	];
+	expect(await send(options, 'scripts.archiveVersion', { hash: HASH })).toEqual(
+		{ hash: HASH, path: 'f/shop/hello', archived: true },
+	);
+	for (const body of [
+		'{"status":"rejected"}',
+		'{"archived":false}',
+		'Failed',
+		'',
+	]) {
+		replies = [text(body)];
+		const error = await failure(
+			send(options, 'scripts.archiveVersion', { hash: HASH }),
+		);
+		expect(error.message).toContain('Check the outcome before retrying.');
+	}
+});
+
+test('a flow that is brought back is not reported as archived', async () => {
+	for (const archived of [true, false]) {
+		// The server uses these words for both.
+		replies = [text('Flow f/shop/order archived')];
+		expect(
+			await send(options, 'flows.setArchived', {
+				path: 'f/shop/order',
+				archived,
+			}),
+		).toEqual({ archived });
+	}
+});
+
+const order = {
+	path: 'f/shop/order',
+	summary: 'Order',
+	value: { modules: [] },
+};
+const weekly = {
+	path: 'f/shop/weekly',
+	schedule: '0 0 3 * * MON',
+	timezone: 'UTC',
+	is_flow: false,
+	args: null,
+};
+const address = {
+	path: 'f/shop/order_route',
+	script_path: 'f/shop/hello',
+	route_path: 'orders',
+	is_flow: false,
+	http_method: 'post',
+	authentication_method: 'windmill',
+	request_type: 'sync',
+	is_static_website: false,
+};
+// The whole way of each operation that looks first, with the words of a real server.
+test.each([
+	[
+		'flows.update',
+		{ path: order.path, summary: 'New' },
+		[json(order), text(order.path)],
+		{ message: order.path },
+	],
+	[
+		'schedules.update',
+		{ path: weekly.path, timezone: 'Europe/Paris' },
+		[json(weekly), text(weekly.path)],
+		{ message: weekly.path },
+	],
+	[
+		'httpRoutes.update',
+		{ path: address.path, summary: 'New' },
+		[json(address), text(`Trigger '${address.path}' updated`)],
+		{ message: `Trigger '${address.path}' updated` },
+	],
+	[
+		'resources.update',
+		{ path: 'f/shop/db', set: { port: 2 } },
+		[
+			json({ path: 'f/shop/db', value: { port: 1 } }),
+			text('resource f/shop/db updated (npath: "f/shop/db")'),
+		],
+		{ message: 'resource f/shop/db updated (npath: "f/shop/db")' },
+	],
+	[
+		'resources.updateType',
+		{ name: 'c_api', description: 'New' },
+		[json({ name: 'c_api' }), text('resource_type c_api updated')],
+		{ message: 'resource_type c_api updated' },
+	],
+	[
+		'groups.addUser',
+		{ name: 'finance', username: 'kim' },
+		[json([{ username: 'kim' }]), text('Added kim to group finance')],
+		{ message: 'Added kim to group finance' },
+	],
+	[
+		'folders.addOwner',
+		{ name: 'shop', owner: 'u/kim' },
+		[json([{ username: 'kim' }]), text('Added u/kim to folder shop')],
+		{ message: 'Added u/kim to folder shop' },
+	],
+	[
+		'sharing.add',
+		{ kind: 'script', path: 'f/shop/hello', owner: 'u/kim', write: false },
+		[json([{ username: 'kim' }]), text('Successfully modified granular acl')],
+		{ message: 'Successfully modified granular acl' },
+	],
+	[
+		'users.revokeInvite',
+		{ email: 'kim@example.org' },
+		[
+			json([{ email: 'kim@example.org', is_admin: false, operator: false }]),
+			text('invite to email kim@example.org deleted'),
+		],
+		{ message: 'invite to email kim@example.org deleted' },
+	],
+] as [Id, Record<string, unknown>, Response[], unknown][])(
+	'%s runs from the first look to the last reply',
+	async (id, args, answers, result) => {
+		expect(inputs[id].safeParse(args).error).toBeUndefined();
+		replies = [...answers];
+		expect(await send(options, id, args)).toEqual(result);
+		expect(calls).toHaveLength(answers.length);
+	},
+);
+
+test.each([
+	'PASSWORD="made up secret" ok',
+	"password: 'made up secret' ok",
+	'{\\"password\\":\\"made up secret\\"} ok',
+	'"api_key": "made \\" up secret" ok',
+	'login --token "made up secret" ok',
+	'-----BEGIN RSA PRIVATE KEY-----\nmade\nup\nsecret\n-----END RSA PRIVATE KEY----- ok',
+])('hides the whole secret in the log %s', async (log) => {
+	replies = [text(log)];
+	const shown = JSON.stringify(await send(options, 'jobs.getLogs', { id: ID }));
+	expect(shown).toContain('[hidden]');
+	expect(shown).not.toMatch(/made|up|secret/);
+	expect(shown).toContain('ok');
+});
+
+test('hides secrets in a very long log without delay', async () => {
+	replies = [
+		text(`${'pass-'.repeat(60_000)} ${'a.'.repeat(60_000)} token=made`),
+	];
+	const started = Date.now();
+	const { log } = Object(await send(options, 'jobs.getLogs', { id: ID }));
+	expect(Date.now() - started).toBeLessThan(3000);
+	expect(String(log).endsWith('token=[hidden]')).toBe(true);
+});
+
+test('names the runs that were started when others were not', async () => {
+	replies = [text(`${ID}\nError: no such script\n`)];
+	const error = await failure(
+		send(options, 'jobs.rerun', { job_ids: [ID, ID] }),
+	);
+	expect(error.message).toContain(`Started: ${ID}.`);
+	expect(error.message).not.toContain('no such script');
+});

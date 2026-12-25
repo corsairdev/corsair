@@ -27,6 +27,6 @@ const result = await corsair.windmill.api.jobs.list({"status": "failure", "per_p
 
 ## Good to know
 
-Tested with Windmill 1.920.0, Community Edition. The token acts as the person who made it, in one workspace; connect again for another workspace. Everything has a path: u/<user>/<name> or f/<folder>/<name>. Starting a run gives its id at once: read the outcome with jobs.waitForResult. What is deleted goes to the trash for 3 days, where an admin can restore it. Values of secrets come back only from variables.getSecret and resources.getWithSecrets; elsewhere fields with names such as password or token are hidden, also in arguments and results of runs. Times are in UTC.
+Tested with Windmill 1.920.0, Community Edition. The token acts as the person who made it, in one workspace; connect again for another workspace. Everything has a path: u/<user>/<name> or f/<folder>/<name>. Starting a run gives its id at once: read the outcome with jobs.waitForResult. What is deleted goes to the trash for 3 days, where an admin can restore it. Values of secrets come back only from variables.getSecret and resources.getWithSecrets; elsewhere fields and texts with names such as password or token are hidden, also in arguments, results and logs of runs. A secret that a script writes without such a name cannot be told apart, so it is shown. An update of a flow, schedule, resource or HTTP route sends the whole item again, so do not change the same one from two places at once. Times are in UTC.
 
 [Windmill API reference](https://app.windmill.dev/openapi.html)
