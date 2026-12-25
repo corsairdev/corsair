@@ -1,0 +1,346 @@
+---
+title: "Content Snare API: Comments"
+sidebarTitle: "Comments"
+description: "Content Snare API reference for Comments: 6 `contentsnare.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Content Snare API reference](/plugins/contentsnare/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## addNote
+
+`comments.addNote`
+
+Write a note for the team on a field. The client does not see it. It also marks the earlier comments of the field as read.
+
+**Risk:** `write`
+
+```ts
+await corsair.contentsnare.api.comments.addNote({
+	request_id: 'req_24EkzBl6uGNn65',
+	field_id: 'fld_9sKd2LmQ7wXc4v',
+	body: {
+		comment: { text: 'Ask again on Monday', internal: true },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `request_id` | `number \| string` | Yes | — |
+| `field_id` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  comment: {
+    text: string,
+    internal: true
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `request_id` | `number \| string \| null` | No | — |
+| `page_id` | `number \| string \| null` | No | — |
+| `section_id` | `number \| string \| null` | No | — |
+| `field_id` | `number \| string \| null` | No | — |
+| `field_name` | `string \| null` | No | — |
+| `field_type` | `string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `text` | `string \| null` | No | — |
+| `author_name` | `string \| null` | No | — |
+| `author_type` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `unread` | `boolean \| null` | No | — |
+| `marked_read_count` | `number \| string \| null` | No | — |
+
+
+
+---
+
+## list
+
+`comments.list`
+
+List the comments of a request, newest first: from clients, internal notes and requests to redo.
+
+**Risk:** `read`
+
+```ts
+await corsair.contentsnare.api.comments.list({ request_id: 'req_24EkzBl6uGNn65', limit: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `request_id` | `number \| string` | Yes | — |
+| `field_id` | `number \| string` | No | Returns only the comments of this field of the request. |
+| `unread` | `boolean` | No | With `true`, returns only the comments that the token account has not read. A request that is not published has no unread comment, as in the web app, so the list is empty. |
+| `from` | `string` | No | Returns only comments at or after this time. Use ISO 8601 with a zone. The default is 90 days before `to`. |
+| `to` | `string` | No | Returns only comments before this time. Use ISO 8601 with a zone. The default is the time of the call. The window is at most 90 days. |
+| `limit` | `number` | No | Page size, from 1 to 50. The default is 50. |
+| `cursor` | `string` | No | The `next_cursor` value of the earlier response. The call uses the window of the cursor. Send the same `field_id` and `unread` as the earlier call. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object[]` | Yes | — |
+| `window` | `object \| null` | No | — |
+| `comments_enabled` | `boolean \| null` | No | — |
+| `next_cursor` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  id?: number | string | null,
+  request_id?: number | string | null,
+  page_id?: number | string | null,
+  section_id?: number | string | null,
+  field_id?: number | string | null,
+  field_name?: string | null,
+  field_type?: string | null,
+  type?: string | null,
+  text?: string | null,
+  author_name?: string | null,
+  author_type?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  unread?: boolean | null
+}[]
+```
+</Accordion>
+
+<Accordion title="window full type">
+
+```text
+{
+  from?: string | null,
+  to?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listUnread
+
+`comments.listUnread`
+
+List the comments this team member has not read, for the last 3 days or up to 90.
+
+**Risk:** `read`
+
+```ts
+await corsair.contentsnare.api.comments.listUnread({ limit: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `days` | `number` | No | Number of days back from the time of the call, from 1 to 90. The default is 3, so a read on a Monday covers Friday and the weekend. |
+| `limit` | `number` | No | Page size, from 1 to 50. The default is 50. |
+| `cursor` | `string` | No | The `next_cursor` value of the earlier response. The call uses the window start of the cursor and ignores `days`. Send the same `client_id` as the earlier call. |
+| `client_id` | `number \| string` | No | The `acc_` id of a client of the company. Returns only the comments of the requests of that client. A comment of a team member on such a request is also in the list. An id that is not a client of the company gives a 404 response. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `results` | `object[]` | Yes | — |
+| `window` | `object \| null` | No | — |
+| `next_cursor` | `string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  id?: number | string | null,
+  request_id?: number | string | null,
+  page_id?: number | string | null,
+  section_id?: number | string | null,
+  field_id?: number | string | null,
+  field_name?: string | null,
+  field_type?: string | null,
+  type?: string | null,
+  text?: string | null,
+  author_name?: string | null,
+  author_type?: string | null,
+  created_at?: string | null,
+  updated_at?: string | null,
+  unread?: boolean | null,
+  request_name?: string | null,
+  comments_enabled?: boolean | null
+}[]
+```
+</Accordion>
+
+<Accordion title="window full type">
+
+```text
+{
+  from?: string | null,
+  to?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## markAllRead
+
+`comments.markAllRead`
+
+Mark every comment of the company as read for this team member. The API cannot mark them as unread again.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.contentsnare.api.comments.markAllRead({});
+```
+
+**Input:** _empty object_
+
+
+**Output:** `null`
+
+
+---
+
+## markRead
+
+`comments.markRead`
+
+Mark comments as read for this team member.
+
+**Risk:** `write`
+
+```ts
+await corsair.contentsnare.api.comments.markRead({
+	body: {
+		comment_ids: ['cmt_6bGf4Hj8'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  comment_ids: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output:** `null`
+
+
+---
+
+## reply
+
+`comments.reply`
+
+Write a comment to the client on a field. Content Snare notifies them. It also marks the earlier comments of the field as read.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.contentsnare.api.comments.reply({
+	request_id: 'req_24EkzBl6uGNn65',
+	field_id: 'fld_9sKd2LmQ7wXc4v',
+	body: {
+		comment: { text: 'Which logo do you mean?' },
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `request_id` | `number \| string` | Yes | — |
+| `field_id` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  comment: {
+    text: string
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `request_id` | `number \| string \| null` | No | — |
+| `page_id` | `number \| string \| null` | No | — |
+| `section_id` | `number \| string \| null` | No | — |
+| `field_id` | `number \| string \| null` | No | — |
+| `field_name` | `string \| null` | No | — |
+| `field_type` | `string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `text` | `string \| null` | No | — |
+| `author_name` | `string \| null` | No | — |
+| `author_type` | `string \| null` | No | — |
+| `created_at` | `string \| null` | No | — |
+| `updated_at` | `string \| null` | No | — |
+| `unread` | `boolean \| null` | No | — |
+| `marked_read_count` | `number \| string \| null` | No | — |
+
+
+
+---
+

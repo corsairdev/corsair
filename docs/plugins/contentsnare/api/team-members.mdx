@@ -1,0 +1,261 @@
+---
+title: "Content Snare API: Team Members"
+sidebarTitle: "Team Members"
+description: "Content Snare API reference for Team Members: 5 `contentsnare.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [Content Snare API reference](/plugins/contentsnare/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## delete
+
+`teamMembers.delete`
+
+Take someone out of the team.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.contentsnare.api.teamMembers.delete({ member_id: 'acc_1aBc2DeF' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `member_id` | `number \| string` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`teamMembers.get`
+
+Read one team member.
+
+**Risk:** `read`
+
+```ts
+await corsair.contentsnare.api.teamMembers.get({ member_id: 'acc_1aBc2DeF' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `member_id` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `active` | `boolean \| null` | No | — |
+| `avatar` | `string \| null` | No | — |
+| `company_name` | `string \| null` | No | — |
+| `email` | `string \| null` | No | — |
+| `first_name` | `string \| null` | No | — |
+| `full_name` | `string \| null` | No | — |
+| `id` | `number \| string \| null` | No | — |
+| `last_name` | `string \| null` | No | — |
+| `phone` | `string \| null` | No | — |
+| `role` | `string \| null` | No | — |
+| `salutation` | `string \| null` | No | — |
+
+
+
+---
+
+## invite
+
+`teamMembers.invite`
+
+Invite someone to the team by email and give them a role. It can use a paid seat.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.contentsnare.api.teamMembers.invite({
+	body: { email: 'alex@example.org', full_name: 'Alex Kim', role: 'reviewer' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  email: string,
+  full_name: string,
+  role: admin | editor | reviewer | viewer,
+  personal_message?: string,
+  phone?: string
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `active` | `boolean \| null` | No | — |
+| `avatar` | `string \| null` | No | — |
+| `company_name` | `string \| null` | No | — |
+| `email` | `string \| null` | No | — |
+| `first_name` | `string \| null` | No | — |
+| `full_name` | `string \| null` | No | — |
+| `id` | `number \| string \| null` | No | — |
+| `last_name` | `string \| null` | No | — |
+| `phone` | `string \| null` | No | — |
+| `role` | `string \| null` | No | — |
+| `salutation` | `string \| null` | No | — |
+
+
+
+---
+
+## list
+
+`teamMembers.list`
+
+List the team members with their roles.
+
+**Risk:** `read`
+
+```ts
+await corsair.contentsnare.api.teamMembers.list({ limit: 20, offset: 0 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `limit` | `number` | No | Specifies the maximum number of returned items. Accepted values are 1 through 1000; the default is 200. |
+| `offset` | `number` | No | Specifies how many items to skip from the beginning. The value must be zero or greater; the default is zero. |
+| `q` | `string` | No | String to search in the values specified in the parameter `q_by[]` |
+| `q_by` | `(email \| full_name \| phone \| role)[]` | No | Specifies the fields searched by `q`. Omit this parameter to use the default fields. Unknown values return HTTP 422. **Example:** `q_by[]=full_name&q_by[]=phone` |
+| `sort_by` | `email \| full_name \| phone \| role` | No | Specifies the field used for sorting. Unknown values return HTTP 422. |
+| `sort_direction` | `asc \| desc` | No | Specifies direction for sorting |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `pagination` | `object \| null` | No | — |
+| `results` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="pagination full type">
+
+```text
+{
+  limit?: number | string | null,
+  offset?: number | string | null,
+  total_count?: number | string | null,
+  q?: string | null,
+  q_by?: string[] | null,
+  sort_by?: string | null,
+  sort_direction?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="results full type">
+
+```text
+{
+  active?: boolean | null,
+  avatar?: string | null,
+  company_name?: string | null,
+  email?: string | null,
+  first_name?: string | null,
+  full_name?: string | null,
+  id?: number | string | null,
+  last_name?: string | null,
+  phone?: string | null,
+  role?: string | null,
+  salutation?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`teamMembers.update`
+
+Change the role of a team member, or turn their access on or off.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.contentsnare.api.teamMembers.update({
+	member_id: 'acc_1aBc2DeF',
+	body: { role: 'editor' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `member_id` | `number \| string` | Yes | — |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  role?: admin | editor | reviewer | viewer,
+  active?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `active` | `boolean \| null` | No | — |
+| `avatar` | `string \| null` | No | — |
+| `company_name` | `string \| null` | No | — |
+| `email` | `string \| null` | No | — |
+| `first_name` | `string \| null` | No | — |
+| `full_name` | `string \| null` | No | — |
+| `id` | `number \| string \| null` | No | — |
+| `last_name` | `string \| null` | No | — |
+| `phone` | `string \| null` | No | — |
+| `role` | `string \| null` | No | — |
+| `salutation` | `string \| null` | No | — |
+
+
+
+---
+
