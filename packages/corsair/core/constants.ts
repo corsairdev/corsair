@@ -1694,6 +1694,7 @@ export const BaseProviders = [
 	'upstash',
 	'uptimerobot',
 	'urlscan',
+	'uscreen',
 	'userflow',
 	'userlist',
 	'userstack',
@@ -3516,6 +3517,7 @@ export const ProviderDisplayNames = {
 	upstash: 'Upstash',
 	uptimerobot: 'UptimeRobot',
 	urlscan: 'Urlscan.io',
+	uscreen: 'Uscreen',
 	userflow: 'Userflow',
 	userlist: 'Userlist',
 	userstack: 'Userstack',
@@ -5345,6 +5347,7 @@ export type AllProviders =
 	| 'upstash'
 	| 'uptimerobot'
 	| 'urlscan'
+	| 'uscreen'
 	| 'userflow'
 	| 'userlist'
 	| 'userstack'

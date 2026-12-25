@@ -1,0 +1,2263 @@
+---
+title: "Uscreen API reference"
+sidebarTitle: "API"
+description: "API reference for the Uscreen plugin in Corsair: every `uscreen.api.*` operation with its input and output types, taken from the plugin's Zod schemas."
+---
+
+<Info>
+**New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## Accesses
+
+### get
+
+`accesses.get`
+
+Read one access of a customer.
+
+**Risk:** `read`
+
+```ts
+await corsair.uscreen.api.accesses.get({ customer_id: 123, id: 789 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customer_id` | `number \| string` | Yes | The ID or the email address of the customer. |
+| `id` | `number \| string` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `canceled_at` | `number \| string \| null` | No | — |
+| `created_at` | `number \| string \| null` | No | — |
+| `id` | `number \| string \| null` | No | — |
+| `origin` | `string \| null` | No | — |
+| `perform_action_at` | `number \| string \| null` | No | — |
+| `product_id` | `number \| string \| null` | No | — |
+| `product_type` | `string \| null` | No | — |
+| `with_manual_billing` | `boolean \| null` | No | — |
+
+
+
+---
+
+### grant
+
+`accesses.grant`
+
+Give a customer access to a product without a payment through Uscreen's checkout. The store's automations may email them unless skip_automations is true.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.uscreen.api.accesses.grant({
+	customer_id: 123,
+	body: { product_id: 987, product_type: 'program' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customer_id` | `number \| string` | Yes | The ID or the email address of the customer. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  product_id: number | string,
+  product_type: program | recurring | rent | freebie | fixed_price,
+  perform_action_at?: number | string | string,
+  with_manual_billing?: boolean,
+  skip_automations?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `canceled_at` | `number \| string \| null` | No | — |
+| `created_at` | `number \| string \| null` | No | — |
+| `id` | `number \| string \| null` | No | — |
+| `origin` | `string \| null` | No | — |
+| `perform_action_at` | `number \| string \| null` | No | — |
+| `product_id` | `number \| string \| null` | No | — |
+| `product_type` | `string \| null` | No | — |
+| `with_manual_billing` | `boolean \| null` | No | — |
+
+
+
+---
+
+### list
+
+`accesses.list`
+
+List what a customer can watch: subscriptions, rentals, bought and free products. Pass nextPage as page for more, until it is missing.
+
+**Risk:** `read`
+
+```ts
+await corsair.uscreen.api.accesses.list({ customer_id: 123, page: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customer_id` | `number \| string` | Yes | The ID or the email address of the customer. |
+| `page` | `number` | No | Page number |
+| `from` | `string` | No | Starting date and time for the filter range, formatted in RFC 3339. Example: 2023-01-01T00:00:00Z |
+| `to` | `string` | No | Ending date and time for the filter range, formatted in RFC 3339. Example: 2023-01-01T00:00:00Z |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `nextPage` | `number` | No | — |
+| `total` | `number \| string` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  canceled_at?: number | string | null,
+  created_at?: number | string | null,
+  id?: number | string | null,
+  origin?: string | null,
+  perform_action_at?: number | string | null,
+  product_id?: number | string | null,
+  product_type?: string | null,
+  with_manual_billing?: boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### revoke
+
+`accesses.revoke`
+
+Take an access away from a customer at once.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.uscreen.api.accesses.revoke({ customer_id: 123, id: 789 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customer_id` | `number \| string` | Yes | The ID or the email address of the customer. |
+| `id` | `number \| string` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+## Analytics
+
+### getWatchTime
+
+`analytics.getWatchTime`
+
+Add up the seconds watched, for a customer, a video or the whole store.
+
+**Risk:** `read`
+
+```ts
+await corsair.uscreen.api.analytics.getWatchTime({ user_id: '123', from: '2026-01-01T00:00:00Z', to: '2026-12-31T00:00:00Z' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `user_id` | `number \| string` | No | User ID or Email |
+| `content_id` | `number \| string` | No | Video, Collection or Live Event ID |
+| `from` | `string` | No | Starting date and time for the filter range, formatted in RFC 3339. Example: 2023-01-01T00:00:00Z. Must be within last 12 months. Default: 12 months ago |
+| `to` | `string` | No | Ending date and time for the filter range, formatted in RFC 3339. Example: 2023-01-01T00:00:00Z. Default: current time |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `total_watch_time` | `number \| string \| null` | No | — |
+
+
+
+---
+
+### listViews
+
+`analytics.listViews`
+
+List single views: who watched what, when, for how long and on which device. It covers the last six months unless you send from, and at most twelve. Pass nextPage as page for more, until it is missing. Uscreen allows 20 of these calls a minute.
+
+**Risk:** `read`
+
+```ts
+await corsair.uscreen.api.analytics.listViews({
+	page: 1,
+	per_page: 50,
+	content_id: '143',
+	from: '2026-01-01T00:00:00Z',
+	to: '2026-12-31T00:00:00Z',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | Page number |
+| `per_page` | `number` | No | Number of results per page (default 10, max 100) |
+| `user_id` | `number \| string` | No | User ID or Email |
+| `content_id` | `number \| string` | No | Video, Collection or Live Event ID |
+| `from` | `string` | No | Starting date and time for the filter range, formatted in RFC 3339. Example: 2023-01-01T00:00:00Z. Must be within last 12 months. Default: 6 months ago. Stores that used the 12-month default before December 2026 keep it. Pass `from` to control the range |
+| `to` | `string` | No | Ending date and time for the filter range, formatted in RFC 3339. Example: 2023-01-01T00:00:00Z. Default: current time |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | No | — |
+| `nextPage` | `number` | No | — |
+| `total` | `number \| string` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  content_title?: string | null,
+  content_id?: number | string | null,
+  content_type?: string | null,
+  video_id?: number | string | null,
+  author_id?: number | string | null,
+  author_name?: string | null,
+  user_id?: number | string | null,
+  user_name?: string | null,
+  country_code?: string | null,
+  duration?: number | string | null,
+  browser?: string | null,
+  os?: string | null,
+  platform?: string | null,
+  view_start?: number | string | null,
+  view_end?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### summarize
+
+`analytics.summarize`
+
+Count views and seconds watched for each customer and video in a period. It covers the last six months unless you send from. Pass nextPage as page for more, until it is missing.
+
+**Risk:** `read`
+
+```ts
+await corsair.uscreen.api.analytics.summarize({
+	page: 1,
+	per_page: 50,
+	from: '2026-01-01T00:00:00Z',
+	to: '2026-12-31T00:00:00Z',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | Page number |
+| `per_page` | `number` | No | Number of results per page (default 50, max 100) |
+| `from` | `string` | No | Starting date and time for the filter range, formatted in RFC 3339. Example: 2023-01-01T00:00:00Z. Must be within last 12 months. Default: 6 months ago. Stores that used the 12-month default before December 2026 keep it. Pass `from` to control the range |
+| `to` | `string` | No | Ending date and time for the filter range, formatted in RFC 3339. Example: 2023-01-01T00:00:00Z. Default: current time |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `period` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  user_id?: number | string | null,
+  video_id?: number | string | null,
+  view_count?: number | string | null,
+  total_watch_time?: number | string | null
+}[]
+```
+</Accordion>
+
+<Accordion title="period full type">
+
+```text
+{
+  from?: string | null,
+  to?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Contents
+
+### get
+
+`contents.get`
+
+Read one video, collection or live event.
+
+**Risk:** `read`
+
+```ts
+await corsair.uscreen.api.contents.get({ id: 247 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | Content ID (same as program ID) |
+| `include` | `author` | No | Comma-separated list of relationship paths to include in the response. Available relationships: author. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `author` | `object \| null` | No | — |
+| `blocked_countries` | `string[] \| null` | No | — |
+| `categories` | `object[] \| null` | No | — |
+| `content_type` | `string \| null` | No | — |
+| `created_at` | `number \| string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `downloadable` | `boolean \| null` | No | — |
+| `duration` | `number \| string \| null` | No | — |
+| `event_launch_date` | `number \| string \| null` | No | — |
+| `event_state` | `string \| null` | No | — |
+| `featured_category_image_url` | `string \| null` | No | — |
+| `free` | `boolean \| null` | No | — |
+| `id` | `number \| string \| null` | No | — |
+| `main_poster_url` | `string \| null` | No | — |
+| `meta_description` | `string \| null` | No | — |
+| `meta_title` | `string \| null` | No | — |
+| `part_of_subscription` | `boolean \| null` | No | — |
+| `permalink` | `string \| null` | No | — |
+| `preregistration_screen_text` | `string \| null` | No | — |
+| `price_cents` | `number \| string \| null` | No | — |
+| `published_at` | `number \| string \| null` | No | — |
+| `release_at` | `number \| string \| null` | No | — |
+| `release_stage` | `string \| null` | No | — |
+| `rental_period` | `string \| null` | No | — |
+| `rental_price_cents` | `number \| string \| null` | No | — |
+| `secondary_poster_url` | `string \| null` | No | — |
+| `short_description` | `string \| null` | No | — |
+| `square_poster_url` | `string \| null` | No | — |
+| `subscription_plans` | `object[] \| null` | No | — |
+| `tags` | `string[] \| null` | No | — |
+| `title` | `string \| null` | No | — |
+| `trailer_id` | `number \| string \| null` | No | — |
+| `video_count` | `number \| string \| null` | No | — |
+| `legacy_id` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="author full type">
+
+```text
+{
+  id?: number | string | null,
+  title?: string | null,
+  description?: string | null,
+  image?: string | null,
+  permalink?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="categories full type">
+
+```text
+{
+  id?: number | string | null,
+  title?: string | null,
+  public?: boolean | null,
+  permalink?: string | null,
+  legacy_id?: number | string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="subscription_plans full type">
+
+```text
+{
+  created_at?: number | string | null,
+  description?: string | null,
+  id?: number | string | null,
+  main_image_url?: string | null,
+  price_cents?: number | string | null,
+  price_mode?: string | null,
+  private?: boolean | null,
+  rental_period?: string | null,
+  rental_price_cents?: number | string | null,
+  rental_price_mode?: string | null,
+  title?: string | null,
+  type?: string | null,
+  url?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`contents.list`
+
+List videos, collections and live events with their release stage and price. Pass nextPage as page for more, until it is missing.
+
+**Risk:** `read`
+
+```ts
+await corsair.uscreen.api.contents.list({ page: 1, content_type: 'video', include: 'author' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | Page number |
+| `include` | `author` | No | Comma-separated list of relationship paths to include in the response. Available relationships: author. |
+| `from` | `string` | No | Starting date and time for the filter range, formatted in RFC 3339. Example: 2023-01-01T00:00:00Z |
+| `to` | `string` | No | Ending date and time for the filter range, formatted in RFC 3339. Example: 2023-01-01T00:00:00Z |
+| `content_type` | `collection \| live_event \| video` | No | Filter results by content type (enum) |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `nextPage` | `number` | No | — |
+| `total` | `number \| string` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  author?: {
+    id?: number | string | null,
+    title?: string | null,
+    description?: string | null,
+    image?: string | null,
+    permalink?: string | null
+  } | null,
+  blocked_countries?: string[] | null,
+  categories?: {
+    id?: number | string | null,
+    title?: string | null,
+    public?: boolean | null,
+    permalink?: string | null,
+    legacy_id?: number | string | null
+  }[] | null,
+  content_type?: string | null,
+  created_at?: number | string | null,
+  description?: string | null,
+  downloadable?: boolean | null,
+  duration?: number | string | null,
+  event_launch_date?: number | string | null,
+  event_state?: string | null,
+  featured_category_image_url?: string | null,
+  free?: boolean | null,
+  id?: number | string | null,
+  main_poster_url?: string | null,
+  meta_description?: string | null,
+  meta_title?: string | null,
+  part_of_subscription?: boolean | null,
+  permalink?: string | null,
+  preregistration_screen_text?: string | null,
+  price_cents?: number | string | null,
+  published_at?: number | string | null,
+  release_at?: number | string | null,
+  release_stage?: string | null,
+  rental_period?: string | null,
+  rental_price_cents?: number | string | null,
+  secondary_poster_url?: string | null,
+  short_description?: string | null,
+  square_poster_url?: string | null,
+  subscription_plans?: {
+    created_at?: number | string | null,
+    description?: string | null,
+    id?: number | string | null,
+    main_image_url?: string | null,
+    price_cents?: number | string | null,
+    price_mode?: string | null,
+    private?: boolean | null,
+    rental_period?: string | null,
+    rental_price_cents?: number | string | null,
+    rental_price_mode?: string | null,
+    title?: string | null,
+    type?: string | null,
+    url?: string | null
+  }[] | null,
+  tags?: string[] | null,
+  title?: string | null,
+  trailer_id?: number | string | null,
+  video_count?: number | string | null,
+  legacy_id?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### publish
+
+`contents.publish`
+
+Publish a video, collection or live event, so that people see it now. For a live event, event_launch_datetime sets when it starts, and people can register.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.uscreen.api.contents.publish({ content_id: 247 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `content_id` | `number \| string` | Yes | Content ID |
+| `event_launch_datetime` | `string` | No | **Live events only.** The date and time when the live event is scheduled to launch, formatted in RFC 3339. Must be in the future. Example: 2025-06-01T12:00:00Z. Similar to what `scheduled` offers for videos and collections. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `author` | `object \| null` | No | — |
+| `blocked_countries` | `string[] \| null` | No | — |
+| `categories` | `object[] \| null` | No | — |
+| `content_type` | `string \| null` | No | — |
+| `created_at` | `number \| string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `downloadable` | `boolean \| null` | No | — |
+| `duration` | `number \| string \| null` | No | — |
+| `event_launch_date` | `number \| string \| null` | No | — |
+| `event_state` | `string \| null` | No | — |
+| `featured_category_image_url` | `string \| null` | No | — |
+| `free` | `boolean \| null` | No | — |
+| `id` | `number \| string \| null` | No | — |
+| `main_poster_url` | `string \| null` | No | — |
+| `meta_description` | `string \| null` | No | — |
+| `meta_title` | `string \| null` | No | — |
+| `part_of_subscription` | `boolean \| null` | No | — |
+| `permalink` | `string \| null` | No | — |
+| `preregistration_screen_text` | `string \| null` | No | — |
+| `price_cents` | `number \| string \| null` | No | — |
+| `published_at` | `number \| string \| null` | No | — |
+| `release_at` | `number \| string \| null` | No | — |
+| `release_stage` | `string \| null` | No | — |
+| `rental_period` | `string \| null` | No | — |
+| `rental_price_cents` | `number \| string \| null` | No | — |
+| `secondary_poster_url` | `string \| null` | No | — |
+| `short_description` | `string \| null` | No | — |
+| `square_poster_url` | `string \| null` | No | — |
+| `subscription_plans` | `object[] \| null` | No | — |
+| `tags` | `string[] \| null` | No | — |
+| `title` | `string \| null` | No | — |
+| `trailer_id` | `number \| string \| null` | No | — |
+| `video_count` | `number \| string \| null` | No | — |
+| `legacy_id` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="author full type">
+
+```text
+{
+  id?: number | string | null,
+  title?: string | null,
+  description?: string | null,
+  image?: string | null,
+  permalink?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="categories full type">
+
+```text
+{
+  id?: number | string | null,
+  title?: string | null,
+  public?: boolean | null,
+  permalink?: string | null,
+  legacy_id?: number | string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="subscription_plans full type">
+
+```text
+{
+  created_at?: number | string | null,
+  description?: string | null,
+  id?: number | string | null,
+  main_image_url?: string | null,
+  price_cents?: number | string | null,
+  price_mode?: string | null,
+  private?: boolean | null,
+  rental_period?: string | null,
+  rental_price_cents?: number | string | null,
+  rental_price_mode?: string | null,
+  title?: string | null,
+  type?: string | null,
+  url?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### schedule
+
+`contents.schedule`
+
+Publish a video or collection by itself at a later time. When it is public now, it is hidden until then, and you have to send schedule_published as true. For live events use contents.publish.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.uscreen.api.contents.schedule({ content_id: 247, scheduled_datetime: '2027-01-15T18:00:00Z', schedule_published: false });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `content_id` | `number \| string` | Yes | Content ID |
+| `scheduled_datetime` | `string` | Yes | The date and time to publish the content, formatted in RFC 3339. Must be in the future. Example: 2025-06-01T12:00:00Z |
+| `schedule_published` | `boolean` | No | Set to true to allow scheduling content that is currently published. The content will be unpublished and scheduled for the new date. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `author` | `object \| null` | No | — |
+| `blocked_countries` | `string[] \| null` | No | — |
+| `categories` | `object[] \| null` | No | — |
+| `content_type` | `string \| null` | No | — |
+| `created_at` | `number \| string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `downloadable` | `boolean \| null` | No | — |
+| `duration` | `number \| string \| null` | No | — |
+| `event_launch_date` | `number \| string \| null` | No | — |
+| `event_state` | `string \| null` | No | — |
+| `featured_category_image_url` | `string \| null` | No | — |
+| `free` | `boolean \| null` | No | — |
+| `id` | `number \| string \| null` | No | — |
+| `main_poster_url` | `string \| null` | No | — |
+| `meta_description` | `string \| null` | No | — |
+| `meta_title` | `string \| null` | No | — |
+| `part_of_subscription` | `boolean \| null` | No | — |
+| `permalink` | `string \| null` | No | — |
+| `preregistration_screen_text` | `string \| null` | No | — |
+| `price_cents` | `number \| string \| null` | No | — |
+| `published_at` | `number \| string \| null` | No | — |
+| `release_at` | `number \| string \| null` | No | — |
+| `release_stage` | `string \| null` | No | — |
+| `rental_period` | `string \| null` | No | — |
+| `rental_price_cents` | `number \| string \| null` | No | — |
+| `secondary_poster_url` | `string \| null` | No | — |
+| `short_description` | `string \| null` | No | — |
+| `square_poster_url` | `string \| null` | No | — |
+| `subscription_plans` | `object[] \| null` | No | — |
+| `tags` | `string[] \| null` | No | — |
+| `title` | `string \| null` | No | — |
+| `trailer_id` | `number \| string \| null` | No | — |
+| `video_count` | `number \| string \| null` | No | — |
+| `legacy_id` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="author full type">
+
+```text
+{
+  id?: number | string | null,
+  title?: string | null,
+  description?: string | null,
+  image?: string | null,
+  permalink?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="categories full type">
+
+```text
+{
+  id?: number | string | null,
+  title?: string | null,
+  public?: boolean | null,
+  permalink?: string | null,
+  legacy_id?: number | string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="subscription_plans full type">
+
+```text
+{
+  created_at?: number | string | null,
+  description?: string | null,
+  id?: number | string | null,
+  main_image_url?: string | null,
+  price_cents?: number | string | null,
+  price_mode?: string | null,
+  private?: boolean | null,
+  rental_period?: string | null,
+  rental_price_cents?: number | string | null,
+  rental_price_mode?: string | null,
+  title?: string | null,
+  type?: string | null,
+  url?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### unpublish
+
+`contents.unpublish`
+
+Hide a video, collection or live event from everyone.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.uscreen.api.contents.unpublish({ content_id: 247 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `content_id` | `number \| string` | Yes | Content ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `author` | `object \| null` | No | — |
+| `blocked_countries` | `string[] \| null` | No | — |
+| `categories` | `object[] \| null` | No | — |
+| `content_type` | `string \| null` | No | — |
+| `created_at` | `number \| string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `downloadable` | `boolean \| null` | No | — |
+| `duration` | `number \| string \| null` | No | — |
+| `event_launch_date` | `number \| string \| null` | No | — |
+| `event_state` | `string \| null` | No | — |
+| `featured_category_image_url` | `string \| null` | No | — |
+| `free` | `boolean \| null` | No | — |
+| `id` | `number \| string \| null` | No | — |
+| `main_poster_url` | `string \| null` | No | — |
+| `meta_description` | `string \| null` | No | — |
+| `meta_title` | `string \| null` | No | — |
+| `part_of_subscription` | `boolean \| null` | No | — |
+| `permalink` | `string \| null` | No | — |
+| `preregistration_screen_text` | `string \| null` | No | — |
+| `price_cents` | `number \| string \| null` | No | — |
+| `published_at` | `number \| string \| null` | No | — |
+| `release_at` | `number \| string \| null` | No | — |
+| `release_stage` | `string \| null` | No | — |
+| `rental_period` | `string \| null` | No | — |
+| `rental_price_cents` | `number \| string \| null` | No | — |
+| `secondary_poster_url` | `string \| null` | No | — |
+| `short_description` | `string \| null` | No | — |
+| `square_poster_url` | `string \| null` | No | — |
+| `subscription_plans` | `object[] \| null` | No | — |
+| `tags` | `string[] \| null` | No | — |
+| `title` | `string \| null` | No | — |
+| `trailer_id` | `number \| string \| null` | No | — |
+| `video_count` | `number \| string \| null` | No | — |
+| `legacy_id` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="author full type">
+
+```text
+{
+  id?: number | string | null,
+  title?: string | null,
+  description?: string | null,
+  image?: string | null,
+  permalink?: string | null
+} | null
+```
+</Accordion>
+
+<Accordion title="categories full type">
+
+```text
+{
+  id?: number | string | null,
+  title?: string | null,
+  public?: boolean | null,
+  permalink?: string | null,
+  legacy_id?: number | string | null
+}[] | null
+```
+</Accordion>
+
+<Accordion title="subscription_plans full type">
+
+```text
+{
+  created_at?: number | string | null,
+  description?: string | null,
+  id?: number | string | null,
+  main_image_url?: string | null,
+  price_cents?: number | string | null,
+  price_mode?: string | null,
+  private?: boolean | null,
+  rental_period?: string | null,
+  rental_price_cents?: number | string | null,
+  rental_price_mode?: string | null,
+  title?: string | null,
+  type?: string | null,
+  url?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Customers
+
+### create
+
+`customers.create`
+
+Add a customer. Uscreen emails them an invitation unless skip_invite is true, and signs them up for news emails unless you send false for the two opted_in fields. Someone who is already a lead is updated.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.uscreen.api.customers.create({
+	body: {
+		email: 'user@example.org',
+		name: 'Sam Lee',
+		skip_invite: true,
+		tags: ['annual-member'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  email: string,
+  name: string,
+  password?: string,
+  payment_user_id?: number | string,
+  skip_invite?: boolean,
+  field_1?: string,
+  field_2?: string,
+  field_3?: string,
+  opted_in_for_news_and_updates?: boolean,
+  opted_in_for_community_updates?: boolean,
+  legacy_id?: number | string,
+  tags?: string[],
+  unsubscribed_topic_ids?: (number | string)[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `created_at` | `number \| string \| null` | No | — |
+| `email` | `string \| null` | No | — |
+| `id` | `number \| string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `subscriber` | `boolean \| null` | No | — |
+| `avatar_url` | `string \| null` | No | — |
+| `referrer` | `string \| null` | No | — |
+| `custom_fields` | `Record<string, JsonValue> \| null` | No | — |
+| `utm_params` | `object \| null` | No | — |
+| `opted_in_for_news_and_updates` | `boolean \| null` | No | — |
+| `opted_in_for_community_updates` | `boolean \| null` | No | — |
+| `origin` | `string \| null` | No | — |
+| `legacy_id` | `number \| string \| null` | No | — |
+| `tags` | `string[] \| null` | No | — |
+| `subscribed_topic_ids` | `(number \| string)[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="utm_params full type">
+
+```text
+{
+  utm_source?: string | null,
+  utm_medium?: string | null,
+  utm_term?: string | null,
+  utm_content?: string | null,
+  utm_campaign?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### createSignInLink
+
+`customers.createSignInLink`
+
+Make a link that signs its holder in as this customer. Give it to that customer only.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.uscreen.api.customers.createSignInLink({ customer_id: 123 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customer_id` | `number \| string` | Yes | The ID or the email address of the customer. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `url` | `string \| null` | No | — |
+
+
+
+---
+
+### get
+
+`customers.get`
+
+Read one customer by ID or email address.
+
+**Risk:** `read`
+
+```ts
+await corsair.uscreen.api.customers.get({ id: 'user@example.org' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | The ID or the email address. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `created_at` | `number \| string \| null` | No | — |
+| `email` | `string \| null` | No | — |
+| `id` | `number \| string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `subscriber` | `boolean \| null` | No | — |
+| `avatar_url` | `string \| null` | No | — |
+| `referrer` | `string \| null` | No | — |
+| `custom_fields` | `Record<string, JsonValue> \| null` | No | — |
+| `utm_params` | `object \| null` | No | — |
+| `opted_in_for_news_and_updates` | `boolean \| null` | No | — |
+| `opted_in_for_community_updates` | `boolean \| null` | No | — |
+| `origin` | `string \| null` | No | — |
+| `legacy_id` | `number \| string \| null` | No | — |
+| `tags` | `string[] \| null` | No | — |
+| `subscribed_topic_ids` | `(number \| string)[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="utm_params full type">
+
+```text
+{
+  utm_source?: string | null,
+  utm_medium?: string | null,
+  utm_term?: string | null,
+  utm_content?: string | null,
+  utm_campaign?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`customers.list`
+
+List the customers of the store with their tags and whether they subscribe, 18 a page. Pass nextPage as page for more, until it is missing.
+
+**Risk:** `read`
+
+```ts
+await corsair.uscreen.api.customers.list({
+	page: 1,
+	from: '2026-01-01T00:00:00Z',
+	to: '2026-12-31T00:00:00Z',
+	date_field: 'created_at',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | Page number |
+| `from` | `string` | No | Starting date and time for the filter range, formatted in RFC 3339. Example: 2023-01-01T00:00:00Z |
+| `to` | `string` | No | Ending date and time for the filter range, formatted in RFC 3339. Example: 2023-01-01T00:00:00Z |
+| `date_field` | `created_at \| updated_at` | No | Date field to filter by. Available fields: created_at, updated_at. Default: created_at. If not set, created_at is used |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `nextPage` | `number` | No | — |
+| `total` | `number \| string` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  created_at?: number | string | null,
+  email?: string | null,
+  id?: number | string | null,
+  name?: string | null,
+  subscriber?: boolean | null,
+  avatar_url?: string | null,
+  referrer?: string | null,
+  custom_fields?: Record<string, JsonValue> | null,
+  utm_params?: {
+    utm_source?: string | null,
+    utm_medium?: string | null,
+    utm_term?: string | null,
+    utm_content?: string | null,
+    utm_campaign?: string | null
+  } | null,
+  opted_in_for_news_and_updates?: boolean | null,
+  opted_in_for_community_updates?: boolean | null,
+  origin?: string | null,
+  legacy_id?: number | string | null,
+  tags?: string[] | null,
+  subscribed_topic_ids?: (number | string)[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### update
+
+`customers.update`
+
+Change a customer's name, custom fields or tags. Other tags stay. New tags are created, and the store's automations may email people with a tag.
+
+**Risk:** `write`
+
+```ts
+await corsair.uscreen.api.customers.update({
+	id: 123,
+	body: {
+		name: 'Sam Lee',
+		add_tags: ['vip'],
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | The ID or the email address. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name?: string,
+  field_1?: string,
+  field_2?: string,
+  field_3?: string,
+  add_tags?: string[],
+  remove_tags?: string[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `created_at` | `number \| string \| null` | No | — |
+| `email` | `string \| null` | No | — |
+| `id` | `number \| string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `subscriber` | `boolean \| null` | No | — |
+| `avatar_url` | `string \| null` | No | — |
+| `referrer` | `string \| null` | No | — |
+| `custom_fields` | `Record<string, JsonValue> \| null` | No | — |
+| `utm_params` | `object \| null` | No | — |
+| `opted_in_for_news_and_updates` | `boolean \| null` | No | — |
+| `opted_in_for_community_updates` | `boolean \| null` | No | — |
+| `origin` | `string \| null` | No | — |
+| `legacy_id` | `number \| string \| null` | No | — |
+| `tags` | `string[] \| null` | No | — |
+| `subscribed_topic_ids` | `(number \| string)[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="utm_params full type">
+
+```text
+{
+  utm_source?: string | null,
+  utm_medium?: string | null,
+  utm_term?: string | null,
+  utm_content?: string | null,
+  utm_campaign?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### updateAccount
+
+`customers.updateAccount`
+
+Change what a customer signs in with, their Stripe ID or which emails they get. tags replaces all their tags. unsubscribed_topic_ids only unsubscribes.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.uscreen.api.customers.updateAccount({
+	id: 123,
+	body: { email: 'new@example.org' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | The ID or the email address. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  email?: string,
+  password?: string,
+  payment_user_id?: number | string | null,
+  opted_in_for_news_and_updates?: boolean,
+  opted_in_for_community_updates?: boolean,
+  tags?: string[],
+  unsubscribed_topic_ids?: (number | string)[]
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `created_at` | `number \| string \| null` | No | — |
+| `email` | `string \| null` | No | — |
+| `id` | `number \| string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `subscriber` | `boolean \| null` | No | — |
+| `avatar_url` | `string \| null` | No | — |
+| `referrer` | `string \| null` | No | — |
+| `custom_fields` | `Record<string, JsonValue> \| null` | No | — |
+| `utm_params` | `object \| null` | No | — |
+| `opted_in_for_news_and_updates` | `boolean \| null` | No | — |
+| `opted_in_for_community_updates` | `boolean \| null` | No | — |
+| `origin` | `string \| null` | No | — |
+| `legacy_id` | `number \| string \| null` | No | — |
+| `tags` | `string[] \| null` | No | — |
+| `subscribed_topic_ids` | `(number \| string)[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="utm_params full type">
+
+```text
+{
+  utm_source?: string | null,
+  utm_medium?: string | null,
+  utm_term?: string | null,
+  utm_content?: string | null,
+  utm_campaign?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Email Topics
+
+### list
+
+`emailTopics.list`
+
+List the email topics people can unsubscribe from, at most ten.
+
+**Risk:** `read`
+
+```ts
+await corsair.uscreen.api.emailTopics.list({ page: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | Page number |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `nextPage` | `number` | No | — |
+| `total` | `number \| string` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: number | string | null,
+  title?: string | null,
+  description?: string | null,
+  kind?: string | null,
+  system?: boolean | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Group Members
+
+### add
+
+`groupMembers.add`
+
+Add someone to a group, which gives them its plan. A manager can manage the group. The store's automations may email them unless skip_automations is true.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.uscreen.api.groupMembers.add({
+	group_id: 2333,
+	body: { email: 'john.doe@example.com', name: 'John Doe', role: 'member' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `group_id` | `number \| string` | Yes | Group ID |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  email: string,
+  name: string,
+  role: member | manager,
+  skip_automations?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `email` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `role` | `string \| null` | No | — |
+| `joined_on` | `number \| string \| null` | No | — |
+
+
+
+---
+
+### list
+
+`groupMembers.list`
+
+List the members of a group. Pass nextPage as page for more, until it is missing.
+
+**Risk:** `read`
+
+```ts
+await corsair.uscreen.api.groupMembers.list({ group_id: 2333, page: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `group_id` | `number \| string` | Yes | Group ID |
+| `page` | `number` | No | Page number |
+| `from` | `string` | No | Starting date and time for the filter range, formatted in RFC 3339. Example: 2023-01-01T00:00:00Z |
+| `to` | `string` | No | Ending date and time for the filter range, formatted in RFC 3339. Example: 2023-01-01T00:00:00Z |
+| `date_field` | `created_at \| updated_at` | No | Date field to filter by. Available fields: created_at, updated_at. Default: created_at. If not set, created_at is used |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `nextPage` | `number` | No | — |
+| `total` | `number \| string` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: number | string | null,
+  email?: string | null,
+  name?: string | null,
+  role?: string | null,
+  joined_on?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### remove
+
+`groupMembers.remove`
+
+Take someone out of a group, so they lose its plan.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.uscreen.api.groupMembers.remove({ group_id: 2333, user_id: 123 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `group_id` | `number \| string` | Yes | Group ID |
+| `user_id` | `number \| string` | Yes | User ID |
+
+
+
+**Output:** `null`
+
+
+---
+
+## Groups
+
+### create
+
+`groups.create`
+
+Create a group on a plan, billed to an email address. Without number_of_seats it has no limit.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.uscreen.api.groups.create({
+	body: {
+		name: 'Studio team',
+		billing_email: 'billing@example.org',
+		plan_id: 74,
+		number_of_seats: 15,
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  name: string,
+  billing_email: string,
+  plan_id: number | string,
+  number_of_seats?: number
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `billing_email` | `string \| null` | No | — |
+| `plan_id` | `number \| string \| null` | No | — |
+| `plan_title` | `string \| null` | No | — |
+| `number_of_seats` | `number \| string \| null` | No | — |
+| `used_seats` | `number \| string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `perform_action_at` | `number \| string \| null` | No | — |
+| `created_at` | `number \| string \| null` | No | — |
+| `updated_at` | `number \| string \| null` | No | — |
+
+
+
+---
+
+### delete
+
+`groups.delete`
+
+Delete a group.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.uscreen.api.groups.delete({ id: 2333 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | — |
+
+
+
+**Output:** `null`
+
+
+---
+
+### list
+
+`groups.list`
+
+List the group subscriptions, with their seats. Groups are a paid add-on of Uscreen. Pass nextPage as page for more, until it is missing.
+
+**Risk:** `read`
+
+```ts
+await corsair.uscreen.api.groups.list({ page: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | Page number |
+| `from` | `string` | No | Starting date and time for the filter range, formatted in RFC 3339. Example: 2023-01-01T00:00:00Z |
+| `to` | `string` | No | Ending date and time for the filter range, formatted in RFC 3339. Example: 2023-01-01T00:00:00Z |
+| `date_field` | `created_at \| updated_at` | No | Date field to filter by. Available fields: created_at, updated_at. Default: created_at. If not set, created_at is used |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `nextPage` | `number` | No | — |
+| `total` | `number \| string` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  id?: number | string | null,
+  name?: string | null,
+  billing_email?: string | null,
+  plan_id?: number | string | null,
+  plan_title?: string | null,
+  number_of_seats?: number | string | null,
+  used_seats?: number | string | null,
+  status?: string | null,
+  perform_action_at?: number | string | null,
+  created_at?: number | string | null,
+  updated_at?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Invoices
+
+### get
+
+`invoices.get`
+
+Read one invoice.
+
+**Risk:** `read`
+
+```ts
+await corsair.uscreen.api.invoices.get({ id: 198 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | Invoice ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `amount` | `number \| string \| null` | No | — |
+| `created_at` | `number \| string \| null` | No | — |
+| `coupon` | `string \| null` | No | — |
+| `currency` | `string \| null` | No | — |
+| `discount` | `number \| string \| null` | No | — |
+| `gift_amount` | `number \| string \| null` | No | — |
+| `id` | `number \| string \| null` | No | — |
+| `localized_amount` | `number \| string \| null` | No | — |
+| `localized_currency` | `string \| null` | No | — |
+| `localized_discount` | `number \| string \| null` | No | — |
+| `localized_gift_amount` | `number \| string \| null` | No | — |
+| `localized_original_price` | `number \| string \| null` | No | — |
+| `origin` | `string \| null` | No | — |
+| `original_price` | `number \| string \| null` | No | — |
+| `paid_at` | `number \| string \| null` | No | — |
+| `product_id` | `number \| string \| null` | No | — |
+| `product_type` | `string \| null` | No | — |
+| `status` | `string \| null` | No | — |
+| `taxes` | `object[] \| null` | No | — |
+| `trial` | `boolean \| null` | No | — |
+| `updated_at` | `number \| string \| null` | No | — |
+| `user_id` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="taxes full type">
+
+```text
+{
+  amount?: number | string | null,
+  country_code?: string | null,
+  description?: string | null,
+  display_name?: string | null,
+  inclusive?: boolean | null,
+  jurisdiction?: string | null,
+  percentage?: number | string | null,
+  state?: string | null,
+  tax_type?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`invoices.list`
+
+List invoices with amounts in cents, discounts and taxes, 30 a page. Pass nextPage as page for more, until it is missing. total stops at 10,000.
+
+**Risk:** `read`
+
+```ts
+await corsair.uscreen.api.invoices.list({
+	page: 1,
+	from: '2026-01-01T00:00:00Z',
+	to: '2026-12-31T00:00:00Z',
+	date_field: 'created_at',
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | Page number |
+| `from` | `string` | No | Starting date and time for the filter range, formatted in RFC 3339. Example: 2023-01-01T00:00:00Z |
+| `to` | `string` | No | Ending date and time for the filter range, formatted in RFC 3339. Example: 2023-01-01T00:00:00Z |
+| `date_field` | `created_at \| updated_at` | No | Date field to filter by. Available fields: created_at, updated_at. Default: created_at. If not set, created_at is used |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `nextPage` | `number` | No | — |
+| `total` | `number \| string` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  amount?: number | string | null,
+  created_at?: number | string | null,
+  coupon?: string | null,
+  currency?: string | null,
+  discount?: number | string | null,
+  gift_amount?: number | string | null,
+  id?: number | string | null,
+  localized_amount?: number | string | null,
+  localized_currency?: string | null,
+  localized_discount?: number | string | null,
+  localized_gift_amount?: number | string | null,
+  localized_original_price?: number | string | null,
+  origin?: string | null,
+  original_price?: number | string | null,
+  paid_at?: number | string | null,
+  product_id?: number | string | null,
+  product_type?: string | null,
+  status?: string | null,
+  taxes?: {
+    amount?: number | string | null,
+    country_code?: string | null,
+    description?: string | null,
+    display_name?: string | null,
+    inclusive?: boolean | null,
+    jurisdiction?: string | null,
+    percentage?: number | string | null,
+    state?: string | null,
+    tax_type?: string | null
+  }[] | null,
+  trial?: boolean | null,
+  updated_at?: number | string | null,
+  user_id?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Offers
+
+### get
+
+`offers.get`
+
+Read one offer.
+
+**Risk:** `read`
+
+```ts
+await corsair.uscreen.api.offers.get({ id: 456 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | Offer ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `created_at` | `number \| string \| null` | No | — |
+| `description` | `string \| null` | No | — |
+| `id` | `number \| string \| null` | No | — |
+| `main_image_url` | `string \| null` | No | — |
+| `price_cents` | `number \| string \| null` | No | — |
+| `price_mode` | `string \| null` | No | — |
+| `private` | `boolean \| null` | No | — |
+| `rental_period` | `string \| null` | No | — |
+| `rental_price_cents` | `number \| string \| null` | No | — |
+| `rental_price_mode` | `string \| null` | No | — |
+| `title` | `string \| null` | No | — |
+| `type` | `string \| null` | No | — |
+| `url` | `string \| null` | No | — |
+
+
+
+---
+
+### list
+
+`offers.list`
+
+List the published plans, bundles and other offers. subscriptions.create and accesses.grant take their IDs. Pass nextPage as page for more, until it is missing.
+
+**Risk:** `read`
+
+```ts
+await corsair.uscreen.api.offers.list({ page: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | Page number |
+| `from` | `string` | No | Starting date and time for the filter range, formatted in RFC 3339. Example: 2023-01-01T00:00:00Z |
+| `to` | `string` | No | Ending date and time for the filter range, formatted in RFC 3339. Example: 2023-01-01T00:00:00Z |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `nextPage` | `number` | No | — |
+| `total` | `number \| string` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  created_at?: number | string | null,
+  description?: string | null,
+  id?: number | string | null,
+  main_image_url?: string | null,
+  price_cents?: number | string | null,
+  price_mode?: string | null,
+  private?: boolean | null,
+  rental_period?: string | null,
+  rental_price_cents?: number | string | null,
+  rental_price_mode?: string | null,
+  title?: string | null,
+  type?: string | null,
+  url?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## Playlist Items
+
+### get
+
+`playlistItems.get`
+
+Read one item of a collection.
+
+**Risk:** `read`
+
+```ts
+await corsair.uscreen.api.playlistItems.get({ content_id: 247, id: 232 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `content_id` | `number \| string` | Yes | Content ID (same as program ID) |
+| `id` | `number \| string` | Yes | Playlist Item ID |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `chapter_type` | `string \| null` | No | — |
+| `created_at` | `number \| string \| null` | No | — |
+| `free` | `boolean \| null` | No | — |
+| `id` | `number \| string \| null` | No | — |
+| `title` | `string \| null` | No | — |
+
+
+
+---
+
+### list
+
+`playlistItems.list`
+
+List the videos and files inside a collection.
+
+**Risk:** `read`
+
+```ts
+await corsair.uscreen.api.playlistItems.list({ content_id: 247 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `content_id` | `number \| string` | Yes | Content ID (same as program ID) |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  chapter_type?: string | null,
+  created_at?: number | string | null,
+  free?: boolean | null,
+  id?: number | string | null,
+  title?: string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## Subscriptions
+
+### cancel
+
+`subscriptions.cancel`
+
+Cancel the active subscription of a customer. Subscriptions bought through Apple, Google, Roku or Amazon cannot be canceled here. The result is null when they have none.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.uscreen.api.subscriptions.cancel({ customer_id: 123 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customer_id` | `number \| string` | Yes | The ID or the email address of the customer. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `perform_action_at` | `number \| string \| null` | No | — |
+| `canceled_at` | `number \| string \| null` | No | — |
+| `created_at` | `number \| string \| null` | No | — |
+| `product_id` | `number \| string \| null` | No | — |
+| `product_type` | `string \| null` | No | — |
+| `with_manual_billing` | `boolean \| null` | No | — |
+| `origin` | `string \| null` | No | — |
+| `platform` | `string \| null` | No | — |
+| `duration` | `number \| string \| null` | No | — |
+| `price` | `number \| string \| null` | No | — |
+| `currency` | `string \| null` | No | — |
+| `trial` | `boolean \| null` | No | — |
+| `trial_period` | `number \| string \| null` | No | — |
+| `pauses_at` | `number \| string \| null` | No | — |
+| `resumes_at` | `number \| string \| null` | No | — |
+| `cover_fees` | `boolean \| null` | No | — |
+| `covered_fees` | `number \| string \| null` | No | — |
+
+
+
+---
+
+### create
+
+`subscriptions.create`
+
+Put a customer on a paid plan. Uscreen can charge them. The store's automations may email them unless skip_automations is true.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.uscreen.api.subscriptions.create({
+	customer_id: 123,
+	body: { product_id: 456, currency: 'USD' },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customer_id` | `number \| string` | Yes | The ID or the email address of the customer. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  product_id: number | string,
+  with_manual_billing?: boolean,
+  perform_action_at?: number | string,
+  currency?: string,
+  cover_fees?: boolean,
+  skip_automations?: boolean
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `perform_action_at` | `number \| string \| null` | No | — |
+| `canceled_at` | `number \| string \| null` | No | — |
+| `created_at` | `number \| string \| null` | No | — |
+| `product_id` | `number \| string \| null` | No | — |
+| `product_type` | `string \| null` | No | — |
+| `with_manual_billing` | `boolean \| null` | No | — |
+| `origin` | `string \| null` | No | — |
+| `platform` | `string \| null` | No | — |
+| `duration` | `number \| string \| null` | No | — |
+| `price` | `number \| string \| null` | No | — |
+| `currency` | `string \| null` | No | — |
+| `trial` | `boolean \| null` | No | — |
+| `trial_period` | `number \| string \| null` | No | — |
+| `pauses_at` | `number \| string \| null` | No | — |
+| `resumes_at` | `number \| string \| null` | No | — |
+| `cover_fees` | `boolean \| null` | No | — |
+| `covered_fees` | `number \| string \| null` | No | — |
+
+
+
+---
+
+### get
+
+`subscriptions.get`
+
+Read the active subscription of a customer. The result is null when they have none.
+
+**Risk:** `read`
+
+```ts
+await corsair.uscreen.api.subscriptions.get({ customer_id: 123 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `customer_id` | `number \| string` | Yes | The ID or the email address of the customer. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `perform_action_at` | `number \| string \| null` | No | — |
+| `canceled_at` | `number \| string \| null` | No | — |
+| `created_at` | `number \| string \| null` | No | — |
+| `product_id` | `number \| string \| null` | No | — |
+| `product_type` | `string \| null` | No | — |
+| `with_manual_billing` | `boolean \| null` | No | — |
+| `origin` | `string \| null` | No | — |
+| `platform` | `string \| null` | No | — |
+| `duration` | `number \| string \| null` | No | — |
+| `price` | `number \| string \| null` | No | — |
+| `currency` | `string \| null` | No | — |
+| `trial` | `boolean \| null` | No | — |
+| `trial_period` | `number \| string \| null` | No | — |
+| `pauses_at` | `number \| string \| null` | No | — |
+| `resumes_at` | `number \| string \| null` | No | — |
+| `cover_fees` | `boolean \| null` | No | — |
+| `covered_fees` | `number \| string \| null` | No | — |
+
+
+
+---
+
+## Videos
+
+### get
+
+`videos.get`
+
+Read one video.
+
+**Risk:** `read`
+
+```ts
+await corsair.uscreen.api.videos.get({ id: 247 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `number \| string` | Yes | Program ID |
+| `include` | `author` | No | Comma-separated list of relationship paths to include in the response. Available relationships: author. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `chapter_ids` | `(number \| string)[] \| null` | No | — |
+| `created_at` | `number \| string \| null` | No | — |
+| `duration` | `number \| string \| null` | No | — |
+| `filename` | `string \| null` | No | — |
+| `id` | `number \| string \| null` | No | — |
+| `preview_image_url` | `string \| null` | No | — |
+| `published_at` | `number \| string \| null` | No | — |
+| `size` | `number \| string \| null` | No | — |
+| `source` | `string \| null` | No | — |
+| `author` | `object \| null` | No | — |
+| `legacy_id` | `number \| string \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="author full type">
+
+```text
+{
+  id?: number | string | null,
+  title?: string | null,
+  description?: string | null,
+  image?: string | null,
+  permalink?: string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+### list
+
+`videos.list`
+
+List the videos of the store. Pass nextPage as page for more, until it is missing.
+
+**Risk:** `read`
+
+```ts
+await corsair.uscreen.api.videos.list({ page: 1 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `page` | `number` | No | Page number |
+| `include` | `author` | No | Comma-separated list of relationship paths to include in the response. Available relationships: author. |
+| `from` | `string` | No | Starting date and time for the filter range, formatted in RFC 3339. Example: 2023-01-01T00:00:00Z |
+| `to` | `string` | No | Ending date and time for the filter range, formatted in RFC 3339. Example: 2023-01-01T00:00:00Z |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `items` | `object[]` | Yes | — |
+| `nextPage` | `number` | No | — |
+| `total` | `number \| string` | No | — |
+
+<AccordionGroup>
+<Accordion title="items full type">
+
+```text
+{
+  chapter_ids?: (number | string)[] | null,
+  created_at?: number | string | null,
+  duration?: number | string | null,
+  filename?: string | null,
+  id?: number | string | null,
+  preview_image_url?: string | null,
+  published_at?: number | string | null,
+  size?: number | string | null,
+  source?: string | null,
+  author?: {
+    id?: number | string | null,
+    title?: string | null,
+    description?: string | null,
+    image?: string | null,
+    permalink?: string | null
+  } | null,
+  legacy_id?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
