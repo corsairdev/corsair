@@ -1644,7 +1644,7 @@ const airbnbSettingsGetReply = z.looseObject({
 			z.looseObject({
 				airbnbUserId: text.nullish(),
 				id: text.nullish(),
-				multiplier: text.nullish(),
+				multiplier: z.union([z.number(), z.string()]).nullish(),
 				currency: text.nullish(),
 				inquiryAndRequests: text.nullish(),
 				invoiceeId: text.nullish(),
@@ -6496,7 +6496,10 @@ export const beds24EndpointInputSchemas = {
 						properties: z.array(
 							z.strictObject({
 								id: id.optional(),
-								multiplier: z.string().nullable().optional(),
+								multiplier: z
+									.union([z.number(), z.string()])
+									.nullable()
+									.optional(),
 								currency: z
 									.enum([
 										'AED',

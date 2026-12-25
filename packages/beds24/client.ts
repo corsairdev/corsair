@@ -260,16 +260,31 @@ export async function send(resolved: string, id: Id, args: Loose) {
 	const { key: saved }: { key: string } = JSON.parse(resolved);
 	const place = createHash('sha256').update(saved).digest('hex');
 	const input = await prepare(id, args);
-	const call = (token: string) =>
-		run(
+	const call = async (token: string) => {
+		const reply = await run(
 			id,
 			routes[id],
 			{ base: BASE, headers: { token }, secrets: [token, saved] },
 			input,
 			problem,
 		);
+		if (id === 'account.get' && Object(reply).validToken !== true)
+			// Beds24 answers 200 here for a token it does not know. As 401 it is renewed like any other.
+			throw new ApiError(
+				{ method: 'GET', url: id },
+				{
+					url: id,
+					ok: false,
+					status: 401,
+					statusText: 'Request failed',
+					body: undefined,
+				},
+				`Beds24 ${id} failed (401): the credentials were not accepted.`,
+			);
+		return reply;
+	};
 	const first = enter(saved, place);
-	let reply = await call(await first.token).catch(async (error) => {
+	const reply = await call(await first.token).catch(async (error) => {
 		// Without a valid token nothing was done, so a change is safe to send again.
 		if (!refused(error)) throw error;
 		// Another call may have renewed it by now.
@@ -278,20 +293,6 @@ export async function send(resolved: string, id: Id, args: Loose) {
 		if (!first.minted) throw error;
 		return call(await enter(saved, place).token);
 	});
-	if (id === 'account.get' && Object(reply).validToken !== true)
-		// Beds24 answers 200 here for a token it does not know.
-		throw new ApiError(
-			{ method: 'GET', url: id },
-			{
-				url: id,
-				ok: false,
-				status: 401,
-				statusText: 'Request failed',
-				body: undefined,
-			},
-			`Beds24 ${id} failed (401): the credentials were not accepted.`,
-		);
 	settled(id, reply);
-	reply = safe(id, reply);
-	return reply;
+	return safe(id, reply);
 }

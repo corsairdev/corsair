@@ -422,3 +422,36 @@ test('removes a value from the calendar and a booking from its group with null',
 	await bookings.changeStay({ bookings: [{ id: 1, masterId: null }] });
 	expect([body(1), body(2)]).toEqual([rooms, [{ id: 1, masterId: null }]]);
 });
+
+test('renews a session that only the account check calls invalid', async () => {
+	const { account, accounts } = app();
+	const invalid = () => json({ validToken: false });
+	mock
+		.mockResolvedValueOnce(granted('one'))
+		.mockResolvedValueOnce(json(data))
+		.mockResolvedValueOnce(invalid())
+		.mockResolvedValueOnce(granted('two'))
+		.mockResolvedValueOnce(json({ validToken: true }));
+	await accounts.list({});
+	await expect(account.get({})).resolves.toEqual({ validToken: true });
+	expect([header(2), header(4)]).toEqual(['one', 'two']);
+	mock
+		.mockResolvedValueOnce(invalid())
+		.mockResolvedValueOnce(granted('three'))
+		.mockResolvedValueOnce(invalid());
+	await expect(account.get({})).rejects.toMatchObject({ status: 401 });
+	expect(mock).toHaveBeenCalledTimes(8);
+});
+
+test('tries the exchange again after the account check refused a saved token', async () => {
+	const { account } = app();
+	mock
+		.mockResolvedValueOnce(wrong())
+		.mockResolvedValueOnce(json({ validToken: false }));
+	await expect(account.get({})).rejects.toMatchObject({ status: 401 });
+	mock
+		.mockResolvedValueOnce(granted('one'))
+		.mockResolvedValueOnce(json({ validToken: true }));
+	await expect(account.get({})).resolves.toEqual({ validToken: true });
+	expect(header(3)).toBe('one');
+});
