@@ -215,4 +215,12 @@ describe('setting itself up', () => {
 		await webhookContract.unsubscribe(ctx, mine);
 		expect(seen).toEqual(['DELETE /webhooks/v1/webhooks/1']);
 	});
+	it('leaves the newer webhook on the same address alone', async () => {
+		const seen = vendor([row('2')]);
+		await webhookContract.unsubscribe(ctx, {
+			vendorId: '1' + mark,
+			resource: '',
+		});
+		expect(seen).toEqual([]);
+	});
 });

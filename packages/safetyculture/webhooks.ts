@@ -237,10 +237,12 @@ export const webhookContract = {
 		}
 	},
 	async unsubscribe(ctx: Account, { vendorId }) {
-		const mark = vendorId.split('@')[1];
-		// Only what is still on our address, also after a reconnect to another organization.
+		const [id, mark] = vendorId.split('@');
+		// Only this webhook, and only while it is on our address: a newer one can be there
+		// by now, or the account can belong to another organization.
 		for (const { webhook_id, url } of await hooksOf(ctx))
-			if (markOf(url) === mark) await remove(ctx, webhook_id);
+			if (webhook_id === id && markOf(url) === mark)
+				await remove(ctx, webhook_id);
 	},
 } satisfies PluginWebhookContract;
 

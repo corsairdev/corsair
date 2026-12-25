@@ -18,6 +18,8 @@ export type Route = {
 	quoted?: readonly string[];
 	/** Query fields sent as one JSON text. */
 	json?: readonly string[];
+	/** Milliseconds to wait for the answer. One minute unless set. */
+	timeout?: number;
 	/** Input field, and the name the vendor gives it in the query. */
 	rename?: Readonly<Record<string, string>>;
 	/** Values this operation always sends, so a riskier one can't be passed. */
@@ -33,6 +35,8 @@ export type Route = {
 	maskUrls?: readonly string[];
 	/** An empty object is a real answer here, such as nothing found. */
 	mayBeEmpty?: true;
+	/** A finished change answers with at least one of these fields. */
+	tells?: readonly string[];
 	/** JSON:API: the type of the record, the path field with its ID, and the input
 	 * fields that name other records, each with its relationship and type. */
 	jsonapi?: {
@@ -80,7 +84,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'read',
 		description:
-			'Read the answers of an inspection, one item for each question. For a choice it gives the ID of the option.',
+			'Read the answers of an inspection, one item for each question. For a choice it gives the ID of the option. An empty list means that Mitti sent nothing: nobody has answered yet, or this is another inspection than you think.',
 		mayBeEmpty: true,
 		stream: true,
 	},
@@ -100,6 +104,7 @@ export const routes = {
 		riskLevel: 'write',
 		description:
 			'Start an inspection from a template, with answers if you send them. Its access rules are the ones of the template.',
+		tells: ['template_id', 'audit_id', 'archived', 'created_at', 'modified_at'],
 	},
 	'inspections.setAnswers': {
 		method: 'PUT',
@@ -107,14 +112,17 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Change answers of an inspection. Answers you leave out stay. The connected user becomes its author. Send archived as it is now: Mitti brings an archived inspection back when that is left out.',
+			'Change answers of an inspection. Answers you leave out stay. An answer and its note are saved together, so this reads the inspection first and sends a saved note along when you send only the answer. An empty text clears an answer. A completed inspection changes too. The connected user becomes its author. Send archived as it is now: Mitti brings an archived inspection back when that is left out.',
+		tells: ['template_id', 'audit_id', 'archived', 'created_at', 'modified_at'],
 	},
 	'inspections.clone': {
 		method: 'POST',
 		path: '/inspections/v1/inspections/{inspection_id}/clone',
 		query: [],
 		riskLevel: 'write',
-		description: 'Copy an inspection.',
+		description:
+			'Copy an inspection with its answers, photos and site. The copy is incomplete, the connected user becomes its inspector, and its access starts from the template. Approvals start over. Actions and the schedule are not copied.',
+		tells: ['inspection_id'],
 	},
 	'inspections.complete': {
 		method: 'POST',
@@ -122,7 +130,8 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Mark an inspection as complete. Every required question has to have an answer first: look with inspections.getAnswers. Notifications and automations that wait for it start.',
+			'Mark an inspection as complete. Every required question has to have an answer first: look with inspections.getAnswers. Notifications and automations that wait for it start. When the template has an approval page, this asks for the approval and the status becomes Awaiting approval. An inspection can only be reopened in the Mitti web app, and not after its approval.',
+		tells: ['inspection_identity'],
 	},
 	'inspections.setSite': {
 		method: 'PUT',
@@ -131,6 +140,7 @@ export const routes = {
 		riskLevel: 'write',
 		description:
 			'Set the site of an inspection. If its title is built from the site, the title changes too.',
+		tells: ['inspection_id'],
 	},
 	'inspections.setOwner': {
 		method: 'PUT',
@@ -138,6 +148,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description: 'Give an inspection another owner.',
+		tells: ['inspection_id'],
 	},
 	'inspections.archive': {
 		method: 'POST',
@@ -146,6 +157,7 @@ export const routes = {
 		riskLevel: 'write',
 		description:
 			'Move an inspection to the archive. inspections.restore brings it back.',
+		tells: ['inspection_id'],
 	},
 	'inspections.restore': {
 		method: 'DELETE',
@@ -153,6 +165,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'write',
 		description: 'Bring an inspection back from the archive.',
+		tells: ['inspection_id'],
 	},
 	'inspections.delete': {
 		method: 'DELETE',
@@ -160,6 +173,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description: 'Delete an inspection. inspections.archive only hides it.',
+		tells: ['inspection_id'],
 	},
 	'inspections.getAccess': {
 		method: 'GET',
@@ -175,7 +189,8 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Replace who can open an inspection. Everyone you leave out loses access. Read inspections.getAccess first. Mitti calls this route a beta.',
+			'Replace who can open an inspection. Everyone you leave out loses access. Read inspections.getAccess first and send back what should stay, with cross_org and organisation_id for people of another organization. Access of a whole other organization cannot be sent here and is lost: only the Mitti web app can give it again. Mitti calls this route a beta.',
+		tells: ['owner_id', 'inspection_identity', 'permissions'],
 	},
 	'inspections.share': {
 		method: 'POST',
@@ -184,6 +199,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		description:
 			'Give people or groups access to an inspection. For someone who has access already nothing changes: inspections.setAccess replaces it.',
+		tells: ['template_id', 'audit_id', 'archived', 'created_at', 'modified_at'],
 	},
 	'inspections.removeAccess': {
 		method: 'DELETE',
@@ -191,7 +207,8 @@ export const routes = {
 		query: ['new_owner_id'],
 		riskLevel: 'destructive',
 		description:
-			'Take away the access of a person to an inspection. If they own it, name a new owner.',
+			'Take away the direct access of a person to an inspection. Someone who also has access through a group or a site keeps it: check with inspections.getAccess. If they own the inspection, name a new owner.',
+		tells: ['inspection_id'],
 	},
 	'inspections.getAppLink': {
 		method: 'POST',
@@ -209,6 +226,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		description:
 			'Get the public web report link of an inspection. If there is none, this makes one. Anyone who has it can read the report, and it works until it is deleted.',
+		tells: ['url'],
 	},
 	'inspections.deleteReportLink': {
 		method: 'DELETE',
@@ -225,7 +243,8 @@ export const routes = {
 		query: [],
 		riskLevel: 'read',
 		description:
-			'Make a PDF or Word report of an inspection. The reply has its status and, when it is ready, an address to download it. Call it again until it is ready.',
+			'Make a PDF or Word report of an inspection. The reply has its status and, when it is ready, an address to download it. Mitti holds the request for up to 60 seconds. When it ends before the report is ready, call it again with the same values: Mitti goes on with the same report. Keep the address private, because Mitti does not say who can open it.',
+		timeout: 90000,
 		mayBeEmpty: true,
 	},
 	'media.getDownload': {
@@ -265,7 +284,8 @@ export const routes = {
 		path: '/templates/v1/templates/{template_id}/archive',
 		query: [],
 		riskLevel: 'write',
-		description: 'Move a template to the archive, so nobody can start it.',
+		description:
+			'Move a template to the archive. Mitti does not say what happens to schedules that use it: look at them first.',
 		empty: true,
 	},
 	'templates.restore': {
@@ -281,7 +301,8 @@ export const routes = {
 		path: '/templates/v1/templates/{template_id}',
 		query: [],
 		riskLevel: 'destructive',
-		description: 'Delete a template. templates.archive only hides it.',
+		description:
+			'Delete a template. templates.archive only hides it. Mitti does not say what happens to schedules that use it: look at them first.',
 		empty: true,
 	},
 	'actions.list': {
@@ -307,7 +328,8 @@ export const routes = {
 		query: [],
 		riskLevel: 'write',
 		description:
-			'Create an action without telling the assignees. actions.createAndNotify tells them.',
+			'Create an action without telling the assignees. With a due date, Mitti still reminds them of it. actions.createAndNotify tells them at once.',
+		tells: ['action_id'],
 	},
 	'actions.createAndNotify': {
 		method: 'POST',
@@ -315,6 +337,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description: 'Create an action and notify the people it is assigned to.',
+		tells: ['action_id'],
 	},
 	'actions.setTitle': {
 		method: 'PUT',
@@ -415,7 +438,8 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Make a link that lets people without an account open an action. Anyone who has it can use it, until actions.deleteLink.',
+			'Make a link that lets people without an account open an action with its photos and files. Anyone who has it can use it, until actions.deleteLink.',
+		tells: ['link'],
 	},
 	'actions.deleteLink': {
 		method: 'DELETE',
@@ -473,7 +497,8 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Report an issue. Its category decides who can see it and who is notified.',
+			'Report an issue. Its category decides who can see it and who is notified. Send ai_marking when an AI wrote the text.',
+		tells: ['incident_id', 'unique_id', 'has_access'],
 	},
 	'issues.setTitle': {
 		method: 'PUT',
@@ -559,6 +584,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		description:
 			'Make a public link to the report of an issue. Anyone who has it can read the report.',
+		tells: ['url'],
 	},
 	'issues.deleteMany': {
 		method: 'POST',
@@ -616,6 +642,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'write',
 		description: 'Create an asset. Its code is unique.',
+		tells: ['id'],
 	},
 	'assets.setFields': {
 		method: 'PATCH',
@@ -623,6 +650,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'write',
 		description: 'Change field values of an asset. Fields you leave out stay.',
+		tells: ['asset'],
 	},
 	'assets.move': {
 		method: 'PATCH',
@@ -647,6 +675,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'write',
 		description: 'Move an asset to the archive. assets.restore brings it back.',
+		tells: ['id', 'operation_id'],
 	},
 	'assets.restore': {
 		method: 'DELETE',
@@ -654,6 +683,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'write',
 		description: 'Bring an asset back from the archive.',
+		tells: ['id'],
 	},
 	'assets.delete': {
 		method: 'DELETE',
@@ -661,6 +691,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description: 'Delete an asset for good. assets.archive only hides it.',
+		tells: ['id'],
 	},
 	'assets.listTypes': {
 		method: 'POST',
@@ -731,14 +762,16 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Plan inspections for people, again and again. Mitti reminds the people it is assigned to. Without an end in the rule (UNTIL or COUNT) it never stops.',
+			'Plan inspections for people, again and again. Mitti reminds the people it is assigned to. Without an end in the rule (UNTIL or COUNT) it never stops. Late work is not allowed unless you send late_submission_rule.',
+		tells: ['id'],
 	},
 	'schedules.setAssignees': {
 		method: 'PATCH',
 		path: '/scheduling/v1/schedules/{schedule_id}/assignees',
 		query: [],
 		riskLevel: 'destructive',
-		description: 'Replace the people a schedule is assigned to.',
+		description:
+			'Replace who a schedule is assigned to. Its rule for the members of its sites is replaced too: site_members and site_members_in_group bring that back, and need a schedule that is made for sites or assets.',
 		empty: true,
 	},
 	'schedules.setRecurrence': {
@@ -747,7 +780,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Replace when a schedule repeats. Every part of the old rule is gone, the rule for late work too.',
+			'Replace when a schedule repeats. Every part of the old rule is gone. Without late_submission_rule, late work is no longer allowed.',
 		empty: true,
 	},
 	'schedules.pause': {
@@ -764,7 +797,8 @@ export const routes = {
 		path: '/scheduling/v1/schedules/{id}/resume',
 		query: [],
 		riskLevel: 'destructive',
-		description: 'Let a paused schedule make inspections again.',
+		description:
+			'Let a paused schedule make inspections again. The whole schedule starts, also for sites and assets that someone paused on their own.',
 		empty: true,
 	},
 	'schedules.end': {
@@ -789,7 +823,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'read',
 		description:
-			'List the active users of the organization with their status and seat. Send list_all for everyone.',
+			'List the active users of the organization with their status and seat. A page holds 50 unless you set page_size. Go on with next_page_token as page_token until none comes back, or you miss people.',
 		mayBeEmpty: true,
 	},
 	'users.getAttributes': {
@@ -806,8 +840,9 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Add up to 20 users, or change the ones that exist. A new user takes a seat, which can cost money. send_email decides whether new users get a welcome email. With validate_only nothing is saved.',
+			'Add up to 10 users, or change the ones that exist. A new user takes a seat: Mitti can buy extra paid seats by itself when none are left, and charges them on the next invoice. Every new user needs a seat_type, and this checks who is new before it saves. send_email decides whether new users get a welcome email. With validate_only nothing is saved. The reply has a status for each user: one can fail with STATUS_ERRORED while the others are saved.',
 		hide: ['users.*.user.password', 'users.*.user.password_settings'],
+		tells: ['users', 'seat_usage'],
 	},
 	'permissionSets.list': {
 		method: 'POST',
@@ -840,6 +875,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'write',
 		description: 'Create a group.',
+		tells: ['id', 'name'],
 	},
 	'groups.listUsers': {
 		method: 'GET',
@@ -855,13 +891,17 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description: 'Add a user to a group. They get the access of the group.',
+		mayBeEmpty: true,
+		tells: ['users'],
 	},
 	'groups.removeUser': {
 		method: 'DELETE',
 		path: '/groups/{group_id}/users/{user_id}',
 		query: [],
 		riskLevel: 'destructive',
-		description: 'Remove a user from a group.',
+		description:
+			'Remove a user from a group. They lose the access it gave them. This looks the group up first and refuses the ID of the organization, because Mitti would take the person out of the organization.',
+		tells: ['ok'],
 	},
 	'sites.list': {
 		method: 'GET',
@@ -894,6 +934,7 @@ export const routes = {
 		riskLevel: 'write',
 		description:
 			'Create a site or an area. Its kind, meta_label, cannot change later.',
+		tells: ['folder'],
 	},
 	'sites.rename': {
 		method: 'PATCH',
@@ -901,6 +942,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'write',
 		description: 'Rename a site or an area.',
+		tells: ['folder'],
 	},
 	'sites.move': {
 		method: 'POST',
@@ -909,6 +951,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		description:
 			'Move sites or areas, with everything in them, below another area. The new parent has to be on the same level as the old one. Who can see them can change.',
+		tells: ['new_parent_id'],
 	},
 	'sites.search': {
 		method: 'POST',
@@ -925,6 +968,8 @@ export const routes = {
 		riskLevel: 'destructive',
 		description:
 			'Make users members of sites. They get the access that members of each site have.',
+		mayBeEmpty: true,
+		tells: ['assignments'],
 	},
 	'sites.removeUsers': {
 		method: 'DELETE',
@@ -932,6 +977,8 @@ export const routes = {
 		query: ['user_ids'],
 		riskLevel: 'destructive',
 		description: 'Remove members from a site.',
+		mayBeEmpty: true,
+		tells: ['user_status', 'manager_status'],
 	},
 	'sites.delete': {
 		method: 'DELETE',
@@ -939,6 +986,7 @@ export const routes = {
 		query: ['folder_ids'],
 		riskLevel: 'destructive',
 		description: 'Delete sites or areas with everything below them, for good.',
+		tells: ['folder_ids'],
 	},
 	'investigations.list': {
 		method: 'GET',
@@ -1032,6 +1080,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'write',
 		description: 'Start an investigation, from issues if you name them.',
+		tells: ['result'],
 	},
 	'investigations.delete': {
 		method: 'DELETE',
@@ -1111,7 +1160,8 @@ export const routes = {
 			'course_external_id',
 		],
 		riskLevel: 'read',
-		description: 'List who is on which course, with due dates.',
+		description:
+			'List who is on which course, with due dates. Someone who lost access to a course is not in it any more.',
 		mayBeEmpty: true,
 	},
 	'training.listProgress': {
@@ -1127,7 +1177,8 @@ export const routes = {
 			'completion_status',
 		],
 		riskLevel: 'read',
-		description: 'List how far each person is with each course.',
+		description:
+			'List how far each person is with a course they started. People who never began are missing: training.listEnrollments has them. A page can be empty and still have a next one in metadata.next_page.',
 		mayBeEmpty: true,
 	},
 	'training.setAssignments': {
@@ -1137,6 +1188,8 @@ export const routes = {
 		riskLevel: 'destructive',
 		description:
 			'Assign a course to users, groups or sites, or take it away with isAssigned false. People on it can be asked to do the training.',
+		mayBeEmpty: true,
+		tells: ['usersUpdated', 'groupsUpdated', 'sitesUpdated'],
 	},
 	'responseSets.list': {
 		method: 'GET',
@@ -1161,6 +1214,7 @@ export const routes = {
 		riskLevel: 'write',
 		description:
 			'Add an answer to a shared list. Every template that uses the list shows it.',
+		tells: ['response'],
 	},
 	'responseSets.deleteResponse': {
 		method: 'DELETE',
@@ -1169,6 +1223,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		description:
 			'Remove an answer from a shared list. Templates that use the list no longer offer it.',
+		tells: ['ok'],
 	},
 	'webhookEndpoints.list': {
 		method: 'GET',
@@ -1188,6 +1243,7 @@ export const routes = {
 		description:
 			'Send events of the whole organization to an address of yours.',
 		maskUrls: ['webhook.url'],
+		tells: ['webhook'],
 	},
 	'webhookEndpoints.delete': {
 		method: 'DELETE',

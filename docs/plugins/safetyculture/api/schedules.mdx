@@ -13,7 +13,7 @@ Part of the [Mitti (SafetyCulture) API reference](/plugins/safetyculture/api), w
 
 `schedules.create`
 
-Plan inspections for people, again and again. Mitti reminds the people it is assigned to. Without an end in the rule (UNTIL or COUNT) it never stops.
+Plan inspections for people, again and again. Mitti reminds the people it is assigned to. Without an end in the rule (UNTIL or COUNT) it never stops. Late work is not allowed unless you send late_submission_rule.
 
 **Risk:** `destructive`
 
@@ -55,7 +55,13 @@ await corsair.safetyculture.api.schedules.create({
   recurrence: {
     dtstart_rrule: string,
     duration: string,
-    use_site_timezone?: boolean
+    use_site_timezone?: boolean,
+    late_submission_rule?: {
+      until_next_occurrence: {
+      }
+    } | {
+      late_submission_duration: P14D
+    }
   },
   completion_rule: COMPLETION_RULE_ANY | COMPLETION_RULE_ALL,
   assignment: {
@@ -414,7 +420,7 @@ await corsair.safetyculture.api.schedules.pause({
 
 `schedules.resume`
 
-Let a paused schedule make inspections again.
+Let a paused schedule make inspections again. The whole schedule starts, also for sites and assets that someone paused on their own.
 
 **Risk:** `destructive`
 
@@ -453,7 +459,7 @@ await corsair.safetyculture.api.schedules.resume({
 
 `schedules.setAssignees`
 
-Replace the people a schedule is assigned to.
+Replace who a schedule is assigned to. Its rule for the members of its sites is replaced too: site_members and site_members_in_group bring that back, and need a schedule that is made for sites or assets.
 
 **Risk:** `destructive`
 
@@ -480,6 +486,13 @@ await corsair.safetyculture.api.schedules.setAssignees({
 
 ```text
 {
+  site_members: {
+  }
+} | {
+  site_members_in_group: {
+    group_ids: string[]
+  }
+} | {
   users: {
     user_ids: string[]
   }
@@ -503,7 +516,7 @@ await corsair.safetyculture.api.schedules.setAssignees({
 
 `schedules.setRecurrence`
 
-Replace when a schedule repeats. Every part of the old rule is gone, the rule for late work too.
+Replace when a schedule repeats. Every part of the old rule is gone. Without late_submission_rule, late work is no longer allowed.
 
 **Risk:** `destructive`
 
@@ -532,7 +545,13 @@ await corsair.safetyculture.api.schedules.setRecurrence({
   recurrence: {
     dtstart_rrule: string,
     duration: string,
-    use_site_timezone?: boolean
+    use_site_timezone?: boolean,
+    late_submission_rule?: {
+      until_next_occurrence: {
+      }
+    } | {
+      late_submission_duration: P14D
+    }
   },
   effective_from: UPDATE_EFFECTIVE_FROM_CURRENT_OCCURRENCE | UPDATE_EFFECTIVE_FROM_NEXT_OCCURRENCE
 }

@@ -1,5 +1,6 @@
 import { AuthMissingError } from 'corsair/core';
 import { ApiError } from 'corsair/http';
+import { z } from 'zod';
 import type { Route } from './endpoints/routes';
 import { routes } from './endpoints/routes';
 
@@ -84,6 +85,19 @@ function saysNo(value: Unchecked, empty = false) {
 		failed && (empty || Object.keys(value).every((k) => REFUSAL.includes(k)))
 	);
 }
+// A 200 can also refuse in words, such as {"status":"rejected"} or {"message":"Not
+// saved"}. A change is done when the documented reply comes back, or nothing where
+// nothing is documented.
+function saysDone(value: Unchecked, route: Route) {
+	if (value === null || typeof value !== 'object' || Array.isArray(value))
+		return !route.empty || value === null || value === true;
+	const names = Object.entries(value)
+		.filter(([, item]) => item !== null && item !== false && item !== '')
+		.map(([name]) => name);
+	if (route.empty || !Object.keys(value).length)
+		return !names.length && Boolean(route.empty || route.mayBeEmpty);
+	return !route.tells || names.some((name) => route.tells?.includes(name));
+}
 /** The status inside such a reply, such as {"status":422,"success":false}. */
 function innerStatus(value: Unchecked) {
 	const status =
@@ -139,7 +153,7 @@ function readStream(text: string) {
 		if (quoted) {
 			if (char === '\\') i++;
 			else if (char === '"') quoted = false;
-		} else if (char === '"') quoted = true;
+		} else if (char === '"' && depth > 0) quoted = true;
 		else if (char === '{') {
 			if (depth++ === 0) start = i;
 		} else if (char === '}' && --depth === 0)
@@ -241,7 +255,7 @@ export async function send(
 			headers,
 			body,
 			redirect: 'manual',
-			signal: AbortSignal.timeout(60_000),
+			signal: AbortSignal.timeout(route.timeout ?? 60_000),
 		});
 	} catch {
 		throw new Error(
@@ -316,17 +330,14 @@ export async function send(
 						", but its reply couldn't be read." +
 						warning,
 		);
-	if (route.empty) {
-		// Blank, {}, a record or true mean done. false, 0 or a sentence do not.
-		if (value !== null && value !== true && typeof value !== 'object')
-			throw new Error(
-				'Mitti (SafetyCulture) answered ' +
-					id +
-					' in a way it does not document.' +
-					warning,
-			);
-		return null;
-	}
+	if (route.riskLevel !== 'read' && !saysDone(value, route))
+		throw new Error(
+			'Mitti (SafetyCulture) answered ' +
+				id +
+				' in a way it does not document.' +
+				warning,
+		);
+	if (route.empty) return null;
 	if (route.maskUrls && value && typeof value === 'object')
 		for (const path of route.maskUrls) mask(value, path.split('.'));
 
@@ -335,5 +346,194 @@ export async function send(
 	return value;
 }
 
-export const sendAuthorized = (ctx: { key: string }, id: Id, args: Fields) =>
-	send(ctx.key, id, args, routes[id]);
+type Caller = { key: string };
+const refuse = (id: Id, text: string) =>
+	new Error(
+		'Invalid Mitti (SafetyCulture) ' +
+			id +
+			' input at ' +
+			text +
+			'. Nothing was changed.',
+	);
+// A look-up that shows nothing usable stops the change.
+function readable<T extends z.ZodType>(
+	schema: T,
+	value: Unchecked,
+	id: Id,
+): z.output<T> {
+	const found = schema.safeParse(value);
+	if (found.success) return found.data;
+	throw new Error(
+		'Mitti (SafetyCulture) ' +
+			id +
+			" could not be checked, because Mitti's answer was not readable. Nothing was changed.",
+	);
+}
+
+const groupList = z.looseObject({
+	groups: z.array(z.looseObject({ id: z.string().min(1) })).min(1),
+});
+const userFeed = z.looseObject({
+	data: z.array(z.looseObject({ organisation_id: z.string().min(1) })).min(1),
+});
+const FEED: Route = {
+	method: 'GET',
+	path: '/feed/users',
+	query: [],
+	riskLevel: 'read',
+	description: 'Read users with the ID of their organization.',
+};
+// Mitti writes the same ID as role_… and as a UUID.
+const bare = (id: string) => id.replace(/^role_|-/g, '').toLowerCase();
+// On this route the ID of the organization takes the person out of the organization.
+// It starts with role_ like the ID of a group, so only a look can tell them apart.
+async function onlyFromGroup(ctx: Caller, id: Id, args: Fields) {
+	const wanted = bare(String(args.group_id));
+	const { groups } = readable(
+		groupList,
+		await send(ctx.key, 'groups.list', {}, routes['groups.list']),
+		id,
+	);
+	const { data } = readable(
+		userFeed,
+		await send(ctx.key, 'groups.list', {}, FEED),
+		id,
+	);
+	const group = groups.find((g) => bare(g.id) === wanted);
+	if (!group || data.some((user) => bare(user.organisation_id) === wanted))
+		throw refuse(id, 'group_id. Take the ID of a group from groups.list');
+	return { ...args, group_id: group.id };
+}
+
+const savedItems = z
+	.array(
+		z.looseObject({
+			item_id: z.string(),
+			// Mitti reads a note as notes and takes it as note.
+			responses: z.looseObject({ notes: z.string().nullish() }).nullish(),
+		}),
+	)
+	.nullish();
+const savedInspection = z.looseObject({
+	audit_id: z.string().min(1),
+	header_items: savedItems,
+	items: savedItems,
+});
+const sentItems = z
+	.array(
+		z.looseObject({
+			item_id: z.string(),
+			responses: z.looseObject({ note: z.string().optional() }),
+		}),
+	)
+	.optional();
+const sentAnswers = z.looseObject({
+	header_items: sentItems,
+	items: sentItems,
+});
+// Mitti saves an answer together with its note.
+async function withNotes(ctx: Caller, id: Id, args: Fields) {
+	const body = sentAnswers.parse(args.body);
+	const saved = readable(
+		savedInspection,
+		await send(
+			ctx.key,
+			'inspections.getLegacy',
+			{ audit_id: args.audit_id },
+			routes['inspections.getLegacy'],
+		),
+		id,
+	);
+	const notes = new Map(
+		[...(saved.header_items ?? []), ...(saved.items ?? [])].map((item) => [
+			item.item_id,
+			item.responses?.notes,
+		]),
+	);
+	const keep = (items: typeof body.items) =>
+		items?.map((item) => {
+			const note = item.responses.note ?? notes.get(item.item_id);
+			return note ? { ...item, responses: { ...item.responses, note } } : item;
+		});
+	return {
+		...args,
+		body: {
+			...body,
+			header_items: keep(body.header_items),
+			items: keep(body.items),
+		},
+	};
+}
+
+const people = z.looseObject({
+	validate_only: z.boolean(),
+	users: z.array(
+		z.looseObject({
+			user: z.looseObject({
+				username: z.string(),
+				seat_type: z.string().optional(),
+			}),
+		}),
+	),
+});
+const checkedPeople = z.looseObject({
+	users: z.array(
+		z.looseObject({
+			operation: z.looseObject({ action: z.string().nullish() }).nullish(),
+			user: z.looseObject({ username: z.string().nullish() }).nullish(),
+		}),
+	),
+});
+// Mitti does not say which paid seat a new user gets without a choice. A run that
+// only validates tells who is new.
+async function seatsChosen(ctx: Caller, id: Id, args: Fields) {
+	const body = people.parse(args.body);
+	const open = body.users
+		.filter(({ user }) => !user.seat_type)
+		.map(({ user }) => user.username.toLowerCase());
+	if (body.validate_only || !open.length) return args;
+	const { users } = readable(
+		checkedPeople,
+		await send(
+			ctx.key,
+			id,
+			{
+				body: {
+					...body,
+					validate_only: true,
+					email_settings: { send_email: false },
+				},
+			},
+			routes[id],
+		),
+		id,
+	);
+	const known = users
+		.filter(({ operation }) =>
+			['ACTION_UPDATE', 'ACTION_NO_CHANGE'].includes(operation?.action ?? ''),
+		)
+		.map(({ user }) => user?.username?.toLowerCase());
+	if (open.some((name) => !known.includes(name)))
+		throw refuse(
+			id,
+			'body.users. Give a seat_type to every user who is new. With validate_only you see who that is',
+		);
+	return args;
+}
+
+const checks: {
+	[K in Id]?: (ctx: Caller, id: Id, args: Fields) => Promise<Fields>;
+} = {
+	'groups.removeUser': onlyFromGroup,
+	'inspections.setAnswers': withNotes,
+	'users.save': seatsChosen,
+};
+export async function sendAuthorized(
+	ctx: Caller,
+	id: Id,
+	args: Fields,
+	// The reply depends on the operation, which checks it.
+): Promise<Unchecked> {
+	const checked = (await checks[id]?.(ctx, id, args)) ?? args;
+	return send(ctx.key, id, checked, routes[id]);
+}

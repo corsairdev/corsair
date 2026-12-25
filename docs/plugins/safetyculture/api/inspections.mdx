@@ -57,7 +57,7 @@ await corsair.safetyculture.api.inspections.archive({
 
 `inspections.clone`
 
-Copy an inspection.
+Copy an inspection with its answers, photos and site. The copy is incomplete, the connected user becomes its inspector, and its access starts from the template. Approvals start over. Actions and the schedule are not copied.
 
 **Risk:** `write`
 
@@ -101,7 +101,7 @@ await corsair.safetyculture.api.inspections.clone({
 
 `inspections.complete`
 
-Mark an inspection as complete. Every required question has to have an answer first: look with inspections.getAnswers. Notifications and automations that wait for it start.
+Mark an inspection as complete. Every required question has to have an answer first: look with inspections.getAnswers. Notifications and automations that wait for it start. When the template has an approval page, this asks for the approval and the status becomes Awaiting approval. An inspection can only be reopened in the Mitti web app, and not after its approval.
 
 **Risk:** `destructive`
 
@@ -212,7 +212,7 @@ await corsair.safetyculture.api.inspections.deleteReportLink({ audit_id: 'audit_
 
 `inspections.export`
 
-Make a PDF or Word report of an inspection. The reply has its status and, when it is ready, an address to download it. Call it again until it is ready.
+Make a PDF or Word report of an inspection. The reply has its status and, when it is ready, an address to download it. Mitti holds the request for up to 60 seconds. When it ends before the report is ready, call it again with the same values: Mitti goes on with the same report. Keep the address private, because Mitti does not say who can open it.
 
 **Risk:** `read`
 
@@ -352,7 +352,7 @@ await corsair.safetyculture.api.inspections.getAccess({ inspection_id: '047ef3d1
 
 `inspections.getAnswers`
 
-Read the answers of an inspection, one item for each question. For a choice it gives the ID of the option.
+Read the answers of an inspection, one item for each question. For a choice it gives the ID of the option. An empty list means that Mitti sent nothing: nobody has answered yet, or this is another inspection than you think.
 
 **Risk:** `read`
 
@@ -1298,7 +1298,7 @@ await corsair.safetyculture.api.inspections.getLegacy({ audit_id: 'audit_047ef3d
 
 `inspections.removeAccess`
 
-Take away the access of a person to an inspection. If they own it, name a new owner.
+Take away the direct access of a person to an inspection. Someone who also has access through a group or a site keeps it: check with inspections.getAccess. If they own the inspection, name a new owner.
 
 **Risk:** `destructive`
 
@@ -1449,7 +1449,7 @@ await corsair.safetyculture.api.inspections.search({
 
 `inspections.setAccess`
 
-Replace who can open an inspection. Everyone you leave out loses access. Read inspections.getAccess first. Mitti calls this route a beta.
+Replace who can open an inspection. Everyone you leave out loses access. Read inspections.getAccess first and send back what should stay, with cross_org and organisation_id for people of another organization. Access of a whole other organization cannot be sent here and is lost: only the Mitti web app can give it again. Mitti calls this route a beta.
 
 **Risk:** `destructive`
 
@@ -1482,7 +1482,23 @@ await corsair.safetyculture.api.inspections.setAccess({
 {
   owner_id: string,
   permissions: {
-    actor: Record<string, Record<string, JsonValue>>,
+    actor: {
+      user?: {
+        user_id: string
+      },
+      group?: {
+        group_id: string
+      },
+      everyone?: {
+      },
+      selected_site?: {
+      },
+      site_intersection?: {
+        group_id: string
+      },
+      cross_org?: boolean,
+      organisation_id?: string
+    },
     access_level: ACCESS_LEVEL_NONE | ACCESS_LEVEL_VIEW | ACCESS_LEVEL_VIEW_EDIT | ACCESS_LEVEL_VIEW_EDIT_DELETE
   }[]
 }
@@ -1547,7 +1563,7 @@ await corsair.safetyculture.api.inspections.setAccess({
 
 `inspections.setAnswers`
 
-Change answers of an inspection. Answers you leave out stay. The connected user becomes its author. Send archived as it is now: Mitti brings an archived inspection back when that is left out.
+Change answers of an inspection. Answers you leave out stay. An answer and its note are saved together, so this reads the inspection first and sends a saved note along when you send only the answer. An empty text clears an answer. A completed inspection changes too. The connected user becomes its author. Send archived as it is now: Mitti brings an archived inspection back when that is left out.
 
 **Risk:** `destructive`
 
@@ -1586,12 +1602,30 @@ await corsair.safetyculture.api.inspections.setAnswers({
     type: text | textsingle | address | datetime | question | list | checkbox | slider | switch,
     responses: {
       text?: string,
-      value?: string,
+      value?: string | number,
       datetime?: string,
       location_text?: string,
+      location?: {
+        name?: string,
+        country?: string,
+        iso_country_code?: string,
+        administrative_area?: string,
+        sub_administrative_area?: string,
+        locality?: string,
+        sub_locality?: string,
+        postal_code?: string,
+        thoroughfare?: string,
+        sub_thoroughfare?: string,
+        formatted_address?: string[],
+        geometry?: {
+          type: Point,
+          coordinates: number[]
+        }
+      },
       selected?: {
         id: string
       }[],
+      failed?: boolean,
       note?: string
     }
   }[],
@@ -1601,12 +1635,30 @@ await corsair.safetyculture.api.inspections.setAnswers({
     type: text | textsingle | address | datetime | question | list | checkbox | slider | switch,
     responses: {
       text?: string,
-      value?: string,
+      value?: string | number,
       datetime?: string,
       location_text?: string,
+      location?: {
+        name?: string,
+        country?: string,
+        iso_country_code?: string,
+        administrative_area?: string,
+        sub_administrative_area?: string,
+        locality?: string,
+        sub_locality?: string,
+        postal_code?: string,
+        thoroughfare?: string,
+        sub_thoroughfare?: string,
+        formatted_address?: string[],
+        geometry?: {
+          type: Point,
+          coordinates: number[]
+        }
+      },
       selected?: {
         id: string
       }[],
+      failed?: boolean,
       note?: string
     }
   }[]
@@ -2222,12 +2274,30 @@ await corsair.safetyculture.api.inspections.start({
     type: text | textsingle | address | datetime | question | list | checkbox | slider | switch,
     responses: {
       text?: string,
-      value?: string,
+      value?: string | number,
       datetime?: string,
       location_text?: string,
+      location?: {
+        name?: string,
+        country?: string,
+        iso_country_code?: string,
+        administrative_area?: string,
+        sub_administrative_area?: string,
+        locality?: string,
+        sub_locality?: string,
+        postal_code?: string,
+        thoroughfare?: string,
+        sub_thoroughfare?: string,
+        formatted_address?: string[],
+        geometry?: {
+          type: Point,
+          coordinates: number[]
+        }
+      },
       selected?: {
         id: string
       }[],
+      failed?: boolean,
       note?: string
     }
   }[],
@@ -2237,12 +2307,30 @@ await corsair.safetyculture.api.inspections.start({
     type: text | textsingle | address | datetime | question | list | checkbox | slider | switch,
     responses: {
       text?: string,
-      value?: string,
+      value?: string | number,
       datetime?: string,
       location_text?: string,
+      location?: {
+        name?: string,
+        country?: string,
+        iso_country_code?: string,
+        administrative_area?: string,
+        sub_administrative_area?: string,
+        locality?: string,
+        sub_locality?: string,
+        postal_code?: string,
+        thoroughfare?: string,
+        sub_thoroughfare?: string,
+        formatted_address?: string[],
+        geometry?: {
+          type: Point,
+          coordinates: number[]
+        }
+      },
       selected?: {
         id: string
       }[],
+      failed?: boolean,
       note?: string
     }
   }[]

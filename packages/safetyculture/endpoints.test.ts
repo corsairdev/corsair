@@ -24,6 +24,8 @@ type Case = {
 	status?: number;
 	headers?: Record<string, string>;
 	body?: Value;
+	/** What the operation looks up before its change. */
+	before?: { method: string; url: string; response: Value }[];
 };
 const load = (file: string) =>
 	JSON.parse(readFileSync(__dirname + '/' + file, 'utf8'));
@@ -48,7 +50,14 @@ function call(id: string, args: Json, ctx: object = { key }): Promise<Value> {
 const mock = () => jest.spyOn(globalThis, 'fetch');
 const byId: Record<string, Route> = routes;
 const byRisk = (risk: string) =>
-	cases.find((c) => byId[c.id]!.riskLevel === risk)!;
+	cases.find((c) => byId[c.id]!.riskLevel === risk && !c.before)!;
+// Lets every look-up before a change succeed, then answers the change itself.
+function answer(c: Case, response: Response) {
+	const spy = mock();
+	for (const look of c.before ?? [])
+		spy.mockResolvedValueOnce(reply(look.response));
+	return spy.mockResolvedValueOnce(response);
+}
 // Resolves with the refusal, so its fields can be checked.
 const refusal = (c: Case): Promise<ApiError> =>
 	call(c.id, c.args).then(
@@ -66,7 +75,8 @@ it('has a request fixture for every route', () => {
 });
 
 it.each(cases)('$id sends $method and reads the reply', async (c) => {
-	const spy = mock().mockResolvedValueOnce(
+	const spy = answer(
+		c,
 		byId[c.id]!.stream
 			? new Response(
 					[c.response, c.response].map((r) => JSON.stringify(r)).join('\n'),
@@ -76,8 +86,12 @@ it.each(cases)('$id sends $method and reads the reply', async (c) => {
 	expect(await call(c.id, c.args)).toEqual(
 		byId[c.id]!.empty ? null : (c.result ?? c.response),
 	);
-	expect(spy).toHaveBeenCalledTimes(1);
-	const [url, init] = spy.mock.calls[0]!;
+	expect(
+		spy.mock.calls
+			.slice(0, -1)
+			.map(([url, init]) => [init?.method, String(url)]),
+	).toEqual((c.before ?? []).map((look) => [look.method, look.url]));
+	const [url, init] = spy.mock.calls.at(-1)!;
 	expect(String(url)).toBe(c.url);
 	expect(init?.method).toBe(c.method);
 	expect(init?.redirect).toBe('manual');
@@ -158,6 +172,8 @@ describe('answers that come as a stream', () => {
 		for (const bad of [
 			text + '{"result":',
 			text + '"',
+			'"lost"',
+			text + '"lost"',
 			'<html>',
 			'[' + text + ']',
 		])
@@ -165,6 +181,166 @@ describe('answers that come as a stream', () => {
 		await expect(
 			read(text + '{"error":{"code":13,"message":"private"}}'),
 		).rejects.toThrow('failed with 400');
+	});
+});
+describe('groups.removeUser', () => {
+	const org = 'role_1deba7cb63544377a1b2c3d4e5f60718';
+	const group = 'role_53465cd989334518b1c2d3e4f5a60718';
+	const run = async (group_id: string, groups: Value, users: Value) => {
+		const spy = mock()
+			.mockReset()
+			.mockResolvedValueOnce(reply(groups))
+			.mockResolvedValueOnce(reply(users))
+			.mockResolvedValueOnce(Response.json({ ok: true }));
+		const outcome = await call('groups.removeUser', {
+			group_id,
+			user_id: 'user_1',
+		}).catch(String);
+		const sent = spy.mock.calls.filter(([, init]) => init?.method === 'DELETE');
+		return {
+			outcome,
+			sent: sent.map(([url]) => new URL(String(url)).pathname),
+		};
+	};
+	const groups = { groups: [{ id: group, name: 'Night shift' }] };
+	const users = { data: [{ id: 'user_1', organisation_id: org }] };
+	it('takes a group, also by its UUID', async () => {
+		const removed = ['/groups/' + group + '/users/user_1'];
+		expect((await run(group, groups, users)).sent).toEqual(removed);
+		expect(
+			(await run('53465cd9-8933-4518-b1c2-d3e4f5a60718', groups, users)).sent,
+		).toEqual(removed);
+	});
+	it('never sends the ID of the organization, even when Mitti lists it as a group', async () => {
+		const both = { groups: [{ id: org, name: 'Acme' }, ...groups.groups] };
+		for (const listed of [groups, both])
+			expect(await run(org, listed, users)).toEqual({
+				outcome: expect.stringContaining(
+					'input at group_id. Take the ID of a group',
+				),
+				sent: [],
+			});
+	});
+	it('stops when a look-up shows nothing', async () => {
+		for (const [first, second] of [
+			[{}, users],
+			[{ groups: [] }, users],
+			[null, users],
+			[groups, {}],
+			[groups, { data: [] }],
+			[groups, { data: [{ id: 'user_1' }] }],
+		] as [Value, Value][])
+			expect(await run(group, first, second)).toEqual({
+				outcome: expect.stringContaining('could not be checked'),
+				sent: [],
+			});
+	});
+});
+describe('inspections.setAnswers', () => {
+	const args = (responses: Json) => ({
+		audit_id: 'audit_1',
+		body: {
+			archived: false,
+			items: [{ item_id: 'i1', type: 'text', responses }],
+		},
+	});
+	const saved = {
+		audit_id: 'audit_1',
+		items: [
+			{
+				item_id: 'i1',
+				type: 'text',
+				responses: { text: 'Old', notes: 'By the door' },
+			},
+		],
+	};
+	const sent = async (responses: Json, before: Value = saved) => {
+		const spy = mock()
+			.mockReset()
+			.mockResolvedValueOnce(reply(before))
+			.mockResolvedValueOnce(Response.json({ audit_id: 'audit_1' }));
+		await call('inspections.setAnswers', args(responses));
+		return JSON.parse(String(spy.mock.calls.at(-1)![1]?.body)).items[0]
+			.responses;
+	};
+	it('keeps the saved note beside a new answer', async () => {
+		expect(await sent({ text: 'New' })).toEqual({
+			text: 'New',
+			note: 'By the door',
+		});
+		expect(await sent({ text: 'New', note: 'Moved' })).toEqual({
+			text: 'New',
+			note: 'Moved',
+		});
+		expect(await sent({ text: 'New', note: '' })).toEqual({
+			text: 'New',
+			note: '',
+		});
+		expect(await sent({ text: 'New' }, { audit_id: 'audit_1' })).toEqual({
+			text: 'New',
+		});
+	});
+	it('changes nothing when the inspection cannot be read', async () => {
+		const odd: Value[] = [{}, { items: [] }, null];
+		for (const before of odd) {
+			const spy = mock().mockReset().mockResolvedValueOnce(reply(before));
+			await expect(
+				call('inspections.setAnswers', args({ text: 'New' })),
+			).rejects.toThrow('could not be checked');
+			expect(spy).toHaveBeenCalledTimes(1);
+		}
+	});
+	it('says that a note needs its answer', async () => {
+		await expect(
+			call('inspections.setAnswers', args({ note: 'checked' })),
+		).rejects.toThrow('Send the answer too');
+	});
+});
+describe('users.save', () => {
+	const args = (user: Json, validate_only = false) => ({
+		body: {
+			users: [{ user: { username: 'Sam@example.org', ...user } }],
+			validate_only,
+			email_settings: { send_email: true },
+		},
+	});
+	const found = (action: string | null = null) => ({
+		users: [{ operation: { action }, user: { username: 'sam@example.org' } }],
+	});
+	const run = async (input: Json, first: Value) => {
+		const spy = mock()
+			.mockReset()
+			.mockResolvedValueOnce(Response.json(first))
+			.mockResolvedValueOnce(Response.json(found('ACTION_UPDATE')));
+		const outcome = await call('users.save', input).catch(String);
+		return {
+			outcome,
+			bodies: spy.mock.calls.map(([, init]) => JSON.parse(String(init?.body))),
+		};
+	};
+	it('asks for the seat of a new user before it saves', async () => {
+		for (const first of [found('ACTION_CREATE'), found(), { users: [] }]) {
+			const { outcome, bodies } = await run(args({}), first);
+			expect(outcome).toContain('Give a seat_type to every user who is new');
+			expect(bodies.at(-1)).toMatchObject({
+				validate_only: true,
+				email_settings: { send_email: false },
+			});
+		}
+	});
+	it('changes someone who exists without one', async () => {
+		const { bodies } = await run(
+			args({ first_name: 'Sam' }),
+			found('ACTION_NO_CHANGE'),
+		);
+		expect(bodies.map((body) => body.validate_only)).toEqual([true, false]);
+	});
+	it('needs no look when every seat is named', async () => {
+		const { bodies } = await run(
+			args({ seat_type: 'SUBSCRIPTION_SEAT_TYPE_LITE' }),
+			found('ACTION_CREATE'),
+		);
+		expect(bodies.map((body) => body.validate_only)).toEqual([false]);
 	});
 });
 it('names an unknown field without sending it', async () => {
@@ -231,7 +407,7 @@ it('does not take an empty answer or a refused token for a working sign-in', asy
 });
 it('never reports a finished change as failed', async () => {
 	const change = cases.find(
-		(c) => byId[c.id]!.riskLevel !== 'read' && !byId[c.id]!.empty,
+		(c) => byId[c.id]!.riskLevel !== 'read' && !byId[c.id]!.empty && !c.before,
 	)!;
 	// One reply is not what the reference shows, the others can't be read at all.
 	const replies: [string, string][] = [
@@ -250,7 +426,7 @@ it('never reports a finished change as failed', async () => {
 it('does not return a refusal inside a 200 as a record', async () => {
 	const some = cases.filter((c) => !byId[c.id]!.accept && !byId[c.id]!.binary);
 	const write = some.find(
-		(c) => byId[c.id]!.riskLevel !== 'read' && !byId[c.id]!.empty,
+		(c) => byId[c.id]!.riskLevel !== 'read' && !byId[c.id]!.empty && !c.before,
 	)!;
 	const read = some.find((c) => byId[c.id]!.riskLevel === 'read')!;
 	for (const c of [write, read])
@@ -265,6 +441,49 @@ it('does not return a refusal inside a 200 as a record', async () => {
 			expect(error.message).toContain(c.id + ' failed with ' + status);
 			expect(error.message).not.toContain('private');
 		}
+});
+it('takes only the documented answer to a change for done', async () => {
+	const changes = cases.filter((c) => byId[c.id]!.riskLevel !== 'read');
+	expect(changes.length).toBeGreaterThan(0);
+	for (const c of changes) {
+		const { empty, mayBeEmpty } = byId[c.id]!;
+		const words = [
+			'{"status":"rejected"}',
+			'{"message":"Not saved"}',
+			'{"status":"error","message":"private"}',
+		];
+		if (empty) words.push('false', '0', '"Failed"', '["x"]');
+		else if (!mayBeEmpty) words.push('{}');
+		for (const body of words) {
+			answer(c, new Response(body));
+			const { message } = await refusal(c);
+			expect(message).toContain(c.id);
+			expect(message).toContain('Check the outcome before retrying');
+			expect(message).not.toContain('private');
+		}
+	}
+});
+it('keeps a saved record whose own status is a failure', async () => {
+	const saved = cases.filter(
+		(c) => byId[c.id]!.tells && !Array.isArray(c.response),
+	);
+	expect(saved.length).toBeGreaterThan(0);
+	for (const c of saved) {
+		// Every reply here is an object, which the filter above can't tell TypeScript.
+		const { status: _, ...record } = c.response as Json;
+		answer(c, Response.json({ ...record, state: 'failed' }));
+		await expect(call(c.id, c.args)).resolves.toBeTruthy();
+	}
+});
+it('waits longer where the vendor asks for it', async () => {
+	const timer = jest.spyOn(AbortSignal, 'timeout');
+	const slow = cases.filter((x) => byId[x.id]!.timeout);
+	expect(slow.length).toBeGreaterThan(0);
+	for (const c of [...slow, byRisk('read')]) {
+		answer(c, reply(c.response));
+		await call(c.id, c.args);
+		expect(timer).toHaveBeenLastCalledWith(byId[c.id]!.timeout ?? 60_000);
+	}
 });
 // Each of these publishes, shares, or replaces or removes something saved.
 it.each([
@@ -292,6 +511,109 @@ it.each([
 	expect(endpointMeta[id].riskLevel).toBe('destructive');
 });
 it.each<[string, Json, string]>([
+	[
+		'inspections.setAnswers',
+		{
+			audit_id: 'a1',
+			body: {
+				archived: false,
+				items: [
+					{ item_id: 'i1', type: 'text', responses: { note: 'checked' } },
+				],
+			},
+		},
+		'body.items.0.responses',
+	],
+	[
+		'inspections.setAnswers',
+		{
+			audit_id: 'a1',
+			body: {
+				archived: false,
+				items: [{ item_id: 'i1', type: 'text', responses: {} }],
+			},
+		},
+		'body.items.0.responses',
+	],
+	[
+		'inspections.setAnswers',
+		{
+			audit_id: 'a1',
+			body: {
+				archived: false,
+				items: [
+					{ item_id: 'i1', type: 'question', responses: { selected: [] } },
+				],
+			},
+		},
+		'body.items.0.responses.selected',
+	],
+	[
+		'inspections.setAccess',
+		{
+			inspection_id: 'a1',
+			body: {
+				owner_id: 'u1',
+				permissions: [
+					{
+						actor: { organisation: { organisation_id: 'role_1' } },
+						access_level: 'ACCESS_LEVEL_VIEW',
+					},
+				],
+			},
+		},
+		'body.permissions.0.actor',
+	],
+	[
+		'inspections.setAccess',
+		{
+			inspection_id: 'a1',
+			body: {
+				owner_id: 'u1',
+				permissions: [
+					{
+						actor: { user: { user_id: 'u1' }, everyone: {} },
+						access_level: 'ACCESS_LEVEL_VIEW',
+					},
+				],
+			},
+		},
+		'body.permissions.0.actor',
+	],
+	[
+		'inspections.setAccess',
+		{
+			inspection_id: 'a1',
+			body: {
+				owner_id: 'u1',
+				permissions: [{ actor: {}, access_level: 'ACCESS_LEVEL_VIEW' }],
+			},
+		},
+		'body.permissions.0.actor',
+	],
+	[
+		'users.save',
+		{
+			body: {
+				users: [
+					{ user: { username: 'a@example.org' } },
+					{ user: { username: 'a@example.org' } },
+					{ user: { username: 'a@example.org' } },
+					{ user: { username: 'a@example.org' } },
+					{ user: { username: 'a@example.org' } },
+					{ user: { username: 'a@example.org' } },
+					{ user: { username: 'a@example.org' } },
+					{ user: { username: 'a@example.org' } },
+					{ user: { username: 'a@example.org' } },
+					{ user: { username: 'a@example.org' } },
+					{ user: { username: 'a@example.org' } },
+				],
+				validate_only: true,
+				email_settings: { send_email: false },
+			},
+		},
+		'body.users',
+	],
 	['users.list', { body: {} }, 'body.list_all'],
 	[
 		'actions.create',
@@ -379,11 +701,6 @@ it.each<[string, Json, string]>([
 	['sites.move', { body: { ids: ['s1'] } }, 'body.parent_id'],
 	['sites.removeUsers', { id: 's1' }, 'user_ids'],
 	[
-		'groups.removeUser',
-		{ group_id: '53465cd9-8933-4518-9b7e-c7a71b3b1234', user_id: 'u1' },
-		'group_id',
-	],
-	[
 		'users.save',
 		{
 			body: {
@@ -447,9 +764,9 @@ it.each<[string, Json, string]>([
 	expect(spy).not.toHaveBeenCalled();
 });
 
-it('takes any readable answer where the reply says nothing', async () => {
-	const change = cases.find((c) => byId[c.id]!.empty)!;
-	for (const body of ['', ' ', '{}', 'true', '{"id":1}']) {
+it('takes a blank answer where the reply says nothing', async () => {
+	const change = cases.find((c) => byId[c.id]!.empty && !c.before)!;
+	for (const body of ['', ' ', '{}', 'true', 'null']) {
 		mock().mockResolvedValueOnce(new Response(body));
 		expect(await call(change.id, change.args)).toBeNull();
 	}

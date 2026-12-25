@@ -29,7 +29,17 @@ overviewNote: 'SafetyCulture is called Mitti now. This plugin works with api.mit
   mode such as `cautious` holds it until someone approves.
 
 
-  One secret signs all webhooks of an organization. The plugin reads it and never makes a new one, because that would break the webhooks of other tools.'
+  An answer and its note belong together in Mitti. `inspections.setAnswers` reads the inspection first and sends a saved note along with a new answer. It refuses a note without
+  an answer, because Mitti would remove the answer.
+
+
+  `groups.removeUser` works with groups only. It looks the group up first, because the same route with the ID of the organization takes the person out of the organization.
+  This plugin has no operation for that.
+
+
+  One secret signs all webhooks of an organization. The plugin reads it and never makes a new one, because that would break the webhooks of other tools. It also means that
+  a signature shows which organization an event comes from, not which of your tenants. If two tenants of yours share an organization on an address of your own, compare `organizationId`
+  and keep them apart yourself.'
 examples:
   read:
     path: templates.search
@@ -305,6 +315,8 @@ apiExamples:
         category_id: e5a8b061-2c4d-4e6f-8a1b-3c5d7e9f1a2b
         site_id: 51546f60-dd71-4223-9312-4efede68a497
         occurred_at: '2027-01-04T09:30:00Z'
+        ai_marking:
+          ai_edited: true
   issues.setTitle:
     args:
       task_id: 8f14e45f-ceea-467f-ab4a-1f5f3f6d1c11

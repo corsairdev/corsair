@@ -72,6 +72,66 @@ const within = z.strictObject({
 	from: moment.optional(),
 	to: moment.optional(),
 });
+const place = z.strictObject({
+	name: z.string().optional(),
+	country: z.string().optional(),
+	iso_country_code: z.string().optional(),
+	administrative_area: z.string().optional(),
+	sub_administrative_area: z.string().optional(),
+	locality: z.string().optional(),
+	sub_locality: z.string().optional(),
+	postal_code: z.string().optional(),
+	thoroughfare: z.string().optional(),
+	sub_thoroughfare: z.string().optional(),
+	formatted_address: z.array(z.string()).optional(),
+	geometry: z
+		.strictObject({
+			type: z.literal('Point'),
+			coordinates: z
+				.array(z.number())
+				.length(2)
+				.describe('Longitude, then latitude.'),
+		})
+		.optional(),
+});
+const actor = z
+	.strictObject({
+		user: z.strictObject({ user_id: z.string().min(1) }).optional(),
+		group: z.strictObject({ group_id: z.string().min(1) }).optional(),
+		everyone: z.strictObject({}).optional().describe('The whole organization.'),
+		selected_site: z
+			.strictObject({})
+			.optional()
+			.describe('The members of the site of the inspection.'),
+		site_intersection: z
+			.strictObject({ group_id: z.string().min(1) })
+			.optional()
+			.describe('Members of this group who are also members of the site.'),
+		cross_org: z
+			.boolean()
+			.optional()
+			.describe(
+				'As inspections.getAccess shows it. New access for another organization cannot be made here.',
+			),
+		organisation_id: z
+			.string()
+			.min(1)
+			.optional()
+			.describe(
+				'As inspections.getAccess shows it, for a user or group of another organization.',
+			),
+	})
+	.refine(
+		(v) =>
+			[
+				v.user,
+				v.group,
+				v.everyone,
+				v.selected_site,
+				v.site_intersection,
+			].filter(Boolean).length === 1,
+		'Name exactly one of user, group, everyone, selected_site and site_intersection',
+	);
 const answer = z.strictObject({
 	item_id: z
 		.string()
@@ -89,20 +149,38 @@ const answer = z.strictObject({
 		'slider',
 		'switch',
 	]),
-	responses: z.strictObject({
-		text: z.string().optional(),
-		value: z
-			.string()
-			.optional()
-			.describe('For sliders, checkboxes and switches.'),
-		datetime: moment.optional(),
-		location_text: z.string().optional(),
-		selected: z
-			.array(z.looseObject({ id: z.string().min(1) }))
-			.optional()
-			.describe('The chosen options, by ID.'),
-		note: z.string().optional(),
-	}),
+	responses: z
+		.strictObject({
+			text: z.string().optional(),
+			value: z
+				.union([z.string(), z.number()])
+				.optional()
+				.describe('For sliders, checkboxes and switches.'),
+			datetime: moment.optional(),
+			location_text: z.string().optional(),
+			location: place.optional(),
+			selected: z
+				.array(z.looseObject({ id: z.string().min(1) }))
+				.min(1)
+				.optional()
+				.describe(
+					'The chosen options, by ID. Take them from the list of this question: an ID from another list shows as no answer.',
+				),
+			failed: z.boolean().optional(),
+			note: z
+				.string()
+				.optional()
+				.describe(
+					'Goes with the answer. Mitti removes the answer when a note comes without it.',
+				),
+		})
+		.refine(
+			(v) =>
+				[v.text, v.value, v.datetime, v.location_text, v.selected].some(
+					(x) => x !== undefined,
+				),
+			'Send the answer too: Mitti removes it when only a note comes',
+		),
 });
 const fieldValue = z.strictObject({
 	name: z.string().optional(),
@@ -244,11 +322,7 @@ const inspectionsSetAccessInput = z.strictObject({
 		owner_id: z.string().min(1),
 		permissions: z.array(
 			z.strictObject({
-				actor: z
-					.record(z.string(), z.record(z.string(), z.json()))
-					.describe(
-						'One of {"user":{"user_id":"…"}}, {"group":{"group_id":"…"}}, {"everyone":{}}, {"selected_site":{}} and {"site_intersection":{"group_id":"…"}}. everyone means the whole organization.',
-					),
+				actor,
 				access_level: z.enum([
 					'ACCESS_LEVEL_NONE',
 					'ACCESS_LEVEL_VIEW',
@@ -796,6 +870,19 @@ const issuesCreateInput = z.strictObject({
 		asset_id: identifier
 			.optional()
 			.describe('The ID of the asset associated with this incident.'),
+		ai_marking: z
+			.strictObject({
+				ai_edited: z
+					.literal(true)
+					.optional()
+					.describe('An AI wrote or changed this.'),
+				human_edited: z
+					.literal(true)
+					.optional()
+					.describe('A person wrote or changed this.'),
+			})
+			.describe('Shows on the issue. It cannot be taken back.')
+			.optional(),
 	}),
 });
 const issuesSetTitleInput = z.strictObject({
@@ -1186,6 +1273,15 @@ const schedulesCreateInput = z.strictObject({
 				.regex(/^P/)
 				.describe('From the start until it is due, such as PT8H or P1D.'),
 			use_site_timezone: z.boolean().optional(),
+			late_submission_rule: z
+				.union([
+					z.strictObject({ until_next_occurrence: z.strictObject({}) }),
+					z.strictObject({ late_submission_duration: z.literal('P14D') }),
+				])
+				.optional()
+				.describe(
+					'How long someone can still hand it in late: until the next one starts, or 14 days. Left out, late work is not allowed.',
+				),
 		}),
 		completion_rule: z
 			.enum(['COMPLETION_RULE_ANY', 'COMPLETION_RULE_ALL'])
@@ -1203,6 +1299,10 @@ const schedulesCreateInput = z.strictObject({
 const schedulesSetAssigneesInput = z.strictObject({
 	schedule_id: segment.describe('ID of the schedule to update.'),
 	body: z.union([
+		z.strictObject({ site_members: z.strictObject({}) }),
+		z.strictObject({
+			site_members_in_group: z.strictObject({ group_ids: ids }),
+		}),
 		z.strictObject({ users: z.strictObject({ user_ids: ids }) }),
 		z.strictObject({
 			groups: z.strictObject({
@@ -1226,6 +1326,15 @@ const schedulesSetRecurrenceInput = z.strictObject({
 				.regex(/^P/)
 				.describe('From the start until it is due, such as PT8H or P1D.'),
 			use_site_timezone: z.boolean().optional(),
+			late_submission_rule: z
+				.union([
+					z.strictObject({ until_next_occurrence: z.strictObject({}) }),
+					z.strictObject({ late_submission_duration: z.literal('P14D') }),
+				])
+				.optional()
+				.describe(
+					'How long someone can still hand it in late: until the next one starts, or 14 days. Left out, late work is not allowed.',
+				),
 		}),
 		effective_from: z.enum([
 			'UPDATE_EFFECTIVE_FROM_CURRENT_OCCURRENCE',
@@ -1291,7 +1400,10 @@ const usersSaveInput = z.strictObject({
 								'SUBSCRIPTION_SEAT_TYPE_COLLABORATOR',
 								'SUBSCRIPTION_SEAT_TYPE_LITE',
 							])
-							.optional(),
+							.optional()
+							.describe(
+								'Required for a new user. Mitti does not name a default.',
+							),
 						timezone: z.string().optional(),
 						status: z
 							.enum([
@@ -1303,7 +1415,7 @@ const usersSaveInput = z.strictObject({
 				}),
 			)
 			.min(1)
-			.max(20),
+			.max(10),
 		validate_only: z.boolean(),
 		email_settings: z.strictObject({ send_email: z.boolean() }),
 	}),
@@ -1367,12 +1479,7 @@ const groupsAddUserInput = z.strictObject({
 	}),
 });
 const groupsRemoveUserInput = z.strictObject({
-	group_id: z
-		.string()
-		.regex(/^role_[\w-]+$/)
-		.describe(
-			'Starts with role_. The ID of the organization is refused, because that would remove the user from it.',
-		),
+	group_id: segment.describe('From groups.list.'),
 	user_id: segment.describe('The ID of the user to remove.'),
 });
 const sitesListInput = z.strictObject({
