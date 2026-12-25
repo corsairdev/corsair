@@ -8,11 +8,13 @@ Use **GBIF** through Corsair: one client, typed API calls.
 
 [GBIF](https://www.gbif.org/) gathers records of life on Earth from museums, researchers and the public: more than three billion of them, with the names, datasets and institutions behind them. The plugin covers its [occurrence, taxon, registry, literature and geocode APIs](https://techdocs.gbif.org/en/openapi/). No account or key is needed for reading.
 
-Start with `taxa.match` to turn a scientific name into a key, or `taxa.search` with `VERNACULAR` for a common name. Pass that key as `taxon_key` to `occurrences.search`, or to `occurrences.countBy` for totals by year, country or species. Both use the Catalogue of Life unless you give another `checklist_key`. A key only works with the list it came from.
+Start with `taxa.match` to turn a scientific name into a key, or `taxa.search` with `VERNACULAR` for a common name. Read `matchType` before you use the key: `HIGHERRANK` means that only a wider group was found, such as the genus. When `synonym` is true, use `acceptedUsage.key`, because the key of a synonym finds almost no records. Pass the key as `taxon_key` to `occurrences.search`, or to `occurrences.countBy` for totals by year, country or species. Both use the Catalogue of Life unless you give another `checklist_key`. A key only works with the list it came from. A number such as 2435099 is from the older GBIF backbone, which is `checklist_key` `d7dddbf4-2cf0-4f39-9b2a-bb099caae36c`.
+
+Some records say that a species was looked for and **not** found. Both operations leave them out unless `status` is `ABSENT` or `ANY`. A search that finds nothing returns a `note` with what to check, because GBIF gives the same answer to a mistake in a filter.
 
 A search returns up to 300 records a page and ends at 100,000. For more, make a download on [gbif.org](https://www.gbif.org/occurrence/search), which needs a free account there. `downloads.get` reads it. GBIF slows down callers when it is busy and answers 429.
 
-Each dataset has its own licence: CC0, CC BY or CC BY-NC, which rules out commercial use. Most records name it in `license`. When a record doesn't, read it with `datasets.get`, which also returns the citation. [Cite the datasets](https://www.gbif.org/citation-guidelines) you use.
+Each dataset has its own licence: CC0, CC BY or CC BY-NC, which rules out commercial use. Most records name it in `license`. When a record doesn't, read it with `datasets.get`, which also returns the citation. Keep the dataset with each record you pass on, and [cite the datasets](https://www.gbif.org/citation-guidelines) you use. The [data user agreement](https://www.gbif.org/terms/data-user) applies. GBIF does not vouch for the quality of the data.
 
 **What you get:**
 

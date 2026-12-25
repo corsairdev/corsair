@@ -13,7 +13,7 @@ Part of the [GBIF API reference](/plugins/gbif/api), which lists every operation
 
 `occurrences.countBy`
 
-Count records by one field, such as year, country or species. Takes the same filters as occurrences.search and returns the most frequent values first.
+Count records by one field, such as year, country or species. Takes the same filters as occurrences.search and returns the most frequent values first. As there, records that say a species was not found are left out unless status asks for them.
 
 **Risk:** `read`
 
@@ -30,10 +30,10 @@ await corsair.gbif.api.occurrences.countBy({
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `by` | `datasetKey \| speciesKey \| genusKey \| familyKey \| country \| continent \| year \| month \| basisOfRecord \| publishingCountry \| publishingOrg \| gadmGid \| license \| mediaType \| iucnRedListCategory \| institutionCode \| collectionCode \| recordedBy \| occurrenceStatus` | Yes | The field to count by. |
-| `top` | `number` | No | How many values to return. The default is 20. |
+| `top` | `number` | No | How many values to return. The default is 20. When you get as many as you asked for, there can be more, so raise it before adding them up. count is the total of all records. |
 | `text` | `string` | No | Words to look for anywhere in the record. |
-| `scientific_name` | `string[]` | No | Exact scientific names. Records of the taxa below them are included. taxon_key is safer. |
-| `taxon_key` | `string[]` | No | Keys from taxa.match. Records of the taxa below them are included. |
+| `scientific_name` | `string[]` | No | Exact scientific names. A misspelled one finds nothing. Records of the taxa below them are included. taxon_key is safer. |
+| `taxon_key` | `string[]` | No | Keys from taxa.match, and for a synonym its acceptedUsage.key. Records of the taxa below them are included. A number such as 2435099 is from the older GBIF backbone: match the name again, or give d7dddbf4-2cf0-4f39-9b2a-bb099caae36c as checklist_key. |
 | `checklist_key` | `string` | No | The list of names to use. The default is the Catalogue of Life. checklists.list shows the others. |
 | `country` | `string[]` | No | Two-letter codes of the countries where it was recorded. |
 | `continent` | `(AFRICA \| ANTARCTICA \| ASIA \| OCEANIA \| EUROPE \| NORTH_AMERICA \| SOUTH_AMERICA)[]` | No | Continents where it was recorded. |
@@ -49,14 +49,14 @@ await corsair.gbif.api.occurrences.countBy({
 | `red_list_category` | `(EX \| EW \| RE \| CR \| EN \| VU \| NT \| LC \| DD \| NA \| NE)[]` | No | IUCN Red List categories, such as EN for endangered. |
 | `has_coordinate` | `boolean` | No | Only records with coordinates, or only those without. |
 | `has_geospatial_issue` | `boolean` | No | false leaves out records whose place looks wrong. |
-| `status` | `PRESENT \| ABSENT` | No | ABSENT finds records that say a species was not there. |
+| `status` | `PRESENT \| ABSENT \| ANY` | Yes | PRESENT, the default, leaves out records that say a species was looked for and not found. ABSENT returns only those, ANY both. In the records the two are called DETECTED and NOT_DETECTED. |
 | `dataset_key` | `string[]` | No | Only these datasets. |
 | `publisher_key` | `string[]` | No | Only these publishers. |
 | `institution_code` | `string[]` | No | Codes of the institutions that hold the specimen, such as NHMUK. |
 | `collection_code` | `string[]` | No | Codes of the collections. |
 | `catalog_number` | `string[]` | No | Numbers of the specimens in their collection. |
 | `recorded_by` | `string[]` | No | Names of the people who recorded it, as written in the record. |
-| `more` | `Record<string, string[]>` | No | Any other filter of the GBIF occurrence search, by its name there, such as &#123;"lifeStage": ["Juvenile"]&#125;. Filters that have an input here are refused. |
+| `more` | `Record<string, string[]>` | No | Any other filter of the GBIF occurrence search, by its exact name there, such as &#123;"lifeStage": ["Juvenile"]&#125;. Others are sex, stateProvince, locality, typeStatus, establishmentMeans, publishingCountry, issue, and elevation and depth in metres, which take ranges such as 100,200. An unknown name is refused, because GBIF would ignore it. |
 
 <AccordionGroup>
 <Accordion title="near full type">
@@ -79,6 +79,7 @@ await corsair.gbif.api.occurrences.countBy({
 |------|------|----------|-------------|
 | `count` | `number` | Yes | — |
 | `facets` | `object[]` | Yes | — |
+| `note` | `string \| null` | No | — |
 
 <AccordionGroup>
 <Accordion title="facets full type">
@@ -476,7 +477,7 @@ await corsair.gbif.api.occurrences.getVerbatim({ occurrence_key: 5938145577 });
 
 `occurrences.listRelated`
 
-List records that may be of the same specimen or sighting, such as duplicates in other collections. GBIF calls this experimental.
+List records that may be of the same specimen or sighting, such as duplicates in other collections. GBIF calls this experimental. An empty list only means that GBIF found no likely match.
 
 **Risk:** `read`
 
@@ -518,7 +519,7 @@ await corsair.gbif.api.occurrences.listRelated({ occurrence_key: 5938079014 });
 
 `occurrences.search`
 
-Search records of where and when plants, animals and fungi were seen or collected. Every filter has to match, and values in one list are alternatives. Goes up to 100,000 records.
+Search records of where and when plants, animals and fungi were seen or collected. Every filter has to match, and values in one list are alternatives. Goes up to 100,000 records. elevation and depth are in metres, coordinateUncertaintyInMeters says how exact the place is.
 
 **Risk:** `read`
 
@@ -537,8 +538,8 @@ await corsair.gbif.api.occurrences.search({
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `text` | `string` | No | Words to look for anywhere in the record. |
-| `scientific_name` | `string[]` | No | Exact scientific names. Records of the taxa below them are included. taxon_key is safer. |
-| `taxon_key` | `string[]` | No | Keys from taxa.match. Records of the taxa below them are included. |
+| `scientific_name` | `string[]` | No | Exact scientific names. A misspelled one finds nothing. Records of the taxa below them are included. taxon_key is safer. |
+| `taxon_key` | `string[]` | No | Keys from taxa.match, and for a synonym its acceptedUsage.key. Records of the taxa below them are included. A number such as 2435099 is from the older GBIF backbone: match the name again, or give d7dddbf4-2cf0-4f39-9b2a-bb099caae36c as checklist_key. |
 | `checklist_key` | `string` | No | The list of names to use. The default is the Catalogue of Life. checklists.list shows the others. |
 | `country` | `string[]` | No | Two-letter codes of the countries where it was recorded. |
 | `continent` | `(AFRICA \| ANTARCTICA \| ASIA \| OCEANIA \| EUROPE \| NORTH_AMERICA \| SOUTH_AMERICA)[]` | No | Continents where it was recorded. |
@@ -554,14 +555,14 @@ await corsair.gbif.api.occurrences.search({
 | `red_list_category` | `(EX \| EW \| RE \| CR \| EN \| VU \| NT \| LC \| DD \| NA \| NE)[]` | No | IUCN Red List categories, such as EN for endangered. |
 | `has_coordinate` | `boolean` | No | Only records with coordinates, or only those without. |
 | `has_geospatial_issue` | `boolean` | No | false leaves out records whose place looks wrong. |
-| `status` | `PRESENT \| ABSENT` | No | ABSENT finds records that say a species was not there. |
+| `status` | `PRESENT \| ABSENT \| ANY` | Yes | PRESENT, the default, leaves out records that say a species was looked for and not found. ABSENT returns only those, ANY both. In the records the two are called DETECTED and NOT_DETECTED. |
 | `dataset_key` | `string[]` | No | Only these datasets. |
 | `publisher_key` | `string[]` | No | Only these publishers. |
 | `institution_code` | `string[]` | No | Codes of the institutions that hold the specimen, such as NHMUK. |
 | `collection_code` | `string[]` | No | Codes of the collections. |
 | `catalog_number` | `string[]` | No | Numbers of the specimens in their collection. |
 | `recorded_by` | `string[]` | No | Names of the people who recorded it, as written in the record. |
-| `more` | `Record<string, string[]>` | No | Any other filter of the GBIF occurrence search, by its name there, such as &#123;"lifeStage": ["Juvenile"]&#125;. Filters that have an input here are refused. |
+| `more` | `Record<string, string[]>` | No | Any other filter of the GBIF occurrence search, by its exact name there, such as &#123;"lifeStage": ["Juvenile"]&#125;. Others are sex, stateProvince, locality, typeStatus, establishmentMeans, publishingCountry, issue, and elevation and depth in metres, which take ranges such as 100,200. An unknown name is refused, because GBIF would ignore it. |
 | `limit` | `number` | No | How many results to return, up to 300. The default is 20. |
 | `offset` | `number` | No | How many results to skip, for the next page. |
 
@@ -590,6 +591,7 @@ await corsair.gbif.api.occurrences.search({
 | `count` | `number \| null` | No | — |
 | `results` | `object[]` | Yes | — |
 | `facets` | `any[] \| null` | No | — |
+| `note` | `string \| null` | No | — |
 
 <AccordionGroup>
 <Accordion title="results full type">

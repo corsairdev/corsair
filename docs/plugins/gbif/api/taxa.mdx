@@ -25,7 +25,7 @@ await corsair.gbif.api.taxa.countSpecies({ taxon_key: 'JKL' });
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `taxon_key` | `string` | Yes | Key of the taxon in that list, such as 4QHKG. taxa.match finds it by name. |
+| `taxon_key` | `string` | Yes | Key of the taxon in that list, such as 4QHKG. taxa.match finds it by name. A number such as 2435099 is from the older GBIF backbone: match the name again, or give d7dddbf4-2cf0-4f39-9b2a-bb099caae36c as checklist_key. |
 | `checklist_key` | `string` | No | The list of names to use. The default is the Catalogue of Life. checklists.list shows the others. |
 
 
@@ -48,7 +48,7 @@ await corsair.gbif.api.taxa.countSpecies({ taxon_key: 'JKL' });
 
 `taxa.get`
 
-Read one taxon: name, author, rank, status and parent.
+Read one taxon: name, author, rank, status and parent. For a synonym, acceptedNameUsageID is the key of the accepted taxon.
 
 **Risk:** `read`
 
@@ -60,7 +60,7 @@ await corsair.gbif.api.taxa.get({ taxon_key: '4QHKG' });
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `taxon_key` | `string` | Yes | Key of the taxon in that list, such as 4QHKG. taxa.match finds it by name. |
+| `taxon_key` | `string` | Yes | Key of the taxon in that list, such as 4QHKG. taxa.match finds it by name. A number such as 2435099 is from the older GBIF backbone: match the name again, or give d7dddbf4-2cf0-4f39-9b2a-bb099caae36c as checklist_key. |
 | `checklist_key` | `string` | No | The list of names to use. The default is the Catalogue of Life. checklists.list shows the others. |
 
 
@@ -104,7 +104,7 @@ await corsair.gbif.api.taxa.getClassification({ taxon_key: '4QHKG' });
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `taxon_key` | `string` | Yes | Key of the taxon in that list, such as 4QHKG. taxa.match finds it by name. |
+| `taxon_key` | `string` | Yes | Key of the taxon in that list, such as 4QHKG. taxa.match finds it by name. A number such as 2435099 is from the older GBIF backbone: match the name again, or give d7dddbf4-2cf0-4f39-9b2a-bb099caae36c as checklist_key. |
 | `checklist_key` | `string` | No | The list of names to use. The default is the Catalogue of Life. checklists.list shows the others. |
 
 
@@ -156,7 +156,7 @@ await corsair.gbif.api.taxa.getInfo({ taxon_key: '4QHKG' });
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `taxon_key` | `string` | Yes | Key of the taxon in that list, such as 4QHKG. taxa.match finds it by name. |
+| `taxon_key` | `string` | Yes | Key of the taxon in that list, such as 4QHKG. taxa.match finds it by name. A number such as 2435099 is from the older GBIF backbone: match the name again, or give d7dddbf4-2cf0-4f39-9b2a-bb099caae36c as checklist_key. |
 | `checklist_key` | `string` | No | The list of names to use. The default is the Catalogue of Life. checklists.list shows the others. |
 
 
@@ -389,7 +389,7 @@ await corsair.gbif.api.taxa.listChildren({ taxon_key: '75F9', limit: 2 });
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `taxon_key` | `string` | Yes | Key of the taxon in that list, such as 4QHKG. taxa.match finds it by name. |
+| `taxon_key` | `string` | Yes | Key of the taxon in that list, such as 4QHKG. taxa.match finds it by name. A number such as 2435099 is from the older GBIF backbone: match the name again, or give d7dddbf4-2cf0-4f39-9b2a-bb099caae36c as checklist_key. |
 | `checklist_key` | `string` | No | The list of names to use. The default is the Catalogue of Life. checklists.list shows the others. |
 | `limit` | `number` | No | How many results to return, up to 1000. The default is 20. |
 | `offset` | `number` | No | How many results to skip, for the next page. |
@@ -406,6 +406,7 @@ await corsair.gbif.api.taxa.listChildren({ taxon_key: '75F9', limit: 2 });
 | `count` | `number \| null` | No | — |
 | `results` | `object[]` | Yes | — |
 | `facets` | `any[] \| null` | No | — |
+| `note` | `string \| null` | No | — |
 
 <AccordionGroup>
 <Accordion title="results full type">
@@ -453,7 +454,7 @@ await corsair.gbif.api.taxa.listRelated({ taxon_key: '4QHKG' });
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `taxon_key` | `string` | Yes | Key of the taxon in that list, such as 4QHKG. taxa.match finds it by name. |
+| `taxon_key` | `string` | Yes | Key of the taxon in that list, such as 4QHKG. taxa.match finds it by name. A number such as 2435099 is from the older GBIF backbone: match the name again, or give d7dddbf4-2cf0-4f39-9b2a-bb099caae36c as checklist_key. |
 | `checklist_key` | `string` | No | The list of names to use. The default is the Catalogue of Life. checklists.list shows the others. |
 
 
@@ -519,6 +520,7 @@ await corsair.gbif.api.taxa.listRoots({ limit: 2 });
 | `count` | `number \| null` | No | — |
 | `results` | `object[]` | Yes | — |
 | `facets` | `any[] \| null` | No | — |
+| `note` | `string \| null` | No | — |
 
 <AccordionGroup>
 <Accordion title="results full type">
@@ -554,7 +556,7 @@ await corsair.gbif.api.taxa.listRoots({ limit: 2 });
 
 `taxa.match`
 
-Find the taxon for a scientific name, also when the spelling is a little off. Returns its key, classification and how sure the match is.
+Find the taxon for a scientific name, also when the spelling is a little off. Read diagnostics.matchType first: HIGHERRANK means that the name itself is not known and the key is a wider group, such as its genus, and NONE means no key. When synonym is true, use acceptedUsage.key, because the key of a synonym finds almost no records. diagnostics.confidence is in percent.
 
 **Risk:** `read`
 
@@ -803,6 +805,7 @@ await corsair.gbif.api.taxa.search({
 | `count` | `number \| null` | No | — |
 | `results` | `object[]` | Yes | — |
 | `facets` | `any[] \| null` | No | — |
+| `note` | `string \| null` | No | — |
 
 <AccordionGroup>
 <Accordion title="results full type">

@@ -36,6 +36,7 @@ it('sends every filter under the name GBIF gives it', async () => {
 		['eventDate', '2024-05-01,2024-05-31'],
 		['mediaType', 'StillImage'],
 		['hasGeospatialIssue', 'false'],
+		['occurrenceStatus', 'PRESENT'],
 		['limit', '5'],
 	]);
 });
@@ -49,12 +50,43 @@ it.each(['country', 'COUNTRY', 'checklistKey', 'Limit'])(
 		expect(sent).not.toHaveBeenCalled();
 	},
 );
-it('refuses a name in "more" that is not a parameter', async () => {
-	const sent = reply('{"results":[]}');
-	await expect(
-		api.occurrences.search({ more: { 'a&b': ['1'] } }),
-	).rejects.toThrow('use parameter names such as lifeStage');
-	expect(sent).not.toHaveBeenCalled();
+it.each(['lifeStag', 'lifestage', 'matchCase', 'a&b'])(
+	'refuses %s in "more", which GBIF would ignore or read differently',
+	async (name) => {
+		const sent = reply('{"results":[]}');
+		await expect(
+			api.occurrences.search({ more: { [name]: ['Juvenile'] } }),
+		).rejects.toThrow('not a filter of the GBIF occurrence search');
+		expect(sent).not.toHaveBeenCalled();
+	},
+);
+it.each([
+	[undefined, 'PRESENT'],
+	['ABSENT', 'ABSENT'],
+	['ANY', null],
+] as const)('asks for %s records as %s', async (status, sentStatus) => {
+	const sent = reply('{"count":1,"results":[],"facets":[]}');
+	await api.occurrences.search({ status });
+	await api.occurrences.countBy({ by: 'year', status });
+	for (const [url] of sent.mock.calls)
+		expect(new URL(String(url)).searchParams.get('occurrenceStatus')).toBe(
+			sentStatus,
+		);
+	expect(sent).toHaveBeenCalledTimes(2);
+});
+it('says in an empty reply what to check, and only there', async () => {
+	reply('{"count":0,"results":[],"facets":[]}');
+	const taxon_key = ['3DXV5'];
+	for (const found of [
+		await api.occurrences.search({ taxon_key }),
+		await api.occurrences.countBy({ by: 'year', taxon_key }),
+	])
+		expect(found.note).toMatch(/acceptedUsage\.key.*status ABSENT or ANY/);
+	const datasets = await api.datasets.search({ text: 'brids' });
+	expect(datasets.note).toContain('misspelled word');
+	// A page past the end is empty too, but there are records.
+	reply('{"count":3,"results":[]}');
+	expect(await api.datasets.search({ offset: 9 })).not.toHaveProperty('note');
 });
 it.each([
 	['Cannot parse XX into a known Country', 'two letters such as DK'],

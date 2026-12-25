@@ -1296,6 +1296,7 @@ export const pageOf = <T extends z.ZodType>(record: T) =>
 		count: z.number().nullish(),
 		results: record.array(),
 		facets: open.array().nullish(),
+		note: z.string().nullish(),
 	});
 export const Counts = z.looseObject({
 	count: z.number(),
@@ -1305,6 +1306,7 @@ export const Counts = z.looseObject({
 			counts: z.looseObject({ name: z.string(), count: z.number() }).array(),
 		})
 		.array(),
+	note: z.string().nullish(),
 });
 export const Related = z.looseObject({
 	relatedOccurrences: z

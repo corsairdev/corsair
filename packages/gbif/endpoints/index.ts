@@ -85,6 +85,133 @@ const ownInputs = new Set([
 	'facet',
 	'facetlimit',
 ]);
+// The parameters in GBIF's own specification, each tried against the API. It ignores any other name and returns everything.
+const moreFilters = new Set([
+	'acceptedTaxonKey',
+	'associatedSequences',
+	'bed',
+	'biostratigraphy',
+	'classKey',
+	'collectionKey',
+	'coordinateUncertaintyInMeters',
+	'crawlId',
+	'datasetCategory',
+	'datasetId',
+	'datasetName',
+	'day',
+	'decimalLatitude',
+	'decimalLongitude',
+	'degreeOfEstablishment',
+	'depth',
+	'distanceFromCentroidInMeters',
+	'dwcaExtension',
+	'earliestAgeOrLowestStage',
+	'earliestEonOrLowestEonothem',
+	'earliestEpochOrLowestSeries',
+	'earliestEraOrLowestErathem',
+	'earliestPeriodOrLowestSystem',
+	'elevation',
+	'endDayOfYear',
+	'environments',
+	'establishmentMeans',
+	'eventId',
+	'familyKey',
+	'fieldNumber',
+	'formation',
+	'gadmLevel0Gid',
+	'gadmLevel1Gid',
+	'gadmLevel2Gid',
+	'gadmLevel3Gid',
+	'gbifId',
+	'gbifRegion',
+	'genusKey',
+	'geologicalTime',
+	'georeferencedBy',
+	'group',
+	'higherGeography',
+	'highestBiostratigraphicZone',
+	'hostingOrganizationKey',
+	'identifiedBy',
+	'identifiedByID',
+	'installationKey',
+	'institutionKey',
+	'isInCluster',
+	'island',
+	'islandGroup',
+	'isSequenced',
+	'issue',
+	'kingdomKey',
+	'lastInterpreted',
+	'latestAgeOrHighestStage',
+	'latestEonOrHighestEonothem',
+	'latestEpochOrHighestSeries',
+	'latestEraOrHighestErathem',
+	'latestPeriodOrHighestSystem',
+	'lifeStage',
+	'lithostratigraphy',
+	'locality',
+	'lowestBiostratigraphicZone',
+	'measurementType',
+	'measurementTypeID',
+	'member',
+	'modified',
+	'networkKey',
+	'nucleotideSequence.endsTrimmed',
+	'nucleotideSequence.gapsOrWhitespaceRemoved',
+	'nucleotideSequence.gcContent',
+	'nucleotideSequence.invalid',
+	'nucleotideSequence.naturalLanguageDetected',
+	'nucleotideSequence.nFraction',
+	'nucleotideSequence.nonACGTNFraction',
+	'nucleotideSequence.nonIupacFraction',
+	'nucleotideSequence.nRunsCapped',
+	'nucleotideSequence.nucleotideSequenceID',
+	'nucleotideSequence.sequence',
+	'nucleotideSequence.sequenceLength',
+	'nucleotideSequence.targetGene',
+	'occurrenceId',
+	'orderKey',
+	'organismId',
+	'organismQuantity',
+	'organismQuantityType',
+	'otherCatalogNumbers',
+	'parentEventId',
+	'pathway',
+	'phylumKey',
+	'preparations',
+	'previousIdentifications',
+	'programme',
+	'projectId',
+	'protocol',
+	'publishedByGbifRegion',
+	'publishingCountry',
+	'recordedByID',
+	'recordNumber',
+	'relativeOrganismQuantity',
+	'repatriated',
+	'sampleSizeUnit',
+	'sampleSizeValue',
+	'samplingProtocol',
+	'sex',
+	'speciesKey',
+	'startDayOfYear',
+	'stateProvince',
+	'taxonConceptId',
+	'taxonId',
+	'taxonomicIssue',
+	'taxonomicStatus',
+	'typeStatus',
+	'verbatimScientificName',
+	'waterBody',
+]);
+const hint = (text: string) => (reply: { count?: number | null }) =>
+	reply.count === 0 ? text : undefined;
+const noRecords = hint(
+	'GBIF found no records. It gives the same answer to a mistake, so check before you say that there are none. A taxon_key must come from the list in checklist_key, and a synonym has almost no records under its own key: use acceptedUsage.key of taxa.match. GBIF does not check the spelling of scientific_name, region_id, codes and names. Records that say a species was looked for and not found are only returned with status ABSENT or ANY.',
+);
+const noMatch = hint(
+	'GBIF found nothing. It gives the same answer to a misspelled word, a key that does not exist and filters that rule each other out. Try other words or fewer filters before you say that there is none. Common names of species are only searched with VERNACULAR in search_in of taxa.search.',
+);
 const occurrenceFilters = {
 	text: words.optional().describe('Words to look for anywhere in the record.'),
 	scientific_name: words
@@ -92,14 +219,14 @@ const occurrenceFilters = {
 		.min(1)
 		.optional()
 		.describe(
-			'Exact scientific names. Records of the taxa below them are included. taxon_key is safer.',
+			'Exact scientific names. A misspelled one finds nothing. Records of the taxa below them are included. taxon_key is safer.',
 		),
 	taxon_key: taxonKey
 		.array()
 		.min(1)
 		.optional()
 		.describe(
-			'Keys from taxa.match. Records of the taxa below them are included.',
+			'Keys from taxa.match, and for a synonym its acceptedUsage.key. Records of the taxa below them are included. A number such as 2435099 is from the older GBIF backbone: match the name again, or give d7dddbf4-2cf0-4f39-9b2a-bb099caae36c as checklist_key.',
 		),
 	checklist_key: uuid
 		.default(catalogueOfLife)
@@ -214,9 +341,12 @@ const occurrenceFilters = {
 		.optional()
 		.describe('false leaves out records whose place looks wrong.'),
 	status: z
-		.enum(['PRESENT', 'ABSENT'])
-		.optional()
-		.describe('ABSENT finds records that say a species was not there.'),
+		.enum(['PRESENT', 'ABSENT', 'ANY'])
+		.default('PRESENT')
+		.transform((status) => (status === 'ANY' ? undefined : status))
+		.describe(
+			'PRESENT, the default, leaves out records that say a species was looked for and not found. ABSENT returns only those, ANY both. In the records the two are called DETECTED and NOT_DETECTED.',
+		),
 	dataset_key: uuid.array().min(1).optional().describe('Only these datasets.'),
 	publisher_key: uuid
 		.array()
@@ -248,17 +378,17 @@ const occurrenceFilters = {
 	more: z
 		.record(z.string(), z.string().array().min(1))
 		.refine(
-			(more) => Object.keys(more).every((name) => /^[A-Za-z.]+$/.test(name)),
-			'use parameter names such as lifeStage',
-		)
-		.refine(
 			(more) =>
 				!Object.keys(more).some((name) => ownInputs.has(name.toLowerCase())),
 			'one of these filters has an input of its own',
 		)
+		.refine(
+			(more) => Object.keys(more).every((name) => moreFilters.has(name)),
+			'one of these is not a filter of the GBIF occurrence search. Names are written like lifeStage',
+		)
 		.optional()
 		.describe(
-			'Any other filter of the GBIF occurrence search, by its name there, such as {"lifeStage": ["Juvenile"]}. Filters that have an input here are refused.',
+			'Any other filter of the GBIF occurrence search, by its exact name there, such as {"lifeStage": ["Juvenile"]}. Others are sex, stateProvince, locality, typeStatus, establishmentMeans, publishingCountry, issue, and elevation and depth in metres, which take ranges such as 100,200. An unknown name is refused, because GBIF would ignore it.',
 		),
 };
 function filters(a: z.output<z.ZodObject<typeof occurrenceFilters>>) {
@@ -296,7 +426,7 @@ function filters(a: z.output<z.ZodObject<typeof occurrenceFilters>>) {
 
 const operations = {
 	'taxa.match': operation(
-		'Find the taxon for a scientific name, also when the spelling is a little off. Returns its key, classification and how sure the match is.',
+		'Find the taxon for a scientific name, also when the spelling is a little off. Read diagnostics.matchType first: HIGHERRANK means that the name itself is not known and the key is a wider group, such as its genus, and NONE means no key. When synonym is true, use acceptedUsage.key, because the key of a synonym finds almost no records. diagnostics.confidence is in percent.',
 		z.strictObject({
 			scientific_name: words.describe(
 				'Scientific name, with or without its author, such as Puma concolor. Common names do not work here, use taxa.search.',
@@ -442,6 +572,7 @@ const operations = {
 				offset: a.offset,
 			},
 		}),
+		noMatch,
 	),
 	'taxa.suggest': operation(
 		'Complete the start of a scientific name.',
@@ -491,10 +622,10 @@ const operations = {
 		}),
 	),
 	'taxa.get': operation(
-		'Read one taxon: name, author, rank, status and parent.',
+		'Read one taxon: name, author, rank, status and parent. For a synonym, acceptedNameUsageID is the key of the accepted taxon.',
 		z.strictObject({
 			taxon_key: taxonKey.describe(
-				'Key of the taxon in that list, such as 4QHKG. taxa.match finds it by name.',
+				'Key of the taxon in that list, such as 4QHKG. taxa.match finds it by name. A number such as 2435099 is from the older GBIF backbone: match the name again, or give d7dddbf4-2cf0-4f39-9b2a-bb099caae36c as checklist_key.',
 			),
 			checklist_key: uuid
 				.default(catalogueOfLife)
@@ -511,7 +642,7 @@ const operations = {
 		'Read everything about one taxon: synonyms, common names, places, pictures, references, threat status and measurements.',
 		z.strictObject({
 			taxon_key: taxonKey.describe(
-				'Key of the taxon in that list, such as 4QHKG. taxa.match finds it by name.',
+				'Key of the taxon in that list, such as 4QHKG. taxa.match finds it by name. A number such as 2435099 is from the older GBIF backbone: match the name again, or give d7dddbf4-2cf0-4f39-9b2a-bb099caae36c as checklist_key.',
 			),
 			checklist_key: uuid
 				.default(catalogueOfLife)
@@ -528,7 +659,7 @@ const operations = {
 		'List the taxa above one, from the top down.',
 		z.strictObject({
 			taxon_key: taxonKey.describe(
-				'Key of the taxon in that list, such as 4QHKG. taxa.match finds it by name.',
+				'Key of the taxon in that list, such as 4QHKG. taxa.match finds it by name. A number such as 2435099 is from the older GBIF backbone: match the name again, or give d7dddbf4-2cf0-4f39-9b2a-bb099caae36c as checklist_key.',
 			),
 			checklist_key: uuid
 				.default(catalogueOfLife)
@@ -545,7 +676,7 @@ const operations = {
 		'List the taxa right below one.',
 		z.strictObject({
 			taxon_key: taxonKey.describe(
-				'Key of the taxon in that list, such as 4QHKG. taxa.match finds it by name.',
+				'Key of the taxon in that list, such as 4QHKG. taxa.match finds it by name. A number such as 2435099 is from the older GBIF backbone: match the name again, or give d7dddbf4-2cf0-4f39-9b2a-bb099caae36c as checklist_key.',
 			),
 			checklist_key: uuid
 				.default(catalogueOfLife)
@@ -571,12 +702,13 @@ const operations = {
 			path: `/v2/taxon/tree/${segment(checklist_key)}/${segment(taxon_key)}/children`,
 			query,
 		}),
+		noMatch,
 	),
 	'taxa.countSpecies': operation(
 		'Count the species below a family or a higher taxon, by the next major rank.',
 		z.strictObject({
 			taxon_key: taxonKey.describe(
-				'Key of the taxon in that list, such as 4QHKG. taxa.match finds it by name.',
+				'Key of the taxon in that list, such as 4QHKG. taxa.match finds it by name. A number such as 2435099 is from the older GBIF backbone: match the name again, or give d7dddbf4-2cf0-4f39-9b2a-bb099caae36c as checklist_key.',
 			),
 			checklist_key: uuid
 				.default(catalogueOfLife)
@@ -593,7 +725,7 @@ const operations = {
 		'List the same taxon in other lists of names.',
 		z.strictObject({
 			taxon_key: taxonKey.describe(
-				'Key of the taxon in that list, such as 4QHKG. taxa.match finds it by name.',
+				'Key of the taxon in that list, such as 4QHKG. taxa.match finds it by name. A number such as 2435099 is from the older GBIF backbone: match the name again, or give d7dddbf4-2cf0-4f39-9b2a-bb099caae36c as checklist_key.',
 			),
 			checklist_key: uuid
 				.default(catalogueOfLife)
@@ -633,6 +765,7 @@ const operations = {
 			path: `/v2/taxon/tree/${segment(checklist_key)}`,
 			query,
 		}),
+		noMatch,
 	),
 	'taxa.parseName': operation(
 		'Split a scientific name into genus, species, author and year.',
@@ -677,7 +810,7 @@ const operations = {
 		}),
 	),
 	'occurrences.search': operation(
-		'Search records of where and when plants, animals and fungi were seen or collected. Every filter has to match, and values in one list are alternatives. Goes up to 100,000 records.',
+		'Search records of where and when plants, animals and fungi were seen or collected. Every filter has to match, and values in one list are alternatives. Goes up to 100,000 records. elevation and depth are in metres, coordinateUncertaintyInMeters says how exact the place is.',
 		z.strictObject({
 			...occurrenceFilters,
 			limit: z
@@ -699,9 +832,10 @@ const operations = {
 			path: '/v1/occurrence/search',
 			query: { ...filters(a), limit: a.limit, offset: a.offset },
 		}),
+		noRecords,
 	),
 	'occurrences.countBy': operation(
-		'Count records by one field, such as year, country or species. Takes the same filters as occurrences.search and returns the most frequent values first.',
+		'Count records by one field, such as year, country or species. Takes the same filters as occurrences.search and returns the most frequent values first. As there, records that say a species was not found are left out unless status asks for them.',
 		z.strictObject({
 			by: z
 				.enum([
@@ -732,7 +866,9 @@ const operations = {
 				.min(1)
 				.max(1000)
 				.default(20)
-				.describe('How many values to return. The default is 20.'),
+				.describe(
+					'How many values to return. The default is 20. When you get as many as you asked for, there can be more, so raise it before adding them up. count is the total of all records.',
+				),
 			...occurrenceFilters,
 		}),
 		Counts,
@@ -740,6 +876,7 @@ const operations = {
 			path: '/v1/occurrence/search',
 			query: { ...filters(a), facet: a.by, facetLimit: a.top, limit: 0 },
 		}),
+		noRecords,
 	),
 	'occurrences.get': operation(
 		'Read one record: species, place, date, who recorded it, pictures, licence and quality issues.',
@@ -770,7 +907,7 @@ const operations = {
 		}),
 	),
 	'occurrences.listRelated': operation(
-		'List records that may be of the same specimen or sighting, such as duplicates in other collections. GBIF calls this experimental.',
+		'List records that may be of the same specimen or sighting, such as duplicates in other collections. GBIF calls this experimental. An empty list only means that GBIF found no likely match.',
 		z.strictObject({
 			occurrence_key: z
 				.number()
@@ -876,9 +1013,10 @@ const operations = {
 				offset: a.offset,
 			},
 		}),
+		noMatch,
 	),
 	'datasets.get': operation(
-		'Read one dataset: title, description, citation, licence, contacts and what it covers. Cite this when you use its records.',
+		'Read one dataset: title, description, citation, licence, contacts and what it covers. Cite this when you use its records. deleted means that it is gone from GBIF, and duplicateOfDatasetKey names the dataset that replaced it.',
 		z.strictObject({
 			dataset_key: uuid.describe(
 				'Key of the dataset, such as 50c9509d-22c7-4a22-a47d-8c48425ef4a7.',
@@ -900,6 +1038,7 @@ const operations = {
 		({ doi }) => ({
 			path: `/v1/dataset/doi/${doi.split('/').map(segment).join('/')}`,
 		}),
+		noMatch,
 	),
 	'datasets.getMetadataFile': operation(
 		'Download the full description of a dataset as an EML (XML) file.',
@@ -939,9 +1078,10 @@ const operations = {
 			path: `/v1/occurrence/download/dataset/${segment(dataset_key)}`,
 			query,
 		}),
+		noMatch,
 	),
 	'downloads.get': operation(
-		'Read a download that someone made on gbif.org: its filters, status, size, licence, DOI to cite and link to the file.',
+		'Read a download that someone made on gbif.org: its filters, status, size in bytes, licence, DOI to cite and link to the file. The file may be deleted after eraseAfter.',
 		z.strictObject({
 			download_key: z
 				.string()
@@ -989,6 +1129,7 @@ const operations = {
 			path: `/v1/occurrence/download/${segment(download_key)}/datasets`,
 			query,
 		}),
+		noMatch,
 	),
 	'publishers.search': operation(
 		'Search the museums, universities and other organizations that publish data.',
@@ -1013,9 +1154,10 @@ const operations = {
 			path: '/v1/organization',
 			query: { q: a.text, limit: a.limit, offset: a.offset },
 		}),
+		noMatch,
 	),
 	'publishers.get': operation(
-		'Read one publisher.',
+		'Read one publisher. deleted means that it is gone from GBIF.',
 		z.strictObject({
 			publisher_key: uuid.describe(
 				'Key of the publisher, such as 28eb1a3f-1c15-4a95-931a-4af90ecb574d.',
@@ -1051,6 +1193,7 @@ const operations = {
 			path: `/v1/organization/${segment(publisher_key)}/publishedDataset`,
 			query,
 		}),
+		noMatch,
 	),
 	'networks.search': operation(
 		'Search the networks that group datasets by theme, such as ocean life.',
@@ -1075,9 +1218,10 @@ const operations = {
 			path: '/v1/network',
 			query: { q: a.text, limit: a.limit, offset: a.offset },
 		}),
+		noMatch,
 	),
 	'networks.get': operation(
-		'Read one network.',
+		'Read one network. deleted means that it is gone from GBIF.',
 		z.strictObject({
 			network_key: uuid.describe(
 				'Key of the network, such as 2b7c7b4f-4d4f-40d3-94de-c28b6fa054a6.',
@@ -1111,6 +1255,7 @@ const operations = {
 			path: `/v1/network/${segment(network_key)}/constituents`,
 			query,
 		}),
+		noMatch,
 	),
 	'nodes.search': operation(
 		'Search the national and thematic GBIF offices.',
@@ -1135,6 +1280,7 @@ const operations = {
 			path: '/v1/node',
 			query: { q: a.text, limit: a.limit, offset: a.offset },
 		}),
+		noMatch,
 	),
 	'nodes.getByCountry': operation(
 		'Read the GBIF office of a country.',
@@ -1177,9 +1323,10 @@ const operations = {
 				offset: a.offset,
 			},
 		}),
+		noMatch,
 	),
 	'institutions.get': operation(
-		'Read one institution.',
+		'Read one institution. deleted means that it is gone, replacedBy names the one that took its place, and convertedToCollection the collection it became.',
 		z.strictObject({
 			institution_key: uuid.describe(
 				'Key of the institution, such as f829b21c-976f-4e62-bad6-46d05af311f6.',
@@ -1227,9 +1374,10 @@ const operations = {
 				offset: a.offset,
 			},
 		}),
+		noMatch,
 	),
 	'collections.get': operation(
-		'Read one collection.',
+		'Read one collection. deleted means that it is gone, and replacedBy names the one that took its place.',
 		z.strictObject({
 			collection_key: uuid.describe(
 				'Key of the collection, such as 592e39fd-7217-445d-b8ed-f6f6ac690ba1.',
@@ -1292,6 +1440,7 @@ const operations = {
 				offset: a.offset,
 			},
 		}),
+		noMatch,
 	),
 	'regions.search': operation(
 		'Search countries, provinces and districts by name, for their region ID (GADM).',
@@ -1329,6 +1478,7 @@ const operations = {
 				offset: a.offset,
 			},
 		}),
+		noMatch,
 	),
 	'regions.get': operation(
 		'Read one region and the ones it lies in.',
@@ -1361,7 +1511,7 @@ const operations = {
 		}),
 	),
 	'regions.findByPoint': operation(
-		'Find the country, region and sea at a point.',
+		'Find the country, region and sea at a point. distance is in degrees: 0 means that the point lies inside, more means only close by.',
 		z.strictObject({
 			latitude: z.number().min(-90).max(90).describe('Latitude in degrees.'),
 			longitude: z
