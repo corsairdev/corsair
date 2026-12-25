@@ -104,13 +104,15 @@ export async function send(
 	if (id === 'availability.list') return call();
 	const name = createHash('sha256').update(key).digest('hex');
 	const first = token(key, name);
+	// A refused sign-in is final.
+	const bearer = await first;
 	try {
-		return await call(await first);
+		return await call(bearer);
 	} catch (error) {
 		// Without a valid token nothing was done, so a change is safe to send again.
 		if (!(error instanceof ApiError && error.status === 401)) throw error;
-		if (tokens.get(name)?.token !== first) throw error;
-		tokens.delete(name);
+		// Another call may have renewed it by now.
+		if (tokens.get(name)?.token === first) tokens.delete(name);
 		return call(await token(key, name));
 	}
 }

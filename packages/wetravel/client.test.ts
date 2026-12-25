@@ -133,3 +133,61 @@ test('does not ask for everything by accident', async () => {
 	).rejects.toThrow('trip_uuids');
 	expect(mock).not.toHaveBeenCalled();
 });
+
+test('renews a token once for calls that were refused together', async () => {
+	const { suppliers } = app();
+	let issued = 0;
+	mock.mockImplementation(async (input, init) => {
+		if (String(input).endsWith('/auth/tokens/access'))
+			return granted(`session-${++issued}`);
+		return new Headers(init?.headers).get('Authorization') ===
+			'Bearer session-1'
+			? new Response(null, { status: 401 })
+			: Response.json({ data: [] });
+	});
+	const pages = [1, 2, 3].map((page) => suppliers.list({ page }));
+	await expect(Promise.all(pages)).resolves.toHaveLength(3);
+	expect(issued).toBe(2);
+});
+
+test('tries a throttled sign-in again, also for a change', async () => {
+	const { trips } = app();
+	mock
+		.mockResolvedValueOnce(
+			new Response(null, { status: 429, headers: { 'Retry-After': '0' } }),
+		)
+		.mockResolvedValueOnce(granted('session-token'))
+		.mockResolvedValueOnce(new Response(null, { status: 204 }));
+	await expect(trips.delete({ uuid: '4255559840' })).resolves.toBeNull();
+	expect(mock).toHaveBeenCalledTimes(3);
+});
+
+test('gives the state of a failed image job, with its reason', async () => {
+	const { images } = app();
+	const job = { job_id: 'a1b2', status: 'failed', error: 'Not an image' };
+	mock
+		.mockResolvedValueOnce(granted('session-token'))
+		.mockResolvedValueOnce(Response.json(job));
+	expect(await images.getUpload({ job_id: 'a1b2' })).toEqual(job);
+});
+
+test('takes null to lift the limit of a discount, and no range backwards', async () => {
+	const { trips, availability } = app();
+	mock
+		.mockResolvedValueOnce(granted('session-token'))
+		.mockResolvedValueOnce(Response.json({ uuid: '4255559840' }));
+	await trips.update({
+		uuid: '4255559840',
+		discounts: [{ id: '5', quantity: null }],
+	} as never);
+	expect(JSON.parse(String(mock.mock.calls[1]![1]?.body))).toEqual({
+		discounts: [{ id: '5', quantity: null }],
+	});
+	await expect(
+		availability.list({
+			product_ids: ['1'],
+			departure_date_gte: '2027-06-02',
+			departure_date_lte: '2027-06-01',
+		}),
+	).rejects.toThrow('is before');
+});

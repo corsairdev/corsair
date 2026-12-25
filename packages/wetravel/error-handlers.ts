@@ -2,15 +2,20 @@ import type { CorsairErrorHandler } from 'corsair/core';
 import { ApiError } from 'corsair/http';
 import { routes } from './endpoints/routes';
 
+/** Reads, and the sign-in: when that is refused, the operation itself was never sent. */
+const repeatable = (id: string) =>
+	id === 'sign-in' ||
+	(Object.hasOwn(routes, id) &&
+		routes[id as keyof typeof routes].riskLevel === 'read');
+
 export const errorHandlers = {
 	RATE_LIMIT: {
 		match: (error: Error) => error instanceof ApiError && error.status === 429,
-		// Only reads are sent again, and only after a short wait. A write may have gone through.
+		// Only reads and the sign-in are sent again, and only after a short wait. A write may have gone through.
 		handler: async (error?: Error) => {
 			if (
 				!(error instanceof ApiError) ||
-				!Object.hasOwn(routes, error.request.url) ||
-				routes[error.request.url as keyof typeof routes].riskLevel !== 'read' ||
+				!repeatable(error.request.url) ||
 				(error.retryAfter ?? 0) > 60_000
 			)
 				return { maxRetries: 0 };

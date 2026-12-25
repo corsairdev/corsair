@@ -289,6 +289,7 @@ const createDiscountInput = z.strictObject({
 		.int()
 		.min(0)
 		.max(99)
+		.nullable()
 		.optional()
 		.describe('Quantity limit for the discount. Set to null for unlimited.'),
 	duration_reference: z
@@ -747,6 +748,7 @@ const updateDiscountInput = z.strictObject({
 		.int()
 		.min(0)
 		.max(99)
+		.nullable()
 		.optional()
 		.describe('Quantity limit for the discount. Set to null for unlimited.'),
 	duration_reference: z
@@ -2431,7 +2433,7 @@ export const wetravelEndpointInputSchemas = {
 			.enum(['basic', 'advanced'])
 			.optional()
 			.describe(
-				'Set to advanced to author this trip in the itinerary editor. Only valid on multiday trips. Omit or send null to create the trip with the classic (basic) editor.',
+				'Set to advanced to author this trip in the itinerary editor. Only valid on multiday trips. Omit to create the trip with the classic (basic) editor.',
 			),
 		external_id: id
 			.optional()
@@ -2443,11 +2445,7 @@ export const wetravelEndpointInputSchemas = {
 			.describe(
 				'User ID of the team member account you want to assign ownership to.',
 			),
-		currency: z
-			.string()
-			.describe(
-				'Currency code for the trip (ISO 4217). Defaults to USD when not provided.',
-			),
+		currency: z.string().describe('Currency code for the trip (ISO 4217).'),
 		start_date: day
 			.optional()
 			.describe(
@@ -2715,7 +2713,7 @@ export const wetravelEndpointInputSchemas = {
 			.enum(['basic', 'advanced'])
 			.optional()
 			.describe(
-				'Set to advanced to author this trip in the itinerary editor. basic is accepted only while the trip still uses the classic editor, because the advanced editor cannot be switched off once enabled. Omit or send null to leave the current editor unchanged.',
+				'Set to advanced to author this trip in the itinerary editor. basic is accepted only while the trip still uses the classic editor, because the advanced editor cannot be switched off once enabled. Omit to leave the current editor unchanged.',
 			),
 		external_id: id
 			.optional()
@@ -2936,6 +2934,10 @@ export const wetravelEndpointInputSchemas = {
 				.optional()
 				.describe('How many products to put on each page, 1 to 100.'),
 		})
+		.refine(
+			(value) => value.departure_date_gte <= value.departure_date_lte,
+			'departure_date_lte is before departure_date_gte',
+		)
 		.refine(
 			(value) =>
 				Date.parse(value.departure_date_lte) -

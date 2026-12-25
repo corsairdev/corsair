@@ -145,6 +145,7 @@ export const routes = {
 	'images.getUpload': {
 		method: 'GET',
 		path: '/v3/images/jobs/{job_id}',
+		mixed: true,
 		riskLevel: 'read',
 		description:
 			'See how far an image upload is, and get the image when it is completed.',
@@ -182,6 +183,7 @@ export const routes = {
 		path: '/v3/images',
 		body: 'multipart',
 		files: ['file'],
+		mixed: true,
 		riskLevel: 'write',
 		description:
 			'Upload an image of up to 10 MB, from content or an https address. The image in the reply goes into itineraries and library entries.',
@@ -190,6 +192,7 @@ export const routes = {
 		method: 'POST',
 		path: '/v3/images/by_url',
 		body: 'json',
+		mixed: true,
 		riskLevel: 'write',
 		description:
 			'Let WeTravel fetch an image from a public address that works for at least an hour. It runs in the background: read images.getUpload until the status is completed.',
@@ -200,7 +203,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			'Change the payment plan of an order: when which amount is due, and whether it is charged by itself. With notification_message, WeTravel sends the participant that message.',
+			'Change the payment plan of an order: when which amount is due, and whether it is charged by itself. Amounts are in whole currency units here, not cents: a deposit of 45 is $45.00. With notification_message, WeTravel sends the participant that message.',
 	},
 	'bookings.setPaymentPlans': {
 		method: 'PUT',
@@ -209,7 +212,7 @@ export const routes = {
 		mixed: true,
 		riskLevel: 'destructive',
 		description:
-			'Change the payment plans of several orders. Some can fail: compare successful_count and errors. With notification_message, WeTravel sends the participant that message.',
+			'Change the payment plans of several orders. Amounts are in whole currency units here, not cents: a deposit of 45 is $45.00. Some can fail: compare successful_count and errors. With notification_message, WeTravel sends the participant that message.',
 	},
 	'leads.get': {
 		method: 'GET',
@@ -278,7 +281,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			'Set another price for an option of an order. The amounts of its payment plan are adjusted. With notification_message, WeTravel sends the participant that message.',
+			'Set another price for an option of an order. WeTravel does not say which unit the price has: read the order with bookings.get and use the unit its prices have. The amounts of its payment plan are adjusted. With notification_message, WeTravel sends the participant that message.',
 	},
 	'bookings.setCustomPrices': {
 		method: 'PUT',
@@ -287,6 +290,6 @@ export const routes = {
 		mixed: true,
 		riskLevel: 'destructive',
 		description:
-			'Set another price for options of several orders. Some can fail: compare successful_count and errors. With notification_message, WeTravel sends the participant that message.',
+			'Set another price for options of several orders. WeTravel does not say which unit the price has: read the order with bookings.get and use the unit its prices have. Some can fail: compare successful_count and errors. With notification_message, WeTravel sends the participant that message.',
 	},
 } as const satisfies Record<string, Route>;
