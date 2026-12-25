@@ -1,0 +1,154 @@
+---
+title: "CallTrackingMetrics API: Change Notifications"
+sidebarTitle: "Change Notifications"
+description: "CallTrackingMetrics API reference for Change Notifications: 3 `calltrackingmetrics.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [CallTrackingMetrics API reference](/plugins/calltrackingmetrics/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`changeNotifications.create`
+
+Send changes to settings, such as numbers and custom fields, to a web address from now on.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.calltrackingmetrics.api.changeNotifications.create({
+	body: {
+		change_notification: {
+			name: 'Numbers',
+			delivery_type: 'webhook',
+			deliver_to: 'https://example.org/changes',
+			included_data: ['PhysicalPhoneNumber'],
+		},
+	},
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string \| number` | No | Account to use. Leave it out for the account you connected. |
+| `body` | `object` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="body full type">
+
+```text
+{
+  change_notification: {
+    name: string,
+    delivery_type: webhook,
+    deliver_to: string,
+    included_data: string[]
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `action` | `string \| null` | No | — |
+| `id` | `string \| number` | Yes | — |
+| `status` | `string \| null` | No | — |
+| `message` | `string \| null` | No | — |
+
+
+
+---
+
+## list
+
+`changeNotifications.list`
+
+List change notifications, which report changes to settings.
+
+**Risk:** `read`
+
+```ts
+await corsair.calltrackingmetrics.api.changeNotifications.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string \| number` | No | Account to use. Leave it out for the account you connected. |
+| `page` | `number` | No | Page number, from 1. |
+| `per_page` | `number` | No | Records on a page. 10 without it, 100 at most. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `total` | `number \| string \| null` | No | — |
+| `page` | `number \| string \| null` | No | — |
+| `per_page` | `number \| string \| null` | No | — |
+| `change_notifications` | `object[]` | Yes | — |
+
+<AccordionGroup>
+<Accordion title="change_notifications full type">
+
+```text
+{
+  name?: string | null,
+  account_id?: string | number | null,
+  deliver_to?: string | null,
+  included_data?: (string | null)[] | null,
+  created_at?: number | string | null,
+  updated_at?: number | string | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## remove
+
+`changeNotifications.remove`
+
+Delete a change notification.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.calltrackingmetrics.api.changeNotifications.remove({ change_notification_id: 'CHN569DC68262EBC6A' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `account_id` | `string \| number` | No | Account to use. Leave it out for the account you connected. |
+| `change_notification_id` | `string \| number` | Yes | — |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `action` | `string \| null` | No | — |
+| `id` | `string \| number` | Yes | — |
+| `status` | `string \| null` | No | — |
+
+
+
+---
+

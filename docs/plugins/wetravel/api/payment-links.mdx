@@ -1,0 +1,430 @@
+---
+title: "WeTravel API: Payment Links"
+sidebarTitle: "Payment Links"
+description: "WeTravel API reference for Payment Links: 5 `wetravel.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [WeTravel API reference](/plugins/wetravel/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## create
+
+`paymentLinks.create`
+
+Create a payment link that works at once. It is meant for one participant. The reply has the address to send them; WeTravel sends nothing itself.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.wetravel.api.paymentLinks.create({
+	title: 'Amazing London Adventure',
+	start_date: '2026-05-07',
+	end_date: '2026-05-14',
+	currency: 'USD',
+	participant_fees: 'none',
+	package: { price: 50000 },
+});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `title` | `string` | Yes | Title of the payment link |
+| `external_id` | `string \| number` | No | This optional Trip Reference is set by you. It is not visible to your clients. It is only visible to you in your WeTravel dashboard and reporting. In v2, this field was named trip_id. |
+| `owner_id` | `string \| number` | No | User ID of the team member account you want to assign ownership to. |
+| `start_date` | `string` | Yes | Start date of the payment link (ISO 8601 YYYY-MM-DD), e.g. “2026-05-07” |
+| `end_date` | `string` | Yes | End date of the payment link (ISO 8601 YYYY-MM-DD), e.g. “2026-05-14” |
+| `currency` | `string` | Yes | Currency code for the payment link (ISO 4217). |
+| `participant_fees` | `none \| credit_card \| service \| all` | Yes | Allows you to choose how the payment fees are handled. The available options are: “credit_card” - Bank account payments are free for the participant, but if they choose to pay by credit card, a card fee is added to the price “service” - Service fees are paid by the participant. Payment method fees are covered by the organizer. “all” - all fees are paid by the participant “none” - all fees are paid by the organizer |
+| `package` | `object` | Yes | Package information |
+
+<AccordionGroup>
+<Accordion title="package full type">
+
+```text
+{
+  price: number,
+  deposit?: number,
+  days_before_departure?: number,
+  payment_plan?: {
+    allow_auto_payment?: boolean,
+    allow_partial_payment?: boolean,
+    auto_adjust_late_payments?: boolean,
+    installments: {
+      amount: number,
+      days_before_departure: number
+    }[]
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string \| number` | Yes | — |
+| `title` | `string \| number \| null` | No | — |
+| `external_id` | `string \| number \| null` | No | — |
+| `organizer_id` | `string \| number \| null` | No | — |
+| `creator_id` | `string \| number \| null` | No | — |
+| `owner_id` | `string \| number \| null` | No | — |
+| `checkout_url` | `string \| number \| null` | No | — |
+| `start_date` | `string \| number \| null` | No | — |
+| `end_date` | `string \| number \| null` | No | — |
+| `currency` | `string \| number \| null` | No | — |
+| `participant_fees` | `string \| number \| null` | No | — |
+| `archived_at` | `string \| number \| null` | No | — |
+| `deactivated_at` | `string \| number \| null` | No | — |
+| `published_at` | `string \| number \| null` | No | — |
+| `package` | `object \| null` | No | — |
+| `status` | `string \| number \| null` | No | — |
+| `owner` | `object \| null` | No | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `updated_at` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="package full type">
+
+```text
+{
+  price?: number | string | null,
+  deposit?: number | string | null,
+  days_before_departure?: number | string | null,
+  payment_plan?: {
+    allow_auto_payment?: boolean | number | string | null,
+    allow_partial_payment?: boolean | number | string | null,
+    auto_adjust_late_payments?: boolean | number | string | null,
+    installments?: {
+      amount?: number | string | null,
+      days_before_departure?: number | string | null
+    }[] | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="owner full type">
+
+```text
+{
+  id?: string | number | null,
+  full_name?: string | number | null,
+  avatar_url?: string | number | null,
+  slug?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## delete
+
+`paymentLinks.delete`
+
+Delete a payment link.
+
+**Risk:** `destructive` · **Irreversible**
+
+```ts
+await corsair.wetravel.api.paymentLinks.delete({ uuid: '4255559840' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string \| number` | Yes | Payment link uuid |
+
+
+
+**Output:** `null`
+
+
+---
+
+## get
+
+`paymentLinks.get`
+
+Get one payment link with its address, price and payment plan.
+
+**Risk:** `read`
+
+```ts
+await corsair.wetravel.api.paymentLinks.get({ uuid: '4255559840' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string \| number` | Yes | Payment link uuid |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string \| number` | Yes | — |
+| `title` | `string \| number \| null` | No | — |
+| `external_id` | `string \| number \| null` | No | — |
+| `organizer_id` | `string \| number \| null` | No | — |
+| `creator_id` | `string \| number \| null` | No | — |
+| `owner_id` | `string \| number \| null` | No | — |
+| `checkout_url` | `string \| number \| null` | No | — |
+| `start_date` | `string \| number \| null` | No | — |
+| `end_date` | `string \| number \| null` | No | — |
+| `currency` | `string \| number \| null` | No | — |
+| `participant_fees` | `string \| number \| null` | No | — |
+| `archived_at` | `string \| number \| null` | No | — |
+| `deactivated_at` | `string \| number \| null` | No | — |
+| `published_at` | `string \| number \| null` | No | — |
+| `package` | `object \| null` | No | — |
+| `status` | `string \| number \| null` | No | — |
+| `owner` | `object \| null` | No | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `updated_at` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="package full type">
+
+```text
+{
+  price?: number | string | null,
+  deposit?: number | string | null,
+  days_before_departure?: number | string | null,
+  payment_plan?: {
+    allow_auto_payment?: boolean | number | string | null,
+    allow_partial_payment?: boolean | number | string | null,
+    auto_adjust_late_payments?: boolean | number | string | null,
+    installments?: {
+      amount?: number | string | null,
+      days_before_departure?: number | string | null
+    }[] | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="owner full type">
+
+```text
+{
+  id?: string | number | null,
+  full_name?: string | number | null,
+  avatar_url?: string | number | null,
+  slug?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## list
+
+`paymentLinks.list`
+
+List payment links, or search by title or your own reference.
+
+**Risk:** `read`
+
+```ts
+await corsair.wetravel.api.paymentLinks.list({});
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `per_page` | `number` | No | Number of payment links per page |
+| `page` | `number` | No | Page number |
+| `query` | `string` | No | Query to search for payment links by title or external_id |
+| `owner_id` | `string \| number` | No | Filter by owner ID |
+| `archived` | `boolean` | No | Filter by archived status |
+| `deactivated` | `boolean` | No | Filter by deactivated status |
+| `currency` | `string` | No | Filter by currency |
+| `departure_date_gte` | `string` | No | Trips that start on or after this date |
+| `departure_date_lte` | `string` | No | Trips that start on or before this date |
+| `sort_by` | `date_created \| departure_date \| title` | No | Field to sort by |
+| `sort_order` | `asc \| desc` | No | Direction of sorting |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `data` | `object[]` | Yes | — |
+| `pagination` | `object \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="data full type">
+
+```text
+{
+  uuid?: string | number | null,
+  title?: string | number | null,
+  external_id?: string | number | null,
+  organizer_id?: string | number | null,
+  creator_id?: string | number | null,
+  owner_id?: string | number | null,
+  checkout_url?: string | number | null,
+  start_date?: string | number | null,
+  end_date?: string | number | null,
+  currency?: string | number | null,
+  participant_fees?: string | number | null,
+  archived_at?: string | number | null,
+  deactivated_at?: string | number | null,
+  published_at?: string | number | null,
+  status?: string | number | null,
+  created_at?: string | number | null,
+  updated_at?: string | number | null
+}[]
+```
+</Accordion>
+
+<Accordion title="pagination full type">
+
+```text
+{
+  total_count?: number | string | null,
+  page?: number | string | null,
+  per_page?: number | string | null,
+  total_pages?: number | string | null,
+  has_previous?: boolean | number | string | null,
+  has_next?: boolean | number | string | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## update
+
+`paymentLinks.update`
+
+Change a payment link, also its price. It takes effect at once.
+
+**Risk:** `destructive`
+
+```ts
+await corsair.wetravel.api.paymentLinks.update({ uuid: '4255559840' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string \| number` | Yes | Payment link uuid |
+| `owner_id` | `string \| number` | No | User ID of the team member account you want to assign ownership to. |
+| `title` | `string` | No | Title of the payment link |
+| `external_id` | `string \| number` | No | This optional Trip Reference is set by you. It is not visible to your clients. It is only visible to you in your WeTravel dashboard and reporting. In v2, this field was named trip_id. |
+| `start_date` | `string` | No | Start date of the payment link (ISO 8601 YYYY-MM-DD), e.g. “2026-05-07” |
+| `end_date` | `string` | No | End date of the payment link (ISO 8601 YYYY-MM-DD), e.g. “2026-05-14” |
+| `currency` | `string` | No | Currency code for the payment link (ISO 4217). |
+| `participant_fees` | `none \| credit_card \| service \| all` | No | Allows you to choose how the payment fees are handled. The available options are: “credit_card” - Bank account payments are free for the participant, but if they choose to pay by credit card, a card fee is added to the price “service” - Service fees are paid by the participant. Payment method fees are covered by the organizer. “all” - all fees are paid by the participant “none” - all fees are paid by the organizer |
+| `package` | `object` | No | Package information |
+
+<AccordionGroup>
+<Accordion title="package full type">
+
+```text
+{
+  price?: number,
+  deposit?: number,
+  days_before_departure?: number,
+  payment_plan?: {
+    allow_auto_payment?: boolean,
+    allow_partial_payment?: boolean,
+    auto_adjust_late_payments?: boolean,
+    installments: {
+      amount: number,
+      days_before_departure: number
+    }[]
+  }
+}
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `uuid` | `string \| number` | Yes | — |
+| `title` | `string \| number \| null` | No | — |
+| `external_id` | `string \| number \| null` | No | — |
+| `organizer_id` | `string \| number \| null` | No | — |
+| `creator_id` | `string \| number \| null` | No | — |
+| `owner_id` | `string \| number \| null` | No | — |
+| `checkout_url` | `string \| number \| null` | No | — |
+| `start_date` | `string \| number \| null` | No | — |
+| `end_date` | `string \| number \| null` | No | — |
+| `currency` | `string \| number \| null` | No | — |
+| `participant_fees` | `string \| number \| null` | No | — |
+| `archived_at` | `string \| number \| null` | No | — |
+| `deactivated_at` | `string \| number \| null` | No | — |
+| `published_at` | `string \| number \| null` | No | — |
+| `package` | `object \| null` | No | — |
+| `status` | `string \| number \| null` | No | — |
+| `owner` | `object \| null` | No | — |
+| `created_at` | `string \| number \| null` | No | — |
+| `updated_at` | `string \| number \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="package full type">
+
+```text
+{
+  price?: number | string | null,
+  deposit?: number | string | null,
+  days_before_departure?: number | string | null,
+  payment_plan?: {
+    allow_auto_payment?: boolean | number | string | null,
+    allow_partial_payment?: boolean | number | string | null,
+    auto_adjust_late_payments?: boolean | number | string | null,
+    installments?: {
+      amount?: number | string | null,
+      days_before_departure?: number | string | null
+    }[] | null
+  } | null
+} | null
+```
+</Accordion>
+
+<Accordion title="owner full type">
+
+```text
+{
+  id?: string | number | null,
+  full_name?: string | number | null,
+  avatar_url?: string | number | null,
+  slug?: string | number | null
+} | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
