@@ -756,6 +756,7 @@ export const BaseProviders = [
 	'immich',
 	'jobtread',
 	'krisp',
+	'learndash',
 	'lessannoyingcrm',
 	'lofty',
 	'mautic',
@@ -2582,6 +2583,7 @@ export const ProviderDisplayNames = {
 	immich: 'Immich',
 	jobtread: 'JobTread',
 	krisp: 'Krisp',
+	learndash: 'LearnDash',
 	lessannoyingcrm: 'Less Annoying CRM',
 	lofty: 'Lofty',
 	mautic: 'Mautic',
@@ -4415,6 +4417,7 @@ export type AllProviders =
 	| 'immich'
 	| 'jobtread'
 	| 'krisp'
+	| 'learndash'
 	| 'lessannoyingcrm'
 	| 'lofty'
 	| 'mautic'
