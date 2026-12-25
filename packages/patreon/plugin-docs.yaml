@@ -2,7 +2,7 @@ displayName: Patreon
 domain: patreon.com
 category: social
 description: "Read Patreon campaigns, members, pledges and posts. Manage livestreams and receive signed events for memberships, pledges and posts."
-recommendedAuth: api_key
+recommendedAuth: managed
 connect:
   fields:
     api_key: { label: "Creator’s access token", required: true }
@@ -10,7 +10,13 @@ connect:
     op: identity.get
     args: { fields: {} }
 overviewNote: |
-  Register a v2 client on [Patreon’s Clients & API Keys page](https://www.patreon.com/portal/registration/register-clients). For your own campaign, paste the **Creator’s Access Token** as your API key. Replace this token when it expires. For other creators, use `oauth_2` with your client ID, client secret and registered redirect URI. Corsair refreshes OAuth tokens automatically. Patreon requires a verified email for sign-in.
+  Three ways to connect:
+
+  - **`managed`**: creators sign in with Patreon through Corsair Hub. There is no client to register, and Hub renews the token. It has no early access to Live.
+  - **`api_key`** (the default): the **Creator’s Access Token** of a v2 client from [Patreon’s Clients & API Keys page](https://www.patreon.com/portal/registration/register-clients). It reads your own campaign. Replace it when it expires.
+  - **`oauth_2`**: creators sign in through your own client. Set its redirect URI to `https://auth.corsair.dev/oauth/callback`. Corsair renews the token.
+
+  Patreon requires a verified email for sign-in.
 
   Start with `campaigns.list` and use the campaign ID for `members.list` or `posts.list`. A member ID identifies one membership and differs from a user ID. To page through a list, pass `meta.pagination.cursors.next` as `cursor` until that value is absent or null. Use `count` for the page size, up to 1,000. Requests that include pledge history can return at most 500 members per page.
 
