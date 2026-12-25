@@ -757,6 +757,7 @@ export const BaseProviders = [
 	'aiven',
 	'bitrise',
 	'confluent',
+	'gbif',
 	'hotmart',
 	'immich',
 	'invoiceninja',
@@ -2604,6 +2605,7 @@ export const ProviderDisplayNames = {
 	aiven: 'Aiven',
 	bitrise: 'Bitrise',
 	confluent: 'Confluent Cloud',
+	gbif: 'GBIF',
 	hotmart: 'Hotmart',
 	immich: 'Immich',
 	invoiceninja: 'Invoice Ninja',
@@ -4458,6 +4460,7 @@ export type AllProviders =
 	| 'aiven'
 	| 'bitrise'
 	| 'confluent'
+	| 'gbif'
 	| 'hotmart'
 	| 'immich'
 	| 'invoiceninja'

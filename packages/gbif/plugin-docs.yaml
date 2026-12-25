@@ -1,0 +1,114 @@
+displayName: "GBIF"
+domain: gbif.org
+category: publicdata
+description: "Search billions of records of plants, animals and fungi: where and when a species was seen, its names and classification, and the datasets behind it."
+credentialFree: true
+readmeAuthLine: "Public access. No credentials are required."
+overviewNote: |
+  [GBIF](https://www.gbif.org/) gathers records of life on Earth from museums, researchers and the public: more than three billion of them, with the names, datasets and institutions behind them. The plugin covers its [occurrence, taxon, registry, literature and geocode APIs](https://techdocs.gbif.org/en/openapi/). No account or key is needed for reading.
+
+  Start with `taxa.match` to turn a scientific name into a key, or `taxa.search` with `VERNACULAR` for a common name. Pass that key as `taxon_key` to `occurrences.search`, or to `occurrences.countBy` for totals by year, country or species. Both use the Catalogue of Life unless you give another `checklist_key`. A key only works with the list it came from.
+
+  A search returns up to 300 records a page and ends at 100,000. For more, make a download on [gbif.org](https://www.gbif.org/occurrence/search), which needs a free account there. `downloads.get` reads it. GBIF slows down callers when it is busy and answers 429.
+
+  Each dataset has its own licence: CC0, CC BY or CC BY-NC, which rules out commercial use. The licence is in every record, and `datasets.get` returns the citation. [Cite the datasets](https://www.gbif.org/citation-guidelines) you use.
+examples:
+  read:
+    path: occurrences.search
+    title: "Find records of pumas in the United States and Mexico"
+    args: {"taxon_key": ["4QHKG"], "country": ["US", "MX"], "year": "2020,2024", "has_coordinate": true, "limit": 2}
+apiExamples:
+  taxa.match:
+    args: {"scientific_name": "Puma concolor", "kingdom": "Animalia"}
+  taxa.search:
+    args: {"text": "puma", "search_in": ["VERNACULAR"], "rank": ["SPECIES"], "limit": 2}
+  taxa.suggest:
+    args: {"text": "puma con", "limit": 2}
+  taxa.get:
+    args: {"taxon_key": "4QHKG"}
+  taxa.getInfo:
+    args: {"taxon_key": "4QHKG"}
+  taxa.getClassification:
+    args: {"taxon_key": "4QHKG"}
+  taxa.listChildren:
+    args: {"taxon_key": "75F9", "limit": 2}
+  taxa.countSpecies:
+    args: {"taxon_key": "JKL"}
+  taxa.listRelated:
+    args: {"taxon_key": "4QHKG"}
+  taxa.listRoots:
+    args: {"limit": 2}
+  taxa.parseName:
+    args: {"names": ["Puma concolor Linnaeus, 1771"]}
+  checklists.list:
+    args: {}
+  checklists.get:
+    args: {}
+  checklists.getMetrics:
+    args: {}
+  occurrences.search:
+    args: {"taxon_key": ["4QHKG"], "country": ["US", "MX"], "year": "2020,2024", "has_coordinate": true, "limit": 2}
+  occurrences.countBy:
+    args: {"by": "year", "top": 3, "taxon_key": ["4QHKG"]}
+  occurrences.get:
+    args: {"occurrence_key": 5938145577}
+  occurrences.getVerbatim:
+    args: {"occurrence_key": 5938145577}
+  occurrences.listRelated:
+    args: {"occurrence_key": 5938079014}
+  occurrences.suggestValues:
+    args: {"field": "institutionCode", "text": "nhm", "limit": 3}
+  datasets.search:
+    args: {"text": "birds", "type": "OCCURRENCE", "publishing_country": "DK", "limit": 2}
+  datasets.get:
+    args: {"dataset_key": "50c9509d-22c7-4a22-a47d-8c48425ef4a7"}
+  datasets.findByDoi:
+    args: {"doi": "10.15468/ab3s5x"}
+  datasets.getMetadataFile:
+    args: {"dataset_key": "50c9509d-22c7-4a22-a47d-8c48425ef4a7"}
+  datasets.listDownloads:
+    args: {"dataset_key": "50c9509d-22c7-4a22-a47d-8c48425ef4a7", "limit": 2}
+  downloads.get:
+    args: {"download_key": "0016564-261214114630708"}
+  downloads.listDatasets:
+    args: {"download_key": "0016564-261214114630708", "limit": 2}
+  publishers.search:
+    args: {"text": "natural history museum", "limit": 2}
+  publishers.get:
+    args: {"publisher_key": "28eb1a3f-1c15-4a95-931a-4af90ecb574d"}
+  publishers.listDatasets:
+    args: {"publisher_key": "28eb1a3f-1c15-4a95-931a-4af90ecb574d", "limit": 1}
+  networks.search:
+    args: {"text": "ocean", "limit": 2}
+  networks.get:
+    args: {"network_key": "2b7c7b4f-4d4f-40d3-94de-c28b6fa054a6"}
+  networks.listDatasets:
+    args: {"network_key": "2b7c7b4f-4d4f-40d3-94de-c28b6fa054a6", "limit": 1}
+  nodes.search:
+    args: {"text": "biodiversity", "limit": 2}
+  nodes.getByCountry:
+    args: {"country": "DK"}
+  institutions.search:
+    args: {"text": "smithsonian", "country": "US", "limit": 2}
+  institutions.get:
+    args: {"institution_key": "f829b21c-976f-4e62-bad6-46d05af311f6"}
+  collections.search:
+    args: {"text": "herbarium", "country": "DK", "limit": 2}
+  collections.get:
+    args: {"collection_key": "592e39fd-7217-445d-b8ed-f6f6ac690ba1"}
+  literature.search:
+    args: {"text": "puma", "relevance": "GBIF_USED", "limit": 2}
+  regions.search:
+    args: {"text": "Toscana", "limit": 2}
+  regions.get:
+    args: {"region_id": "FRA.8_1"}
+  regions.listInside:
+    args: {"region_id": "FRA.8_1"}
+  regions.findByPoint:
+    args: {"latitude": 48.85, "longitude": 2.35}
+  reference.listNames:
+    args: {}
+  reference.listValues:
+    args: {"name": "BasisOfRecord"}
+  reference.listCountries:
+    args: {}

@@ -1,0 +1,208 @@
+---
+title: "GBIF API: Regions"
+sidebarTitle: "Regions"
+description: "GBIF API reference for Regions: 4 `gbif.api.*` operations with input and output types."
+robots: "noindex"
+---
+
+<Info>
+Part of the [GBIF API reference](/plugins/gbif/api), which lists every operation. **New to Corsair?** See [API access](/concepts/api), [authentication](/concepts/auth), and [error handling](/concepts/error-handling).
+</Info>
+
+## findByPoint
+
+`regions.findByPoint`
+
+Find the country, region and sea at a point.
+
+**Risk:** `read`
+
+```ts
+await corsair.gbif.api.regions.findByPoint({ latitude: 48.85, longitude: 2.35 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `latitude` | `number` | Yes | Latitude in degrees. |
+| `longitude` | `number` | Yes | Longitude in degrees. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id: string,
+  type: string,
+  title?: string | null,
+  source?: string | null,
+  isoCountryCode2Digit?: string | null,
+  distance?: number | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## get
+
+`regions.get`
+
+Read one region and the ones it lies in.
+
+**Risk:** `read`
+
+```ts
+await corsair.gbif.api.regions.get({ region_id: 'FRA.8_1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `region_id` | `string` | Yes | Region ID, such as FRA or FRA.8_1. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `id` | `string \| null` | No | — |
+| `name` | `string \| null` | No | — |
+| `gadmLevel` | `number \| null` | No | — |
+| `variantName` | `string[] \| null` | No | — |
+| `nonLatinName` | `string[] \| null` | No | — |
+| `type` | `string[] \| null` | No | — |
+| `englishType` | `string[] \| null` | No | — |
+| `higherRegions` | `object[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="higherRegions full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null
+}[] | null
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
+## listInside
+
+`regions.listInside`
+
+List the regions inside one.
+
+**Risk:** `read`
+
+```ts
+await corsair.gbif.api.regions.listInside({ region_id: 'FRA.8_1' });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `region_id` | `string` | Yes | Region ID, such as FRA or FRA.8_1. |
+
+
+
+**Output:** `object[]`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  gadmLevel?: number | null,
+  variantName?: string[] | null,
+  nonLatinName?: string[] | null,
+  type?: string[] | null,
+  englishType?: string[] | null,
+  higherRegions?: {
+    id?: string | null,
+    name?: string | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+---
+
+## search
+
+`regions.search`
+
+Search countries, provinces and districts by name, for their region ID (GADM).
+
+**Risk:** `read`
+
+```ts
+await corsair.gbif.api.regions.search({ text: 'Toscana', limit: 2 });
+```
+
+**Input**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `text` | `string` | No | Name of the region. |
+| `level` | `0 \| 1 \| 2 \| 3` | No | 0 is a country, 1 its first level, and so on. |
+| `inside` | `string` | No | Only regions inside this one, given by its ID. |
+| `limit` | `number` | No | How many results to return, up to 1000. The default is 20. |
+| `offset` | `number` | No | How many results to skip, for the next page. |
+
+
+
+**Output**
+
+| Name | Type | Required | Description |
+|------|------|----------|-------------|
+| `offset` | `number \| null` | No | — |
+| `limit` | `number \| null` | No | — |
+| `endOfRecords` | `boolean \| null` | No | — |
+| `count` | `number \| null` | No | — |
+| `results` | `object[]` | Yes | — |
+| `facets` | `any[] \| null` | No | — |
+
+<AccordionGroup>
+<Accordion title="results full type">
+
+```text
+{
+  id?: string | null,
+  name?: string | null,
+  gadmLevel?: number | null,
+  variantName?: string[] | null,
+  nonLatinName?: string[] | null,
+  type?: string[] | null,
+  englishType?: string[] | null,
+  higherRegions?: {
+    id?: string | null,
+    name?: string | null
+  }[] | null
+}[]
+```
+</Accordion>
+</AccordionGroup>
+
+
+
+---
+
