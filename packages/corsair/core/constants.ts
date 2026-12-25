@@ -786,6 +786,7 @@ export const BaseProviders = [
 	'strapi',
 	'systemeio',
 	'tawkto',
+	'teamupcalendar',
 	'tidio',
 	'unifi',
 	'hevy',
@@ -2628,6 +2629,7 @@ export const ProviderDisplayNames = {
 	strapi: 'Strapi',
 	systemeio: 'systeme.io',
 	tawkto: 'tawk.to',
+	teamupcalendar: 'Teamup Calendar',
 	tidio: 'Tidio',
 	unifi: 'UniFi',
 	hevy: 'Hevy',
@@ -4477,6 +4479,7 @@ export type AllProviders =
 	| 'strapi'
 	| 'systemeio'
 	| 'tawkto'
+	| 'teamupcalendar'
 	| 'tidio'
 	| 'unifi'
 	| 'hevy'
