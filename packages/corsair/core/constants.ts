@@ -1727,6 +1727,7 @@ export const BaseProviders = [
 	'webcrawlerapi',
 	'webex',
 	'webflow',
+	'webinargeek',
 	'webscraperio',
 	'webscrapingai',
 	'webvizio',
@@ -3534,6 +3535,7 @@ export const ProviderDisplayNames = {
 	webcrawlerapi: 'WebCrawlerAPI',
 	webex: 'Webex',
 	webflow: 'Webflow',
+	webinargeek: 'WebinarGeek',
 	webscraperio: 'WebScraper.io',
 	webscrapingai: 'WebScraping.AI',
 	webvizio: 'Webvizio',
@@ -5348,6 +5350,7 @@ export type AllProviders =
 	| 'webcrawlerapi'
 	| 'webex'
 	| 'webflow'
+	| 'webinargeek'
 	| 'webscraperio'
 	| 'webscrapingai'
 	| 'webvizio'
