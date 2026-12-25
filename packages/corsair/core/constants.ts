@@ -491,6 +491,7 @@ export const BaseProviders = [
 	'docuseal',
 	'docusign',
 	'dodopayments',
+	'dolibarr',
 	'domo',
 	'donately',
 	'doppler',
@@ -2440,6 +2441,7 @@ export const ProviderDisplayNames = {
 	docuseal: 'DocuSeal',
 	docusign: 'DocuSign',
 	dodopayments: 'Dodo Payments',
+	dolibarr: 'Dolibarr',
 	domo: 'Domo',
 	donately: 'Donately',
 	doppler: 'Doppler',
@@ -4396,6 +4398,7 @@ export type AllProviders =
 	| 'docuseal'
 	| 'docusign'
 	| 'dodopayments'
+	| 'dolibarr'
 	| 'domo'
 	| 'donately'
 	| 'doppler'

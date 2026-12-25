@@ -1,0 +1,163 @@
+---
+title: "Dolibarr plugin"
+sidebarTitle: "Overview"
+description: "Run your own Dolibarr ERP and CRM: look up customers, contacts, products and stock, write proposals, orders and invoices, book payments, plan projects and tasks, and follow tickets, expense reports, leave requests and members."
+---
+
+Use **Dolibarr** through Corsair: one client, typed API calls.
+
+An administrator first switches the API on in Dolibarr under Home &gt; Setup &gt; Modules ("API / Web services (REST server)"). Then open the user Corsair should act as, choose Modify, generate a key in the field "Key for API" and save. The server address is the one you open Dolibarr at, such as https://erp.example.org. Corsair has to reach it over HTTPS, from the internet unless you run Corsair yourself.
+
+Made for Dolibarr 24.0.2 and later; the files of interventions can be listed from 24.0.4 on. Older versions lack a part of it. Corsair sees and changes what the user of the key may, so a user of its own with fitting permissions is best. Only the parts of Dolibarr whose modules are switched on answer.
+
+Proposals, orders and invoices start as drafts. A draft can be changed and has a number such as (PROV12); validating it gives the final number. Each change of state reads the record first: when it is in that state already nothing is sent and changed is false, and from any other state than the text names it is refused. Prices are without tax unless the field says otherwise, and in the main currency of your Dolibarr. A document in another currency has its totals in that currency too, in the fields that start with multicurrency.
+
+Dolibarr does not hold back a second call: two at the same moment can both be booked, and changes of one line at the same time overwrite each other. Your Dolibarr can also be set up so that one step starts another, such as an order from a signed proposal; the operations say where.
+
+Records name each other by id. Replies show the fields that hold something. Dolibarr removes HTML and double quotes from most texts, but keeps simple HTML in notes and descriptions.
+
+Dolibarr can email people about what happens to a record, as your notifications are set up. Operations that can cause such an email are marked as destructive.
+
+Days are read for a server in a time zone from UTC-10 to UTC+13. A few fields give a time as text in the time zone of the server, which their descriptions say.
+
+The webhooks of Dolibarr are not signed, so there are no events. Setup, permissions, passwords and salaries are left out on purpose.
+
+[Dolibarr API reference](https://wiki.dolibarr.org/index.php?title=Module_Web_Services_API_REST_(developer))
+
+**What you get:**
+
+- 233 typed API operations
+
+## Setup
+
+<Steps>
+
+<Step title="Install">
+<CodeGroup>
+```bash npm
+npm install corsair @corsair-dev/dolibarr better-sqlite3
+npm install --save-dev @types/better-sqlite3
+```
+```bash yarn
+yarn add corsair @corsair-dev/dolibarr better-sqlite3
+yarn add --dev @types/better-sqlite3
+```
+```bash pnpm
+pnpm install corsair @corsair-dev/dolibarr better-sqlite3
+pnpm install --save-dev @types/better-sqlite3
+```
+```bash bun
+bun add corsair @corsair-dev/dolibarr better-sqlite3
+bun add --dev @types/better-sqlite3
+```
+</CodeGroup>
+
+</Step>
+
+<Step title="Add the plugin">
+```ts corsair.ts
+import Database from 'better-sqlite3';
+import { createCorsair } from 'corsair';
+import { dolibarr } from '@corsair-dev/dolibarr';
+
+export const corsair = createCorsair({
+	plugins: [
+		dolibarr({
+			authType: 'api_key',
+		}),
+	],
+	database: new Database('corsair.db'),
+	kek: process.env.CORSAIR_KEK!,
+	multiTenancy: true,
+	hub: {
+		projectApiKey: process.env.CORSAIR_API_KEY!,
+		signingSecret: process.env.CORSAIR_SIGNING_SECRET!,
+	},
+});
+```
+
+With `multiTenancy: true`, scope calls with `corsair.withTenant(id)`. See [Quick start](/quick-start) for KEK + Hub keys, and [Multi-tenancy](/concepts/multi-tenancy) for account isolation.
+
+</Step>
+
+<Step title="Choose authentication">
+<Tabs>
+<Tab title="API Key (Recommended)">
+
+Before the first authenticated call, store the Dolibarr credentials for the selected tenant and account. Supply `api_key`, `base_url`. With Hub, enter the values together on the connect page. Keep secrets out of shell arguments. See [API key auth](/concepts/api-key).
+
+```ts
+dolibarr({
+	authType: 'api_key',
+})
+```
+
+More: [API Key](/concepts/api-key)
+
+</Tab>
+</Tabs>
+
+</Step>
+
+<Step title="Connect a tenant">
+Mint a connect link and send the tenant to it. Hub hosts the page and delivers the result to your app — see [Connect / OAuth](/management/connect).
+
+```ts
+const { connectUrl } = await corsair.manage.connect.createLink({
+	plugin: 'dolibarr',
+	tenantId: 'acme',
+});
+// redirect the user's browser to connectUrl
+```
+
+</Step>
+
+</Steps>
+
+## Example API calls
+
+**Find unpaid invoices that are due**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.dolibarr.api.invoices.list({
+	filter: [{ field: 'status', op: 'eq', value: 1 }, { field: 'date_lim_reglement', op: 'lt', value: '2026-12-25' }],
+	sort: 'date_lim_reglement',
+	limit: 20,
+});
+```
+
+
+**Draft a proposal**
+
+```ts
+const tenant = corsair.withTenant('acme');
+await tenant.dolibarr.api.proposals.create({
+	socid: 12,
+	date: '2027-01-10',
+	duree_validite: 30,
+	lines: [{
+		desc: 'Office chair',
+		qty: 2,
+		subprice: 120,
+		tva_tx: 19,
+	}],
+});
+```
+
+
+See the full list on the [API](/plugins/dolibarr/api) page.
+
+## What's next
+
+<CardGroup cols={2}>
+  <Card title="API reference" href="/plugins/dolibarr/api">
+    Every `dolibarr.api.*` operation with input and output types.
+  </Card>
+  <Card title="Connect / OAuth" href="/management/connect">
+    createLink, Hub delivery, and tenant connect flows.
+  </Card>
+  <Card title="Use with agents" href="/mcp-adapters/mcp-adapters">
+    Expose this plugin's operations as MCP tools.
+  </Card>
+</CardGroup>
