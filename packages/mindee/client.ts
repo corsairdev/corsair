@@ -21,7 +21,7 @@ function problem(status: number, body: unknown, id: string): Problem {
 			(status === 401
 				? 'the API key was not accepted'
 				: status === 404 && /^(jobs|results)\./.test(id)
-					? 'there is nothing with this id, or Mindee has deleted it. Results are kept for 1 to 24 hours'
+					? 'there is nothing with this id, or Mindee has deleted it. Results are kept for 1 to 24 hours, or until they are fetched or sent to a webhook once'
 					: undefined),
 		code,
 		fields: (Array.isArray(errors) ? errors : []).map((one) =>
@@ -64,6 +64,25 @@ export async function send(resolved: string, id: Id, args: Loose) {
 	// Without this a finished job redirects to its result.
 	if (id === 'jobs.get') return call(args, { redirect: 'false' });
 	if (id === 'models.list') return hosts(await call(args));
+	if (id === 'ragDocuments.update' && args.annotation) {
+		const { annotation } = Object(
+			await run(
+				id,
+				{ ...routes['ragDocuments.get'], riskLevel: 'read' },
+				target,
+				args,
+				problem,
+			),
+		);
+		const given = Object(Object(args.annotation).fields);
+		const missing = Object.keys(Object(Object(annotation).fields)).filter(
+			(name) => !Object.hasOwn(given, name),
+		);
+		if (missing.length)
+			throw new Error(
+				`Mindee ${id}: the annotation has to have all fields of the document. Missing: ${missing.slice(0, 20).join(', ')}. Nothing was changed.`,
+			);
+	}
 	if (!id.startsWith('documents.')) return call(args);
 	const {
 		webhook_ids,

@@ -206,9 +206,54 @@ test('takes an annotation back as ragDocuments.get gave it', async () => {
 		document_id,
 		annotation: got.annotation as typeof annotation,
 	});
-	expect(asked().method).toBe('PATCH');
-	expect(asked().body).toEqual({ annotation });
+	expect(mock.mock.calls.map(([, init]) => init?.method)).toEqual([
+		'GET',
+		'PATCH',
+	]);
+	expect(JSON.parse(String(mock.mock.calls[1]?.[1]?.body))).toEqual({
+		annotation,
+	});
+	mock.mockClear();
+	const { date, ...others } = annotation.fields;
+	await expect(
+		app().ragDocuments.update({
+			document_id,
+			annotation: { fields: { date } },
+		}),
+	).rejects.toThrow('Missing: locale, taxes, notes. Nothing was changed.');
+	expect(Object.keys(others)).toHaveLength(3);
+	expect(mock.mock.calls.map(([, init]) => init?.method)).toEqual(['GET']);
 });
+
+test('switches an example document without reading it first', async () => {
+	mock.mockResolvedValue(json({ id: document_id, status: 'Processing' }));
+	await app().ragDocuments.update({ document_id, status: 'Active' });
+	expect(asked().method).toBe('PATCH');
+	expect(asked().body).toEqual({ status: 'Active' });
+});
+
+const kinds = [
+	['getExtraction', { fields: { total: null } }],
+	['getClassification', { classification: 7 }],
+	['getCrops', { crops: null }],
+	['getSplits', { splits: 'none' }],
+	['getText', { pages: [null] }],
+	['getIdentity', { checks: [null] }],
+] as const;
+test.each(kinds)(
+	'results.%s gives a paid result with an odd field as it came',
+	async (name, result) => {
+		const reply = { inference: { id: 'a', result } };
+		mock.mockImplementation(async () => json(reply));
+		await expect(app().results[name]({ inference_id: 'a' })).resolves.toEqual(
+			reply,
+		);
+		mock.mockImplementation(async () => json({ inference: { id: 'a' } }));
+		await expect(app().results[name]({ inference_id: 'a' })).rejects.toThrow(
+			'a shape this operation does not know',
+		);
+	},
+);
 
 test.each([
 	['no file', () => app().documents.crop({ model_id } as never)],
@@ -226,6 +271,41 @@ test.each([
 			}),
 	],
 	['nothing to change', () => app().ragDocuments.update({ document_id })],
+	[
+		'an annotation without fields',
+		() =>
+			app().ragDocuments.update({
+				document_id,
+				annotation: { fields: {} },
+				status: 'Active',
+			}),
+	],
+	[
+		'a field that does not say whether it is used',
+		() =>
+			app().ragDocuments.update({
+				document_id,
+				annotation: { fields: { po_number: { value: '2412' } } } as never,
+			}),
+	],
+	[
+		'an empty list of fields',
+		() =>
+			app().documents.extract({
+				model_id,
+				file: pdf,
+				replace_fields: { fields: [] },
+			}),
+	],
+	[
+		'a day that does not exist',
+		() =>
+			app().documents.verifyIdentity({
+				model_id,
+				files: [pdf],
+				declarative_data: { date_of_birth: '2020-02-31' },
+			}),
+	],
 ])('refuses %s', async (_, ask) => {
 	await expect(ask()).rejects.toThrow();
 	expect(mock).not.toHaveBeenCalled();
@@ -253,7 +333,12 @@ test.each([
 		{ code: '422-024', errors: [] },
 		'at least one field is selected',
 	],
-	['results.getText', 404, { code: '404-001' }, 'kept for 1 to 24 hours'],
+	[
+		'results.getText',
+		404,
+		{ code: '404-001' },
+		'fetched or sent to a webhook once',
+	],
 	['models.list', 502, '<html>', '(502): the server had a fault'],
 ] as const)('explains %s %s', async (id, status, body, text) => {
 	mock.mockImplementation(async () => json(body, status));

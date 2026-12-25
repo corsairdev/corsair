@@ -48,7 +48,7 @@ const deliveries: [string, string, object][] = [
 		}),
 		{
 			files: [{ name: 'front.jpg' }, { name: 'back.jpg' }],
-			result: { checks: [], extractions: [], is_accepted: false },
+			result: undefined,
 		},
 	],
 	[
@@ -101,7 +101,11 @@ it.each(deliveries)('verifies and reads %s', async (name, rawBody, data) => {
 	const got = before.mock.calls[0]?.[1].payload;
 	expect(webhookSchemas[name]?.payload.strict().parse(got)).toEqual(got);
 	expect(result.response).toMatchObject({ success: true });
-	expect(after.mock.calls[0]?.[1]).toMatchObject({ data });
+	const { result: kept, ...rest } = Object(data);
+	expect(after.mock.calls[0]?.[1]).toMatchObject({
+		data: kept === undefined ? rest : data,
+	});
+	expect('result' in got).toBe(kept !== undefined);
 });
 
 it('runs no hook for a delivery with a wrong signature', async () => {

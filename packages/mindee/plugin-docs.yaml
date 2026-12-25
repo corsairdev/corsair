@@ -24,9 +24,10 @@ overviewNote: 'In Mindee, open Settings, then API Keys, and create a key. Copy i
   jobs.get until it is Processed, then read the result, or let Mindee send the result to a webhook. A webhook is
   made on the page of the model in Mindee, where you also copy its signing secret. With one Mindee account for everyone,
   give it to the plugin as webhookSecret. With an account for each of your customers, save it with the key of that
-  customer as webhook_signature. Then give the id of the webhook in webhook_ids when you send a file. Each webhook
-  has a secret of its own, so use one webhook for each connection. Mindee sends a result again when your server
-  does not answer with 200, so skip an inferenceId you have seen.
+  customer as webhook_signature. Then give the id of the webhook in webhook_ids when you send a file. A webhook
+  belongs to one model and has a secret of its own, and a connection holds one secret. So a connection gets the
+  events of one model, and the results of other models are read with the results operations. Mindee sends a result
+  again when your server does not answer with 200, so skip an inferenceId you have seen.
 
 
   [Mindee API reference](https://docs.mindee.com/integrations/api-reference)'
@@ -85,8 +86,11 @@ apiExamples:
       model_id: afde5151-aa11-aa11-9289-fa04e50ca3b9
       files:
       - base64: SGVsbG8=
-        filename: invoice.pdf
-        contentType: application/pdf
+        filename: front.jpg
+        contentType: image/jpeg
+      - base64: SGVsbG8=
+        filename: back.jpg
+        contentType: image/jpeg
   jobs.get:
     args:
       job_id: 12345678-1234-1234-1234-123456789ABC

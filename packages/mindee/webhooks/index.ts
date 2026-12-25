@@ -19,7 +19,7 @@ type Event = keyof typeof events;
 
 const descriptions: Record<(typeof events)[Event], string> = {
 	'documents.processed':
-		'Mindee has finished a file. Carries the result, in the form the results operations give it.',
+		'Mindee has finished a file. Carries the result, in the form the results operations give it. For an identity check it carries only the ids, so read that one with results.getIdentity, and do not let the model delete results once fetched.',
 	'documents.failed': 'Mindee could not process a file, with the reason.',
 };
 
@@ -55,7 +55,7 @@ const normalized = z.object({
 	jobId: words,
 	modelId: z.string(),
 	files: z.array(named),
-	// Which fields a result has depends on the model.
+	/** Not given for an identity check. Which fields a result has depends on the model. */
 	result: z.record(z.string(), z.unknown()).optional(),
 	error: z.object({ code: words, title: words, detail: words }).nullish(),
 });
@@ -63,15 +63,18 @@ const normalized = z.object({
 /** Mindee sends no event name, but only a failure has its ids at the top. */
 function read(body: z.output<typeof incoming>): Payload {
 	const done = processed.safeParse(body).data?.inference;
-	if (done)
+	if (done) {
+		// What an identity check says about a person stays with Mindee until it is asked for.
+		const personal = 'checks' in done.result || 'is_accepted' in done.result;
 		return {
 			event: 'processed',
 			inferenceId: done.id,
 			jobId: done.job?.id,
 			modelId: done.model.id,
 			files: done.files ?? (done.file ? [done.file] : []),
-			result: done.result,
+			...(personal ? {} : { result: done.result }),
 		};
+	}
 	const { inference_id, model_id, file_name, file_alias, error } =
 		failed.parse(body);
 	return {

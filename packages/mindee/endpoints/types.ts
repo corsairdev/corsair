@@ -5,7 +5,8 @@ import { z } from 'zod';
 const segment = z
 	.union([z.string().min(1), z.number()])
 	.refine(
-		(value) => !/^\.{1,2}$|[\\/\u0000-\u001f\u007f]/.test(String(value)),
+		(value) =>
+			!/^\.{1,2}$|[\\/%?#;\s\u0000-\u001f\u007f]|\[set\]/i.test(String(value)),
 		'Not a valid id',
 	);
 /** Ids are accepted as text or as a number, so one read from a reply works as it is. */
@@ -16,6 +17,13 @@ const count = z.union([z.number(), z.string()]);
 const flag = z.union([z.boolean(), z.number(), z.string()]);
 // Values read from the document: which fields there are depends on the model.
 const open = z.json();
+// One entry for each field of the model.
+const map = z.record(z.string(), z.json());
+// A result is paid for, and Mindee can have deleted it once it is read.
+// So one odd field in it must not hide the rest.
+const reading = z.looseObject({
+	inference: z.looseObject({ id: z.string(), result: map }),
+});
 
 const simpleFieldAnnotationConfigurationInput = z.strictObject({
 	value: z
@@ -24,7 +32,6 @@ const simpleFieldAnnotationConfigurationInput = z.strictObject({
 		.describe('Annotated value for a simple (non-nested) field.'),
 	selected: z
 		.boolean()
-		.optional()
 		.describe(
 			'When true, use the RAG information for the final result. When false, use the Data Schema information.',
 		),
@@ -56,7 +63,6 @@ const objectFieldAnnotationConfigurationInput = z.strictObject({
 		),
 	selected: z
 		.boolean()
-		.optional()
 		.describe(
 			'When true, use the RAG information for the final result. When false, use the Data Schema information.',
 		),
@@ -87,7 +93,6 @@ const listFieldAnnotationConfigurationInput = z.strictObject({
 		),
 	selected: z
 		.boolean()
-		.optional()
 		.describe(
 			'When true, use the RAG information for the final result. When false, use the Data Schema information.',
 		),
@@ -616,7 +621,9 @@ export const mindeeEndpointInputSchemas = {
 		model_id: id.describe(
 			'Id of the model, from models.list. Its model_type has to fit this operation.',
 		),
-		file: FileInputSchema.describe('The file: a PDF, a photo or a scan.'),
+		file: FileInputSchema.describe(
+			'The file: a PDF without a password, or a JPEG, PNG, WebP, TIFF or HEIC picture, up to 50 MB here. Trial accounts take up to 10 pages.',
+		),
 		alias: z
 			.string()
 			.optional()
@@ -627,7 +634,9 @@ export const mindeeEndpointInputSchemas = {
 			.array(id)
 			.min(1)
 			.optional()
-			.describe('Ids of webhooks to send the result to, from models.list.'),
+			.describe(
+				'Ids of webhooks to send the result to, from models.list. The whole result goes to that address, personal data included.',
+			),
 		replace_fields: z
 			.strictObject({
 				fields: z
@@ -673,7 +682,8 @@ export const mindeeEndpointInputSchemas = {
 								.optional(),
 						}),
 					)
-					.describe('All fields in the Data Schema.'),
+					.min(1)
+					.describe('At least one.'),
 			})
 			.optional()
 			.describe(
@@ -682,20 +692,26 @@ export const mindeeEndpointInputSchemas = {
 		raw_text: z
 			.boolean()
 			.optional()
-			.describe('Also return the whole text of the document.'),
+			.describe(
+				'Also return the whole text of the document. Left out, the setting of the model counts.',
+			),
 		polygon: z
 			.boolean()
 			.optional()
-			.describe('Also return where on the page each value is.'),
+			.describe(
+				'Also return where on the page each value is. Left out, the setting of the model counts.',
+			),
 		confidence: z
 			.boolean()
 			.optional()
-			.describe('Also return how sure each value is.'),
+			.describe(
+				'Also return how sure each value is. Left out, the setting of the model counts.',
+			),
 		rag: z
 			.boolean()
 			.optional()
 			.describe(
-				'Use the active example documents of the model, see ragDocuments.list.',
+				'Use the active example documents of the model, see ragDocuments.list. Left out, the setting of the model counts.',
 			),
 		text_context: z
 			.string()
@@ -708,7 +724,9 @@ export const mindeeEndpointInputSchemas = {
 		model_id: id.describe(
 			'Id of the model, from models.list. Its model_type has to fit this operation.',
 		),
-		file: FileInputSchema.describe('The file: a PDF, a photo or a scan.'),
+		file: FileInputSchema.describe(
+			'The file: a PDF without a password, or a JPEG, PNG, WebP, TIFF or HEIC picture, up to 50 MB here. Trial accounts take up to 10 pages.',
+		),
 		alias: z
 			.string()
 			.optional()
@@ -719,7 +737,9 @@ export const mindeeEndpointInputSchemas = {
 			.array(id)
 			.min(1)
 			.optional()
-			.describe('Ids of webhooks to send the result to, from models.list.'),
+			.describe(
+				'Ids of webhooks to send the result to, from models.list. The whole result goes to that address, personal data included.',
+			),
 		replace_classes: z
 			.strictObject({
 				classification_values: z
@@ -748,7 +768,9 @@ export const mindeeEndpointInputSchemas = {
 		model_id: id.describe(
 			'Id of the model, from models.list. Its model_type has to fit this operation.',
 		),
-		file: FileInputSchema.describe('The file: a PDF, a photo or a scan.'),
+		file: FileInputSchema.describe(
+			'The file: a PDF without a password, or a JPEG, PNG, WebP, TIFF or HEIC picture, up to 50 MB here. Trial accounts take up to 10 pages.',
+		),
 		alias: z
 			.string()
 			.optional()
@@ -759,7 +781,9 @@ export const mindeeEndpointInputSchemas = {
 			.array(id)
 			.min(1)
 			.optional()
-			.describe('Ids of webhooks to send the result to, from models.list.'),
+			.describe(
+				'Ids of webhooks to send the result to, from models.list. The whole result goes to that address, personal data included.',
+			),
 		replace_classes: z
 			.strictObject({
 				classification_values: z
@@ -788,7 +812,9 @@ export const mindeeEndpointInputSchemas = {
 		model_id: id.describe(
 			'Id of the model, from models.list. Its model_type has to fit this operation.',
 		),
-		file: FileInputSchema.describe('The file: a PDF, a photo or a scan.'),
+		file: FileInputSchema.describe(
+			'The file: a PDF without a password, or a JPEG, PNG, WebP, TIFF or HEIC picture, up to 50 MB here. Trial accounts take up to 10 pages.',
+		),
 		alias: z
 			.string()
 			.optional()
@@ -799,7 +825,9 @@ export const mindeeEndpointInputSchemas = {
 			.array(id)
 			.min(1)
 			.optional()
-			.describe('Ids of webhooks to send the result to, from models.list.'),
+			.describe(
+				'Ids of webhooks to send the result to, from models.list. The whole result goes to that address, personal data included.',
+			),
 		replace_classes: z
 			.strictObject({
 				classification_values: z
@@ -828,7 +856,9 @@ export const mindeeEndpointInputSchemas = {
 		model_id: id.describe(
 			'Id of the model, from models.list. Its model_type has to fit this operation.',
 		),
-		file: FileInputSchema.describe('The file: a PDF, a photo or a scan.'),
+		file: FileInputSchema.describe(
+			'The file: a PDF without a password, or a JPEG, PNG, WebP, TIFF or HEIC picture, up to 50 MB here. Trial accounts take up to 10 pages.',
+		),
 		alias: z
 			.string()
 			.optional()
@@ -839,7 +869,9 @@ export const mindeeEndpointInputSchemas = {
 			.array(id)
 			.min(1)
 			.optional()
-			.describe('Ids of webhooks to send the result to, from models.list.'),
+			.describe(
+				'Ids of webhooks to send the result to, from models.list. The whole result goes to that address, personal data included.',
+			),
 	}),
 	'documents.verifyIdentity': z.strictObject({
 		model_id: id.describe(
@@ -849,7 +881,9 @@ export const mindeeEndpointInputSchemas = {
 			.array(FileInputSchema)
 			.min(1)
 			.max(2)
-			.describe('One file, or the front and the back.'),
+			.describe(
+				'Both sides of the document, in one file or two, with at most 6 pages.',
+			),
 		alias: z
 			.string()
 			.optional()
@@ -860,7 +894,9 @@ export const mindeeEndpointInputSchemas = {
 			.array(id)
 			.min(1)
 			.optional()
-			.describe('Ids of webhooks to send the result to, from models.list.'),
+			.describe(
+				'Ids of webhooks to send the result to, from models.list. The whole result goes to that address, personal data included.',
+			),
 		declarative_data: z
 			.strictObject({
 				given_names: z
@@ -884,8 +920,8 @@ export const mindeeEndpointInputSchemas = {
 					.describe(
 						'Customary (usage) name of the holder, when printed apart from the birth name.',
 					),
-				date_of_birth: z
-					.string()
+				date_of_birth: z.iso
+					.date()
 					.optional()
 					.describe('Date of birth, formatted YYYY-MM-DD.'),
 				place_of_birth: z
@@ -910,12 +946,12 @@ export const mindeeEndpointInputSchemas = {
 					.describe(
 						'Document number, compared without spaces, dashes or case.',
 					),
-				date_of_issue: z
-					.string()
+				date_of_issue: z.iso
+					.date()
 					.optional()
 					.describe('Date of issue, formatted YYYY-MM-DD.'),
-				date_of_expiry: z
-					.string()
+				date_of_expiry: z.iso
+					.date()
 					.optional()
 					.describe('Date of expiry, formatted YYYY-MM-DD.'),
 				authority: z
@@ -1008,13 +1044,17 @@ export const mindeeEndpointInputSchemas = {
 			annotation: ragAnnotationConfigurationInput
 				.optional()
 				.describe(
-					'The right values, as ragDocuments.get shows them. Give all fields: Mindee does not say what happens to the ones left out. selected decides whether a field is used.',
+					'The right values, as ragDocuments.get shows them. All annotation data must be updated in a single call, so give every field of the document. selected decides whether a field is used for later extractions.',
 				),
 			status: z.enum(['Draft', 'Active']).optional(),
 		})
 		.refine(
 			(v) => v.annotation !== undefined || v.status !== undefined,
 			'Give annotation or status',
+		)
+		.refine(
+			(v) => !v.annotation || Object.keys(v.annotation.fields).length > 0,
+			'Give the fields of the annotation',
 		),
 	'ragDocuments.delete': z.strictObject({
 		document_id: segment.describe(
@@ -1035,18 +1075,30 @@ export const mindeeEndpointOutputSchemas = {
 	'documents.readText': z.looseObject({ job: jobReply }),
 	'documents.verifyIdentity': z.looseObject({ job: jobReply }),
 	'jobs.get': z.looseObject({ job: jobReply }),
-	'results.getExtraction': z.looseObject({
-		inference: extractionInferenceReply,
-	}),
-	'results.getClassification': z.looseObject({
-		inference: classificationInferenceReply,
-	}),
-	'results.getCrops': z.looseObject({ inference: cropInferenceReply }),
-	'results.getSplits': z.looseObject({ inference: splitInferenceReply }),
-	'results.getText': z.looseObject({ inference: ocrinferenceReply }),
-	'results.getIdentity': z.looseObject({
-		inference: idverificationInferenceReply,
-	}),
+	'results.getExtraction': z
+		.union([z.looseObject({ inference: extractionInferenceReply }), reading])
+		.refine((reply) => reading.safeParse(reply).success),
+	'results.getClassification': z
+		.union([
+			z.looseObject({ inference: classificationInferenceReply }),
+			reading,
+		])
+		.refine((reply) => reading.safeParse(reply).success),
+	'results.getCrops': z
+		.union([z.looseObject({ inference: cropInferenceReply }), reading])
+		.refine((reply) => reading.safeParse(reply).success),
+	'results.getSplits': z
+		.union([z.looseObject({ inference: splitInferenceReply }), reading])
+		.refine((reply) => reading.safeParse(reply).success),
+	'results.getText': z
+		.union([z.looseObject({ inference: ocrinferenceReply }), reading])
+		.refine((reply) => reading.safeParse(reply).success),
+	'results.getIdentity': z
+		.union([
+			z.looseObject({ inference: idverificationInferenceReply }),
+			reading,
+		])
+		.refine((reply) => reading.safeParse(reply).success),
 	'models.list': z.looseObject({
 		models: z.array(organizationModelReply),
 		pagination: publicPaginationMetadataReply.nullish(),
