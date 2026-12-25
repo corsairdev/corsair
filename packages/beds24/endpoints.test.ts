@@ -233,6 +233,7 @@ it('takes a change without an answer as done, and says when it cannot read one',
 			['<html></html>', 'its reply could not be read'],
 			['{"id":', 'its reply could not be read'],
 			['{"error":"private"}', 'the answer reports an error'],
+			['false', 'a shape this operation does not know'],
 		] as const) {
 			mock.mockResolvedValueOnce(new Response(body));
 			const error: Error = await call(c.id, c.args).then(
@@ -287,13 +288,14 @@ it('takes no refusal inside a good status for a result', async () => {
 
 it('warns about an unclear write and hides the cause', async () => {
 	for (const c of wire.filter((v) => v.risk !== 'read')) {
-		mock.mockRejectedValueOnce(new Error('private address'));
+		mock.mockClear().mockRejectedValueOnce(new Error('private address'));
 		const error: Error = await call(c.id, c.args).then(
 			() => new Error('no failure'),
 			(e) => e,
 		);
 		expect(error.message).toContain('Check the outcome before retrying.');
 		expect(error.message).not.toContain('private');
+		expect(mock).toHaveBeenCalledTimes(1);
 	}
 });
 

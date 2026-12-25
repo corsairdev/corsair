@@ -32,6 +32,7 @@ const TOKEN: Route = {
 	description: '',
 };
 
+// Whatever a failed call threw.
 const refused = (error: unknown) =>
 	error instanceof ApiError && error.status === 401;
 
@@ -231,9 +232,11 @@ export async function send(resolved: string, id: Id, args: Loose) {
 	const first = enter(saved, place);
 	let reply = await call(await first.token).catch(async (error) => {
 		// Without a valid token nothing was done, so a change is safe to send again.
-		if (!refused(error) || !first.minted) throw error;
+		if (!refused(error)) throw error;
 		// Another call may have renewed it by now.
 		if (tokens.get(place) === first) tokens.delete(place);
+		// The saved token itself was refused. The next call tries the exchange again.
+		if (!first.minted) throw error;
 		return call(await enter(saved, place).token);
 	});
 	if (id === 'account.get' && Object(reply).validToken !== true)

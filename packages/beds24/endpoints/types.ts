@@ -689,17 +689,7 @@ const unitBookingsReply = z.looseObject({
 	propertyId: text.nullish(),
 	name: text.nullish(),
 	qty: count.nullish(),
-	unitBookings: z
-		.looseObject({
-			'2021-01-01': z
-				.looseObject({
-					'1': count.nullish(),
-					'2': count.nullish(),
-					unassigned: count.nullish(),
-				})
-				.nullish(),
-		})
-		.nullish(),
+	unitBookings: z.record(z.string(), z.record(z.string(), count)).nullish(),
 });
 const fixedPriceReply = z.looseObject({
 	id: text.nullish(),

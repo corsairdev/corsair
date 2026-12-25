@@ -89,6 +89,34 @@ test('refuses a wrong key with status 401, though Beds24 answers 200', async () 
 	await expect(failed).rejects.toThrow('credentials were not accepted');
 });
 
+test('tries the exchange again after a saved token was refused', async () => {
+	const { accounts } = app();
+	mock.mockResolvedValueOnce(wrong()).mockResolvedValueOnce(wrong());
+	await expect(accounts.list({})).rejects.toMatchObject({ status: 401 });
+	mock.mockResolvedValueOnce(granted('one')).mockResolvedValueOnce(json(data));
+	await expect(accounts.list({})).resolves.toEqual(data);
+	expect(mock).toHaveBeenCalledTimes(4);
+	expect(header(3)).toBe('one');
+});
+
+test('checks the bookings of units on every day', async () => {
+	const { inventory } = app();
+	const reply = (unit: object) => ({
+		success: true,
+		data: [{ roomId: 1, unitBookings: { '2027-03-01': unit } }],
+	});
+	mock
+		.mockResolvedValueOnce(granted('one'))
+		.mockResolvedValueOnce(json(reply({ '1': 2 })))
+		.mockResolvedValueOnce(json(reply(['none'])));
+	await expect(inventory.listUnitBookings({ roomId: [1] })).resolves.toEqual(
+		reply({ '1': 2 }),
+	);
+	await expect(inventory.listUnitBookings({ roomId: [1] })).rejects.toThrow(
+		'shape',
+	);
+});
+
 test('does not take a fault of the sign-in for a long life token', async () => {
 	mock.mockResolvedValueOnce(json({}, 503));
 	await expect(app().accounts.list({})).rejects.toMatchObject({ status: 503 });
