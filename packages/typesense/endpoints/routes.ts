@@ -217,7 +217,7 @@ export const routes = {
 		path: '/collections/{collectionName}/documents',
 		query: ['filter_by'],
 		description:
-			'Set the same fields on every document that matches filter_by. Check the match with documents.search first.',
+			'Set the same fields on every document that matches filter_by. The filter * changes every document. Check the match with documents.search first.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -225,7 +225,8 @@ export const routes = {
 		method: 'DELETE',
 		path: '/collections/{collectionName}/documents/{documentId}',
 		query: ['ignore_not_found'],
-		description: "Delete one document. This can't be undone.",
+		description:
+			"Delete one document. Documents in other collections that reference it are deleted too, unless their reference field has cascade_delete false. This can't be undone.",
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -234,7 +235,7 @@ export const routes = {
 		path: '/collections/{collectionName}/documents',
 		query: ['filter_by', 'batch_size'],
 		description:
-			"Delete every document that matches filter_by. This can't be undone. Check the match with documents.search first.",
+			"Delete every document that matches filter_by. Documents in other collections that reference them are deleted too, unless their reference field has cascade_delete false. This can't be undone. Check the match with documents.search first.",
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -324,8 +325,9 @@ export const routes = {
 		method: 'PUT',
 		path: '/synonym_sets/{synonymSetName}/items/{itemId}',
 		query: [],
-		description: 'Add one synonym item, or replace the one with this ID.',
-		riskLevel: 'write',
+		description:
+			'Add one synonym item, or replace the one with this ID as a whole. Live searches change at once.',
+		riskLevel: 'destructive',
 		empty: false,
 	},
 	'synonyms.removeItem': {
@@ -388,8 +390,9 @@ export const routes = {
 		method: 'PUT',
 		path: '/curation_sets/{curationSetName}/items/{itemId}',
 		query: [],
-		description: 'Add one curation rule, or replace the one with this ID.',
-		riskLevel: 'write',
+		description:
+			'Add one curation rule, or replace the one with this ID as a whole. Live searches change at once.',
+		riskLevel: 'destructive',
 		empty: false,
 	},
 	'curations.removeItem': {
@@ -515,7 +518,7 @@ export const routes = {
 		path: '/keys',
 		query: [],
 		description:
-			'Create an API key for some actions and collections. The reply shows the key once.',
+			'Create an API key for some actions and collections. Actions * on collections * make an admin key, which can do everything on the server. The reply shows the key once.',
 		riskLevel: 'destructive',
 		empty: false,
 	},
@@ -549,7 +552,7 @@ export const routes = {
 		path: '/analytics/rules',
 		query: [],
 		description:
-			'Create analytics rules. They write counts into the collection you name.',
+			"Create analytics rules. They write counts into the collection you name. For a list, the reply has one entry per rule: check each for an error, because a refused one doesn't fail the call.",
 		riskLevel: 'write',
 		empty: false,
 	},
@@ -631,7 +634,8 @@ export const routes = {
 		method: 'PUT',
 		path: '/conversations/models/{modelId}',
 		query: [],
-		description: 'Change a conversation model. Fields you leave out stay.',
+		description:
+			'Change a conversation model. Fields you leave out stay, and so does its ID.',
 		riskLevel: 'destructive',
 		empty: false,
 	},

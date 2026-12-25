@@ -218,6 +218,87 @@ it('needs a filter for a bulk change, and has no way to empty a collection by op
 		).rejects.toThrow('Invalid Typesense');
 	expect(mock).not.toHaveBeenCalled();
 });
+it('refuses a delete that a bare * would spread to every document', async () => {
+	const mock = intercept();
+	for (const filter_by of [
+		'*',
+		'id:*',
+		'(id:=*)',
+		'price:>1 || id: *',
+		'id:[*]',
+	])
+		await expect(
+			call('documents.removeMany', { collectionName: 'products', filter_by }),
+		).rejects.toThrow('A bare *');
+	await expect(
+		call('collections.create', {
+			copy_documents: false,
+			src_name: 'a',
+			body: { name: 'b' },
+		}),
+	).rejects.toThrow('Invalid Typesense');
+	for (const body of [
+		{ actions: ['documents:search'], collections: ['products'] },
+		{ actions: [], collections: ['*'], expires_at: 1830297600 },
+	])
+		await expect(
+			call('keys.create', { body: { description: 'x', ...body } }),
+		).rejects.toThrow('Invalid Typesense');
+	expect(mock).not.toHaveBeenCalled();
+	expect(
+		schemas['documents.removeMany'].input.safeParse({
+			collectionName: 'products',
+			filter_by: 'name:Rain*',
+		}).success,
+	).toBe(true);
+});
+it('reads a grouped search, alone and merged, and refuses a reply without hits', async () => {
+	const grouped = {
+		found: 1,
+		found_docs: 2,
+		out_of: 9,
+		page: 1,
+		facet_counts: [],
+		request_params: {},
+		search_cutoff: false,
+		search_time_ms: 1,
+		grouped_hits: [
+			{
+				found: 2,
+				group_key: ['Acme'],
+				hits: [
+					{
+						document: { id: '1' },
+						highlight: {},
+						highlights: [],
+						text_match: 1,
+					},
+				],
+			},
+		],
+	};
+	const mock = intercept();
+	mock.mockImplementation(async () => Response.json(grouped));
+	expect(
+		await call('documents.search', {
+			collectionName: 'products',
+			q: 'x',
+			group_by: 'brand',
+		}),
+	).toEqual(grouped);
+	expect(
+		await call('documents.searchMany', {
+			body: {
+				union: true,
+				searches: [{ collection: 'products', q: 'x', group_by: 'brand' }],
+			},
+		}),
+	).toEqual(grouped);
+	mock.mockImplementation(async () => Response.json({ found: 0 }));
+	await expect(
+		call('documents.search', { collectionName: 'products', q: 'x' }),
+	).rejects.toThrow('Invalid or empty Typesense');
+});
 it('refuses a masked key, at any depth', async () => {
 	const mock = intercept();
 	await expect(

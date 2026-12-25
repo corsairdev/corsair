@@ -170,7 +170,7 @@ await corsair.typesense.api.documents.import({
 
 `documents.remove`
 
-Delete one document. This can't be undone.
+Delete one document. Documents in other collections that reference it are deleted too, unless their reference field has cascade_delete false. This can't be undone.
 
 **Risk:** `destructive`
 
@@ -197,7 +197,7 @@ await corsair.typesense.api.documents.remove({ collectionName: 'products', docum
 
 `documents.removeMany`
 
-Delete every document that matches filter_by. This can't be undone. Check the match with documents.search first.
+Delete every document that matches filter_by. Documents in other collections that reference them are deleted too, unless their reference field has cascade_delete false. This can't be undone. Check the match with documents.search first.
 
 **Risk:** `destructive`
 
@@ -210,7 +210,7 @@ await corsair.typesense.api.documents.removeMany({ collectionName: 'products', f
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `collectionName` | `string \| number` | Yes | The name of the collection to delete documents from |
-| `filter_by` | `string` | Yes | Which documents to change, such as in_stock:false && price:&lt;10. |
+| `filter_by` | `string` | Yes | Which documents to delete, such as in_stock:false && price:&lt;10. |
 | `batch_size` | `number` | No | Batch size parameter controls the number of documents that should be deleted at a time. A larger value will speed up deletions, but will impact performance of other operations running on the server. |
 
 
@@ -349,7 +349,7 @@ await corsair.typesense.api.documents.search({
 | `search_cutoff` | `boolean \| null` | No | — |
 | `page` | `number \| string \| null` | No | — |
 | `grouped_hits` | `object[] \| null` | No | — |
-| `hits` | `object[]` | Yes | — |
+| `hits` | `object[] \| null` | No | — |
 | `request_params` | `object \| null` | No | — |
 | `conversation` | `object \| null` | No | — |
 | `union_request_params` | `object[] \| null` | No | — |
@@ -449,7 +449,7 @@ await corsair.typesense.api.documents.search({
     rank_fusion_score?: number | string | null
   } | null,
   search_index?: number | string | null
-}[]
+}[] | null
 ```
 </Accordion>
 
@@ -814,7 +814,7 @@ await corsair.typesense.api.documents.searchMany({
       search_index?: number | string | null
     }[] | null
   }[] | null,
-  hits: {
+  hits?: {
     highlights?: {
       field?: string | null,
       snippet?: string | null,
@@ -842,7 +842,7 @@ await corsair.typesense.api.documents.searchMany({
       rank_fusion_score?: number | string | null
     } | null,
     search_index?: number | string | null
-  }[],
+  }[] | null,
   request_params?: {
     collection_name?: string | null,
     first_q?: string | null,
@@ -912,7 +912,7 @@ await corsair.typesense.api.documents.update({
 
 `documents.updateMany`
 
-Set the same fields on every document that matches filter_by. Check the match with documents.search first.
+Set the same fields on every document that matches filter_by. The filter * changes every document. Check the match with documents.search first.
 
 **Risk:** `destructive`
 
@@ -929,7 +929,7 @@ await corsair.typesense.api.documents.updateMany({
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
 | `collectionName` | `string \| number` | Yes | The name of the collection to update documents in |
-| `filter_by` | `string` | Yes | Which documents to change, such as in_stock:false && price:&lt;10. |
+| `filter_by` | `string` | Yes | Which documents to change, such as in_stock:false && price:&lt;10. * means all of them. |
 | `body` | `Record<string, JsonValue>` | Yes | — |
 
 

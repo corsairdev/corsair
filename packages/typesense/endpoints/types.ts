@@ -194,13 +194,13 @@ const fieldInput = z.strictObject({
 			'String tokens longer than this many characters are truncated when indexed and filtered. 0 disables truncation. Default: 100.',
 		),
 	token_separators: z
-		.array(z.string())
+		.array(z.string().min(1))
 		.optional()
 		.describe(
 			'List of symbols or special characters to be used for splitting the text into individual words in addition to space and new-line characters.',
 		),
 	symbols_to_index: z
-		.array(z.string())
+		.array(z.string().min(1))
 		.optional()
 		.describe('List of symbols or special characters to be indexed.'),
 	embed: z
@@ -2000,10 +2000,10 @@ export const typesenseEndpointInputSchemas = {
 				'Name of an existing collection to clone. The new collection copies its fields and settings, but not its `metadata`, and only `name` is read from the request body.',
 			),
 		copy_documents: z
-			.boolean()
+			.literal(true)
 			.optional()
 			.describe(
-				"With `src_name`, also copy the source collection's documents. The server only checks that the parameter is present, so any value, including `false`, copies them.",
+				'true copies the documents of src_name too. Leave it out to copy the settings only.',
 			),
 		body: z
 			.strictObject({
@@ -2021,7 +2021,7 @@ export const typesenseEndpointInputSchemas = {
 						'The name of an int32 / float field that determines the order in which the search results are ranked when a sort_by clause is not provided during searching. This field must indicate some kind of popularity.',
 					),
 				token_separators: z
-					.array(z.string())
+					.array(z.string().min(1))
 					.optional()
 					.describe(
 						'List of symbols or special characters to be used for splitting the text into individual words in addition to space and new-line characters.',
@@ -2039,7 +2039,7 @@ export const typesenseEndpointInputSchemas = {
 						'Enables experimental support at a collection level for nested object or object array fields. This field is only available if the Typesense server is version `0.24.0.rcn34` or later.',
 					),
 				symbols_to_index: z
-					.array(z.string())
+					.array(z.string().min(1))
 					.optional()
 					.describe('List of symbols or special characters to be indexed.'),
 				curation_sets: z
@@ -2094,7 +2094,11 @@ export const typesenseEndpointInputSchemas = {
 			.refine(unmasked, {
 				message:
 					'A saved key shows as asterisks. Leave the field out, or send the real key.',
-			}),
+			})
+			.refine(
+				(body) => Object.values(body).some((value) => value !== undefined),
+				'Give at least one field to change.',
+			),
 	}),
 	'collections.remove': z.strictObject({
 		collectionName: segment.describe('The name of the collection to delete'),
@@ -2794,7 +2798,7 @@ export const typesenseEndpointInputSchemas = {
 			.trim()
 			.min(1)
 			.describe(
-				'Which documents to change, such as in_stock:false && price:<10.',
+				'Which documents to change, such as in_stock:false && price:<10. * means all of them.',
 			),
 		body: z.record(z.string(), z.json()),
 	}),
@@ -2818,8 +2822,12 @@ export const typesenseEndpointInputSchemas = {
 			.string()
 			.trim()
 			.min(1)
+			.refine(
+				(filter) => !/(?:^|[\s:=(\[,`])\*(?=[\s)\],`]|$)/.test(filter),
+				'A bare * matches every document. Name a real condition, or use collections.remove.',
+			)
 			.describe(
-				'Which documents to change, such as in_stock:false && price:<10.',
+				'Which documents to delete, such as in_stock:false && price:<10.',
 			),
 		batch_size: z
 			.number()
@@ -3088,9 +3096,26 @@ export const typesenseEndpointInputSchemas = {
 	'keys.create': z.strictObject({
 		body: z.strictObject({
 			description: z.string(),
-			actions: z.array(z.string()),
-			collections: z.array(z.string()),
-			expires_at: z.number().int().optional(),
+			actions: z
+				.array(z.string().min(1))
+				.min(1)
+				.describe(
+					'What the key may do, such as documents:search for a key that only searches. documents:* covers everything on documents, and * everything on the server.',
+				),
+			collections: z
+				.array(z.string().min(1))
+				.min(1)
+				.describe(
+					'Which collections, as patterns: products, or shop_.* for all that start with shop_. * means all, also ones made later.',
+				),
+			expires_at: z
+				.number()
+				.int()
+				.min(1000000000)
+				.max(64723363199)
+				.describe(
+					'When the key stops working, in seconds since 1970, such as 1830297600 for 2028-01-01. For a key that never ends, send 64723363199.',
+				),
 			autodelete: z
 				.boolean()
 				.optional()
@@ -3116,36 +3141,41 @@ export const typesenseEndpointInputSchemas = {
 	}),
 	'analytics.saveRule': z.strictObject({
 		ruleName: segment.describe('The name of the analytics rule to upsert'),
-		body: z.strictObject({
-			name: z.string().optional(),
-			type: z
-				.enum(['popular_queries', 'nohits_queries', 'counter', 'log'])
-				.optional(),
-			collection: z
-				.string()
-				.optional()
-				.describe(
-					"Required when creating the rule. Can't be changed on an existing rule.",
-				),
-			event_type: z
-				.string()
-				.optional()
-				.describe(
-					"Required when creating the rule. Can't be changed on an existing rule.",
-				),
-			rule_tag: z.string().optional(),
-			params: z
-				.strictObject({
-					destination_collection: z.string().optional(),
-					limit: z.number().int().optional(),
-					capture_search_requests: z.boolean().optional(),
-					meta_fields: z.array(z.string()).optional(),
-					expand_query: z.boolean().optional(),
-					counter_field: z.string().optional(),
-					weight: z.number().int().optional(),
-				})
-				.optional(),
-		}),
+		body: z
+			.strictObject({
+				name: z.string().optional(),
+				type: z
+					.enum(['popular_queries', 'nohits_queries', 'counter', 'log'])
+					.optional(),
+				collection: z
+					.string()
+					.optional()
+					.describe(
+						"Required when creating the rule. Can't be changed on an existing rule.",
+					),
+				event_type: z
+					.string()
+					.optional()
+					.describe(
+						"Required when creating the rule. Can't be changed on an existing rule.",
+					),
+				rule_tag: z.string().optional(),
+				params: z
+					.strictObject({
+						destination_collection: z.string().optional(),
+						limit: z.number().int().optional(),
+						capture_search_requests: z.boolean().optional(),
+						meta_fields: z.array(z.string()).optional(),
+						expand_query: z.boolean().optional(),
+						counter_field: z.string().optional(),
+						weight: z.number().int().optional(),
+					})
+					.optional(),
+			})
+			.refine(
+				(body) => Object.values(body).some((value) => value !== undefined),
+				'Give at least one field to change.',
+			),
 	}),
 	'analytics.removeRule': z.strictObject({
 		ruleName: segment.describe('The name of the analytics rule to delete'),
@@ -3252,11 +3282,6 @@ export const typesenseEndpointInputSchemas = {
 		modelId: segment.describe('The id of the conversation model to update'),
 		body: z
 			.strictObject({
-				id: identifier
-					.optional()
-					.describe(
-						'An explicit id for the model, otherwise the API will return a response with an auto-generated conversation model id.',
-					),
 				model_name: z
 					.string()
 					.optional()
@@ -3318,7 +3343,11 @@ export const typesenseEndpointInputSchemas = {
 			.refine(unmasked, {
 				message:
 					'A saved key shows as asterisks. Leave the field out, or send the real key.',
-			}),
+			})
+			.refine(
+				(body) => Object.values(body).some((value) => value !== undefined),
+				'Give at least one field to change.',
+			),
 	}),
 	'conversationModels.remove': z.strictObject({
 		modelId: segment.describe('The id of the conversation model to delete'),
@@ -3431,9 +3460,6 @@ export const typesenseEndpointInputSchemas = {
 		modelId: segment.describe('The ID of the NL search model to update'),
 		body: z
 			.strictObject({
-				id: identifier
-					.optional()
-					.describe('Optional ID for the NL search model'),
 				model_name: z
 					.string()
 					.optional()
@@ -3526,7 +3552,11 @@ export const typesenseEndpointInputSchemas = {
 			.refine(unmasked, {
 				message:
 					'A saved key shows as asterisks. Leave the field out, or send the real key.',
-			}),
+			})
+			.refine(
+				(body) => Object.values(body).some((value) => value !== undefined),
+				'Give at least one field to change.',
+			),
 	}),
 	'searchModels.remove': z.strictObject({
 		modelId: segment.describe('The ID of the NL search model to delete'),
@@ -3605,28 +3635,8 @@ export const typesenseEndpointOutputSchemas = {
 	}),
 	'collections.listSchemaChanges': z.array(schemaChangeStatusRecord),
 	// Open JSON in metadata: the API leaves the shape to the customer or does not document it.
-	'documents.search': z.looseObject({
-		facet_counts: z.array(facetCountsRecord).nullish(),
-		found: z.union([z.number(), z.string()]).nullish(),
-		found_docs: z.union([z.number(), z.string()]).nullish(),
-		search_time_ms: z.union([z.number(), z.string()]).nullish(),
-		out_of: z.union([z.number(), z.string()]).nullish(),
-		search_cutoff: z.boolean().nullish(),
-		page: z.union([z.number(), z.string()]).nullish(),
-		grouped_hits: z.array(searchGroupedHitRecord).nullish(),
-		hits: z.array(searchResultHitRecord),
-		request_params: searchRequestParamsRecord.nullish(),
-		conversation: searchResultConversationRecord.nullish(),
-		union_request_params: z.array(searchRequestParamsRecord).nullish(),
-		metadata: z.record(z.string(), z.json()).nullish(),
-	}),
-	// Open JSON in metadata: the API leaves the shape to the customer or does not document it.
-	'documents.searchMany': z.union([
-		z.looseObject({
-			results: z.array(multiSearchResultItemRecord),
-			conversation: searchResultConversationRecord.nullish(),
-		}),
-		z.looseObject({
+	'documents.search': z
+		.looseObject({
 			facet_counts: z.array(facetCountsRecord).nullish(),
 			found: z.union([z.number(), z.string()]).nullish(),
 			found_docs: z.union([z.number(), z.string()]).nullish(),
@@ -3635,12 +3645,40 @@ export const typesenseEndpointOutputSchemas = {
 			search_cutoff: z.boolean().nullish(),
 			page: z.union([z.number(), z.string()]).nullish(),
 			grouped_hits: z.array(searchGroupedHitRecord).nullish(),
-			hits: z.array(searchResultHitRecord),
+			hits: z.array(searchResultHitRecord).nullish(),
 			request_params: searchRequestParamsRecord.nullish(),
 			conversation: searchResultConversationRecord.nullish(),
 			union_request_params: z.array(searchRequestParamsRecord).nullish(),
 			metadata: z.record(z.string(), z.json()).nullish(),
+		})
+		.refine((reply) => Boolean(reply.hits || reply.grouped_hits), {
+			message: 'No hits in the reply',
 		}),
+	// Open JSON in metadata: the API leaves the shape to the customer or does not document it.
+	'documents.searchMany': z.union([
+		z.looseObject({
+			results: z.array(multiSearchResultItemRecord),
+			conversation: searchResultConversationRecord.nullish(),
+		}),
+		z
+			.looseObject({
+				facet_counts: z.array(facetCountsRecord).nullish(),
+				found: z.union([z.number(), z.string()]).nullish(),
+				found_docs: z.union([z.number(), z.string()]).nullish(),
+				search_time_ms: z.union([z.number(), z.string()]).nullish(),
+				out_of: z.union([z.number(), z.string()]).nullish(),
+				search_cutoff: z.boolean().nullish(),
+				page: z.union([z.number(), z.string()]).nullish(),
+				grouped_hits: z.array(searchGroupedHitRecord).nullish(),
+				hits: z.array(searchResultHitRecord).nullish(),
+				request_params: searchRequestParamsRecord.nullish(),
+				conversation: searchResultConversationRecord.nullish(),
+				union_request_params: z.array(searchRequestParamsRecord).nullish(),
+				metadata: z.record(z.string(), z.json()).nullish(),
+			})
+			.refine((reply) => Boolean(reply.hits || reply.grouped_hits), {
+				message: 'No hits in the reply',
+			}),
 	]),
 	// Open JSON: the API leaves the shape to the customer or does not document it.
 	'documents.get': z.record(z.string(), z.json()),

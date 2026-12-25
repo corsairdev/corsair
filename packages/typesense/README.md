@@ -17,7 +17,7 @@ pnpm add @corsair-dev/typesense
 | `aliases.remove` | `typesense.api.aliases.remove` | `destructive` | Delete an alias. Searches that use it fail. The collection stays. |
 | `aliases.save` | `typesense.api.aliases.save` | `destructive` | Point an alias at a collection. If the alias exists, live searches move to the new collection at once. |
 | `analytics.createEvent` | `typesense.api.analytics.createEvent` | `write` | Record a click, conversion or visit for a user. |
-| `analytics.createRules` | `typesense.api.analytics.createRules` | `write` | Create analytics rules. They write counts into the collection you name. |
+| `analytics.createRules` | `typesense.api.analytics.createRules` | `write` | Create analytics rules. They write counts into the collection you name. For a list, the reply has one entry per rule: check each for an error, because a refused one doesn't fail the call. |
 | `analytics.flush` | `typesense.api.analytics.flush` | `write` | Save the analytics data that waits in memory now. |
 | `analytics.getRule` | `typesense.api.analytics.getRule` | `read` | Get one analytics rule. |
 | `analytics.getStatus` | `typesense.api.analytics.getStatus` | `read` | See how much analytics data waits to be saved. |
@@ -35,7 +35,7 @@ pnpm add @corsair-dev/typesense
 | `conversationModels.get` | `typesense.api.conversationModels.get` | `read` | Get one conversation model. Its key is masked. |
 | `conversationModels.list` | `typesense.api.conversationModels.list` | `read` | List the AI models that answer conversational searches. Their keys are masked. |
 | `conversationModels.remove` | `typesense.api.conversationModels.remove` | `destructive` | Delete a conversation model. Searches that use it fail. |
-| `conversationModels.update` | `typesense.api.conversationModels.update` | `destructive` | Change a conversation model. Fields you leave out stay. |
+| `conversationModels.update` | `typesense.api.conversationModels.update` | `destructive` | Change a conversation model. Fields you leave out stay, and so does its ID. |
 | `curations.get` | `typesense.api.curations.get` | `read` | Get one curation set. |
 | `curations.getItem` | `typesense.api.curations.getItem` | `read` | Get one curation rule. |
 | `curations.list` | `typesense.api.curations.list` | `read` | List curation sets, the rules that pin or hide results. |
@@ -43,18 +43,18 @@ pnpm add @corsair-dev/typesense
 | `curations.remove` | `typesense.api.curations.remove` | `destructive` | Delete a curation set. |
 | `curations.removeItem` | `typesense.api.curations.removeItem` | `destructive` | Delete one curation rule. |
 | `curations.save` | `typesense.api.curations.save` | `destructive` | Create a curation set or replace all its rules. |
-| `curations.saveItem` | `typesense.api.curations.saveItem` | `write` | Add one curation rule, or replace the one with this ID. |
+| `curations.saveItem` | `typesense.api.curations.saveItem` | `destructive` | Add one curation rule, or replace the one with this ID as a whole. Live searches change at once. |
 | `documents.create` | `typesense.api.documents.create` | `write` | Add one document. An ID that exists is refused with 409. |
 | `documents.export` | `typesense.api.documents.export` | `read` | Read whole documents, up to 25 MB in one reply. Narrow it with filter_by and include_fields. |
 | `documents.get` | `typesense.api.documents.get` | `read` | Get one document by ID. |
 | `documents.import` | `typesense.api.documents.import` | `destructive` | Add or change many documents in one call. action create refuses IDs that exist, update changes the fields you send, emplace does either, and upsert replaces the whole document. The reply has one entry per document: check success on each. |
-| `documents.remove` | `typesense.api.documents.remove` | `destructive` | Delete one document. This can't be undone. |
-| `documents.removeMany` | `typesense.api.documents.removeMany` | `destructive` | Delete every document that matches filter_by. This can't be undone. Check the match with documents.search first. |
+| `documents.remove` | `typesense.api.documents.remove` | `destructive` | Delete one document. Documents in other collections that reference it are deleted too, unless their reference field has cascade_delete false. This can't be undone. |
+| `documents.removeMany` | `typesense.api.documents.removeMany` | `destructive` | Delete every document that matches filter_by. Documents in other collections that reference them are deleted too, unless their reference field has cascade_delete false. This can't be undone. Check the match with documents.search first. |
 | `documents.search` | `typesense.api.documents.search` | `read` | Search one collection. q is the text and query_by the fields to look in. Use page and per_page for more hits. |
 | `documents.searchMany` | `typesense.api.documents.searchMany` | `read` | Run several searches in one call. Each one names its collection. A search that fails has an error in its place in results. With union true the hits come back as one list, and page, per_page, limit and offset beside body move through it. |
 | `documents.update` | `typesense.api.documents.update` | `write` | Change some fields of one document. Fields you leave out stay. |
-| `documents.updateMany` | `typesense.api.documents.updateMany` | `destructive` | Set the same fields on every document that matches filter_by. Check the match with documents.search first. |
-| `keys.create` | `typesense.api.keys.create` | `destructive` | Create an API key for some actions and collections. The reply shows the key once. |
+| `documents.updateMany` | `typesense.api.documents.updateMany` | `destructive` | Set the same fields on every document that matches filter_by. The filter * changes every document. Check the match with documents.search first. |
+| `keys.create` | `typesense.api.keys.create` | `destructive` | Create an API key for some actions and collections. Actions * on collections * make an admin key, which can do everything on the server. The reply shows the key once. |
 | `keys.get` | `typesense.api.keys.get` | `read` | Get one API key's settings. Only its first characters are shown. |
 | `keys.list` | `typesense.api.keys.list` | `read` | List API keys with what they allow. Only the first characters of each key are shown. |
 | `keys.remove` | `typesense.api.keys.remove` | `destructive` | Delete an API key. Everything that uses it stops working. |
@@ -90,7 +90,7 @@ pnpm add @corsair-dev/typesense
 | `synonyms.remove` | `typesense.api.synonyms.remove` | `destructive` | Delete a synonym set. |
 | `synonyms.removeItem` | `typesense.api.synonyms.removeItem` | `destructive` | Delete one synonym item. |
 | `synonyms.save` | `typesense.api.synonyms.save` | `destructive` | Create a synonym set or replace all its items. |
-| `synonyms.saveItem` | `typesense.api.synonyms.saveItem` | `write` | Add one synonym item, or replace the one with this ID. |
+| `synonyms.saveItem` | `typesense.api.synonyms.saveItem` | `destructive` | Add one synonym item, or replace the one with this ID as a whole. Live searches change at once. |
 
 ## Auth
 
