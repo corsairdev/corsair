@@ -1,5 +1,5 @@
 import type { CorsairEndpoint } from 'corsair/core';
-import type { z } from 'zod';
+import { z } from 'zod';
 import { sendAuthorized } from '../client';
 import type { GocanvasContext } from '../index';
 import {
@@ -22,8 +22,22 @@ type Id = keyof typeof routes;
 type Input<K extends Id> = z.input<(typeof inputs)[K]>;
 type Output<K extends Id> = z.output<(typeof outputs)[K]>;
 
-const place = (issue?: { path: PropertyKey[] }) =>
-	issue?.path.map(String).join('.') || 'request';
+// Only names from the schema are shown. A key that someone chose, such as a phone
+// number in a list of custom fields, becomes *.
+const place = (schema: z.ZodType, issue?: { path: PropertyKey[] }) => {
+	const names = JSON.stringify(
+		z.toJSONSchema(schema, { io: 'input', unrepresentable: 'any' }),
+	);
+	return (
+		issue?.path
+			.map((part) =>
+				typeof part === 'number' || names.includes(JSON.stringify(part) + ':')
+					? String(part)
+					: '*',
+			)
+			.join('.') || 'request'
+	);
+};
 
 function operation<K extends Id>(
 	id: K,
@@ -35,7 +49,7 @@ function operation<K extends Id>(
 				'Invalid GoCanvas ' +
 					id +
 					' input at ' +
-					place(input.error.issues[0]) +
+					place(inputs[id], input.error.issues[0]) +
 					'.',
 			);
 		const raw = await sendAuthorized(
@@ -58,7 +72,7 @@ function operation<K extends Id>(
 					? 'Invalid or empty GoCanvas ' + id + ' response at '
 					: // The change is made by now. Only the reply is not what the reference shows.
 						'GoCanvas accepted ' + id + ', but its reply was unexpected at ') +
-					place(output.error?.issues[0]) +
+					place(outputs[id], output.error?.issues[0]) +
 					'.' +
 					(routes[id].riskLevel === 'read'
 						? ''

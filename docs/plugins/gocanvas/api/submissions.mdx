@@ -139,7 +139,7 @@ await corsair.gocanvas.api.submissions.advanceWorkflow({
 
 `submissions.assign`
 
-Give an open submission to a user, claim it with your own user ID, or put it back in the pool with null. When GoCanvas cannot do it, it answers with the unchanged submission, so check next_assigned_workflow_user_id in the reply.
+Give an open submission to a user, claim it with your own user ID, or put it back in the pool with null. A user who cannot take it, or a wrong ID, takes the submission away from the person who has it and puts it back in the pool. A claim that cannot be done changes nothing. Check next_assigned_workflow_user_id in the reply.
 
 **Risk:** `destructive`
 
@@ -938,7 +938,7 @@ await corsair.gocanvas.api.submissions.listUploads({ submission_id: 691911 });
 
 `submissions.replace`
 
-Replace all answers of a submission. Every answer you leave out is deleted with its photo or file. Send updated false for each one to keep as it is.
+Replace all answers of a submission. Every answer you leave out is deleted with its photo or file. Send updated false for each one to keep as it is. When a replace fails, a photo or file it had deleted stays gone.
 
 **Risk:** `destructive`
 
@@ -1057,9 +1057,9 @@ await corsair.gocanvas.api.submissions.replace({
 
 `submissions.saveDraft`
 
-Save answers in one of your own drafts and keep it a draft. An empty value clears the answer.
+Save answers in a submission and keep it a draft. An answer sent without a value is cleared, and a photo or file sent without its content_guid is deleted for good. It also brings back a deleted submission. GoCanvas does not say what happens to one that was finished before.
 
-**Risk:** `write`
+**Risk:** `destructive`
 
 ```ts
 await corsair.gocanvas.api.submissions.saveDraft({
@@ -1300,7 +1300,7 @@ await corsair.gocanvas.api.submissions.saveNewDraft({
 
 `submissions.update`
 
-Change answers of a submission and finish it. This sends a draft, and it brings back a deleted submission. Answers you leave out stay, an empty value clears one, and delete removes it. submissions.saveDraft keeps a draft.
+Change answers of a submission and finish it. This sends a draft, and it brings back a deleted submission. Answers you leave out stay, an empty value clears one, and delete removes it. A photo or file sent without its content_guid is deleted for good. submissions.saveDraft keeps a draft.
 
 **Risk:** `destructive`
 

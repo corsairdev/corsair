@@ -409,7 +409,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'write',
 		description:
-			'Change or add rows of a table. Forms that use it show the new values. Send all headers, gc_row_index included: a row with the index of a saved one replaces it, and a row with an empty index is added.',
+			'Change or add rows of a table. Forms that use it show the new values. Send all headers, gc_row_index included: a row with the index of a saved one replaces it, and a row with an empty index is added. Emptying a saved row is refused: use referenceData.deleteRows.',
 	},
 	'referenceData.deleteRows': {
 		method: 'PATCH',
@@ -558,9 +558,9 @@ export const routes = {
 		method: 'PATCH',
 		path: '/submissions/{submission_id}',
 		query: [],
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
-			'Save answers in one of your own drafts and keep it a draft. An empty value clears the answer.',
+			'Save answers in a submission and keep it a draft. An answer sent without a value is cleared, and a photo or file sent without its content_guid is deleted for good. It also brings back a deleted submission. GoCanvas does not say what happens to one that was finished before.',
 		fixed: { finalize: false },
 	},
 	'submissions.update': {
@@ -569,7 +569,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Change answers of a submission and finish it. This sends a draft, and it brings back a deleted submission. Answers you leave out stay, an empty value clears one, and delete removes it. submissions.saveDraft keeps a draft.',
+			'Change answers of a submission and finish it. This sends a draft, and it brings back a deleted submission. Answers you leave out stay, an empty value clears one, and delete removes it. A photo or file sent without its content_guid is deleted for good. submissions.saveDraft keeps a draft.',
 	},
 	'submissions.replace': {
 		method: 'PUT',
@@ -577,7 +577,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Replace all answers of a submission. Every answer you leave out is deleted with its photo or file. Send updated false for each one to keep as it is.',
+			'Replace all answers of a submission. Every answer you leave out is deleted with its photo or file. Send updated false for each one to keep as it is. When a replace fails, a photo or file it had deleted stays gone.',
 	},
 	'submissions.assign': {
 		method: 'PATCH',
@@ -585,7 +585,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Give an open submission to a user, claim it with your own user ID, or put it back in the pool with null. When GoCanvas cannot do it, it answers with the unchanged submission, so check next_assigned_workflow_user_id in the reply.',
+			'Give an open submission to a user, claim it with your own user ID, or put it back in the pool with null. A user who cannot take it, or a wrong ID, takes the submission away from the person who has it and puts it back in the pool. A claim that cannot be done changes nothing. Check next_assigned_workflow_user_id in the reply.',
 	},
 	'submissions.advanceWorkflow': {
 		method: 'PATCH',

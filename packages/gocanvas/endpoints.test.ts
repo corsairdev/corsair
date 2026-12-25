@@ -222,6 +222,7 @@ it('does not return a refusal inside a 200 as a record', async () => {
 });
 // Each of these publishes, shares, or replaces or removes something saved.
 it.each([
+	'submissions.saveDraft',
 	'submissions.uploadFile',
 	'dispatches.create',
 	'forms.update',
@@ -242,6 +243,30 @@ it.each([
 	expect(endpointMeta[id].riskLevel).toBe('destructive');
 });
 it.each<[string, Json, string]>([
+	[
+		'customers.update',
+		{
+			customer_id: 1,
+			body: { customer_type: 'business', business_name: 'a', site_ids: [] },
+		},
+		'body.site_ids',
+	],
+	[
+		'referenceData.updateRows',
+		{
+			reference_data_id: 1,
+			body: { headers: ['gc_row_index', 'Name'], rows: [['3', '']] },
+		},
+		'body.rows',
+	],
+	[
+		'referenceData.updateRows',
+		{
+			reference_data_id: 1,
+			body: { headers: ['Name', 'gc_row_index'], rows: [[null, 3]] },
+		},
+		'body.rows',
+	],
 	['dispatches.list', {}, 'form_id'],
 	[
 		'submissions.list',

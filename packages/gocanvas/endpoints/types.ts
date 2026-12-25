@@ -613,6 +613,24 @@ const location = z.looseObject({
 	country: z.string().nullish(),
 });
 const done = z.looseObject({ message: z.string().nullish() });
+const blank = (cell?: string | number | null) =>
+	cell === null || cell === undefined || String(cell).trim() === '';
+// A saved row with nothing in it is as good as deleted, which needs its own approval.
+const keepsRows = ({
+	headers,
+	rows,
+}: {
+	headers: string[];
+	rows: (string | number | null)[][];
+}) => {
+	const at = headers.indexOf('gc_row_index');
+	return rows.every(
+		(row) =>
+			at < 0 ||
+			blank(row[at]) ||
+			row.some((cell, i) => i !== at && !blank(cell)),
+	);
+};
 const upload = z.looseObject({
 	content_guid: z.string().nullish(),
 	status: z.string().nullish().describe('missing or processed.'),
@@ -652,6 +670,7 @@ export const gocanvasEndpointInputSchemas = {
 			default_site_id: id.optional().describe('The primary site.'),
 			site_ids: z
 				.array(id)
+				.min(1)
 				.optional()
 				.describe('Sites to add to the customer.'),
 		}),
@@ -1028,6 +1047,10 @@ export const gocanvasEndpointInputSchemas = {
 			.refine((v) => v.rows.every((r) => r.length === v.headers.length), {
 				path: ['rows'],
 				message: 'Every row needs one cell for each header',
+			})
+			.refine(keepsRows, {
+				path: ['rows'],
+				message: 'Use referenceData.deleteRows to remove a row',
 			}),
 	}),
 	'referenceData.deleteRows': z.strictObject({
@@ -1150,7 +1173,7 @@ export const gocanvasEndpointInputSchemas = {
 				.nullable()
 				.optional()
 				.describe(
-					'Assign it to this user. null puts it in the pool where anyone assigned to the form can claim it.',
+					'Assign it to this user. null puts it in the pool where anyone assigned to the form can claim it. Your own ID is ignored here, and the submission is finished and sent.',
 				),
 			workflow: workflowStep
 				.omit({ handoff_rejected: true, handoff_rejected_note: true })
