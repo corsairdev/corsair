@@ -1,22 +1,25 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { createCorsair } from 'corsair/core';
+import type { Unchecked } from './client';
 import { endpointMeta } from './endpoints';
 import type { chatbaseEndpointSchemas } from './index';
 import { chatbase } from './index';
 
 type Id = keyof typeof chatbaseEndpointSchemas;
 // Requests and replies copied from the vendor's API reference, independent of routes.ts.
-// Arguments, bodies and replies differ per operation, so they stay unknown here.
+// Arguments, bodies and replies differ per operation, so only the schemas can type them.
 const wire: {
 	id: Id;
-	args: Record<string, unknown>;
+	args: Record<string, Unchecked>;
 	method: string;
 	host?: string;
 	path: string;
 	query: string[][];
-	body: unknown;
-	response: unknown;
+	body: Unchecked;
+	response: Unchecked;
+	/** What the caller gets, where that differs from the reply. */
+	reply?: Unchecked;
 	status: number;
 	risk: string;
 	accept: string;
@@ -27,9 +30,9 @@ const options = { key: 'key-fixture' };
 const plugin = chatbase({ ...options, permissions: { mode: 'open' } });
 const app = createCorsair({ plugins: [plugin] });
 // Operations are called by name, so their argument and reply types are open here.
-const api = app.chatbase.api as unknown as Record<
+const api = app.chatbase.api as Unchecked as Record<
 	string,
-	Record<string, (args: object) => Promise<unknown>>
+	Record<string, (args: object) => Promise<Unchecked>>
 >;
 const call = (id: string, args: object) => {
 	const [group, verb] = id.split('.');
@@ -52,7 +55,7 @@ it.each(wire)('$id $method $path', async (c) => {
 		}),
 	);
 	const reply = await call(c.id, c.args);
-	expect(reply).toBeDefined();
+	expect(reply).toEqual('reply' in c ? c.reply : c.response);
 	expect(mock).toHaveBeenCalledTimes(1);
 	const [target, init] = mock.mock.calls[0]!;
 	const url = new URL(String(target));
@@ -204,11 +207,38 @@ it('takes a refusal that comes with HTTP 200 as a refusal', async () => {
 	}
 });
 
-it('refuses a day that does not exist', async () => {
-	const { args } = wire.find((c) => c.id === 'agents.getAnalytics')!;
-	await expect(
-		call('agents.getAnalytics', { ...args, startDate: '2027-02-30' }),
-	).rejects.toThrow('startDate');
+it('takes dates only in the form the field documents, and only days that exist', async () => {
+	// One field for each form of date.
+	const fields: [Id, string, string[]][] = [
+		[
+			'agents.getAnalytics',
+			'startDate',
+			['tomorrow', '2027-02-30', '2027-01-05T25:00:00Z', '01-05-2027'],
+		],
+		[
+			'tickets.list',
+			'createdAfter',
+			[
+				'tomorrow',
+				'2027-02-30T10:00:00Z',
+				'2027-01-05T25:00:00Z',
+				'2027-01-05T10:00:00',
+				'2027-01-05',
+			],
+		],
+		[
+			'helpdesk.listAttendance',
+			'startDate',
+			['tomorrow', '2027-02-30', '2027-1-5', '2027-01-05T10:00:00Z'],
+		],
+	];
+	for (const [id, field, values] of fields)
+		for (const value of values) {
+			const { args } = wire.find((c) => c.id === id)!;
+			await expect(call(id, { ...args, [field]: value })).rejects.toThrow(
+				field,
+			);
+		}
 	expect(mock).not.toHaveBeenCalled();
 });
 

@@ -1,4 +1,5 @@
 import { createCorsair } from 'corsair/core';
+import type { Unchecked } from './client';
 import { chatbase } from './index';
 
 const api = createCorsair({
@@ -126,10 +127,25 @@ it('pages with the cursor from the reply', async () => {
 	const first = await api.leads.list({ agentId });
 	await api.leads.list({ agentId, cursor: first.pagination!.cursor! });
 	expect(new URL(sent(1).url).searchParams.get('cursor')).toBe('eyJ0Ijo9fQ==');
+	const talk = { agentId, conversationId: 'c' };
+	mock.mockResolvedValueOnce(
+		Response.json({
+			data: { id: 'c', messages: [] },
+			pagination: { cursor: 'eyJ0Ijo9fQ==', hasMore: true, total: 40 },
+		}),
+	);
+	const { pagination } = await api.conversations.get(talk);
+	await api.conversations.listMessages({
+		...talk,
+		cursor: pagination!.cursor!,
+	});
+	const older = new URL(sent(3).url);
+	expect(older.pathname).toMatch(/\/conversations\/c\/messages$/);
+	expect(older.searchParams.get('cursor')).toBe('eyJ0Ijo9fQ==');
 });
 
 const refusesUnapproved = async (
-	run: (careful: typeof api) => Promise<unknown>,
+	run: (careful: typeof api) => Promise<Unchecked>,
 ) => {
 	const { api: careful } = createCorsair({
 		plugins: [chatbase({ key: 'secret', permissions: { mode: 'cautious' } })],

@@ -153,7 +153,7 @@ export const routes = {
 		method: 'GET',
 		path: '/api/v2/agents/{agentId}/conversations/{conversationId}',
 		description:
-			'Read a conversation made through the API with its latest messages.',
+			'Read a conversation made through the API with its latest messages. For older ones, give the cursor of the reply to conversations.listMessages.',
 		riskLevel: 'read',
 	},
 	'conversations.listMessages': {
@@ -464,7 +464,8 @@ export const routes = {
 	'tickets.search': {
 		method: 'POST',
 		path: '/api/v2/agents/{agentId}/helpdesk/tickets/search',
-		description: 'Search the messages of tickets.',
+		description:
+			'Search the messages of tickets. It gives the best 50 matches at most and has no next page. If hasMore is true, use a narrower query.',
 		riskLevel: 'read',
 		type: 'application/json',
 	},
