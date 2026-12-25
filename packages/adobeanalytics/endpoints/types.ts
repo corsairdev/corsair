@@ -1,4 +1,15 @@
 import { z } from 'zod';
+import {
+	checkRows,
+	classificationRows,
+	globalFilters,
+	metricContainer,
+	realtimeFilters,
+	repairDates,
+	repairs,
+	span,
+	usagePeriod,
+} from './rules';
 
 // z.json() stands where the reference gives no shape, or where people choose the
 // names of the fields themselves.
@@ -27,6 +38,15 @@ const day = z
 	.string()
 	.regex(/^\d{4}-\d\d-\d\d$/)
 	.refine(exists, 'Use a date that exists');
+const moment = z
+	.string()
+	.regex(
+		/^\d{4}-\d\d-\d\dT([01]\d|2[0-3]):[0-5]\d(:[0-5]\d(\.\d+)?)?(Z|[+-]([01]\d|2[0-3]):?[0-5]\d)?$/,
+	)
+	.refine(
+		(v) => exists(v) && !Number.isNaN(Date.parse(v)),
+		'Use a date that exists',
+	);
 // A masked address such as a***@***.*** is refused, so it can't be saved back.
 const email = z.string().regex(/^[^\s@*]+@[^\s@*.]+(\.[^\s@*.]+)+$/);
 const id = z.string().min(1);
@@ -68,16 +88,17 @@ const definition = z
 		'The whole definition, as a get with expansion definition returns it.',
 	);
 const description = z.string().optional();
-const span = z
-	.string()
-	.regex(/^\d{4}-\d\d-\d\d(T[\d:.]+)?\/\d{4}-\d\d-\d\d(T[\d:.]+)?$/)
-	.describe(
-		'Start and end, such as 2026-01-01T00:00:00/2026-01-31T23:59:59, in the time zone of the report suite.',
-	);
 const components = z
 	.array(z.strictObject({ componentType, componentId: id }))
 	.min(1);
+const accessLevel = z
+	.enum(['Edit', 'Duplicate', 'View'])
+	.optional()
+	.describe(
+		'What they may do with a project. Needed for one, because Adobe names no default.',
+	);
 const sharedTo = z.strictObject({
+	accessLevel,
 	shareToId: z
 		.number()
 		.int()
@@ -87,56 +108,66 @@ const sharedTo = z.strictObject({
 });
 const known = (v: { shareToType: string; shareToId?: number }) =>
 	(v.shareToType === 'all') === (v.shareToId === undefined);
+const level = (type: string, shares: { accessLevel?: string }[]) =>
+	type !== 'project' || shares.every((v) => v.accessLevel !== undefined);
+const needsLevel = {
+	path: ['accessLevel'],
+	message: 'Needed for a project: Adobe names no default',
+};
 const who = {
 	path: ['shareToId'],
 	message: 'Needed for a user or a group, not for all',
 };
-const filter = z.looseObject({
-	type: z.enum(['dateRange', 'segment', 'breakdown', 'excludeItemIds']),
-	dateRange: z
-		.string()
-		.regex(/^[^\s/]+\/[^\s/]+$/)
-		.optional()
-		.describe(
-			'Start and end, such as 2026-01-01T00:00:00.000/2026-02-01T00:00:00.000, in the time zone of the report suite. Or rolling: td-7d/td is the last 7 days before today.',
-		),
-	segmentId: z.string().optional(),
-	dimension: z.string().optional(),
-	itemId: z.string().optional(),
-});
-const metric = z.looseObject({
-	id: z
-		.string()
-		.optional()
-		.describe('Such as metrics/visits or cm300_5f0c1e2b.'),
-	columnId: z
-		.string()
-		.optional()
-		.describe(
-			'Your name for the column. data has one value for each metric, in this order.',
-		),
-	filters: z.array(z.string()).optional(),
-	sort: z.enum(['asc', 'desc']).optional(),
-});
-const search = z.looseObject({
+const search = z.strictObject({
 	clause: z
 		.string()
 		.optional()
 		.describe("Such as ( CONTAINS 'home' ) AND ( NOT CONTAINS 'test' )."),
 	itemIds: z.array(z.string()).optional(),
+	excludeItemIds: z.array(z.string()).optional(),
+	includeSearchTotal: z.boolean().optional(),
 });
 const row = z.looseObject({
 	itemId: z.string().nullish(),
 	value: z.string().nullish(),
 	data: z.array(z.union([z.number(), z.string()]).nullable()).nullish(),
 });
-const report = z.looseObject({
-	rows: z.array(row),
-	totalElements: z.number().nullish(),
-	totalPages: z.number().nullish(),
-	number: z.number().nullish().describe('Number of this page, from 0.'),
-	lastPage: z.boolean().nullish(),
-});
+// Totals of a report, one value for each column.
+const totals = z.array(z.union([z.number(), z.string()]).nullable()).nullish();
+const report = z
+	.looseObject({
+		rows: z
+			.array(row)
+			.nullish()
+			.describe('Missing or empty when the report has no dimension.'),
+		summaryData: z.looseObject({ totals, filteredTotals: totals }).nullish(),
+		columns: z
+			.looseObject({
+				columnIds: z.array(z.string()).nullish(),
+				columnErrors: z
+					.array(
+						z.looseObject({
+							columnId: z.string().nullish(),
+							errorCode: z.string().nullish(),
+							errorDescription: z.string().nullish(),
+						}),
+					)
+					.nullish(),
+			})
+			.nullish(),
+		note: z
+			.string()
+			.nullish()
+			.describe('Says which columns are missing, if any.'),
+		totalElements: z.number().nullish(),
+		totalPages: z.number().nullish(),
+		number: z.number().nullish().describe('Number of this page, from 0.'),
+		lastPage: z.boolean().nullish(),
+	})
+	.refine((v) => v.rows || v.summaryData, {
+		path: ['rows'],
+		message: 'Neither rows nor totals',
+	});
 // The three states an answer to a changed list can have.
 const done = z.looseObject({ result: z.string().nullish() });
 const outSwaggerAnalyticsUser = z.looseObject({
@@ -218,25 +249,28 @@ const outSwaggerAnalyticsDimension = z.looseObject({
 	noneSettings: outSwaggerNoneSettings.nullish(),
 	tags: z.array(outSwaggerTag).nullish(),
 });
-const outSwaggerAnalyticsMetric = z.looseObject({
-	id: reference.nullish(),
-	title: z.string().nullish(),
-	name: z.string().nullish(),
-	type: z.string().nullish(),
-	extraTitleInfo: z.string().nullish(),
-	category: z.string().nullish(),
-	categories: z.array(z.string()).nullish(),
-	support: z.array(z.string()).nullish(),
-	allocation: z.boolean().nullish(),
-	precision: numeric.nullish(),
-	calculated: z.boolean().nullish(),
-	segmentable: z.boolean().nullish(),
-	description: z.string().nullish(),
-	polarity: z.string().nullish(),
-	helpLink: z.string().nullish(),
-	allowedForReporting: z.boolean().nullish(),
-	tags: z.array(outSwaggerTag).nullish(),
-});
+const outSwaggerAnalyticsMetric = z.union([
+	z.looseObject({
+		id: reference.nullish(),
+		title: z.string().nullish(),
+		name: z.string().nullish(),
+		type: z.string().nullish(),
+		extraTitleInfo: z.string().nullish(),
+		category: z.string().nullish(),
+		categories: z.array(z.string()).nullish(),
+		support: z.array(z.string()).nullish(),
+		allocation: z.boolean().nullish(),
+		precision: numeric.nullish(),
+		calculated: z.boolean().nullish(),
+		segmentable: z.boolean().nullish(),
+		description: z.string().nullish(),
+		polarity: z.string().nullish(),
+		helpLink: z.string().nullish(),
+		allowedForReporting: z.boolean().nullish(),
+		tags: z.array(outSwaggerTag).nullish(),
+	}),
+	z.array(z.json()),
+]);
 const outSwaggerOwner = z.looseObject({
 	id: reference.nullish(),
 	name: z.string().nullish(),
@@ -283,10 +317,6 @@ const outSwaggerAnalyticsCalculatedMetric = z.looseObject({
 	modified: z.string().nullish(),
 	created: z.string().nullish(),
 });
-const outSwaggerDeleteResponse = z.looseObject({
-	result: z.string().nullish(),
-	message: z.string().nullish(),
-});
 const outSwaggerCalcMetricFunction = z.looseObject({
 	id: reference.nullish(),
 	category: z.string().nullish(),
@@ -312,10 +342,8 @@ const outSwaggerAnalyticsProject = z.looseObject({
 	externalReferences: z.record(z.string(), z.array(z.string())).nullish(),
 	accessLevel: z.string().nullish(),
 	versionNotes: z.string().nullish(),
-	tags: z.array(z.record(z.string(), z.record(z.string(), z.json()))).nullish(),
-	shares: z
-		.array(z.record(z.string(), z.record(z.string(), z.json())))
-		.nullish(),
+	tags: z.array(z.record(z.string(), z.json())).nullish(),
+	shares: z.array(z.record(z.string(), z.json())).nullish(),
 	approved: z.boolean().nullish(),
 	favorite: z.boolean().nullish(),
 	usageSummary: z.record(z.string(), z.record(z.string(), z.json())).nullish(),
@@ -324,6 +352,10 @@ const outSwaggerAnalyticsProject = z.looseObject({
 	siteTitle: z.string().nullish(),
 	modified: z.string().nullish(),
 	created: z.string().nullish(),
+});
+const outSwaggerDeleteResponse = z.looseObject({
+	result: z.string().nullish(),
+	message: z.string().nullish(),
 });
 const outSwaggerProjectCompatibility = z.looseObject({
 	valid: z.boolean().nullish(),
@@ -350,10 +382,8 @@ const outSwaggerExpandedDateRange = z.looseObject({
 	curatedItem: z.boolean().nullish(),
 	imsOrgId: reference.nullish(),
 	systemUserOwned: z.boolean().nullish(),
-	tags: z.array(z.record(z.string(), z.record(z.string(), z.json()))).nullish(),
-	shares: z
-		.array(z.record(z.string(), z.record(z.string(), z.json())))
-		.nullish(),
+	tags: z.array(z.record(z.string(), z.json())).nullish(),
+	shares: z.array(z.record(z.string(), z.json())).nullish(),
 	approved: z.boolean().nullish(),
 	favorite: z.boolean().nullish(),
 	usageSummary: z.record(z.string(), z.record(z.string(), z.json())).nullish(),
@@ -384,10 +414,8 @@ const outSwaggerAnalyticsAnnotation = z.looseObject({
 	createdDate: z.string().nullish(),
 	modifiedDate: z.string().nullish(),
 	modifiedById: reference.nullish(),
-	tags: z.array(z.record(z.string(), z.record(z.string(), z.json()))).nullish(),
-	shares: z
-		.array(z.record(z.string(), z.record(z.string(), z.json())))
-		.nullish(),
+	tags: z.array(z.record(z.string(), z.json())).nullish(),
+	shares: z.array(z.record(z.string(), z.json())).nullish(),
 	approved: z.boolean().nullish(),
 	favorite: z.boolean().nullish(),
 	usageSummary: z.record(z.string(), z.record(z.string(), z.json())).nullish(),
@@ -411,6 +439,15 @@ const outReportSuitesSuite = z.union([
 		timezoneZoneinfo: z.string().nullish(),
 		currency: z.string().nullish(),
 		id: reference.nullish(),
+	}),
+	z.array(z.json()),
+]);
+const outReportSuitesTimezoneSettings = z.union([
+	z.looseObject({
+		currentTimezoneOffset: numeric.nullish(),
+		name: z.string().nullish(),
+		timezoneZoneinfo: z.string().nullish(),
+		timezoneId: reference.nullish(),
 	}),
 	z.array(z.json()),
 ]);
@@ -520,6 +557,20 @@ const outSwaggerSavedSharedComponent = z.looseObject({
 	componentId: reference.nullish(),
 	shares: z.array(outSwaggerShare).nullish(),
 });
+const outSwaggerSharedToEntity = z.looseObject({
+	shareToId: reference.nullish(),
+	shareToImsId: reference.nullish(),
+	shareToType: z.string().nullish(),
+	accessLevel: z.string().nullish(),
+});
+const outSwaggerSharedComponent = z.union([
+	z.looseObject({
+		componentType: z.string().nullish(),
+		componentId: reference.nullish(),
+		shares: z.array(outSwaggerSharedToEntity).nullish(),
+	}),
+	z.array(z.json()),
+]);
 const outDataWarehouseTruncatedReportMetadata = z.looseObject({
 	legacyReportID: numeric.nullish(),
 	uuid: reference.nullish(),
@@ -798,13 +849,6 @@ const outDataSourcesPagedDataSourcesJobList = z.looseObject({
 	page: numeric.nullish(),
 	jobs: z.array(outDataSourcesDataSourcesJob).nullish(),
 	total_pages: numeric.nullish(),
-});
-const outDataRepairServerCallEstimateResponseModel = z.looseObject({
-	dateRangeEnd: z.string().nullish(),
-	dateRangeStart: z.string().nullish(),
-	reportSuiteId: reference.nullish(),
-	serverCallEstimate: numeric.nullish(),
-	validationToken: z.string().nullish(),
 });
 const outDataRepairJobDefinitionInListFilterModel = z.looseObject({
 	condition: z.string().nullish(),
@@ -1236,58 +1280,39 @@ export const adobeanalyticsEndpointInputSchemas = {
 	'account.listCompanies': z.strictObject({}),
 	'users.me': z.strictObject({}),
 	'users.list': z.strictObject({ limit: paging.limit, page: paging.page }),
-	'usageLogs.list': z.strictObject({
-		startDate: z
-			.string()
-			.describe(
-				'Start date for the maximum of a 3 month period. Such as 2026-01-01T00:00:00-07:00.',
-			),
-		endDate: z
-			.string()
-			.describe(
-				'End date for the maximum of a 3 month period. Such as 2026-01-01T00:00:00-07:00.',
-			),
-		login: z
-			.string()
-			.optional()
-			.describe('The login value of the user you want to filter logs by.'),
-		rsid: rsid.optional(),
-		eventType: z
-			.string()
-			.optional()
-			.describe(
-				'The numeric id for the event type you want to filter logs by.',
-			),
-		limit: paging.limit,
-		page: paging.page,
-	}),
+	'usageLogs.list': z
+		.strictObject({
+			startDate: moment,
+			endDate: moment,
+			login: z
+				.string()
+				.optional()
+				.describe('The login value of the user you want to filter logs by.'),
+			rsid: rsid.optional(),
+			eventType: z
+				.string()
+				.optional()
+				.describe(
+					'The numeric id for the event type you want to filter logs by.',
+				),
+			limit: paging.limit,
+			page: paging.page,
+		})
+		.superRefine(usagePeriod),
 	'reports.run': z.strictObject({
 		body: z.strictObject({
 			rsid,
-			globalFilters: z
-				.array(filter)
-				.min(1)
-				.describe(
-					'At least one dateRange filter. A segment filter limits the whole report.',
-				),
-			metricContainer: z.looseObject({
-				metrics: z.array(metric).min(1),
-				metricFilters: z
-					.array(z.looseObject({ id: z.string(), type: z.string() }))
-					.optional()
-					.describe(
-						'Filters that a metric names in filters, such as a segment or a breakdown.',
-					),
-			}),
+			globalFilters,
+			metricContainer,
 			dimension: z
 				.string()
 				.optional()
 				.describe(
-					'Such as variables/page or variables/daterangeday. Only totals when left out.',
+					'Such as variables/page or variables/daterangeday. Only totals when left out, in summaryData.',
 				),
 			search: search.optional(),
 			settings: z
-				.looseObject({
+				.strictObject({
 					limit: z
 						.number()
 						.int()
@@ -1299,13 +1324,25 @@ export const adobeanalyticsEndpointInputSchemas = {
 					countRepeatInstances: z.boolean().optional(),
 					nonesBehavior: z.enum(['return-nones', 'exclude-nones']).optional(),
 					dimensionSort: z.enum(['asc', 'desc']).optional(),
+					includeAnnotations: z.boolean().optional(),
+					includeAnomalyDetection: z.boolean().optional(),
+					includeForecasting: z.boolean().optional(),
+					includePercentChange: z.boolean().optional(),
+					includeLatLong: z.boolean().optional(),
+					reflectRequest: z.boolean().optional(),
 				})
 				.optional(),
-			statistics: z.looseObject({ functions: z.array(z.string()) }).optional(),
+			statistics: z
+				.strictObject({
+					functions: z.array(z.string()),
+					ignoreZeroes: z.boolean().optional(),
+				})
+				.optional(),
 			locale: z.string().optional(),
 			rowContainer: z
-				.looseObject({
-					rowFilters: z.array(z.looseObject({ type: z.string() })),
+				.strictObject({
+					rowFilters: z.array(z.looseObject({ type: z.string() })).optional(),
+					rows: z.array(z.looseObject({})).optional(),
 				})
 				.optional(),
 			anchorDate: z.string().optional(),
@@ -1313,12 +1350,32 @@ export const adobeanalyticsEndpointInputSchemas = {
 		}),
 	}),
 	'reports.runRealtime': z.strictObject({
-		body: z.looseObject({
+		body: z.strictObject({
 			rsid,
-			globalFilters: z.array(z.looseObject({ type: z.string() })).min(1),
-			metricContainer: z.looseObject({ metrics: z.array(metric).min(1) }),
+			globalFilters: realtimeFilters,
+			metricContainer,
 			dimension: z.string().optional(),
-			settings: z.looseObject({}).optional(),
+			dimensions: z
+				.array(
+					z.strictObject({ id: z.string(), dimensionColumnId: z.string() }),
+				)
+				.optional()
+				.describe('First variables/daterangeminute, then one more if wanted.'),
+			settings: z
+				.strictObject({
+					realTimeMinuteGranularity: z
+						.number()
+						.int()
+						.min(1)
+						.optional()
+						.describe('Minutes in a row. 1 when left out.'),
+					limit: z.number().int().min(1).optional(),
+					page: z.number().int().min(0).optional(),
+					dimensionSort: z.enum(['asc', 'desc']).optional(),
+					countRepeatInstances: z.boolean().optional(),
+				})
+				.optional(),
+			locale: z.string().optional(),
 		}),
 	}),
 	'reports.listTopItems': z.strictObject({
@@ -1328,7 +1385,11 @@ export const adobeanalyticsEndpointInputSchemas = {
 			.describe(
 				"Dimension to run the report against. Example: 'variables/page'",
 			),
-		dateRange: z.string().optional().describe('Format: YYYY-MM-DD/YYYY-MM-DD'),
+		dateRange: span
+			.optional()
+			.describe(
+				'Start and end in the time zone of the report suite. The end is not included.',
+			),
 		search_clause: z
 			.string()
 			.optional()
@@ -1557,7 +1618,7 @@ export const adobeanalyticsEndpointInputSchemas = {
 			.string()
 			.optional()
 			.describe(
-				'The report suite where the calculated metric intended to be used. This report suite will be used to determine things like compatibility and permissions.',
+				'The report suite where the calculated metric intended to be used. This report suite will be used to determine things like compatibility and permissions. If it is not specified then the permissions will be calculated based on the union of all metrics authorized in all groups the user belongs to.',
 			),
 		name: z
 			.string()
@@ -1750,6 +1811,7 @@ export const adobeanalyticsEndpointInputSchemas = {
 		id: segment.describe('The Project id for which to retrieve information'),
 	}),
 	'projects.validate': z.strictObject({
+		rsid: rsid.optional(),
 		body: z.strictObject({ project: z.record(z.string(), z.json()) }),
 	}),
 	'dateRanges.list': z.strictObject({
@@ -1819,7 +1881,13 @@ export const adobeanalyticsEndpointInputSchemas = {
 			),
 	}),
 	'dateRanges.create': z.strictObject({
-		body: z.strictObject({ name: id, description, definition }),
+		body: z.strictObject({
+			name: id,
+			description,
+			definition: span.describe(
+				'Start and end. Rolling: tm-1m/tm is the last whole month, td-7d/td the last 7 days before today. Or fixed: 2026-01-01T00:00:00/2026-02-01T00:00:00 is January, because the end is not included.',
+			),
+		}),
 	}),
 	'dateRanges.update': z.strictObject({
 		id: segment.describe('The DateRange id for which to retrieve information'),
@@ -1827,7 +1895,11 @@ export const adobeanalyticsEndpointInputSchemas = {
 			.strictObject({
 				name: id.optional(),
 				description,
-				definition: definition.optional(),
+				definition: span
+					.optional()
+					.describe(
+						'Start and end. Rolling: tm-1m/tm is the last whole month, td-7d/td the last 7 days before today. Or fixed: 2026-01-01T00:00:00/2026-02-01T00:00:00 is January, because the end is not included.',
+					),
 			})
 			.refine(some, need),
 	}),
@@ -1937,7 +2009,9 @@ export const adobeanalyticsEndpointInputSchemas = {
 		body: z.strictObject({
 			name: id,
 			description,
-			dateRange: span,
+			dateRange: span.describe(
+				'Start and end in the time zone of the report suite, such as 2026-02-14T00:00:00/2026-02-14T23:59:59.',
+			),
 			color: z
 				.string()
 				.regex(/^STANDARD[1-9]$/)
@@ -1952,7 +2026,11 @@ export const adobeanalyticsEndpointInputSchemas = {
 			.strictObject({
 				name: id.optional(),
 				description,
-				dateRange: span.optional(),
+				dateRange: span
+					.optional()
+					.describe(
+						'Start and end in the time zone of the report suite, such as 2026-02-14T00:00:00/2026-02-14T23:59:59.',
+					),
 				color: z
 					.string()
 					.regex(/^STANDARD[1-9]$/)
@@ -2182,9 +2260,7 @@ export const adobeanalyticsEndpointInputSchemas = {
 			.min(1),
 	}),
 	'tags.removeFromComponents': z.strictObject({
-		componentIds: z
-			.string()
-			.describe('Comma-separated list of componentIds to operate on.'),
+		componentIds: z.array(z.string().regex(/^[^,\s]+$/)).min(1),
 		componentType: componentType,
 	}),
 	'tags.delete': z.strictObject({
@@ -2217,8 +2293,14 @@ export const adobeanalyticsEndpointInputSchemas = {
 	}),
 	'shares.create': z.strictObject({
 		body: sharedTo
-			.extend({ componentType, componentId: id })
-			.refine(known, who),
+			.extend({
+				componentType: z
+					.enum(['segment', 'project'])
+					.describe('Adobe shares only these two.'),
+				componentId: id,
+			})
+			.refine(known, who)
+			.refine((v) => level(v.componentType, [v]), needsLevel),
 	}),
 	'shares.replaceForComponents': z.strictObject({
 		useCache: z
@@ -2227,11 +2309,22 @@ export const adobeanalyticsEndpointInputSchemas = {
 			.describe('Use caching for faster requests'),
 		body: z
 			.array(
-				z.strictObject({
-					componentType,
-					componentId: id,
-					shares: z.array(sharedTo.refine(known, who)),
-				}),
+				z
+					.strictObject({
+						componentType,
+						componentId: id,
+						shares: z.array(
+							sharedTo
+								.extend({
+									shareId: z.number().int().optional(),
+									componentType: componentType.optional(),
+									componentId: id.optional(),
+									shareToDisplayName: z.string().nullable().optional(),
+								})
+								.refine(known, who),
+						),
+					})
+					.refine((v) => level(v.componentType, v.shares), needsLevel),
 			)
 			.min(1),
 	}),
@@ -2239,7 +2332,7 @@ export const adobeanalyticsEndpointInputSchemas = {
 		id: segment.describe('The shareId to be deleted'),
 	}),
 	'dataWarehouse.listRequests': z.strictObject({
-		rsid: rsid.optional(),
+		rsid: rsid,
 		createdAfter: z
 			.string()
 			.optional()
@@ -2283,12 +2376,7 @@ export const adobeanalyticsEndpointInputSchemas = {
 		UUID: segment.describe('The schedule request ID'),
 	}),
 	'dataWarehouse.listReports': z.strictObject({
-		scheduledRequestUUID: z
-			.string()
-			.optional()
-			.describe(
-				'The ID for a data warehouse scheduled request. This is required.',
-			),
+		scheduledRequestUUID: id.describe('From dataWarehouse.listRequests.'),
 		createdAfter: z
 			.string()
 			.optional()
@@ -2358,34 +2446,28 @@ export const adobeanalyticsEndpointInputSchemas = {
 	}),
 	'classifications.importRows': z.strictObject({
 		dataset_id: segment.describe('The dataset id for creating API import job'),
-		body: z.strictObject({
-			dataFormat: z.literal('json'),
-			encoding: z.literal('utf8').optional(),
-			jobName: id,
-			listDelimiter: z.string().optional(),
-			source: z.string().optional(),
-			keyOptions: z.looseObject({}).optional(),
-			notifications: z
-				.array(
-					z.strictObject({
-						method: z.literal('email'),
-						state: z.string(),
-						recipients: z.array(email).min(1),
-					}),
-				)
-				.optional()
-				.describe('Emails these people when the job is done.'),
-			data: z
-				.array(
-					z.strictObject({
-						key: z.string().min(1),
-						data: z
-							.record(z.string(), z.string())
-							.describe('Column name and value.'),
-					}),
-				)
-				.min(1),
-		}),
+		body: z
+			.strictObject({
+				...classificationRows,
+				dataFormat: z.literal('json'),
+				encoding: z.literal('utf8').optional(),
+				jobName: id,
+				listDelimiter: z.string().optional(),
+				source: z.string().optional(),
+				keyOptions: z.looseObject({}).optional(),
+				notifications: z
+					.array(
+						z.strictObject({
+							method: z.literal('email'),
+							state: z.string(),
+							recipients: z.array(email).min(1),
+						}),
+					)
+					.optional()
+					.describe('Emails these people when the job is done.'),
+			})
+			.superRefine(checkRows)
+			.transform(({ clearColumn: _, ...sent }) => sent),
 	}),
 	'classifications.listExportFiles': z.strictObject({
 		job_id: segment.describe('Export Job ID'),
@@ -2439,31 +2521,20 @@ export const adobeanalyticsEndpointInputSchemas = {
 		dateRangeStart: day,
 		dateRangeEnd: day,
 	}),
-	'dataRepair.createJob': z.strictObject({
-		reportSuiteId: segment,
-		validationToken: z.string(),
-		validateOnly: z.boolean().optional(),
-		dateRangeStart: day,
-		dateRangeEnd: day,
-		body: z.strictObject({
-			variables: z
-				.record(
-					z.string(),
-					z.looseObject({
-						action: z.enum([
-							'set',
-							'delete',
-							'deleteQueryString',
-							'deleteQueryStringParameters',
-						]),
-					}),
-				)
-				.refine((v) => Object.keys(v).length > 0)
+	'dataRepair.createJob': z
+		.strictObject({
+			reportSuiteId: segment,
+			validationToken: z.string(),
+			validateOnly: z
+				.boolean()
 				.describe(
-					'What to do with each variable, such as {"ipaddress": {"action": "delete"}}.',
+					'true only checks the job: nothing is changed and the answer is empty. false starts it.',
 				),
-		}),
-	}),
+			dateRangeStart: day,
+			dateRangeEnd: day,
+			body: z.strictObject({ variables: repairs }),
+		})
+		.superRefine(repairDates),
 	'dataRepair.listJobs': z.strictObject({ reportSuiteId: segment }),
 	'dataRepair.getJob': z.strictObject({
 		reportSuiteId: segment,
@@ -2492,21 +2563,42 @@ export const adobeanalyticsEndpointOutputSchemas = {
 	'reports.listTopItems': report,
 	'dimensions.list': z.array(outSwaggerAnalyticsDimension),
 	'dimensions.get': outSwaggerAnalyticsDimension,
-	'metrics.list': outSwaggerAnalyticsMetric,
+	'metrics.list': z.array(outSwaggerAnalyticsMetric),
 	'metrics.get': outSwaggerAnalyticsMetric,
-	'segments.list': outSwaggerAnalyticsSegmentResponseItem,
+	'segments.list': z.union([
+		z.looseObject({
+			content: z.array(outSwaggerAnalyticsSegmentResponseItem).nullish(),
+			totalElements: numeric.nullish(),
+			totalPages: numeric.nullish(),
+			numberOfElements: numeric.nullish(),
+			number: numeric.nullish(),
+			firstPage: z.boolean().nullish(),
+			lastPage: z.boolean().nullish(),
+		}),
+		z.array(outSwaggerAnalyticsSegmentResponseItem),
+	]),
 	'segments.get': outSwaggerAnalyticsSegmentResponseItem,
 	'segments.create': outSwaggerAnalyticsSegmentResponseItem,
 	'segments.update': outSwaggerAnalyticsSegmentResponseItem,
 	'segments.replaceDefinition': outSwaggerAnalyticsSegmentResponseItem,
-	'segments.delete': z.string(),
+	'segments.delete': z.union([
+		z.looseObject({
+			status: z.string().nullish(),
+			result: z.string().nullish(),
+		}),
+		z.string(),
+	]),
 	'segments.validate': outSwaggerSegmentCompatibility,
 	'calculatedMetrics.list': z.array(outSwaggerAnalyticsCalculatedMetric),
 	'calculatedMetrics.get': outSwaggerAnalyticsCalculatedMetric,
 	'calculatedMetrics.create': outSwaggerAnalyticsCalculatedMetric,
 	'calculatedMetrics.update': outSwaggerAnalyticsCalculatedMetric,
 	'calculatedMetrics.replaceDefinition': outSwaggerAnalyticsCalculatedMetric,
-	'calculatedMetrics.delete': outSwaggerDeleteResponse,
+	'calculatedMetrics.delete': z.looseObject({
+		id: reference.nullish(),
+		name: z.string().nullish(),
+		result: z.string().nullish(),
+	}),
 	'calculatedMetrics.validate': outSwaggerAnalyticsCalculatedMetric,
 	'calculatedMetrics.listFunctions': z.array(outSwaggerCalcMetricFunction),
 	'calculatedMetrics.getFunction': outSwaggerCalcMetricFunction,
@@ -2548,58 +2640,47 @@ export const adobeanalyticsEndpointOutputSchemas = {
 	'projects.replaceDefinition': outSwaggerAnalyticsProject,
 	'projects.delete': outSwaggerDeleteResponse,
 	'projects.validate': outSwaggerProjectCompatibility,
-	'dateRanges.list': outSwaggerExpandedDateRange,
+	'dateRanges.list': z.looseObject({
+		content: z.array(outSwaggerExpandedDateRange).nullish(),
+		totalElements: numeric.nullish(),
+		totalPages: numeric.nullish(),
+		numberOfElements: numeric.nullish(),
+		number: numeric.nullish(),
+		firstPage: z.boolean().nullish(),
+		lastPage: z.boolean().nullish(),
+		sort: z.json().nullish(),
+		size: numeric.nullish(),
+	}),
 	'dateRanges.get': outSwaggerExpandedDateRange,
 	'dateRanges.create': outSwaggerExpandedDateRange,
 	'dateRanges.update': outSwaggerExpandedDateRange,
 	'dateRanges.delete': outSwaggerDeleteResponse,
-	'annotations.list': outSwaggerAnalyticsAnnotation,
+	'annotations.list': z.looseObject({
+		content: z.array(outSwaggerAnalyticsAnnotation).nullish(),
+		totalElements: numeric.nullish(),
+		totalPages: numeric.nullish(),
+		numberOfElements: numeric.nullish(),
+		number: numeric.nullish(),
+		firstPage: z.boolean().nullish(),
+		lastPage: z.boolean().nullish(),
+		sort: z.json().nullish(),
+		size: numeric.nullish(),
+	}),
 	'annotations.get': outSwaggerAnalyticsAnnotation,
 	'annotations.create': outSwaggerAnalyticsAnnotation,
 	'annotations.update': outSwaggerAnalyticsAnnotation,
 	'annotations.delete': outSwaggerDeleteResponse,
-	'reportSuites.list': z.array(
-		z.looseObject({
-			rsid: z.string().nullish(),
-			id: reference.nullish(),
-			name: z.string().nullish(),
-			timezoneZoneinfo: z.string().nullish(),
-		}),
-	),
-	'reportSuites.get': z.union([outReportSuitesSuite, z.array(z.json())]),
-	'reportSuites.listTimezones': z.array(
-		z.looseObject({
-			timezoneId: reference.nullish(),
-			name: z.string().nullish(),
-			timezoneZoneinfo: z.string().nullish(),
-			currentTimezoneOffset: numeric.nullish(),
-		}),
-	),
+	'reportSuites.list': z.array(outReportSuitesSuite),
+	'reportSuites.get': outReportSuitesSuite,
+	'reportSuites.listTimezones': z.array(outReportSuitesTimezoneSettings),
 	'reportSuites.listMarketingChannels': z.array(
 		outMarketingChannelsMarketingChannelsForReportSuite,
 	),
-	'virtualReportSuites.list': z.array(
-		z.looseObject({
-			id: reference.nullish(),
-			name: z.string().nullish(),
-			parentRsid: z.string().nullish(),
-			segmentList: z.array(z.string()).nullish(),
-			timezoneZoneinfo: z.string().nullish(),
-		}),
-	),
-	'virtualReportSuites.get': z.union([
-		outReportSuitesVirtualReportSuite,
-		z.array(z.json()),
-	]),
+	'virtualReportSuites.list': z.array(outReportSuitesVirtualReportSuite),
+	'virtualReportSuites.get': outReportSuitesVirtualReportSuite,
 	'virtualReportSuites.validate': outReportSuitesVrsCompatibility,
-	'virtualReportSuites.create': z.union([
-		outReportSuitesVirtualReportSuite,
-		z.array(z.json()),
-	]),
-	'virtualReportSuites.update': z.union([
-		outReportSuitesVirtualReportSuite,
-		z.array(z.json()),
-	]),
+	'virtualReportSuites.create': outReportSuitesVirtualReportSuite,
+	'virtualReportSuites.update': outReportSuitesVirtualReportSuite,
 	'virtualReportSuites.delete': outReportSuitesDeleteResponse,
 	'tags.list': z.looseObject({
 		content: z
@@ -2653,24 +2734,19 @@ export const adobeanalyticsEndpointOutputSchemas = {
 	}),
 	'shares.get': outSwaggerShare,
 	'shares.listSharedWithMe': z.array(z.string()),
-	'shares.listForComponents': outSwaggerSavedSharedComponent,
+	'shares.listForComponents': z.looseObject({
+		content: z.array(outSwaggerSavedSharedComponent).nullish(),
+		totalPages: numeric.nullish(),
+		totalElements: numeric.nullish(),
+		number: numeric.nullish(),
+		numberOfElements: numeric.nullish(),
+		firstPage: z.boolean().nullish(),
+		lastPage: z.boolean().nullish(),
+		sort: z.json().nullish(),
+		size: numeric.nullish(),
+	}),
 	'shares.create': outSwaggerShare,
-	'shares.replaceForComponents': z.array(
-		z.looseObject({
-			componentType: z.string().nullish(),
-			componentId: reference.nullish(),
-			shares: z
-				.array(
-					z.looseObject({
-						shareToId: reference.nullish(),
-						shareToType: z.string().nullish(),
-						accessLevel: z.json().nullish(),
-					}),
-				)
-				.nullish(),
-			status: z.looseObject({ success: z.boolean().nullish() }).nullish(),
-		}),
-	),
+	'shares.replaceForComponents': z.array(outSwaggerSharedComponent),
 	'shares.delete': z.record(
 		z.string(),
 		z.union([z.record(z.string(), z.json()), z.number()]),
@@ -2697,8 +2773,14 @@ export const adobeanalyticsEndpointOutputSchemas = {
 	'dataSources.getAccount': outDataSourcesDataSourcesAccount,
 	'dataSources.listJobs': outDataSourcesPagedDataSourcesJobList,
 	'dataSources.getJob': outDataSourcesDataSourcesJob,
-	'dataRepair.estimate': outDataRepairServerCallEstimateResponseModel,
-	'dataRepair.createJob': outDataRepairDataRepairJobModel,
+	'dataRepair.estimate': z.looseObject({
+		validationToken: z.string().min(1),
+		serverCallEstimate: numeric.nullish(),
+		reportSuiteId: z.string().nullish(),
+		dateRangeStart: z.string().nullish(),
+		dateRangeEnd: z.string().nullish(),
+	}),
+	'dataRepair.createJob': outDataRepairDataRepairJobModel.nullable(),
 	'dataRepair.listJobs': z.array(outDataRepairDataRepairJobModel),
 	'dataRepair.getJob': outDataRepairDataRepairJobModel,
 };

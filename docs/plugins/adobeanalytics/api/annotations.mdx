@@ -13,7 +13,7 @@ Part of the [Adobe Analytics API reference](/plugins/adobeanalytics/api), which 
 
 `annotations.create`
 
-Add a note to a date or a period, such as a launch or an outage. People you share it with see it in their reports.
+Add a note to a date or a period, such as a launch or an outage. People you share it with see it in their reports. With a server-to-server credential it belongs to the technical account, and people see it only once it is shared.
 
 **Risk:** `write`
 
@@ -65,8 +65,8 @@ await corsair.adobeanalytics.api.annotations.create({
 | `createdDate` | `string \| null` | No | — |
 | `modifiedDate` | `string \| null` | No | — |
 | `modifiedById` | `number \| string \| null` | No | — |
-| `tags` | `Record<string, Record<string, JsonValue>>[] \| null` | No | — |
-| `shares` | `Record<string, Record<string, JsonValue>>[] \| null` | No | — |
+| `tags` | `Record<string, JsonValue>[] \| null` | No | — |
+| `shares` | `Record<string, JsonValue>[] \| null` | No | — |
 | `approved` | `boolean \| null` | No | — |
 | `favorite` | `boolean \| null` | No | — |
 | `usageSummary` | `Record<string, Record<string, JsonValue>> \| null` | No | — |
@@ -116,12 +116,12 @@ await corsair.adobeanalytics.api.annotations.create({
 
 `annotations.delete`
 
-Delete an annotation.
+Delete an annotation. It is hidden from everyone, in all menus and lists. annotations.get still returns it.
 
 **Risk:** `destructive`
 
 ```ts
-await corsair.adobeanalytics.api.annotations.delete({ id: '62437d' });
+await corsair.adobeanalytics.api.annotations.delete({ id: 'example-id' });
 ```
 
 **Input**
@@ -178,8 +178,8 @@ await corsair.adobeanalytics.api.annotations.get({ id: '62437d' });
 | `createdDate` | `string \| null` | No | — |
 | `modifiedDate` | `string \| null` | No | — |
 | `modifiedById` | `number \| string \| null` | No | — |
-| `tags` | `Record<string, Record<string, JsonValue>>[] \| null` | No | — |
-| `shares` | `Record<string, Record<string, JsonValue>>[] \| null` | No | — |
+| `tags` | `Record<string, JsonValue>[] \| null` | No | — |
+| `shares` | `Record<string, JsonValue>[] \| null` | No | — |
 | `approved` | `boolean \| null` | No | — |
 | `favorite` | `boolean \| null` | No | — |
 | `usageSummary` | `Record<string, Record<string, JsonValue>> \| null` | No | — |
@@ -257,55 +257,58 @@ await corsair.adobeanalytics.api.annotations.list({ limit: 50, page: 0 });
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `number \| string \| null` | No | — |
-| `name` | `string \| null` | No | — |
-| `description` | `string \| null` | No | — |
-| `dateRange` | `string \| null` | No | — |
-| `color` | `string \| null` | No | — |
-| `applyToAllReports` | `boolean \| null` | No | — |
-| `scope` | `object \| null` | No | — |
-| `createdDate` | `string \| null` | No | — |
-| `modifiedDate` | `string \| null` | No | — |
-| `modifiedById` | `number \| string \| null` | No | — |
-| `tags` | `Record<string, Record<string, JsonValue>>[] \| null` | No | — |
-| `shares` | `Record<string, Record<string, JsonValue>>[] \| null` | No | — |
-| `approved` | `boolean \| null` | No | — |
-| `favorite` | `boolean \| null` | No | — |
-| `usageSummary` | `Record<string, Record<string, JsonValue>> \| null` | No | — |
-| `systemUserOwned` | `boolean \| null` | No | — |
-| `owner` | `object \| null` | No | — |
-| `companyId` | `number \| string \| null` | No | — |
-| `reportSuiteName` | `string \| null` | No | — |
-| `rsid` | `string \| null` | No | — |
+| `content` | `object[] \| null` | No | — |
+| `totalElements` | `number \| string \| null` | No | — |
+| `totalPages` | `number \| string \| null` | No | — |
+| `numberOfElements` | `number \| string \| null` | No | — |
+| `number` | `number \| string \| null` | No | — |
+| `firstPage` | `boolean \| null` | No | — |
+| `lastPage` | `boolean \| null` | No | — |
+| `sort` | `JsonValue \| null` | No | — |
+| `size` | `number \| string \| null` | No | — |
 
 <AccordionGroup>
-<Accordion title="scope full type">
-
-```text
-{
-  metrics?: {
-    id?: number | string | null,
-    componentType?: string | null
-  }[] | null,
-  filters?: {
-    id?: number | string | null,
-    operator?: string | null,
-    dimensionType?: string | null,
-    terms?: string[] | null,
-    componentType?: string | null
-  }[] | null
-} | null
-```
-</Accordion>
-
-<Accordion title="owner full type">
+<Accordion title="content full type">
 
 ```text
 {
   id?: number | string | null,
   name?: string | null,
-  login?: string | null
-} | null
+  description?: string | null,
+  dateRange?: string | null,
+  color?: string | null,
+  applyToAllReports?: boolean | null,
+  scope?: {
+    metrics?: {
+      id?: number | string | null,
+      componentType?: string | null
+    }[] | null,
+    filters?: {
+      id?: number | string | null,
+      operator?: string | null,
+      dimensionType?: string | null,
+      terms?: string[] | null,
+      componentType?: string | null
+    }[] | null
+  } | null,
+  createdDate?: string | null,
+  modifiedDate?: string | null,
+  modifiedById?: number | string | null,
+  tags?: Record<string, JsonValue>[] | null,
+  shares?: Record<string, JsonValue>[] | null,
+  approved?: boolean | null,
+  favorite?: boolean | null,
+  usageSummary?: Record<string, Record<string, JsonValue>> | null,
+  systemUserOwned?: boolean | null,
+  owner?: {
+    id?: number | string | null,
+    name?: string | null,
+    login?: string | null
+  } | null,
+  companyId?: number | string | null,
+  reportSuiteName?: string | null,
+  rsid?: string | null
+}[] | null
 ```
 </Accordion>
 </AccordionGroup>
@@ -324,7 +327,7 @@ Change an annotation. Fields you leave out stay.
 
 ```ts
 await corsair.adobeanalytics.api.annotations.update({
-	id: '62437d',
+	id: 'example-id',
 	body: { name: 'Different annotation name' },
 });
 ```
@@ -366,8 +369,8 @@ await corsair.adobeanalytics.api.annotations.update({
 | `createdDate` | `string \| null` | No | — |
 | `modifiedDate` | `string \| null` | No | — |
 | `modifiedById` | `number \| string \| null` | No | — |
-| `tags` | `Record<string, Record<string, JsonValue>>[] \| null` | No | — |
-| `shares` | `Record<string, Record<string, JsonValue>>[] \| null` | No | — |
+| `tags` | `Record<string, JsonValue>[] \| null` | No | — |
+| `shares` | `Record<string, JsonValue>[] \| null` | No | — |
 | `approved` | `boolean \| null` | No | — |
 | `favorite` | `boolean \| null` | No | — |
 | `usageSummary` | `Record<string, Record<string, JsonValue>> \| null` | No | — |

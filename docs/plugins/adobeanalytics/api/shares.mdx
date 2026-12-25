@@ -13,17 +13,17 @@ Part of the [Adobe Analytics API reference](/plugins/adobeanalytics/api), which 
 
 `shares.create`
 
-Share a component, such as a segment or a project, with a user, a group or everyone in the company. They can then use it.
+Share a segment or a project with a user, a group or everyone in the company. For a project, accessLevel says what they may do with it.
 
 **Risk:** `destructive`
 
 ```ts
 await corsair.adobeanalytics.api.shares.create({
 	body: {
-		componentId: '83045',
+		componentId: 'example-segment-id',
 		componentType: 'segment',
-		shareToId: 38951,
-		shareToType: 'group',
+		shareToId: 999999999,
+		shareToType: 'user',
 	},
 });
 ```
@@ -39,9 +39,10 @@ await corsair.adobeanalytics.api.shares.create({
 
 ```text
 {
+  accessLevel?: Edit | Duplicate | View,
   shareToId?: number,
   shareToType: user | group | all,
-  componentType: segment | dashboard | bookmark | calculatedMetric | project | dateRange | metric | dimension | virtualReportSuite | scheduledJob | alert | classificationSet,
+  componentType: segment | project,
   componentId: string
 }
 ```
@@ -74,12 +75,12 @@ await corsair.adobeanalytics.api.shares.create({
 
 `shares.delete`
 
-End a share. The people it was shared with can no longer use the component.
+Remove a share from a component: the user, the group or everyone it was made for.
 
 **Risk:** `destructive`
 
 ```ts
-await corsair.adobeanalytics.api.shares.delete({ id: 11439 });
+await corsair.adobeanalytics.api.shares.delete({ id: '999999999' });
 ```
 
 **Input**
@@ -195,7 +196,7 @@ await corsair.adobeanalytics.api.shares.list({ limit: 50, page: 0 });
 
 `shares.listForComponents`
 
-List with whom components are shared. It returns 10 results unless you set limit. Ask for the next page until one is empty or lastPage is true.
+List with whom components are shared, and what they may do. It returns 10 results unless you set limit. Ask for the next page until one is empty or lastPage is true.
 
 **Risk:** `read`
 
@@ -237,26 +238,36 @@ await corsair.adobeanalytics.api.shares.listForComponents({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `componentType` | `string \| null` | No | — |
-| `componentId` | `number \| string \| null` | No | — |
-| `shares` | `object[] \| null` | No | — |
+| `content` | `object[] \| null` | No | — |
+| `totalPages` | `number \| string \| null` | No | — |
+| `totalElements` | `number \| string \| null` | No | — |
+| `number` | `number \| string \| null` | No | — |
+| `numberOfElements` | `number \| string \| null` | No | — |
+| `firstPage` | `boolean \| null` | No | — |
+| `lastPage` | `boolean \| null` | No | — |
+| `sort` | `JsonValue \| null` | No | — |
+| `size` | `number \| string \| null` | No | — |
 
 <AccordionGroup>
-<Accordion title="shares full type">
+<Accordion title="content full type">
 
 ```text
 {
-  shareId?: number | string | null,
-  imsOrgId?: number | string | null,
-  shareToId?: number | string | null,
-  shareToImsId?: number | string | null,
-  shareToType?: string | null,
-  shareFromImsId?: number | string | null,
   componentType?: string | null,
   componentId?: number | string | null,
-  shareToDisplayName?: string | null,
-  shareToLogin?: string | null,
-  accessLevel?: string | null
+  shares?: {
+    shareId?: number | string | null,
+    imsOrgId?: number | string | null,
+    shareToId?: number | string | null,
+    shareToImsId?: number | string | null,
+    shareToType?: string | null,
+    shareFromImsId?: number | string | null,
+    componentType?: string | null,
+    componentId?: number | string | null,
+    shareToDisplayName?: string | null,
+    shareToLogin?: string | null,
+    accessLevel?: string | null
+  }[] | null
 }[] | null
 ```
 </Accordion>
@@ -295,7 +306,7 @@ await corsair.adobeanalytics.api.shares.listSharedWithMe({ componentType: 'calcu
 
 `shares.replaceForComponents`
 
-Set with whom components are shared. All shares they had before are removed, so give the full list.
+Set with whom components are shared. All shares they had before are removed, so read shares.listForComponents and give the full list back, each with its accessLevel. Adobe does not say what someone may do when that is left out.
 
 **Risk:** `destructive`
 
@@ -303,8 +314,8 @@ Set with whom components are shared. All shares they had before are removed, so 
 await corsair.adobeanalytics.api.shares.replaceForComponents({
 	body: [{
 		componentType: 'segment',
-		componentId: '48372',
-		shares: [{ shareToId: 622291, shareToType: 'user' }],
+		componentId: 'example-segment-id',
+		shares: [{ shareToId: 999999999, shareToType: 'user' }],
 	}],
 });
 ```
@@ -324,8 +335,13 @@ await corsair.adobeanalytics.api.shares.replaceForComponents({
   componentType: segment | dashboard | bookmark | calculatedMetric | project | dateRange | metric | dimension | virtualReportSuite | scheduledJob | alert | classificationSet,
   componentId: string,
   shares: {
+    accessLevel?: Edit | Duplicate | View,
     shareToId?: number,
-    shareToType: user | group | all
+    shareToType: user | group | all,
+    shareId?: number,
+    componentType?: segment | dashboard | bookmark | calculatedMetric | project | dateRange | metric | dimension | virtualReportSuite | scheduledJob | alert | classificationSet,
+    componentId?: string,
+    shareToDisplayName?: string | null
   }[]
 }[]
 ```
@@ -340,18 +356,18 @@ await corsair.adobeanalytics.api.shares.replaceForComponents({
 <Accordion title="Output full type">
 
 ```text
-{
-  componentType?: string | null,
-  componentId?: number | string | null,
-  shares?: {
-    shareToId?: number | string | null,
-    shareToType?: string | null,
-    accessLevel?: JsonValue | null
-  }[] | null,
-  status?: {
-    success?: boolean | null
-  } | null
-}[]
+(
+  {
+    componentType?: string | null,
+    componentId?: number | string | null,
+    shares?: {
+      shareToId?: number | string | null,
+      shareToImsId?: number | string | null,
+      shareToType?: string | null,
+      accessLevel?: string | null
+    }[] | null
+  } | JsonValue[]
+)[]
 ```
 </Accordion>
 </AccordionGroup>

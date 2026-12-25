@@ -8,20 +8,24 @@ Use **Adobe Analytics** through Corsair: one client, typed API calls.
 
 You need a project of your own in the [Adobe Developer Console](https://developer.adobe.com/console) with the **Adobe Analytics** API. A product admin has to make you a developer in an Analytics product profile first.
 
-- **Server-to-server**: add an OAuth Server-to-Server credential, and put it in an Analytics product profile. Copy its client ID and client secret. This works without a person signing in.
+- **Server-to-server**: add an OAuth Server-to-Server credential, and put it in an Analytics product profile. Copy its client ID and client secret. This works without a person signing in. What it creates belongs to its technical account, and people see it only once it is shared with them.
 - **Your own sign-in**: add an OAuth Web App credential with the redirect URL from Corsair. Calls then see what you see in Analytics.
 
 Adobe wants the company and its organization on every call. The plugin looks both up. When a sign-in reaches several companies, take the `globalCompanyId` of one from `account.listCompanies` and save it as the company ID.
 
 Start with `reportSuites.list`. A report suite holds the data of a site or an app, and its `rsid` goes into most calls. `dimensions.list` and `metrics.list` show what it can report.
 
-**Reports are cut into pages.** `reports.run` returns 50 rows unless `settings.limit` says more, and `totalElements` tells how many there are. Other lists that have a `limit` return 10 results a page unless you set it. An answer from the first page is not an answer about everything.
+**Reports are cut into pages.** `reports.run` returns 50 rows unless `settings.limit` says more, and `totalElements` tells how many there are. Other lists that have a `limit` return 10 results a page unless you set it. An answer from the first page is not an answer about everything. The Data Warehouse lists have no further pages: narrow the dates or raise the limit.
 
-Dates are in the time zone of the report suite. For a breakdown, add a `breakdown` filter to `metricFilters` with the `itemId` of a row, and name that filter in the metric.
+**A report can miss a column** when the sign-in may not read a metric, or the report suite does not have it. The reply then has a `note` that names the column. An empty table can also mean a wrong segment or a mistyped item.
+
+Dates are in the time zone of the report suite, and the end of a period is not included: January is `2026-01-01T00:00:00/2026-02-01T00:00:00`. For a breakdown, add a `breakdown` filter to `metricFilters` with the `itemId` of a row, and name that filter in the metric.
 
 Adobe allows 12 calls in 6 seconds for each user, and stops a call after 60 seconds.
 
-`dataRepair.createJob` permanently deletes or changes collected data, and Adobe charges for it.
+`dataRepair.createJob` permanently deletes or changes collected data, and Adobe charges for it. A delete always needs a filter here. To clear a variable in every row, use Adobe's API yourself.
+
+In `classifications.importRows`, an empty value without the action `delete-field` would empty the whole column for every key, so it is refused unless `clearColumn` is true.
 
 Scopes for an OAuth application: `openid`, `AdobeID`, `read_organizations`, `additional_info.projectedProductContext`, `additional_info.job_function`, `offline_access`.
 

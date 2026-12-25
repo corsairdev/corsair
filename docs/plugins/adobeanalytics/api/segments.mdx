@@ -13,7 +13,7 @@ Part of the [Adobe Analytics API reference](/plugins/adobeanalytics/api), which 
 
 `segments.create`
 
-Create a segment. Check the definition with segments.validate first.
+Create a segment. Check the definition with segments.validate first. With a server-to-server credential it belongs to the technical account, and people see it only once it is shared.
 
 **Risk:** `write`
 
@@ -135,12 +135,12 @@ await corsair.adobeanalytics.api.segments.create({
 
 `segments.delete`
 
-Delete a segment. Reports, projects and alerts that use it can stop working.
+Delete a segment. It is hidden from everyone, in all menus and lists. Reports and other sources that already use it can still use it, and segments.get still returns it.
 
 **Risk:** `destructive`
 
 ```ts
-await corsair.adobeanalytics.api.segments.delete({ id: 's300_5f0c1e2b' });
+await corsair.adobeanalytics.api.segments.delete({ id: 'example-id' });
 ```
 
 **Input**
@@ -151,7 +151,19 @@ await corsair.adobeanalytics.api.segments.delete({ id: 's300_5f0c1e2b' });
 
 
 
-**Output:** `string`
+**Output:** `object \| string`
+
+<AccordionGroup>
+<Accordion title="Output full type">
+
+```text
+{
+  status?: string | null,
+  result?: string | null
+} | string
+```
+</Accordion>
+</AccordionGroup>
 
 
 ---
@@ -276,68 +288,94 @@ await corsair.adobeanalytics.api.segments.list({ limit: 50, page: 0 });
 
 
 
-**Output**
-
-| Name | Type | Required | Description |
-|------|------|----------|-------------|
-| `id` | `number \| string \| null` | No | — |
-| `name` | `string \| null` | No | — |
-| `description` | `string \| null` | No | — |
-| `rsid` | `string \| null` | No | — |
-| `reportSuiteName` | `string \| null` | No | — |
-| `owner` | `object \| null` | No | — |
-| `definition` | `JsonValue \| null` | No | — |
-| `compatibility` | `object \| null` | No | — |
-| `definitionLastModified` | `string \| null` | No | — |
-| `categories` | `string[] \| null` | No | — |
-| `siteTitle` | `string \| null` | No | — |
-| `tags` | `object[] \| null` | No | — |
-| `modified` | `string \| null` | No | — |
-| `created` | `string \| null` | No | — |
+**Output:** `object \| object[]`
 
 <AccordionGroup>
-<Accordion title="owner full type">
+<Accordion title="Output full type">
 
 ```text
 {
-  id?: number | string | null,
-  name?: string | null,
-  login?: string | null
-} | null
-```
-</Accordion>
-
-<Accordion title="compatibility full type">
-
-```text
-{
-  valid?: boolean | null,
-  message?: string | null,
-  validator_version?: string | null,
-  supported_products?: string[] | null,
-  supported_schema?: string[] | null,
-  supported_features?: string[] | null
-} | null
-```
-</Accordion>
-
-<Accordion title="tags full type">
-
-```text
-{
+  content?: {
+    id?: number | string | null,
+    name?: string | null,
+    description?: string | null,
+    rsid?: string | null,
+    reportSuiteName?: string | null,
+    owner?: {
+      id?: number | string | null,
+      name?: string | null,
+      login?: string | null
+    } | null,
+    definition?: JsonValue | null,
+    compatibility?: {
+      valid?: boolean | null,
+      message?: string | null,
+      validator_version?: string | null,
+      supported_products?: string[] | null,
+      supported_schema?: string[] | null,
+      supported_features?: string[] | null
+    } | null,
+    definitionLastModified?: string | null,
+    categories?: string[] | null,
+    siteTitle?: string | null,
+    tags?: {
+      id?: number | string | null,
+      name?: string | null,
+      description?: string | null,
+      components?: {
+        componentType?: string | null,
+        componentId?: number | string | null,
+        tags?: JsonValue[] | null
+      }[] | null
+    }[] | null,
+    modified?: string | null,
+    created?: string | null
+  }[] | null,
+  totalElements?: number | string | null,
+  totalPages?: number | string | null,
+  numberOfElements?: number | string | null,
+  number?: number | string | null,
+  firstPage?: boolean | null,
+  lastPage?: boolean | null
+} | {
   id?: number | string | null,
   name?: string | null,
   description?: string | null,
-  components?: {
-    componentType?: string | null,
-    componentId?: number | string | null,
-    tags?: JsonValue[] | null
-  }[] | null
-}[] | null
+  rsid?: string | null,
+  reportSuiteName?: string | null,
+  owner?: {
+    id?: number | string | null,
+    name?: string | null,
+    login?: string | null
+  } | null,
+  definition?: JsonValue | null,
+  compatibility?: {
+    valid?: boolean | null,
+    message?: string | null,
+    validator_version?: string | null,
+    supported_products?: string[] | null,
+    supported_schema?: string[] | null,
+    supported_features?: string[] | null
+  } | null,
+  definitionLastModified?: string | null,
+  categories?: string[] | null,
+  siteTitle?: string | null,
+  tags?: {
+    id?: number | string | null,
+    name?: string | null,
+    description?: string | null,
+    components?: {
+      componentType?: string | null,
+      componentId?: number | string | null,
+      tags?: JsonValue[] | null
+    }[] | null
+  }[] | null,
+  modified?: string | null,
+  created?: string | null
+}[]
 ```
 </Accordion>
 </AccordionGroup>
-
 
 
 ---
@@ -352,7 +390,7 @@ Replace the content of a segment. Every report, project and alert that uses it s
 
 ```ts
 await corsair.adobeanalytics.api.segments.replaceDefinition({
-	id: 's300_5f0c1e2b',
+	id: 'example-id',
 	body: {
 		definition: {
 			container: {
@@ -468,7 +506,7 @@ Change the name or description of a segment. Everyone it is shared with sees the
 
 ```ts
 await corsair.adobeanalytics.api.segments.update({
-	id: 's300_5f0c1e2b',
+	id: 'example-id',
 	body: { name: 'Different name' },
 });
 ```

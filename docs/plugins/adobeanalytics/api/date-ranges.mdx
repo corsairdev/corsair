@@ -13,20 +13,13 @@ Part of the [Adobe Analytics API reference](/plugins/adobeanalytics/api), which 
 
 `dateRanges.create`
 
-Save a date range for use in reports.
+Save a date range for use in reports. With a server-to-server credential it belongs to the technical account, and people see it only once it is shared.
 
 **Risk:** `write`
 
 ```ts
 await corsair.adobeanalytics.api.dateRanges.create({
-	body: {
-		name: 'January',
-		definition: {
-			func: 'date-range',
-			version: [1, 0, 0],
-			dateRange: '2026-01-01/2026-01-31',
-		},
-	},
+	body: { name: 'Two months ago', description: 'Description', definition: 'tm-3m/tm-2m' },
 });
 ```
 
@@ -43,7 +36,7 @@ await corsair.adobeanalytics.api.dateRanges.create({
 {
   name: string,
   description?: string,
-  definition: Record<string, JsonValue>
+  definition: string
 }
 ```
 </Accordion>
@@ -69,8 +62,8 @@ await corsair.adobeanalytics.api.dateRanges.create({
 | `curatedItem` | `boolean \| null` | No | — |
 | `imsOrgId` | `number \| string \| null` | No | — |
 | `systemUserOwned` | `boolean \| null` | No | — |
-| `tags` | `Record<string, Record<string, JsonValue>>[] \| null` | No | — |
-| `shares` | `Record<string, Record<string, JsonValue>>[] \| null` | No | — |
+| `tags` | `Record<string, JsonValue>[] \| null` | No | — |
+| `shares` | `Record<string, JsonValue>[] \| null` | No | — |
 | `approved` | `boolean \| null` | No | — |
 | `favorite` | `boolean \| null` | No | — |
 | `usageSummary` | `Record<string, Record<string, JsonValue>> \| null` | No | — |
@@ -96,12 +89,12 @@ await corsair.adobeanalytics.api.dateRanges.create({
 
 `dateRanges.delete`
 
-Delete a saved date range.
+Delete a saved date range for good.
 
 **Risk:** `destructive`
 
 ```ts
-await corsair.adobeanalytics.api.dateRanges.delete({ id: '839455' });
+await corsair.adobeanalytics.api.dateRanges.delete({ id: 'example-id' });
 ```
 
 **Input**
@@ -165,8 +158,8 @@ await corsair.adobeanalytics.api.dateRanges.get({
 | `curatedItem` | `boolean \| null` | No | — |
 | `imsOrgId` | `number \| string \| null` | No | — |
 | `systemUserOwned` | `boolean \| null` | No | — |
-| `tags` | `Record<string, Record<string, JsonValue>>[] \| null` | No | — |
-| `shares` | `Record<string, Record<string, JsonValue>>[] \| null` | No | — |
+| `tags` | `Record<string, JsonValue>[] \| null` | No | — |
+| `shares` | `Record<string, JsonValue>[] \| null` | No | — |
 | `approved` | `boolean \| null` | No | — |
 | `favorite` | `boolean \| null` | No | — |
 | `usageSummary` | `Record<string, Record<string, JsonValue>> \| null` | No | — |
@@ -217,35 +210,45 @@ await corsair.adobeanalytics.api.dateRanges.list({ limit: 50, page: 0 });
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `id` | `number \| string \| null` | No | — |
-| `name` | `string \| null` | No | — |
-| `description` | `string \| null` | No | — |
-| `modified` | `string \| null` | No | — |
-| `companyId` | `number \| string \| null` | No | — |
-| `owner` | `Record<string, JsonValue> \| null` | No | — |
-| `definition` | `JsonValue \| null` | No | — |
-| `template` | `boolean \| null` | No | — |
-| `createDate` | `string \| null` | No | — |
-| `disabledDate` | `string \| null` | No | — |
-| `alternateVariableNames` | `object \| null` | No | — |
-| `curatedItem` | `boolean \| null` | No | — |
-| `imsOrgId` | `number \| string \| null` | No | — |
-| `systemUserOwned` | `boolean \| null` | No | — |
-| `tags` | `Record<string, Record<string, JsonValue>>[] \| null` | No | — |
-| `shares` | `Record<string, Record<string, JsonValue>>[] \| null` | No | — |
-| `approved` | `boolean \| null` | No | — |
-| `favorite` | `boolean \| null` | No | — |
-| `usageSummary` | `Record<string, Record<string, JsonValue>> \| null` | No | — |
+| `content` | `object[] \| null` | No | — |
+| `totalElements` | `number \| string \| null` | No | — |
+| `totalPages` | `number \| string \| null` | No | — |
+| `numberOfElements` | `number \| string \| null` | No | — |
+| `number` | `number \| string \| null` | No | — |
+| `firstPage` | `boolean \| null` | No | — |
+| `lastPage` | `boolean \| null` | No | — |
+| `sort` | `JsonValue \| null` | No | — |
+| `size` | `number \| string \| null` | No | — |
 
 <AccordionGroup>
-<Accordion title="alternateVariableNames full type">
+<Accordion title="content full type">
 
 ```text
 {
+  id?: number | string | null,
   name?: string | null,
-  baseName?: string | null,
-  curatedName?: string | null
-} | null
+  description?: string | null,
+  modified?: string | null,
+  companyId?: number | string | null,
+  owner?: Record<string, JsonValue> | null,
+  definition?: JsonValue | null,
+  template?: boolean | null,
+  createDate?: string | null,
+  disabledDate?: string | null,
+  alternateVariableNames?: {
+    name?: string | null,
+    baseName?: string | null,
+    curatedName?: string | null
+  } | null,
+  curatedItem?: boolean | null,
+  imsOrgId?: number | string | null,
+  systemUserOwned?: boolean | null,
+  tags?: Record<string, JsonValue>[] | null,
+  shares?: Record<string, JsonValue>[] | null,
+  approved?: boolean | null,
+  favorite?: boolean | null,
+  usageSummary?: Record<string, Record<string, JsonValue>> | null
+}[] | null
 ```
 </Accordion>
 </AccordionGroup>
@@ -258,14 +261,14 @@ await corsair.adobeanalytics.api.dateRanges.list({ limit: 50, page: 0 });
 
 `dateRanges.update`
 
-Change a saved date range. Fields you leave out stay. Projects that use it show the new period.
+Change a saved date range. Fields you leave out stay. Projects that use it show the new period. Templates cannot be changed.
 
 **Risk:** `destructive`
 
 ```ts
 await corsair.adobeanalytics.api.dateRanges.update({
-	id: '839455',
-	body: { name: 'January 2026' },
+	id: 'example-id',
+	body: { name: 'New name', description: 'New description', definition: 'tm/tm+1m' },
 });
 ```
 
@@ -283,7 +286,7 @@ await corsair.adobeanalytics.api.dateRanges.update({
 {
   name?: string,
   description?: string,
-  definition?: Record<string, JsonValue>
+  definition?: string
 }
 ```
 </Accordion>
@@ -309,8 +312,8 @@ await corsair.adobeanalytics.api.dateRanges.update({
 | `curatedItem` | `boolean \| null` | No | — |
 | `imsOrgId` | `number \| string \| null` | No | — |
 | `systemUserOwned` | `boolean \| null` | No | — |
-| `tags` | `Record<string, Record<string, JsonValue>>[] \| null` | No | — |
-| `shares` | `Record<string, Record<string, JsonValue>>[] \| null` | No | — |
+| `tags` | `Record<string, JsonValue>[] \| null` | No | — |
+| `shares` | `Record<string, JsonValue>[] \| null` | No | — |
 | `approved` | `boolean \| null` | No | — |
 | `favorite` | `boolean \| null` | No | — |
 | `usageSummary` | `Record<string, Record<string, JsonValue>> \| null` | No | — |

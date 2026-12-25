@@ -13,19 +13,26 @@ Part of the [Adobe Analytics API reference](/plugins/adobeanalytics/api), which 
 
 `dataRepair.createJob`
 
-Permanently delete or change collected data of a report suite. This cannot be undone, and Adobe charges for the rows it scans. Try it on a development report suite and one day first. The dates are the ones of the estimate, in the time zone of the report suite.
+Permanently delete or change collected data of a report suite, in the rows a filter matches. This cannot be undone, it also reaches the data sent on to Adobe Experience Platform, and Adobe charges for the rows it scans. Every delete needs a filter: without one Adobe clears the variable in every row. The dates are the ones of the estimate, in the time zone of the report suite, and end before the current month. One job runs at a time in a report suite. Set validateOnly true first, and try it on a development report suite and one day. Then follow dataRepair.getJob.
 
 **Risk:** `destructive`
 
 ```ts
 await corsair.adobeanalytics.api.dataRepair.createJob({
-	reportSuiteId: 'examplersid',
-	validationToken: 'gAAAAABee777',
-	dateRangeStart: '2026-03-28',
-	dateRangeEnd: '2026-03-29',
+	reportSuiteId: 'example-development-rsid',
+	validationToken: 'example-validation-token',
+	validateOnly: true,
+	dateRangeStart: '2026-01-01',
+	dateRangeEnd: '2026-01-01',
 	body: {
 		variables: {
-			ipaddress: { action: 'delete' },
+			evar107: {
+				action: 'delete',
+				filter: {
+					condition: 'inList',
+					matchValues: ['Fox', 'Dog'],
+				},
+			},
 		},
 	},
 });
@@ -37,7 +44,7 @@ await corsair.adobeanalytics.api.dataRepair.createJob({
 |------|------|----------|-------------|
 | `reportSuiteId` | `number \| string` | Yes | — |
 | `validationToken` | `string` | Yes | — |
-| `validateOnly` | `boolean` | No | — |
+| `validateOnly` | `boolean` | Yes | true only checks the job: nothing is changed and the answer is empty. false starts it. |
 | `dateRangeStart` | `string` | Yes | — |
 | `dateRangeEnd` | `string` | Yes | — |
 | `body` | `object` | Yes | — |
@@ -48,7 +55,68 @@ await corsair.adobeanalytics.api.dataRepair.createJob({
 ```text
 {
   variables: Record<string, {
-    action: set | delete | deleteQueryString | deleteQueryStringParameters
+    action: delete,
+    filter?: {
+      condition: inList,
+      matchValues: string[],
+      variable?: string
+    } | {
+      condition: contains | doesNotContain | startsWith | doesNotStartWith | endsWith | doesNotEndWith,
+      matchValue: string,
+      variable?: string
+    } | {
+      condition: isEmpty | isURL | isNotURL | isNumeric | isNotNumeric,
+      variable?: string
+    },
+    filters?: (
+      {
+        condition: inList,
+        matchValues: string[],
+        variable?: string
+      } | {
+        condition: contains | doesNotContain | startsWith | doesNotStartWith | endsWith | doesNotEndWith,
+        matchValue: string,
+        variable?: string
+      } | {
+        condition: isEmpty | isURL | isNotURL | isNumeric | isNotNumeric,
+        variable?: string
+      }
+    )[]
+  } | {
+    action: set,
+    setValue: string,
+    filter?: {
+      condition: inList,
+      matchValues: string[],
+      variable?: string
+    } | {
+      condition: contains | doesNotContain | startsWith | doesNotStartWith | endsWith | doesNotEndWith,
+      matchValue: string,
+      variable?: string
+    } | {
+      condition: isEmpty | isURL | isNotURL | isNumeric | isNotNumeric,
+      variable?: string
+    },
+    filters?: (
+      {
+        condition: inList,
+        matchValues: string[],
+        variable?: string
+      } | {
+        condition: contains | doesNotContain | startsWith | doesNotStartWith | endsWith | doesNotEndWith,
+        matchValue: string,
+        variable?: string
+      } | {
+        condition: isEmpty | isURL | isNotURL | isNumeric | isNotNumeric,
+        variable?: string
+      }
+    )[],
+    allRows?: true
+  } | {
+    action: deleteQueryString
+  } | {
+    action: deleteQueryStringParameters,
+    parameters: string[]
   }>
 }
 ```
@@ -1276,7 +1344,7 @@ await corsair.adobeanalytics.api.dataRepair.createJob({
 
 `dataRepair.estimate`
 
-Count the server calls a data repair would scan, which sets its price. The reply has the validationToken that dataRepair.createJob needs. Data Repair is a paid extra.
+Count the server calls a data repair would scan, which sets its price. The reply has the validationToken that dataRepair.createJob needs, for the same dates. Data Repair is a paid extra.
 
 **Risk:** `read`
 
@@ -1298,11 +1366,11 @@ await corsair.adobeanalytics.api.dataRepair.estimate({ reportSuiteId: 'examplers
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `dateRangeEnd` | `string \| null` | No | — |
-| `dateRangeStart` | `string \| null` | No | — |
-| `reportSuiteId` | `number \| string \| null` | No | — |
+| `validationToken` | `string` | Yes | — |
 | `serverCallEstimate` | `number \| string \| null` | No | — |
-| `validationToken` | `string \| null` | No | — |
+| `reportSuiteId` | `string \| null` | No | — |
+| `dateRangeStart` | `string \| null` | No | — |
+| `dateRangeEnd` | `string \| null` | No | — |
 
 
 

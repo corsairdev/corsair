@@ -119,33 +119,50 @@ it('names what is missing or malformed before a request, without repeating it', 
 	expect(String(error)).not.toContain('bad');
 	expect(spy).not.toHaveBeenCalled();
 });
-it('takes the secret and the client ID each from where it is saved', async () => {
-	const db = createTestDatabase();
-	const spy = mock().mockImplementation(async (url) =>
-		String(url) === TOKEN_URL ? token('mixed') : Response.json(good),
-	);
-	try {
-		await createIntegrationAndAccount(db.db, 'adobeanalytics', 'default');
-		const app = createCorsair({
-			plugins: [
-				adobeanalytics({
-					key: 'option',
-					clientId: 'from-options',
-					authType: 'api_key',
-				}),
-			],
-			database: db.db,
-			kek: randomBytes(32).toString('base64'),
-		});
-		await app.keys.adobeanalytics.issue_new_dek();
-		await app.adobeanalytics.keys.issue_new_dek();
-		await app.adobeanalytics.keys.set_api_key('stored');
-		await app.adobeanalytics.api.account.listCompanies({});
-		expect(form(signIns(spy)[0]!)).toMatchObject({
-			client_id: 'from-options',
-			client_secret: 'stored',
-		});
-	} finally {
-		db.cleanup();
-	}
-});
+it.each(['api_key', 'client_id'] as const)(
+	'uses no option beside a saved %s',
+	async (saved) => {
+		const db = createTestDatabase();
+		const spy = mock().mockImplementation(async (url) =>
+			String(url) === TOKEN_URL ? token('mixed') : Response.json(good),
+		);
+		try {
+			await createIntegrationAndAccount(db.db, 'adobeanalytics', 'default');
+			const app = createCorsair({
+				plugins: [
+					adobeanalytics({
+						key: 'option',
+						clientId: 'for-' + saved,
+						authType: 'api_key',
+					}),
+				],
+				database: db.db,
+				kek: randomBytes(32).toString('base64'),
+			});
+			await app.keys.adobeanalytics.issue_new_dek();
+			const { keys, api } = app.adobeanalytics;
+			await keys.issue_new_dek();
+			await api.account.listCompanies({});
+			expect(form(signIns(spy)[0]!)).toMatchObject({
+				client_id: 'for-' + saved,
+				client_secret: 'option',
+			});
+			spy.mockClear();
+			if (saved === 'api_key') await keys.set_api_key('stored');
+			else await keys.set_client_id('stored');
+			await expect(api.account.listCompanies({})).rejects.toThrow(
+				saved === 'api_key' ? 'client_id' : 'api_key',
+			);
+			expect(spy).not.toHaveBeenCalled();
+			await keys.set_api_key('stored');
+			await keys.set_client_id('stored-' + saved);
+			await api.account.listCompanies({});
+			expect(form(signIns(spy)[0]!)).toMatchObject({
+				client_id: 'stored-' + saved,
+				client_secret: 'stored',
+			});
+		} finally {
+			db.cleanup();
+		}
+	},
+);

@@ -29,7 +29,7 @@ overviewNote: 'You need a project of your own in the [Adobe Developer Console](h
 
 
   - **Server-to-server**: add an OAuth Server-to-Server credential, and put it in an Analytics product profile. Copy its client ID and client secret. This works without a person
-  signing in.
+  signing in. What it creates belongs to its technical account, and people see it only once it is shared with them.
 
   - **Your own sign-in**: add an OAuth Web App credential with the redirect URL from Corsair. Calls then see what you see in Analytics.
 
@@ -43,16 +43,26 @@ overviewNote: 'You need a project of your own in the [Adobe Developer Console](h
 
 
   **Reports are cut into pages.** `reports.run` returns 50 rows unless `settings.limit` says more, and `totalElements` tells how many there are. Other lists that have a `limit`
-  return 10 results a page unless you set it. An answer from the first page is not an answer about everything.
+  return 10 results a page unless you set it. An answer from the first page is not an answer about everything. The Data Warehouse lists have no further pages: narrow the dates
+  or raise the limit.
 
 
-  Dates are in the time zone of the report suite. For a breakdown, add a `breakdown` filter to `metricFilters` with the `itemId` of a row, and name that filter in the metric.
+  **A report can miss a column** when the sign-in may not read a metric, or the report suite does not have it. The reply then has a `note` that names the column. An empty table
+  can also mean a wrong segment or a mistyped item.
+
+
+  Dates are in the time zone of the report suite, and the end of a period is not included: January is `2026-01-01T00:00:00/2026-02-01T00:00:00`. For a breakdown, add a `breakdown`
+  filter to `metricFilters` with the `itemId` of a row, and name that filter in the metric.
 
 
   Adobe allows 12 calls in 6 seconds for each user, and stops a call after 60 seconds.
 
 
-  `dataRepair.createJob` permanently deletes or changes collected data, and Adobe charges for it.
+  `dataRepair.createJob` permanently deletes or changes collected data, and Adobe charges for it. A delete always needs a filter here. To clear a variable in every row, use
+  Adobe''s API yourself.
+
+
+  In `classifications.importRows`, an empty value without the action `delete-field` would empty the whole column for every key, so it is refused unless `clearColumn` is true.
 
 
   Scopes for an OAuth application: `openid`, `AdobeID`, `read_organizations`, `additional_info.projectedProductContext`, `additional_info.job_function`, `offline_access`.'
@@ -105,8 +115,11 @@ apiExamples:
           dateRange: 2026-01-01T00:00:00.000/2026-02-01T00:00:00.000
         metricContainer:
           metrics:
-          - columnId: '0'
+          - columnId: visits-period1
             id: metrics/visits
+            sort: desc
+          - columnId: visits-period2
+            id: metrics/pageviews
             sort: desc
         dimension: variables/page
         settings:
@@ -118,7 +131,7 @@ apiExamples:
         rsid: examplersid
         globalFilters:
         - type: dateRange
-          dateRange: 2026-MM-24T09:00:00/2026-MM-24T09:30:00
+          dateRangeRelative: 30 minutes ago/10 minutes ago
         metricContainer:
           metrics:
           - columnId: '0'
@@ -182,12 +195,12 @@ apiExamples:
           - 0
   segments.update:
     args:
-      id: s300_5f0c1e2b
+      id: example-id
       body:
         name: Different name
   segments.replaceDefinition:
     args:
-      id: s300_5f0c1e2b
+      id: example-id
       body:
         definition:
           container:
@@ -207,7 +220,7 @@ apiExamples:
           - 0
   segments.delete:
     args:
-      id: s300_5f0c1e2b
+      id: example-id
   segments.validate:
     args:
       rsid: examplersid
@@ -257,12 +270,12 @@ apiExamples:
           - 0
   calculatedMetrics.update:
     args:
-      id: cm300_5f0c1e2b
+      id: example-id
       body:
         name: Different name
   calculatedMetrics.replaceDefinition:
     args:
-      id: cm300_5f0c1e2b
+      id: example-id
       body:
         definition:
           formula:
@@ -280,7 +293,7 @@ apiExamples:
           - 0
   calculatedMetrics.delete:
     args:
-      id: cm300_5f0c1e2b
+      id: example-id
   calculatedMetrics.validate:
     args:
       body:
@@ -322,12 +335,12 @@ apiExamples:
           workspaces: []
   projects.update:
     args:
-      id: cdd751
+      id: example-id
       body:
         name: Different name
   projects.replaceDefinition:
     args:
-      id: cdd751
+      id: example-id
       body:
         definition:
           version: '30'
@@ -335,9 +348,10 @@ apiExamples:
           workspaces: []
   projects.delete:
     args:
-      id: cdd751
+      id: example-id
   projects.validate:
     args:
+      rsid: examplersid
       body:
         project:
           name: Weekly traffic
@@ -358,22 +372,19 @@ apiExamples:
   dateRanges.create:
     args:
       body:
-        name: January
-        definition:
-          func: date-range
-          version:
-          - 1
-          - 0
-          - 0
-          dateRange: 2026-01-01/2026-01-31
+        name: Two months ago
+        description: Description
+        definition: tm-3m/tm-2m
   dateRanges.update:
     args:
-      id: '839455'
+      id: example-id
       body:
-        name: January 2026
+        name: New name
+        description: New description
+        definition: tm/tm+1m
   dateRanges.delete:
     args:
-      id: '839455'
+      id: example-id
   annotations.list:
     args:
       limit: 50
@@ -390,12 +401,12 @@ apiExamples:
         color: STANDARD1
   annotations.update:
     args:
-      id: 62437d
+      id: example-id
       body:
         name: Different annotation name
   annotations.delete:
     args:
-      id: 62437d
+      id: example-id
   reportSuites.list:
     args:
       limit: 50
@@ -437,12 +448,12 @@ apiExamples:
         description: Example virtual report suite
   virtualReportSuites.update:
     args:
-      id: vrs_12345
+      id: example-id
       body:
         name: Mobile only
   virtualReportSuites.delete:
     args:
-      id: vrs_12345
+      id: example-id
   tags.list:
     args:
       limit: 50
@@ -461,26 +472,23 @@ apiExamples:
   tags.create:
     args:
       body:
-      - name: sales
-        description: Sales Department
-        components:
-        - componentType: project
-          componentId: component-id-1
+      - name: example-tag
+        description: Example
   tags.replaceForComponents:
     args:
       body:
-      - componentType: project
-        componentId: component-id-1
+      - componentType: segment
+        componentId: example-segment-id
         tags:
-        - name: marketing-1
-          description: marketing 1
+        - name: example-tag
   tags.removeFromComponents:
     args:
-      componentIds: segment1,segment2
+      componentIds:
+      - example-segment-id
       componentType: segment
   tags.delete:
     args:
-      id: 38945
+      id: '999999999'
   shares.list:
     args:
       limit: 50
@@ -502,21 +510,21 @@ apiExamples:
   shares.create:
     args:
       body:
-        componentId: '83045'
+        componentId: example-segment-id
         componentType: segment
-        shareToId: 38951
-        shareToType: group
+        shareToId: 999999999
+        shareToType: user
   shares.replaceForComponents:
     args:
       body:
       - componentType: segment
-        componentId: '48372'
+        componentId: example-segment-id
         shares:
-        - shareToId: 622291
+        - shareToId: 999999999
           shareToType: user
   shares.delete:
     args:
-      id: 11439
+      id: '999999999'
   dataWarehouse.listRequests:
     args:
       limit: 50
@@ -527,12 +535,13 @@ apiExamples:
   dataWarehouse.listReports:
     args:
       limit: 50
+      scheduledRequestUUID: 44444444-3333-2222-1111-000000000000
   dataWarehouse.getReport:
     args:
       UUID: 44444444-3333-2222-1111-000000000000
   dataWarehouse.resendReport:
     args:
-      UUID: 44444444-3333-2222-1111-000000000000
+      UUID: example-report-uuid
       body:
         metadata:
           status: resend
@@ -551,12 +560,12 @@ apiExamples:
       job_id: 7dafc070-afec-4a8d-8187-24f572f7d0f8
   classifications.importRows:
     args:
-      dataset_id: 6449b63563c1e069c6159415
+      dataset_id: example-dataset-id
       body:
         dataFormat: json
         jobName: Product names
         data:
-        - key: SKU-1
+        - key: example-sku
           data:
             Product Name: Mug
   classifications.listExportFiles:
@@ -587,14 +596,20 @@ apiExamples:
       dateRangeEnd: '2026-03-29'
   dataRepair.createJob:
     args:
-      reportSuiteId: examplersid
-      validationToken: gAAAAABee777
-      dateRangeStart: '2026-03-28'
-      dateRangeEnd: '2026-03-29'
+      reportSuiteId: example-development-rsid
+      validationToken: example-validation-token
+      validateOnly: true
+      dateRangeStart: '2026-01-01'
+      dateRangeEnd: '2026-01-01'
       body:
         variables:
-          ipaddress:
+          evar107:
             action: delete
+            filter:
+              condition: inList
+              matchValues:
+              - Fox
+              - Dog
   dataRepair.listJobs:
     args:
       reportSuiteId: examplersid

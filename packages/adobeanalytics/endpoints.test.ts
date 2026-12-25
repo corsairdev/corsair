@@ -260,6 +260,41 @@ it('does not return a refusal inside a 200 as a record', async () => {
 			expect(error.message).not.toContain('private');
 		}
 });
+it('takes only the documented answer to a change for done', async () => {
+	const changes = cases.filter((c) => byId[c.id]!.riskLevel !== 'read');
+	expect(changes.length).toBeGreaterThan(0);
+	for (const c of changes) {
+		const { empty, mayBeEmpty } = byId[c.id]!;
+		const words = [
+			'{"status":"rejected"}',
+			'{"message":"Not saved"}',
+			'{"success":"false"}',
+			'"Failed"',
+			'{"status":"error","message":"private"}',
+		];
+		if (empty) words.push('false', '0', '["x"]');
+		else if (!mayBeEmpty) words.push('{}', '[]');
+		for (const body of words) {
+			mock().mockResolvedValueOnce(new Response(body));
+			const { message } = await refusal(c);
+			expect(message).toContain(c.id);
+			expect(message).toContain('Check the outcome before retrying');
+			expect(message).not.toContain('private');
+		}
+	}
+});
+it('keeps a saved record whose own status is a failure', async () => {
+	const saved = cases.filter(
+		(c) => byId[c.id]!.tells && !Array.isArray(c.response),
+	);
+	expect(saved.length).toBeGreaterThan(0);
+	for (const c of saved) {
+		// Every reply here is an object, which the filter above can't tell TypeScript.
+		const { status: _, ...record } = c.response as Json;
+		mock().mockResolvedValueOnce(Response.json({ ...record, state: 'failed' }));
+		await expect(call(c.id, c.args)).resolves.toBeTruthy();
+	}
+});
 // Each of these publishes, shares, or replaces or removes something saved.
 it.each([
 	'dataRepair.createJob',
@@ -274,7 +309,7 @@ it.each([
 	expect(endpointMeta[id].riskLevel).toBe('destructive');
 });
 it.each<[string, Json, string]>([
-	['segments.update', { id: 'a', body: {} }, 'body'],
+	['segments.update', { id: 'a', body: {} }, 'body. Give at least one field'],
 	[
 		'segments.update',
 		{
@@ -296,14 +331,18 @@ it.each<[string, Json, string]>([
 				},
 			},
 		},
-		'body',
+		'body. It does not take definition',
 	],
 	[
 		'segments.replaceDefinition',
 		{ id: 'a', body: { definition: {} } },
 		'body.definition',
 	],
-	['projects.update', { id: 'a', body: { owner: 1 } }, 'body'],
+	[
+		'projects.update',
+		{ id: 'a', body: { owner: 1 } },
+		'body. It does not take owner',
+	],
 	[
 		'reports.run',
 		{
@@ -324,14 +363,175 @@ it.each<[string, Json, string]>([
 				metricContainer: { metrics: [{ id: 'metrics/visits' }] },
 			},
 		},
+		'body.globalFilters.0.dateRange. Give a start and an end with / between them',
+	],
+	[
+		'reports.run',
+		{
+			body: {
+				rsid: 'a',
+				globalFilters: [
+					{ type: 'dateRange', dateRange: '2026-02-01/2026-02-30' },
+				],
+				metricContainer: { metrics: [{ id: 'metrics/visits' }] },
+			},
+		},
+		'body.globalFilters.0.dateRange. Use dates that exist, such as 2026-01-01T00:00:00, or rolling ones such as td-7d',
+	],
+	[
+		'reports.run',
+		{
+			body: {
+				rsid: 'a',
+				globalFilters: [
+					{ type: 'dateRange', dateRange: '2026-02-01/2026-01-01' },
+				],
+				metricContainer: { metrics: [{ id: 'metrics/visits' }] },
+			},
+		},
+		'body.globalFilters.0.dateRange. The end has to be after the start',
+	],
+	[
+		'reports.run',
+		{
+			body: {
+				rsid: 'a',
+				globalFilters: [{ type: 'dateRange' }],
+				metricContainer: { metrics: [{ id: 'metrics/visits' }] },
+			},
+		},
 		'body.globalFilters.0.dateRange',
+	],
+	[
+		'reports.run',
+		{
+			body: {
+				rsid: 'a',
+				globalFilters: [{ type: 'segment', segmentId: 's1' }],
+				metricContainer: { metrics: [{ id: 'metrics/visits' }] },
+			},
+		},
+		'body.globalFilters. Needs a dateRange filter',
+	],
+	[
+		'reports.run',
+		{
+			body: {
+				rsid: 'a',
+				globalFilters: [
+					{
+						type: 'dateRange',
+						dateRange: '2026-01-01T00:00:00/2026-02-01T00:00:00',
+					},
+					{ type: 'segment' },
+				],
+				metricContainer: { metrics: [{ id: 'metrics/visits' }] },
+			},
+		},
+		'body.globalFilters.1.segmentId. Give segmentId or segmentDefinition',
+	],
+	[
+		'reports.run',
+		{
+			body: {
+				rsid: 'a',
+				globalFilters: [
+					{
+						type: 'dateRange',
+						dateRange: '2026-01-01T00:00:00/2026-02-01T00:00:00',
+					},
+					{ type: 'segment', segmentID: 's1' },
+				],
+				metricContainer: { metrics: [{ id: 'metrics/visits' }] },
+			},
+		},
+		'body.globalFilters.1. It does not take segmentID',
+	],
+	[
+		'reports.run',
+		{
+			body: {
+				rsid: 'a',
+				globalFilters: [
+					{
+						type: 'dateRange',
+						dateRange: '2026-01-01T00:00:00/2026-02-01T00:00:00',
+					},
+					{ type: 'segment', segmentId: 's1', dateRange: 'x' },
+				],
+				metricContainer: { metrics: [{ id: 'metrics/visits' }] },
+			},
+		},
+		'body.globalFilters.1. It does not take dateRange',
+	],
+	[
+		'reports.run',
+		{
+			body: {
+				rsid: 'a',
+				globalFilters: [
+					{
+						type: 'dateRange',
+						dateRange: '2026-01-01T00:00:00/2026-02-01T00:00:00',
+					},
+				],
+				metricContainer: { metrics: [{ id: 'metrics/visits' }] },
+				settings: { limits: 5 },
+			},
+		},
+		'body.settings. It does not take limits',
+	],
+	[
+		'reports.run',
+		{
+			body: {
+				rsid: 'a',
+				globalFilters: [
+					{
+						type: 'dateRange',
+						dateRange: '2026-01-01T00:00:00/2026-02-01T00:00:00',
+					},
+				],
+				metricContainer: {
+					metrics: [{ id: 'metrics/visits', filters: ['0'] }],
+				},
+			},
+		},
+		'body.metricContainer.metrics.0.filters. Names a filter that metricFilters does not have',
+	],
+	[
+		'reports.run',
+		{
+			body: {
+				rsid: 'a b',
+				globalFilters: [
+					{
+						type: 'dateRange',
+						dateRange: '2026-01-01T00:00:00/2026-02-01T00:00:00',
+					},
+				],
+				metricContainer: { metrics: [{ id: 'metrics/visits' }] },
+			},
+		},
+		'body.rsid',
+	],
+	[
+		'reports.runRealtime',
+		{
+			body: {
+				rsid: 'a',
+				globalFilters: [{ type: 'dateRange', dateRangeRelative: 'now' }],
+				metricContainer: { metrics: [{ id: 'metrics/visits' }] },
+			},
+		},
+		'body.globalFilters.0',
 	],
 	[
 		'shares.create',
 		{
 			body: { componentId: 'a', componentType: 'segment', shareToType: 'user' },
 		},
-		'body.shareToId',
+		'body.shareToId. Needed for a user or a group, not for all',
 	],
 	[
 		'shares.create',
@@ -343,7 +543,355 @@ it.each<[string, Json, string]>([
 				shareToId: 1,
 			},
 		},
-		'body.shareToId',
+		'body.shareToId. Needed for a user or a group, not for all',
+	],
+	[
+		'shares.create',
+		{
+			body: {
+				componentId: 'a',
+				componentType: 'alert',
+				shareToType: 'user',
+				shareToId: 1,
+			},
+		},
+		'body.componentType',
+	],
+	[
+		'shares.create',
+		{
+			body: {
+				componentId: 'a',
+				componentType: 'project',
+				shareToType: 'user',
+				shareToId: 1,
+			},
+		},
+		'body.accessLevel. Needed for a project: Adobe names no default',
+	],
+	[
+		'shares.replaceForComponents',
+		{
+			body: [
+				{
+					componentType: 'project',
+					componentId: 'a',
+					shares: [{ shareToType: 'all' }],
+				},
+			],
+		},
+		'body.0.accessLevel. Needed for a project: Adobe names no default',
+	],
+	[
+		'dataRepair.createJob',
+		{
+			reportSuiteId: 'a',
+			validationToken: 'b',
+			validateOnly: true,
+			dateRangeStart: '2026-01-01',
+			dateRangeEnd: '2026-01-02',
+			body: { variables: {} },
+		},
+		'body.variables. Give at least one variable',
+	],
+	[
+		'dataRepair.createJob',
+		{
+			reportSuiteId: 'a',
+			validationToken: 'b',
+			validateOnly: true,
+			dateRangeStart: '2026-01-01',
+			dateRangeEnd: '2026-01-02',
+			body: { variables: { evar1: { action: 'delete' } } },
+		},
+		'body.variables.*. A delete needs a filter. Without one Adobe clears every row',
+	],
+	[
+		'dataRepair.createJob',
+		{
+			reportSuiteId: 'a',
+			validationToken: 'b',
+			validateOnly: true,
+			dateRangeStart: '2026-01-01',
+			dateRangeEnd: '2026-01-02',
+			body: {
+				variables: {
+					evar1: {
+						action: 'delete',
+						fliter: { condition: 'inList', matchValues: ['Fox'] },
+					},
+				},
+			},
+		},
+		'body.variables.*. It does not take fliter',
+	],
+	[
+		'dataRepair.createJob',
+		{
+			reportSuiteId: 'a',
+			validationToken: 'b',
+			validateOnly: true,
+			dateRangeStart: '2026-01-01',
+			dateRangeEnd: '2026-01-02',
+			body: {
+				variables: {
+					evar1: {
+						action: 'delete',
+						filter: {
+							condition: 'inList',
+							matchValues: ['Fox'],
+							matchValue: 'Fox',
+						},
+					},
+				},
+			},
+		},
+		'body.variables.*.filter. It does not take matchValue',
+	],
+	[
+		'dataRepair.createJob',
+		{
+			reportSuiteId: 'a',
+			validationToken: 'b',
+			validateOnly: true,
+			dateRangeStart: '2026-01-01',
+			dateRangeEnd: '2026-01-02',
+			body: {
+				variables: {
+					evar1: { action: 'delete', filter: { condition: 'contains' } },
+				},
+			},
+		},
+		'body.variables.*.filter.matchValue',
+	],
+	[
+		'dataRepair.createJob',
+		{
+			reportSuiteId: 'a',
+			validationToken: 'b',
+			validateOnly: true,
+			dateRangeStart: '2026-01-01',
+			dateRangeEnd: '2026-01-02',
+			body: {
+				variables: {
+					evar1: {
+						action: 'delete',
+						filter: { condition: 'contains', matchValue: '' },
+					},
+				},
+			},
+		},
+		'body.variables.*.filter.matchValue',
+	],
+	[
+		'dataRepair.createJob',
+		{
+			reportSuiteId: 'a',
+			validationToken: 'b',
+			validateOnly: true,
+			dateRangeStart: '2026-01-01',
+			dateRangeEnd: '2026-01-02',
+			body: {
+				variables: {
+					evar1: { action: 'delete', filter: { condition: 'isEmpty' } },
+				},
+			},
+		},
+		'body.variables.*. isEmpty does not go with delete',
+	],
+	[
+		'dataRepair.createJob',
+		{
+			reportSuiteId: 'a',
+			validationToken: 'b',
+			validateOnly: true,
+			dateRangeStart: '2026-01-01',
+			dateRangeEnd: '2026-01-02',
+			body: { variables: { evar1: { action: 'delete', filters: [] } } },
+		},
+		'body.variables.*.filters',
+	],
+	[
+		'dataRepair.createJob',
+		{
+			reportSuiteId: 'a',
+			validationToken: 'b',
+			validateOnly: true,
+			dateRangeStart: '2026-01-01',
+			dateRangeEnd: '2026-01-02',
+			body: {
+				variables: {
+					evar1: {
+						action: 'delete',
+						filter: { condition: 'inList', matchValues: ['Fox'] },
+						allRows: true,
+					},
+				},
+			},
+		},
+		'body.variables.*. It does not take allRows',
+	],
+	[
+		'dataRepair.createJob',
+		{
+			reportSuiteId: 'a',
+			validationToken: 'b',
+			validateOnly: true,
+			dateRangeStart: '2026-01-01',
+			dateRangeEnd: '2026-01-02',
+			body: {
+				variables: {
+					evar1: {
+						action: 'delete',
+						filter: {
+							condition: 'inList',
+							matchValues: ['Fox'],
+							variable: 'evar300',
+						},
+					},
+				},
+			},
+		},
+		'body.variables.*.filter.variable. Not a variable that Data Repair knows',
+	],
+	[
+		'dataRepair.createJob',
+		{
+			reportSuiteId: 'a',
+			validationToken: 'b',
+			validateOnly: true,
+			dateRangeStart: '2026-01-01',
+			dateRangeEnd: '2026-01-02',
+			body: {
+				variables: {
+					activitymap: {
+						action: 'delete',
+						filter: { condition: 'inList', matchValues: ['Fox'] },
+					},
+				},
+			},
+		},
+		'body.variables.*. Adobe takes no filter here, so this would clear every row. Not offered',
+	],
+	[
+		'dataRepair.createJob',
+		{
+			reportSuiteId: 'a',
+			validationToken: 'b',
+			validateOnly: true,
+			dateRangeStart: '2026-01-01',
+			dateRangeEnd: '2026-01-02',
+			body: {
+				variables: {
+					ipaddress: {
+						action: 'delete',
+						filter: { condition: 'contains', matchValue: '1' },
+					},
+				},
+			},
+		},
+		'body.variables.*. Adobe takes only inList for this variable',
+	],
+	[
+		'dataRepair.createJob',
+		{
+			reportSuiteId: 'a',
+			validationToken: 'b',
+			validateOnly: true,
+			dateRangeStart: '2026-01-01',
+			dateRangeEnd: '2026-01-02',
+			body: {
+				variables: {
+					page: {
+						action: 'delete',
+						filter: { condition: 'inList', matchValues: ['Fox'] },
+					},
+				},
+			},
+		},
+		'body.variables.*. Adobe has no delete for this variable',
+	],
+	[
+		'dataRepair.createJob',
+		{
+			reportSuiteId: 'a',
+			validationToken: 'b',
+			validateOnly: true,
+			dateRangeStart: '2026-01-01',
+			dateRangeEnd: '2026-01-02',
+			body: {
+				variables: {
+					evar1: {
+						action: 'set',
+						filter: { condition: 'inList', matchValues: ['Fox'] },
+					},
+				},
+			},
+		},
+		'body.variables.*.setValue',
+	],
+	[
+		'dataRepair.createJob',
+		{
+			reportSuiteId: 'a',
+			validationToken: 'b',
+			validateOnly: true,
+			dateRangeStart: '2026-01-01',
+			dateRangeEnd: '2026-01-02',
+			body: { variables: { evar1: { action: 'set', setValue: 'x' } } },
+		},
+		'body.variables.*. Give a filter, or allRows true to overwrite every row',
+	],
+	[
+		'dataRepair.createJob',
+		{
+			reportSuiteId: 'a',
+			validationToken: 'b',
+			validateOnly: true,
+			dateRangeStart: '2026-01-01',
+			dateRangeEnd: '2026-01-02',
+			body: {
+				variables: { evar1: { action: 'set', setValue: '', allRows: true } },
+			},
+		},
+		'body.variables.*.setValue',
+	],
+	[
+		'dataRepair.createJob',
+		{
+			reportSuiteId: 'a',
+			validationToken: 'b',
+			validateOnly: true,
+			dateRangeStart: '2026-01-01',
+			dateRangeEnd: '2026-01-02',
+			body: {
+				variables: {
+					evar1: {
+						action: 'deleteQueryString',
+						filter: { condition: 'inList', matchValues: ['Fox'] },
+					},
+				},
+			},
+		},
+		'body.variables.*. It does not take filter',
+	],
+	[
+		'dataRepair.createJob',
+		{
+			reportSuiteId: 'a',
+			validateOnly: true,
+			dateRangeStart: '2026-01-01',
+			dateRangeEnd: '2026-01-02',
+			body: {
+				variables: {
+					evar1: {
+						action: 'delete',
+						filter: { condition: 'inList', matchValues: ['Fox'] },
+					},
+				},
+			},
+		},
+		'validationToken',
 	],
 	[
 		'dataRepair.createJob',
@@ -352,42 +900,191 @@ it.each<[string, Json, string]>([
 			validationToken: 'b',
 			dateRangeStart: '2026-01-01',
 			dateRangeEnd: '2026-01-02',
-			body: { variables: {} },
+			body: {
+				variables: {
+					evar1: {
+						action: 'delete',
+						filter: { condition: 'inList', matchValues: ['Fox'] },
+					},
+				},
+			},
 		},
-		'body.variables',
+		'validateOnly',
 	],
 	[
 		'dataRepair.createJob',
 		{
 			reportSuiteId: 'a',
-			dateRangeStart: '2026-01-01',
+			validationToken: 'b',
+			validateOnly: true,
+			dateRangeStart: '2026-01-05',
 			dateRangeEnd: '2026-01-02',
-			body: { variables: { a: { action: 'delete' } } },
+			body: {
+				variables: {
+					evar1: {
+						action: 'delete',
+						filter: { condition: 'inList', matchValues: ['Fox'] },
+					},
+				},
+			},
 		},
-		'validationToken',
+		'dateRangeEnd. The end is before the start',
+	],
+	[
+		'dataRepair.createJob',
+		{
+			reportSuiteId: 'a',
+			validationToken: 'b',
+			validateOnly: true,
+			dateRangeStart: '2026-01-01',
+			dateRangeEnd: '2099-01-05',
+			body: {
+				variables: {
+					evar1: {
+						action: 'delete',
+						filter: { condition: 'inList', matchValues: ['Fox'] },
+					},
+				},
+			},
+		},
+		'dateRangeEnd. Has to be before the current month',
+	],
+	[
+		'dataRepair.createJob',
+		{
+			reportSuiteId: 'a',
+			validationToken: 'b',
+			validateOnly: true,
+			dateRangeStart: '2001-01-05',
+			dateRangeEnd: '2026-01-02',
+			body: {
+				variables: {
+					evar1: {
+						action: 'delete',
+						filter: { condition: 'inList', matchValues: ['Fox'] },
+					},
+				},
+			},
+		},
+		'dateRangeStart. Adobe goes back 60 months',
+	],
+	[
+		'classifications.importRows',
+		{
+			dataset_id: 'a',
+			body: {
+				dataFormat: 'json',
+				jobName: 'b',
+				data: [{ key: 'k', data: { Brand: '' } }],
+			},
+		},
+		'body.data.0. An empty value without action delete-field empties the whole column for every key. Set clearColumn true if that is meant',
+	],
+	[
+		'classifications.importRows',
+		{
+			dataset_id: 'a',
+			body: {
+				dataFormat: 'json',
+				jobName: 'b',
+				data: [{ key: 'k', data: { Brand: '~empty~' } }],
+			},
+		},
+		'body.data.0. An empty value without action delete-field empties the whole column for every key. Set clearColumn true if that is meant',
+	],
+	[
+		'classifications.importRows',
+		{
+			dataset_id: 'a',
+			body: {
+				dataFormat: 'json',
+				jobName: 'b',
+				data: [{ key: 'k', data: { Brand: '~deletekey~' } }],
+				clearColumn: true,
+			},
+		},
+		'body.data.0. Use action delete-key',
+	],
+	[
+		'classifications.importRows',
+		{
+			dataset_id: 'a',
+			body: { dataFormat: 'json', jobName: 'b', data: [{ key: 'k' }] },
+		},
+		'body.data.0. Name at least one column in data',
+	],
+	[
+		'classifications.importRows',
+		{
+			dataset_id: 'a',
+			body: {
+				dataFormat: 'json',
+				jobName: 'b',
+				data: [{ key: 'k', action: 'delete-field', data: { Brand: 'x' } }],
+			},
+		},
+		'body.data.0. delete-field takes an empty text for each column',
+	],
+	[
+		'classifications.importRows',
+		{
+			dataset_id: 'a',
+			body: {
+				dataFormat: 'json',
+				jobName: 'b',
+				data: [{ key: 'k', action: 'delete-key', data: { Brand: 'x' } }],
+			},
+		},
+		'body.data.0. delete-key takes no data',
+	],
+	[
+		'dateRanges.create',
+		{ body: { name: 'a', definition: { func: 'date-range' } } },
+		'body.definition',
+	],
+	[
+		'dateRanges.create',
+		{ body: { name: 'a', definition: 'January' } },
+		'body.definition. Give a start and an end with / between them',
 	],
 	[
 		'dataWarehouse.resendReport',
 		{ UUID: 'a', body: { metadata: { status: 'Canceled' } } },
 		'body.metadata.status',
 	],
+	['dataWarehouse.listRequests', {}, 'rsid'],
+	['dataWarehouse.listReports', {}, 'scheduledRequestUUID'],
 	['segments.list', { limit: 0 }, 'limit'],
-	[
-		'reports.run',
-		{
-			body: {
-				rsid: 'a b',
-				globalFilters: [{ type: 'segment', segmentId: 's1' }],
-				metricContainer: { metrics: [{ id: 'metrics/visits' }] },
-			},
-		},
-		'body.rsid',
-	],
 	['tags.removeFromComponents', { componentType: 'segment' }, 'componentIds'],
+	[
+		'tags.removeFromComponents',
+		{ componentType: 'segment', componentIds: [] },
+		'componentIds',
+	],
+	[
+		'tags.removeFromComponents',
+		{ componentType: 'segment', componentIds: [''] },
+		'componentIds.0',
+	],
+	[
+		'tags.removeFromComponents',
+		{ componentType: 'segment', componentIds: [','] },
+		'componentIds.0',
+	],
+	[
+		'usageLogs.list',
+		{ startDate: 'yesterday', endDate: '2026-01-02T00:00:00Z' },
+		'startDate',
+	],
+	[
+		'usageLogs.list',
+		{ startDate: '2026-01-01T00:00:00Z', endDate: '2026-06-01T00:00:00Z' },
+		'endDate. One call covers 3 months at most',
+	],
 	[
 		'virtualReportSuites.create',
 		{ body: { name: 'a', parentRsid: 'b', owner: 1 } },
-		'body',
+		'body. It does not take owner',
 	],
 ])('%s refuses %j', async (id, args, place) => {
 	const spy = mock();
@@ -451,4 +1148,118 @@ it('asks for project pages, which Adobe otherwise returns whole', async () => {
 		'true',
 		'5',
 	]);
+});
+
+it('says which columns of a report are missing', async () => {
+	const c = cases.find(({ id }) => id === 'reports.run')!;
+	const args = {
+		body: {
+			...(c.args.body as Json),
+			metricContainer: {
+				metrics: [
+					{ columnId: 'a', id: 'metrics/visits' },
+					{ columnId: 'b', id: 'metrics/revenue' },
+					{ columnId: 'c', id: 'metrics/orders' },
+				],
+			},
+		},
+	};
+	const reply = (columns: Json) => ({
+		rows: [{ itemId: '1', data: [5] }],
+		columns,
+	});
+	const error = {
+		columnId: 'b',
+		errorCode: 'unauthorized_metric',
+		errorDescription: 'x',
+	};
+	const spy = mock()
+		.mockResolvedValueOnce(
+			Response.json(reply({ columnIds: ['a'], columnErrors: [error] }), {
+				status: 206,
+			}),
+		)
+		.mockResolvedValueOnce(Response.json({ rows: [] }, { status: 206 }))
+		.mockResolvedValueOnce(
+			Response.json(reply({ columnIds: ['a', 'b', 'c'] })),
+		);
+	const said = async () => ((await call(c.id, args)) as Json).note;
+	expect(await said()).toBe(
+		'Columns missing from this report: b (unauthorized_metric), c. Match data to columns.columnIds, not to the metrics you asked for.',
+	);
+	expect(await said()).toContain('did not say what is missing');
+	expect(await said()).toBeUndefined();
+	expect(spy).toHaveBeenCalledTimes(3);
+});
+it.each(['reports.run', 'reports.runRealtime'])(
+	'%s takes totals without rows',
+	async (id) => {
+		const c = cases.find((one) => one.id === id)!;
+		const body = {
+			totalElements: 0,
+			summaryData: { totals: [6473], filteredTotals: ['NaN'] },
+		};
+		mock().mockResolvedValueOnce(Response.json(body));
+		expect(await call(id, c.args)).toEqual(body);
+		mock().mockResolvedValueOnce(Response.json({ totalElements: 0 }));
+		await expect(call(id, c.args)).rejects.toThrow('response at rows');
+	},
+);
+it('sends what decides over a deletion, and none of its own switches', async () => {
+	const sent = async (id: string, args: Json, reply: Value) => {
+		const spy = mock().mockResolvedValueOnce(Response.json(reply));
+		await call(id, args);
+		return JSON.parse(String(spy.mock.calls.at(-1)![1]?.body));
+	};
+	const job = cases.find(({ id }) => id === 'dataRepair.createJob')!;
+	const evar1 = { action: 'set', setValue: 'x' };
+	expect(
+		await sent(
+			job.id,
+			{
+				...job.args,
+				body: { variables: { evar1: { ...evar1, allRows: true } } },
+			},
+			job.response,
+		),
+	).toEqual({ variables: { evar1 } });
+	const load = cases.find(({ id }) => id === 'classifications.importRows')!;
+	const data = [{ key: 'k', data: { Brand: '' } }];
+	const { clearColumn, ...body } = await sent(
+		load.id,
+		{
+			...load.args,
+			body: { ...(load.args.body as Json), clearColumn: true, data },
+		},
+		load.response,
+	);
+	expect(clearColumn).toBeUndefined();
+	expect(body.data).toEqual(data);
+});
+it('takes an empty answer to a data repair only when it was a check', async () => {
+	const job = cases.find(({ id }) => id === 'dataRepair.createJob')!;
+	mock().mockImplementation(async () => new Response(null, { status: 204 }));
+	expect(await call(job.id, { ...job.args, validateOnly: true })).toBeNull();
+	await expect(call(job.id, job.args)).rejects.toThrow(
+		'Check the outcome before retrying',
+	);
+	const estimate = cases.find(({ id }) => id === 'dataRepair.estimate')!;
+	mock().mockResolvedValueOnce(Response.json({ serverCallEstimate: 5 }));
+	await expect(call(estimate.id, estimate.args)).rejects.toThrow(
+		'response at validationToken',
+	);
+});
+it('leaves the login of an old delivery out of a request', async () => {
+	const c = cases.find(({ id }) => id === 'dataWarehouse.getRequest')!;
+	const place = {
+		host: 'ftp.example.org',
+		username: 'private',
+		password: 'private',
+	};
+	mock().mockResolvedValueOnce(
+		Response.json({ delivery: { legacyFTP: place } }),
+	);
+	expect(await call(c.id, c.args)).toEqual({
+		delivery: { legacyFTP: { host: place.host } },
+	});
 });

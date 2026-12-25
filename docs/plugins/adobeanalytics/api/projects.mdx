@@ -13,7 +13,7 @@ Part of the [Adobe Analytics API reference](/plugins/adobeanalytics/api), which 
 
 `projects.create`
 
-Create a Workspace project. Check the definition with projects.validate first.
+Create a Workspace project. Check the definition with projects.validate first. With a server-to-server credential it belongs to the technical account, and people see it only once it is shared.
 
 **Risk:** `write`
 
@@ -70,8 +70,8 @@ await corsair.adobeanalytics.api.projects.create({
 | `externalReferences` | `Record<string, string[]> \| null` | No | — |
 | `accessLevel` | `string \| null` | No | — |
 | `versionNotes` | `string \| null` | No | — |
-| `tags` | `Record<string, Record<string, JsonValue>>[] \| null` | No | — |
-| `shares` | `Record<string, Record<string, JsonValue>>[] \| null` | No | — |
+| `tags` | `Record<string, JsonValue>[] \| null` | No | — |
+| `shares` | `Record<string, JsonValue>[] \| null` | No | — |
 | `approved` | `boolean \| null` | No | — |
 | `favorite` | `boolean \| null` | No | — |
 | `usageSummary` | `Record<string, Record<string, JsonValue>> \| null` | No | — |
@@ -102,12 +102,12 @@ await corsair.adobeanalytics.api.projects.create({
 
 `projects.delete`
 
-Delete a Workspace project. Everyone it is shared with loses it.
+Delete a Workspace project. It is hidden from everyone it is shared with, in all menus and lists. projects.get still returns it.
 
 **Risk:** `destructive`
 
 ```ts
-await corsair.adobeanalytics.api.projects.delete({ id: 'cdd751' });
+await corsair.adobeanalytics.api.projects.delete({ id: 'example-id' });
 ```
 
 **Input**
@@ -170,8 +170,8 @@ await corsair.adobeanalytics.api.projects.get({
 | `externalReferences` | `Record<string, string[]> \| null` | No | — |
 | `accessLevel` | `string \| null` | No | — |
 | `versionNotes` | `string \| null` | No | — |
-| `tags` | `Record<string, Record<string, JsonValue>>[] \| null` | No | — |
-| `shares` | `Record<string, Record<string, JsonValue>>[] \| null` | No | — |
+| `tags` | `Record<string, JsonValue>[] \| null` | No | — |
+| `shares` | `Record<string, JsonValue>[] \| null` | No | — |
 | `approved` | `boolean \| null` | No | — |
 | `favorite` | `boolean \| null` | No | — |
 | `usageSummary` | `Record<string, Record<string, JsonValue>> \| null` | No | — |
@@ -282,7 +282,7 @@ Replace the content of a Workspace project. Everyone it is shared with sees the 
 
 ```ts
 await corsair.adobeanalytics.api.projects.replaceDefinition({
-	id: 'cdd751',
+	id: 'example-id',
 	body: {
 		definition: {
 			version: '30',
@@ -330,8 +330,8 @@ await corsair.adobeanalytics.api.projects.replaceDefinition({
 | `externalReferences` | `Record<string, string[]> \| null` | No | — |
 | `accessLevel` | `string \| null` | No | — |
 | `versionNotes` | `string \| null` | No | — |
-| `tags` | `Record<string, Record<string, JsonValue>>[] \| null` | No | — |
-| `shares` | `Record<string, Record<string, JsonValue>>[] \| null` | No | — |
+| `tags` | `Record<string, JsonValue>[] \| null` | No | — |
+| `shares` | `Record<string, JsonValue>[] \| null` | No | — |
 | `approved` | `boolean \| null` | No | — |
 | `favorite` | `boolean \| null` | No | — |
 | `usageSummary` | `Record<string, Record<string, JsonValue>> \| null` | No | — |
@@ -368,7 +368,7 @@ Change the name or description of a Workspace project. Everyone it is shared wit
 
 ```ts
 await corsair.adobeanalytics.api.projects.update({
-	id: 'cdd751',
+	id: 'example-id',
 	body: { name: 'Different name' },
 });
 ```
@@ -411,8 +411,8 @@ await corsair.adobeanalytics.api.projects.update({
 | `externalReferences` | `Record<string, string[]> \| null` | No | — |
 | `accessLevel` | `string \| null` | No | — |
 | `versionNotes` | `string \| null` | No | — |
-| `tags` | `Record<string, Record<string, JsonValue>>[] \| null` | No | — |
-| `shares` | `Record<string, Record<string, JsonValue>>[] \| null` | No | — |
+| `tags` | `Record<string, JsonValue>[] \| null` | No | — |
+| `shares` | `Record<string, JsonValue>[] \| null` | No | — |
 | `approved` | `boolean \| null` | No | — |
 | `favorite` | `boolean \| null` | No | — |
 | `usageSummary` | `Record<string, Record<string, JsonValue>> \| null` | No | — |
@@ -449,6 +449,7 @@ Check the definition of a Workspace project without saving it.
 
 ```ts
 await corsair.adobeanalytics.api.projects.validate({
+	rsid: 'examplersid',
 	body: {
 		project: {
 			name: 'Weekly traffic',
@@ -467,6 +468,7 @@ await corsair.adobeanalytics.api.projects.validate({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
+| `rsid` | `string` | No | ID of the report suite, from reportSuites.list. |
 | `body` | `object` | Yes | — |
 
 <AccordionGroup>

@@ -281,19 +281,19 @@ await corsair.adobeanalytics.api.dataWarehouse.getRequest({ UUID: '44444444-3333
 
 `dataWarehouse.listReports`
 
-List the reports that Data Warehouse made or is making, with their status. Adobe does not say how many it returns by default, so set limit and read further pages.
+List the reports that one Data Warehouse request made or is making, with their status. Adobe has no further pages here. When the list is as long as limit, narrow the dates or raise limit, or say that you saw only a part.
 
 **Risk:** `read`
 
 ```ts
-await corsair.adobeanalytics.api.dataWarehouse.listReports({ limit: 50 });
+await corsair.adobeanalytics.api.dataWarehouse.listReports({ limit: 50, scheduledRequestUUID: '44444444-3333-2222-1111-000000000000' });
 ```
 
 **Input**
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `scheduledRequestUUID` | `string` | No | The ID for a data warehouse scheduled request. This is required. |
+| `scheduledRequestUUID` | `string` | Yes | From dataWarehouse.listRequests. |
 | `createdAfter` | `string` | No | Filters for reports created on or after the specified datetime. |
 | `createdBefore` | `string` | No | Filters for reports created on or before the specified datetime. |
 | `updatedAfter` | `string` | No | Filters for reports updated on or after the specified datetime. |
@@ -339,7 +339,7 @@ await corsair.adobeanalytics.api.dataWarehouse.listReports({ limit: 50 });
 
 `dataWarehouse.listRequests`
 
-List the Data Warehouse requests of a report suite, with their schedule and status. Adobe does not say how many it returns by default, so set limit and read further pages.
+List the Data Warehouse requests of a report suite, with their schedule and status. Adobe has no further pages here. When the list is as long as limit, narrow the dates or raise limit, or say that you saw only a part.
 
 **Risk:** `read`
 
@@ -351,7 +351,7 @@ await corsair.adobeanalytics.api.dataWarehouse.listRequests({ limit: 50, rsid: '
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `rsid` | `string` | No | ID of the report suite, from reportSuites.list. |
+| `rsid` | `string` | Yes | ID of the report suite, from reportSuites.list. |
 | `createdAfter` | `string` | No | Filters for requests created on or after the specified datetime. |
 | `createdBefore` | `string` | No | Filters for requests created on or before the specified datetime. |
 | `updatedAfter` | `string` | No | Filters for requests updated on or after the specified datetime. |
@@ -416,7 +416,7 @@ Send a finished Data Warehouse report to its destination once more, such as an e
 
 ```ts
 await corsair.adobeanalytics.api.dataWarehouse.resendReport({
-	UUID: '44444444-3333-2222-1111-000000000000',
+	UUID: 'example-report-uuid',
 	body: {
 		metadata: { status: 'resend' },
 	},

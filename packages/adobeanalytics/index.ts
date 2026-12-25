@@ -127,12 +127,11 @@ export function adobeanalytics<const T extends AdobeanalyticsPluginOptions>(
 			source,
 		) => {
 			if (source !== 'endpoint') return '';
-			// Options are for a single-tenant setup. A stored value always wins.
+			// Options are for a single-tenant setup. A saved account always wins.
 			const fallback =
 				ctx.tenantId === 'default' && ctx.hasExplicitAccount === false;
-			const company_id =
-				(await stored(() => ctx.keys?.get_company_id?.())) ??
-				(fallback ? options.companyId : undefined);
+			// A sign-in is always a saved one, so its company comes from there too.
+			const company_id = await stored(() => ctx.keys?.get_company_id?.());
 			const signedIn = (client_id: string, token: string) => {
 				// Core replaces the key with the renewed token, so it gets the same wrapping.
 				const retry = ctx as { _refreshAuth?: () => Promise<string> };
@@ -169,19 +168,24 @@ export function adobeanalytics<const T extends AdobeanalyticsPluginOptions>(
 			// Without a database there is no stored auth type, only the options.
 			if (options.authType !== 'api_key')
 				throw new AuthMissingError('adobeanalytics', 'api_key');
-			const secret =
-				(await stored(() => ctx.keys?.get_api_key?.())) ??
-				(fallback ? options.key : undefined);
-			if (!secret || /[^!-~]/.test(secret))
+			const saved = {
+				key: await stored(() => ctx.keys?.get_api_key?.()),
+				clientId: await stored(() => ctx.keys?.get_client_id?.()),
+				scopes: await stored(() => ctx.keys?.get_scopes?.()),
+				companyId: company_id,
+			};
+			// Saved values and options are never mixed: options count only when nothing is saved.
+			const inline = fallback && Object.values(saved).every((value) => !value);
+			const { key, clientId, scopes, companyId } = inline ? options : saved;
+			if (!key || /[^!-~]/.test(key))
 				throw new AuthMissingError('adobeanalytics', 'api_key');
-			const client_id =
-				(await stored(() => ctx.keys?.get_client_id?.())) ??
-				(fallback ? options.clientId : undefined);
-			if (!client_id) throw new AuthMissingError('adobeanalytics', 'client_id');
-			const scopes =
-				(await stored(() => ctx.keys?.get_scopes?.())) ??
-				(fallback ? options.scopes : undefined);
-			return JSON.stringify({ client_id, company_id, secret, scopes });
+			if (!clientId) throw new AuthMissingError('adobeanalytics', 'client_id');
+			return JSON.stringify({
+				client_id: clientId,
+				company_id: companyId,
+				secret: key,
+				scopes,
+			});
 		},
 	};
 }

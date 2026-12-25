@@ -1,21 +1,11 @@
 import { createHash } from 'node:crypto';
 import { ApiError } from 'corsair/http';
 import { retryAfter } from './client';
+import type { Token } from './tokens';
+import { tokenStore } from './tokens';
 
-type Token = { value: string; expires: number };
 // One token per credential, shared by calls that start at the same time.
-const tokens = new Map<string, { token: Promise<Token>; expires: number }>();
-const MAX_TOKENS = 500;
-
-/** Drops what has run out, then the oldest, so accounts that are gone leave nothing behind. */
-function makeRoom() {
-	for (const [name, { expires }] of tokens)
-		if (expires <= Date.now()) tokens.delete(name);
-	for (const name of tokens.keys()) {
-		if (tokens.size < MAX_TOKENS) break;
-		tokens.delete(name);
-	}
-}
+const tokens = tokenStore(500);
 
 export type Credentials = {
 	clientId: string;
@@ -90,41 +80,13 @@ async function exchange(credentials: Credentials): Promise<Token> {
 	// Renew a minute early, so a token can't run out on the way.
 	return {
 		value: reply.access_token,
-		expires: Date.now() + Math.max(seconds - 60, 1) * 1000,
+		until: Date.now() + Math.max(seconds - 60, 1) * 1000,
 	};
 }
 
-export async function accessToken(credentials: Credentials) {
-	const name = nameOf(credentials);
-	const saved = tokens.get(name);
-	const token = await saved?.token.catch(() => undefined);
-	if (token && token.expires > Date.now()) return token.value;
-	// Another call may have started an exchange while this one waited.
-	let pending = tokens.get(name);
-	if (!pending || pending === saved) {
-		makeRoom();
-		const entry = {
-			token: exchange(credentials),
-			expires: Number.POSITIVE_INFINITY,
-		};
-		pending = entry;
-		tokens.set(name, entry);
-		entry.token.then(
-			({ expires }) => {
-				entry.expires = expires;
-			},
-			() => {
-				if (tokens.get(name) === entry) tokens.delete(name);
-			},
-		);
-	}
-	return (await pending.token).value;
-}
+export const accessToken = (credentials: Credentials) =>
+	tokens.get(nameOf(credentials), () => exchange(credentials));
 
 /** Drops a token the service refused, unless a newer one has replaced it. */
-export async function forget(credentials: Credentials, value: string) {
-	const name = nameOf(credentials);
-	const saved = tokens.get(name);
-	const token = await saved?.token.catch(() => undefined);
-	if (token?.value === value && tokens.get(name) === saved) tokens.delete(name);
-}
+export const forget = (credentials: Credentials, value: string) =>
+	tokens.forget(nameOf(credentials), value);

@@ -13,7 +13,7 @@ Part of the [Adobe Analytics API reference](/plugins/adobeanalytics/api), which 
 
 `calculatedMetrics.create`
 
-Create a calculated metric. Check the definition with calculatedMetrics.validate first.
+Create a calculated metric. Check the definition with calculatedMetrics.validate first. With a server-to-server credential it belongs to the technical account, and people see it only once it is shared.
 
 **Risk:** `write`
 
@@ -117,12 +117,12 @@ await corsair.adobeanalytics.api.calculatedMetrics.create({
 
 `calculatedMetrics.delete`
 
-Delete a calculated metric. Reports, projects and alerts that use it can stop working.
+Delete a calculated metric. Adobe does not say what happens to reports and projects that use it, so look for them first.
 
 **Risk:** `destructive`
 
 ```ts
-await corsair.adobeanalytics.api.calculatedMetrics.delete({ id: 'cm300_5f0c1e2b' });
+await corsair.adobeanalytics.api.calculatedMetrics.delete({ id: 'example-id' });
 ```
 
 **Input**
@@ -137,8 +137,9 @@ await corsair.adobeanalytics.api.calculatedMetrics.delete({ id: 'cm300_5f0c1e2b'
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
+| `id` | `number \| string \| null` | No | — |
+| `name` | `string \| null` | No | — |
 | `result` | `string \| null` | No | — |
-| `message` | `string \| null` | No | — |
 
 
 
@@ -278,7 +279,7 @@ await corsair.adobeanalytics.api.calculatedMetrics.list({ limit: 50, page: 0 });
 | `rsids` | `string` | No | Filter list to only include calculated metrics tied to specified RSID list (with commas between them) |
 | `ownerId` | `number \| string` | No | Filter list to only include calculated metrics owned by the specified loginId |
 | `filterByIds` | `string` | No | Filter list to only include calculated metrics in the specified list (IDs with commas between them) (this is the same as calculatedMetricFilter, and is overwritten by calculatedMetricFilter |
-| `toBeUsedInRsid` | `string` | No | The report suite where the calculated metric intended to be used. This report suite will be used to determine things like compatibility and permissions. |
+| `toBeUsedInRsid` | `string` | No | The report suite where the calculated metric intended to be used. This report suite will be used to determine things like compatibility and permissions. If it is not specified then the permissions will be calculated based on the union of all metrics authorized in all groups the user belongs to. |
 | `name` | `string` | No | Filter list to only include calculated metrics that contains the Name |
 | `tagNames` | `string` | No | Filter list to only include calculated metrics that contains one of the tags |
 | `favorite` | `boolean` | No | Filter list to only include calculated metrics that are favorites |
@@ -384,7 +385,7 @@ Replace the content of a calculated metric. Every report, project and alert that
 
 ```ts
 await corsair.adobeanalytics.api.calculatedMetrics.replaceDefinition({
-	id: 'cm300_5f0c1e2b',
+	id: 'example-id',
 	body: {
 		definition: {
 			formula: {
@@ -482,7 +483,7 @@ Change the name or description of a calculated metric. Everyone it is shared wit
 
 ```ts
 await corsair.adobeanalytics.api.calculatedMetrics.update({
-	id: 'cm300_5f0c1e2b',
+	id: 'example-id',
 	body: { name: 'Different name' },
 });
 ```

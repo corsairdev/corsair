@@ -122,8 +122,13 @@
         "metricContainer": {
           "metrics": [
             {
-              "columnId": "0",
+              "columnId": "visits-period1",
               "id": "metrics/visits",
+              "sort": "desc"
+            },
+            {
+              "columnId": "visits-period2",
+              "id": "metrics/pageviews",
               "sort": "desc"
             }
           ]
@@ -172,8 +177,13 @@
       "metricContainer": {
         "metrics": [
           {
-            "columnId": "0",
+            "columnId": "visits-period1",
             "id": "metrics/visits",
+            "sort": "desc"
+          },
+          {
+            "columnId": "visits-period2",
+            "id": "metrics/pageviews",
             "sort": "desc"
           }
         ]
@@ -195,7 +205,7 @@
         "globalFilters": [
           {
             "type": "dateRange",
-            "dateRange": "2026-MM-24T09:00:00/2026-MM-24T09:30:00"
+            "dateRangeRelative": "30 minutes ago/10 minutes ago"
           }
         ],
         "metricContainer": {
@@ -250,7 +260,7 @@
       "globalFilters": [
         {
           "type": "dateRange",
-          "dateRange": "2026-MM-24T09:00:00/2026-MM-24T09:30:00"
+          "dateRangeRelative": "30 minutes ago/10 minutes ago"
         }
       ],
       "metricContainer": {
@@ -381,38 +391,41 @@
     "args": {
       "rsid": "examplersid"
     },
-    "response": {
-      "id": "a1b2c3",
-      "title": "Summer update",
-      "name": "Acme",
-      "type": "STRING",
-      "extraTitleInfo": "Extra title info",
-      "category": "Category",
-      "categories": ["Categories"],
-      "support": ["Support"],
-      "allocation": true,
-      "precision": 1,
-      "calculated": true,
-      "segmentable": true,
-      "description": "Made by hand in small runs",
-      "polarity": "positive",
-      "helpLink": "Help link",
-      "allowedForReporting": true,
-      "tags": [
-        {
-          "id": 1234,
-          "name": "Acme",
-          "description": "Made by hand in small runs",
-          "components": [
-            {
-              "componentType": "Component type",
-              "componentId": "a1b2c3",
-              "tags": []
-            }
-          ]
-        }
-      ]
-    }
+    "response": [
+      {
+        "id": "metrics/campaigninstances",
+        "title": "Campaign Click-throughs",
+        "name": "Campaign Click-throughs",
+        "type": "int",
+        "category": "Traffic Sources",
+        "support": ["oberon", "dataWarehouse"],
+        "allocation": true,
+        "precision": 0,
+        "calculated": false,
+        "segmentable": true,
+        "supportsDataGovernance": false,
+        "polarity": "positive",
+        "allowedForReporting": true,
+        "standardComponent": true
+      },
+      {
+        "id": "metrics/cartadditions",
+        "title": "Cart Additions",
+        "name": "Cart Additions",
+        "type": "int",
+        "category": "Conversion",
+        "support": ["oberon", "dataWarehouse"],
+        "allocation": true,
+        "precision": 0,
+        "calculated": false,
+        "segmentable": true,
+        "supportsDataGovernance": true,
+        "description": "The number of times a visitor added something to their cart. This can help you understand at what part of the conversion funnel that customers show enough interest in a product to add it to their cart.",
+        "polarity": "positive",
+        "allowedForReporting": true,
+        "standardComponent": true
+      }
+    ]
   },
   {
     "id": "metrics.get",
@@ -449,43 +462,20 @@
       "page": 0
     },
     "response": {
-      "id": "a1b2c3",
-      "name": "Acme",
-      "description": "Made by hand in small runs",
-      "rsid": "Rsid",
-      "reportSuiteName": "Report suite name",
-      "owner": {
-        "id": 1234,
-        "name": "Acme",
-        "login": "Login"
-      },
-      "compatibility": {
-        "valid": true,
-        "message": "Thanks for your order",
-        "validator_version": "Validator version",
-        "supported_products": ["Supported products"],
-        "supported_schema": ["Supported schema"],
-        "supported_features": ["Supported features"]
-      },
-      "definitionLastModified": "2026-01-15T09:00:00Z",
-      "categories": ["Categories"],
-      "siteTitle": "Site title",
-      "tags": [
+      "content": [
         {
-          "id": 1234,
-          "name": "Acme",
-          "description": "Made by hand in small runs",
-          "components": [
-            {
-              "componentType": "Component type",
-              "componentId": "a1b2c3",
-              "tags": []
-            }
-          ]
+          "id": "s300_5f0c1e2b",
+          "name": "Mobile visits",
+          "rsid": "examplersid",
+          "owner": {
+            "id": 622291
+          }
         }
       ],
-      "modified": "2026-01-15T09:00:00Z",
-      "created": "2026-01-15T09:00:00Z"
+      "totalElements": 1,
+      "totalPages": 1,
+      "number": 0,
+      "lastPage": true
     }
   },
   {
@@ -769,7 +759,9 @@
     "args": {
       "id": "s300_5f0c1e2b"
     },
-    "response": "a1b2c3"
+    "response": {
+      "status": "ok"
+    }
   },
   {
     "id": "segments.validate",
@@ -1449,8 +1441,9 @@
   {
     "id": "projects.validate",
     "method": "POST",
-    "url": "https://analytics.adobe.io/api/exampleco/projects/validate",
+    "url": "https://analytics.adobe.io/api/exampleco/projects/validate?rsid=examplersid",
     "args": {
+      "rsid": "examplersid",
       "body": {
         "project": {
           "name": "Weekly traffic",
@@ -1546,45 +1539,24 @@
     "url": "https://analytics.adobe.io/api/exampleco/dateranges",
     "args": {
       "body": {
-        "name": "January",
-        "definition": {
-          "func": "date-range",
-          "version": [1, 0, 0],
-          "dateRange": "2026-01-01/2026-01-31"
-        }
+        "name": "Two months ago",
+        "description": "Description",
+        "definition": "tm-3m/tm-2m"
       }
     },
     "response": {
-      "id": "a1b2c3",
-      "name": "Acme",
-      "description": "Made by hand in small runs",
-      "modified": "2026-01-15T09:00:00Z",
-      "companyId": 1234,
-      "owner": {},
-      "template": true,
-      "createDate": "2026-01-15T09:00:00Z",
-      "disabledDate": "2026-01-15T09:00:00Z",
-      "alternateVariableNames": {
-        "name": "Acme",
-        "baseName": "Base name",
-        "curatedName": "Curated name"
+      "id": "839455",
+      "name": "Two months ago",
+      "description": "Description",
+      "owner": {
+        "id": 622291
       },
-      "curatedItem": true,
-      "imsOrgId": "a1b2c3",
-      "systemUserOwned": true,
-      "tags": [{}],
-      "shares": [{}],
-      "approved": true,
-      "favorite": true,
-      "usageSummary": {}
+      "definition": "tm-3m/tm-2m"
     },
     "body": {
-      "name": "January",
-      "definition": {
-        "func": "date-range",
-        "version": [1, 0, 0],
-        "dateRange": "2026-01-01/2026-01-31"
-      }
+      "name": "Two months ago",
+      "description": "Description",
+      "definition": "tm-3m/tm-2m"
     }
   },
   {
@@ -1594,35 +1566,24 @@
     "args": {
       "id": "839455",
       "body": {
-        "name": "January 2026"
+        "name": "New name",
+        "description": "New description",
+        "definition": "tm/tm+1m"
       }
     },
     "response": {
-      "id": "a1b2c3",
-      "name": "Acme",
-      "description": "Made by hand in small runs",
-      "modified": "2026-01-15T09:00:00Z",
-      "companyId": 1234,
-      "owner": {},
-      "template": true,
-      "createDate": "2026-01-15T09:00:00Z",
-      "disabledDate": "2026-01-15T09:00:00Z",
-      "alternateVariableNames": {
-        "name": "Acme",
-        "baseName": "Base name",
-        "curatedName": "Curated name"
+      "id": "839455",
+      "name": "New name",
+      "description": "New description",
+      "owner": {
+        "id": 622291
       },
-      "curatedItem": true,
-      "imsOrgId": "a1b2c3",
-      "systemUserOwned": true,
-      "tags": [{}],
-      "shares": [{}],
-      "approved": true,
-      "favorite": true,
-      "usageSummary": {}
+      "definition": "tm/tm+1m"
     },
     "body": {
-      "name": "January 2026"
+      "name": "New name",
+      "description": "New description",
+      "definition": "tm/tm+1m"
     }
   },
   {
@@ -1633,8 +1594,7 @@
       "id": "839455"
     },
     "response": {
-      "result": "Result",
-      "message": "Thanks for your order"
+      "result": "success"
     }
   },
   {
@@ -2149,7 +2109,7 @@
     "method": "DELETE",
     "url": "https://analytics.adobe.io/api/exampleco/componentmetadata/tags?componentIds=segment1%2Csegment2&componentType=segment",
     "args": {
-      "componentIds": "segment1,segment2",
+      "componentIds": ["segment1", "segment2"],
       "componentType": "segment"
     },
     "response": {
@@ -2596,7 +2556,6 @@
           "prefix": "Prefix"
         },
         "legacyFTP": {
-          "username": "sam",
           "host": "Host",
           "port": 1,
           "directory": "Directory"
@@ -2626,9 +2585,10 @@
   {
     "id": "dataWarehouse.listReports",
     "method": "GET",
-    "url": "https://analytics.adobe.io/api/exampleco/data_warehouse/report?limit=50",
+    "url": "https://analytics.adobe.io/api/exampleco/data_warehouse/report?scheduledRequestUUID=44444444-3333-2222-1111-000000000000&limit=50",
     "args": {
-      "limit": 50
+      "limit": 50,
+      "scheduledRequestUUID": "44444444-3333-2222-1111-000000000000"
     },
     "response": {
       "total": 1,
@@ -2725,7 +2685,6 @@
           "prefix": "Prefix"
         },
         "legacyFTP": {
-          "username": "sam",
           "host": "Host",
           "port": 1,
           "directory": "Directory"
@@ -2850,7 +2809,6 @@
           "prefix": "Prefix"
         },
         "legacyFTP": {
-          "username": "sam",
           "host": "Host",
           "port": 1,
           "directory": "Directory"
@@ -3280,16 +3238,21 @@
   {
     "id": "dataRepair.createJob",
     "method": "POST",
-    "url": "https://analytics.adobe.io/api/exampleco/datarepair/v1/examplersid/job?validationToken=gAAAAABee777&dateRangeStart=2026-03-28&dateRangeEnd=2026-03-29",
+    "url": "https://analytics.adobe.io/api/exampleco/datarepair/v1/examplersid/job?validationToken=gAAAAABee777&validateOnly=false&dateRangeStart=2026-03-28&dateRangeEnd=2026-03-29",
     "args": {
       "reportSuiteId": "examplersid",
       "validationToken": "gAAAAABee777",
+      "validateOnly": false,
       "dateRangeStart": "2026-03-28",
       "dateRangeEnd": "2026-03-29",
       "body": {
         "variables": {
-          "ipaddress": {
-            "action": "delete"
+          "evar107": {
+            "action": "delete",
+            "filter": {
+              "condition": "inList",
+              "matchValues": ["Fox", "Dog"]
+            }
           }
         }
       }
@@ -3314,8 +3277,12 @@
     },
     "body": {
       "variables": {
-        "ipaddress": {
-          "action": "delete"
+        "evar107": {
+          "action": "delete",
+          "filter": {
+            "condition": "inList",
+            "matchValues": ["Fox", "Dog"]
+          }
         }
       }
     }

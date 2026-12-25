@@ -33,7 +33,7 @@ await corsair.adobeanalytics.api.reports.listTopItems({
 |------|------|----------|-------------|
 | `rsid` | `string` | Yes | ID of the report suite, from reportSuites.list. |
 | `dimension` | `string` | Yes | Dimension to run the report against. Example: 'variables/page' |
-| `dateRange` | `string` | No | Format: YYYY-MM-DD/YYYY-MM-DD |
+| `dateRange` | `string` | No | Start and end in the time zone of the report suite. The end is not included. |
 | `search_clause` | `string` | No | General search string; wrap with single quotes. Example: 'PageABC' |
 | `lookupNoneValues` | `boolean` | No | Controls None values to be included |
 | `limit` | `number` | No | Results per page. Adobe returns 10 when left out. |
@@ -45,7 +45,10 @@ await corsair.adobeanalytics.api.reports.listTopItems({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `rows` | `object[]` | Yes | — |
+| `rows` | `object[] \| null` | No | Missing or empty when the report has no dimension. |
+| `summaryData` | `object \| null` | No | — |
+| `columns` | `object \| null` | No | — |
+| `note` | `string \| null` | No | Says which columns are missing, if any. |
 | `totalElements` | `number \| null` | No | — |
 | `totalPages` | `number \| null` | No | — |
 | `number` | `number \| null` | No | Number of this page, from 0. |
@@ -59,7 +62,31 @@ await corsair.adobeanalytics.api.reports.listTopItems({
   itemId?: string | null,
   value?: string | null,
   data?: (number | string | null)[] | null
-}[]
+}[] | null
+```
+</Accordion>
+
+<Accordion title="summaryData full type">
+
+```text
+{
+  totals?: (number | string | null)[] | null,
+  filteredTotals?: (number | string | null)[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="columns full type">
+
+```text
+{
+  columnIds?: string[] | null,
+  columnErrors?: {
+    columnId?: string | null,
+    errorCode?: string | null,
+    errorDescription?: string | null
+  }[] | null
+} | null
 ```
 </Accordion>
 </AccordionGroup>
@@ -72,7 +99,7 @@ await corsair.adobeanalytics.api.reports.listTopItems({
 
 `reports.run`
 
-Run a report: one or more metrics for a dimension, such as visits by page or by day. dimensions.list and metrics.list have the IDs. A page has 50 rows unless settings.limit says more. totalElements is the number of all rows: read further pages, or say that you saw only a part. Dates are in the time zone of the report suite. Adobe allows 12 calls in 6 seconds and stops a call after 60 seconds, so ask for few rows and a short period.
+Run a report: one or more metrics for a dimension, such as visits by page or by day, or only their totals without a dimension. dimensions.list and metrics.list have the IDs. A page has 50 rows unless settings.limit says more. totalElements is the number of all rows: read further pages, or say that you saw only a part. Dates are in the time zone of the report suite. Adobe allows 12 calls in 6 seconds and stops a call after 60 seconds, so ask for few rows and a short period. When note is there, columns are missing: say so. An empty table can also mean a wrong segment, a mistyped item or missing rights, not only no visits. Whether a value is a percentage shows in the type of the metric (metrics.get, calculatedMetrics.get), not here. A value can be the text NaN or Infinity when Adobe cannot calculate it.
 
 **Risk:** `read`
 
@@ -82,7 +109,7 @@ await corsair.adobeanalytics.api.reports.run({
 		rsid: 'examplersid',
 		globalFilters: [{ type: 'dateRange', dateRange: '2026-01-01T00:00:00.000/2026-02-01T00:00:00.000' }],
 		metricContainer: {
-			metrics: [{ columnId: '0', id: 'metrics/visits', sort: 'desc' }],
+			metrics: [{ columnId: 'visits-period1', id: 'metrics/visits', sort: 'desc' }, { columnId: 'visits-period2', id: 'metrics/pageviews', sort: 'desc' }],
 		},
 		dimension: 'variables/page',
 		settings: { limit: 10, page: 0 },
@@ -102,44 +129,98 @@ await corsair.adobeanalytics.api.reports.run({
 ```text
 {
   rsid: string,
-  globalFilters: {
-    type: dateRange | segment | breakdown | excludeItemIds,
-    dateRange?: string,
-    segmentId?: string,
-    dimension?: string,
-    itemId?: string
-  }[],
+  globalFilters: (
+    {
+      id?: string,
+      type: dateRange,
+      dateRange: string,
+      dateRangeId?: string
+    } | {
+      id?: string,
+      type: segment,
+      segmentId?: string,
+      segmentDefinition?: Record<string, JsonValue>
+    } | {
+      id?: string,
+      type: breakdown,
+      dimension: string,
+      itemId?: string,
+      itemIds?: string[],
+      itemValue?: string
+    } | {
+      id?: string,
+      type: excludeItemIds,
+      dimension?: string,
+      excludeItemIds: string[]
+    }
+  )[],
   metricContainer: {
     metrics: {
       id?: string,
       columnId?: string,
       filters?: string[],
-      sort?: asc | desc
+      sort?: asc | desc,
+      metricDefinition?: Record<string, JsonValue>,
+      predictive?: {
+        anomalyConfidence: number
+      }
     }[],
-    metricFilters?: {
-      id: string,
-      type: string
-    }[]
+    metricFilters?: (
+      {
+        id?: string,
+        type: dateRange,
+        dateRange: string,
+        dateRangeId?: string
+      } | {
+        id?: string,
+        type: segment,
+        segmentId?: string,
+        segmentDefinition?: Record<string, JsonValue>
+      } | {
+        id?: string,
+        type: breakdown,
+        dimension: string,
+        itemId?: string,
+        itemIds?: string[],
+        itemValue?: string
+      } | {
+        id?: string,
+        type: excludeItemIds,
+        dimension?: string,
+        excludeItemIds: string[]
+      }
+    )[]
   },
   dimension?: string,
   search?: {
     clause?: string,
-    itemIds?: string[]
+    itemIds?: string[],
+    excludeItemIds?: string[],
+    includeSearchTotal?: boolean
   },
   settings?: {
     limit?: number,
     page?: number,
     countRepeatInstances?: boolean,
     nonesBehavior?: return-nones | exclude-nones,
-    dimensionSort?: asc | desc
+    dimensionSort?: asc | desc,
+    includeAnnotations?: boolean,
+    includeAnomalyDetection?: boolean,
+    includeForecasting?: boolean,
+    includePercentChange?: boolean,
+    includeLatLong?: boolean,
+    reflectRequest?: boolean
   },
   statistics?: {
-    functions: string[]
+    functions: string[],
+    ignoreZeroes?: boolean
   },
   locale?: string,
   rowContainer?: {
-    rowFilters: {
+    rowFilters?: {
       type: string
+    }[],
+    rows?: {
     }[]
   },
   anchorDate?: string,
@@ -156,7 +237,10 @@ await corsair.adobeanalytics.api.reports.run({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `rows` | `object[]` | Yes | — |
+| `rows` | `object[] \| null` | No | Missing or empty when the report has no dimension. |
+| `summaryData` | `object \| null` | No | — |
+| `columns` | `object \| null` | No | — |
+| `note` | `string \| null` | No | Says which columns are missing, if any. |
 | `totalElements` | `number \| null` | No | — |
 | `totalPages` | `number \| null` | No | — |
 | `number` | `number \| null` | No | Number of this page, from 0. |
@@ -170,7 +254,31 @@ await corsair.adobeanalytics.api.reports.run({
   itemId?: string | null,
   value?: string | null,
   data?: (number | string | null)[] | null
-}[]
+}[] | null
+```
+</Accordion>
+
+<Accordion title="summaryData full type">
+
+```text
+{
+  totals?: (number | string | null)[] | null,
+  filteredTotals?: (number | string | null)[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="columns full type">
+
+```text
+{
+  columnIds?: string[] | null,
+  columnErrors?: {
+    columnId?: string | null,
+    errorCode?: string | null,
+    errorDescription?: string | null
+  }[] | null
+} | null
 ```
 </Accordion>
 </AccordionGroup>
@@ -183,7 +291,7 @@ await corsair.adobeanalytics.api.reports.run({
 
 `reports.runRealtime`
 
-Read what is happening on a site now, minute by minute. The report suite needs real-time reports turned on for the dimension and metric.
+Read what is happening on a site now, minute by minute. The report suite needs real-time reports turned on for the dimension and metric. The start can be 20 hours back at most. Give the minutes as dimensions with variables/daterangeminute, or get only totals.
 
 **Risk:** `read`
 
@@ -191,7 +299,7 @@ Read what is happening on a site now, minute by minute. The report suite needs r
 await corsair.adobeanalytics.api.reports.runRealtime({
 	body: {
 		rsid: 'examplersid',
-		globalFilters: [{ type: 'dateRange', dateRange: '2026-MM-24T09:00:00/2026-MM-24T09:30:00' }],
+		globalFilters: [{ type: 'dateRange', dateRangeRelative: '30 minutes ago/10 minutes ago' }],
 		metricContainer: {
 			metrics: [{ columnId: '0', id: 'metrics/occurrences' }],
 		},
@@ -213,20 +321,70 @@ await corsair.adobeanalytics.api.reports.runRealtime({
 ```text
 {
   rsid: string,
-  globalFilters: {
-    type: string
-  }[],
+  globalFilters: (
+    {
+      type: dateRange,
+      dateRange: string
+    } | {
+      type: dateRange,
+      dateRangeRelative: string
+    } | {
+      id?: string,
+      type: segment,
+      segmentId?: string,
+      segmentDefinition?: Record<string, JsonValue>
+    }
+  )[],
   metricContainer: {
     metrics: {
       id?: string,
       columnId?: string,
       filters?: string[],
-      sort?: asc | desc
-    }[]
+      sort?: asc | desc,
+      metricDefinition?: Record<string, JsonValue>,
+      predictive?: {
+        anomalyConfidence: number
+      }
+    }[],
+    metricFilters?: (
+      {
+        id?: string,
+        type: dateRange,
+        dateRange: string,
+        dateRangeId?: string
+      } | {
+        id?: string,
+        type: segment,
+        segmentId?: string,
+        segmentDefinition?: Record<string, JsonValue>
+      } | {
+        id?: string,
+        type: breakdown,
+        dimension: string,
+        itemId?: string,
+        itemIds?: string[],
+        itemValue?: string
+      } | {
+        id?: string,
+        type: excludeItemIds,
+        dimension?: string,
+        excludeItemIds: string[]
+      }
+    )[]
   },
   dimension?: string,
+  dimensions?: {
+    id: string,
+    dimensionColumnId: string
+  }[],
   settings?: {
-  }
+    realTimeMinuteGranularity?: number,
+    limit?: number,
+    page?: number,
+    dimensionSort?: asc | desc,
+    countRepeatInstances?: boolean
+  },
+  locale?: string
 }
 ```
 </Accordion>
@@ -238,7 +396,10 @@ await corsair.adobeanalytics.api.reports.runRealtime({
 
 | Name | Type | Required | Description |
 |------|------|----------|-------------|
-| `rows` | `object[]` | Yes | — |
+| `rows` | `object[] \| null` | No | Missing or empty when the report has no dimension. |
+| `summaryData` | `object \| null` | No | — |
+| `columns` | `object \| null` | No | — |
+| `note` | `string \| null` | No | Says which columns are missing, if any. |
 | `totalElements` | `number \| null` | No | — |
 | `totalPages` | `number \| null` | No | — |
 | `number` | `number \| null` | No | Number of this page, from 0. |
@@ -252,7 +413,31 @@ await corsair.adobeanalytics.api.reports.runRealtime({
   itemId?: string | null,
   value?: string | null,
   data?: (number | string | null)[] | null
-}[]
+}[] | null
+```
+</Accordion>
+
+<Accordion title="summaryData full type">
+
+```text
+{
+  totals?: (number | string | null)[] | null,
+  filteredTotals?: (number | string | null)[] | null
+} | null
+```
+</Accordion>
+
+<Accordion title="columns full type">
+
+```text
+{
+  columnIds?: string[] | null,
+  columnErrors?: {
+    columnId?: string | null,
+    errorCode?: string | null,
+    errorDescription?: string | null
+  }[] | null
+} | null
 ```
 </Accordion>
 </AccordionGroup>

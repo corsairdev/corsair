@@ -29,6 +29,12 @@ export type Route = {
 	maskUrls?: readonly string[];
 	/** An empty object is a real answer here, such as nothing found. */
 	mayBeEmpty?: true;
+	/** A finished change answers with at least one of these fields. */
+	tells?: readonly string[];
+	/** What a finished change answers: a field by its path, and its value. One of them is enough. */
+	says?: Readonly<Record<string, string>>;
+	/** The list a finished delete answers with, empty or not. */
+	emptied?: string;
 	/** JSON:API: the type of the record, the path field with its ID, and the input
 	 * fields that name other records, each with its relationship and type. */
 	jsonapi?: {
@@ -38,6 +44,10 @@ export type Route = {
 	};
 	/** Works before the company is known. All other calls name one. */
 	anyCompany?: true;
+	/** A report, which can come back without some of its columns. */
+	partial?: true;
+	/** A blank answer is documented only when this input is true. */
+	blankWhen?: string;
 	/** The reply is a file. It comes back as bytes. */
 	binary?: true;
 };
@@ -65,7 +75,7 @@ export const routes = {
 		query: ['limit', 'page'],
 		riskLevel: 'read',
 		description:
-			'List the users of the company with name and email address. It returns 10 results unless you set limit. Ask for the next page until one is empty or lastPage is true.',
+			'List the users of the company with name, email address, phone number and last access. This is personal data: repeat only what was asked for. It returns 10 results unless you set limit. Ask for the next page until one is empty or lastPage is true.',
 	},
 	'usageLogs.list': {
 		method: 'GET',
@@ -81,7 +91,7 @@ export const routes = {
 		],
 		riskLevel: 'read',
 		description:
-			'List what users did in Adobe Analytics: sign-ins, reports, changes. One call covers 3 months at most. It returns 10 results unless you set limit. Ask for the next page until one is empty or lastPage is true.',
+			'List what users did in Adobe Analytics: sign-ins, reports, changes. Each row has a login and an IP address. That is personal data: repeat only what was asked for. One call covers 3 months at most. It returns 10 results unless you set limit. Ask for the next page until one is empty or lastPage is true.',
 	},
 	'reports.run': {
 		method: 'POST',
@@ -89,7 +99,8 @@ export const routes = {
 		query: [],
 		riskLevel: 'read',
 		description:
-			'Run a report: one or more metrics for a dimension, such as visits by page or by day. dimensions.list and metrics.list have the IDs. A page has 50 rows unless settings.limit says more. totalElements is the number of all rows: read further pages, or say that you saw only a part. Dates are in the time zone of the report suite. Adobe allows 12 calls in 6 seconds and stops a call after 60 seconds, so ask for few rows and a short period.',
+			'Run a report: one or more metrics for a dimension, such as visits by page or by day, or only their totals without a dimension. dimensions.list and metrics.list have the IDs. A page has 50 rows unless settings.limit says more. totalElements is the number of all rows: read further pages, or say that you saw only a part. Dates are in the time zone of the report suite. Adobe allows 12 calls in 6 seconds and stops a call after 60 seconds, so ask for few rows and a short period. When note is there, columns are missing: say so. An empty table can also mean a wrong segment, a mistyped item or missing rights, not only no visits. Whether a value is a percentage shows in the type of the metric (metrics.get, calculatedMetrics.get), not here. A value can be the text NaN or Infinity when Adobe cannot calculate it.',
+		partial: true,
 	},
 	'reports.runRealtime': {
 		method: 'POST',
@@ -97,7 +108,8 @@ export const routes = {
 		query: [],
 		riskLevel: 'read',
 		description:
-			'Read what is happening on a site now, minute by minute. The report suite needs real-time reports turned on for the dimension and metric.',
+			'Read what is happening on a site now, minute by minute. The report suite needs real-time reports turned on for the dimension and metric. The start can be 20 hours back at most. Give the minutes as dimensions with variables/daterangeminute, or get only totals.',
+		partial: true,
 	},
 	'reports.listTopItems': {
 		method: 'GET',
@@ -185,7 +197,8 @@ export const routes = {
 		query: [],
 		riskLevel: 'write',
 		description:
-			'Create a segment. Check the definition with segments.validate first.',
+			'Create a segment. Check the definition with segments.validate first. With a server-to-server credential it belongs to the technical account, and people see it only once it is shared.',
+		tells: ['id'],
 	},
 	'segments.update': {
 		method: 'PUT',
@@ -194,6 +207,7 @@ export const routes = {
 		riskLevel: 'write',
 		description:
 			'Change the name or description of a segment. Everyone it is shared with sees the change. Fields you leave out stay.',
+		tells: ['id'],
 	},
 	'segments.replaceDefinition': {
 		method: 'PUT',
@@ -202,6 +216,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		description:
 			'Replace the content of a segment. Every report, project and alert that uses it shows other numbers from then on. The old content is gone, so read it first and keep a copy.',
+		tells: ['id'],
 	},
 	'segments.delete': {
 		method: 'DELETE',
@@ -209,7 +224,8 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Delete a segment. Reports, projects and alerts that use it can stop working.',
+			'Delete a segment. It is hidden from everyone, in all menus and lists. Reports and other sources that already use it can still use it, and segments.get still returns it.',
+		says: { status: 'ok', result: 'success', '': 'ok' },
 	},
 	'segments.validate': {
 		method: 'POST',
@@ -258,7 +274,8 @@ export const routes = {
 		query: [],
 		riskLevel: 'write',
 		description:
-			'Create a calculated metric. Check the definition with calculatedMetrics.validate first.',
+			'Create a calculated metric. Check the definition with calculatedMetrics.validate first. With a server-to-server credential it belongs to the technical account, and people see it only once it is shared.',
+		tells: ['id'],
 	},
 	'calculatedMetrics.update': {
 		method: 'PUT',
@@ -267,6 +284,7 @@ export const routes = {
 		riskLevel: 'write',
 		description:
 			'Change the name or description of a calculated metric. Everyone it is shared with sees the change. Fields you leave out stay.',
+		tells: ['id'],
 	},
 	'calculatedMetrics.replaceDefinition': {
 		method: 'PUT',
@@ -275,6 +293,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		description:
 			'Replace the content of a calculated metric. Every report, project and alert that uses it shows other numbers from then on. The old content is gone, so read it first and keep a copy.',
+		tells: ['id'],
 	},
 	'calculatedMetrics.delete': {
 		method: 'DELETE',
@@ -282,7 +301,9 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Delete a calculated metric. Reports, projects and alerts that use it can stop working.',
+			'Delete a calculated metric. Adobe does not say what happens to reports and projects that use it, so look for them first.',
+		says: { result: 'success' },
+		tells: ['id'],
 	},
 	'calculatedMetrics.validate': {
 		method: 'POST',
@@ -338,7 +359,8 @@ export const routes = {
 		query: [],
 		riskLevel: 'write',
 		description:
-			'Create a Workspace project. Check the definition with projects.validate first.',
+			'Create a Workspace project. Check the definition with projects.validate first. With a server-to-server credential it belongs to the technical account, and people see it only once it is shared.',
+		tells: ['id'],
 	},
 	'projects.update': {
 		method: 'PUT',
@@ -347,6 +369,7 @@ export const routes = {
 		riskLevel: 'write',
 		description:
 			'Change the name or description of a Workspace project. Everyone it is shared with sees the change. Fields you leave out stay.',
+		tells: ['id'],
 	},
 	'projects.replaceDefinition': {
 		method: 'PUT',
@@ -355,6 +378,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		description:
 			'Replace the content of a Workspace project. Everyone it is shared with sees the new content. The old content is gone, so read it first and keep a copy.',
+		tells: ['id'],
 	},
 	'projects.delete': {
 		method: 'DELETE',
@@ -362,12 +386,13 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Delete a Workspace project. Everyone it is shared with loses it.',
+			'Delete a Workspace project. It is hidden from everyone it is shared with, in all menus and lists. projects.get still returns it.',
+		says: { result: 'success' },
 	},
 	'projects.validate': {
 		method: 'POST',
 		path: '/projects/validate',
-		query: [],
+		query: ['rsid'],
 		riskLevel: 'read',
 		description:
 			'Check the definition of a Workspace project without saving it.',
@@ -401,7 +426,9 @@ export const routes = {
 		path: '/dateranges',
 		query: [],
 		riskLevel: 'write',
-		description: 'Save a date range for use in reports.',
+		description:
+			'Save a date range for use in reports. With a server-to-server credential it belongs to the technical account, and people see it only once it is shared.',
+		tells: ['id'],
 	},
 	'dateRanges.update': {
 		method: 'PUT',
@@ -409,14 +436,16 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Change a saved date range. Fields you leave out stay. Projects that use it show the new period.',
+			'Change a saved date range. Fields you leave out stay. Projects that use it show the new period. Templates cannot be changed.',
+		tells: ['id'],
 	},
 	'dateRanges.delete': {
 		method: 'DELETE',
 		path: '/dateranges/{id}',
 		query: [],
 		riskLevel: 'destructive',
-		description: 'Delete a saved date range.',
+		description: 'Delete a saved date range for good.',
+		says: { result: 'success' },
 	},
 	'annotations.list': {
 		method: 'GET',
@@ -451,7 +480,8 @@ export const routes = {
 		query: [],
 		riskLevel: 'write',
 		description:
-			'Add a note to a date or a period, such as a launch or an outage. People you share it with see it in their reports.',
+			'Add a note to a date or a period, such as a launch or an outage. People you share it with see it in their reports. With a server-to-server credential it belongs to the technical account, and people see it only once it is shared.',
+		tells: ['id'],
 	},
 	'annotations.update': {
 		method: 'PUT',
@@ -459,13 +489,16 @@ export const routes = {
 		query: [],
 		riskLevel: 'write',
 		description: 'Change an annotation. Fields you leave out stay.',
+		tells: ['id'],
 	},
 	'annotations.delete': {
 		method: 'DELETE',
 		path: '/annotations/{id}',
 		query: [],
 		riskLevel: 'destructive',
-		description: 'Delete an annotation.',
+		description:
+			'Delete an annotation. It is hidden from everyone, in all menus and lists. annotations.get still returns it.',
+		says: { result: 'success' },
 	},
 	'reportSuites.list': {
 		method: 'GET',
@@ -532,6 +565,7 @@ export const routes = {
 		riskLevel: 'write',
 		description:
 			'Create a virtual report suite: a view on a report suite with segments of its own.',
+		tells: ['id'],
 	},
 	'virtualReportSuites.update': {
 		method: 'PUT',
@@ -540,6 +574,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		description:
 			'Change a virtual report suite. Everyone who reports on it sees other data when its segments, parent or time zone change.',
+		tells: ['id'],
 	},
 	'virtualReportSuites.delete': {
 		method: 'DELETE',
@@ -547,7 +582,8 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Delete a virtual report suite. Projects that use it stop working. The data of its parent stays.',
+			'Delete a virtual report suite. Adobe marks it as deleted. It does not say what happens to projects that use it, so look for them first. The data of its parent stays.',
+		says: { result: 'success' },
 	},
 	'tags.list': {
 		method: 'GET',
@@ -585,6 +621,7 @@ export const routes = {
 		query: [],
 		riskLevel: 'write',
 		description: 'Create tags, and put them on components.',
+		tells: ['id'],
 	},
 	'tags.replaceForComponents': {
 		method: 'PUT',
@@ -593,14 +630,16 @@ export const routes = {
 		riskLevel: 'destructive',
 		description:
 			'Set the tags of components. All tags they had before are removed, so give the full list.',
+		tells: ['componentId'],
 	},
 	'tags.removeFromComponents': {
 		method: 'DELETE',
 		path: '/componentmetadata/tags',
 		query: ['componentIds', 'componentType'],
 		riskLevel: 'destructive',
-		description:
-			'Remove all tags from components. Several IDs go in one text with commas between them.',
+		description: 'Remove all tags from components.',
+		lists: 'csv',
+		says: { 'status.success': 'true' },
 	},
 	'tags.delete': {
 		method: 'DELETE',
@@ -609,6 +648,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		description:
 			'Delete a tag. It is removed from every component that has it.',
+		says: { 'status.success': 'true' },
 	},
 	'shares.list': {
 		method: 'GET',
@@ -639,7 +679,7 @@ export const routes = {
 		query: ['expansion', 'limit', 'page'],
 		riskLevel: 'read',
 		description:
-			'List with whom components are shared. It returns 10 results unless you set limit. Ask for the next page until one is empty or lastPage is true.',
+			'List with whom components are shared, and what they may do. It returns 10 results unless you set limit. Ask for the next page until one is empty or lastPage is true.',
 	},
 	'shares.create': {
 		method: 'POST',
@@ -647,7 +687,8 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Share a component, such as a segment or a project, with a user, a group or everyone in the company. They can then use it.',
+			'Share a segment or a project with a user, a group or everyone in the company. For a project, accessLevel says what they may do with it.',
+		tells: ['shareId'],
 	},
 	'shares.replaceForComponents': {
 		method: 'PUT',
@@ -655,7 +696,8 @@ export const routes = {
 		query: ['useCache'],
 		riskLevel: 'destructive',
 		description:
-			'Set with whom components are shared. All shares they had before are removed, so give the full list.',
+			'Set with whom components are shared. All shares they had before are removed, so read shares.listForComponents and give the full list back, each with its accessLevel. Adobe does not say what someone may do when that is left out.',
+		says: { 'status.success': 'true' },
 	},
 	'shares.delete': {
 		method: 'DELETE',
@@ -663,7 +705,8 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'End a share. The people it was shared with can no longer use the component.',
+			'Remove a share from a component: the user, the group or everyone it was made for.',
+		says: { 'status.success': 'true' },
 	},
 	'dataWarehouse.listRequests': {
 		method: 'GET',
@@ -680,7 +723,7 @@ export const routes = {
 		],
 		riskLevel: 'read',
 		description:
-			'List the Data Warehouse requests of a report suite, with their schedule and status. Adobe does not say how many it returns by default, so set limit and read further pages.',
+			'List the Data Warehouse requests of a report suite, with their schedule and status. Adobe has no further pages here. When the list is as long as limit, narrow the dates or raise limit, or say that you saw only a part.',
 	},
 	'dataWarehouse.getRequest': {
 		method: 'GET',
@@ -704,7 +747,7 @@ export const routes = {
 		],
 		riskLevel: 'read',
 		description:
-			'List the reports that Data Warehouse made or is making, with their status. Adobe does not say how many it returns by default, so set limit and read further pages.',
+			'List the reports that one Data Warehouse request made or is making, with their status. Adobe has no further pages here. When the list is as long as limit, narrow the dates or raise limit, or say that you saw only a part.',
 	},
 	'dataWarehouse.getReport': {
 		method: 'GET',
@@ -720,6 +763,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		description:
 			'Send a finished Data Warehouse report to its destination once more, such as an email address or a storage bucket.',
+		tells: ['delivery', 'outputFile', 'metadata', 'report'],
 	},
 	'classifications.listDatasets': {
 		method: 'GET',
@@ -756,7 +800,8 @@ export const routes = {
 		query: [],
 		riskLevel: 'destructive',
 		description:
-			'Import classification values for keys, such as the product name for a product ID. Values that a key has already can be overwritten, and reports show the new ones. It runs in the background: read classifications.getJob.',
+			'Import classification values for keys, such as the product name for a product ID. Values that a key has already can be overwritten, and reports show the new ones. Leave out the columns you have no value for. To empty one cell, give the row action delete-field with an empty text for the column. An empty text without it empties the whole column for every key, and is refused unless clearColumn is true. delete-key removes a key with all its values. It runs in the background: read classifications.getJob.',
+		tells: ['import_job_id', 'api_job_id'],
 	},
 	'classifications.listExportFiles': {
 		method: 'GET',
@@ -801,7 +846,7 @@ export const routes = {
 		query: ['dateRangeStart', 'dateRangeEnd'],
 		riskLevel: 'read',
 		description:
-			'Count the server calls a data repair would scan, which sets its price. The reply has the validationToken that dataRepair.createJob needs. Data Repair is a paid extra.',
+			'Count the server calls a data repair would scan, which sets its price. The reply has the validationToken that dataRepair.createJob needs, for the same dates. Data Repair is a paid extra.',
 	},
 	'dataRepair.createJob': {
 		method: 'POST',
@@ -814,7 +859,9 @@ export const routes = {
 		],
 		riskLevel: 'destructive',
 		description:
-			'Permanently delete or change collected data of a report suite. This cannot be undone, and Adobe charges for the rows it scans. Try it on a development report suite and one day first. The dates are the ones of the estimate, in the time zone of the report suite.',
+			'Permanently delete or change collected data of a report suite, in the rows a filter matches. This cannot be undone, it also reaches the data sent on to Adobe Experience Platform, and Adobe charges for the rows it scans. Every delete needs a filter: without one Adobe clears the variable in every row. The dates are the ones of the estimate, in the time zone of the report suite, and end before the current month. One job runs at a time in a report suite. Set validateOnly true first, and try it on a development report suite and one day. Then follow dataRepair.getJob.',
+		blankWhen: 'validateOnly',
+		tells: ['jobId'],
 	},
 	'dataRepair.listJobs': {
 		method: 'GET',

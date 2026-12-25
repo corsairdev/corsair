@@ -4,6 +4,7 @@ import { accessToken, forget } from './auth';
 import { companyOf } from './company';
 import type { Route } from './endpoints/routes';
 import { routes } from './endpoints/routes';
+import { namePartial } from './partial';
 
 // What a caller or the vendor sent, before a schema has checked it.
 export type Unchecked = unknown;
@@ -92,6 +93,45 @@ function saysNo(value: Unchecked, empty = false) {
 		failed && (empty || Object.keys(value).every((k) => REFUSAL.includes(k)))
 	);
 }
+/** The field that says so in the documented answer, and its value. '' is the answer itself. */
+function says(value: Unchecked, wanted: Readonly<Record<string, string>>) {
+	return Object.entries(wanted).some(([path, word]) => {
+		let found = value;
+		for (const name of path ? path.split('.') : [])
+			found =
+				found && typeof found === 'object'
+					? Reflect.get(found, name)
+					: undefined;
+		return typeof found !== 'object' && String(found).toLowerCase() === word;
+	});
+}
+// A 200 can also refuse in words, such as {"status":"rejected"} or {"message":"Not
+// saved"}. A change is done when the documented reply comes back, or nothing where
+// nothing is documented.
+function saysDone(value: Unchecked, route: Route): boolean {
+	if (Array.isArray(value))
+		return (
+			!route.empty &&
+			(value.length > 0 || Boolean(route.mayBeEmpty)) &&
+			value.every((row) => saysDone(row, route))
+		);
+	if (route.says && says(value, route.says)) return true;
+	if (route.says && !route.tells) return false;
+	if (value === null || typeof value !== 'object')
+		return !route.empty || value === null || value === true;
+	const names = Object.entries(value)
+		.filter(
+			([, item]) =>
+				item !== null &&
+				item !== false &&
+				item !== '' &&
+				!(Array.isArray(item) && !item.length),
+		)
+		.map(([name]) => name);
+	if (route.empty || !Object.keys(value).length)
+		return !names.length && Boolean(route.empty || route.mayBeEmpty);
+	return !route.tells || names.some((name) => route.tells?.includes(name));
+}
 /** The status inside such a reply, such as {"status":422,"success":false}. */
 function innerStatus(value: Unchecked) {
 	const status =
@@ -102,14 +142,19 @@ function innerStatus(value: Unchecked) {
 }
 
 const PRIVATE = ['ftp_password', 'ftp_username', 'awsAccessKey'];
+const LOGIN = ['username', 'password'];
 /** Logins of upload accounts and of delivery places stay out of every reply. */
-function hidden(value: Unchecked): Unchecked {
-	if (Array.isArray(value)) return value.map(hidden);
+function hidden(value: Unchecked, within = ''): Unchecked {
+	if (Array.isArray(value)) return value.map((item) => hidden(item, within));
 	if (!value || typeof value !== 'object') return value;
 	return Object.fromEntries(
 		Object.entries(value)
-			.filter(([name]) => !PRIVATE.includes(name))
-			.map(([name, item]) => [name, hidden(item)]),
+			.filter(
+				([name]) =>
+					!PRIVATE.includes(name) &&
+					!(within === 'legacyFTP' && LOGIN.includes(name)),
+			)
+			.map(([name, item]) => [name, hidden(item, name)]),
 	);
 }
 
@@ -268,18 +313,20 @@ export async function send(
 						", but its reply couldn't be read." +
 						warning,
 		);
-	if (route.empty) {
-		// Blank, {}, a record or true mean done. false, 0 or a sentence do not.
-		if (value !== null && value !== true && typeof value !== 'object')
-			throw new Error(
-				'Adobe Analytics answered ' +
-					id +
-					' in a way it does not document.' +
-					warning,
-			);
-		return null;
-	}
+	const blank = value === null && route.blankWhen !== undefined;
+	if (
+		route.riskLevel !== 'read' &&
+		(blank ? !args[route.blankWhen!] : !saysDone(value, route))
+	)
+		throw new Error(
+			'Adobe Analytics answered ' +
+				id +
+				' in a way it does not document.' +
+				warning,
+		);
+	if (route.empty) return null;
 
+	if (route.partial) return namePartial(response.status, value, args.body);
 	return hidden(value);
 }
 
@@ -330,7 +377,7 @@ async function serverToServer(
 	} catch (error) {
 		if (!(error instanceof ApiError) || error.status !== 401) throw error;
 		// A refused call never ran, so it can be sent once more with a new token.
-		await forget(app, token);
+		forget(app, token);
 		return run(await accessToken(app));
 	}
 }
