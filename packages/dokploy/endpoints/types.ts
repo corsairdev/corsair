@@ -655,7 +655,7 @@ export const dokployEndpointInputSchemas = {
 				.describe('Deploy by itself when the repository changes'),
 			command: z
 				.string()
-				.min(1)
+				.min(0)
 				.optional()
 				.describe(
 					'Your own docker compose command. An empty text goes back to the usual one',
@@ -2125,12 +2125,7 @@ export const dokployEndpointInputSchemas = {
 			.describe('Login, from the security of applications.get'),
 	}),
 	'servers.get': z.strictObject({
-		serverId: z
-			.string()
-			.min(1)
-			.describe(
-				'Remote server, from servers.list. Left out, the machine Dokploy runs on',
-			),
+		serverId: z.string().min(1).describe('Remote server, from servers.list'),
 	}),
 	'servers.list': z.strictObject({}),
 	'maintenance.cleanImages': z.strictObject({
@@ -2203,7 +2198,7 @@ export const dokployEndpointInputSchemas = {
 		role: z
 			.enum(['member', 'admin'])
 			.describe(
-				'member sees only what members.setPermissions gives, admin manages everything',
+				'member sees only the projects and services an admin opens for them in Dokploy under Settings > Users, admin manages everything',
 			),
 	}),
 	'members.listInvitations': z.strictObject({}),
@@ -2215,7 +2210,7 @@ export const dokployEndpointInputSchemas = {
 		role: z
 			.enum(['member', 'admin'])
 			.describe(
-				'member sees only what members.setPermissions gives, admin manages everything',
+				'member sees only the projects and services an admin opens for them in Dokploy under Settings > Users, admin manages everything',
 			),
 	}),
 	'schedules.create': z
@@ -2515,7 +2510,7 @@ export const dokployEndpointInputSchemas = {
 
 export const dokployEndpointOutputSchemas = {
 	'applications.create': z.looseObject({
-		applicationId: text.nullish(),
+		applicationId: text,
 		name: text.nullish(),
 		appName: text.nullish(),
 		previewPort: count.nullish(),
@@ -2688,9 +2683,9 @@ export const dokployEndpointOutputSchemas = {
 		previewDeployments: z.array(open).nullish(),
 		hasGitProviderAccess: flag.nullish(),
 	}),
-	'applications.reload': flag,
+	'applications.reload': z.literal(true),
 	'applications.delete': z.looseObject({
-		applicationId: text.nullish(),
+		applicationId: text,
 		name: text.nullish(),
 		appName: text.nullish(),
 		description: text.nullish(),
@@ -2792,7 +2787,7 @@ export const dokployEndpointOutputSchemas = {
 		previewDeployments: z.array(open).nullish(),
 	}),
 	'applications.stop': z.looseObject({
-		applicationId: text.nullish(),
+		applicationId: text,
 		name: text.nullish(),
 		appName: text.nullish(),
 		description: text.nullish(),
@@ -2825,7 +2820,6 @@ export const dokployEndpointOutputSchemas = {
 		enableSubmodules: flag.nullish(),
 		dockerfile: text.nullish(),
 		replicas: count.nullish(),
-		applicationStatus: text.nullish(),
 		buildType: text.nullish(),
 		railpackVersion: text.nullish(),
 		herokuVersion: text.nullish(),
@@ -2905,131 +2899,24 @@ export const dokployEndpointOutputSchemas = {
 		previewDeployments: z.array(open).nullish(),
 	}),
 	'applications.start': z.looseObject({
-		applicationId: text.nullish(),
+		applicationId: text,
 		name: text.nullish(),
 		appName: text.nullish(),
-		description: text.nullish(),
-		env: z.array(text).nullish(),
-		previewPort: count.nullish(),
-		previewHttps: flag.nullish(),
-		previewPath: text.nullish(),
-		previewCertificateType: text.nullish(),
-		previewLimit: count.nullish(),
-		previewForwardAuthEnabled: flag.nullish(),
-		isPreviewDeploymentsActive: flag.nullish(),
-		previewRequireCollaboratorPermissions: flag.nullish(),
-		previewIsolatedVolumes: flag.nullish(),
-		rollbackActive: flag.nullish(),
-		buildArgs: z.array(text).nullish(),
-		buildSecrets: z.array(text).nullish(),
-		memoryLimit: text.nullish(),
-		resourceLimitsOverride: flag.nullish(),
-		refreshToken: text.nullish(),
-		sourceType: text.nullish(),
-		cleanCache: flag.nullish(),
-		buildPath: text.nullish(),
-		triggerType: text.nullish(),
-		autoDeploy: flag.nullish(),
-		gitlabBuildPath: text.nullish(),
-		giteaBuildPath: text.nullish(),
-		bitbucketBuildPath: text.nullish(),
-		azureDevopsBuildPath: text.nullish(),
-		dockerImage: text.nullish(),
-		enableSubmodules: flag.nullish(),
-		dockerfile: text.nullish(),
-		replicas: count.nullish(),
-		applicationStatus: text.nullish(),
-		buildType: text.nullish(),
-		railpackVersion: text.nullish(),
-		herokuVersion: text.nullish(),
-		createEnvFile: flag.nullish(),
-		createdAt: text.nullish(),
-		environmentId: text.nullish(),
-		assignedTo: text.nullish(),
-		networkIds: z.array(open).nullish(),
-		detachDokployNetwork: flag.nullish(),
-		environment: z
-			.looseObject({
-				environmentId: text.nullish(),
-				name: text.nullish(),
-				description: text.nullish(),
-				createdAt: text.nullish(),
-				env: z.array(text).nullish(),
-				projectId: text.nullish(),
-				assignedTo: text.nullish(),
-				isDefault: flag.nullish(),
-				project: z
-					.looseObject({
-						projectId: text.nullish(),
-						name: text.nullish(),
-						description: text.nullish(),
-						createdAt: text.nullish(),
-						organizationId: text.nullish(),
-						env: z.array(text).nullish(),
-						assignedTo: text.nullish(),
-					})
-					.nullish(),
-			})
-			.nullish(),
-		domains: z.array(open).nullish(),
-		deployments: z
-			.array(
-				z.looseObject({
-					deploymentId: text.nullish(),
-					title: text.nullish(),
-					description: text.nullish(),
-					status: text.nullish(),
-					logPath: text.nullish(),
-					applicationId: text.nullish(),
-					createdAt: text.nullish(),
-					startedAt: text.nullish(),
-					finishedAt: text.nullish(),
-				}),
-			)
-			.nullish(),
-		mounts: z
-			.array(
-				z.looseObject({
-					mountId: text.nullish(),
-					type: text.nullish(),
-					filePath: text.nullish(),
-					content: text.nullish(),
-					serviceType: text.nullish(),
-					mountPath: text.nullish(),
-					applicationId: text.nullish(),
-					volumeName: text.nullish(),
-				}),
-			)
-			.nullish(),
-		redirects: z.array(open).nullish(),
-		security: z.array(open).nullish(),
-		ports: z
-			.array(
-				z.looseObject({
-					portId: text.nullish(),
-					publishedPort: count.nullish(),
-					publishMode: text.nullish(),
-					targetPort: count.nullish(),
-					protocol: text.nullish(),
-					applicationId: text.nullish(),
-				}),
-			)
-			.nullish(),
-		previewDeployments: z.array(open).nullish(),
+		changed: flag.nullish(),
 	}),
-	'applications.redeploy': open.nullable(),
+	'applications.redeploy': z.null(),
 	'applications.setVariables': z.looseObject({ variables: z.array(text) }),
-	'applications.setBuild': flag,
-	'applications.setGithubRepository': open.nullable(),
-	'applications.setImage': flag,
-	'applications.setGitRepository': flag,
-	'applications.update': flag,
-	'applications.setRunOptions': flag,
-	'applications.deploy': open.nullable(),
-	'applications.cancelQueued': open.nullable(),
-	'applications.cancelBuild': open.nullable(),
+	'applications.setBuild': z.literal(true),
+	'applications.setGithubRepository': z.literal(true).nullable(),
+	'applications.setImage': z.literal(true),
+	'applications.setGitRepository': z.literal(true),
+	'applications.update': z.literal(true),
+	'applications.setRunOptions': z.literal(true),
+	'applications.deploy': z.null(),
+	'applications.cancelQueued': z.null(),
+	'applications.cancelBuild': z.null(),
 	'applications.move': z.looseObject({
-		applicationId: text.nullish(),
+		applicationId: text,
 		name: text.nullish(),
 		appName: text.nullish(),
 		watchPaths: z.array(text).nullish(),
@@ -3088,22 +2975,20 @@ export const dokployEndpointOutputSchemas = {
 		total: count.nullish(),
 	}),
 	'applications.readLogs': text,
-	'backups.create': z
-		.looseObject({
-			backupId: text.nullish(),
-			appName: text.nullish(),
-			schedule: text.nullish(),
-			enabled: flag.nullish(),
-			database: text.nullish(),
-			prefix: text.nullish(),
-			destinationId: text.nullish(),
-			keepLatestCount: count.nullish(),
-			includeEncryptionKey: flag.nullish(),
-			backupType: text.nullish(),
-			databaseType: text.nullish(),
-			postgresId: text.nullish(),
-		})
-		.nullable(),
+	'backups.create': z.looseObject({
+		backupId: text,
+		appName: text.nullish(),
+		schedule: text.nullish(),
+		enabled: flag.nullish(),
+		database: text.nullish(),
+		prefix: text.nullish(),
+		destinationId: text.nullish(),
+		keepLatestCount: count.nullish(),
+		includeEncryptionKey: flag.nullish(),
+		backupType: text.nullish(),
+		databaseType: text.nullish(),
+		postgresId: text.nullish(),
+	}),
 	'backups.get': z.looseObject({
 		backupId: text.nullish(),
 		appName: text.nullish(),
@@ -3152,9 +3037,9 @@ export const dokployEndpointOutputSchemas = {
 			})
 			.nullish(),
 	}),
-	'backups.update': open.nullable(),
+	'backups.update': z.null(),
 	'backups.delete': z.looseObject({
-		backupId: text.nullish(),
+		backupId: text,
 		appName: text.nullish(),
 		schedule: text.nullish(),
 		enabled: flag.nullish(),
@@ -3167,10 +3052,7 @@ export const dokployEndpointOutputSchemas = {
 		databaseType: text.nullish(),
 		postgresId: text.nullish(),
 	}),
-	'backups.run': z.looseObject({
-		status: text.nullish(),
-		deploymentId: text.nullish(),
-	}),
+	'backups.run': z.looseObject({ status: text, deploymentId: text }),
 	'backups.listFiles': z.array(
 		z.looseObject({
 			Path: text.nullish(),
@@ -3181,7 +3063,7 @@ export const dokployEndpointOutputSchemas = {
 		}),
 	),
 	'compose.create': z.looseObject({
-		composeId: text.nullish(),
+		composeId: text,
 		name: text.nullish(),
 		appName: text.nullish(),
 		composeFile: text.nullish(),
@@ -3262,7 +3144,7 @@ export const dokployEndpointOutputSchemas = {
 	}),
 	'compose.readFile': z.looseObject({ composeFile: text }),
 	'compose.update': z.looseObject({
-		composeId: text.nullish(),
+		composeId: text,
 		name: text.nullish(),
 		appName: text.nullish(),
 		env: z.array(text).nullish(),
@@ -3289,7 +3171,7 @@ export const dokployEndpointOutputSchemas = {
 		serviceNetworks: z.array(open).nullish(),
 	}),
 	'compose.setOptions': z.looseObject({
-		composeId: text.nullish(),
+		composeId: text,
 		name: text.nullish(),
 		appName: text.nullish(),
 		env: z.array(text).nullish(),
@@ -3316,7 +3198,7 @@ export const dokployEndpointOutputSchemas = {
 		serviceNetworks: z.array(open).nullish(),
 	}),
 	'compose.setFile': z.looseObject({
-		composeId: text.nullish(),
+		composeId: text,
 		name: text.nullish(),
 		appName: text.nullish(),
 		env: z.array(text).nullish(),
@@ -3343,7 +3225,7 @@ export const dokployEndpointOutputSchemas = {
 		serviceNetworks: z.array(open).nullish(),
 	}),
 	'compose.setGitRepository': z.looseObject({
-		composeId: text.nullish(),
+		composeId: text,
 		name: text.nullish(),
 		appName: text.nullish(),
 		composeFile: text.nullish(),
@@ -3370,10 +3252,12 @@ export const dokployEndpointOutputSchemas = {
 		createdAt: text.nullish(),
 		serviceNetworks: z.array(open).nullish(),
 	}),
-	'compose.setGithubRepository': open.nullable(),
+	'compose.setGithubRepository': z
+		.looseObject({ composeId: z.string() })
+		.nullable(),
 	'compose.setVariables': z.looseObject({ variables: z.array(text) }),
 	'compose.delete': z.looseObject({
-		composeId: text.nullish(),
+		composeId: text,
 		name: text.nullish(),
 		appName: text.nullish(),
 		env: z.array(text).nullish(),
@@ -3461,25 +3345,26 @@ export const dokployEndpointOutputSchemas = {
 			.nullish(),
 		backups: z.array(open).nullish(),
 	}),
-	'compose.cancelQueued': z
-		.looseObject({ success: flag.nullish(), message: text.nullish() })
-		.nullable(),
-	'compose.cancelBuild': open.nullable(),
+	'compose.cancelQueued': z.looseObject({
+		success: flag,
+		message: text.nullish(),
+	}),
+	'compose.cancelBuild': z.null(),
 	'compose.listServices': z.array(text),
 	'compose.deploy': z.looseObject({
 		success: flag.nullish(),
 		message: text.nullish(),
-		composeId: text.nullish(),
+		composeId: text,
 	}),
 	'compose.redeploy': z.looseObject({
 		success: flag.nullish(),
 		message: text.nullish(),
-		composeId: text.nullish(),
+		composeId: text,
 	}),
-	'compose.stop': flag,
-	'compose.start': flag,
+	'compose.stop': z.literal(true),
+	'compose.start': z.literal(true),
 	'compose.createFromTemplate': z.looseObject({
-		composeId: text.nullish(),
+		composeId: text,
 		name: text.nullish(),
 		appName: text.nullish(),
 		env: z.array(text).nullish(),
@@ -3515,7 +3400,7 @@ export const dokployEndpointOutputSchemas = {
 		}),
 	),
 	'compose.move': z.looseObject({
-		composeId: text.nullish(),
+		composeId: text,
 		name: text.nullish(),
 		appName: text.nullish(),
 		composeFile: text.nullish(),
@@ -3652,22 +3537,20 @@ export const dokployEndpointOutputSchemas = {
 		}),
 	),
 	'deployments.readLogs': text,
-	'destinations.create': z
-		.looseObject({
-			destinationId: text.nullish(),
-			name: text.nullish(),
-			provider: text.nullish(),
-			accessKey: text.nullish(),
-			secretAccessKey: text.nullish(),
-			bucket: text.nullish(),
-			region: text.nullish(),
-			endpoint: text.nullish(),
-			additionalFlags: z.array(open).nullish(),
-			encryptionEnabled: flag.nullish(),
-			organizationId: text.nullish(),
-			createdAt: text.nullish(),
-		})
-		.nullable(),
+	'destinations.create': z.looseObject({
+		destinationId: text,
+		name: text.nullish(),
+		provider: text.nullish(),
+		accessKey: text.nullish(),
+		secretAccessKey: text.nullish(),
+		bucket: text.nullish(),
+		region: text.nullish(),
+		endpoint: text.nullish(),
+		additionalFlags: z.array(open).nullish(),
+		encryptionEnabled: flag.nullish(),
+		organizationId: text.nullish(),
+		createdAt: text.nullish(),
+	}),
 	'destinations.list': z.array(
 		z.looseObject({
 			destinationId: text.nullish(),
@@ -3685,7 +3568,7 @@ export const dokployEndpointOutputSchemas = {
 		}),
 	),
 	'destinations.delete': z.looseObject({
-		destinationId: text.nullish(),
+		destinationId: text,
 		name: text.nullish(),
 		provider: text.nullish(),
 		accessKey: text.nullish(),
@@ -3708,10 +3591,10 @@ export const dokployEndpointOutputSchemas = {
 			status: text.nullish(),
 		}),
 	),
-	'containers.restart': open.nullable(),
-	'containers.start': open.nullable(),
-	'containers.stop': open.nullable(),
-	'containers.remove': open.nullable(),
+	'containers.restart': z.null(),
+	'containers.start': z.null(),
+	'containers.stop': z.null(),
+	'containers.remove': z.null(),
 	'containers.get': z
 		.looseObject({
 			Id: text.nullish(),
@@ -3760,7 +3643,7 @@ export const dokployEndpointOutputSchemas = {
 		}),
 	),
 	'domains.create': z.looseObject({
-		domainId: text.nullish(),
+		domainId: text,
 		host: text.nullish(),
 		https: flag.nullish(),
 		port: count.nullish(),
@@ -3832,7 +3715,7 @@ export const dokployEndpointOutputSchemas = {
 	),
 	'domains.suggestHost': text,
 	'domains.update': z.looseObject({
-		domainId: text.nullish(),
+		domainId: text,
 		host: text.nullish(),
 		https: flag.nullish(),
 		port: count.nullish(),
@@ -3874,7 +3757,7 @@ export const dokployEndpointOutputSchemas = {
 			.nullish(),
 	}),
 	'domains.delete': z.looseObject({
-		domainId: text.nullish(),
+		domainId: text,
 		host: text.nullish(),
 		https: flag.nullish(),
 		port: count.nullish(),
@@ -3930,7 +3813,7 @@ export const dokployEndpointOutputSchemas = {
 		z.looseObject({ name: text.nullish(), protected: flag.nullish() }),
 	),
 	'databases.createMariadb': z.looseObject({
-		mariadbId: text.nullish(),
+		mariadbId: text,
 		name: text.nullish(),
 		appName: text.nullish(),
 		databaseName: text.nullish(),
@@ -3947,7 +3830,7 @@ export const dokployEndpointOutputSchemas = {
 		detachDokployNetwork: flag.nullish(),
 	}),
 	'databases.createMongo': z.looseObject({
-		mongoId: text.nullish(),
+		mongoId: text,
 		name: text.nullish(),
 		appName: text.nullish(),
 		databaseUser: text.nullish(),
@@ -3963,7 +3846,7 @@ export const dokployEndpointOutputSchemas = {
 		detachDokployNetwork: flag.nullish(),
 	}),
 	'mounts.create': z.looseObject({
-		mountId: text.nullish(),
+		mountId: text,
 		type: text.nullish(),
 		filePath: text.nullish(),
 		content: text.nullish(),
@@ -3972,7 +3855,7 @@ export const dokployEndpointOutputSchemas = {
 		applicationId: text.nullish(),
 	}),
 	'mounts.delete': z.looseObject({
-		mountId: text.nullish(),
+		mountId: text,
 		type: text.nullish(),
 		volumeName: text.nullish(),
 		serviceType: text.nullish(),
@@ -3980,7 +3863,7 @@ export const dokployEndpointOutputSchemas = {
 		applicationId: text.nullish(),
 	}),
 	'mounts.update': z.looseObject({
-		mountId: text.nullish(),
+		mountId: text,
 		type: text.nullish(),
 		filePath: text.nullish(),
 		content: text.nullish(),
@@ -4013,7 +3896,7 @@ export const dokployEndpointOutputSchemas = {
 		}),
 	),
 	'databases.createMysql': z.looseObject({
-		mysqlId: text.nullish(),
+		mysqlId: text,
 		name: text.nullish(),
 		appName: text.nullish(),
 		databaseName: text.nullish(),
@@ -4029,10 +3912,10 @@ export const dokployEndpointOutputSchemas = {
 		networkIds: z.array(open).nullish(),
 		detachDokployNetwork: flag.nullish(),
 	}),
-	'notifications.createSlack': open.nullable(),
-	'notifications.createDiscord': open.nullable(),
+	'notifications.createSlack': z.null(),
+	'notifications.createDiscord': z.null(),
 	'notifications.delete': z.looseObject({
-		notificationId: text.nullish(),
+		notificationId: text,
 		name: text.nullish(),
 		appDeploy: flag.nullish(),
 		appBuildError: flag.nullish(),
@@ -4088,9 +3971,9 @@ export const dokployEndpointOutputSchemas = {
 				.nullish(),
 		}),
 	),
-	'notifications.createCustom': open.nullable(),
+	'notifications.createCustom': z.null(),
 	'ports.create': z.looseObject({
-		portId: text.nullish(),
+		portId: text,
 		publishedPort: count.nullish(),
 		publishMode: text.nullish(),
 		targetPort: count.nullish(),
@@ -4098,7 +3981,7 @@ export const dokployEndpointOutputSchemas = {
 		applicationId: text.nullish(),
 	}),
 	'ports.delete': z.looseObject({
-		portId: text.nullish(),
+		portId: text,
 		publishedPort: count.nullish(),
 		publishMode: text.nullish(),
 		targetPort: count.nullish(),
@@ -4106,7 +3989,7 @@ export const dokployEndpointOutputSchemas = {
 		applicationId: text.nullish(),
 	}),
 	'databases.createPostgres': z.looseObject({
-		postgresId: text.nullish(),
+		postgresId: text,
 		name: text.nullish(),
 		appName: text.nullish(),
 		databaseName: text.nullish(),
@@ -4210,7 +4093,7 @@ export const dokployEndpointOutputSchemas = {
 	}),
 	'databases.start': z.looseObject({
 		postgresId: text.nullish(),
-		name: text.nullish(),
+		name: text,
 		appName: text.nullish(),
 		databaseName: text.nullish(),
 		databaseUser: text.nullish(),
@@ -4219,7 +4102,6 @@ export const dokployEndpointOutputSchemas = {
 		env: z.array(text).nullish(),
 		memoryLimit: text.nullish(),
 		resourceLimitsOverride: flag.nullish(),
-		applicationStatus: text.nullish(),
 		replicas: count.nullish(),
 		createdAt: text.nullish(),
 		environmentId: text.nullish(),
@@ -4262,10 +4144,11 @@ export const dokployEndpointOutputSchemas = {
 			)
 			.nullish(),
 		backups: z.array(open).nullish(),
+		changed: flag.nullish(),
 	}),
 	'databases.stop': z.looseObject({
 		postgresId: text.nullish(),
-		name: text.nullish(),
+		name: text,
 		appName: text.nullish(),
 		databaseName: text.nullish(),
 		databaseUser: text.nullish(),
@@ -4274,7 +4157,6 @@ export const dokployEndpointOutputSchemas = {
 		env: z.array(text).nullish(),
 		memoryLimit: text.nullish(),
 		resourceLimitsOverride: flag.nullish(),
-		applicationStatus: text.nullish(),
 		replicas: count.nullish(),
 		createdAt: text.nullish(),
 		environmentId: text.nullish(),
@@ -4320,7 +4202,7 @@ export const dokployEndpointOutputSchemas = {
 	}),
 	'databases.setExternalPort': z.looseObject({
 		postgresId: text.nullish(),
-		name: text.nullish(),
+		name: text,
 		appName: text.nullish(),
 		databaseName: text.nullish(),
 		databaseUser: text.nullish(),
@@ -4376,7 +4258,7 @@ export const dokployEndpointOutputSchemas = {
 	}),
 	'databases.deploy': z.looseObject({
 		postgresId: text.nullish(),
-		name: text.nullish(),
+		name: text,
 		appName: text.nullish(),
 		databaseName: text.nullish(),
 		databaseUser: text.nullish(),
@@ -4430,7 +4312,7 @@ export const dokployEndpointOutputSchemas = {
 		backups: z.array(open).nullish(),
 	}),
 	'databases.delete': z.looseObject({
-		name: text.nullish(),
+		name: text,
 		appName: text.nullish(),
 		description: text.nullish(),
 		databaseName: text.nullish(),
@@ -4478,21 +4360,21 @@ export const dokployEndpointOutputSchemas = {
 					volumeName: text.nullish(),
 					serviceType: text.nullish(),
 					mountPath: text.nullish(),
-					mysqlId: text.nullish(),
+					mariadbId: text.nullish(),
 				}),
 			)
 			.nullish(),
 		backups: z.array(open).nullish(),
-		mysqlId: text.nullish(),
+		mariadbId: text.nullish(),
 	}),
 	'databases.setVariables': z.looseObject({ variables: z.array(text) }),
-	'databases.restart': flag,
-	'databases.update': flag,
-	'databases.setRunOptions': flag,
-	'databases.changePassword': flag,
+	'databases.restart': z.literal(true),
+	'databases.update': z.literal(true),
+	'databases.setRunOptions': z.literal(true),
+	'databases.changePassword': z.literal(true),
 	'databases.move': z.looseObject({
 		postgresId: text.nullish(),
-		name: text.nullish(),
+		name: text,
 		appName: text.nullish(),
 		databaseName: text.nullish(),
 		databaseUser: text.nullish(),
@@ -4509,7 +4391,7 @@ export const dokployEndpointOutputSchemas = {
 		networkIds: z.array(open).nullish(),
 		detachDokployNetwork: flag.nullish(),
 	}),
-	'databases.rebuild': flag,
+	'databases.rebuild': z.literal(true),
 	'databases.search': z.looseObject({
 		items: z.array(
 			z.looseObject({
@@ -4518,27 +4400,25 @@ export const dokployEndpointOutputSchemas = {
 				environmentId: text.nullish(),
 				applicationStatus: text.nullish(),
 				createdAt: text.nullish(),
-				mysqlId: text.nullish(),
+				mariadbId: text.nullish(),
 			}),
 		),
 		total: count.nullish(),
 	}),
 	'databases.readLogs': text,
 	'previews.list': z.array(open),
-	'previews.delete': open.nullable(),
-	'previews.redeploy': open.nullable(),
+	'previews.delete': z.literal(true).nullable(),
+	'previews.redeploy': z.literal(true).nullable(),
 	'projects.create': z.looseObject({
-		project: z
-			.looseObject({
-				projectId: text.nullish(),
-				name: text.nullish(),
-				description: text.nullish(),
-				createdAt: text.nullish(),
-				organizationId: text.nullish(),
-				env: z.array(text).nullish(),
-				assignedTo: text.nullish(),
-			})
-			.nullish(),
+		project: z.looseObject({
+			projectId: text.nullish(),
+			name: text.nullish(),
+			description: text.nullish(),
+			createdAt: text.nullish(),
+			organizationId: text.nullish(),
+			env: z.array(text).nullish(),
+			assignedTo: text.nullish(),
+		}),
 		environment: z
 			.looseObject({
 				environmentId: text.nullish(),
@@ -4622,7 +4502,7 @@ export const dokployEndpointOutputSchemas = {
 		}),
 	),
 	'projects.delete': z.looseObject({
-		projectId: text.nullish(),
+		projectId: text,
 		name: text.nullish(),
 		description: text.nullish(),
 		createdAt: text.nullish(),
@@ -4631,7 +4511,7 @@ export const dokployEndpointOutputSchemas = {
 		assignedTo: text.nullish(),
 	}),
 	'projects.update': z.looseObject({
-		projectId: text.nullish(),
+		projectId: text,
 		name: text.nullish(),
 		description: text.nullish(),
 		createdAt: text.nullish(),
@@ -4639,11 +4519,9 @@ export const dokployEndpointOutputSchemas = {
 		env: z.array(text).nullish(),
 		assignedTo: text.nullish(),
 	}),
-	'projects.setVariables': z
-		.looseObject({ variables: z.array(text) })
-		.nullable(),
+	'projects.setVariables': z.looseObject({ variables: z.array(text) }),
 	'projects.duplicate': z.looseObject({
-		environmentId: text.nullish(),
+		environmentId: text,
 		name: text.nullish(),
 		description: text.nullish(),
 		createdAt: text.nullish(),
@@ -4652,9 +4530,9 @@ export const dokployEndpointOutputSchemas = {
 		assignedTo: text.nullish(),
 		isDefault: flag.nullish(),
 	}),
-	'redirects.create': flag,
+	'redirects.create': z.literal(true),
 	'redirects.delete': z.looseObject({
-		redirectId: text.nullish(),
+		redirectId: text,
 		regex: text.nullish(),
 		replacement: text.nullish(),
 		permanent: flag.nullish(),
@@ -4663,7 +4541,7 @@ export const dokployEndpointOutputSchemas = {
 		applicationId: text.nullish(),
 	}),
 	'databases.createRedis': z.looseObject({
-		redisId: text.nullish(),
+		redisId: text,
 		name: text.nullish(),
 		appName: text.nullish(),
 		databasePassword: text.nullish(),
@@ -4677,7 +4555,7 @@ export const dokployEndpointOutputSchemas = {
 		detachDokployNetwork: flag.nullish(),
 	}),
 	'registries.create': z.looseObject({
-		registryId: text.nullish(),
+		registryId: text,
 		registryName: text.nullish(),
 		username: text.nullish(),
 		password: text.nullish(),
@@ -4687,7 +4565,7 @@ export const dokployEndpointOutputSchemas = {
 		organizationId: text.nullish(),
 	}),
 	'registries.delete': z.looseObject({
-		registryId: text.nullish(),
+		registryId: text,
 		registryName: text.nullish(),
 		username: text.nullish(),
 		registryUrl: text.nullish(),
@@ -4706,9 +4584,9 @@ export const dokployEndpointOutputSchemas = {
 			organizationId: text.nullish(),
 		}),
 	),
-	'logins.create': flag,
+	'logins.create': z.literal(true),
 	'logins.delete': z.looseObject({
-		securityId: text.nullish(),
+		securityId: text,
 		username: text.nullish(),
 		password: text.nullish(),
 		createdAt: text.nullish(),
@@ -4764,10 +4642,10 @@ export const dokployEndpointOutputSchemas = {
 			isCloudServer: flag.nullish(),
 		}),
 	),
-	'maintenance.cleanImages': flag.nullable(),
-	'maintenance.cleanVolumes': flag.nullable(),
-	'maintenance.cleanContainers': flag.nullable(),
-	'maintenance.cleanBuildCache': open.nullable(),
+	'maintenance.cleanImages': z.literal(true),
+	'maintenance.cleanVolumes': z.literal(true),
+	'maintenance.cleanContainers': z.literal(true),
+	'maintenance.cleanBuildCache': z.null(),
 	'server.getDiskUsage': z.array(
 		z.looseObject({
 			type: text.nullish(),
@@ -4848,11 +4726,11 @@ export const dokployEndpointOutputSchemas = {
 				.nullish(),
 		}),
 	),
-	'members.remove': open.nullable(),
+	'members.remove': z.null(),
 	'members.invite': z.looseObject({
-		email: text.nullish(),
+		email: text,
 		role: text.nullish(),
-		status: text.nullish(),
+		status: text,
 		expiresAt: text.nullish(),
 	}),
 	'members.listInvitations': z.array(
@@ -4864,9 +4742,9 @@ export const dokployEndpointOutputSchemas = {
 		}),
 	),
 	'members.revokeInvitation': z.looseObject({ withdrawn: count }),
-	'members.setRole': flag.nullable(),
+	'members.setRole': z.literal(true),
 	'schedules.create': z.looseObject({
-		scheduleId: text.nullish(),
+		scheduleId: text,
 		name: text.nullish(),
 		cronExpression: text.nullish(),
 		appName: text.nullish(),
@@ -4879,7 +4757,7 @@ export const dokployEndpointOutputSchemas = {
 		createdAt: text.nullish(),
 	}),
 	'schedules.update': z.looseObject({
-		scheduleId: text.nullish(),
+		scheduleId: text,
 		name: text.nullish(),
 		cronExpression: text.nullish(),
 		appName: text.nullish(),
@@ -4891,7 +4769,7 @@ export const dokployEndpointOutputSchemas = {
 		timezone: text.nullish(),
 		createdAt: text.nullish(),
 	}),
-	'schedules.delete': flag,
+	'schedules.delete': z.literal(true),
 	'schedules.list': z.array(
 		z.looseObject({
 			scheduleId: text.nullish(),
@@ -4958,11 +4836,11 @@ export const dokployEndpointOutputSchemas = {
 			.nullish(),
 	}),
 	'schedules.run': z.looseObject({
-		status: text.nullish(),
-		deploymentId: text.nullish(),
+		status: text,
+		deploymentId: text,
 		logPath: text.nullish(),
 	}),
-	'rollbacks.run': open.nullable(),
+	'rollbacks.run': z.null(),
 	'volumeBackups.list': z.array(
 		z.looseObject({
 			volumeBackupId: text.nullish(),
@@ -4983,23 +4861,21 @@ export const dokployEndpointOutputSchemas = {
 				.nullish(),
 		}),
 	),
-	'volumeBackups.create': z
-		.looseObject({
-			volumeBackupId: text.nullish(),
-			name: text.nullish(),
-			volumeName: text.nullish(),
-			prefix: text.nullish(),
-			serviceType: text.nullish(),
-			appName: text.nullish(),
-			turnOff: flag.nullish(),
-			cronExpression: text.nullish(),
-			keepLatestCount: count.nullish(),
-			enabled: flag.nullish(),
-			applicationId: text.nullish(),
-			createdAt: text.nullish(),
-			destinationId: text.nullish(),
-		})
-		.nullable(),
+	'volumeBackups.create': z.looseObject({
+		volumeBackupId: text,
+		name: text.nullish(),
+		volumeName: text.nullish(),
+		prefix: text.nullish(),
+		serviceType: text.nullish(),
+		appName: text.nullish(),
+		turnOff: flag.nullish(),
+		cronExpression: text.nullish(),
+		keepLatestCount: count.nullish(),
+		enabled: flag.nullish(),
+		applicationId: text.nullish(),
+		createdAt: text.nullish(),
+		destinationId: text.nullish(),
+	}),
 	'volumeBackups.get': z.looseObject({
 		volumeBackupId: text.nullish(),
 		name: text.nullish(),
@@ -5058,9 +4934,9 @@ export const dokployEndpointOutputSchemas = {
 			})
 			.nullish(),
 	}),
-	'volumeBackups.delete': open.nullable(),
+	'volumeBackups.delete': z.null(),
 	'volumeBackups.update': z.looseObject({
-		volumeBackupId: text.nullish(),
+		volumeBackupId: text,
 		name: text.nullish(),
 		volumeName: text.nullish(),
 		prefix: text.nullish(),
@@ -5075,10 +4951,10 @@ export const dokployEndpointOutputSchemas = {
 		destinationId: text.nullish(),
 	}),
 	'volumeBackups.run': z
-		.looseObject({ status: text.nullish(), deploymentId: text.nullish() })
+		.looseObject({ status: text, deploymentId: text })
 		.nullable(),
 	'environments.create': z.looseObject({
-		environmentId: text.nullish(),
+		environmentId: text,
 		name: text.nullish(),
 		description: text.nullish(),
 		createdAt: text.nullish(),
@@ -5142,7 +5018,7 @@ export const dokployEndpointOutputSchemas = {
 		}),
 	),
 	'environments.delete': z.looseObject({
-		environmentId: text.nullish(),
+		environmentId: text,
 		name: text.nullish(),
 		description: text.nullish(),
 		createdAt: text.nullish(),
@@ -5152,7 +5028,7 @@ export const dokployEndpointOutputSchemas = {
 		isDefault: flag.nullish(),
 	}),
 	'environments.update': z.looseObject({
-		environmentId: text.nullish(),
+		environmentId: text,
 		name: text.nullish(),
 		description: text.nullish(),
 		createdAt: text.nullish(),
@@ -5163,7 +5039,7 @@ export const dokployEndpointOutputSchemas = {
 	}),
 	'environments.setVariables': z.looseObject({ variables: z.array(text) }),
 	'tags.create': z.looseObject({
-		tagId: text.nullish(),
+		tagId: text,
 		name: text.nullish(),
 		color: text.nullish(),
 		createdAt: text.nullish(),
@@ -5180,9 +5056,9 @@ export const dokployEndpointOutputSchemas = {
 	),
 	'tags.delete': z.looseObject({ success: flag }),
 	'tags.assign': z.looseObject({
-		id: text,
+		id: text.nullish(),
 		projectId: text.nullish(),
-		tagId: text.nullish(),
+		tagId: text,
 	}),
 	'tags.unassign': z.looseObject({ success: flag }),
 };

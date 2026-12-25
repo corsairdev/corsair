@@ -114,7 +114,7 @@ function segment(name: string, value: unknown) {
 	if (
 		(typeof value !== 'string' && typeof value !== 'number') ||
 		!text ||
-		/^\.{1,2}$|[\\/\u0000-\u001f\u007f]/.test(text)
+		/^\.{1,2}$|^\s|\s$|[\\/%?#\u0000-\u001f\u007f]/.test(text)
 	)
 		throw new Error(`Invalid ${name}`);
 	return encodeURIComponent(text);
@@ -318,7 +318,8 @@ export async function run(
 		checked(parse(text));
 		return text;
 	}
-	if (route.empty && !text.trim()) return null;
+	// No body and an empty object both say that it is done, without a record.
+	if (route.empty && /^\s*(\{\s*\})?\s*$/.test(text)) return null;
 	const data = parse(text);
 	if (data === undefined)
 		throw new Error(

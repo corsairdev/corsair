@@ -15,6 +15,8 @@ type Case = {
 	args: Record<string, unknown>;
 	method: string;
 	path: string;
+	/** The whole address, as the server gets it. */
+	url: string;
 	query: string[][];
 	// Request and reply bodies differ per operation.
 	body: unknown;
@@ -27,10 +29,22 @@ type Case = {
 	expected?: unknown;
 	risk: string;
 };
+/** An operation that looks at the server first. The last look answers the change itself. */
+type Followed = Pick<
+	Case,
+	'id' | 'args' | 'method' | 'url' | 'body' | 'risk'
+> & {
+	// Replies differ per operation.
+	looks: { status?: number; json?: unknown; text?: string }[];
+	/** The place of the look that answers the request named here. */
+	at: number;
+};
 // wire.json is made from the API reference, not from the plugin's routes.
-const wire: Case[] = JSON.parse(
+const requests: (Case | Followed)[] = JSON.parse(
 	readFileSync(join(__dirname, 'wire.json'), 'utf8'),
 );
+const wire = requests.filter((c): c is Case => !('looks' in c));
+const followed = requests.filter((c): c is Followed => 'looks' in c);
 // Request and reply bodies differ per operation.
 const examples: { id: Id; input?: unknown; output?: unknown }[] = JSON.parse(
 	readFileSync(join(__dirname, 'examples.json'), 'utf8'),
@@ -55,6 +69,15 @@ beforeEach(() => {
 afterAll(() => {
 	mock.mockRestore();
 });
+
+function answer(c: Followed) {
+	for (const { status = 200, json, text } of c.looks)
+		mock.mockResolvedValueOnce(
+			json === undefined
+				? new Response(text ?? null, { status })
+				: Response.json(json, { status }),
+		);
+}
 
 async function sent(init: RequestInit | undefined) {
 	const body = init?.body;
@@ -138,12 +161,48 @@ it.each(wire)('$id sends $method $path', async (c) => {
 	expect(endpointMeta[c.id].riskLevel).toBe(c.risk);
 });
 
+if (followed.length)
+	it.each(followed)('$id looks first, then sends $method $url', async (c) => {
+		answer(c);
+		await expect(call(c.id, c.args)).resolves.toBeDefined();
+		expect(mock).toHaveBeenCalledTimes(c.looks.length);
+		const [address, init] = mock.mock.calls[c.at]!;
+		expect(String(address)).toBe(c.url);
+		expect(init?.method).toBe(c.method);
+		if (c.body !== undefined) expect(await sent(init)).toEqual(c.body);
+		expect(endpointMeta[c.id].riskLevel).toBe(c.risk);
+	});
+
 it('covers every operation', () => {
-	expect(wire.map((c) => c.id).sort()).toEqual(
-		Object.keys(dokployEndpointSchemas)
-			.filter((id) => !UNSENT.includes(id))
-			.sort(),
+	expect(requests.map((c) => c.id).sort()).toEqual(
+		Object.keys(dokployEndpointSchemas).sort(),
 	);
+});
+
+it('never takes an odd answer to a change for a done one', async () => {
+	const changes = requests.filter(
+		(c) => c.risk !== 'read' && !('looks' in c && c.at < c.looks.length - 1),
+	);
+	const taken: string[] = [];
+	for (const c of changes)
+		for (const odd of [
+			false,
+			0,
+			'Failed',
+			{ status: 'rejected' },
+			{ message: 'Not saved' },
+		]) {
+			mock.mockReset().mockRejectedValue(new Error('offline'));
+			if ('looks' in c)
+				answer({ ...c, looks: [...c.looks.slice(0, -1), { json: odd }] });
+			else mock.mockResolvedValueOnce(Response.json(odd));
+			await call(c.id, c.args).then(
+				() => taken.push(`${c.id} ${JSON.stringify(odd)}`),
+				(e) => expect(String(e)).not.toContain('offline'),
+			);
+		}
+	expect(changes.length).toBeGreaterThan(0);
+	expect(taken).toEqual([]);
 });
 
 it('accepts every example in the API reference', () => {
@@ -167,7 +226,19 @@ it('refuses an unknown argument and a path that leaves its place', async () => {
 		for (const name of Object.keys(c.args).filter((n) =>
 			PATHS[c.id]?.includes(n),
 		))
-			for (const bad of ['..', '.', 'a/b', 'a\\b', '', 'a\nb'])
+			for (const bad of [
+				'..',
+				'.',
+				'a/b',
+				'a\\b',
+				'',
+				'a\nb',
+				'%2e%2e',
+				'a%2Fb',
+				'a?b',
+				'a#b',
+				' a',
+			])
 				await expect(call(c.id, { ...c.args, [name]: bad })).rejects.toThrow(
 					name,
 				);
@@ -181,17 +252,7 @@ it('takes a change without an answer as done, and says when it cannot read one',
 	);
 	expect(quiet.length).toBeGreaterThan(0);
 	for (const c of quiet) {
-		for (const body of [
-			'',
-			' \n',
-			'{}',
-			'{"id":1}',
-			'[]',
-			'["done"]',
-			'true',
-			'"done"',
-			'null',
-		]) {
+		for (const body of ['', ' \n', '{}']) {
 			mock.mockResolvedValueOnce(new Response(body));
 			await expect(call(c.id, c.args)).resolves.toBeDefined();
 		}
@@ -291,24 +352,3 @@ it('uses options only for the default account and refuses a broken key', async (
 });
 
 const PATHS: Partial<Record<Id, readonly string[]>> = {};
-// Checked in their own test file.
-const UNSENT: readonly string[] = [
-	'projects.setVariables',
-	'environments.setVariables',
-	'applications.setVariables',
-	'compose.setVariables',
-	'databases.setVariables',
-	'projects.delete',
-	'applications.reload',
-	'databases.restart',
-	'applications.setBuild',
-	'applications.setGitRepository',
-	'applications.setGithubRepository',
-	'domains.update',
-	'schedules.update',
-	'backups.update',
-	'volumeBackups.update',
-	'backups.run',
-	'volumeBackups.run',
-	'members.revokeInvitation',
-];

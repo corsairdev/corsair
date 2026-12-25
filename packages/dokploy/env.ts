@@ -1,6 +1,6 @@
 /** Variables as Dokploy keeps them: one text in the form of a .env file. It reads them with the dotenv package, and so do we. */
 const LINE =
-	/^(\s*)(?:export\s+)?([\w.-]+)(?:\s*=\s*?|:\s+?)(\s*'(?:\\'|[^'])*'|\s*"(?:\\"|[^"])*"|\s*`(?:\\`|[^`])*`|[^#\r\n]+)?\s*(?:#.*)?$/gm;
+	/^(\s*)(?:export\s+)?([\w.-]+)(?:\s*=\s*?|:\s+?)(\s*'(?:\\'|[^'])*'|\s*"(?:\\"|[^"])*"|\s*`(?:\\`|[^`])*`|[^#\r\n]+)?\s*(#.*)?$/gm;
 
 function read(text: string) {
 	return [...text.replace(/\r\n?/g, '\n').matchAll(LINE)].map((found) => {
@@ -13,7 +13,13 @@ function read(text: string) {
 				? value.replace(/\\n/g, '\n').replace(/\\r/g, '\r')
 				: value,
 			start,
-			end: found.index + found[0].trimEnd().length,
+			// The value ends here. A comment may follow, on this line or on the next one.
+			end:
+				start +
+				found[0]
+					.slice((found[1] ?? '').length)
+					.slice(0, -(found[4] ?? '').length || undefined)
+					.trimEnd().length,
 		};
 	});
 }
@@ -77,7 +83,10 @@ export function edit(
 		if (value !== undefined && last.get(name) === start) {
 			result += line(name, value);
 			left.delete(name);
-		} else if (source[at] === '\n') at += 1;
+		} else {
+			// The comment on the same line goes with the variable.
+			at += /^[^\n]*\n?/.exec(source.slice(at))?.[0].length ?? 0;
+		}
 	}
 	result += source.slice(at);
 	const added = [...left].map(([name, value]) => line(name, value)).join('\n');

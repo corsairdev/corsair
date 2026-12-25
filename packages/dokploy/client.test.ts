@@ -206,7 +206,7 @@ test('withdraws only the open invitations of one address', async () => {
 			{ id: 'i2', email: 'kim@example.org', status: 'canceled' },
 			{ id: 'i3', email: 'lee@example.org', status: 'pending' },
 		]),
-		json({}),
+		json([]),
 	];
 	expect(
 		await send(options, 'members.revokeInvitation', {
@@ -607,7 +607,7 @@ test('an answer of false is not a success', async () => {
 });
 
 test('each kind of database has its own route', async () => {
-	replies = [json([]), json({})];
+	replies = [json([]), json({ mongoId: 'm1' })];
 	await send(options, 'databases.readLogs', {
 		type: 'mariadb',
 		databaseId: 'm1',
@@ -698,4 +698,209 @@ test.each([
 	['maintenance.cleanVolumes', { serverId: '' }],
 ] as [Id, Record<string, unknown>][])('%s does not take %j', (id, args) => {
 	expect(inputs[id].safeParse(args).success).toBe(false);
+});
+
+test.each([
+	'server --password "made up secret" -v',
+	"server --password 'made up secret' -v",
+	'PASSWORD="made up secret" server -v',
+	"API_KEY=' made up secret' server -v",
+	'TOKEN="made \\" up secret" server -v',
+	'server --token "made up secret',
+])('hides the whole quoted secret in %s', async (command) => {
+	replies = [json({ applicationId: 'a1', command })];
+	const { command: shown } = Object(
+		await send(options, 'applications.get', { applicationId: 'a1' }),
+	);
+	expect(shown).toContain('[hidden]');
+	expect(shown).not.toMatch(/made|up|secret/);
+	expect(shown).toContain('server');
+});
+
+test.each([
+	[
+		'applications.start',
+		{ applicationId: 'a1' },
+		{ applicationId: 'a1', name: 'Web', appName: 'web-1' },
+	],
+	[
+		'databases.start',
+		{ type: 'mysql', databaseId: 'm1' },
+		{ mysqlId: 'm1', name: 'Shop', appName: 'db-1' },
+	],
+] as const)('%s leaves a service that runs alone', async (id, args, record) => {
+	replies = [json({ ...record, applicationStatus: 'done' })];
+	expect(await send(options, id, args)).toEqual({ ...record, changed: false });
+	expect(calls).toHaveLength(1);
+	replies = [
+		json({ ...record, applicationStatus: 'idle' }),
+		json({ ...record, applicationStatus: 'idle' }),
+	];
+	// The state in the reply is the one from before the start.
+	expect(await send(options, id, args)).toEqual(record);
+	expect(calls).toHaveLength(3);
+});
+
+test('a database change is done only when the reply shows that database', async () => {
+	for (const reply of [
+		{ mysqlId: 'other' },
+		{ name: 'x' },
+		{ status: 'rejected' },
+	]) {
+		replies = [json(reply)];
+		const error = await failure(
+			send(options, 'databases.stop', { type: 'mysql', databaseId: 'm1' }),
+		);
+		expect(error.message).toContain('Check the outcome before retrying.');
+	}
+});
+
+test('an invitation is made only when the reply shows it open', async () => {
+	replies = [json({ status: 'rejected' })];
+	const error = await failure(
+		send(options, 'members.invite', {
+			email: 'kim@example.org',
+			role: 'member',
+		}),
+	);
+	expect(error.message).toContain('Check the outcome before retrying.');
+});
+
+const git = {
+	customGitUrl: 'https://git.example.org/a.git',
+	customGitBranch: 'main',
+	customGitSSHKeyId: null,
+};
+const github = {
+	githubId: 'g1',
+	owner: 'acme',
+	repository: 'shop',
+	branch: 'main',
+};
+const runs = [{ status: 'done', deploymentId: 'd2' }];
+const source = {
+	applicationId: 'a1',
+	customGitBuildPath: '/',
+	watchPaths: null,
+	enableSubmodules: false,
+	buildPath: '/',
+	triggerType: 'push',
+};
+const times = {
+	schedule: '@daily',
+	cronExpression: '@daily',
+	prefix: '/',
+	destinationId: 'd1',
+};
+const backup = {
+	backupId: 'b1',
+	databaseType: 'mongo',
+	enabled: true,
+	database: 'shop',
+	keepLatestCount: 3,
+	serviceName: null,
+	metadata: null,
+	...times,
+};
+// The reply of the server to each change, as it was seen on a real one.
+test.each([
+	[
+		'applications.setGitRepository',
+		{ applicationId: 'a1', ...git },
+		[source, true],
+		true,
+	],
+	[
+		'applications.setGithubRepository',
+		{ applicationId: 'a1', ...github },
+		[source, true],
+		true,
+	],
+	[
+		'applications.setBuild',
+		{ applicationId: 'a1', buildType: 'static' },
+		[
+			{
+				applicationId: 'a1',
+				dockerfile: null,
+				dockerContextPath: null,
+				dockerBuildStage: null,
+				publishDirectory: null,
+				isStaticSpa: false,
+				herokuVersion: '24',
+				railpackVersion: '0.15.4',
+			},
+			true,
+		],
+		true,
+	],
+	[
+		'domains.update',
+		{ domainId: 'd1', port: 80 },
+		[{ domainId: 'd1', host: 'a.example' }, { domainId: 'd1' }],
+		{ domainId: 'd1' },
+	],
+	[
+		'schedules.update',
+		{ scheduleId: 's1', enabled: false },
+		[
+			{
+				scheduleId: 's1',
+				scheduleType: 'compose',
+				name: 'n',
+				command: 'c',
+				...times,
+			},
+			{ scheduleId: 's1' },
+		],
+		{ scheduleId: 's1' },
+	],
+	['backups.update', { backupId: 'b1', enabled: true }, [backup, null], null],
+	[
+		'volumeBackups.update',
+		{ volumeBackupId: 'v1', enabled: true },
+		[
+			{ volumeBackupId: 'v1', name: 'n', volumeName: 'data', ...times },
+			{ volumeBackupId: 'v1' },
+		],
+		{ volumeBackupId: 'v1' },
+	],
+	[
+		'backups.run',
+		{ backupId: 'b1' },
+		[{ backupId: 'b1', databaseType: 'mysql' }, true, runs],
+		runs[0],
+	],
+	['volumeBackups.run', { volumeBackupId: 'v1' }, [null, runs], runs[0]],
+	[
+		'databases.restart',
+		{ type: 'mysql', databaseId: 'm1' },
+		[{ mysqlId: 'm1', appName: 'db-1' }, true],
+		true,
+	],
+	[
+		'databases.setVariables',
+		{ type: 'mysql', databaseId: 'm1', set: { A: '1' } },
+		[{ mysqlId: 'm1', env: 'B=2' }, true],
+		{ variables: ['B', 'A'] },
+	],
+] as const)(
+	'%s runs from the first look to the last reply',
+	async (id, args, answers, result) => {
+		expect(inputs[id].safeParse(args).error).toBeUndefined();
+		replies = answers.map((answer) => json(answer));
+		expect(await send(options, id, args)).toEqual(result);
+		expect(calls).toHaveLength(answers.length);
+	},
+);
+
+test('hides secrets in a very long text without delay', async () => {
+	const long = `${'pass-'.repeat(60_000)} ${'a.'.repeat(60_000)} token=made`;
+	replies = [json(long)];
+	const started = Date.now();
+	const shown = String(
+		await send(options, 'deployments.readLogs', { deploymentId: 'd1' }),
+	);
+	expect(Date.now() - started).toBeLessThan(3000);
+	expect(shown.endsWith('token=[hidden]')).toBe(true);
 });

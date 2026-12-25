@@ -67,3 +67,17 @@ test('refuses instead of guessing', () => {
 		'could not be read',
 	);
 });
+
+test('keeps the comment of a variable that gets a new value, and the one below it', () => {
+	expect(edit('X=old # note\nY=1', { X: 'new' }, [])).toBe('X=new # note\nY=1');
+	expect(edit("X='a b' # note", { X: 'c # d' }, [])).toBe("X='c # d' # note");
+	expect(edit('X=old\n# about Y\nY=1', { X: 'new' }, [])).toBe(
+		'X=new\n# about Y\nY=1',
+	);
+	expect(edit('X=\n# about Y\nY=1', { X: 'new' }, [])).toBe(
+		'X=new\n# about Y\nY=1',
+	);
+	expect(edit('X=old # note\n# about Y\nY=1', {}, ['X'])).toBe(
+		'# about Y\nY=1',
+	);
+});

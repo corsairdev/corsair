@@ -33,7 +33,7 @@ export const routes = {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			'Deletes the application for good: its container, code, routing, previews and deployment logs. Its domains stop working. Volumes stay on the server.',
+			'Deletes the application for good: its container, code, routing, previews and deployment logs. Its domains stop working. Volumes stay on the server. Dokploy does not tell when a part of the clean-up fails: containers.list shows what still runs.',
 	},
 	'applications.stop': {
 		method: 'POST',
@@ -41,7 +41,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			'Stops the application. People get an error until it is started.',
+			'Stops the application. People get an error until it is started. Dokploy says yes also when Docker could not stop it: containers.listByService shows it.',
 	},
 	'applications.start': {
 		method: 'POST',
@@ -49,7 +49,7 @@ export const routes = {
 		body: 'json',
 		riskLevel: 'destructive',
 		description:
-			'Starts a stopped application with one copy, also when it had more.',
+			'Starts a stopped application with one copy, also when it had more. One that runs stays as it is, and changed is false.',
 	},
 	'applications.redeploy': {
 		method: 'POST',
@@ -183,7 +183,6 @@ export const routes = {
 		method: 'POST',
 		path: '/api/backup.create',
 		body: 'json',
-		empty: true,
 		riskLevel: 'destructive',
 		description:
 			'Saves a schedule that copies a database to a storage again and again. Older files beyond keepLatestCount are deleted.',
@@ -194,7 +193,7 @@ export const routes = {
 		query: ['backupId'],
 		riskLevel: 'read',
 		description:
-			'Gives one database backup with its times, storage and last runs.',
+			'Gives one database backup with its times and storage. deployments.listByType with the type backup gives its runs.',
 	},
 	'backups.update': {
 		method: 'POST',
@@ -307,13 +306,12 @@ export const routes = {
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
-			'Deletes the compose service for good: its containers, files and deployment logs. With deleteVolumes its data goes too.',
+			'Deletes the compose service for good: its containers, files and deployment logs. With deleteVolumes its data goes too. Dokploy does not tell when a part of the clean-up fails: containers.list shows what still runs.',
 	},
 	'compose.cancelQueued': {
 		method: 'POST',
 		path: '/api/compose.cleanQueues',
 		body: 'json',
-		empty: true,
 		riskLevel: 'destructive',
 		description:
 			'Takes waiting deploys of the compose service out of the queue. One that runs goes on.',
@@ -462,7 +460,6 @@ export const routes = {
 		method: 'POST',
 		path: '/api/destination.create',
 		body: 'json',
-		empty: true,
 		riskLevel: 'write',
 		description:
 			'Adds an S3 storage for backups. Nothing is checked or copied yet.',
@@ -602,7 +599,7 @@ export const routes = {
 		mixed: true,
 		riskLevel: 'read',
 		description:
-			'Looks up whether the DNS of a host name points at the server.',
+			'Looks up whether the DNS of a host name points at the server. isValid is true also when it points elsewhere: then ipMismatch is true and error says where.',
 	},
 	'gitProviders.list': {
 		method: 'GET',
@@ -759,7 +756,8 @@ export const routes = {
 		path: '/api/postgres.start',
 		body: 'json',
 		riskLevel: 'destructive',
-		description: 'Starts a stopped database.',
+		description:
+			'Starts a stopped database. One that runs stays as it is, and changed is false.',
 	},
 	'databases.stop': {
 		method: 'POST',
@@ -943,7 +941,6 @@ export const routes = {
 		method: 'POST',
 		path: '/api/project.update',
 		body: 'json',
-		empty: true,
 		riskLevel: 'destructive',
 		description:
 			'Changes variables that every service in the project can use. The others stay. Running services get the change at their next deploy. The old values cannot be read back.',
@@ -1036,7 +1033,6 @@ export const routes = {
 		method: 'POST',
 		path: '/api/settings.cleanUnusedImages',
 		body: 'json',
-		empty: true,
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
@@ -1046,7 +1042,6 @@ export const routes = {
 		method: 'POST',
 		path: '/api/settings.cleanUnusedVolumes',
 		body: 'json',
-		empty: true,
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
@@ -1056,7 +1051,6 @@ export const routes = {
 		method: 'POST',
 		path: '/api/settings.cleanStoppedContainers',
 		body: 'json',
-		empty: true,
 		riskLevel: 'destructive',
 		irreversible: true,
 		description:
@@ -1158,7 +1152,6 @@ export const routes = {
 		method: 'POST',
 		path: '/api/organization.updateMemberRole',
 		body: 'json',
-		empty: true,
 		riskLevel: 'destructive',
 		description:
 			'Changes the role of a member. An admin can manage everything, other members too.',
@@ -1230,7 +1223,6 @@ export const routes = {
 		method: 'POST',
 		path: '/api/volumeBackups.create',
 		body: 'json',
-		empty: true,
 		riskLevel: 'destructive',
 		description:
 			'Saves a schedule that copies a volume to a storage again and again. With turnOff the service stops each time.',
@@ -1241,7 +1233,7 @@ export const routes = {
 		query: ['volumeBackupId'],
 		riskLevel: 'read',
 		description:
-			'Gives one volume backup with its times, storage and last runs.',
+			'Gives one volume backup with its times and storage. deployments.listByType with the type volumeBackup gives its runs.',
 	},
 	'volumeBackups.delete': {
 		method: 'POST',

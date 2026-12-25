@@ -99,14 +99,19 @@ const COMMAND =
 /** Takes logins and queries out of addresses, and secrets out of the text of a command. */
 const redact = (text: string) =>
 	text
-		.replace(/\b([a-z][a-z0-9+.-]*:\/\/)[^\s/@]+@/gi, `$1${HIDDEN}@`)
-		.replace(/(\bBearer\s+)\S+/gi, `$1${HIDDEN}`)
 		.replace(
-			/([\w-]*(?:pass(?:word|wd|phrase)?|secret|token|(?:api|access|private)[-_]?key)[\w-]*["']?\s*[=:]\s*["']?)[^\s"']+/gi,
+			/-----BEGIN [A-Z ]{0,40}PRIVATE KEY-----[\s\S]*?(?:-----END [A-Z ]{0,40}PRIVATE KEY-----|$)/g,
+			HIDDEN,
+		)
+		.replace(/\b([a-z][a-z0-9+.-]{0,30}:\/\/)[^\s/@]+@/gi, `$1${HIDDEN}@`)
+		.replace(/(\bBearer\s+)\S+/gi, `$1${HIDDEN}`)
+		// A name is read once from its start, so that a long log takes no longer than its length.
+		.replace(
+			/(?<![\w-])([\w-]{0,200}?(?:pass(?:word|wd|phrase)?|secret|token|(?:api|access|private)[-_]?key)[\w-]{0,200}(?:\\?["'])?\s{0,9}[=:]\s{0,9})(\\["'].*?\\["']|"(?:\\.|[^"\\\n])*"?|'(?:\\.|[^'\\\n])*'?|[^\s"']+)/gi,
 			`$1${HIDDEN}`,
 		)
 		.replace(
-			/(--[\w-]*(?:pass(?:word|wd|phrase)?|secret|token|key)[\w-]*\s+)\S+/gi,
+			/(--[\w-]{0,200}?(?:pass(?:word|wd|phrase)?|secret|token|key)[\w-]{0,200}\s+)(\\["'].*?\\["']|"(?:\\.|[^"\\\n])*"?|'(?:\\.|[^'\\\n])*'?|\S+)/gi,
 			`$1${HIDDEN}`,
 		);
 const address = (text: string) => {
@@ -203,7 +208,25 @@ function show(id: Id, reply: unknown): unknown {
 		case 'compose.readFile':
 			return { composeFile: Object(reply).composeFile };
 		case 'members.invite':
+			if (Object(reply).status !== 'pending')
+				throw new Error(
+					'Dokploy members.invite: the reply shows no open invitation. Check the outcome before retrying.',
+				);
 			return pick(reply, INVITATION);
+		case 'schedules.run':
+			if (Object(reply).status !== 'done')
+				throw new Error(
+					'Dokploy schedules.run: the server did not say that the command is done. Check the outcome before retrying.',
+				);
+			break;
+		case 'applications.start':
+		case 'applications.stop':
+		case 'databases.start':
+		case 'databases.stop': {
+			// The server read this record before the change, so its state is the old one.
+			const { applicationStatus: _, ...record } = Object(clean(reply));
+			return record;
+		}
 		case 'members.listInvitations':
 			return Array.isArray(reply)
 				? reply.map((item) => pick(item, INVITATION))
@@ -308,6 +331,16 @@ export async function send(resolved: string, id: Id, args: Loose) {
 			throw new Error(
 				`Dokploy ${id}: the server says that it did not work. Check the outcome before retrying.`,
 			);
+		if (
+			id.startsWith('databases.') &&
+			table[id].riskLevel !== 'read' &&
+			reply !== true &&
+			args.databaseId !== undefined &&
+			Object(reply)[`${args.type}Id`] !== args.databaseId
+		)
+			throw new Error(
+				`Dokploy ${id}: the reply does not show the database. Check the outcome before retrying.`,
+			);
 		return show(id, reply);
 	};
 	/** The server answers the same whether a backup worked or not, so its last run is read. */
@@ -360,6 +393,26 @@ export async function send(resolved: string, id: Id, args: Loose) {
 				databaseId: args.databaseId,
 			});
 			return finish({ ...args, appName });
+		}
+		// A start sets the number of copies to one, so a service that runs is left alone.
+		case 'applications.start': {
+			const now = await current('applications.get', 'applicationId');
+			if (now.applicationStatus !== 'done') break;
+			return {
+				...pick(clean(now), ['applicationId', 'name', 'appName']),
+				changed: false,
+			};
+		}
+		case 'databases.start': {
+			const now = await current('databases.get', `${args.type}Id`, {
+				type: args.type,
+				databaseId: args.databaseId,
+			});
+			if (now.applicationStatus !== 'done') break;
+			return {
+				...pick(clean(now), [`${args.type}Id`, 'name', 'appName']),
+				changed: false,
+			};
 		}
 		case 'applications.setBuild':
 			return finish({
@@ -473,7 +526,11 @@ export async function send(resolved: string, id: Id, args: Loose) {
 			);
 			if (!open.length)
 				throw new Error('There is no open invitation for this address.');
-			for (const { id: invitationId } of open) await call(id, { invitationId });
+			for (const { id: invitationId } of open)
+				if (!Array.isArray(await call(id, { invitationId })))
+					throw new Error(
+						'Dokploy members.revokeInvitation: the server did not say that it is withdrawn. Check the outcome before retrying.',
+					);
 			return { withdrawn: open.length };
 		}
 	}
@@ -523,9 +580,9 @@ async function setVariables(
 			pick(now, ['env', 'buildArgs', 'buildSecrets', 'createEnvFile'])),
 		[place]: text,
 	});
-	if (reply === false)
+	if (reply !== true && Object(reply)[field] !== now[field])
 		throw new Error(
-			`Dokploy ${id}: the server says that it did not work. Check the outcome before retrying.`,
+			`Dokploy ${id}: the server did not say that it is saved. Check the outcome before retrying.`,
 		);
 	return { variables: names(text) };
 }
