@@ -442,3 +442,41 @@ it('hides what the address and headers of a webhook or automation hold', async (
 	await api.webhooks.update({ id: '2', name: 'Cards [set] today' });
 	expect(mock).toHaveBeenCalledTimes(4);
 });
+
+it('gives saved JSON back as it is, and takes it back', async () => {
+	const api = app();
+	const responseSchema = {
+		type: 'object',
+		properties: { url: 'https://a.org/?a=b', headers: { type: 'object' } },
+		examples: [{ edges: [{ node: { id: 1 } }], headers: '[set]' }],
+	};
+	mock.mockResolvedValueOnce(token());
+	mock.mockResolvedValueOnce(
+		Response.json({ data: { automation: { id: '3', responseSchema } } }),
+	);
+	expect(await api.automations.get({ id: '3' })).toEqual({
+		id: '3',
+		responseSchema,
+	});
+	mock.mockResolvedValueOnce(
+		Response.json({ data: { updateAutomation: { automation: { id: '3' } } } }),
+	);
+	await api.automations.update({ id: '3', responseSchema });
+	const { variables } = JSON.parse(String(mock.mock.calls[2]?.[1]?.body));
+	expect(variables.input).toEqual({ id: '3', responseSchema });
+	const filters = { edges: [{ node: 1 }], url: 'https://a.org/?a=b' };
+	mock.mockResolvedValueOnce(
+		Response.json({
+			data: { pipe: { id: '1', webhooks: [{ id: '2', filters }] } },
+		}),
+	);
+	expect(await api.webhooks.list({ pipeId: '1' })).toMatchObject({
+		webhooks: [{ filters }],
+	});
+});
+
+it('asks before people get a message or automations are copied', () => {
+	const { endpointMeta } = pipefy({});
+	for (const id of ['comments.create', 'pipes.clone'] as const)
+		expect(endpointMeta?.[id]?.riskLevel).toBe('destructive');
+});

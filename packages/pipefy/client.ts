@@ -217,6 +217,22 @@ const pairs = (values: Loose, bare: readonly string[] = []) =>
 		.map(([name, value]) => `${name}: ${literal(value, bare.includes(name))}`)
 		.join(', ');
 
+// These hold JSON that someone saved. It stays as it is, whatever names it uses.
+const SAVED = new Set([
+	'acceptedParameters',
+	'actionsBlacklist',
+	'eventsBlacklist',
+	'expressions_structure',
+	'filter',
+	'filters',
+	'metadata',
+	'metrics',
+	'options',
+	'responseSchema',
+	'simulationResult',
+	'triggerEvents',
+]);
+
 /** `edges: [{ node }]` reads as `nodes`. */
 function tidy(value: unknown): unknown {
 	if (Array.isArray(value)) return value.map(tidy);
@@ -225,7 +241,7 @@ function tidy(value: unknown): unknown {
 		Object.entries(value).map(([name, inner]) =>
 			name === 'edges' && Array.isArray(inner)
 				? ['nodes', inner.map((edge) => tidy(Object(edge).node))]
-				: [name, tidy(inner)],
+				: [name, SAVED.has(name) ? inner : tidy(inner)],
 		),
 	);
 }
@@ -241,7 +257,9 @@ function masked(value: unknown): unknown {
 				? hidden(inner)
 				: name === 'headers' && inner
 					? '[set]'
-					: masked(inner),
+					: SAVED.has(name)
+						? inner
+						: masked(inner),
 		]),
 	);
 }
@@ -250,7 +268,11 @@ function masked(value: unknown): unknown {
 function shown(value: unknown): unknown[] {
 	if (!value || typeof value !== 'object') return [];
 	return Object.entries(value).flatMap(([name, inner]) =>
-		name === 'url' || name === 'headers' ? [inner] : shown(inner),
+		name === 'url' || name === 'headers'
+			? [inner]
+			: SAVED.has(name)
+				? []
+				: shown(inner),
 	);
 }
 

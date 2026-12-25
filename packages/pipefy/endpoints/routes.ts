@@ -356,7 +356,7 @@ export const routes = {
 		method: 'POST',
 		path: '/graphql',
 		body: 'json',
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
 			'Copy pipes, or create them from templates. A copy brings the automations of its pipe along, with new ids.',
 	},
@@ -731,7 +731,7 @@ export const routes = {
 		method: 'POST',
 		path: '/graphql',
 		body: 'json',
-		riskLevel: 'write',
+		riskLevel: 'destructive',
 		description:
 			'Comment on a card. People of the pipe who are mentioned with @ are notified.',
 	},

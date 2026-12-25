@@ -1,6 +1,13 @@
 const MARK = '[set]';
-// As it is, or encoded once or more as part of an address.
-const MARKED = /(\[|%(25)*5B)set(\]|%(25)*5D)/i;
+const MARKED = /\[set\]/i;
+
+/** Undoes the encoding of an address, also when it was encoded more than once. */
+function decoded(text: string): string {
+	const plain = text.replace(/%(?:25)*([0-9a-f]{2})/gi, (_, code: string) =>
+		String.fromCharCode(Number.parseInt(code, 16)),
+	);
+	return plain === text ? text : decoded(plain);
+}
 
 /**
  * An address someone saved, without the password and the query values in it.
@@ -26,7 +33,7 @@ export function hidden(raw: unknown) {
 /** Refuses a change that would save the mark in place of the real value. */
 // The fields that are shown with the mark; they can be left out, or hold a list.
 export function refuseHidden(...values: unknown[]) {
-	if (MARKED.test(JSON.stringify(values)))
+	if (MARKED.test(decoded(JSON.stringify(values))))
 		throw new Error(
 			`${MARK} stands for a value this plugin does not show. Give the whole value, or leave it out.`,
 		);
