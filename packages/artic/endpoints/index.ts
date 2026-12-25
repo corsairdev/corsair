@@ -265,6 +265,7 @@ const phrases = {
 function artworkFilter(a: ArtworkFilters, sort?: 'oldest' | 'newest') {
 	const filter: object[] = [];
 	for (const [name, field] of Object.entries(phrases)) {
+		// Object.entries gives plain strings. These are the keys of `phrases`.
 		const value = a[name as keyof typeof phrases];
 		if (value) filter.push({ match_phrase: { [field]: value } });
 	}
@@ -299,7 +300,7 @@ function exhibitionFilter({
 }
 type Page = {
 	pagination?: { total: number };
-	data: { id?: unknown }[];
+	data: { id?: string | number | null }[];
 	note?: string;
 	missing?: (string | number)[];
 };
@@ -719,7 +720,7 @@ const operations = {
 		withMissing,
 	),
 	'galleries.search': operation(
-		'Search galleries in the museum.',
+		'Search galleries in the museum. The search of the museum knows only some of them, so nothing found does not mean that there is none: `galleries.list` has them all.',
 		z
 			.strictObject({
 				text: words
@@ -1428,15 +1429,18 @@ export const articEndpointSchemas = Object.fromEntries(
 		{ input, output },
 	]),
 ) as { [Id in OperationId]: Pick<Operations[Id], 'input' | 'output'> };
+// As above: each entry keeps its own ID.
 export const articEndpointMeta = Object.fromEntries(
 	Object.entries(operations).map(([id, { description }]) => [
 		id,
 		{ riskLevel: 'read', description },
 	]),
 ) as { [Id in OperationId]: { riskLevel: 'read'; description: string } };
+// As above: each entry keeps its own ID.
 export const articEndpointInputSchemas = Object.fromEntries(
 	Object.entries(operations).map(([id, { input }]) => [id, input]),
 ) as { [Id in OperationId]: Operations[Id]['input'] };
+// As above: each entry keeps its own ID.
 export const articEndpointOutputSchemas = Object.fromEntries(
 	Object.entries(operations).map(([id, { output }]) => [id, output]),
 ) as { [Id in OperationId]: Operations[Id]['output'] };

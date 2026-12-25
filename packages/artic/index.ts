@@ -55,6 +55,7 @@ export type ArticPlugin<T extends ArticPluginOptions> = CorsairPlugin<
 >;
 
 export function artic<const T extends ArticPluginOptions>(
+	// Without options T is inferred as {}, which every caller may pass. TypeScript cannot check a default against T.
 	incoming: ArticPluginOptions & T = {} as ArticPluginOptions & T,
 ): ArticPlugin<T> {
 	const options = { ...incoming, authType: 'api_key' as const };
