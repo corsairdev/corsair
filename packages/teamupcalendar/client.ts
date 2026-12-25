@@ -131,13 +131,22 @@ function withoutKey(value: unknown) {
 	return rest;
 }
 
-/** The address of an iCal feed without the password and tokens in it. */
+/** An address as far as the host. Calendars put the private token of a feed in its path. */
+// Replies have passed no schema yet, so anything can come in.
+function origin(raw: unknown) {
+	const address = hidden(raw);
+	return typeof address === 'string'
+		? address.replace(/^([a-z]+:\/\/[^/?]*)[/?].+$/i, '$1/[set]')
+		: address;
+}
+
+/** A sub-calendar without the secret part of the address it is filled from. */
 function feed(value: unknown) {
 	const { attributes } = Object(value);
 	if (!attributes?.feed_url) return value;
 	return {
 		...Object(value),
-		attributes: { ...attributes, feed_url: hidden(attributes.feed_url) },
+		attributes: { ...attributes, feed_url: origin(attributes.feed_url) },
 	};
 }
 
@@ -198,6 +207,7 @@ export async function send(
 	refuseHidden(args.feed_url);
 	// This one is at another host and works without the API key.
 	const page = id === 'events.exportIcs';
+	let wrongKey = false;
 	try {
 		return shown(
 			id,
@@ -210,14 +220,18 @@ export async function send(
 					secrets: [key, secret],
 				},
 				prepare(id, args),
-				problem,
+				(status, body) => {
+					const found = problem(status, body);
+					wrongKey = found.code === 'invalid_api_key';
+					return found;
+				},
 			),
 			secret,
 		);
 	} catch (error) {
 		if (!(error instanceof ApiError)) throw error;
 		// Teamup answers 400 to a wrong API key.
-		if (error.status === 400 && error.message.includes('invalid_api_key'))
+		if (error.status === 400 && wrongKey)
 			throw refusal(id, 401, REASONS.invalid_api_key);
 		// Only the address of the calendar itself can be missing here.
 		if (error.status === 404 && id === 'calendar.get')

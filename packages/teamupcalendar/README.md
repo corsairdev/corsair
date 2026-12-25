@@ -25,7 +25,7 @@ pnpm add @corsair-dev/teamupcalendar
 | `events.list` | `teamupcalendar.api.events.list` | `read` | List events in a date range, with every occurrence of recurring events. Without dates it is today only. |
 | `events.listChanged` | `teamupcalendar.api.events.listChanged` | `read` | List events that were created, changed or deleted since a Unix time of at most 30 days ago. Use timestamp from the reply for the next call. |
 | `events.search` | `teamupcalendar.api.events.search` | `read` | Find events by words in a date range. Without dates it is today only. |
-| `events.undo` | `teamupcalendar.api.events.undo` | `destructive` | Undo a change, creation or deletion of an event from the past hour. |
+| `events.undo` | `teamupcalendar.api.events.undo` | `destructive` | Undo a change, creation or deletion of an event from the past hour. It needs the undo_id from the reply to that change. |
 | `events.update` | `teamupcalendar.api.events.update` | `destructive` | Change an event. Send the whole event: read it with events.get first, since Teamup does not say what happens to values that are left out. For a recurring event, redit says which occurrences change. People who follow the calendar can get a notification. |
 | `keys.create` | `teamupcalendar.api.keys.create` | `destructive` | Give access to the calendar with a new link. key in the reply is the last part of that link and is not shown again, so keep it. Needs an administrator link. |
 | `keys.delete` | `teamupcalendar.api.keys.delete` | `destructive` | Take access away for good. The link stops working at once. Needs an administrator link. |

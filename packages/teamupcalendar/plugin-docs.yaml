@@ -34,9 +34,10 @@ overviewNote: 'Request a free API key at https://teamup.com/api-keys/request. Th
 
 
   To receive events, open Settings > Integrations > Webhooks, add your address and copy the secret from the webhook.
-  Teamup first sends a test request and wants an answer with status 2xx. One delivery can carry several changes:
-  the event is named after the first, and changes lists all of them. Each has the id of the calendar event, which
-  events.get reads.
+  Store it as webhook_signature on the account whose tenant the webhook address names. For the default tenant you
+  can pass webhookSecret instead. Teamup first sends a test request and wants an answer with status 2xx. One delivery
+  can carry several changes: the event is named after the first, and changes lists all of them. Each has the id
+  of the calendar event, which events.get reads.
 
 
   [Teamup Calendar API reference](https://apidocs.teamup.com/docs/api/e60b71a05cf57-authentication)'
@@ -115,8 +116,7 @@ apiExamples:
     args:
       eventId: '180353891'
   events.listChanged:
-    args:
-      modifiedSince: 1793383200
+    call: '{ modifiedSince: Math.floor(Date.now() / 1000) - 86_400 }'
   events.search:
     args:
       query: site visit

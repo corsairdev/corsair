@@ -97,7 +97,7 @@ export const routes = {
 		empty: true,
 		riskLevel: 'destructive',
 		description:
-			'Undo a change, creation or deletion of an event from the past hour.',
+			'Undo a change, creation or deletion of an event from the past hour. It needs the undo_id from the reply to that change.',
 	},
 	'events.exportIcs': {
 		method: 'GET',

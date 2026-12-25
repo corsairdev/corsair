@@ -45,6 +45,12 @@ test('reports a wrong API key or calendar key with status 401', async () => {
 	});
 	mock.mockResolvedValueOnce(refusal('calendar_not_found', 404));
 	await expect(api.calendar.get({})).rejects.toMatchObject({ status: 401 });
+	// Also when the key is a part of that name, which errors never repeat.
+	mock.mockResolvedValueOnce(refusal('invalid_api_key', 400));
+	const { calendar: short } = createCorsair({
+		plugins: [teamupcalendar({ key: 'invalid', calendarKey: secret })],
+	}).teamupcalendar.api;
+	await expect(short.get({})).rejects.toMatchObject({ status: 401 });
 	// Other refusals keep their own status and never repeat the text.
 	mock.mockResolvedValueOnce(refusal('event_validation', 400));
 	const other = api.calendar.get({});
@@ -92,19 +98,19 @@ test('masks the address of a feed and does not save the mask', async () => {
 		Response.json({
 			subcalendar: {
 				id: 3,
-				attributes: { feed_url: 'https://example.org/a.ics?token=private' },
+				attributes: { feed_url: 'https://example.org/private-abc/a.ics' },
 			},
 		}),
 	);
 	const read = await api.subcalendars.get({ resourceId: 3 });
 	expect(read.subcalendar.attributes).toEqual({
-		feed_url: 'https://example.org/a.ics?token=[set]',
+		feed_url: 'https://example.org/[set]',
 	});
 	mock.mockClear();
 	await expect(
 		api.subcalendars.update({
 			resourceId: 3,
-			feed_url: 'https://example.org/a.ics?token=[set]',
+			feed_url: 'https://example.org/[set]',
 		}),
 	).rejects.toThrow('stands for a value');
 	expect(mock).not.toHaveBeenCalled();
