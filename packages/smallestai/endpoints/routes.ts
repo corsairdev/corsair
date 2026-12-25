@@ -329,6 +329,7 @@ export const routes = {
 		path: '/atoms/v1/audience',
 		body: 'multipart',
 		files: ['file'],
+		upTo: 5,
 		riskLevel: 'write',
 		description: 'Makes an audience from a CSV file. Nobody is called.',
 	},
@@ -509,6 +510,7 @@ export const routes = {
 		path: '/atoms/v1/knowledgebase/{knowledgeBaseId}/items/upload-media',
 		body: 'multipart',
 		files: ['media'],
+		upTo: 25,
 		riskLevel: 'destructive',
 		description:
 			'Adds a file to a knowledge base. Agents that use it tell callers what is in it. It is read in the background and costs credits.',
@@ -813,6 +815,7 @@ export const routes = {
 		path: '/waves/v1/voice-cloning',
 		body: 'multipart',
 		files: ['file'],
+		upTo: 5,
 		riskLevel: 'destructive',
 		description:
 			'Makes a voice that sounds like the person in a recording. Only do this for somebody who agreed to it. Smallest AI can ask for proof of that.',
@@ -859,6 +862,7 @@ export const routes = {
 		],
 		body: 'raw',
 		whole: true,
+		upTo: 25,
 		riskLevel: 'read',
 		description: 'Turns a recording into text. It costs credits.',
 	},

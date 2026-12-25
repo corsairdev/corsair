@@ -11,6 +11,8 @@ export type Route = {
 	/** The `body` argument is the whole request body. */
 	whole?: boolean;
 	files?: readonly string[];
+	/** Largest file it takes, in MB. */
+	upTo?: number;
 	/** Path fields the body carries as well. */
 	repeat?: readonly string[];
 	contentType?: string;
@@ -160,7 +162,7 @@ async function encode(
 	if (route.body === 'raw') {
 		// The input schema for a raw body is FileInputSchema.
 		const file = await resolveFileInput(whole as FileInput, {
-			maxBytes: 100 * MB,
+			maxBytes: (route.upTo ?? 25) * MB,
 			httpsOnly: true,
 		});
 		// The kind of audio is found out by the server, which takes no other type.
@@ -186,7 +188,7 @@ async function encode(
 				// The input schema for a file field is FileInputSchema.
 				(
 					await resolveFileInput(item as FileInput, {
-						maxBytes: 100 * MB,
+						maxBytes: (route.upTo ?? 25) * MB,
 						httpsOnly: true,
 					})
 				).file,

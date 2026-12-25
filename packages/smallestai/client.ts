@@ -9,6 +9,11 @@ type Id = keyof typeof routes;
 
 // What Smallest AI says in words, and what it means here.
 const SAYS: readonly [says: RegExp, meaning: string][] = [
+	// A short wait helps here, unlike with the limits of a plan below.
+	[
+		/rate.?limit|too many requests|per (second|minute)/i,
+		'too many requests, wait before the next one',
+	],
 	[
 		/creator-left|creator-lacks-key-access/i,
 		'the person who made this API key left, or may not hold keys any more. Make a new key',
@@ -169,6 +174,7 @@ const AUDIO: Record<string, string> = {
 	alaw: 'audio/x-alaw',
 };
 
+// Replies differ per operation, and their schemas check them later.
 type Call = (
 	name: Id,
 	sent: Loose,
@@ -211,6 +217,7 @@ function withinHours(hours: unknown, start: Date) {
 		);
 }
 
+// A part of a reply or of the arguments, which are loose here.
 const plain = (value: unknown): value is Loose =>
 	typeof value === 'object' && value !== null && !Array.isArray(value);
 

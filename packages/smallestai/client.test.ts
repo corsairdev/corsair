@@ -1,5 +1,6 @@
 import { send } from './client';
 import type { routes } from './endpoints/routes';
+import { errorHandlers } from './error-handlers';
 import {
 	smallestaiEndpointInputSchemas as inputs,
 	smallestaiEndpointOutputSchemas as outputs,
@@ -1091,4 +1092,40 @@ test.each<[Id, object]>([
 	['agents.get', { agentId: '../user' }],
 ])('refuses a %s that would go wrong', (id, input) => {
 	expect(inputs[id].safeParse(input).success).toBe(false);
+});
+
+const list = { name: 'A', phoneNumberColumnName: 'phone' };
+test.each<[Id, string, object, number]>([
+	['audiences.create', 'file', list, 5],
+	['voices.clone', 'file', { displayName: 'Sam', language: 'en' }, 5],
+	['knowledge.uploadFile', 'media', { knowledgeBaseId: agentId }, 25],
+	['speech.transcribe', 'file', {}, 25],
+])('%s sends no file above its limit', async (id, field, args, mb) => {
+	const big = {
+		...file,
+		base64: Buffer.alloc(mb * 1024 * 1024 + 1).toString('base64'),
+	};
+	expect(
+		(await failure(send(options, id, { ...args, [field]: big }))).message,
+	).toMatch(/large|big|size|limit/i);
+	expect(calls).toEqual([]);
+});
+
+test('tries again after a short limit, and not when the plan is used up', async () => {
+	for (const [said, maxRetries] of [
+		[{ errors: ['Monthly quota exceeded'] }, 0],
+		[{}, 3],
+		[
+			{
+				message: 'Rate limit reached: 60 requests per minute. Upgrade for more',
+			},
+			3,
+		],
+	] as const) {
+		replies = [json(said, 429)];
+		const error = await failure(send(options, 'agents.list', {}));
+		expect(await errorHandlers.RATE_LIMIT.handler(error)).toMatchObject({
+			maxRetries,
+		});
+	}
 });
